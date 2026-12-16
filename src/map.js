@@ -59,7 +59,7 @@ const more=[
  ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',19,11,4.9,.2],
  ['Ashton Arch',28,-29,-1.476,.14,'George Holt Ashton Street'],
  ['Thompson Yates & Johnstone',10,18,0,.11],
- ['Electrical Engineering',60,21,-1.46,.14,'Electronics'],
+ ['Electrical Engineering',69.25,20.485,-1.53,.093,'EEE Electronics 235 Ashton Street Electrical Lecture Theatre ELT Block A'],
  ['Walker Building',-43,64,.17,.1],['Metropolitan Cathedral',-64,76,2.88,.17,'crypt'],
  ['University Square',85,61,2.744,.282],['Guild Reception',41.25,114.6,-1.191,.22,'Guild Shop Mount Pleasant'],['Tesco Express',-38,62,pi+.9,.07],
  ['Greggs',-16.3,58.2,pi+.32,.07],['Subway',-8,57.2,pi+.33,.07],

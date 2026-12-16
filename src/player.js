@@ -116,7 +116,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     for (const b of buildings.grid.at(pos.x,pos.z)) {
       if (prevY >= b.top && b.top > ground && inside(b.rings,pos.x,pos.z)) ground = b.top;
     }
-    st.ground = pos.y <= ground;
+    // Stay planted on the next tread or a descending ramp. A slow frame
+    // at sprint speed can cross two treads. Jumps still use the full arc.
+    const followSteps = st.ground && prevY > ground && prevY === heightAt(x0,z0)
+      && prevY - ground <= (Math.hypot(pos.x-x0,pos.z-z0) > .37 ? .4 : .205);
+    st.ground = pos.y <= ground || followSteps;
     if (st.ground) {pos.y = ground; st.vy = 0;}
     collide();
     if(edge && !inside(edge,pos.x,pos.z)) {pos.x=x0;pos.z=z0;st.atEdge=true}

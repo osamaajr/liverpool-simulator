@@ -96,6 +96,7 @@ export function streets(buildings){
   street(roadPath,true);
   orient(0,0,0);
   slab(85,78,58,49,.011);slab(63,-9,27,108,.009);
+  orient(82.85,21.75,-1.481);slab(0,6.01,24.22,12.6,.018);
   orient(59.18,98.1,-2.1024);slab(21.976,2.47,44.15,7.9,.021);
   orient(44,-30,.095);slab(1,0,32,5,.021);
   orient(-12.9,49,Math.atan2(7.7,67));

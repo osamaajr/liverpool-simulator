@@ -3,11 +3,12 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,toPts} from '../geom.js';
+import {electricalEntrance} from './eee.js';
 import {lobby} from './quad.js';
 
 export default function ashton(data,buildings){
   const r=rng(1914),group=new T.Group(),m=new T.Matrix4(),batches=[[],[],[]];
-  const ivory=0xd9d4c6,gray=0x888688,ink=0x232f36,blue=0x223453,white=0xf4ebd6;
+  const ivory=0xd9d4c6,gray=0x888688,ink=0x232f36,white=0xf4ebd6;
   const tile=document.createElement('canvas');tile.width=512;tile.height=512;
   const g=tile.getContext('2d');
   g.fillStyle='#c3bfb5';g.fillRect(0,0,512,512);
@@ -141,51 +142,7 @@ export default function ashton(data,buildings){
             box(u,y-k/2-.14,.13,step-.36,.14,.27,0xaaa596);
           }
         }
-        if(entrance){
-          const mid=w/2;
-          // Twin metal doors backed by a shallow reception lobby, a projecting
-          // white box sign and a stone landing flanked by glass balustrades.
-          const lift=.91;
-          lobby(box,pane,mid,lift,.45,5.44,3.42,0xb0b8b6);
-          for(let i=0;i<12;i++)for(let j=0;j<4;j++)
-            box(mid+(i-5.5)*.98,.016,4.49+j*.7,.97,.032,.69,(i+j)%2?0xccc1ad:0xc1b6a4);
-          box(mid,4.13,1.06,5.93,.53,2.56,0xeeeae1);
-          sign('Electrical Engineering & Electronics',mid,4.12,2.355,5.68,.44);
-          box(mid,3.81,1.21,5.81,.084,2.06,ink);
-          box(mid,.44,1.28,9.12,.89,2.67,0xbbaca0);
-          box(mid,.868,1.31,9.25,.091,2.71,0xd0bdae);
-          for(let j=0;j<6;j++){
-            const y=.15*(j+1),z=4.79-j*.36;
-            box(mid,y/2,z-.18,9.09,y,.36,0x9d8980);
-            box(mid,y-.016,z-.06,9.15,.035,.16,0xecd8b7);
-            for(const s of [-1,0,1]){
-              if(j===0||j===5)box(mid+s*4.42,y+.47,z-.14,.047,.95,.047,0x797f7b);
-            }
-          }
-          for(const s of [-1,0,1]){
-            add(new T.BoxGeometry(.054,.057,2.37).rotateX(.395),mid+s*4.42,1.45,3.74,0xbbbcb9);
-          }
-          for(const s of [-1,1]){
-            box(mid+s*2.7,2.31,1.15,.17,3.34,2.16,0xb0b9b8);
-            for(const z of [.51,1.94])box(mid+s*2.6,2.33,z,.14,3.09,.14,0xd7d5d2);
-            box(mid+s*2.7,3.72,1.29,.18,.28,1.86,0xffffff);
-            box(mid+s*3.77,4.97,.39,.25,.35,.25,ink);
-            box(mid+s*3.77,4.92,.54,.17,.22,.14,0xffe3b2);
-            box(mid+s*6.99,.53,1.65,5.05,1.02,2.3,ivory,1);
-            pane(mid+s*7,1.54,2.81,4.91,.99);
-            pane(mid+s*4.49,1.54,1.68,2.24,.99,s*Math.PI/2);
-            for(let i=0;i<4;i++)box(mid+s*(4.5+i*1.66),1.48,2.84,.056,1.06,.06,gray);
-            box(mid+s*7,2.02,2.82,5.03,.065,.068,gray);
-            box(mid+s*4.5,2.02,1.67,.058,.065,2.39,gray);
-            blocker(mid+s*7,1.51,5.03,2.93);
-          }
-          // Two small accessible entry signs and a card reader at the doors.
-          box(mid-5.61,1.97,2.88,1.09,1.84,.16,blue);
-          for(const y of [2.38,2.18,1.78,1.69,1.6])box(mid-5.61,y,2.975,.88,.026,.04,white);
-          box(mid+2.62,2.17,1.99,.17,.32,.18,blue);
-          box(mid+2.62,2.25,2.092,.12,.046,.021,0xb4e6dc);
-          blocker(mid,2.38,9.15,4.79);
-        }
+        if(entrance)electricalEntrance({group,m,box,buildings,mid:w/2});
       }
     });
   }

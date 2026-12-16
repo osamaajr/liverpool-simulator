@@ -80,7 +80,7 @@ async function start(){
   features.updateMatrixWorld(true);
   features.traverse(o=>{o.matrixAutoUpdate=false});
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z)=>Math.max(heightAt(x,z),buildings.guildFloor(x,z));
+  const walkingSurface=(x,z)=>Math.max(heightAt(x,z),buildings.guildFloor(x,z),buildings.electricalFloor(x,z));
   const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const shade=document.createElement('canvas');shade.width=shade.height=64;
@@ -158,7 +158,7 @@ async function start(){
     }else{
       player.update(dt);
       const p=player.pos;
-      const air=Math.max(0,p.y-buildings.guildFloor(p.x,p.z));
+      const air=Math.max(0,p.y-walkingSurface(p.x,p.z));
       shadow.position.y=.056-air;
       shadow.material.opacity=1-air*.53;
       shadow.scale.setScalar(1+air*.32);
@@ -203,7 +203,7 @@ async function start(){
     }
     sky.update(camera.position);trees.update(camera.position);renderer.render(scene,camera);
   };
-  installDebug({renderer,frame,player,heightAt,info:{landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
+  installDebug({renderer,frame,player,heightAt:walkingSurface,info:{landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=false;
   let last=performance.now();

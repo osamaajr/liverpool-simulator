@@ -16,6 +16,12 @@ The Reilly Building faces the open paved square. The supplied photographs guided
 
 The curved wall, doorway recesses and timber projection share their footprint with the minimap and collision system. Raised landings, stair treads and the ramp have individual walking surfaces. The plinths, columns and rails also have collision boundaries. All sign and material graphics are drawn locally in `src/landmarks/guild-art.js`. The geometry is in `src/landmarks/guild.js`.
 
+## Electrical Engineering and Electronics, Block A
+
+The existing building and upper floors remain in place. The [Ashton Street approach](EEE%20Entrance.jpg) has five 19 cm risers based on the [AccessAble entrance survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/electrical-engineering-block-a). The survey photos, supplied street views and [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) informed the projecting landing and left-hand turn of the ramp. The model uses an estimated 6.8 m of level paving between the doors and steps. The precise ramp curve, print graphics and finishes are interpretations. No reference photographs or aerial tiles are embedded in the game.
+
+The mesh and walking surface in `src/landmarks/eee.js` share the same riser dimensions and ramp centre line. Movement tests covered all three stair lanes in both directions, the curved ramp, collisions against the rails and glass, and a jump from the 95 cm landing. The entrance remains exterior-only.
+
 ## Photographs used as visual references
 
 - [University museums](https://uolmuseums.volunteermakers.org/gallery/) and [University photograph](https://www.liverpool.ac.uk/media/livacuk/computingservices/blog/Quad-option-2.jpg) informed the spire pattern, dormers, brick bands and garden ring.
