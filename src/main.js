@@ -80,7 +80,7 @@ async function start(){
   features.updateMatrixWorld(true);
   features.traverse(o=>{o.matrixAutoUpdate=false});
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z)=>Math.max(heightAt(x,z),buildings.guildFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z));
+  const walkingSurface=(x,z)=>Math.max(heightAt(x,z),buildings.guildFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z));
   const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const shade=document.createElement('canvas');shade.width=shade.height=64;

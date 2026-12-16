@@ -19,6 +19,10 @@ The map lists 114 destinations. Pick a numbered marker or a name to travel there
 
 From the starting view, follow the right edge of the lawn past Harrison Hughes. Go through the brick arch beside the blue Brownlow Hill sign. Greggs and Subway face the exit, Tesco Express is to the right and Costa is to the left. The arch in the opposite corner of the Quadrangle leads to Ashton Street and Harold Cohen Library.
 
+Search **Alsop** for the [Brownlow Hill corner](Alsop%20Building.jpg). Cross the road and follow the Student Services windows around the building into University Square. The [glass entrance](Alsop%20Arcade.jpg) is set back beyond the Career Studio windows.
+
+Search **CTH** to face the [Central Teaching Hub](Central%20Teaching%20Hub.jpg). Walk between the lawns and past the blue sign to reach the doors. Look up under the [projecting lecture theatres](Teaching%20Hub%20Forecourt.jpg) or follow the sculpted panels to the right for the side ramp.
+
 Search **HCL** for [Harold Cohen Library](Harold%20Cohen%20Library.jpg). Follow the curved steps up from Ashton Street or approach the landing along the ramp on the left.
 
 Search **EEE** or **235** to reach the [Electrical Engineering and Electronics entrance](EEE%20Entrance.jpg) on Ashton Street. Hold **W** to climb the steps and cross the [raised landing](EEE%20Landing.jpg). The [curved ramp](EEE%20Ramp.jpg) starts to the left of the blue lecture theatre sign.

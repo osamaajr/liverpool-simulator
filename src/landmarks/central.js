@@ -1,3 +1,4 @@
+import teachingHub from './teaching-hub.js';
 import guild,{guildId} from './guild.js';
 // Liverpool's central campus. Coordinates come from the building outlines.
 // Each edge is a little elevation with x pointing right as seen from the street.
@@ -6,7 +7,7 @@ export const ids=[guildId,'w42729162','w193369808','w1589268239','w502458717','w
 export default function central(T,data,buildings) {
   const group=new T.Group(), white=0xf3eedf, ink=0x243549, steel=0x52636d, chalk=0xd7c7ae;
   const brick=0xa0543b, grey=0xc8c9c7, brass=0xbb8652;
-  // One shared texture atlas for the seven buildings. Give every region a
+  // One shared texture atlas for the remaining buildings. Give every region a
   // gutter so that labels, reflected windows and masonry survive minification.
   const page=document.createElement('canvas');
   page.width=page.height=2048;
@@ -309,31 +310,7 @@ export default function central(T,data,buildings) {
   }
   finish('School of Architecture');
 
-  // The Central Teaching Hub: ribbed precast concrete volumes over a fine,
-  // deeply sculpted ground-floor mural. The Labs join its south wall.
-  start(1,12.98,0xc4beb4);
-  for(let i=0;i<ring.length;i++){
-    edge(i);
-    if(W<2)continue;
-    band(8.64,8.62,.69,0xdadad7,.317);
-    band(4.4,.39,1.55,white,.099);
-    band(12.84,.246,1.43,0xcecbc5,.106);
-    for(let j=.18;j<W;j+=.421)box(j,8.67,.687,.067,7.99,.083,0xbebbb6);
-    const n=Math.ceil(W/1.28);
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*W/n;
-      const h=.593+random()*1.22, w=W/n;
-      box(x,1.47,.088,w-.044,2.49,.241,0xb4b1a4);
-      box(x-.091,1.77,.219,w*.641,h,.224,0xd8d8ce,(random()-.5)*.51);
-      box(x+.13,.617,.289,.791,.217,.132,0xaaa99b);
-    }
-    if(i===9||i===2||i===6){
-      const x=i===9?W*.47:W*.53;
-      entry('',x,Math.min(7,W-.84),.583);
-      sign('CENTRAL TEACHING HUB',x,5.87,.867,Math.min(13.31,W-.89),.914,'#d4d4d1','#1a3252');
-      if(i!==6)sign('LIVERPOOL',x,10.14,.867,Math.min(9.41,W-.72),1.08,'#d4d4d1','#1a3252');
-    }
-  }
+  group.add(teachingHub(T,buildings));
   start(2,17.7,0xdbd8cc);
   for(let i=0;i<4;i++){
     edge(i);
@@ -391,6 +368,6 @@ export default function central(T,data,buildings) {
     }
     band(18.19,.24,1.24,steel,.192);
   }
-  finish('Central Teaching Hub, Labs and Materials Innovation Factory');
+  finish('Central Teaching Labs and Materials Innovation Factory');
   return group;
 }

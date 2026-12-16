@@ -1,3 +1,4 @@
+import alsop from './alsop.js';
 // Modernist campus blocks. Each completed building is one indexed mesh.
 import {rng} from '../geom.js';
 export const ids=['w42729055','w86127525','w42729264','w218755384','w42729397'];
@@ -288,36 +289,6 @@ export default function physics(T,data,buildings) {
   }
   finish();
 
-  // Alsop's two western entrances are positioned at the mapped door nodes.
-  start(4);mass(-.04,15.9,white,true);
-  for(let i=0;i<ring.length;i++){
-    edge(i);if(W<4)continue;
-    const n=Math.round(W/3.15);
-    band(.34,.66,.3,grey);
-    band(4.04,.44,.48,silver);band(15.51,.58,.53,cream);
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*W/n;
-      if(i!==1||Math.abs(x-29.25)>3.8&&Math.abs(x-43.95)>2.5)
-        ribbon(x,2.27,W/n-.45,2.83,2,.08);
-      for(let k=0;k<3;k++){
-        const y=6.24+k*3.72;
-        ribbon(x,y,W/n-.73,2.46,2,.08);
-        box(x,y+.58,.195,W/n-.73,.084,.08,cream);
-        box(x,y-1.33,.12,W/n-.45,.18,.38,cream);
-        for(const s of [-1,1])box(x+s*(W/n-.73)/2,y,.153,.094,2.58,.22,silver);
-      }
-      if(j%3===0)box(x-W/n/2,9.94,.12,.32,11.04,.32,0x914c3a);
-    }
-    if(i===1){
-      lobby('A L S O P   B U I L D I N G',29.25,6.12,2.2,silver);
-      lobby('Student Support',43.95,3.39,1.13,carbon);
-      for(const j of [25.93,32.57]){
-        box(j,1.65,1.89,.31,3.31,.36,carbon,true);obstacle(j,1.89,.31,.36,3.31);
-      }
-      for(let k=0;k<4;k++)box(29.25,3.68+k*.12,1.04,6.84,.058,2.18,bronze,true);
-    }
-    if(i===2)sign('ALSOP BUILDING',W/2,4.14,.49,6.55,.64);
-  }
-  finish();
+  root.add(alsop(T,buildings));
   return root;
 }

@@ -1,3 +1,4 @@
+import {line,exterior} from './exterior.js';
 import {guildArt} from './guild-art.js';
 import {rng} from '../geom.js';
 
@@ -5,11 +6,6 @@ export const guildId='w42729347';
 // The north and west return walls meet at the stone corner. The old outline
 // zigzagged across the entrance apron and included a single full-height box.
 const A=[96.2,91.9],B=[60.5,82.7],C=[57.1,96.9],D=[59.18,98.1],F=[37.02,135.78];
-function line(a,b) {
-  const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  const dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len;
-  return {len,angle:Math.atan2(-dz,dx),xy:(x,z)=>[a[0]+x*dx-z*dz,a[1]+x*dz+z*dx]};
-}
 const front=line(A,B),side=line(B,C),west=line(D,F);
 const rounded=(x,r,z,span)=>Array.from({length:17},(_,i)=>{
   const a=span*(i/8-1);return front.xy(x+r*Math.sin(a),z+r*Math.cos(a));
@@ -23,112 +19,13 @@ export function guildFootprint(r){
   return [...r.slice(0,4),...outline.reverse().flat(),...r.slice(30)];
 }
 export default function guild(T,buildings){
-  const {paint,panes,brick,timber,art,decals,soft}=guildArt(T);
-  const root=new T.Group(),rand=rng(1910),pi=Math.PI;
+  const materials=guildArt(T),{paint,brick,timber,art,decals,soft}=materials;
+  const rand=rng(1910),pi=Math.PI;
   const masonry=0xa45e49,darkBrick=0x864636,soot=0x6d3b33,cream=0xe7dcc6,
     stone=0xbeb19d,ivory=0xf5f2e8,shadow=0x65584d,iron=0x24282b,steel=0x989fa1,black=0x131e27;
-  const matrix=new T.Matrix4(),m=new T.Matrix4(),normal=new T.Matrix3(),v=new T.Vector3(),n=new T.Vector3(),c=new T.Color();
-  const cube=new T.BoxGeometry(),sheet=new T.PlaneGeometry(),pole=new T.CylinderGeometry(1,1,1,8);
-  const round=new T.CylinderGeometry(1,1,1,24),ring=new T.TorusGeometry(1,.053,5,20);
-  const up=new T.Vector3(0,1,0),dir=new T.Vector3(),rot=new T.Quaternion(),sca=new T.Vector3(),ctr=new T.Vector3();
-  const batches=new Map();
-  function orient(frame){
-    const [x,z]=frame.xy(0,0);
-    matrix.makeRotationY(frame.angle).setPosition(x,0,z);
-  }
-  function local(x,z,a,draw){
-    const save=matrix.clone();
-    matrix.multiply(new T.Matrix4().makeRotationY(a).setPosition(x,0,z));
-    draw();matrix.copy(save);
-  }
-  function batch(material){
-    if(!batches.has(material))batches.set(material,{p:[],n:[],c:[],u:[],i:[]});
-    return batches.get(material);
-  }
-  function finish(name){
-    for(const [mat,b] of batches){
-      const geo=new T.BufferGeometry();
-      for(const [k,val,size] of [['position',b.p,3],['normal',b.n,3],['color',b.c,3],['uv',b.u,2]])
-        geo.setAttribute(k,new T.Float32BufferAttribute(val,size));
-      geo.setIndex(b.i);
-      const mesh=new T.Mesh(geo,mat);mesh.name=name;root.add(mesh);
-    }
-    batches.clear();
-  }
-  function solid(g,x,y,z,w,h,d,color,mat=paint,rect=null,q=null){
-    if(w<=0||d<=0||h<=0)return;
-    if(q)m.compose(ctr.set(x,y,z),q,sca.set(w,h,d));
-    else m.makeScale(w,h,d).setPosition(x,y,z);
-    m.premultiply(matrix);normal.getNormalMatrix(m);c.set(color);
-    const b=batch(mat),offset=b.p.length/3,a=g.attributes;
-    for(let j=0;j<a.position.count;j++){
-      v.fromBufferAttribute(a.position,j).applyMatrix4(m);
-      n.fromBufferAttribute(a.normal,j).applyNormalMatrix(normal);
-      const gain=n.y<-.7 ? .54 : 1;
-      b.p.push(v.x,v.y,v.z);b.n.push(n.x,n.y,n.z);b.c.push(c.r*gain,c.g*gain,c.b*gain);
-      const u=a.uv.getX(j),t=a.uv.getY(j);
-      if(rect)b.u.push(rect[0]+u*rect[2],rect[1]+t*rect[3]);
-      else if(mat===panes)b.u.push(u,t);
-      else if(mat===brick||mat===timber){
-        const side=Math.abs(a.normal.getX(j))>.5;
-        b.u.push((u*(side?d:w)+x)/(mat===brick?4.72:5.12),(y+(t-.5)*h)/(mat===brick?2.56:2.42));
-      }else b.u.push(0,0);
-      if(!g.index)b.i.push(offset+j);
-    }
-    if(g.index)for(const id of g.index.array)b.i.push(offset+id);
-  }
-  function box(x,y,z,w,h,d,col,mat){solid(cube,x,y,z,w,h,d,col,mat)}
-  function piece(x,y,z,w,h,d,col,angle){solid(cube,x,y,z,w,h,d,col,paint,null,rot.setFromAxisAngle(dir.set(0,0,1),angle))}
-  function face(x,y,z,w,h,tile,col=0xffffff){solid(sheet,x,y,z,w,h,1,col,decals,tile)}
-  const full=[0,0,1,1];
-  function overhang(x,y,z,w,h){
-    solid(sheet,x,y-h/2,z,w,h,1,0xffffff,soft,full);
-  }
-  function contact(x,y,z,w,d){
-    solid(sheet,x,y,z+d/2,w,d,1,0xffffff,soft,full,rot.setFromAxisAngle(dir.set(1,0,0),-pi/2));
-  }
-  function glass(x,y,z,w,h,tint=0xa5c0c7){solid(sheet,x,y,z,w,h,1,tint,panes)}
-  function label(str,x,y,z,w,h,colour=ivory,serif=true){
-    const t=art.text(str,serif);
-    face(x+.016,y-.021,z-.016,w,h,t,0x40372f);face(x,y,z,w,h,t,colour);
-  }
-  function rod(x,y,z,X,Y,Z,r,col){
-    dir.set(X-x,Y-y,Z-z);const length=dir.length();
-    if(length>.0001)solid(pole,(x+X)/2,(y+Y)/2,(z+Z)/2,r,length,r,col,paint,null,rot.setFromUnitVectors(up,dir.normalize()));
-  }
-  function post(x,y,z,r,h,col){solid(round,x,y,z,r,h,r,col)}
-  function ellipse(x,y,z,w,h,col){solid(ring,x,y,z,w,h,.65,col)}
-  // The +z side of each component faces out. Curved bands are sealed at
-  // both ends and the banner UV runs the entire arc without repeating.
-  function arc(x,z,r,extent,y0,y1,depth,col,mat=paint,tex=null,count=32){
-    const b=batch(mat),base=b.p.length/3;
-    c.set(col);
-    const length=r*extent*2;
-    for(let i=0;i<=count;i++){
-      const u=i/count,a=(2*u-1)*extent,s=Math.sin(a),t=Math.cos(a);
-      for(const [k,h,nx,ny,nz] of [[r,y0,s,0,t],[r,y1,s,0,t],[r,y1,0,1,0],[r-depth,y1,0,1,0],
-          [r-depth,y1,-s,0,-t],[r-depth,y0,-s,0,-t],[r-depth,y0,0,-1,0],[r,y0,0,-1,0]]){
-        v.set(x+k*s,h,z+k*t).applyMatrix4(matrix);n.set(nx,ny,nz).transformDirection(matrix);
-        const gain=n.y<-.7 ? .54 : 1;
-        b.p.push(v.x,v.y,v.z);b.n.push(n.x,n.y,n.z);b.c.push(c.r*gain,c.g*gain,c.b*gain);
-        b.u.push(tex?tex[0]+tex[2]*u:length*u/4.72,tex?tex[1]+(h===y1?tex[3]:0):h/2.56);
-      }
-      if(i)for(let j=0;j<(tex?2:8);j+=2){
-        const a=base+(i-1)*8+j;b.i.push(a,a+8,a+9,a,a+9,a+1);
-      }
-    }
-    if(!tex){
-      const a=base+count*8;
-      b.i.push(base,base+1,base+4,base,base+4,base+5,a,a+5,a+4,a,a+4,a+1);
-    }
-  }
-  function obstacle(x,z,w,d,h,base=0){
-    const outline=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>{
-      v.set(x+w*s/2,0,z+d*t/2).applyMatrix4(matrix);return [v.x,v.z];
-    });
-    const X=outline.map(a=>a[0]),Z=outline.map(a=>a[1]);
-    buildings.grid.add({base,top:h,rings:[outline]},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
-  }
+  const {root,matrix,orient,local,finish,solid,box,piece,face,full,overhang,contact,
+    glass,label,rod,post,ellipse,arc,obstacle}=exterior(T,buildings,materials);
+  const v=new T.Vector3();
   const floors=[];
   function landing(x,z,w,d,h,slope=0){
     const inv=matrix.clone().invert();

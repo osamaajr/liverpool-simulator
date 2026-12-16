@@ -166,7 +166,9 @@ export function details(data,buildings,custom){
         if((Xp>83&&Xp<192&&Zp>364&&Zp<446)||!outsideCore(Xp,Zp)||!inside([data.edge],Xp,Zp)||occupied(Xp,Zp,4.8)||roads.some(([u,v])=>(Xp-u)**2+(Zp-v)**2<9**2))continue;
         // Keep the Guild forecourt clear for the actual steps, shelter and planting.
         const guildStreet=main&&Zp>94&&Zp<131&&Math.abs(Xp-54+.59*(Zp-96))<4;
-        if(guildStreet){
+        // The Teaching Hub forecourt has bespoke lights, seats and planting.
+        const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
+        if(guildStreet||hubCourt){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }
@@ -187,7 +189,7 @@ export function details(data,buildings,custom){
           buildings.grid.add({rings:[corners],base:0,top:.9},Xp-4,Zp-4,Xp+4,Zp+4);
         }
         const tx=Xp+dx*5-dz*1.6*side,tz=Zp+dz*5+dx*1.6*side;
-        if(!occupied(tx,tz,3)&&r()<.62)planted.push(tx,tz);
+        if(!occupied(tx,tz,3)&&r()<.62&&!(tx>230&&tx<269&&tz>111&&tz<143))planted.push(tx,tz);
       }
     }
   }

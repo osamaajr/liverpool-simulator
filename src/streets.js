@@ -1,4 +1,6 @@
-// Keep the two archways open at street level, both in the collision grid and on the radar.
+// Street-level outlines for walkable arches, arcades and projecting upper floors.
+import {hubGround,hubPaving} from './landmarks/teaching-hub.js';
+import {alsopGround} from './landmarks/alsop.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng} from './geom.js';
@@ -7,6 +9,8 @@ import {surface} from './garden.js';
 
 export function openPassages(data){
   const wings={
+    w42729397:[alsopGround],
+    w42729162:[hubGround],
     [guildId]:[guildFootprint(data.buildings.find(b=>b.id===guildId).rings[0])],
     w264213447:[
       [55.8,19.2,57.1,38.1,56.2,40.1,54.1,41.3,-4.31,48.01,-6.19,31.64,34.1,26.7,33.6,20.8],
@@ -18,6 +22,8 @@ export function openPassages(data){
     ]
   };
   return {...data,buildings:data.buildings.flatMap(b=>wings[b.id]?.map(r=>({...b,rings:[r]}))??[b]),
+    // Also mask the camera-following grass beneath the two paved approaches.
+    areas:[...data.areas,{k:'paving',rings:[hubPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
