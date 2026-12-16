@@ -6,7 +6,7 @@ The camera follows a student in a navy varsity jacket with an ochre backpack. A 
 
 The centre of the local coordinate system is 53.4064862, −2.96705525. One unit is a metre, with east along positive X and south along positive Z. The [university campus map](https://www.liverpool.ac.uk/media/livacuk/maps/campus-map.pdf) guided coverage of the north, central and south districts. Building outlines, roads and paths use [OpenStreetMap](https://www.openstreetmap.org/copyright). The playable polygon spans about 740 m east to west and 1.2 km north to south. Within it, 81 of the 165 mapped building footprints have custom models. This count includes residences, neighbouring landmarks, individual wings and the garden pavilion. The remaining footprints use shared architectural rules. A further 398 simpler footprints provide a grey backdrop.
 
-The [Victoria Building](https://www.openstreetmap.org/way/264213447) is the principal model. Height, clock placement, roof pitches and fenestration are visual estimates. The clock shows a fixed time. The terrain is flat, with exterior exploration only. The wider Brownlow Hill arch has an opening about 8.2 m wide. This is a design choice for the game. It has not been measured on site.
+The [Victoria Building](https://www.openstreetmap.org/way/264213447) is the principal model. Height, clock placement, roof pitches and fenestration are visual estimates. The clock shows a fixed time. The streets use a level base, with individual walkable changes in height at entrances. Exploration is outdoors. The wider Brownlow Hill arch has an opening about 8.2 m wide. This is a design choice for the game. It has not been measured on site.
 
 The layout follows the city-centre campus. Some mapped buildings serve several departments. Some entrances, current refurbishment details, garden planting, nameplates and street furniture are inferred. The boundary is for gameplay and does not represent legal ownership or public access rights.
 
@@ -14,7 +14,15 @@ The layout follows the city-centre campus. Some mapped buildings serve several d
 
 The Reilly Building faces the open paved square. The supplied photographs guided the bowed brick bays, the recessed upper portico, the right-hand crest and the separate frontage on Mount Pleasant. The [Historic England listing](https://historicengland.org.uk/listing/the-list/list-entry/1068368) helped identify the two brick columns, the Gilmour Hall inscription and the six round windows on the Bedford Street elevation. The dimensions, banner artwork, shop graphics and details on unphotographed walls are estimates.
 
-The curved wall, doorway recesses and timber projection share their footprint with the minimap and collision system. Raised landings, stair treads and the ramp have individual walking surfaces. The plinths, columns and rails also have collision boundaries. All sign and material graphics are drawn locally in `src/landmarks/guild-art.js`. The geometry is in `src/landmarks/guild.js`.
+The curved wall, doorway recesses and timber projection share their footprint with the minimap and collision system. Raised landings, stair treads and the ramp have individual walking surfaces. The plinths, columns and rails also have collision boundaries. The main frontage uses `src/landmarks/guild.js` and `src/landmarks/guild-art.js`.
+
+## Mount Pleasant
+
+The supplied street views guided the relative heights and setbacks from Brownlow Hill to the Hart access road. The footprint follows the windows under the projecting Foundation floors and turns into the café courtyard on the opposite side. The signs and glass graphics are drawn in `src/landmarks/pleasant-art.js`. A single cube map captured at startup reflects the modelled buildings as the viewing angle changes. It is a fixed viewpoint, so reflected distances are approximate.
+
+The terrain, paving and movement code share the recess outlines in `src/landmarks/mount-pleasant.js`. The Career Studio landing sits 0.335 m below the pavement. The Guild Shop is 0.59 m lower, served by five steps and a separate ramp. The eight steps at the Foundation service court descend 1.26 m. These dimensions were estimated from the views. The roadway uses the campus base level throughout.
+
+The offline build was checked by running the road from the junction, walking the café frontage, approaching Hart, and testing the Guild Shop stairs and ramp in both directions. The entrance tests also covered the straight and curved approaches at Career Studio and the lower Foundation stairs.
 
 ## Alsop Building and Central Teaching Hub
 
@@ -24,7 +32,7 @@ The [Central Teaching Hub](Central%20Teaching%20Hub.jpg) faces the pedestrian co
 
 The models use the mapped corners and [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) for orientation. Dimensions, individual relief shapes, roof equipment and less visible elevations are visual estimates. The simulator draws the window graphics, textures and signs locally. Both ground outlines are shared by the map and collision system, so the player can walk beneath the upper storeys.
 
-The offline build was tested by walking and running to both main entrances, crossing under the overhangs, and taking the Hub side ramp in both directions. The map searches for **Alsop** and **CTH** were checked in Chrome. The half-metre connectivity test reached all 114 destinations from the Quadrangle.
+The offline build was tested by walking and running to both main entrances, crossing under the overhangs, and taking the Hub side ramp in both directions. The map searches for **Alsop** and **CTH** were checked in Chrome. The half-metre connectivity test reached all destinations from the Quadrangle.
 
 ## Electrical Engineering and Electronics, Block A
 
@@ -92,7 +100,7 @@ New building geometry is batched by building or district and materials share tex
 
 ### Checks for the city-centre build
 
-The local HTML was tested in desktop Chrome. All 28 numbered map destinations rendered with a full third-person view and no WebGL errors. All 114 named arrivals passed position and camera checks. A flood fill on a half-metre grid with clearance samples reached each map point from the Quadrangle. This checks ground-level connectivity at sampled points. It cannot rule out every possible snag on scenery.
+The local HTML was tested in desktop Chrome. All 28 numbered map destinations rendered with a full third-person view and no WebGL errors. All 118 named arrivals passed position and camera checks. A flood fill on a half-metre grid with clearance samples reached each map point from the Quadrangle. This checks ground-level connectivity at sampled points. It cannot rule out every possible snag on scenery.
 
 The Guild tests crossed 34 metres of the open square and followed the steps to Reilly, the Mount Pleasant corner door, all three reception door pairs and the Guild Shop. The shop ramp and top opening were tested separately. The character stopped at the railings and curved brickwork in the approach tests. The three Guild map views were checked by searching for each destination and pressing Enter.
 

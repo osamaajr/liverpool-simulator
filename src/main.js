@@ -1,3 +1,7 @@
+import {foundationBuilding} from './landmarks/foundation.js';
+import {hartBuilding} from './landmarks/hart.js';
+import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
+import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
 import pembroke,{ids as pembrokeIds} from './landmarks/pembroke.js';
 import chatham,{ids as chathamIds} from './landmarks/chatham.js';
@@ -44,7 +48,7 @@ async function start(){
   resize();addEventListener('resize',resize);
   const field=makeHeightField(data.terrain),{heightAt}=field;
   const ground=paintGround(data,field,renderer);
-  const floor=campusFloor(ground.texture,field),grass=grassPatch(ground.texture,field);
+  const floor=campusFloor(ground.texture,field,cuts),grass=grassPatch(ground.texture,field);
   const ids=[
     'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',
@@ -59,7 +63,7 @@ async function start(){
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const decor=details(data,buildings,custom);
-  const trees=buildTrees({...data,trees:toPts([...data.trees,...decor.planted,...grove]).filter(([x,z])=>!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const trees=buildTrees({...data,trees:toPts([...data.trees,...decor.planted,...grove,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -74,13 +78,17 @@ async function start(){
   const east=ashton(data,buildings);
   const districts=[labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
     .map(build=>build(T,data,buildings));
+  features.add(foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   features.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.isMeshBasicMaterial&&!o.material.transparent;o.receiveShadow=true}});
   scene.add(features);
   features.updateMatrixWorld(true);
   features.traverse(o=>{o.matrixAutoUpdate=false});
+  road.visible=false;
+  captureStreet(T,renderer,scene,sky);
+  road.visible=true;
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z)=>Math.max(heightAt(x,z),buildings.guildFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z));
+  const walkingSurface=(x,z)=>streetLevel(x,z)??Math.max(heightAt(x,z),buildings.guildFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z));
   const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const shade=document.createElement('canvas');shade.width=shade.height=64;
@@ -183,7 +191,7 @@ async function start(){
     // The shops can be seen from deep in the Quadrangle through the wider vault.
     retail.visible=true;
     const outside=renderer.shadowMap.needsUpdate||z>15||x<-20||x>28||camera.position.y>8;
-    grass.visible=camera.position.y<7&&!(x>-155&&x<112&&z>-64&&z<90);
+    grass.visible=camera.position.y<7&&!(x>-155&&x<112&&z>-64&&z<90)&&!(x>0&&x<83&&z>75&&z<163);
     road.visible=true;
     east.visible=outside||z<-16;
     streetTrees.visible=outside;

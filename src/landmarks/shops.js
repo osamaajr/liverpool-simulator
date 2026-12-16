@@ -117,8 +117,8 @@ export default function shops(T, buildings) {
     if(k===3)k=1; // reserve bottom-right square of the glazing atlas for the planting
     decal(x,y,z,w,h,[1024+k%2*512,Math.floor(k/2)*512,512,512]);
   }
-  // Eighteen metre office block with limestone returns and a curved curtain wall.
-  const outline=[[0,0],[78.76,0],[83.54,2.33],[87.17,9.66],[88.03,16.5],[86.58,25.29],[81.38,33.28],[64.12,33.82],[63.76,14.97],[.24,15.42]];
+  // The curved corner and its recessed entrance are built in foundation.js.
+  const outline=[[0,0],[78.76,0],[78.76,14.97],[63.76,14.97],[.24,15.42]];
   const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)));
   add(new T.ExtrudeGeometry(shape,{depth:18.75,bevelEnabled:false}).rotateX(-Math.PI/2),stone,1);
   box(39.4,18.82,7.5,78.9,.24,15.1,cap);
@@ -148,25 +148,13 @@ export default function shops(T, buildings) {
     box(x,11.55,-.24,.54,14.2,.58,stone,true);
     box(x,11.55,-.54,.53,14.2,.035,0xe7ddca,true);
   }
-  face(62,0);offices(16.7,9);
-  for(const u of [0,16.5])box(u,9.4,-.23,.8,18.8,.53,stone,true);
+  face(62,0);offices(10.22,6);
+  for(const u of [0,10.22])box(u,9.4,-.23,.8,18.8,.53,stone,true);
   for(let i=1;i<outline.length;i++){
     const [x,z]=outline[i],[x2,z2]=outline[(i+1)%outline.length],w=Math.hypot(x2-x,z2-z);
     face(x,z,-Math.atan2(z2-z,x2-x));
-    if(i<=5){
-      for(let level=0;level<5;level++){
-        const y=level===0?2.08:5.98+(level-1)*3.45,h=level===0?4.08:3.05;
-        const n=Math.ceil(w/1.84);
-        box(w/2,y,-.1,w,h,.2,dark);
-        for(let j=0;j<n;j++){
-          pane((j+.5)*w/n,y,-.209,w/n-.04,h);
-          box(j*w/n,y,-.22,.064,h,.08,base)
-        }
-        box(w/2,y+h/2+.2,-.17,w+.22,.39,.45,0xc2c5c3);
-      }
-      box(w/2,18.48,-.12,w+.05,.067,.06,base);
-      box(0,18.27,-.13,.055,.52,.05,base);
-    }else if(i<9){
+    if(i<=2)continue;
+    if(i===3){
       offices(w,Math.ceil(w/2));
       for(let j=0;j<w/2-1;j++)pane(1.3+2*j,2,-.04,1.74,2.97);
       for(let j=0;j<w/7;j++)box(.37+7*j,9.4,-.19,.54,18.8,.4,stone,true)
@@ -179,14 +167,14 @@ export default function shops(T, buildings) {
     }
   }
   face(0,0);
-  box(39.4,4.47,-.39,78.8,.3,1.09,silver);
-  box(39.4,4.27,-.33,78.8,.1,.88,dark);
+  box(36,4.47,-.39,72,.3,1.09,silver);
+  box(36,4.27,-.33,72,.1,.88,dark);
   const stores=[
     [1.25,30.11,0x143c79,11,7.75],
     [30.11,38.28,0x05649e,35,7.55],
     [38.28,45.23,0x097335,41,6.46],
     [45.23,55.48,0x72132f,50,7.8],
-    [55.48,78.14,0x1c324b,67,8.2]
+    [55.48,71.89,0x1c324b,67,8.2]
   ];
   stores.forEach(([a,b,color,entry,label],idx)=>{
     const width=b-a,mid=(a+b)/2;

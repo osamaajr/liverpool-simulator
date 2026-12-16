@@ -1,3 +1,6 @@
+import {court,reception as west,tower,shopDepth,ramp} from './mount-pleasant.js';
+import {unionBrew} from './brew.js';
+import {campusArt} from './campus-art.js';
 import {line,exterior} from './exterior.js';
 import {guildArt} from './guild-art.js';
 import {rng} from '../geom.js';
@@ -5,8 +8,8 @@ import {rng} from '../geom.js';
 export const guildId='w42729347';
 // The north and west return walls meet at the stone corner. The old outline
 // zigzagged across the entrance apron and included a single full-height box.
-const A=[96.2,91.9],B=[60.5,82.7],C=[57.1,96.9],D=[59.18,98.1],F=[37.02,135.78];
-const front=line(A,B),side=line(B,C),west=line(D,F);
+const A=[96.2,91.9],B=[60.5,82.7],C=[57.1,96.9],F=west.xy(west.len,0);
+const front=line(A,B),side=line(B,C);
 const rounded=(x,r,z,span)=>Array.from({length:17},(_,i)=>{
   const a=span*(i/8-1);return front.xy(x+r*Math.sin(a),z+r*Math.cos(a));
 });
@@ -14,7 +17,7 @@ const L=front.len,port=17.78,bays=[9.12,26.44],R=3.63,back=-1.24,sweep=Math.acos
 const doorPath=[[-4.82,0],[-4.82,2.29],[-1.06,2.29],[-1.06,1.18],[1.06,1.18],[1.06,2.29],[4.82,2.29],[4.82,0]].map(([x,z])=>front.xy(port+x,z));
 const streetPath=[[0,0],[3.37,0],[3.37,-.89],[15.22,-.89],[15.22,1.71],[19.74,1.71],[19.74,0],[west.len,0]].map(([x,z])=>west.xy(x,z));
 export function guildFootprint(r){
-  const outline=[A,...rounded(bays[0],R,back,sweep),...doorPath,...rounded(bays[1],R,back,sweep),B,C,...streetPath];
+  const outline=[A,...rounded(bays[0],R,back,sweep),...doorPath,...rounded(bays[1],R,back,sweep),B,...tower.map(p=>court.xy(...p)),...streetPath];
   // Ring starts at the south-east corner and follows the outer perimeter.
   return [...r.slice(0,4),...outline.reverse().flat(),...r.slice(30)];
 }
@@ -24,7 +27,7 @@ export default function guild(T,buildings){
   const masonry=0xa45e49,darkBrick=0x864636,soot=0x6d3b33,cream=0xe7dcc6,
     stone=0xbeb19d,ivory=0xf5f2e8,shadow=0x65584d,iron=0x24282b,steel=0x989fa1,black=0x131e27;
   const {root,matrix,orient,local,finish,solid,box,piece,face,full,overhang,contact,
-    glass,label,rod,post,ellipse,arc,obstacle}=exterior(T,buildings,materials);
+    glass,label,rod,post,ellipse,arc,obstacle,profile}=exterior(T,buildings,materials);
   const v=new T.Vector3();
   const floors=[];
   function landing(x,z,w,d,h,slope=0){
@@ -54,7 +57,7 @@ export default function guild(T,buildings){
       rod(x,y,z,x,y+h,z,r,metal);post(x,y+.039,z,r*1.82,.075,metal);
     }
     for(const k of [.5,1])rod(x0,y0+h*k,z0,x1,y1+h*k,z1,r,metal);
-    if(gap>1)obstacle((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)+.063,Math.abs(z1-z0)+.063,h+Math.min(y0,y1));
+    if(gap>1)obstacle((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)+.063,Math.abs(z1-z0)+.063,h+Math.max(y0,y1),Math.min(0,y0,y1));
   }
   function roof(outline,h,col){
     const s=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)));
@@ -447,7 +450,7 @@ export default function guild(T,buildings){
     // Reception is cut back into the building. Model the floor and displays
     // behind the glass so they move relative to the doors when passing by.
     box(width/2,2.234,-4.31,width,4.522,.25,0x3e4142);
-    box(width/2,.193,-1.883,width,.38,4.697,0xb0aaa0);
+    box(9.855,.193,-1.883,19.71,.38,4.697,0xb0aaa0);
     box(8.55,4.813,-1.476,17.5,.22,5.41,0x96958d);
     box(.089,2.322,-2.091,.175,4.492,4.33,0x607782);
     box(15.366,2.322,-2.091,.194,4.492,4.33,0x534b43);
@@ -552,6 +555,7 @@ export default function guild(T,buildings){
     }
     // Guild Shop and low glazed strip stretching south along Mount Pleasant.
     const shopStart=19.753,shopWidth=width-shopStart,mid=(shopStart+width)/2;
+    matrix.elements[13]=-.39-shopDepth;
     box(mid,4.074,-.703,shopWidth,1.198,1.798,0x959c9d);
     box(mid,4.736,-.018,shopWidth+.148,.191,.647,iron);
     box(mid,.622,.002,shopWidth,.488,.246,steel);
@@ -575,16 +579,17 @@ export default function guild(T,buildings){
     for(const x of [23.49,33.34])face(x,2.069,.162,1.846,2.754,art.shopSign);
     for(const x of [27.152,36.053])face(x,2.094,.163,5.249,2.736,art.shop);
     for(let i=0;i<9;i++)box(24.44+i*.586,2.123,.183,.039,2.787,.1,silver);
+    matrix.elements[13]=0;
     // Stone apron, three shallow steps and the long ramp into the shop.
     box(9.946,.185,.653,19.9,.408,3.827,0xb1ab9e);
     for(let j=0;j<19;j++)box(3.747+j*.602,.391,.931,.012,.008,3.161,0x897f74);
     for(let j=0;j<4;j++)box(9.461,.392,.258+j*.602,11.988,.006,.013,0x897f74);
     for(const y of [.068,.106,.144])box(9.477,.023,3.677+y,11.51,.012,.023,0xbba655);
-    landing(9.946,.653,19.9,3.827,.39);
-    stairs(11.681,2.552,16.35,.39,3);
+    landing(9.946,.653,19.58,3.827,.39);
+    stairs(11.596,2.552,16.2,.39,3);
     contact(11.681,.036,3.601,16.355,.353);
-    contact(mid,.409,.143,shopWidth,.659);
-    overhang(mid,3.457,.227,shopWidth,.637);
+    contact(mid,-shopDepth+.018,.143,shopWidth,.659);
+    overhang(mid,2.477,.227,shopWidth,.637);
     for(const x of [3.577,7.39,11.309,15.331]){
       rail(x,.473,x,2.526,.396,.396,.895,steel,1.26,.035);
       rail(x,2.526,x,3.709,.396,.013,.895,steel,1.51,.035);
@@ -592,17 +597,38 @@ export default function guild(T,buildings){
     box(1.704,.19,2.981,3.438,.434,1.129,shadow);
     landing(1.704,2.981,3.438,1.129,.407);
     rail(.238,3.49,3.357,3.49,.43,.43,.94,iron,1.14);
-    box(mid,.166,.922,shopWidth,.452,2.087,0x807a72);
-    landing(mid,.922,shopWidth,2.087,.395);
-    rail(shopStart+2.557,1.923,29.853,1.923,.41,.41,1.031,steel,1.34);
-    stairs(31.052,1.957,2.41,.395,3);
-    rail(32.284,1.923,width-.25,1.923,.41,.41,1.031,steel,1.34);
-    const len=9.051;
-    piece(shopStart+len/2,0,2.82,len,.392,1.693,stone,-Math.atan(.394/len));
-    // The ramp deck is thin so the slope starts flush at the pavement.
-    piece(shopStart+len/2,.179,2.82,len,.042,1.693,cream,-Math.atan(.394/len));
-    landing(shopStart+len/2,2.82,len,1.693,.2,-.394/len);
-    rail(shopStart,3.666,shopStart+len,3.666,.415,.017,.91,steel,1.21);
+    // Shop doors are below the footway. Five risers and a side ramp
+    // meet on a shared landing behind the guard rails.
+    box(mid,-shopDepth-.093,.871,shopWidth,.186,2.196,0x989288);
+    box(mid,-.45,-.2,shopWidth,.9,.24,shadow);
+    for(let j=0;j<40;j++)box(shopStart+j*.6,-shopDepth+.001,.87,.014,.006,2.17,shadow);
+    for(const x of [shopStart,width])box(x,-.304,1.811,.062,.659,3.95,stone);
+    const {foot,head,stairs:first}=ramp,len=head-foot,run=width-first;
+    box((foot+shopStart)/2,-shopDepth-.083,2.835,foot-shopStart+.011,.166,1.784,stone);
+    box((first+head)/2,-.319,2.835,first-head+.012,.638,1.784,stone);
+    piece((foot+head)/2,-shopDepth/2-.08,2.835,Math.hypot(len,shopDepth)+.03,.16,1.775,stone,Math.atan(shopDepth/len));
+    box((foot+first)/2,-.33,1.957,first-foot,.658,.063,shadow);
+    for(let j=0;j<5;j++){
+      const y=-shopDepth*(1-j/5),z=1.95+j*.36;
+      box(first+run/2,y-.334,z+.18,run,.668,.363,stone);
+      box(first+run/2,y-.011,z+.032,run,.031,.071,cream);
+    }
+    rail(shopStart,3.68,foot,3.68,0,0,1.016,steel,1.25);
+    rail(foot,3.68,head,3.68,0,0,1.016,steel,1.25);
+    rail(foot,1.927,first,1.927,0,0,1.016,steel,1.32);
+    for(const z of [1.927,3.68]){
+      rod(foot,.86-shopDepth,z,head,.86,z,.032,steel);
+      rod(foot,.33-shopDepth,z,head,.33,z,.024,steel);
+    }
+    for(const x of [first,32.41,38.047,width-.212]){
+      rail(x,1.72,x,3.82,-shopDepth,.017,.991,steel,1.12);
+    }
+    box(19.76,-.092,2.681,.17,1.03,2.237,shadow,brick);
+    // A planted bed separates the timber blade from the upper path.
+    box(19.998,.222,4.381,6.664,.405,1.158,0x554a42,brick);
+    obstacle(19.998,4.381,6.67,1.157,.488);
+    const bush=new T.IcosahedronGeometry(1,0);
+    for(let j=0;j<128;j++)solid(bush,16.982+rand()*6.022,.474,4.06+rand()*.61,.212,.103+rand()*.334,.176,j%2?0xc1bf9e:0xb9cd92,campusArt(T).shrub);
     // Low dark planters along the outer edge of the shop.
     for(const x of [35.21,41.06]){
       box(x,.364,3.98,5.428,.755,1.421,0x493f38,brick);
@@ -615,31 +641,18 @@ export default function guild(T,buildings){
         if(j%3===0)solid(tuft,p,1.147,t,.064,.074,.065,j%2?0xf4edca:0xdfac5c);
       }
     }
-    // Road-facing bus stop. Leave an unobstructed path along the shop doors.
-    const stop=3.146;
-    for(const x of [stop-1.451,stop+1.451]){
-      post(x,1.411,5.21,.051,2.822,0xd2a430);obstacle(x,5.21,.137,.137,2.849);
-    }
-    box(stop,2.794,5.21,3.139,.146,1.119,0xf0be34);
-    box(stop,2.903,5.21,3.185,.075,1.238,steel);
-    glass(stop,1.432,5.176,2.812,2.477);
-    box(stop,.48,5.306,2.741,.102,.393,0x947157);
-    obstacle(stop,5.277,2.904,.467,2.8);
-    box(stop,2.542,5.714,3.053,.345,.129,0x223553);
-    face(stop,2.536,5.787,2.86,.289,art.text('Mount Pleasant',false),ivory);
-    box(stop+1.277,1.742,5.321,.375,.587,.117,steel);
-    box(stop+1.277,1.742,5.393,.33,.535,.044,ivory);
-    for(let j=0;j<11;j++)box(stop+1.273,1.955-j*.042,5.423,.271,.014,.021,iron);
+    for(const x of [35.21,41.06])box(x,1.011,3.971,5.378,.82,1.371,0xa1be82,campusArt(T).shrub);
     finish('Liverpool Guild · reception, ramp and Guild Shop');
   }
   function rear(){
     // The hall is set well behind the low shop roof. Retain the actual
     // perimeter along the service court and the Bedford Street side.
-    const E=west.xy(0,-12),G=west.xy(west.len,-12);
+    const E=court.xy(.51,-12.3),G=west.xy(west.len,-12);
     const J=[92.9,131.2],K=[94.4,131.2],M=[93.5,143.9],N=[89.9,143.7],P=[86.8,186.5],Q=[33.1,182];
     matrix.identity();
-    roof([A,B,C,D,E,J],18.54,shadow);
+    roof([A,B,C,...tower.slice(1,-4).map(p=>court.xy(...p)),E,J],18.54,shadow);
     roof([J,E,G,F,Q,P,N,M,K],13.51,0x564d48);
+
     function span(a,b,h,y0=0,col=darkBrick){
       const edge=line(a,b),w=edge.len;
       orient(edge);
@@ -647,30 +660,69 @@ export default function guild(T,buildings){
       box(w/2,h,.02,w+.18,.215,.442,stone);
       return w;
     }
-    span(C,D,18.56,0,masonry);
-    span(D,E,18.56,0,masonry);
-    box(6,16.56,.075,12,.534,.35,cream);
-    box(6,17.753,.097,12,.28,.568,stone);
-    overhang(6,17.62,.048,12,.887);
-    for(const x of [2.45,6,9.55]){
-      sash(x,13.462,.029,1.337,2.894,'cross');
-      box(x,15.087,.084,1.624,.21,.301,stone);
-    }
-    pipe(11.595,18.51);
+    span(C,court.xy(-1.25,1.91),18.56,0,masonry);
+    span(court.xy(-1.25,-10.8),court.xy(.51,-10.8),18.55,0,masonry);
+    span(court.xy(.51,-10.8),court.xy(.51,-12.3),17.14,0,0x573e37);
+    orient(court);
+    local(-1.25,1.91,Math.PI/2,()=>{
+      box(6.35,9.265,-.244,12.709,18.53,.482,masonry,brick);
+      for(const [y,h] of [[4.53,.615],[15.96,.628],[16.582,.147],[18.52,.13]])
+        box(6.38,y,.046,12.78,h,.24,stone);
+      for(const x of [.71,10.95])for(const [y,h] of [[2.44,2.42],[7.45,4.07],[12.83,2.77]])sash(x,y,0,1.039,h);
+      arc(5.76,-2.3,4.97,1.089,0,18.54,.413,masonry,brick);
+      for(const [y,h] of [[4.53,.615],[15.96,.628],[16.582,.147],[18.52,.13]])
+        arc(5.76,-2.3,5.089,1.09,y-h/2,y+h/2,.386,stone);
+      for(const t of [-.717,0,.717])local(5.76+4.97*Math.sin(t),-2.3+4.97*Math.cos(t),t,()=>{
+        if(t)sash(0,2.387,0,1.429,2.546);
+        sash(0,7.461,0,1.817,4.039,'tall');
+        sash(0,12.862,0,1.688,2.782);
+        box(0,10.491,.055,1.957,.643,.195,cream);
+      });
+      box(5.76,2.799,2.722,3.67,5.554,.453,stone);
+      obstacle(5.76,2.883,3.645,.411,5.584);
+      for(const t of [-1,1])box(5.76+t*1.431,2.566,3.01,.698,5.15,.191,cream);
+      box(5.76,5.359,2.81,3.939,.149,.792,stone);
+      box(5.76,2.324,2.997,2.156,3.685,.073,iron);
+      for(const t of [-1,1]){
+        for(let j=0;j<4;j++)face(5.76+t*.523,1.02+j*.705,3.04,.772,.459,art.glass);
+        box(5.76+t*.087,1.681,3.091,.031,.58,.069,steel);
+      }
+      box(5.76,3.693,3.048,2.198,.155,.122,cream);
+      for(let j=0;j<3;j++)face(5.76+.676*(j-1),4.008,3.061,.622,.428,art.glass);
+      box(5.76,.254,3.614,3.673,.51,1.369,stone);
+      landing(5.76,3.614,3.673,1.369,.51);
+      stairs(5.76,4.284,3.676,.512,4);
+      for(const x of [3.983,7.547])rail(x,3.211,x,5.698,.587,.015,.899,iron,1.25);
+      rail(.14,2.25,2.968,2.25,0,0,.921);
+      for(let j=0;j<19;j++)post(.212+j*.149,.463,2.25,.017,.91,iron);
+    });
     span(E,J,18.56,13.48,masonry);
-    span(E,G,13.53,4.13);
+    span(west.xy(0,-12),G,13.53,4.13,0x524445);
+    // Sawtooth roof light with deep frames and a sloping zinc back.
+    orient(west);
+    local(20.365,-4.103,0,()=>{
+      box(6.486,8.734,-.182,12.998,6.749,.301,0x404e50);
+      for(let j=0;j<21;j++){
+        const x=.321+j*.617;
+        face(x,8.693,.002,.563,6.584,art.glass,j%7?0xc6cfc8:0x919c95);
+        box(x-.306,8.729,.051,.064,6.791,.201,iron);
+      }
+      for(const y of [5.32,7.58,9.84,12.121])box(6.49,y,.059,13.07,.092,.208,iron);
+      local(0,0,Math.PI/2,()=>profile([[0,4.51],[0,12.18],[7.884,4.51]],0,12.972,0x9da1a2));
+    });
+    orient(line(west.xy(0,-12),G));
     for(let i=0;i<9;i++){
       const x=west.len*(i+.5)/9;
-      box(x,9.145,.063,.319,8.485,.47,iron);
-      box(x+2.38,11.588,.074,3.49,1.812,.171,iron);
-      for(let j=0;j<9;j++)box(x+2.38,10.86+j*.185,.181,3.451,.058,.084,steel);
+      box(x,7.322,.063,.319,6.681,.47,iron);
+      box(x+2.38,9.418,.074,3.49,1.812,.171,iron);
+      for(let j=0;j<9;j++)box(x+2.38,8.71+j*.185,.181,3.451,.058,.084,steel);
     }
     orient(west);
     box(9.865,6.45,-7.765,19.74,3.961,8.536,0x455258);
     box(9.878,8.457,-6.028,19.842,.16,11.99,steel);
-    box((west.len+19.74)/2,4.521,-6.065,west.len-19.74,.267,11.928,0x55595a);
-    for(let j=0;j<=15;j++)box(19.86+j*1.552,5.079,-.548,.056,.854,.061,iron);
-    for(const y of [4.982,5.442])box(31.39,y,-.548,23.31,.054,.072,iron);
+    box((west.len+19.74)/2,3.658,-6.065,west.len-19.74,.267,11.928,0x55595a);
+    for(let j=0;j<=15;j++)box(19.86+j*1.552,4.234,-.548,.056,.854,.061,iron);
+    for(const y of [4.106,4.56])box(31.39,y,-.548,23.31,.054,.072,iron);
     span(G,F,13.53);
     for(const x of [1.44,4.55,7.66,10.77])sash(x,9.35,.032,1.51,3.33,'tall');
     box(6,12.43,.122,12.21,.253,.526,stone);
@@ -720,5 +772,6 @@ export default function guild(T,buildings){
   bedford();
   entrance();
   rear();
+  root.add(unionBrew(T,buildings,materials));
   return root;
 }

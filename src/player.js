@@ -40,7 +40,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
 
   // ---- collision: push the circle out of nearby footprint edges (only below the roof)
   // Leave room for projecting sills beyond the OSM wall footprint.
-  const margins = {w182089737:.66,w193390738:.45,w264210365:.54,w264213451:.45,w264212444:.4};
+  const margins = {w182089737:.66,w193390738:.055,w264210365:.54,w264213451:.45,w264212444:.4};
   const neighbours = new Set();
   const offsets=[[1.1,1.1],[-1.1,1.1],[1.1,-1.1],[-1.1,-1.1]];
   function near(x,z){
@@ -131,7 +131,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + pos.y*1.6));
 
     // camera: orbit the pivot, pull in when blocked
-    const pivot = new THREE.Vector3(pos.x, pos.y * .68 + EYE, pos.z);
+    const pivot = new THREE.Vector3(pos.x, Math.min(pos.y,pos.y * .68) + EYE, pos.z);
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
     const want = DIST * (st.sprint ? 1.12 : 1);
     let free = want;
@@ -140,8 +140,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     camera.position.copy(pivot).addScaledVector(dir, st.camDist);
     rig.visible = st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
     // Keep the camera above ground even when looking up the clock tower.
-    if(st.camPitch>.28){
-      camera.position.y=Math.max(camera.position.y,pos.y*.68+.48);
+    if(st.camPitch>.28||pos.y<0){
+      camera.position.y=Math.max(camera.position.y,pos.y*.68+.48,heightAt(camera.position.x,camera.position.z)+.22);
       camera.lookAt(camera.position.clone().sub(dir));
     }else camera.lookAt(pivot);
     const fov = (camera.aspect < 1 ? 75 : 62) + (st.sprint && moved > 0 ? 4 : 0);

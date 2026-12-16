@@ -3,7 +3,7 @@ import {inside,toPts,closest,rng} from './geom.js';
 
 // Road and path detail is drawn in metres before lighting. A small repeated
 // grain texture avoids a huge bitmap for the 1.5 km length of the map.
-export function campusFloor(texture,field) {
+export function campusFloor(texture,field,cuts=[]) {
   const r=rng(1950),noise=new Uint8Array(256*256);
   for(let i=0;i<noise.length;i++)noise[i]=Math.floor(256*r());
   const grain=new T.DataTexture(noise,256,256,T.RedFormat);
@@ -30,7 +30,15 @@ export function campusFloor(texture,field) {
       }
     `);
   };
-  const floor=new T.Mesh(new T.PlaneGeometry(field.W,field.D).rotateX(-Math.PI/2).translate(field.x0+field.W/2,0,field.z0+field.D/2),mat);
+  const {x0,z0,W,D}=field;
+  const points=r=>r.map(([x,z])=>new T.Vector2(x,-z));
+  const sheet=new T.Shape(points([[x0,z0],[x0+W,z0],[x0+W,z0+D],[x0,z0+D]]));
+  for(const {ring} of cuts)sheet.holes.push(new T.Path(points(ring)));
+  const geometry=new T.ShapeGeometry(sheet).rotateX(-Math.PI/2);
+  const {position,uv}=geometry.attributes;
+  for(let i=0;i<position.count;i++)
+    uv.setXY(i,(position.getX(i)-x0)/W,1-(position.getZ(i)-z0)/D);
+  const floor=new T.Mesh(geometry,mat);
   floor.receiveShadow=true;
   return floor;
 }
@@ -165,7 +173,7 @@ export function details(data,buildings,custom){
         const Xp=x+q*dx-dz*offset,Zp=z+q*dz+dx*offset;
         if((Xp>83&&Xp<192&&Zp>364&&Zp<446)||!outsideCore(Xp,Zp)||!inside([data.edge],Xp,Zp)||occupied(Xp,Zp,4.8)||roads.some(([u,v])=>(Xp-u)**2+(Zp-v)**2<9**2))continue;
         // Keep the Guild forecourt clear for the actual steps, shelter and planting.
-        const guildStreet=main&&Zp>94&&Zp<131&&Math.abs(Xp-54+.59*(Zp-96))<4;
+        const guildStreet=Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<12;
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
         if(guildStreet||hubCourt){

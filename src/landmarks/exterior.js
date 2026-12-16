@@ -51,9 +51,10 @@ export function exterior(T,buildings,materials){
       const u=a.uv.getX(j),t=a.uv.getY(j);
       if(rect)b.u.push(rect[0]+u*rect[2],rect[1]+t*rect[3]);
       else if(mat===panes||mat.userData.uv)b.u.push(u,t);
-      else if(mat===brick||mat===timber){
+      else if(mat===brick||mat===timber||mat.userData.tileSize){
         const side=Math.abs(a.normal.getX(j))>.5;
-        b.u.push((u*(side?d:w)+x)/(mat===brick?4.72:5.12),(y+(t-.5)*h)/(mat===brick?2.56:2.42));
+        const [sx,sy]=mat.userData.tileSize??(mat===brick?[4.72,2.56]:[5.12,2.42]);
+        b.u.push((u*(side?d:w)+x)/sx,(y+(t-.5)*h)/sy);
       }else b.u.push(0,0);
       if(!g.index)b.i.push(offset+j);
     }

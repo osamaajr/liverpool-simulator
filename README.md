@@ -15,7 +15,7 @@ Open **Liverpool Simulator.html** in a desktop browser with WebGL 2. The file wo
 
 ## Exploring campus
 
-The map lists 114 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the first match. The blue ring shows where you are. The minimap marks the passages and shop frontage in yellow.
+The map lists 118 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the first match. The blue ring shows where you are. The minimap marks the passages and shop frontage in yellow.
 
 From the starting view, follow the right edge of the lawn past Harrison Hughes. Go through the brick arch beside the blue Brownlow Hill sign. Greggs and Subway face the exit, Tesco Express is to the right and Costa is to the left. The arch in the opposite corner of the Quadrangle leads to Ashton Street and Harold Cohen Library.
 
@@ -27,11 +27,18 @@ Search **HCL** for [Harold Cohen Library](Harold%20Cohen%20Library.jpg). Follow 
 
 Search **EEE** or **235** to reach the [Electrical Engineering and Electronics entrance](EEE%20Entrance.jpg) on Ashton Street. Hold **W** to climb the steps and cross the [raised landing](EEE%20Landing.jpg). The [curved ramp](EEE%20Ramp.jpg) starts to the left of the blue lecture theatre sign.
 
-Choose **Guild of Students** on the map for the corner view of the [Reilly Building](Reilly%20Building.jpg). **University Square** faces the entrance across the [open plaza](University%20Square.jpg). Turn right as you face the building, then follow the curved balcony around to [Guild Reception](Guild%20Reception.jpg) on Mount Pleasant. The steps lead up to the glass doors. A ramp runs alongside the [Guild Shop](Guild%20Shop.jpg). You can also search for **Guild Reception** to go straight there.
+Choose **Guild of Students** on the map for the corner view of the [Reilly Building](Reilly%20Building.jpg). **University Square** faces the entrance across the [open plaza](University%20Square.jpg). Follow the curved balcony round to the [Guild courtyard](Guild%20Courtyard.jpg).
+
+### Mount Pleasant
+
+Press **M**, search **Mount Pleasant** and press **Enter** to face [down the street](Mount%20Pleasant.jpg) from Brownlow Hill.
+
+- On the right, follow the [Foundation Building](Foundation%20Building.jpg) around its glass corner. Take the [curved steps](Career%20Studio.jpg) down to Career Studio. The [lower service stairs](Foundation%20Steps.jpg) are around the next corner, towards the [Hart Building](Hart%20Building.jpg).
+- On the left, look behind the yellow bus shelter for [Union Brew](Union%20Brew.jpg). Continue past the café to the steps up to [Guild Reception](Guild%20Reception.jpg). Beyond the timber sign, take the stairs or the ramp down to the [Guild Shop](Guild%20Shop.jpg).
 
 Try the Waterhouse Buildings on North Campus, the Materials Innovation Factory on Central Campus, the gazebo in Abercromby Square and the Yoko Ono Lennon Centre to the south. You can also follow Myrtle Street and Catharine Street to reach Philharmonic Court. Streets continue into a greyer backdrop at the edge of the playable area.
 
-This is a stylised, daytime exterior model of the Liverpool city-centre campus. The terrain is flat. The campus boundary, heights, entrances, shopfronts and landscaping are approximations. Some buildings share a simpler façade design. University sites away from the city centre are outside this map.
+This is a stylised, daytime exterior model of the Liverpool city-centre campus. The main streets are level, with raised and sunken entrances along the route. The campus boundary, heights, entrances, shopfronts and landscaping are approximations. Some buildings share a simpler façade design. University sites away from the city centre are outside this map.
 
 ## Development
 

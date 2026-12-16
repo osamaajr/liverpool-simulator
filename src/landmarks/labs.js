@@ -60,6 +60,7 @@ export default function labs(T,data,buildings){
   const chalk=0xede9db,ink=0x28333f,steel=0x919598,sand=0xc9bca7,white=0xffffff;
   const colors=new Map();
   for(const [id,key] of ids.entries()){
+    if(id===4)continue; // Hart has its own two-storey model.
     const rec=buildings.records.find(b=>b.id===key),ring=rec.rings[0];
     const pos=[],rgb=[],uv=[],idx=[];
     function face(vertices,col,region=blank){
@@ -191,21 +192,6 @@ export default function labs(T,data,buildings){
           for(let j=0;j<14;j++)box(W*.72+j*.38,8.87,.59,.12,9.93,.53,steel,true);
           entry(W*.4,5.8,2.17,ink);
         }
-      }else if(id===4){
-        const n=Math.round(W/3.51);
-        // Hart, stone-capped bays and pale lintels above sash windows.
-        for(let j=0;j<n;j++){
-          const x=W*(j+.5)/n;
-          for(let k=0;k<3;k++){
-            const y=2.37+4.12*k;
-            run(x,y,.052,2.16,2.85,2,3);
-            box(x,y-1.51,.093,2.51,.19,.36,sand);
-            box(x,y+1.48,.078,2.28,.14,.24,chalk);
-          }
-          if(j%3===0)box(W*j/n,6.68,.155,.43,13.36,.36,0x9f513a);
-        }
-        for(const y of [.58,4.3,12.82,13.49])band(y,.23,.47,sand);
-        if(e===3)entry(W/2,5.05,1.76,sand);
       }else if(id===5){
         // Match the adjoining west block's porcelain and bronze window bays.
         const n=Math.round(W/7.77),s=W/n;

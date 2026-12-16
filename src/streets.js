@@ -5,11 +5,13 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng} from './geom.js';
 import {guildId,guildFootprint} from './landmarks/guild.js';
+import {court,street as streetPath,shop,studio,well,foundationGround} from './landmarks/mount-pleasant.js';
+import {pleasantArt} from './landmarks/pleasant-art.js';
 import {surface} from './garden.js';
 
 export function openPassages(data){
   const wings={
-    w42729397:[alsopGround],
+    w193390738:[foundationGround],w42729397:[alsopGround],
     w42729162:[hubGround],
     [guildId]:[guildFootprint(data.buildings.find(b=>b.id===guildId).rings[0])],
     w264213447:[
@@ -21,9 +23,13 @@ export function openPassages(data){
       [39.2,-23.2,38.85,-27.25,52.35,-28.55,52.6,-24.2]
     ]
   };
-  return {...data,buildings:data.buildings.flatMap(b=>wings[b.id]?.map(r=>({...b,rings:[r]}))??[b]),
-    // Also mask the camera-following grass beneath the two paved approaches.
-    areas:[...data.areas,{k:'paving',rings:[hubPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+  const heights={w193390737:8.27,w193390738:22.56};
+  return {...data,buildings:data.buildings.flatMap(b=>{
+    const model=heights[b.id]?{...b,h:heights[b.id]}:b;
+    return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
+  }),
+    // Mask the camera-following grass across paved entrances and courts.
+    areas:[...data.areas,{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
@@ -32,7 +38,7 @@ export function streetName(x,z){
   if (x>-14 && x<-4 && z>32 && z<49) return 'Victoria Building';
   if (z>45 && z<90 && Math.abs(z-57+x*.116)<13) return 'Brownlow Hill';
   if (x>57 && x<119 && z>49 && z<109) return 'University Square';
-  if ((Math.abs(x-51)<13 && z>56 && z<102) || (Math.abs(x-48.7+.60*(z-94))<12 && z>=94 && z<143)) return 'Mount Pleasant';
+  if ((Math.abs(x-51)<13 && z>56 && z<102) || (Math.abs(x-48.7+.60*(z-94))<12 && z>=94 && z<150)) return 'Mount Pleasant';
   return '';
 }
 
@@ -79,18 +85,24 @@ export function streets(buildings){
     for(let i=1;i<path.length;i++){
       const [x,z]=path[i-1],[ex,ez]=path[i],w=Math.hypot(ex-x,ez-z);
       orient(x,z,Math.atan2(z-ez,ex-x));
-      slab(w/2,0,w+2,main?22:20,.014+i*.0005+(main?0:.004));
+      if(main)slab(w/2,0,w+2,22,.014+i*.0005);
       slab(w/2,0,w+.8,8.25,(main?.031:.024)+i*.00065,true);
       for(let k=3;k<w-2;k+=6)if(main||i>1||k>6)line(k,0,2,.105);
       for(const s of [-1,1]){
         let left=0,right=w;
         if(main&&s===1){if(i===4)right-=5;if(i===5)left+=5}
         if(!main&&i===1)left=4.32;
+        if(!main&&i===4&&s===1){
+          // Turn the west kerb into the Hart driveway.
+          box((48.5+w)/2,.065,4.18,w-48.5,.121,.2,0xb7b5b2);
+          for(const r of [3.71,3.92])line((w+48.5)/2,r,w-48.5,.082,0xe4bf51);
+          right=42.4;
+        }
         if(right<=left)continue;
         const mid=(left+right)/2;
-        box(mid,.037,s*4.18,right-left,.068,.2,0xb7b5b2);
+        box(mid,main?.037:.064,s*4.18,right-left,main?.068:.12,.2,0xb7b5b2);
         for(const r of [3.71,3.92])line(mid,s*r,right-left,.084,0xe4bf51);
-        for(let k=left+1;k<right;k+=1.22)line(k,s*4.18,.018,.2,0x757475,.074);
+        for(let k=left+1;k<right;k+=1.22)line(k,s*4.18,.018,.2,0x757475,main?.074:.127);
         for(let k=left+10;k<right;k+=24){
           line(k,s*3.44,.48,.38,0x252831);
           for(let j=-3;j<4;j++)line(k+j*.06,s*3.44,.027,.34,metal,.052);
@@ -98,12 +110,79 @@ export function streets(buildings){
       }
     }
   }
-  street([[50.8,50.9],[53,77.1],[52.3,83.2],[48.7,94.2],[16,148]],false);
+  street(streetPath,false);
   street(roadPath,true);
+  // Mitre the three changes of direction. In particular, avoid a gap
+  // between the double yellows as the outside kerb rounds Reilly.
+  for(let j=1;j<streetPath.length-1;j++){
+    const [x,z]=streetPath[j],prev=streetPath[j-1],next=streetPath[j+1];
+    const a=Math.atan2(prev[1]-z,x-prev[0]),b=Math.atan2(z-next[1],next[0]-x);
+    orient(x,z,(a+b)/2);
+    for(const r of [3.71,3.92,4.18]){
+      const half=Math.abs(r*Math.sin((a-b)/2)),offset=r*Math.cos((a-b)/2);
+      for(const s of [-1,1]){
+        if(r>4)box(0,.063,s*offset,2*half+.11,.122,.204,0xb7b5b2);
+        else line(0,s*offset,2*half+.037,.084,0xe4bf51,.048);
+      }
+    }
+  }
+  orient(47.31,70.93,1.487);
+  for(const z of [-1.12,-.49]){
+    line(0,z,6.087,.613,0x625f5e,.035);
+    for(let i=0;i<51;i++)line(i*.118-2.956,z,.034,.606,0x888482,.037);
+  }
+  orient(48.7,94.2,Math.atan2(-53.8,-32.7));
+  const yellow=0xe8c770;
+  slab(45.45,9.84,6.104,11.67,.041,true);
+  for(const sign of [-1,1]){
+    const x=45.45+sign*3.052;
+    box(x,.064,8.4,.178,.12,8.354,0xb7b5b2);
+    for(const k of [.21,.422])line(x-sign*k,8.45,.077,8.89,yellow,.057);
+    line(x+sign*.571,6.31,1.005,4.06,0x858481,.037);
+    for(let j=0;j<17;j++)for(let i=0;i<4;i++)line(x+sign*(.241+i*.211),4.48+j*.229,.051,.061,0xa5a59a,.041);
+  }
+  line(45.451,4.414,5.941,.25,iron,.061);
+  for(let j=0;j<71;j++)line(42.53+j*.083,4.414,.022,.224,metal,.067);
+  // Painted bus cage outside the café. Lettering is read from Brownlow Hill.
+  line(11.071,-2.731,18.441,2.58,0x904c42,.036);
+  for(let i=0;i<11;i++)line(2.641+1.65*i,-1.54,.97,.112,yellow,.044);
+  for(const x of [1.94,20.186])line(x,-2.738,.11,2.421,yellow,.044);
+  const {art,decals}=pleasantArt(T),mark=new T.PlaneGeometry(1.587,4.98);
+  const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
+  for(let i=0;i<4;i++)uv.setXY(i,u+uv.getX(i)*uw,v+uv.getY(i)*vh);
+  mark.rotateX(-Math.PI/2).rotateY(-Math.PI/2).translate(8.368,.049,-2.635).applyMatrix4(face);
+  const yellowInk=new T.Color(yellow),rgb=new Float32Array(12);
+  for(let j=0;j<4;j++)yellowInk.toArray(rgb,j*3);
+  mark.setAttribute('color',new T.BufferAttribute(rgb,3));
+  group.add(new T.Mesh(mark,decals));
+  for(let j=0;j<15;j++)line(23.54+j*1.672,-2.015,.98,.094);
+  for(const x of [23,48.174])for(let j=0;j<3;j++)line(x,-2.217-j*.553,.095,.344);
+  // Short spurs, oval lanterns and tapered posts beyond the crossing.
+  for(const [x,z,angle] of [[45.72,65.09,1.5],[46.08,84.74,1.23],[41.89,95.73,1.016],[32.598,110.69,.976],[21.44,127.69,.989],[29.23,136.56,-2.164]]){
+    orient(x,z,angle);
+    pole(0,0,7.711,.092,metal);
+    pole(0,0,1.273,.125,metal);
+    box(0,6.991,.576,.086,.079,1.204,metal);
+    add(new T.SphereGeometry(1,14,8).scale(.199,.099,.436),iron,0,7.029,1.36);
+    add(new T.SphereGeometry(1,12,6).scale(.16,.054,.36),0xffedb7,0,6.952,1.369);
+    barrier(0,0,.204,.204,7.71);
+  }
   orient(0,0,0);
   slab(85,78,58,49,.011);slab(63,-9,27,108,.009);
   orient(82.85,21.75,-1.481);slab(0,6.01,24.22,12.6,.018);
-  orient(59.18,98.1,-2.1024);slab(21.976,2.47,44.15,7.9,.021);
+  function apron(outline,holes){
+    const pts=r=>r.map(([x,z])=>new T.Vector2(x,-z));
+    const shape=new T.Shape(pts(outline));
+    for(const {ring} of holes)shape.holes.push(new T.Path(pts(ring)));
+    const geo=new T.ShapeGeometry(shape).rotateX(-Math.PI/2).translate(0,.021,0);
+    const {position:p,uv}=geo.attributes;
+    for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i),-p.getZ(i));
+    paving.push(geo);
+  }
+  apron([[-5,-16],[63,-16],[63,10.8],[-5,10.8]].map(p=>court.xy(...p)),[shop]);
+  apron([[29,60],[54,57],[58,79],[52,96],[33,123],[23,117],[17,92]],[well,studio]);
+  apron([[21,114],[34,114],[15,148],[11,147],[13,125]],[]);
+  orient(50.8,50.9,-1.487);slab(16,0,23,19,.019);
   orient(44,-30,.095);slab(1,0,32,5,.021);
   orient(-12.9,49,Math.atan2(7.7,67));
   slab(4.55,-8.5,8.34,21.6,.027);
