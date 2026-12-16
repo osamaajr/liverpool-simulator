@@ -1,0 +1,107 @@
+import {exterior,line} from './exterior.js';
+
+// Parked scooters share the same local frame. The deck runs towards +x,
+// with the stand and brake cable on the rider’s left.
+function scooterFrame(T,paint){
+  const bike=exterior(T,null,{paint});
+  const {solid,box,piece,rod}=bike;
+  const rubber=0x191e23,metal=0x384447,green=0x33d575,lime=0x87ee6b,silver=0xbac2bd;
+  const pi=Math.PI,tyre=new T.TorusGeometry(.101,.035,6,16);
+  const hub=new T.CylinderGeometry(1,1,1,14).rotateX(pi/2);
+  const guard=new T.TorusGeometry(.142,.016,4,13,pi*.94).rotateZ(.16);
+  const cable=new T.TubeGeometry(new T.CatmullRomCurve3([
+    new T.Vector3(.235,1.184,-.172),new T.Vector3(.368,1.039,-.099),
+    new T.Vector3(.354,.927,-.056),new T.Vector3(.315,.895,-.015)
+  ]),10,.006,4,false);
+  function disc(x,y,r,d,col){solid(hub,x,y,0,r,d,r,col)}
+  for(const u of [-.456,.456]){
+    solid(tyre,u,.159,0,1,1,1,rubber);
+    disc(u,.159,.082,.055,metal);
+    disc(u,.159,.061,.066,silver);
+    disc(u,.159,.047,.073,metal);
+    for(const s of [-1,1]){
+      rod(u,.159,.044*s,u*.665,.141,.055*s,.022,green);
+      if(u>0)rod(u,.16,.047*s,.41,.321,.034*s,.023,metal);
+    }
+    disc(u,.159,.017,.129,silver);
+  }
+  box(0,.132,0,.729,.082,.151,green);
+  box(0,.182,0,.73,.028,.157,rubber);
+  box(0,.151,0,.491,.027,.157,0xc9f4c6);
+  solid(guard,-.456,.159,0,1,1,2.665,metal);
+  box(-.587,.233,0,.032,.04,.082,0xff4139);
+  for(let k=-2;k<=2;k++)box(-.042,.198,.025*k,.503,.005,.008,metal);
+  piece(.36,.232,0,.219,.077,.106,green,.912);
+  rod(.441,.235,0,.238,1.19,0,.039,green);
+  rod(.418,.32,0,.402,.405,0,.043,rubber);
+  rod(.321,.796,0,.28,.994,0,.044,metal);
+  rod(.274,1.023,0,.259,1.094,0,.041,lime);
+  rod(.252,1.137,0,.233,1.227,0,.052,rubber);
+  solid(cable,0,0,0,1,1,1,rubber);
+  box(.255,1.195,0,.123,.082,.12,metal);
+  box(.295,1.159,0,.033,.035,.068,green);
+  disc(.259,1.196,.016,.143,silver);
+  box(.318,1.195,0,.012,.046,.074,0xe0edd6);
+  piece(.212,1.228,0,.112,.027,.083,rubber,.32);
+  rod(.228,1.193,-.285,.228,1.193,.285,.017,rubber);
+  for(const s of [-1,1]){
+    rod(.228,1.193,s*.172,.228,1.193,s*.293,.025,rubber);
+    rod(.243,1.184,s*.137,.279,1.17,s*.242,.009,metal);
+  }
+  rod(-.171,.138,-.052,-.241,.023,-.17,.012,rubber);
+  bike.finish('Scooter frame');
+  return bike.root.children[0].geometry;
+}
+
+export function scooters(T,model,{art,decals,canvas,texture,paint}){
+  const {local,orient,solid,box,obstacle,post,face}=model;
+  const metal=0x384447,silver=0xbac2bd;
+  const plane=new T.PlaneGeometry(),tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
+  const shade=canvas(128,64);
+  shade.scale(2,1);
+  const grad=shade.createRadialGradient(32,32,8,32,32,32);
+  grad.addColorStop(0,'#190d0d69');grad.addColorStop(.7,'#1e161533');grad.addColorStop(1,'#1e161500');
+  shade.fillStyle=grad;shade.fillRect(0,0,64,64);
+  const shadow=new T.MeshBasicMaterial({map:texture(shade),transparent:true,depthWrite:false});
+  const fan=[
+    [-14.65,6.05,.28],[-13.41,5.78,.67],[-12.52,6.08,.97],[-11.453,5.701,.504],
+    [-10.98,4.124,.12],[-10.19,5.47,.97],[-9.27,5.63,1.22],[-8.41,5.64,1.02],
+    [-7.36,5.94,.84],[-6.73,5.47,1.16],[-5.68,5.83,.7],[-4.57,5.35,1.15],
+    [-2.59,5.64,.78],[-1.16,5.07,.34],[.28,5.44,1.24],[1.29,5.39,.98],
+    [4.42,5.18,1.16],[5.35,5.26,1.4],[6.07,5.21,1.31],[8.52,5.03,.37],
+    [12.47,5.19,1.14],[14.81,4.95,.79],[15.69,5.21,.93],[16.61,5.32,1.17],
+    [20.26,5.46,1.51],[22.8,5.17,1.37],[23.58,5.18,1.13]
+  ];
+  // Each parking position drives the rendered instance, soft shadow and
+  // player collision. The wheel and cable geometry is uploaded only once.
+  const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,fan.length);
+  bikes.name='Brownlow Hill · green scooters';
+  bikes.userData.limit=101;
+  orient(line([83.9,33.4],[125.4,29.7]));
+  for(const [i,[x,z,a]] of fan.entries())local(x,z,a,()=>{
+    bikes.setMatrixAt(i,model.matrix);
+    solid(plane,0,.032,0,1.789,.638,1,0xffffff,shadow,[0,0,1,1],tilt);
+    obstacle(0,0,1.075,.231,1.25);
+  });
+  model.root.add(bikes);
+  // Parking marker, solar panel and two service cabinets.
+  local(-10.206,3.197,-.312,()=>{
+    post(0,1.411,0,.043,2.828,metal);box(0,1.666,0,.491,.456,.052,metal);
+    face(0,1.666,.029,.487,.451,art.hire);
+    const rot=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.709);
+    solid(new T.BoxGeometry(),0,2.911,0,.81,.54,.068,silver,undefined,null,rot);
+    solid(plane,0,2.942,.036,.801,.531,1,0xffffff,decals,art.solar,rot);
+    obstacle(0,0,.196,.156,3.13);
+  });
+  for(const [x,z,w,h] of [[-12,4.13,.397,2.315],[2.887,4.448,.88,1.253]]){
+    box(x,h/2,z,w,h,.396,x<0?0x172c74:0x3a4249);
+    box(x,h*.906,z,w+.014,h*.198,.41,x<0?0xefeee5:metal);
+    box(x,.123,z,w+.108,.234,.47,metal);
+    for(let j=0;j<6;j++)box(x,.397+j*.037,z+.2,w*.75,.017,.013,0x17202b);
+    obstacle(x,z,w,.448,h);
+  }
+  post(-9.136,.438,4.316,.29,.89,0x465059);
+  post(-9.136,.93,4.316,.311,.109,0x283036);
+  post(-9.136,1.027,4.316,.372,.102,0x556066);
+  obstacle(-9.136,4.316,.561,.552,1.063);
+}

@@ -464,6 +464,7 @@ export default function quad(T,buildings) {
   gable(centre,18.53,24.86,4.2,stone,4,.87);
   for(let j=0;j<69;j++)box((j+.5)*W/69,17.55,.56,.3,.34,.39,stone);
   for(let j=-4;j<=4;j++){
+    if(j===-4)continue; // The rounded bay is modelled with the gallery.
     const x=centre+j*4.59,z=Math.abs(j)<=2?.64:.23;
     windowBay(x,1.85,2.56,1.91,5,2,j===0?ink:ivory,.27);
     arch(x,2.8,1.28,ivory,.41,j===0?ink:glass);

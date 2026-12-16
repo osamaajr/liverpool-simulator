@@ -1,4 +1,5 @@
 // Street-level outlines for walkable arches, arcades and projecting upper floors.
+import {victoriaGround} from './landmarks/gallery.js';
 import {hubGround,hubPaving} from './landmarks/teaching-hub.js';
 import {alsopGround} from './landmarks/alsop.js';
 import * as T from 'three';
@@ -15,7 +16,7 @@ export function openPassages(data){
     w42729162:[hubGround],
     [guildId]:[guildFootprint(data.buildings.find(b=>b.id===guildId).rings[0])],
     w264213447:[
-      [55.8,19.2,57.1,38.1,56.2,40.1,54.1,41.3,-4.31,48.01,-6.19,31.64,34.1,26.7,33.6,20.8],
+      victoriaGround,
       [-12.45,48.95,-12.9,49,-14.3,37.6,-13.76,37.56]
     ],
     w264213450:[
@@ -34,6 +35,8 @@ export function openPassages(data){
 }
 export function streetName(x,z){
   if (x>37 && x<54 && Math.abs(z+30)<4) return 'Ashton Arch';
+  if (x>54 && x<61 && z>26 && z<38) return 'Victoria Gallery & Museum';
+  if (x>78 && x<124 && z>30 && z<44) return 'Brownlow Hill';
   if (x>52 && x<78 && z<43 && z>-230) return 'Ashton Street';
   if (x>-14 && x<-4 && z>32 && z<49) return 'Victoria Building';
   if (z>45 && z<90 && Math.abs(z-57+x*.116)<13) return 'Brownlow Hill';
@@ -169,6 +172,7 @@ export function streets(buildings){
   }
   orient(0,0,0);
   slab(85,78,58,49,.011);slab(63,-9,27,108,.009);
+  orient(83.9,33.4,.089);slab(18.5,5.32,54,12,.02);
   orient(82.85,21.75,-1.481);slab(0,6.01,24.22,12.6,.018);
   function apron(outline,holes){
     const pts=r=>r.map(([x,z])=>new T.Vector2(x,-z));
@@ -216,15 +220,15 @@ export function streets(buildings){
     for(let i=0;i<4;i++)box(s*(2.5+i*2),.058,-.02*s+(-1)**i*.32,2.14,.012,.09,cream,(-1)**i*s*.31);
   }
   // Lanterns, traffic signals and bus stop.
-  for(const x of [-116,-88,-61,-33,-3,24,48,75,105,133]){
-    const side=x===48||x===-3||x===-61||x===105 ? 1:-1;
+  for(const x of [-116,-88,-61,-33,-3,24,48,133]){
+    const side=x===48||x===-3||x===-61 ? 1:-1;
     orient(x,57-.118*x+5*side,.118);
     pole(0,0,7.3,.109,metal);pole(0,0,1.14,.155,iron);
     box(0,7.25,-.4*side,.12,.09,.91,metal);
     box(0,7.19,-.94*side,.36,.12,.8,iron);box(0,7.116,-.94*side,.3,.04,.72,0xfff4cf);
     barrier(0,0,.21,.21,7.2);
   }
-  for(const [x,z,a] of [[46,46,1.69],[59,55,-1.45],[46,58,0],[69,45,1.69],[70,55,-1.45]]){
+  for(const [x,z,a] of [[46,46,1.69],[59,55,-1.45],[46,58,0],[70,55,-1.45]]){
     orient(x,z,a);
     pole(0,0,3.9,.077,iron);box(0,3.31,0,.54,1.52,.19,iron);
     for(let j=0;j<3;j++)add(new T.CircleGeometry(.173,14),j===((x===46)?0:2)?(j?0x22df92:0xff3025):0x13191c,0,3.74-j*.43,.11);
@@ -262,7 +266,7 @@ export function streets(buildings){
   group.add(new T.Mesh(mergeGeometries(panels),new T.MeshLambertMaterial({map:atlas})));
 
   // Litter bins, bench on Ashton Street and the bike stands outside the library.
-  for(const [x,z] of [[-14,65.2],[8,61.5],[-29.5,55.5],[108.6,69],[66,-9],[59,29]]){
+  for(const [x,z] of [[-14,65.2],[8,61.5],[-29.5,55.5],[108.6,69],[66,-9],[59.35,18.14]]){
     orient(x,z,.115);pole(0,0,1.06,.324,iron);
     add(new T.CylinderGeometry(.26,.34,.12,12),metal,0,1.11,0);
     for(const y of [.2,.73,1.02])add(new T.CylinderGeometry(.35-y*.08,.35-y*.08,.02,12),gold,0,y,0);

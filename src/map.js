@@ -3,7 +3,7 @@
 import {closest, inside} from './geom.js';
 const pi=Math.PI;
 export const stops=[
- ['The Quadrangle',5,-26,pi+.185,.14,'Victoria Building clock tower museum'],
+ ['The Quadrangle',5,-26,pi+.185,.14,'Victoria Building clock tower'],
  ['Harrison Hughes',-10,6,1.95,.15,'Engineering'],
  ['Victoria Arch',-10.7,26,pi+.113,.12,'Brownlow Hill bridge'],
  ['Brownlow Hill',9,56,pi-.75,.02,'shops'],
@@ -63,6 +63,9 @@ const more=[
  ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',19,11,4.9,.2],
  ['Ashton Arch',28,-29,-1.476,.14,'George Holt Ashton Street'],
  ['Thompson Yates & Johnstone',10,18,0,.11],
+ ['Victoria Gallery & Museum',62.72,30.715,1.558,.179,'Waterhouse Café Waterhouse Cafe VG&M VGM cafe museum shop Ashton Street'],
+ ['Ashton Street',66.87,46.49,.024,.202,'Quadrangle entrance green scooters banners Brownlow Hill'],
+ ['Electrical Engineering · Brownlow Hill',78.69,44.21,-.897,.21,'EEE Brownlow Hill frontage scooter parking'],
  ['Electrical Engineering',69.25,20.485,-1.53,.093,'EEE Electronics 235 Ashton Street Electrical Lecture Theatre ELT Block A'],
  ['Walker Building',-43,64,.17,.1],['Metropolitan Cathedral',-64,76,2.88,.17,'crypt'],
  ['University Square',85,61,2.744,.282],['Guild Reception',33.17,116.86,-1.987,.167,'Students Union'],['Tesco Express',-38,62,pi+.9,.07],

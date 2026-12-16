@@ -15,9 +15,13 @@ Open **Liverpool Simulator.html** in a desktop browser with WebGL 2. The file wo
 
 ## Exploring campus
 
-The map lists 118 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the first match. The blue ring shows where you are. The minimap marks the passages and shop frontage in yellow.
+The map lists 121 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the exact name or the first matching result. The blue ring shows where you are. The minimap marks the passages and shop frontage in yellow.
 
 From the starting view, follow the right edge of the lawn past Harrison Hughes. Go through the brick arch beside the blue Brownlow Hill sign. Greggs and Subway face the exit, Tesco Express is to the right and Costa is to the left. The arch in the opposite corner of the Quadrangle leads to Ashton Street and Harold Cohen Library.
+
+Search **Ashton Street** for the [view from the Brownlow Hill crossing](Ashton%20Street%20Entrance.jpg). Walk past the twin university banners towards the planted beds. The [Victoria Gallery & Museum](Victoria%20Gallery.jpg) is on your left behind three exhibition signs. Search **VGM** or **Waterhouse Café** to face the doors.
+
+Search **EEE Brownlow** to see the [coloured window panels](EEE%20Brownlow%20Hill.jpg). The [green scooters](Green%20Scooters.jpg) follow the rail around the corner towards the steps. They are parked scenery.
 
 Search **Alsop** for the [Brownlow Hill corner](Alsop%20Building.jpg). Cross the road and follow the Student Services windows around the building into University Square. The [glass entrance](Alsop%20Arcade.jpg) is set back beyond the Career Studio windows.
 

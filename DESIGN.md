@@ -34,9 +34,17 @@ The models use the mapped corners and [Esri World Imagery](https://www.arcgis.co
 
 The offline build was tested by walking and running to both main entrances, crossing under the overhangs, and taking the Hub side ramp in both directions. The map searches for **Alsop** and **CTH** were checked in Chrome. The half-metre connectivity test reached all destinations from the Quadrangle.
 
+## Ashton Street from Brownlow Hill
+
+The four supplied street views guided the [museum corner](Museum%20Corner.jpg), the [crossing and banners](Ashton%20Street%20Entrance.jpg) and the [electrical engineering frontage](EEE%20Brownlow%20Hill.jpg). The university’s [visitor guide](https://vgm.liverpool.ac.uk/your-visit/accessibility/accessibility-information/) informed the [gallery entrance](Victoria%20Gallery.jpg) and Waterhouse Café signage. The gallery is an exterior model with two glazed doorways, five poster bays and a short view through the glass. The roofline, recess depths and sign spacing are visual estimates. The posters and window illustrations are drawn in code.
+
+The crossing leads between the three exhibition signs and the [scooter parking](Green%20Scooters.jpg). All 27 parked green scooters share one model. Each position sets the wheel placement, contact shadow and collision outline. The street has no pedestrian characters. In tests the player crossed the road, rounded the octagonal turret, reached both gallery entrances, passed between the planting beds and followed the full length of the scooter row.
+
 ## Electrical Engineering and Electronics, Block A
 
-The existing building and upper floors remain in place. The [Ashton Street approach](EEE%20Entrance.jpg) has five 19 cm risers based on the [AccessAble entrance survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/electrical-engineering-block-a). The survey photos, supplied street views and [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) informed the projecting landing and left-hand turn of the ramp. The model uses an estimated 6.8 m of level paving between the doors and steps. The precise ramp curve, print graphics and finishes are interpretations. No reference photographs or aerial tiles are embedded in the game.
+The two street elevations have white ceramic bands, red window frames, outward-opening panes and a recessed ground floor. The rail and glazed parapet meet the existing approach at the corner. The further wing steps down along Brownlow Hill.
+
+The [Ashton Street approach](EEE%20Entrance.jpg) has five 19 cm risers based on the [AccessAble entrance survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/electrical-engineering-block-a). The survey photos, supplied street views and [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) informed the projecting landing and left-hand turn of the ramp. The model uses an estimated 6.8 m of level paving between the doors and steps. The precise ramp curve, print graphics and finishes are interpretations. No reference photographs or aerial tiles are embedded in the game.
 
 The mesh and walking surface in `src/landmarks/eee.js` share the same riser dimensions and ramp centre line. Movement tests covered all three stair lanes in both directions, the curved ramp, collisions against the rails and glass, and a jump from the 95 cm landing. The entrance remains exterior-only.
 
@@ -100,7 +108,7 @@ New building geometry is batched by building or district and materials share tex
 
 ### Checks for the city-centre build
 
-The local HTML was tested in desktop Chrome. All 28 numbered map destinations rendered with a full third-person view and no WebGL errors. All 118 named arrivals passed position and camera checks. A flood fill on a half-metre grid with clearance samples reached each map point from the Quadrangle. This checks ground-level connectivity at sampled points. It cannot rule out every possible snag on scenery.
+The local HTML was tested in desktop Chrome. All 28 numbered map destinations rendered with a full third-person view and no WebGL errors. All 121 named arrivals passed position and camera checks. A flood fill on a half-metre grid with clearance samples reached each map point from the Quadrangle. This checks ground-level connectivity at sampled points. It cannot rule out every possible snag on scenery.
 
 The Guild tests crossed 34 metres of the open square and followed the steps to Reilly, the Mount Pleasant corner door, all three reception door pairs and the Guild Shop. The shop ramp and top opening were tested separately. The character stopped at the railings and curved brickwork in the approach tests. The three Guild map views were checked by searching for each destination and pressing Enter.
 

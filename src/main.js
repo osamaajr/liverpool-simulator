@@ -136,7 +136,10 @@ async function start(){
       if(e.code==='Escape'||(e.code==='KeyM'&&e.target!==$('search'))){
         e.preventDefault();closeMap(menu);
       }else if(e.code==='Enter'&&e.target===$('search')){
-        e.preventDefault();$('places').querySelector('button:not([hidden])')?.click();
+        e.preventDefault();
+        const matches=[...$('places').querySelectorAll('button:not([hidden])')];
+        const exact=matches.find(b=>b.textContent.toLowerCase()===e.target.value.trim().toLowerCase());
+        (exact??matches[0])?.click();
       }
       return;
     }
@@ -147,11 +150,12 @@ async function start(){
   });
   document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!menu&&!reading)toggle(true)});
   const distant=[];
-  for(const group of [...districts,buildings.group]){
+  for(const group of [...districts,east,buildings.group]){
     group.traverse(m=>{
       if(!m.isMesh)return;
-      if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();
-      distant.push({m,b:m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld)});
+      const bounds=m.isInstancedMesh?m:m.geometry;
+      if(!bounds.boundingSphere)bounds.computeBoundingSphere();
+      distant.push({m,b:bounds.boundingSphere.clone().applyMatrix4(m.matrixWorld)});
     });
   }
   const forward=new T.Vector3();

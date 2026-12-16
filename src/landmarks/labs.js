@@ -72,7 +72,7 @@ export default function labs(T,data,buildings){
       }
       idx.push(a,a+1,a+2);if(vertices.length===4)idx.push(a,a+2,a+3);
     }
-    const H=[19.5,19,12.2,14.2,14.1,18,5.4][id];
+    const H=[19.5,19,12.2,14.2,14.1,14.61,5.4][id];
     for(const [a,b,c] of T.ShapeUtils.triangulateShape(ring.map(([x,z])=>new T.Vector2(x,z)),[]))
       face([a,c,b].map(i=>[ring[i][0],H,ring[i][1]]),0x62666a);
     for(let e=0;e<ring.length;e++){
@@ -193,14 +193,20 @@ export default function labs(T,data,buildings){
           entry(W*.4,5.8,2.17,ink);
         }
       }else if(id===5){
-        // Match the adjoining west block's porcelain and bronze window bays.
+        // Lower EEE wing. The tall double-height lab bays at the west
+        // end face the scooter parking on Brownlow Hill.
         const n=Math.round(W/7.77),s=W/n;
         for(let j=0;j<n;j++){
-          box(j*s,H/2,.12,.69,H,.42,chalk);
-          for(let k=0;k<5;k++){
-            const y=k?2.81+k*3.24:2.38,h=k?1.82:2.82;
-            run((j+.5)*s,y,.135,s-.69,h,5,2);
-            box((j+.5)*s,y-h/2-.089,.16,s-.57,.15,.27,steel);
+          const x=(j+.5)*s,span=s-.79;
+          for(const y of [8.295,11.817]){
+            run(x,y,.135,span,1.947,5,2);
+            box(x,y-1.029,.152,span+.09,.105,.23,0x794940);
+          }
+          if(e===2&&j<3){
+            for(let k=0;k<4;k++)run(x+span*(k-1.5)/4,3.506,.142,span/4,5.371,1,2);
+            box(x,2.421,.183,span,.137,.094,0x6c3431);
+          }else{
+            for(const y of [1.703,5.05])run(x,y,.133,span,1.738,5,2);
           }
         }
         if(e===2)entry(W*.5,6.34,2.31,chalk);

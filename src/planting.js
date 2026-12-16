@@ -113,7 +113,7 @@ export function avenue(buildings){
   const wood=[],crowns=[];
   const placements=[[1.7,50.4,.99],[14,48.6,.9],[36,46,1.03],[-64,59,.81],
     [-51,70,1.1],[-60,73,.89],[-95,78,.99],
-    [60.7,-11,.74],[59.2,-20,.78],[62,12,.97],[80,37,.86]];
+    [60.7,-11,.74],[59.2,-20,.78],[62,12,.97],[67.82,6.55,.92]];
   for(const [x,z,s] of placements){
     const trunk=new T.CylinderGeometry(.09,.188,4.32,9).translate(x,2.16,z);
     wood.push(trunk);

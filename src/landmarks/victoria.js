@@ -232,7 +232,7 @@ export default function victoria(T) {
     box(17.25,y,.368,(25.12-y)*1.35,.171,.051,edge);
   }
   face(70,0,pi/2);
-  for(let i=0;i<4;i++)bay((i+.5)*5.63,5.63,i===1);
+  // The Ashton Street gallery elevation meets this roof in gallery.js.
   gable(11.26,18,.17,22.52,6.4,.67);
   face(west,-16.48,-pi/2);
   gable(8.24,18,.17,16.48,6.4,.67);
@@ -432,7 +432,7 @@ export default function victoria(T) {
     box(x,25.75,-8.22,1.3,.35,1.5,dark);
     for(const s of [-1,1])pillar(x+s*.27,26.22,-8.22,.24,.64,red);
   }
-  // Tate Hall lantern and the Ashton Street corner turret.
+  // Tate Hall lantern.
   function turret(x,z,r,y,h) {
     pillar(x,y/2,z,r,y,red);
     pillar(x,y,z,r*1.08,.3,dark);
@@ -443,20 +443,6 @@ export default function victoria(T) {
     finial(x,y+1.37+h,z,1.52);
   }
   turret(22.55,-8.24,1.08,25.17,2.6);
-  turret(68,-1.8,2.14,19.3,6.8);
-  for(let i=-1;i<=3;i++){
-    const a=i*pi/4;
-    face(68+1.98*Math.sin(a),-1.8+1.98*Math.cos(a),a);
-    box(0,9.11,.043,1.47,18.16,.079,0xb4c2d1,brick);
-    for(const y of [6.13,9.03,11.93])pane(0,y,.12,.96,1.84,lancet);
-    pane(0,16.33,.12,1.33,3.85,lancet);
-    for(const x of [-.72,.72])box(x,9.55,.11,.17,19.2,.22,red);
-    for(const y of [.72,3.99,13.63,18.67])box(0,y,.12,1.66,.21,.26,edge);
-  }
-  face(68,-1.8);
-  pillar(0,23.4,0,1.61,.21,0xbfc0bf);
-  pillar(0,23.6,0,1.52,.16,0x73757b);
-  pillar(0,23.81,0,1.49,.19,0xbfc0bf);
   face(0,0);
   // Jubilee clock tower. Each side of the spire is clipped at the corners.
   const tx=41.85, tz=-3.52;

@@ -1,13 +1,20 @@
-// Ashton Street's eastern edge. The short entrance front of Electrical
-// Engineering faces west. The long side runs along Brownlow Hill.
+// Ashton Street and the two corners of Brownlow Hill. Electrical Engineering
+// faces the Victoria Gallery, with its long south wing along the road.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,toPts} from '../geom.js';
 import {electricalEntrance} from './eee.js';
+import {engineeringFront} from './eee-south.js';
+import {plaza} from './ashton-plaza.js';
+import {scooters} from './scooters.js';
+import {ashtonArt} from './ashton-art.js';
+import {gallery,ashtonBay} from './gallery.js';
+import {exterior} from './exterior.js';
 import {cohenEntrance} from './cohen.js';
 
 export default function ashton(data,buildings){
   const r=rng(1914),group=new T.Group(),m=new T.Matrix4(),batches=[[],[],[]];
+  const materials=ashtonArt(T),model=exterior(T,buildings,materials);
   const ivory=0xd9d4c6,gray=0x888688,ink=0x232f36,white=0xf4ebd6;
   const tile=document.createElement('canvas');tile.width=512;tile.height=512;
   const g=tile.getContext('2d');
@@ -61,12 +68,23 @@ export default function ashton(data,buildings){
     const inset=[[span/2,0],[span/2,-2.5],[-span/2,-2.5],[-span/2,0]].map(([u,v])=>
       new T.Vector2(x0+dx*(length/2+u)-dz*v,-(z0+dz*(length/2+u)+dx*v)));
     shape.splice(edge+1,0,...inset);
-    const outline=new T.Shape(shape);
     m.identity();
-    add(new T.ExtrudeGeometry(outline,{depth:h,bevelEnabled:false}).rotateX(-Math.PI/2),0,0,0,library?ivory:0xe8e6df,1);
+    function shell(points,y,depth){
+      const geo=new T.ExtrudeGeometry(new T.Shape(points),{depth,bevelEnabled:false});
+      add(geo.rotateX(-Math.PI/2),0,y,0,library?ivory:0xe8e6df,1);
+    }
+    if(library)shell(shape,0,h);
+    else{
+      const lower=shape.map(p=>p.clone());
+      for(const i of [2,3]){lower[i].x-=dx*1.32;lower[i].y+=dz*1.32}
+      shell(lower,0,4.61);shell(shape,4.61,h-4.61);
+      engineeringFront(T,model,materials,ring);
+      model.finish('Ashton Street · EEE and library frontages');
+    }
     ring.forEach(([x,z],i)=>{
       const [X,Z]=ring[(i+1)%ring.length],w=Math.hypot(x-X,z-Z);
       m.makeRotationY(-Math.atan2(z-Z,x-X)).setPosition(X,0,Z);
+      if(!library&&i===2)return;
       const entrance=library?i===2:i===3;
       const band=(y,t,d,c)=>box(w/2,y,0,w+.19,t,d,c);
       if(entrance){
@@ -74,13 +92,14 @@ export default function ashton(data,buildings){
         box(w/2,(y+h)/2,-1.25,span+.01,h-y,2.497,library?ivory:0xe8e6df,1);
         for(const s of [-1,1])box(w/2+s*(span+w)/4,.35,0,(w-span)/2,.7,.24,gray);
       }else band(.35,.7,.24,gray);
-      band(h,.28,.73,ink);
+      if(library||i!==3)band(h,.28,.73,ink);
       if(library){
         band(14,.26,.85,ivory);band(5.3,.16,.34,ivory);
         const n=Math.max(1,Math.floor(w/3.65)),step=w/n;
         if(i===ring.length-1){
           sign('HAROLD COHEN LIBRARY',4.21,2.67,.086,6.8,.66);
-          sign('UNIVERSITY OF LIVERPOOL',4.21,12.26,.086,7.45,.82);
+          model.matrix.copy(m);
+          model.face(4.075,11.921,.082,5.825,1.529,materials.art.university);
         }
         for(let j=0;j<n;j++){
           const u=(j+.5)*step;
@@ -102,8 +121,8 @@ export default function ashton(data,buildings){
         const n=Math.max(3,Math.round(w/7.8)),step=w/n;
         for(let j=0;j<n;j++){
           const u=(j+.5)*step;
-          box(j*step,h/2,.12,.85,h,.43,ivory,1);
-          for(let row=0;row<6;row++){
+          box(j*step,entrance?2.292:h/2,.12,.73,entrance?4.584:h,.43,ivory,1);
+          for(let row=0;row<(entrance?1:6);row++){
             if(!row&&entrance&&j===1)continue;
             const y=row?4.11+row*3.08:2.76,k=row?1.72:3.36;
             box(u,y,.054,step-.55,k+.17,.15,0x602e26);
@@ -127,5 +146,13 @@ export default function ashton(data,buildings){
   group.add(new T.Mesh(mergeGeometries(clear),new T.MeshBasicMaterial({
     transparent:true,depthWrite:false,opacity:.27,side:T.DoubleSide,color:0x98dbed
   })));
+  gallery(T,model,materials);
+  ashtonBay(T,model,materials);
+  model.finish('Ashton Street · Victoria Gallery & Museum');
+  plaza(T,model,materials);
+  model.finish('Ashton Street · museum signs and garden',157);
+  scooters(T,model,materials);
+  model.finish('Brownlow Hill · scooter parking',101);
+  group.add(model.root);
   return group;
 }
