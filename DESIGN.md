@@ -1,0 +1,81 @@
+# Liverpool Simulator • City-centre campus
+
+The camera follows a student in a navy varsity jacket with an ochre backpack. A 62° field of view keeps the spire visible from the start. Daylight, a warm brick palette, slate roofs and clipped green foliage carry through from the reference photographs. The title uses Barlow Condensed in ivory and #ffcc43.
+
+## Geography and detail
+
+The centre of the local coordinate system is 53.4064862, −2.96705525. One unit is a metre, with east along positive X and south along positive Z. The [university campus map](https://www.liverpool.ac.uk/media/livacuk/maps/campus-map.pdf) guided coverage of the north, central and south districts. Building outlines, roads and paths use [OpenStreetMap](https://www.openstreetmap.org/copyright). The playable polygon spans about 740 m east to west and 1.2 km north to south. Within it, 81 of the 165 mapped building footprints have custom models. This count includes residences, neighbouring landmarks, individual wings and the garden pavilion. The remaining footprints use shared architectural rules. A further 398 simpler footprints provide a grey backdrop.
+
+The [Victoria Building](https://www.openstreetmap.org/way/264213447) is the principal model. Height, clock placement, roof pitches and fenestration are visual estimates. The clock shows a fixed time. The terrain is flat, with exterior exploration only. The wider Brownlow Hill arch has an opening about 8.2 m wide. This is a design choice for the game. It has not been measured on site.
+
+The layout follows the city-centre campus. Some mapped buildings serve several departments. Some entrances, current refurbishment details, garden planting, nameplates and street furniture are inferred. The boundary is for gameplay and does not represent legal ownership or public access rights.
+
+## University Square and the Guild
+
+The Reilly Building faces the open paved square. The supplied photographs guided the bowed brick bays, the recessed upper portico, the right-hand crest and the separate frontage on Mount Pleasant. The [Historic England listing](https://historicengland.org.uk/listing/the-list/list-entry/1068368) helped identify the two brick columns, the Gilmour Hall inscription and the six round windows on the Bedford Street elevation. The dimensions, banner artwork, shop graphics and details on unphotographed walls are estimates.
+
+The curved wall, doorway recesses and timber projection share their footprint with the minimap and collision system. Raised landings, stair treads and the ramp have individual walking surfaces. The plinths, columns and rails also have collision boundaries. All sign and material graphics are drawn locally in `src/landmarks/guild-art.js`. The geometry is in `src/landmarks/guild.js`.
+
+## Photographs used as visual references
+
+- [University museums](https://uolmuseums.volunteermakers.org/gallery/) and [University photograph](https://www.liverpool.ac.uk/media/livacuk/computingservices/blog/Quad-option-2.jpg) informed the spire pattern, dormers, brick bands and garden ring.
+- [Alumni view](https://alumni.liv.ac.uk/media/livacuk/alumni-giving/images/CampusImage.jpg) informed the window groupings and lawn.
+- [Reverse view](https://upload.wikimedia.org/wikipedia/commons/3/32/Quadrangle%2C_University_of_Liverpool_%282%29.jpg) and [Harrison Hughes](https://upload.wikimedia.org/wikipedia/commons/d/d8/Harrison_Hughes_Building_2018.jpg) informed the opposing façades.
+- [University exterior view](https://online.liverpool.ac.uk/tachyon/sites/8/2022/09/Hero-image656425.jpg) informed the street side.
+
+## First build review
+
+The first spawn view clipped the tower. Moving the start back, raising pitch and widening the lens restored the silhouette. Increased contrast on the clock hands. Tested the local HTML in headless Chrome at 1280×800 and 1600×900, including menu, walking, running, wall collision, reset and resume. The final 1600×900 spawn check reported 43 calls, 114073 triangles, WebGL error 0 and a median of 6.2 ms over five synchronised frames. This short test is machine-specific.
+
+## Brownlow Hill and Ashton Street expansion
+
+The [Google map on the university directions page](https://www.liverpool.ac.uk/about/visit-us/maps/) was used for orientation. World coordinates come from the local OpenStreetMap data. [Way 1217583979](https://www.openstreetmap.org/way/1217583979) is the pedestrian passage through the Victoria Building. The game splits the collision footprint to let the player and camera pass beneath the arch. The arch through George Holt on Ashton Street is estimated from photographs. Both passages are highlighted on the minimap.
+
+- [Brownlow Hill arch](https://qcnw-liverpool.nhs.uk/uploads/pages/26/images/image-20240216120729-2.jpeg) and [street entrance](https://upload.wikimedia.org/wikipedia/commons/b/bb/Victoria_Building%2C_University_of_Liverpool_2019.jpg) informed the turret, brick vault, piers, fencing and doorway. The interior of the vault and the lighting are inferred.
+- [Foundation Building](https://upload.wikimedia.org/wikipedia/commons/4/4c/Foundation_Building%2C_University_of_Liverpool.jpg) and [western façade](https://docbrown.info/docspics/lakes/liverpool/P7208853.jpg) informed glazing and cladding. Tesco Express, Subway, Costa and Greggs are placed by mapped tenant locations. Exact frontage dimensions, signs, window displays and street furniture are interpretations.
+- [Ashton and George Holt](https://intranet.csc.liv.ac.uk/~clare/projects/ashton2.jpg) informed the arch, pediment and façade. [Active Learning Laboratory](https://news.liverpool.ac.uk/2011/03/01/universitys-active-learning-lab-lights-up-for-daffodil-appeal/) informed the engineering wing. Walker and lab dimensions and daytime finishes are estimated.
+- [Harold Cohen Library](https://www.liverpool.ac.uk/media/livacuk/study/self-guidedtour/tour-07-harold-cohen.jpg) and [entrance](https://www.urban-construct.co.uk/wp-content/uploads/2020/07/cohen-4.jpg) informed stonework, the terrace and glazing. [Electrical Engineering](https://upload.wikimedia.org/wikipedia/commons/9/97/Electrical_Engineering_%26_Electronics_Building%2C_University_of_Liverpool_2.jpg) informed the banded windows and white tile. [Cathedral crypt](https://upload.wikimedia.org/wikipedia/commons/b/b9/Steps_to_Liverpool_met_crypt_chapel.jpg) informed the street elevation. Steps are scenery.
+- Daylight shadows for the campus are cached. The moving character uses a separate contact shadow. Render resolution scales down during sustained slow frames. The HUD stays at native resolution.
+
+## Checks for the second build
+
+In Chrome the character traversed both arches in both directions and stopped at the shop wall. A second Space press in midair did not trigger another jump. Peak height was 1.07 m with a return to ground after about 0.73 s. The offline build passed 24 viewpoint checks without a WebGL error.
+
+Two 1600 × 900 headless Chrome runs per build in the order original, updated, updated, original. Each sample used the toolkit's 30-frame GPU-synchronised benchmark. These are local measurements, not a guaranteed frame rate.
+
+| Build | Quadrangle median frame times | Street median frame times | Time to enabled Play button |
+| --- | --- | --- | --- |
+| Original | 5.2 and 4.9 ms | 2.8 and 2.5 ms | 399 and 189 ms |
+| Updated | 4.9 and 3.3 ms | 2.5 and 2.7 ms | 537 and 424 ms |
+
+## City-centre expansion
+
+The third build retains the Quad and Victoria Building. It adds glazing set back into the engineering entrances, transoms, door pulls, vestibules, masonry returns, lighting and entry signs. The street frontage has raised planted beds, seats, window displays and a cashpoint. The Brownlow Hill passage, Ashton arch and Mathematics undercroft are traversable. Doors in teaching buildings are scenery.
+
+### Visual references by district
+
+The images below guided the modelling. The building surfaces, glazing, signs and greenery are generated in code. Where only a front view was available, sides and rear elevations were inferred from the footprint and nearby architecture.
+
+- On the western side, the [Veterinary School](https://alumni.liv.ac.uk/media/livacuk/alumni-giving/vet-school-city-centre-news.jpg), [Hartley Building](https://d3rcx32iafnn0o.cloudfront.net/Pictures/1024x536/3/4/4/1949344_hartleybuilding_28609.jpg) and [residences](https://www.liverpool.ac.uk/media/livacuk/accommodation/13234471_1703106309971328_229689688_o.jpg) show the mix of old and modern materials. Some older elevations may have changed during refurbishment.
+- North campus includes Waterhouse, Brodie, the Digital Innovation Facility, Foresight, Sherrington, the hospital and research buildings. The [dental hospital entrance](https://www.uhliverpool.nhs.uk/application/files/thumbnails/file_manager_detail/6616/7518/0628/DentalFront_entrance.jpg), [Jane Herdman](https://commons.wikimedia.org/wiki/File:Jane_Herdman_Building_2018_01.jpg) and [Whelan](https://www.liverpool.ac.uk/victoria-gallery-and-museum/blog/2022/heritage-open-days/) informed materials and openings. The Bio Innovation Hub uses the [Accelerator building](https://www.cctech.eu/site/assets/files/1049/liverpool_accelerator_building.440x440.jpg.webp?v=1if2ua) as a visual approximation.
+- For Paddington Village, the [Spine](https://upload.wikimedia.org/wikipedia/commons/7/78/The_Spine%2C_Liverpool_2.jpg) has a generated Voronoi pattern over mirrored glass. [Kaplan](https://www.kaplanpathways.com/uploads/sites/4/2023/02/student-accommodation-kaplan-living-liverpool-Li7953.jpg) informed the vertical glazing. The [Crown Place entrance](https://www.liverpool.ac.uk/media/livacuk/accommodation/Crown%2CPlace%2CEntrance.jpg) sits among folded panels and dark stair towers.
+- The [Guild](https://upload.wikimedia.org/wikipedia/commons/0/01/Reilly_Building_corner.jpg), [502 Teaching Hub](https://www.liverpool.ac.uk/media/livacuk/facilities-management/ulcco/502%2COutside-1127x400.jpg), [Sports Centre](https://confest-2026.github.io/assets/images/SportCentre.jpg), [Central Teaching Hub](https://www.liverpool.ac.uk/media/livacuk/study/self-guidedtour/tour-09-central-teaching.jpg) and [Architecture extension concept](https://www.liverpool.ac.uk/media/livacuk/architecture/news-2324/New%2CBuild.jpg) guided central campus.
+- The science blocks draw on [Mathematics](https://upload.wikimedia.org/wikipedia/commons/3/3d/Department_of_Mathematical_Sciences_building%2C_University_of_Liverpool.jpg), [the physics tower](https://warwick.ac.uk/fac/arts/scapvc/arthistory/research/projects/basil_spence/images/liverpooluniphysics/July_007_1024px.jpg), [Grove Street](https://www.geograph.org.uk/photo/2903337) and [the Veterinary Practice](https://www.liverpool.ac.uk/media/livacuk/redbrick/Vets%2CPractice%2CExterior%2C1%2C%282%29%2C%281%29.jpg). Hart, IT Services, the Stephenson Institute, Surface Science, Alsop and the lecture theatre façades are more interpretive.
+- Abercromby Square has a [domed pavilion](https://tulip-assets.liverpool.ac.uk/EVENT/images/8/7/22387.png), iron railings and [Georgian terraces](https://www.liverpool.ac.uk/media/livacuk/schoolofthearts/images/Abercromby%2CSquare%2Centrance.jpg). Nearby models include [Roxby](https://aesop-planning.eu/images/Head%20of%20Schools/Liverpool/Roxby%20Tower.jpg), [Eleanor Rathbone](https://www.liverpool.ac.uk/media/livacuk/computingservices/blog/Eleanor-Rathbone-building.jpg), [Chatham](https://virtual-tour.liverpool.ac.uk/wp-content/uploads/2020/08/Chatham-Building.jpg) and [Melville Grove](https://liverpool.ac.uk/media/livacuk/accommodation/Melville%2CGrove%2COutside.jpg).
+- The [Yoko Ono Lennon Centre](https://brickability.co.uk/uploads/images/_636x414_fit_center-center_none/Yoko-Ono-Centre-12-of-49.jpg), [Management School](https://www.austinsmithlord.com/wp-content/uploads/2018/01/913207_N34.jpg), [School of Law and Social Justice](https://tulip-assets.liverpool.ac.uk/EVENT/images/6/8/19368.png) and [Vine Court](https://www.mbhplc.co.uk/wp-content/uploads/2024/06/Fab_ProClad_Vine-Court-Uni-of-Liverpool_Liverpool_2023_Beccy-1_web-edited-scaled.jpg) informed the southern street elevations. Some curved corners sit slightly inside their mapped collision boundaries.
+
+### Navigation and performance
+
+Walking speed changed from 2.4 to 3.45 m/s and running from 6.6 to 8.1 m/s. The walking cycle advances with distance, using about 1.86 m per full cycle. The jump is ballistic. The map uses the same local coordinates as the terrain and the collision grid. The highlighted routes, directory entries and fast travel positions are game aids.
+
+New building geometry is batched by building or district and materials share textures. The trees use instances with simpler geometry in the distance. Detailed grass follows the camera. Shadows refresh after the camera moves between blocks. The renderer can reduce its resolution during sustained slow frames while the interface stays sharp.
+
+### Checks for the city-centre build
+
+The local HTML was tested in desktop Chrome. All 28 numbered map destinations rendered with a full third-person view and no WebGL errors. All 114 named arrivals passed position and camera checks. A flood fill on a half-metre grid with clearance samples reached each map point from the Quadrangle. This checks ground-level connectivity at sampled points. It cannot rule out every possible snag on scenery.
+
+The Guild tests crossed 34 metres of the open square and followed the steps to Reilly, the Mount Pleasant corner door, all three reception door pairs and the Guild Shop. The shop ramp and top opening were tested separately. The character stopped at the railings and curved brickwork in the approach tests. The three Guild map views were checked by searching for each destination and pressing Enter.
+
+The character traversed the Brownlow Hill arch in both directions on seven parallel lines between 3.12 m left and right of centre. The route through Ashton worked both ways and the Mathematics passage allowed a complete crossing. One simulated second covered 3.45 m walking or 8.1 m running. The jump reached 1.07 m and returned to the ground after a second midair key press. The eastern perimeter stopped movement while running and jumping.
+
+In one headless Chrome run at 1440 × 900, the Play button became available after 1.4 seconds. Median GPU-synchronised times over 15 frames were 6.8 ms at the Quadrangle, 2.7 ms on Brownlow Hill, 2.7 ms in the garden, 3.8 ms near Foresight and 3.1 ms outside the Central Teaching Hub. These short measurements are specific to this computer.

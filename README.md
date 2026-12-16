@@ -1,0 +1,36 @@
+# Liverpool Simulator
+
+Open **Liverpool Simulator.html** in a desktop browser with WebGL 2. The file works offline. Click **Play** or press **Enter** to start in the Quadrangle. **Campus map** opens the directory directly from the title.
+
+| Control | Action |
+| --- | --- |
+| WASD or arrows | Walk |
+| Shift while moving | Run |
+| Space | Jump |
+| Mouse | Look around. Drag if the browser leaves your pointer free |
+| Q and E | Turn the camera with the keyboard |
+| M | Open or close the campus map |
+| Escape | Leave the map or pause play |
+| R | Return to the Quadrangle |
+
+## Exploring campus
+
+The map lists 114 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the first match. The blue ring shows where you are. The minimap marks the passages and shop frontage in yellow.
+
+From the starting view, follow the right edge of the lawn past Harrison Hughes. Go through the brick arch beside the blue Brownlow Hill sign. Greggs and Subway face the exit, Tesco Express is to the right and Costa is to the left. The arch in the opposite corner of the Quadrangle leads to Ashton Street and Harold Cohen Library.
+
+Choose **Guild of Students** on the map for the corner view of the [Reilly Building](Reilly%20Building.jpg). **University Square** faces the entrance across the [open plaza](University%20Square.jpg). Turn right as you face the building, then follow the curved balcony around to [Guild Reception](Guild%20Reception.jpg) on Mount Pleasant. The steps lead up to the glass doors. A ramp runs alongside the [Guild Shop](Guild%20Shop.jpg). You can also search for **Guild Reception** to go straight there.
+
+Try the Waterhouse Buildings on North Campus, the Materials Innovation Factory on Central Campus, the gazebo in Abercromby Square and the Yoko Ono Lennon Centre to the south. You can also follow Myrtle Street and Catharine Street to reach Philharmonic Court. Streets continue into a greyer backdrop at the edge of the playable area.
+
+This is a stylised, daytime exterior model of the Liverpool city-centre campus. The terrain is flat. The campus boundary, heights, entrances, shopfronts and landscaping are approximations. Some buildings share a simpler façade design. University sites away from the city centre are outside this map.
+
+## Development
+
+Run `python3 tools/serve.py 5390` and open http://127.0.0.1:5390/ to use the source version. The entry point is `src/main.js`. Run `python3 tools/offline.py` with esbuild on your PATH after editing the source to refresh the standalone file. The original toolkit notes are in `tools/Toolkit-reference.md`.
+
+The map is embedded as `window.campusData` in the standalone file and stored in `data/liverpool.json` for development. To rebuild it from a matching OpenStreetMap API JSON extract, use `python3 tools/liverpool.py path/to/extract.json`. The expected bounds are in that script. Review the custom landmarks before changing the source extract because their models rely on particular ways and footprint edges.
+
+Three.js r170 and the supplied toolkit use the MIT licence. Barlow and Barlow Condensed use the OFL. See LICENSE and vendor/. Map data is adapted from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
+
+This unofficial study uses the university logo from its [website](https://www.liverpool.ac.uk/). No permission to publish the logo has been obtained. Review the [university’s terms](https://www.liverpool.ac.uk/legal/website-terms-and-conditions/) before distribution. See [design and sources](DESIGN.md).

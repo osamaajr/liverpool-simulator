@@ -1,0 +1,244 @@
+// World metres, north up. Destinations use pavement viewpoints, not building centroids.
+// name, x, z, yaw, pitch, optional search terms
+import {closest, inside} from './geom.js';
+const pi=Math.PI;
+export const stops=[
+ ['The Quadrangle',5,-26,pi+.185,.14,'Victoria Building clock tower museum'],
+ ['Harrison Hughes',-10,6,1.95,.15,'Engineering'],
+ ['Victoria Arch',-10.7,26,pi+.113,.12,'Brownlow Hill bridge'],
+ ['Brownlow Hill',9,56,pi-.75,.02,'shops Foundation'],
+ ['Harold Cohen Library',58,-29,-1.435,.09,'Ashton Street'],
+ ['Guild of Students',63,63,3.61,.322,'Reilly Building Gilmour Hall'],
+ ['Digital Innovation Facility',-94,-92,pi+.48,.19,'DIF'],
+ ['Waterhouse Buildings',-57,-108,.22,.13],
+ ['Foresight Centre',-41,-239,3.35,.16],
+ ['Sherrington Building',44,-207,-1.83,.22],
+ ['Royal Liverpool Hospital',233,-169,-.7,.26,'clinical'],
+ ['Liverpool Bio Innovation Hub',-6,-346,.48,.17,'Bio Hub'],
+ ['Life Sciences',257,-1,-.74,.18,'Life Sciences Building'],
+ ['The Spine',373,28,5.56,.42,'Paddington Village'],
+ ['International College',388,62,-1.14,.23,'Kaplan Paddington Village'],
+ ['Crown Place',190,27,pi+.48,.15,'halls of residence'],
+ ['Central Teaching Hub',212,166,-.98,.13,'lectures labs'],
+ ['Materials Innovation Factory',231,249,-2.08,.14,'MIF'],
+ ['502 Teaching Hub',58,230,.08,.07,'lecture theatres'],
+ ['Sports and Fitness Centre',47,232,3.22,.13,'gym'],
+ ['School of Architecture',82,281,-1.76,.1],
+ ['Abercromby Square',144,387,pi-.48,.065,'garden gazebo Georgian houses'],
+ ['Sydney Jones Library',213,459,0,.15],
+ ['Yoko Ono Lennon Centre',329,405,1.83,.16,'Tung Auditorium'],
+ ['Law and Social Justice',201,517,1.57,.13],
+ ['Management School',271,509,pi-.5,.14,'ULMS'],
+ ['Vine Court',327,635,.82,.19,'halls of residence'],
+ ['Philharmonic Court',-82,641,2.34,.17,'halls of residence']
+];
+// Additional landmarks use small points on the map and full directory entries.
+const more=[
+ ['Robert Robinson & Donnan Laboratories',303,198,-1.57,.21],
+ ['Stephenson Institute',222,236,1.48,.16,'renewable energy'],
+ ['Surface Science',178,289,-.2,.17],['IT Services',224,33,-.04,.19],
+ ['Hart Building',9,133,.41,.2],['Electrical Engineering · East',158,41,-.13,.24,'electronics'],
+ ['University Veterinary Practice',355,96,-1.62,.04],
+ ['Cancer Research Centre',-49,-391,1.61,.28],['Liverpool Dental Hospital',-6,-232,-.12,.2],
+ ['Jane Herdman Building',-105,-161,1.93,.23,'Earth Ocean Ecological Sciences'],
+ ['Earth Sciences',-167,-89,0,.22],['National Oceanography Centre',-104,-130,1.33,.14],
+ ['Whelan Building',-52,-12,-.34,.19],
+ ['Eleanor Rathbone Building',75,545,3.215,.16],['Rendall Building',68,507,-1.483,.18],
+ ['Gordon Stephenson Building',75,466,1.66,.2,'Geography Planning'],
+ ['South Campus Teaching Hub',160,546,3.22,.14],['Chatham Building',182,530,-1.65,.33],
+ ['Melville Grove · South',325,507,-1.4,.13],['Melville Grove · North',335,418,-1.42,.15],
+ ['Alsop Building',94,77,-1.77,.09],['Mathematics & Oceanography',97,139,-1.55,.04,'Maths passage'],
+ ['Chadwick Lecture Theatres',190,108,3.08,.11],['Oliver Lodge Building',207,335,.32,.15,'Physics'],
+ ['Roxby Building',132,516,3.13,.2,'Geography'],
+ ['Veterinary School',-179,-16,.16,.17],['Derby Building',-116,-51,1.86,.26],
+ ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-188,-87,.23,.26],
+ ['School of the Arts',185,363,1.09,.18],['Bedford Street South',83,401,1.55,.21],
+ ['South terrace',191,448,1.94,.14,'Archive Studies Abercromby Square'],
+ ['Central Teaching Labs',211,183,-1.3,.11],['Brodie Tower',-66.5,-20.1,1.48,.18],
+ ['Ronald Ross Building',219,-118,-1.67,.17],['Biosciences Building',273,-87,-.13,.18,'Bio Sciences'],
+ ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',19,11,4.9,.2],
+ ['Ashton Arch',28,-29,-1.476,.14,'George Holt Ashton Street'],
+ ['Thompson Yates & Johnstone',10,18,0,.11],
+ ['Electrical Engineering',60,21,-1.46,.14,'Electronics'],
+ ['Walker Building',-43,64,.17,.1],['Metropolitan Cathedral',-64,76,2.88,.17,'crypt'],
+ ['University Square',85,61,2.744,.282],['Guild Reception',41.25,114.6,-1.191,.22,'Guild Shop Mount Pleasant'],['Tesco Express',-38,62,pi+.9,.07],
+ ['Greggs',-16.3,58.2,pi+.32,.07],['Subway',-8,57.2,pi+.33,.07],
+ ['Costa Coffee',7,56,pi-.34,.07],
+ ['Victoria Building',21,58,.17,.39,'clock tower Brownlow Hill']
+];
+const headings={0:'Quadrangle & Brownlow Hill',6:'North campus',13:'Central campus & Paddington',21:'South campus'};
+const $=id=>document.getElementById(id);
+const left=-322,top=-535,W=920,H=1320;
+function plan(data){
+  const chart=document.createElement('canvas');chart.width=W*2;chart.height=H*2;
+  const g=chart.getContext('2d');g.scale(2,2);g.translate(-left,-top);
+  g.fillStyle='#c4c7c6';g.fillRect(left,top,W,H);
+  function line(r){g.moveTo(r[0],r[1]);for(let i=2;i<r.length;i+=2)g.lineTo(r[i],r[i+1])}
+  const edge=()=>{g.beginPath();line(data.edge.flat());g.closePath()};
+  edge();g.fillStyle='#e5e3d7';g.fill();
+  function polygon(a,c){g.beginPath();a.rings.forEach(line);g.fillStyle=c;g.fill('evenodd')}
+  data.areas.filter(a=>['park','grass','wood','pitch'].includes(a.k)).forEach(a=>polygon(a,'#88ad83'));
+  g.lineJoin=g.lineCap='round';
+  for(const p of data.paths){g.beginPath();line(p.p);g.strokeStyle=p.k==='road'?'#fffffb':'#fffdf1';g.lineWidth=p.w;g.stroke()}
+  data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
+  edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
+  for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-44,72,9,66],[104,139,125,141]]){
+    g.beginPath();line(route);g.strokeStyle='#b77b28';g.lineWidth=3.8;g.stroke();
+    g.strokeStyle='#ffde59';g.lineWidth=2.4;g.stroke();
+  }
+  return chart;
+}
+export function campusMap(data,player,buildings,markers,travel){
+  const chart=plan(data),ctx=$('map').getContext('2d'),board=$('board'),list=$('places'),search=$('search');
+  board.prepend(chart);
+  const px=x=>100*(x-left)/W+'%',pz=z=>100*(z-top)/H+'%';
+  const here=$('here');
+  // Never drop the player inside a wall, tree, planter or a dead corner.
+  function clear(x,z){
+    for(let i=0;i<9;i++){
+      const u=x+(i?.95*Math.sin(i*pi/4):0),v=z+(i?.95*Math.cos(i*pi/4):0);
+      if(!inside([data.edge],u,v)||buildings.grid.at(u,v).some(b=>b.base<1.9&&inside(b.rings,u,v)))return false;
+    }
+    return true;
+  }
+  function arrival(stop){
+    const [name,x,z,yaw,pitch]=stop;
+    let fallback,best=-Infinity;
+    for(let r=0;r<20;r++)for(let j=0;j<Math.max(1,r*6);j++){
+      const a=yaw+j*pi*2/(r*6||1),u=x+Math.sin(a)*r,v=z+Math.cos(a)*r;
+      if(!clear(u,v))continue;
+      // Prefer an unobstructed view. In narrow alleys, angle the camera
+      // along the street before resorting to a close-up against a wall.
+      if(r>7&&best>2.25)return fallback;
+      for(const turn of [0,.29,-.29,.56,-.56,.88,-.88]){
+        const heading=yaw+turn;
+        let d=.3;
+        for(;d<=4.16;d+=.25){
+          const a=u+Math.sin(heading)*d,b=v+Math.cos(heading)*d;
+          if(buildings.grid.at(a,b).some(t=>t.base<1.8&&t.top>.55&&inside(t.rings,a,b)))break;
+        }
+        const candidate=[name,u,v,heading,pitch];
+        if(!turn&&d>4.15)return candidate;
+        const score=d-Math.abs(turn)*1.2-r*.12;
+        if(score>best){fallback=candidate;best=score}
+      }
+    }
+    return fallback;
+  }
+  const extras=more.concat(markers.filter(m=>!stops.some(s=>s[0]===m.name))
+    .map(m=>[m.name,m.x+Math.sin(m.a)*6,m.z+Math.cos(m.a)*6,m.a,.14]))
+    .sort((a,b)=>a[0].localeCompare(b[0]));
+  const rows=[];
+  function button(name,parent){
+    const el=document.createElement('button');el.textContent=name;parent.append(el);return el;
+  }
+  const titles=new Map();
+  for(const [title] of extras)titles.set(title,(titles.get(title)??0)+1);
+  for(const stop of extras){
+    const name=stop[0];
+    if(!(titles.get(name)>1))continue;
+    const rank=extras.filter(s=>s[0]===name).sort((a,b)=>a[2]-b[2]);
+    for(const [index,item] of rank.entries())item[0]=name+' · '+['North','Central','South'][index===rank.length-1?2:index];
+  }
+  function add(stop,i){
+    const dest=arrival(stop);
+    if(!dest)return;
+    const [name,x,z]=dest;
+    const group=headings[i]||(i===stops.length?'More buildings':'');
+    if(group){const h=document.createElement('h3');h.textContent=group;list.append(h)}
+    const row=button(name,list);
+    row.dataset.n=i<stops.length?String(i+1).padStart(2,'0'):'•';
+    row.onclick=()=>travel(...dest.slice(1));
+    const pin=button(i<stops.length?i+1:'',board);
+    pin.className='pin';pin.title=name;pin.setAttribute('aria-label',name);pin.tabIndex=-1;
+    pin.style.left=px(x);pin.style.top=pz(z);pin.onclick=row.onclick;
+    if(i>=stops.length)pin.classList.add('minor');
+    for(const [el,other] of [[pin,row],[row,pin]]){
+      el.onmouseenter=el.onfocus=()=>{
+        other.classList.add('hot');
+        if(el===pin)row.scrollIntoView({block:'nearest'});
+      };
+      el.onmouseleave=el.onblur=()=>other.classList.remove('hot');
+    }
+
+    rows.push({row,pin,x,z,name,full:(name+' '+(stop[5]||'')).toLowerCase()});
+  }
+  stops.forEach(add);
+  extras.forEach((m,i)=>add(m,i+stops.length));
+  // Separate close pins at the current zoom without moving arrival points.
+  function spread(){
+    const w=board.clientWidth,h=board.clientHeight;
+    if(!w||!h)return;
+    const busy=[];
+    for(const {pin,x,z} of rows){
+      const small=pin.classList.contains('minor'),rad=small?4:Math.min(13.5,Math.max(8.5,innerHeight*.01325));
+      const cx=(x-left)*w/W,cy=(z-top)*h/H;
+      for(let i=0;i<220;i++){
+        const u=cx+Math.cos(i*2.4)*Math.sqrt(i)*3.3,v=cy+Math.sin(i*2.4)*Math.sqrt(i)*3.3;
+        if(busy.some(b=>Math.hypot(u-b.u,v-b.v)<b.rad+rad+2))continue;
+        busy.push({u,v,rad});pin.style.left=u+'px';pin.style.top=v+'px';
+        pin.classList.toggle('left-side',u<w*.32);
+        pin.classList.toggle('right-side',u>w*.68);break;
+      }
+    }
+  }
+  new ResizeObserver(spread).observe(board);
+  search.oninput=()=>{
+    const q=search.value.toLowerCase().trim();
+    let count=0;
+    for(const {row,pin,full} of rows){
+      row.hidden=pin.hidden=!full.includes(q);
+      if(!row.hidden)count++;
+    }
+    for(const h of list.querySelectorAll('h3'))h.hidden=!!q;
+    // When filtering the directory, return each remaining point to its
+    // true location instead of retaining offsets for now-hidden neighbours.
+    if(!q)spread();
+    else for(const {pin,x,z} of rows)if(!pin.hidden){
+      pin.style.left=px(x);pin.style.top=pz(z);
+    }
+    $('none').hidden=!!count;
+    list.scrollTop=0;
+  };
+  function open(){
+    search.value='';search.oninput();
+    here.style.left=px(player.pos.x);here.style.top=pz(player.pos.z);
+    here.style.setProperty('--heading',-player.state.camYaw+'rad');
+    const nearest=rows.reduce((a,b)=>dist(b)<dist(a)?b:a);
+    function dist(q){return Math.hypot(player.pos.x-q.x,player.pos.z-q.z)}
+    for(const r of rows)r.row.classList.toggle('near',r===nearest);
+    if(dist(nearest)<40&&nearest!==rows[0])nearest.row.scrollIntoView({block:'center'});
+    $('close-map').focus({preventScroll:true});
+  }
+  const roads=data.paths.filter(p=>p.name&&p.w>=2);
+  function location(x,z){
+    if(x>82&&x<193&&z>364&&z<444)return 'Abercromby Square';
+    let best=1e8,label='';
+    for(const q of roads){
+      const p=q.p;
+      for(let j=2;j<p.length;j+=2){
+        if(Math.abs(x-p[j])+Math.abs(z-p[j+1])>220)continue;
+        const d=closest(x,z,p[j-2],p[j-1],p[j],p[j+1])[2];
+        if(d<(q.w/2+4)**2&&d<best){label=q.name;best=d}
+      }
+    }
+    if(label)return label;
+    best=19;
+    for(const q of rows){
+      const d=Math.hypot(q.x-x,q.z-z);
+      if(d<best){label=q.name.split(' (')[0];best=d}
+    }
+    return label||(x>374&&z<140?'Paddington Village':z<43?'North Campus':z<350?'Central Campus':'South Campus');
+  }
+  function draw(){
+    const {x,z}=player.pos;
+    ctx.save();ctx.translate(170,170);ctx.rotate(player.state.camYaw);
+    ctx.drawImage(chart,(left-x)*3,(top-z)*3,W*3,H*3);
+    ctx.translate(0,-142);ctx.rotate(-player.state.camYaw);
+    ctx.fillStyle='#152033';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();
+    ctx.fillStyle='white';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('N',0,8);ctx.restore();
+    ctx.beginPath();ctx.moveTo(170,146);ctx.lineTo(187,186);ctx.lineTo(170,178);ctx.lineTo(153,186);ctx.closePath();
+    ctx.strokeStyle='#13223a';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle='#ffcf48';ctx.fill();
+  }
+  return {draw,open,location};
+}

@@ -1,0 +1,258 @@
+import * as T from 'three';
+import {inside,toPts,closest,rng} from './geom.js';
+
+// Road and path detail is drawn in metres before lighting. A small repeated
+// grain texture avoids a huge bitmap for the 1.5 km length of the map.
+export function campusFloor(texture,field) {
+  const r=rng(1950),noise=new Uint8Array(256*256);
+  for(let i=0;i<noise.length;i++)noise[i]=Math.floor(256*r());
+  const grain=new T.DataTexture(noise,256,256,T.RedFormat);
+  grain.wrapS=grain.wrapT=T.RepeatWrapping;
+  grain.minFilter=T.LinearMipmapLinearFilter;grain.magFilter=T.LinearFilter;
+  grain.generateMipmaps=true;grain.needsUpdate=true;
+  const mat=new T.MeshLambertMaterial({map:texture});
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.grain={value:grain};
+    shader.fragmentShader='uniform sampler2D grain;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec2 p=vMapUv*vec2(${field.W.toFixed(1)},${field.D.toFixed(1)});
+      float n=texture2D(grain,p*.18).r-.5;
+      bool grass=diffuseColor.g>diffuseColor.r*1.08;
+      float value=diffuseColor.r;
+      float amt=grass?.50:(value<.18?.35:.155);
+      diffuseColor.rgb*=1.+n*amt+(texture2D(grain,p*.006).r-.5)*.102;
+      if(!grass && value>.28){
+        vec2 uv=p*vec2(1.1,2.2);
+        uv.x+=.5*mod(floor(uv.y),2.);
+        vec2 dx=max(fwidth(uv),vec2(.0001));
+        vec2 cuts=smoothstep(vec2(0.),dx+.013,abs(fract(uv+.5)-.5));
+        diffuseColor.rgb*=1.-.36*(1.-cuts.x*cuts.y)*(1.-smoothstep(.03,.29,max(dx.x,dx.y)));
+      }
+    `);
+  };
+  const floor=new T.Mesh(new T.PlaneGeometry(field.W,field.D).rotateX(-Math.PI/2).translate(field.x0+field.W/2,0,field.z0+field.D/2),mat);
+  floor.receiveShadow=true;
+  return floor;
+}
+
+// Historic and modern entrances are placed on an outward-facing wall facing
+// a mapped street or path. Reject walls blocked by the adjoining building.
+export function frontage(b,buildings,data){
+  const ring=b.rings[0];let best;
+  for(let i=0;i<ring.length;i++){
+    const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length],w=Math.hypot(X-x,Z-z);
+    if(w<4)continue;
+    const u=(Z-z)/w,v=(x-X)/w,mx=(X+x)/2,mz=(Z+z)/2;
+    if([.5,2,4].some(d=>buildings.grid.at(mx+d*u,mz+d*v).some(o=>inside(o.rings,mx+d*u,mz+d*v))))continue;
+    let distance=25;
+    for(const path of data.paths){
+      const p=path.p;
+      for(let j=0;j<p.length-2;j+=2){
+        if(Math.max(p[j],p[j+2])<mx-30||Math.min(p[j],p[j+2])>mx+30||Math.max(p[j+1],p[j+3])<mz-30||Math.min(p[j+1],p[j+3])>mz+30)continue;
+        const [px,pz,d]=closest(mx,mz,p[j],p[j+1],p[j+2],p[j+3]);
+        if((px-mx)*u+(pz-mz)*v>0)distance=Math.min(distance,Math.sqrt(d));
+      }
+    }
+    const score=Math.min(w,24)-1.44*distance;
+    if(!best||score>best.score)best={x:mx,z:mz,w,u,v,a:Math.atan2(u,v),score};
+  }
+  return best;
+}
+
+export function details(data,buildings,custom){
+  const r=rng(1903),clusters=new Map(),matrix=new T.Matrix4();
+  const tx=document.createElement('canvas');tx.width=2048;tx.height=2048;
+  const ctx=tx.getContext('2d');
+  const stone=0xd8c7ae,charcoal=0x283640,light=0xe9e5d8,blue=0x223452;
+  let cell,labels=0;
+  const set=(x,z,a)=>{
+    const k=Math.floor(x/100)+','+Math.floor(z/100);
+    if(!clusters.has(k))clusters.set(k,{p:[],n:[],c:[],s:[],uv:[]});
+    cell=clusters.get(k);matrix.makeRotationY(a).setPosition(x,0,z);
+  };
+  const cube=new T.BoxGeometry().toNonIndexed(),v=new T.Vector3();
+  // Bake identical little reliefs into a single array per block, skipping
+  // the back face of the trim where it is embedded in the masonry.
+  function box(x,y,z,w,h,d,color,trim=false){
+    const p=cube.attributes.position,n=cube.attributes.normal,c=new T.Color(color);
+    for(let i=0;i<(trim?30:36);i++){
+      v.set(x+p.getX(i)*w,y+p.getY(i)*h,z+p.getZ(i)*d).applyMatrix4(matrix);
+      cell.p.push(v.x,v.y,v.z);
+      v.fromBufferAttribute(n,i).transformDirection(matrix);cell.n.push(v.x,v.y,v.z);
+      cell.c.push(c.r,c.g,c.b);
+    }
+  }
+  function sign(name,y,z,width){
+    if(labels>=128)return;
+    const u=labels%2*1024,t=Math.floor(labels/2)*32;labels++;
+    ctx.fillStyle='#152c49';ctx.fillRect(u,t,1024,32);
+    ctx.fillStyle='#fff8df';ctx.font='bold 24px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    const size=Math.min(1010,width*89),text=name.replace(/ \(.+\)/,'').toUpperCase();
+    ctx.save();ctx.translate(u+512,t+16);ctx.scale(1024/size,1);ctx.fillText(text,0,0,size-20);ctx.restore();
+    for(const [a,b]of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+      v.set((a-.5)*width,y+(b-.5)*.36,z).applyMatrix4(matrix);
+      cell.s.push(v.x,v.y,v.z);cell.uv.push((u+2+a*1020)/2048,1-(t+2+(1-b)*28)/2048);
+    }
+  }
+  const occupied=(x,z,margin=0)=>buildings.grid.at(x,z).some(b=>inside(b.rings,x,z)||margin&&[[margin,0],[-margin,0],[0,margin],[0,-margin]].some(([u,v])=>inside(b.rings,x+u,z+v)));
+  const markers=[];
+  const valid=new Set(data.buildings.filter(b=>!b.backdrop&&!custom.has(b.id)).map(b=>b.id));
+  for(const b of buildings.records){
+    if(!valid.has(b.id)||!b.name||b.h<5)continue;
+    const front=frontage(b,buildings,data);
+    if(!front)continue;
+    const {x,z,w,u,v,a}=front;
+    const classic=/Abercromby|Music|House|Studies|Bedford|School of the Arts|Gillian|Oxford|Archive|Geography and Planning/.test(b.name);
+    const trim=classic?light:r()>.55?stone:0xb1b4b2;
+    set(x,z,a);
+    const span=Math.min(w*.87,classic?3.1:5.2);
+    box(0,1.7,.07,span,3.4,.16,trim,true);
+    box(0,1.48,.165,span-.48,2.96,.09,charcoal,true);
+    for(const s of [-1,1]){
+      box(.51*s,1.37,.23,.97,2.74,.125,classic?0x303843:0x20303b,true);
+      for(let j=0;j<2;j++)box(.51*s,.88+j*1.24,.3,.82,1.08,.06,classic?0x384852:0x536d77,true);
+      box(.124*s,1.32,.38,.052,.68,.081,0xe1ce98);
+      box(s*(span/2-.12),1.5,.23,.32,3.01,.46,trim);
+      for(const h of [.22,2.86])box(s*(span/2-.12),h,.23,.43,.19,.59,light);
+    }
+    box(0,3.53,.61,span+.4,.17,1.5,charcoal);
+    box(0,3.66,.62,span+.52,.13,1.6,trim);
+    if(classic)for(let k=0;k<7;k++)box(0,3.8+k*.112,.29,(span+.31)*(1-k/7),.116,.6,light);
+    sign(b.name,3.17,.471,span);
+    markers.push({x:x+u*3,z:z+v*3,a,name:b.name});
+    const ring=b.rings[0];
+    for(let i=0;i<ring.length;i++){
+      const [X,Z]=ring[i],[X1,Z1]=ring[(i+1)%ring.length];
+      const L=Math.hypot(X1-X,Z1-Z);
+      if(L<6.2)continue;
+      set((X+X1)/2,(Z+Z1)/2,Math.atan2(Z1-Z,X-X1));
+      box(0,b.h-.04,.09,L+.22,.28,.35,trim,true);
+      box(0,.32,.064,L,.64,.15,0x726a64,true);
+      const count=Math.ceil(L/(classic?8.2:12));
+      for(let k=0;k<=count;k++){
+        if(k===count/2&&Math.abs((X+X1)/2-x)+Math.abs((Z+Z1)/2-z)<1)continue;
+        const pos=(k/count-.5)*(L-.39);
+        box(pos,b.h/2,.093,.32,b.h,.176,trim,true);
+        box(pos,b.h-.41,.14,.59,.38,.32,trim,true);
+        if(classic){
+          box(pos,b.h+1.25,-1.2,.77,2.44,1.1,0x804736);
+          box(pos,b.h+2.42,-1.2,.94,.24,1.34,0xaf886d);
+        }
+      }
+    }
+  }
+  const outsideCore=(x,z)=>!(x>-156&&x<120&&z>-56&&z<88);
+  // Low street furniture. Keep a clear corridor around entrances, paths and junctions.
+  const planted=[],roads=[];
+  for(const p of data.paths){
+    const pts=toPts(p.p);
+    for(let j=1;j<pts.length;j++){
+      const [x,z]=pts[j-1],[X,Z]=pts[j],len=Math.hypot(X-x,Z-z);
+      if(len<8)continue;
+      const a=Math.atan2(z-Z,X-x),dx=(X-x)/len,dz=(Z-z)/len;
+      const main=p.k==='road'&&p.w>=7;
+      if(main&&outsideCore((x+X)/2,(z+Z)/2)){
+        set(x,z,a);
+        for(let k=4;k<len-3;k+=6)box(k,.023,0,2,.007,.115,light);
+        for(const s of [-1,1]){
+          box(len/2,.025,s*p.w/2,len-.6,.047,.16,0xaca697);
+          box(len/2,.023,s*(p.w/2-.21),len-.6,.007,.083,0xd6b555);
+        }
+      }
+      if(len<18)continue;
+      for(let q=9;q<len-5;q+=main?21:28){
+        const side=r()>.5?1:-1,offset=(p.w/2+.82)*side;
+        const Xp=x+q*dx-dz*offset,Zp=z+q*dz+dx*offset;
+        if((Xp>83&&Xp<192&&Zp>364&&Zp<446)||!outsideCore(Xp,Zp)||!inside([data.edge],Xp,Zp)||occupied(Xp,Zp,4.8)||roads.some(([u,v])=>(Xp-u)**2+(Zp-v)**2<9**2))continue;
+        // Keep the Guild forecourt clear for the actual steps, shelter and planting.
+        const guildStreet=main&&Zp>94&&Zp<131&&Math.abs(Xp-54+.59*(Zp-96))<4;
+        if(guildStreet){
+          if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
+          continue;
+        }
+        set(Xp,Zp,a);roads.push([Xp,Zp]);
+        const height=main?6.8:4.3;
+        const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[Xp+u*.076,Zp+v*.076]);
+        buildings.grid.add({rings:[ring],base:0,top:height},Xp-.08,Zp-.08,Xp+.08,Zp+.08);
+        box(0,height/2,0,.103,height,.103,charcoal);
+        box(0,.48,0,.165,.96,.165,0x394656);
+        box(0,height,-side*.22,.29,.14,.72,0x36434a);
+        box(0,height-.09,-side*.22,.255,.05,.64,0xfffbd7);
+        if(!main&&r()<.55){
+          for(const s of [-.81,.81])box(2.3+s,.25,0,.12,.5,.52,charcoal);
+          for(let j=0;j<5;j++)box(2.3,.5,j*.11-.22,2.22,.088,.094,0xa46e49);
+          for(let j=0;j<3;j++)box(2.3,.64+j*.12,.26*side,2.22,.1,.073,0xb37748);
+          for(const s of [-.81,.81])box(2.3+s,.668,.263*side,.064,.46,.074,charcoal);
+          const corners=[[-1.1,-.32],[1.1,-.32],[1.1,.32],[-1.1,.32]].map(([u,v])=>[Xp+dx*(2.3+u)-dz*v,Zp+dz*(2.3+u)+dx*v]);
+          buildings.grid.add({rings:[corners],base:0,top:.9},Xp-4,Zp-4,Xp+4,Zp+4);
+        }
+        const tx=Xp+dx*5-dz*1.6*side,tz=Zp+dz*5+dx*1.6*side;
+        if(!occupied(tx,tz,3)&&r()<.62)planted.push(tx,tz);
+      }
+    }
+  }
+  const atlas=new T.CanvasTexture(tx);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
+  const paint=new T.MeshLambertMaterial({vertexColors:true});
+  const type=new T.MeshBasicMaterial({map:atlas});
+  const group=new T.Group();
+  for(const b of clusters.values()){
+    for(const txt of [false,true]){
+      const positions=txt?b.s:b.p;
+      if(!positions.length)continue;
+      const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+      if(txt)geo.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));
+      else{geo.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));geo.setAttribute('color',new T.Float32BufferAttribute(b.c,3))}
+      geo.computeBoundingSphere();
+      const mesh=new T.Mesh(geo,txt?type:paint);
+      mesh.userData.limit=txt?63:145;
+      group.add(mesh);
+    }
+  }
+  return {group,markers,planted};
+}
+
+// A small patch follows the camera in whole tiles. Sample the land-cover
+// map in the vertex shader so no blades grow through paths and crossings.
+export function grassPatch(texture,field){
+  const r=rng(394),pos=[],colors=[],size=32;
+  for(let j=0;j<9200;j++){
+    const x=r()*size,z=r()*size,h=.031+r()*.056;
+    const c=new T.Color([0x94aa49,0xadc85a,0xa1bb56,0xcacc67][j%4]).multiplyScalar(.77+r()*.33);
+    for(let i=0;i<3;i++){
+      const a=j*1.3+i*2.08,dx=Math.cos(a)*.018,dz=Math.sin(a)*.018;
+      pos.push(x-dx,0,z-dz,x+.022+dz,h,z+dx*1.8,x+dx,0,z+dz);
+      colors.push(c.r*.41,c.g*.41,c.b*.41,c.r,c.g,c.b,c.r*.55,c.g*.55,c.b*.55);
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const mat=new T.ShaderMaterial({
+    side:T.DoubleSide,vertexColors:true,
+    uniforms:{ground:{value:texture},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
+    vertexShader:`
+      uniform sampler2D ground;
+      uniform vec4 rect;
+      varying vec3 rgb;
+      void main(){
+        const float patchSize=${size.toFixed(1)};
+        vec2 p=position.xz+patchSize*floor((cameraPosition.xz-position.xz)/patchSize+0.5);
+        vec2 uv=(p-rect.xy)/rect.zw;
+        vec3 s=texture2D(ground,vec2(uv.x,1.-uv.y)).rgb;
+        float lawn=step(s.r*1.12,s.g)*step(s.b*1.6,s.g);
+        float y=position.y*lawn*(1.-smoothstep(6.,15.,distance(p,cameraPosition.xz)));
+        rgb=color*mix(.83,1.06,s.g);
+        gl_Position=projectionMatrix*viewMatrix*vec4(p.x,y-.001,p.y,1.);
+      }
+    `,
+    fragmentShader:`
+      varying vec3 rgb;
+      void main(){
+        gl_FragColor=vec4(rgb,1.);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+  const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.name='Meadow grass';
+  return mesh;
+}

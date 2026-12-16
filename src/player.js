@@ -1,0 +1,153 @@
+// Third-person, camera-relative walking and running.
+import * as THREE from 'three';
+import { createAvatar } from './avatar.js';
+import { inside, closest } from './geom.js';
+
+const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
+
+export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
+  const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
+  const st = { yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
+  const keys = new Set();
+
+  const {rig, pose} = createAvatar();
+  let dragging = false, travel = 0;
+  let jumpQueued = false, active = false;
+  addEventListener('keydown', e => {
+    if (!active) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat && st.ground) jumpQueued = true;
+    }
+    keys.add(e.code);
+  });
+  addEventListener('keyup', e => keys.delete(e.code));
+  addEventListener('blur', () => { keys.clear(); dragging = false; jumpQueued = false; });
+  dom.addEventListener('mousedown', e => {
+    if (e.button === 0) { dragging = true; travel = 0; }
+  });
+  addEventListener('mouseup', () => { dragging = false; });
+  dom.addEventListener('click', async () => {
+    if (travel > 5 || document.pointerLockElement === dom) return;
+    try { await dom.requestPointerLock?.(); } catch { /* Drag to orbit if locked input is unavailable. */ }
+  });
+  addEventListener('mousemove', e => {
+    if (!dragging && document.pointerLockElement !== dom) return;
+    travel += Math.abs(e.movementX) + Math.abs(e.movementY);
+    st.camYaw -= e.movementX * 0.003;
+    st.camPitch = Math.min(0.99, Math.max(-1.14, st.camPitch - e.movementY * 0.003));
+  });
+
+  // ---- collision: push the circle out of nearby footprint edges (only below the roof)
+  // Leave room for projecting sills beyond the OSM wall footprint.
+  const margins = {w182089737:.66,w193390738:.45,w264210365:.54,w264213451:.45,w264212444:.4};
+  const neighbours = new Set();
+  const offsets=[[1.1,1.1],[-1.1,1.1],[1.1,-1.1],[-1.1,-1.1]];
+  function near(x,z){
+    neighbours.clear();
+    for (const [a,b] of offsets) for (const r of buildings.grid.at(x+a,z+b)) neighbours.add(r);
+    return neighbours;
+  }
+  function inset(b,x,z){
+    return b.id==='w264213447' && x>-4.38 ? .51 : margins[b.id]??0;
+  }
+  function collide() {
+    for (const b of near(pos.x, pos.z)) {
+      if (pos.y >= b.top || pos.y + 1.8 < b.base) continue;
+      let best = null;
+      for (const r of b.rings) for (let i = 0; i < r.length; i++) {
+        const c = closest(pos.x, pos.z, ...r[i], ...r[(i + 1) % r.length]);
+        if (!best || c[2] < best[2]) best = c;
+      }
+      if (!best) continue;
+      const d = Math.sqrt(best[2]), into = inside(b.rings, pos.x, pos.z);
+      const radius=R+inset(b,pos.x,pos.z);
+      if (!into && d >= radius) continue;
+      const nx = (pos.x - best[0]) / (d || 1), nz = (pos.z - best[1]) / (d || 1), s = into ? -1 : 1; // inside: out past the nearest edge
+      pos.x = best[0] + nx * s * radius; pos.z = best[1] + nz * s * radius;
+    }
+  }
+  function solid(x,y,z) {
+    for (const b of buildings.grid.at(x,z)) {
+      if(y >= b.top+.12 || y <= b.base-.15)continue;
+      if(inside(b.rings,x,z))return true;
+      const pad=inset(b,x,z);
+      if(pad && (inside(b.rings,x-pad,z)||inside(b.rings,x+pad,z)||
+        inside(b.rings,x,z-pad)||inside(b.rings,x,z+pad)))return true;
+    }
+    return false;
+  }
+
+  const fwd = new THREE.Vector3(), right = new THREE.Vector3(), move = new THREE.Vector3();
+  function update(dt) {
+    dt = THREE.MathUtils.clamp(dt, 0, 0.08);
+    st.camYaw += (Number(keys.has('KeyQ')) - Number(keys.has('KeyE'))) * dt * 2.15;
+    fwd.set(-Math.sin(st.camYaw), 0, -Math.cos(st.camYaw)); right.set(-fwd.z, 0, fwd.x);
+    move.set(0, 0, 0);
+    if (keys.has('KeyW') || keys.has('ArrowUp')) move.add(fwd);
+    if (keys.has('KeyS') || keys.has('ArrowDown')) move.sub(fwd);
+    if (keys.has('KeyD') || keys.has('ArrowRight')) move.add(right);
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) move.sub(right);
+    st.sprint = move.lengthSq() > 0 && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
+    const x0 = pos.x, z0 = pos.z;
+    if (move.lengthSq() > 0) {
+      move.normalize().multiplyScalar((st.sprint ? SPRINT : WALK) * dt);
+      pos.add(move);
+      const want = Math.atan2(-move.x, -move.z); // turn toward where it walks
+      st.yaw += Math.atan2(Math.sin(want - st.yaw), Math.cos(want - st.yaw)) * Math.min(1, dt * 12);
+    }
+    // Slide along the perimeter without crossing it, including while jumping.
+    st.atEdge = false;
+    if (edge && !inside(edge,pos.x,pos.z)) {
+      st.atEdge=true;
+      if(inside(edge,x0,pos.z)) pos.x=x0;
+      else if(inside(edge,pos.x,z0)) pos.z=z0;
+      else {pos.x=x0;pos.z=z0}
+    }
+    if (jumpQueued && st.ground) {
+      st.vy = 5.85; st.ground = false;
+    }
+    jumpQueued = false;
+    // Integrate a ballistic arc. Resolve descending landings on seats before lateral contacts.
+    const prevY = pos.y;
+    pos.y += (st.vy - 8 * dt) * dt;
+    st.vy -= 16 * dt;
+    let ground = heightAt(pos.x, pos.z);
+    for (const b of buildings.grid.at(pos.x,pos.z)) {
+      if (prevY >= b.top && b.top > ground && inside(b.rings,pos.x,pos.z)) ground = b.top;
+    }
+    st.ground = pos.y <= ground;
+    if (st.ground) {pos.y = ground; st.vy = 0;}
+    collide();
+    if(edge && !inside(edge,pos.x,pos.z)) {pos.x=x0;pos.z=z0;st.atEdge=true}
+    const moved = Math.hypot(pos.x - x0, pos.z - z0);
+    st.phase = (st.phase + moved / (st.sprint ? 3.58 : 1.86)) % 1;
+    rig.position.copy(pos);
+    rig.rotation.y = st.yaw;
+    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + pos.y*1.6));
+
+    // camera: orbit the pivot, pull in when blocked
+    const pivot = new THREE.Vector3(pos.x, pos.y * .68 + EYE, pos.z);
+    const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
+    const want = DIST * (st.sprint ? 1.12 : 1);
+    let free = want;
+    for (let t = 0.3; t <= want; t += 0.25) { if (solid(pivot.x+t*dir.x, Math.max(pivot.y+t*dir.y,.48), pivot.z+t*dir.z)) { free = Math.max(0.3, t - 0.3); break; } }
+    st.camDist = free < st.camDist ? free : st.camDist + (free - st.camDist) * Math.min(1, dt * 3);
+    camera.position.copy(pivot).addScaledVector(dir, st.camDist);
+    rig.visible = st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
+    // Keep the camera above ground even when looking up the clock tower.
+    if(st.camPitch>.28){
+      camera.position.y=Math.max(camera.position.y,pos.y*.68+.48);
+      camera.lookAt(camera.position.clone().sub(dir));
+    }else camera.lookAt(pivot);
+    const fov = (camera.aspect < 1 ? 75 : 62) + (st.sprint && moved > 0 ? 4 : 0);
+    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
+  }
+
+  return {
+    rig, pos, state: st, update,
+    setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
+    go(x, z) { pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
+    look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
+  };
+}

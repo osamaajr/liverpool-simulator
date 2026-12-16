@@ -1,0 +1,225 @@
+import labs,{ids as labsIds} from './landmarks/labs.js';
+import pembroke,{ids as pembrokeIds} from './landmarks/pembroke.js';
+import chatham,{ids as chathamIds} from './landmarks/chatham.js';
+import physics,{ids as physicsIds} from './landmarks/physics.js';
+import square,{grove,ids as squareIds} from './landmarks/square.js';
+import terraces,{ids as terracesIds} from './landmarks/terraces.js';
+import west,{ids as westIds} from './landmarks/west.js';
+import village,{ids as villageIds} from './landmarks/east.js';
+import north,{ids as northIds} from './landmarks/north.js';
+import {wayfinding} from './wayfinding.js';
+import {campusMap,stops} from './map.js';
+import south,{ids as southIds} from './landmarks/south.js';
+import central,{ids as centralIds} from './landmarks/central.js';
+import * as T from 'three';
+import {campusFloor,details,grassPatch} from './landscape.js';
+import {makeHeightField} from './terrain.js';
+import {paintGround} from './ground.js';
+import {buildBuildings} from './buildings.js';
+import {buildTrees} from './trees.js';
+import {buildSky} from './sky.js';
+import {createPlayer} from './player.js';
+import {installDebug} from './debug.js';
+import ashton from './landmarks/ashton.js';
+import {cathedral} from './landmarks/crypt.js';
+import {avenue} from './planting.js';
+import shops from './landmarks/shops.js';
+import {streets,openPassages,streetName} from './streets.js';
+import {garden} from './garden.js';
+import {inside,toPts} from './geom.js';
+import victoria from './landmarks/victoria.js';
+import quad from './landmarks/quad.js';
+const $=id=>document.getElementById(id);
+async function start(){
+  const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  const data=openPassages(window.campusData ?? await (await fetch('./data/liverpool.json')).json());
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,1,.09,9000);
+  // Decrease only the 3D render scale on slow displays. DOM labels and radar stay sharp.
+  let scale=1,elapsed=0,samples=0;
+  const resize=()=>{
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1920/innerWidth)*scale);
+    renderer.setSize(innerWidth,innerHeight,false);
+    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  };
+  resize();addEventListener('resize',resize);
+  const field=makeHeightField(data.terrain),{heightAt}=field;
+  const ground=paintGround(data,field,renderer);
+  const floor=campusFloor(ground.texture,field),grass=grassPatch(ground.texture,field);
+  const ids=[
+    'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
+    'w182089737','w193390738','w42733274','w42733276','w44722328',
+    ...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
+    ...westIds,...villageIds,...northIds,...southIds,...centralIds
+  ];
+  // OSM's cathedral height includes its spire. Keep the outline at nave height.
+  const plot=data.buildings.find(b=>b.id==='w44722328');
+  plot.h=9;
+  const custom=new Set(ids);
+  const buildings=buildBuildings(data,heightAt,custom);
+  const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
+  const outline=[toPts(plaza.rings[0])];
+  const decor=details(data,buildings,custom);
+  const trees=buildTrees({...data,trees:toPts([...data.trees,...decor.planted,...grove]).filter(([x,z])=>!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const sky=buildSky();
+  scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
+  scene.fog=new T.FogExp2(0xd5e6ff,.0026);
+  scene.add(new T.HemisphereLight(0xe4f1ff,0xffe4d0,1.68));
+  const sun=new T.DirectionalLight(0xffefd6,2.25);sun.position.set(-45,84,-20);sun.target.position.set(2,0,23);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-90,right:90,top:86,bottom:-86,near:1,far:210});sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias=.045;sun.shadow.bias=-.00018;scene.add(sun,sun.target);
+  const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
+  const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings),crypt=cathedral(plot);
+  const east=ashton(data,buildings);
+  const districts=[labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
+    .map(build=>build(T,data,buildings));
+  features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
+  features.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.isMeshBasicMaterial&&!o.material.transparent;o.receiveShadow=true}});
+  scene.add(features);
+  features.updateMatrixWorld(true);
+  features.traverse(o=>{o.matrixAutoUpdate=false});
+  const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
+  const walkingSurface=(x,z)=>Math.max(heightAt(x,z),buildings.guildFloor(x,z));
+  const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
+  scene.add(player.rig);
+  const shade=document.createElement('canvas');shade.width=shade.height=64;
+  const brush=shade.getContext('2d'),gradient=brush.createRadialGradient(32,32,0,32,32,32);
+  gradient.addColorStop(0,'rgba(21,14,18,.49)');gradient.addColorStop(1,'rgba(21,14,18,0)');
+  brush.fillStyle=gradient;brush.fillRect(0,0,64,64);
+  const shadow=new T.Mesh(new T.PlaneGeometry(1.1,.75).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
+  shadow.position.y=.052;player.rig.add(shadow);
+  let menu=true,next=0,reading=false,edgeUntil=0,started=false;
+  const atlas=campusMap(data,player,buildings,decor.markers,(x,z,yaw,pitch)=>{
+    player.go(x,z);
+    Object.assign(player.state,{yaw,camYaw:yaw,camPitch:pitch,camDist:4.15});
+    edgeUntil=0;
+    closeMap(false);
+  });
+  function reset(){
+    edgeUntil=0;player.go(5,-26);player.state.camDist=4.15;
+    player.state.yaw=player.state.camYaw=Math.PI+.185;
+    player.state.camPitch=.14;
+  }
+  reset();
+  function toggle(show){
+    menu=show;player.setActive(!show);document.querySelector('main').hidden=!show;document.querySelector('aside').hidden=show;
+    if(show){document.exitPointerLock?.();$('status').textContent=started?'Resume':'Play'}
+    else {started=true;$('play').blur();canvas.requestPointerLock?.()?.catch(()=>{});next=0}
+  }
+  function openMap(){
+    reading=true;
+    player.setActive(false);
+    document.exitPointerLock?.();
+    document.querySelector('main').hidden=document.querySelector('aside').hidden=true;
+    $('atlas').hidden=false;atlas.open();
+  }
+  function closeMap(toMenu){
+    $('atlas').hidden=true;
+    document.activeElement?.blur();
+    reading=false;toggle(toMenu);
+  }
+  $('play').onclick=()=>toggle(false);
+  $('open-map').onclick=openMap;
+  $('close-map').onclick=()=>closeMap(menu);
+  addEventListener('keydown',e=>{
+    if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(reading){
+      if(e.code==='Escape'||(e.code==='KeyM'&&e.target!==$('search'))){
+        e.preventDefault();closeMap(menu);
+      }else if(e.code==='Enter'&&e.target===$('search')){
+        e.preventDefault();$('places').querySelector('button:not([hidden])')?.click();
+      }
+      return;
+    }
+    if(e.code==='KeyM'){e.preventDefault();openMap()}
+    else if(menu&&e.code==='Enter'&&e.target!==$('open-map'))toggle(false);
+    else if(!menu&&e.code==='Escape')toggle(true);
+    else if(!menu&&e.code==='KeyR')reset();
+  });
+  document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!menu&&!reading)toggle(true)});
+  const distant=[];
+  for(const group of [...districts,buildings.group]){
+    group.traverse(m=>{
+      if(!m.isMesh)return;
+      if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();
+      distant.push({m,b:m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld)});
+    });
+  }
+  const forward=new T.Vector3();
+  const frame=dt=>{
+    if(reading)return;
+    const now=performance.now();
+    if(menu){
+      player.rig.visible=false;camera.fov=62;camera.updateProjectionMatrix();
+      const t=Math.sin(now*.00016);
+      camera.position.set(3+t*1.6,7,-26);
+      camera.lookAt(camera.aspect<1?22:47,17,32);
+    }else{
+      player.update(dt);
+      const p=player.pos;
+      const air=Math.max(0,p.y-buildings.guildFloor(p.x,p.z));
+      shadow.position.y=.056-air;
+      shadow.material.opacity=1-air*.53;
+      shadow.scale.setScalar(1+air*.32);
+      if(arch(camera.position.x,camera.position.z))camera.position.y=Math.min(camera.position.y,3.6);
+      if(player.state.atEdge){edgeUntil=now+1400;$('limit').hidden=false}
+      if(now>next){
+        atlas.draw();
+        $('place').textContent=inside(outline,p.x,p.z)?'The Quadrangle':streetName(p.x,p.z)||atlas.location(p.x,p.z);
+        $('limit').hidden=now>edgeUntil;
+        next=now+50;
+      }
+    }
+    const fc=window.toolkit.freeCam;
+    if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
+    // Refresh the daylight shadow map only as the player enters another block.
+    const {x,z}=camera.position;
+    if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
+      sun.position.set(x-47,84,z-43);sun.target.position.set(x,0,z);
+      renderer.shadowMap.needsUpdate=true;
+    }
+    for(const {m,b} of distant)m.visible=b.center.distanceTo(camera.position)<b.radius+(m.userData.limit??365);
+    // The shops can be seen from deep in the Quadrangle through the wider vault.
+    retail.visible=true;
+    const outside=renderer.shadowMap.needsUpdate||z>15||x<-20||x>28||camera.position.y>8;
+    grass.visible=camera.position.y<7&&!(x>-155&&x<112&&z>-64&&z<90);
+    road.visible=true;
+    east.visible=outside||z<-16;
+    streetTrees.visible=outside;
+    crypt.visible=outside;
+    lawn.visible=z<52||camera.position.y>8;
+    lawn.userData.grass.visible=Math.hypot(x-7,z)<35;
+    const lookingSouth=camera.getWorldDirection(forward).z>Math.sin(Math.atan(camera.aspect*Math.tan(camera.fov*Math.PI/360)));
+    surrounding.visible=z<52||camera.position.y>8||x<-8||!lookingSouth;
+    museum.visible=z<49||camera.position.y>8||!lookingSouth;
+    if(Math.hypot(x,z)>395){
+      retail.visible=surrounding.visible=museum.visible=east.visible=road.visible=lawn.visible=streetTrees.visible=false;
+    }
+    crypt.visible=crypt.visible&&Math.hypot(x+102,z-188)<425;
+    for(const m of decor.group.children) {
+      const b=m.geometry.boundingSphere;
+      m.visible=b.center.distanceTo(camera.position)<b.radius+m.userData.limit;
+    }
+    sky.update(camera.position);trees.update(camera.position);renderer.render(scene,camera);
+  };
+  installDebug({renderer,frame,player,heightAt,info:{landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
+  frame(0);
+  $('status').textContent='Play';$('play').disabled=$('open-map').disabled=false;
+  let last=performance.now();
+  renderer.setAnimationLoop(t=>{
+    if(reading || document.hidden || (menu && t-last<1000/30-1))return;
+    const delta=Math.max(0,t-last);
+    if(!menu && delta>0 && delta<95){
+      elapsed+=delta;samples++;
+      if(samples===90){
+        const mean=elapsed/samples;
+        const nextScale=mean>23?Math.max(.72,scale-.1):mean<17.4?Math.min(1,scale+.05):scale;
+        if(nextScale!==scale){scale=nextScale;resize()}
+        elapsed=0;samples=0;
+      }
+    }
+    frame(Math.min(.08,delta/1000));last=t;
+  });
+}
+start().catch(e=>{console.error(e);$('status').textContent='Unable to load • '+e.message});
