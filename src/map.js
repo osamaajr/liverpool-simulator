@@ -7,7 +7,7 @@ export const stops=[
  ['Harrison Hughes',-10,6,1.95,.15,'Engineering'],
  ['Victoria Arch',-10.7,26,pi+.113,.12,'Brownlow Hill bridge'],
  ['Brownlow Hill',9,56,pi-.75,.02,'shops Foundation'],
- ['Harold Cohen Library',58,-29,-1.435,.09,'Ashton Street'],
+ ['Harold Cohen Library',62.61,-32.56,-1.747,.135,'Ashton Street HCL'],
  ['Guild of Students',63,63,3.61,.322,'Reilly Building Gilmour Hall'],
  ['Digital Innovation Facility',-94,-92,pi+.48,.19,'DIF'],
  ['Waterhouse Buildings',-57,-108,.22,.13],

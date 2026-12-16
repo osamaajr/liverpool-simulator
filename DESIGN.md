@@ -22,6 +22,10 @@ The existing building and upper floors remain in place. The [Ashton Street appro
 
 The mesh and walking surface in `src/landmarks/eee.js` share the same riser dimensions and ramp centre line. Movement tests covered all three stair lanes in both directions, the curved ramp, collisions against the rails and glass, and a jump from the 95 cm landing. The entrance remains exterior-only.
 
+## Harold Cohen Library
+
+The [Ashton Street steps](Harold%20Cohen%20Library.jpg) follow the curve in the supplied photograph. The [AccessAble main entrance survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/harold-cohen-library) gives four 17 cm risers and locates the ramp on the left. The landing depth, stair curvature and railing positions are visual estimates. The lowest tread now projects about 5 m from the wall at the centre. The player can use all three stair lanes and the ramp to reach the glazed entrance.
+
 ## Photographs used as visual references
 
 - [University museums](https://uolmuseums.volunteermakers.org/gallery/) and [University photograph](https://www.liverpool.ac.uk/media/livacuk/computingservices/blog/Quad-option-2.jpg) informed the spire pattern, dormers, brick bands and garden ring.
@@ -40,7 +44,7 @@ The [Google map on the university directions page](https://www.liverpool.ac.uk/a
 - [Brownlow Hill arch](https://qcnw-liverpool.nhs.uk/uploads/pages/26/images/image-20240216120729-2.jpeg) and [street entrance](https://upload.wikimedia.org/wikipedia/commons/b/bb/Victoria_Building%2C_University_of_Liverpool_2019.jpg) informed the turret, brick vault, piers, fencing and doorway. The interior of the vault and the lighting are inferred.
 - [Foundation Building](https://upload.wikimedia.org/wikipedia/commons/4/4c/Foundation_Building%2C_University_of_Liverpool.jpg) and [western façade](https://docbrown.info/docspics/lakes/liverpool/P7208853.jpg) informed glazing and cladding. Tesco Express, Subway, Costa and Greggs are placed by mapped tenant locations. Exact frontage dimensions, signs, window displays and street furniture are interpretations.
 - [Ashton and George Holt](https://intranet.csc.liv.ac.uk/~clare/projects/ashton2.jpg) informed the arch, pediment and façade. [Active Learning Laboratory](https://news.liverpool.ac.uk/2011/03/01/universitys-active-learning-lab-lights-up-for-daffodil-appeal/) informed the engineering wing. Walker and lab dimensions and daytime finishes are estimated.
-- [Harold Cohen Library](https://www.liverpool.ac.uk/media/livacuk/study/self-guidedtour/tour-07-harold-cohen.jpg) and [entrance](https://www.urban-construct.co.uk/wp-content/uploads/2020/07/cohen-4.jpg) informed stonework, the terrace and glazing. [Electrical Engineering](https://upload.wikimedia.org/wikipedia/commons/9/97/Electrical_Engineering_%26_Electronics_Building%2C_University_of_Liverpool_2.jpg) informed the banded windows and white tile. [Cathedral crypt](https://upload.wikimedia.org/wikipedia/commons/b/b9/Steps_to_Liverpool_met_crypt_chapel.jpg) informed the street elevation. Steps are scenery.
+- [Harold Cohen Library](https://www.liverpool.ac.uk/media/livacuk/study/self-guidedtour/tour-07-harold-cohen.jpg) and [entrance](https://www.urban-construct.co.uk/wp-content/uploads/2020/07/cohen-4.jpg) informed stonework, the terrace and glazing. [Electrical Engineering](https://upload.wikimedia.org/wikipedia/commons/9/97/Electrical_Engineering_%26_Electronics_Building%2C_University_of_Liverpool_2.jpg) informed the banded windows and white tile. [Cathedral crypt](https://upload.wikimedia.org/wikipedia/commons/b/b9/Steps_to_Liverpool_met_crypt_chapel.jpg) informed the street elevation. The cathedral steps are scenery.
 - Daylight shadows for the campus are cached. The moving character uses a separate contact shadow. Render resolution scales down during sustained slow frames. The HUD stays at native resolution.
 
 ## Checks for the second build

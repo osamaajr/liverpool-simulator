@@ -19,6 +19,8 @@ The map lists 114 destinations. Pick a numbered marker or a name to travel there
 
 From the starting view, follow the right edge of the lawn past Harrison Hughes. Go through the brick arch beside the blue Brownlow Hill sign. Greggs and Subway face the exit, Tesco Express is to the right and Costa is to the left. The arch in the opposite corner of the Quadrangle leads to Ashton Street and Harold Cohen Library.
 
+Search **HCL** for [Harold Cohen Library](Harold%20Cohen%20Library.jpg). Follow the curved steps up from Ashton Street or approach the landing along the ramp on the left.
+
 Search **EEE** or **235** to reach the [Electrical Engineering and Electronics entrance](EEE%20Entrance.jpg) on Ashton Street. Hold **W** to climb the steps and cross the [raised landing](EEE%20Landing.jpg). The [curved ramp](EEE%20Ramp.jpg) starts to the left of the blue lecture theatre sign.
 
 Choose **Guild of Students** on the map for the corner view of the [Reilly Building](Reilly%20Building.jpg). **University Square** faces the entrance across the [open plaza](University%20Square.jpg). Turn right as you face the building, then follow the curved balcony around to [Guild Reception](Guild%20Reception.jpg) on Mount Pleasant. The steps lead up to the glass doors. A ramp runs alongside the [Guild Shop](Guild%20Shop.jpg). You can also search for **Guild Reception** to go straight there.

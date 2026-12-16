@@ -4,7 +4,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,toPts} from '../geom.js';
 import {electricalEntrance} from './eee.js';
-import {lobby} from './quad.js';
+import {cohenEntrance} from './cohen.js';
 
 export default function ashton(data,buildings){
   const r=rng(1914),group=new T.Group(),m=new T.Matrix4(),batches=[[],[],[]];
@@ -49,13 +49,6 @@ export default function ashton(data,buildings){
     const c=label.getContext('2d');c.fillStyle='#1d3251';c.font='bold 94px Georgia';c.textAlign='center';c.fillText(name,512,97,980);
     const map=new T.CanvasTexture(label);map.colorSpace=T.SRGBColorSpace;
     group.add(new T.Mesh(new T.PlaneGeometry(w,h).translate(x,y,z).applyMatrix4(m),new T.MeshLambertMaterial({map,alphaTest:.36})));
-  }
-  function blocker(x,z,w,d){
-    const points=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{
-      const v=new T.Vector3(x+i*w/2,0,z+j*d/2).applyMatrix4(m);return [v.x,v.z]
-    });
-    const X=points.map(q=>q[0]),Z=points.map(q=>q[1]);
-    buildings.grid.add({rings:[points],base:0,top:5},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
   }
   for(const [id,h,library] of [['w42733274',16.8,true],['w42733276',23.8,false]]){
     const ring=toPts(data.buildings.find(b=>b.id===id).rings[0]);
@@ -103,30 +96,7 @@ export default function ashton(data,buildings){
             box(u,y-k/2-.08,.17,b+.43,.14,.33,ivory);
           }
         }
-        if(entrance){
-          const mid=w/2;
-          for(let t=0;t<5;t++){
-            add(new T.CylinderGeometry(5.3-t*.29,5.33-t*.29,.148,28,1,false,-Math.PI/2,Math.PI).scale(1,1,.62),mid,.09+t*.145,0,0xc2bcb0);
-          }
-          for(const s of [-1,1]){
-            for(let j=0;j<5;j++)box(mid+s*2.16,1.14-j*.077,.6+j*.64,.067,1.04,.066,ink);
-            add(new T.BoxGeometry(.081,.081,3.23).rotateX(.21),mid+s*2.16,1.57,1.87,ink);
-          }
-          lobby(box,pane,mid,.75,.61,5.86,4.38,ink);
-          for(const s of [-1,1]){
-            const x=mid+s*3.04;
-            box(x,2.97,.84,.42,4.46,1.9,ivory,1);
-            for(const y of [.92,4.83,5.02])box(x,y,.91,.58,.16,2.05,white);
-            box(x,2.3,1.84,.24,.54,.11,ink);
-            box(x,2.32,1.91,.154,.39,.05,0xffe3ac);
-          }
-          box(mid,5.24,1.02,7.56,.29,2.37,white);
-          box(mid,4.79,1.36,5.72,.48,.52,white);
-          sign('HAROLD COHEN LIBRARY',mid,4.78,1.631,5.07,.42);
-          for(const y of [6.31,7.36])add(new T.TorusGeometry(1.55,.045,5,22,Math.PI).rotateX(Math.PI/2),mid,y,0,ink);
-          for(let j=0;j<18;j++)box(mid+1.54*Math.cos(j*Math.PI/17),6.84,1.54*Math.sin(j*Math.PI/17),.056,1.02,.057,ink);
-          blocker(mid,1.46,7.6,2.9);
-        }
+        if(entrance)cohenEntrance({group,buildings,m,mid:w/2,add,box,pane,glass});
       }else{
         // Repeating bands of bronze-framed glazing and bright ceramic spandrels.
         const n=Math.max(3,Math.round(w/7.8)),step=w/n;
