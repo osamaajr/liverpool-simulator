@@ -34,7 +34,7 @@ export const stops=[
 ];
 // Additional landmarks use small points on the map and full directory entries.
 const more=[
- ['Guild Entrance',104.3,141.7,1.09,.198,'University Place Bedford Maths bikiosk'],
+ ['Guild Entrance',104.3,141.7,1.09,.198,'University Place Bedford bikiosk'],
  ['Robert Robinson & Donnan Laboratories',303,198,-1.57,.21],
  ['Stephenson Institute',222,236,1.48,.16,'renewable energy'],
  ['Surface Science',178,289,-.2,.17],['IT Services',224,33,-.04,.19],
@@ -52,7 +52,9 @@ const more=[
  ['Gordon Stephenson Building',75,466,1.66,.2,'Geography Planning'],
  ['South Campus Teaching Hub',160,546,3.22,.14],['Chatham Building',182,530,-1.65,.33],
  ['Melville Grove · South',325,507,-1.4,.13],['Melville Grove · North',335,418,-1.42,.15],
- ['Alsop Building',103.5,38.6,-2.285,.115,'Student Services'],['Mathematics & Oceanography',97,139,-1.55,.04,'Maths passage'],
+ ['Alsop Building',103.5,38.6,-2.285,.115,'Student Services'],
+ ['Mathematics & Oceanography',104.94,139.05,-1.6477,.09,'Maths Mathematical Sciences Building University Place gateway passage 206'],
+ ['Peach Street',161.1,136.69,2.314,.157,'Maths rear entrance steps ramp'],
  ['Alsop Bridge',106.7,83.11,-1.79,.054,'Career Studio passage covered walkway Augustus John pub Peach Street'],
  ['Chadwick Building',206.9,123.6,3.05,.15,'left ramp'],
  ['Teaching Hub · Living Wall',220.8,158.54,-1.64,.18,'Central Teaching Hub side entrance planted wall'],
@@ -94,7 +96,7 @@ function plan(data){
   for(const p of data.paths){g.beginPath();line(p.p);g.strokeStyle=p.k==='road'?'#fffffb':'#fffdf1';g.lineWidth=p.w;g.stroke()}
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
-  for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-35,69,14,63],[104,139,125,141],[111,84,129,88,136,89.6]]){
+  for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-35,69,14,63],[104,139,142.5,142],[111,84,129,88,136,89.6]]){
     g.beginPath();line(route);g.strokeStyle='#b77b28';g.lineWidth=3.8;g.stroke();
     g.strokeStyle='#ffde59';g.lineWidth=2.4;g.stroke();
   }

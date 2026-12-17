@@ -15,7 +15,7 @@ Open **Liverpool Simulator.html** in a desktop browser with WebGL 2. The file wo
 
 ## Exploring campus
 
-The map lists 126 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the exact name or the first matching result. The blue ring shows where you are. The minimap marks the passages and shop frontage in yellow.
+The map lists 127 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the exact name or the first matching result. The blue ring shows where you are. The minimap marks the passages and shop frontage in yellow.
 
 From the starting view, walk up the three curved steps onto the [Quadrangle lawn](Quadrangle.jpg). The steps also wrap around the [back of the lawn](Quadrangle%20Steps.jpg). Both side paths slope up to the central seats.
 
@@ -30,6 +30,8 @@ Search **EEE Brownlow** to see the [coloured window panels](EEE%20Brownlow%20Hil
 Search **Alsop Building** for the [Brownlow Hill corner](Alsop%20Building.jpg). Cross the road and walk under the [colourful umbrellas](Alsop%20Umbrellas.jpg) along the Student Services windows in University Square.
 
 Search **Alsop Bridge** and hold **W** to walk through the [passage beside the Career Studio windows](Alsop%20Bridge.jpg) to Peach Street. The [glass entrance](Alsop%20Arcade.jpg) is on your left beneath the bridge. Take the four steps straight ahead or the ramp on the left into the [courtyard](Alsop%20Courtyard.jpg). The raised path beside the ramp leads to [the Augustus John](Augustus%20John.jpg).
+
+Search **Maths** to face the [Mathematical Sciences Building](Maths%20Building.jpg) on University Place. Hold **W** to walk past the [metal screen and cycle store](Maths%20Gateway.jpg) and follow the [covered path](Maths%20Courtyard.jpg) to the glass doors. Search **Peach Street** to visit the [rear entrance](Maths%20Peach%20Street.jpg) by the steps and ramp.
 
 Search **CTH** to face the [Central Teaching Hub](Central%20Teaching%20Hub.jpg). Walk between the lawns and past the blue sign to reach the doors. Look up under the [projecting lecture theatres](Teaching%20Hub%20Forecourt.jpg) or follow the sculpted panels to the right for the side ramp.
 

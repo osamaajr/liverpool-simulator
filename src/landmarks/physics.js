@@ -1,3 +1,4 @@
+import maths from './maths.js';
 import {chadwickEntrance} from './chadwick.js';
 import alsop from './alsop.js';
 // Modernist campus blocks. Each completed building is one indexed mesh.
@@ -41,11 +42,6 @@ export default function physics(T,data,buildings) {
     g.fillRect(512+(k+.5*(j%2))*25,j*12,24,11);
   }
   g.restore();
-  const pattern=tile(512,256,512,256,'#d6cbb0');
-  for(let y=256;y<510;y+=18)for(let x=512;x<1024;x+=18){
-    g.fillStyle='#a39883';g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y+8);g.lineTo(x,y+16);g.fill();
-    g.fillStyle='#f5f0de';g.fillRect(x+16,y,2,16);
-  }
   let labels=0;
   function text(s,bg,fg){
     const y=512+64*labels++;
@@ -83,10 +79,10 @@ export default function physics(T,data,buildings) {
     const l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2;
     face([q(l,b,z),q(r,b,z),q(r,t,z),q(l,t,z)],color,tile);
   }
-  function box(x,y,z,w,h,d,color,closed=false,shift=0){
+  function box(x,y,z,w,h,d,color,closed=false){
     const l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,f=z+d/2,a=z-d/2;
-    const A=q(l,b,f),B=q(r,b,f),C=q(r+shift,t,f),D=q(l+shift,t,f),
-      E=q(l,b,a),F=q(r,b,a),G=q(r+shift,t,a),H=q(l+shift,t,a);
+    const A=q(l,b,f),B=q(r,b,f),C=q(r,t,f),D=q(l,t,f),
+      E=q(l,b,a),F=q(r,b,a),G=q(r,t,a),H=q(l,t,a);
     face([A,B,C,D],color);face([E,A,D,H],color);face([B,F,G,C],color);
     face([D,C,G,H],color);face([E,F,B,A],color);if(closed)face([F,E,H,G],color);
   }
@@ -211,58 +207,7 @@ export default function physics(T,data,buildings) {
   }
   finish();
 
-  // Mathematics. A real opening through the low wing with a patterned
-  // spandrel, dark piers and a folded metal screen beside the passage.
-  start(2);
-  const original=ring;
-  edge(1);
-  function plan(x,z){const p=q(x,0,z);return [p[0],p[2]]}
-  const frontA=plan(32,0),frontB=plan(38,0),backA=plan(32,-11.98),backB=plan(38,-11.98);
-  const south=[ring[0],ring[1],frontB,backB],north=[frontA,...ring.slice(2),backA];
-  rec.rings=[north,south];
-  for(const part of [south,north]){
-    ring=part;mass(-.06,4.13,0xb4aa9c);
-    for(let i=0;i<ring.length;i++){
-      edge(i);if(W<5)continue;
-      const n=Math.round(W/3.3);
-      for(let j=0;j<n;j++)ribbon((j+.5)*W/n,2.45,W/n-.35,2.1,2,.05);
-      for(let j=0;j<=n;j++)box(.17+(W-.34)*j/n,2,.12,.31,4,.35,carbon);
-      band(.54,.93,.29,0x9f9482);
-    }
-  }
-  ring=original;mass(4.13,8.32,cream);
-  for(let i=0;i<ring.length;i++){
-    edge(i);
-    const n=Math.round(W/2.45);
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*W/n;
-      rect(x,4.97,.12,W/n-.06,1.18,white,pattern);
-      ribbon(x,6.81,W/n-.14,2.43,1,.07);
-      box(x,6.21,.114,W/n,.072,.1,cream);
-    }
-    for(let j=0;j<=n;j++)box(W*j/n,6.19,.18,.16,3.95,.32,carbon);
-    band(4.16,.43,.52,silver);band(8.22,.61,.57,cream);
-  }
-  edge(1);
-  box(35,4.03,-6,6.35,.23,12.55,grey,true);
-  for(let k=0;k<4;k++)box(35,3.885,-1.3-k*3,1.36,.06,.26,cream,true);
-  box(35,3.84,1.18,6.25,.32,2.94,cream,true);
-  sign('Mathematical Sciences Building',35,3.52,2.09,5.81,.58,'#f6f1df','#1d3959');
-  for(const s of [31.87,38.15])box(s,2,.5,.28,4,.69,carbon,true);
-  for(let k=0;k<8;k++)box(25+k*.7,1.85,.56,.13,3.7,.33,black,true,k%2===0?.81:-.72);
-  for(let k=0;k<4;k++)box(27.45,.61+k*.84,.61,5.84,.14,.32,carbon,true);
-  ring=[original[6],original[7],original[8],original[9],[145.4,109.9]];
-  mass(8.32,19.76,0xb5ac9e);
-  for(let i=0;i<ring.length;i++){
-    edge(i);if(W<4)continue;
-    for(let j=0;j<3;j++){
-      ribbon(W/2,10.38+j*3.7,W-.44,2.19,Math.round(W/1.94),.074);
-      band(11.98+j*3.7,.19,.49,cream);
-    }
-    const n=Math.round(W/2.01);
-    for(let k=0;k<=n;k++)box(W*k/n,14,.19,.17,11.51,.34,carbon);
-  }
-  finish();
+  root.add(maths(T,buildings));
 
   // Chadwick lecture theatres. A projecting glazed stair bay, textured
   // lower plinth and a deep canopy face the footway to Crown Place.

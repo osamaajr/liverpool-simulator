@@ -58,6 +58,14 @@ The models use the mapped corners and [Esri World Imagery](https://www.arcgis.co
 
 The offline build was tested by walking and running to both main entrances, crossing under the overhangs, and taking the Hub side ramp in both directions. The map searches for **Alsop** and **CTH** were checked in Chrome. The half-metre connectivity test reached all destinations from the Quadrangle.
 
+## Mathematical Sciences Building
+
+The two supplied photos guided the [University Place elevation](Maths%20Building.jpg). The upper floor spans the cycle store and footway. The dark fins, inset windows and patterned panels repeat across 30 bays. The [gateway](Maths%20Gateway.jpg) lines up with the 17th division. The screen uses thick steel shapes and slender braces inspired by John McCarthy’s 1961 work, documented in the university’s [sculpture trail](https://www.liverpool.ac.uk/victoria-gallery-and-museum/whats-on/tours/campus-art-tours/sculpture-trail/). The sign, plaque, veined stone and concrete panels are drawn locally in `maths-art.js`.
+
+The [mapped footprint](https://www.openstreetmap.org/way/42729264), [inner block](https://www.openstreetmap.org/way/1242798802) and [Esri aerial imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) guided the layout. The [AccessAble guide and photos](https://www.accessable.co.uk/university-of-liverpool/access-guides/mathematical-science-building-206) show the [covered approach](Maths%20Courtyard.jpg) and the five steps and ramp at the [rear entrance](Maths%20Peach%20Street.jpg). [Stephen Richards’ photograph](https://www.geograph.org.uk/photo/2903394) informed the taller block on Peach Street. Dimensions, screen motifs, planting and rooftop details are visual estimates. The exterior route ends at the glass doors. Use **CTH** to visit the Central Teaching Hub separately.
+
+The offline build was checked by walking and running the courtyard, the five 16 cm risers and the ramp in both directions. The gate stops the player at the cycle store. The half-metre connectivity check reached all 127 map destinations from the Quadrangle.
+
 ## Ashton Street from Brownlow Hill
 
 The four supplied street views guided the [museum corner](Museum%20Corner.jpg), the [crossing and banners](Ashton%20Street%20Entrance.jpg) and the [electrical engineering frontage](EEE%20Brownlow%20Hill.jpg). The university’s [visitor guide](https://vgm.liverpool.ac.uk/your-visit/accessibility/accessibility-information/) informed the [gallery entrance](Victoria%20Gallery.jpg) and Waterhouse Café signage. The gallery is an exterior model with two glazed doorways, five poster bays and a short view through the glass. The roofline, recess depths and sign spacing are visual estimates. The posters and window illustrations are drawn in code.

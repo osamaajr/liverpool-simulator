@@ -1,3 +1,4 @@
+import {mathsGround,mathsPaving} from './landmarks/maths.js';
 import {placeBeds} from './landmarks/university-place.js';
 // Street-level outlines for walkable arches, arcades and projecting upper floors.
 import {victoriaGround} from './landmarks/gallery.js';
@@ -15,7 +16,7 @@ import {surface} from './garden.js';
 
 export function openPassages(data){
   const wings={
-    w193390738:[foundationGround],w42729397:alsopGround,
+    w193390738:[foundationGround],w42729397:alsopGround,w42729264:mathsGround,
     w42729162:[hubGround],
     [guildId]:[guildFootprint(data.buildings.find(b=>b.id===guildId).rings[0])],
     w264213447:[
@@ -33,10 +34,11 @@ export function openPassages(data){
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...data.areas,...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    areas:[...data.areas,...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
+  if(x>109&&x<143&&Math.abs(z-139.37-(x-109)*.077)<5.4)return 'Mathematical Sciences Building';
   if (x>37 && x<54 && Math.abs(z+30)<4) return 'Ashton Arch';
   if (x>54 && x<61 && z>26 && z<38) return 'Victoria Gallery & Museum';
   if (x>78 && x<124 && z>30 && z<44) return 'Brownlow Hill';
