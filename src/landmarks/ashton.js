@@ -11,11 +11,13 @@ import {ashtonArt} from './ashton-art.js';
 import {gallery,ashtonBay} from './gallery.js';
 import {exterior} from './exterior.js';
 import {cohenEntrance} from './cohen.js';
+import {cohenCourt} from './cohen-court.js';
+import {cohenExterior} from './cohen-exterior.js';
 
 export default function ashton(data,buildings){
   const r=rng(1914),group=new T.Group(),m=new T.Matrix4(),batches=[[],[],[]];
   const materials=ashtonArt(T),model=exterior(T,buildings,materials);
-  const ivory=0xd9d4c6,gray=0x888688,ink=0x232f36,white=0xf4ebd6;
+  const ivory=0xd9d4c6,gray=0x888688,ink=0x232f36;
   const tile=document.createElement('canvas');tile.width=512;tile.height=512;
   const g=tile.getContext('2d');
   g.fillStyle='#c3bfb5';g.fillRect(0,0,512,512);
@@ -51,88 +53,61 @@ export default function ashton(data,buildings){
   function pane(x,y,z,w,h,angle=0){
     clear.push(new T.PlaneGeometry(w,h).rotateY(angle).translate(x,y,z).applyMatrix4(m));
   }
-  function sign(name,x,y,z,w,h){
-    const label=document.createElement('canvas');label.width=1024;label.height=128;
-    const c=label.getContext('2d');c.fillStyle='#1d3251';c.font='bold 94px Georgia';c.textAlign='center';c.fillText(name,512,97,980);
-    const map=new T.CanvasTexture(label);map.colorSpace=T.SRGBColorSpace;
-    group.add(new T.Mesh(new T.PlaneGeometry(w,h).translate(x,y,z).applyMatrix4(m),new T.MeshLambertMaterial({map,alphaTest:.36})));
-  }
-  for(const [id,h,library] of [['w42733274',16.8,true],['w42733276',23.8,false]]){
+  for(const [id,edge,span] of [['w42733274',2,6],['w42733276',3,5.51]]){
     const ring=toPts(data.buildings.find(b=>b.id===id).rings[0]);
     // Carve a light well behind the projecting glazed vestibule. Keep the
     // building's OSM outline for collision beyond the front steps.
-    const edge=library?2:3, span=library?6:5.51;
     const [x0,z0]=ring[(edge+1)%ring.length], [x1,z1]=ring[edge];
     const length=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/length,dz=(z1-z0)/length;
     const shape=ring.map(([x,z])=>new T.Vector2(x,-z));
     const inset=[[span/2,0],[span/2,-2.5],[-span/2,-2.5],[-span/2,0]].map(([u,v])=>
       new T.Vector2(x0+dx*(length/2+u)-dz*v,-(z0+dz*(length/2+u)+dx*v)));
     shape.splice(edge+1,0,...inset);
+    if(id==='w42733274'){
+      cohenExterior(T,model,materials,ring,shape);
+      cohenCourt(T,model,materials,ring);
+      m.makeRotationY(-Math.atan2(dz,dx)).setPosition(x0,0,z0);
+      cohenEntrance({group,buildings,m,mid:length/2,add,box,pane,glass});
+      continue;
+    }
+    const h=23.8;
     m.identity();
     function shell(points,y,depth){
       const geo=new T.ExtrudeGeometry(new T.Shape(points),{depth,bevelEnabled:false});
-      add(geo.rotateX(-Math.PI/2),0,y,0,library?ivory:0xe8e6df,1);
+      add(geo.rotateX(-Math.PI/2),0,y,0,0xe8e6df,1);
     }
-    if(library)shell(shape,0,h);
-    else{
-      const lower=shape.map(p=>p.clone());
-      for(const i of [2,3]){lower[i].x-=dx*1.32;lower[i].y+=dz*1.32}
-      shell(lower,0,4.61);shell(shape,4.61,h-4.61);
-      engineeringFront(T,model,materials,ring);
-      model.finish('Ashton Street · EEE and library frontages');
-    }
+    const lower=shape.map(p=>p.clone());
+    for(const i of [2,3]){lower[i].x-=dx*1.32;lower[i].y+=dz*1.32}
+    shell(lower,0,4.61);shell(shape,4.61,h-4.61);
+    engineeringFront(T,model,materials,ring);
+    model.finish('Ashton Street · EEE frontages');
     ring.forEach(([x,z],i)=>{
       const [X,Z]=ring[(i+1)%ring.length],w=Math.hypot(x-X,z-Z);
       m.makeRotationY(-Math.atan2(z-Z,x-X)).setPosition(X,0,Z);
-      if(!library&&i===2)return;
-      const entrance=library?i===2:i===3;
+      if(i===2)return;
+      const entrance=i===edge;
       const band=(y,t,d,c)=>box(w/2,y,0,w+.19,t,d,c);
       if(entrance){
-        const y=library?5.16:4.55;
-        box(w/2,(y+h)/2,-1.25,span+.01,h-y,2.497,library?ivory:0xe8e6df,1);
+        const y=4.55;
+        box(w/2,(y+h)/2,-1.25,span+.01,h-y,2.497,0xe8e6df,1);
         for(const s of [-1,1])box(w/2+s*(span+w)/4,.35,0,(w-span)/2,.7,.24,gray);
       }else band(.35,.7,.24,gray);
-      if(library||i!==3)band(h,.28,.73,ink);
-      if(library){
-        band(14,.26,.85,ivory);band(5.3,.16,.34,ivory);
-        const n=Math.max(1,Math.floor(w/3.65)),step=w/n;
-        if(i===ring.length-1){
-          sign('HAROLD COHEN LIBRARY',4.21,2.67,.086,6.8,.66);
-          model.matrix.copy(m);
-          model.face(4.075,11.921,.082,5.825,1.529,materials.art.university);
+      if(!entrance)band(h,.28,.73,ink);
+      // Repeating bands of bronze-framed glazing and bright ceramic spandrels.
+      const n=Math.max(3,Math.round(w/7.8)),step=w/n;
+      for(let j=0;j<n;j++){
+        const u=(j+.5)*step;
+        box(j*step,entrance?2.292:h/2,.12,.73,entrance?4.584:h,.43,ivory,1);
+        for(let row=0;row<(entrance?1:6);row++){
+          if(!row&&entrance&&j===1)continue;
+          const y=row?4.11+row*3.08:2.76,k=row?1.72:3.36;
+          box(u,y,.054,step-.55,k+.17,.15,0x602e26);
+          for(let l=-2;l<=2;l++)glass(u+l*(step-.54)/5,y,.14,(step-.54)/5-.138,k,0xa9dfd6);
+          box(u,y+k*.24,.169,step-.47,.08,.073,0x602e26);
+          box(u,y-k/2-.14,.13,step-.36,.14,.27,0xaaa596);
         }
-        for(let j=0;j<n;j++){
-          const u=(j+.5)*step;
-          box(u,15.45,.06,step-.17,2.32,.14,ink);glass(u,15.43,.14,step-.39,1.95);
-          if((i===ring.length-1&&u<8)||w<3)continue;
-          for(const row of [0,1]){
-            if(!row&&entrance&&Math.abs(u-w/2)<3.7)continue;
-            const y=row?9.59:3.18,k=row?6.02:2.98,b=row?1.84:2.72;
-            box(u,y,.053,b+.28,k+.3,.14,0xb1a99b);
-            glass(u,y,.14,b,k);
-            for(const t of [-1,0,1])box(u+b*t/2,y,.18,.096,k,.09,white);
-            for(let l=0;l<=5;l++)box(u,y+(l/5-.5)*k,.19,b,.076,.08,white);
-            box(u,y-k/2-.08,.17,b+.43,.14,.33,ivory);
-          }
-        }
-        if(entrance)cohenEntrance({group,buildings,m,mid:w/2,add,box,pane,glass});
-      }else{
-        // Repeating bands of bronze-framed glazing and bright ceramic spandrels.
-        const n=Math.max(3,Math.round(w/7.8)),step=w/n;
-        for(let j=0;j<n;j++){
-          const u=(j+.5)*step;
-          box(j*step,entrance?2.292:h/2,.12,.73,entrance?4.584:h,.43,ivory,1);
-          for(let row=0;row<(entrance?1:6);row++){
-            if(!row&&entrance&&j===1)continue;
-            const y=row?4.11+row*3.08:2.76,k=row?1.72:3.36;
-            box(u,y,.054,step-.55,k+.17,.15,0x602e26);
-            for(let l=-2;l<=2;l++)glass(u+l*(step-.54)/5,y,.14,(step-.54)/5-.138,k,0xa9dfd6);
-            box(u,y+k*.24,.169,step-.47,.08,.073,0x602e26);
-            box(u,y-k/2-.14,.13,step-.36,.14,.27,0xaaa596);
-          }
-        }
-        if(entrance)electricalEntrance({group,m,box,buildings,mid:w/2});
       }
+      if(entrance)electricalEntrance({group,m,box,buildings,mid:w/2});
     });
   }
   for(const [i,parts] of batches.entries()){

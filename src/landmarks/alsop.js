@@ -1,84 +1,90 @@
 import {line,exterior} from './exterior.js';
 import {campusArt} from './campus-art.js';
-import {rng} from '../geom.js';
+import {west, passage, bridge} from './alsop-passage.js';
 
-// Origin at the first-floor corner. +x runs along University Square.
-// The two recessed doors are at the original mapped chainages on the west.
-const west=line([115.6,51.5],[113.1,98.6]),L=west.len;
-const outline=[[47.59,-14.64],[L,0],[40.8,0],[40.8,-1.92],[25,-1.92],
-  [25,0],[3.36,0],[3.36,-16.4],[-1.94,-16.4],[-5.46,-46.28],[32.45,-45.28],
+// Only the first floor joins the two wings across the covered footway.
+const L=west.len,back=[[-1.94,-16.4],[-5.46,-46.28],[32.45,-45.28],
   [31.12,-36.3],[27.7,-36.52],[26.64,-15.13]];
-export const alsopGround=outline.flatMap(p=>west.xy(...p));
+const south=[[47.59,-14.64],[L,0],[bridge.right,0],[bridge.right,-14.8]];
+const north=[[bridge.left,-15.13],[bridge.left,0],[3.36,0],[3.36,-16.4],...back];
+export const alsopGround=[north,south].map(r=>r.flatMap(p=>west.xy(...p)));
 
 export default function alsop(T,buildings){
   const materials=campusArt(T),{art,brick}=materials;
-  const {root,orient,local,box,face,overhang,contact,slab,label,rod,glass,obstacle,finish,profile}=exterior(T,buildings,materials);
-  const rand=rng(123),pi=Math.PI,white=0xf8f5ee,wall=0xeee9df,trim=0x302f31,
-    navy=0x17265c,base=0x403f40,alum=0x969b9b,soot=0x202529;
+  const model=exterior(T,buildings,materials);
+  const {root,orient,local,box,face,overhang,contact,slab,label,rod,glass,obstacle,finish,profile,solid}=model;
+  const pi=Math.PI,white=0xf8f5ee,wall=0xf3f3ef,trim=0x29292a,
+    navy=0x1a3180,base=0x403f40,alum=0x969b9b,soot=0x202529;
   orient(west);
+  const sash=new T.PlaneGeometry(),tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.48);
   // The high blank parapet and a single continuous corner oriel sit over
   // the sheltered shopping frontage. The glass crosses the pier line.
   function upper(w,from,to,corner){
-    const end=corner?w-1.5:w-3.86;
-    for(const [y,h] of [[3.878,1.116],[7.88,1.32]]){
+    const end=corner?w-1.5:w;
+    for(const [y,h] of [[3.825,1.01],[7.785,1.51]]){
       box(w/2,y,-.13,w,h,.274,wall);
       box(w/2,y+h/2,-.035,w,.032,.078,0xbab6ac);
     }
     box(w/2,8.565,-.12,w+.024,.09,.303,base);
-    const n=corner?5:7,span=end/n;
+    const n=corner?5:8,span=end/n;
     for(let i=0;i<n;i++){
       const x=(i+.5)*span+(corner?w-end:0),width=span-.29;
-      for(const y of [4.686,6.975]){
+      for(const y of [4.585,6.765]){
         box(x,y,-.104,width,.546,.109,trim);
-        for(const sign of [-1,1])face(x+sign*width*.247,y,-.04,width*.476,.425,art.blinds[(i+1)%4],0xb6bfbe);
-        if(i===n-2&&y>6){
-          box(x,y,-.036,width*.98,.4,.028,soot);
-          for(const t of [-1,1]){
-            const mid=x+width*t*.247;
-            rod(mid-width*.246,y+.21,0,mid-width*.246,y-.166,.25,.027,trim);
-            box(mid,y-.166,.25,width*.49,.065,.062,trim);
-            rod(mid+width*.246,y+.21,0,mid+width*.246,y-.166,.25,.027,trim);
+        const open=y>6&&(corner?i===3:i===4);
+        for(const sign of [-1,1]){
+          const mid=x+sign*width*.247;
+          if(!open)face(mid,y,-.04,width*.476,.441,art.blinds[(i+1)%4],0xd0dedc);
+          else{
+            solid(sash,mid,y+.016,.095,width*.476,.47,1,0xbccdc8,materials.decals,art.blinds[3],tilt);
+            for(const s of [-1,1]){
+              const edge=mid+s*width*.24;
+              rod(edge,y+.23,-.016,edge,y-.197,.206,.023,trim);
+            }
+            box(mid,y-.19,.207,width*.49,.052,.046,trim);
           }
         }
       }
       if(x>to){
-        box(x,5.835,-.08,width,1.912,.08,trim);
-        for(const t of [-1,1])face(x+width*t*.245,5.835,-.028,width*.47,1.815,art.blinds[1]);
+        box(x,5.675,-.08,width,1.721,.08,trim);
+        for(const t of [-1,1])face(x+width*t*.245,5.675,-.028,width*.47,1.604,art.blinds[1]);
       }
       for(const s of [-1,1]){
         const xx=x+s*(width+.146)/2;
-        box(xx,5.83,-.115,.147,2.785,.23,wall);
+        box(xx,5.68,-.115,.147,2.72,.23,wall);
       }
     }
-    if(corner)box((w-end)/2,5.83,-.115,w-end,2.785,.23,wall);
-    else box((w+end)/2,5.83,-.115,w-end,2.785,.23,wall);
-    const len=to-from,centre=(from+to)/2,count=Math.round(len/1.51);
-    box(centre,5.835,.007,len,1.811,.18,trim);
+    if(corner)box((w-end)/2,5.68,-.115,w-end,2.72,.23,wall);
+    // Only close the free end of each projecting window. Both runs meet
+    // at one slender corner mullion, clear of the backing and side reveals.
+    const len=to-from,centre=(from+to)/2,count=corner?10:12;
+    const panels=corner?[3,2,1,0,4,0,2,1,2,0]:[0,1,2,3,1,0,2,0,1,4,0,1];
+    box(centre+(corner?-.16:.16),5.63,.009,len-.32,1.624,.162,trim);
     for(let j=0;j<count;j++){
       const x=from+(j+.5)*len/count;
-      face(x,5.835,.304,len/count-.037,1.642,art.blinds[Math.floor(rand()*5)],j%5===0?0xd9dfe0:0xffffff);
-      box(x-len/count/2,5.835,.238,.041,1.72,.173,trim);
+      face(x,5.63,.304,len/count-.026,1.532,art.blinds[panels[j]]);
+      if(j)box(x-len/count/2,5.63,.238,.033,1.54,.17,trim);
     }
-    box(to,5.835,.239,.061,1.7,.186,trim);
-    for(const x of [from,to])box(x,5.835,.137,.048,1.69,.346,trim);
-    for(const y of [4.932,6.737]){
-      box(centre,y,.109,len+.078,.177,.498,trim);
-      box(centre,y+.086,.345,len+.09,.025,.05,0x888481);
+    box(corner?from:to,5.63,.137,.052,1.53,.36,trim);
+    for(const y of [4.814,6.446]){
+      box(centre,y,.109,len+.078,.133,.498,trim);
+      box(centre,y+.063,.345,len+.09,.016,.05,0x888481);
     }
-    overhang(centre,6.65,.326,len,.281);
-    overhang(centre,4.84,.011,len,.28);
-    const u=corner?w-2.23:2.23;
-    face(u+.035,7.859,.011,3.73,.97,art.brand,0x78736e);
-    face(u,7.9,.068,3.73,.97,art.brand);
+    overhang(centre,6.38,.326,len,.185);
+    overhang(centre,4.747,.011,len,.28);
+    face(corner?w-2.36:2.36,7.784,.019,4.06,1.06,art.alsopBrand,wall);
   }
   const roof=[[0,0],[L,0],[47.59,-14.64],[26.64,-15.13],[26.64,-16.4],[0,-16.4]];
   slab(roof,8.54,.34,0xa5a19d);slab(roof,3.68,.352,0xe4dcd1);
   // Inset core leaves room for reveals around the top and bottom lights.
   box(23.18,5.92,-7.27,45.65,4.55,13.98,0x635f56);
   box(13.45,5.96,-15.1,26.21,4.52,2.59,wall);
-  upper(26.64,-.31,19.48,false);
-  local(0,-16.4,-pi/2,()=>upper(16.4,.26,16.71,true));
-  label('ALSOP BUILDING',2.34,3.858,.089,3.61,.541,navy);
+  upper(26.64,-.304,19.82,false);
+  local(0,-16.4,-pi/2,()=>upper(16.4,.26,16.704,true));
+  box(-.304,5.63,.304,.072,1.561,.072,trim);
+  label('ALSOP BUILDING',2.575,3.837,.066,3.986,.573,navy);
+  box(2.82,3.503,.053,.11,.115,.101,base);
+  box(2.82,3.5,.11,.068,.07,.023,white);
   // Solid pier behind each vinyl. Raised black glazing beads and deep cills.
   function poster(x,w,tile){
     box(x,1.688,.026,w,2.527,.093,trim);
@@ -98,11 +104,13 @@ export default function alsop(T,buildings){
     box(4,.092,.042,8,.193,.1,base);poster(5.777,4.079,art.vinyls[0]);
     overhang(4,3.312,.095,8,2.56);contact(4,.058,0,8,2.62);
   });
-  for(const x of [5.6,17.1,24.5]){
-    box(x,3.206,.073,.22,.236,.124,0xf7bb23);
-    box(x,3.328,.069,.25,.047,.137,0xa49470);
-    box(x,3.108,.144,.122,.024,.061,0x7f5834);
+  function alarm(x){
+    box(x,3.72,.073,.22,.236,.124,0xf7bb23);
+    box(x,3.842,.069,.25,.047,.137,0xa49470);
+    box(x,3.622,.144,.122,.024,.061,0x7f5834);
   }
+  local(0,-16.4,-pi/2,()=>alarm(9.09));
+  for(const x of [17.1,24.5])alarm(x);
   // Glazed arcade, suspended lights, an inner pair of doors and a floor mat.
   function foyer(x,z,w){
     local(x,z,0,()=>{
@@ -138,25 +146,7 @@ export default function alsop(T,buildings){
     box(.64,1.66,z,.235,3.34,.251,wall);
     box(.64,.13,z,.26,.27,.26,trim);obstacle(.64,z,.25,.25,3.36);
   }
-  box(32.9,1.655,-8,15.8,3.333,12.16,0xdbd7cf);
-  box(32.9,.131,-1.9,15.83,.254,.101,trim);
-  box(32.89,.007,-.97,15.83,.068,2.04,0xb9afa3);
-  local(0,-1.92,0,()=>{
-    poster(26.18,2.372,art.welcome);foyer(29.25,.16,3.69);
-    face(31.65,1.559,.032,.56,.735,art.plaque);
-    box(31.65,1.559,.016,.578,.751,.028,alum);
-    box(32.256,1.363,.045,.146,.269,.085,trim);
-    box(32.256,1.375,.092,.106,.032,.012,0x5ebd8a);
-    for(const x of [33.28,36.4,39.39]){
-      poster(x,2.93,art.glass);
-      box(x,1.698,.124,.059,2.443,.07,trim);
-      box(x,2.381,.124,2.865,.069,.071,trim);
-    }
-    overhang(32.87,3.32,.185,15.8,2.79);
-  });
-  for(const x of [32.86,40.44]){
-    box(x,1.659,-.385,.269,3.33,.254,white);obstacle(x,-.385,.27,.254,3.4);
-  }
+  passage(T,buildings,model,materials,poster,foyer);
   contact(14.16,.055,0,21.64,1.76);
   box(43.982,1.668,-7.163,6.364,3.34,14.3,wall);
   foyer(43.95,.176,3.86);face(46.485,1.573,.026,.493,.649,art.plaque);
@@ -166,9 +156,6 @@ export default function alsop(T,buildings){
     box(x,8.241,.657,.326,.079,.164,trim);
     box(x,8.195,.654,.266,.022,.118,white);
   }
-  for(let x=27.174;x<40.51;x+=1.048){
-    box(x,3.301,-.942,.022,.047,1.89,0x938d81);
-  }
   // The southern end changes from ribbon glazing to bays with deep reveals.
   box((L+26.64)/2,5.91,-.44,L-26.64,5.248,.61,wall);
   for(let i=0;i<8;i++){
@@ -176,6 +163,7 @@ export default function alsop(T,buildings){
     box(x,5.82,-.082,2.132,2.863,.132,soot);
     for(const s of [-1,1]){
       face(x+s*.51,5.85,-.005,.974,2.734,art.blinds[(i+3)%5],0xa8b6bc);
+      face(x+s*.51,6.996,.008,.971,.225,art.serviceStrips[(2*i+(s+1)/2)%4]);
       box(x+s*.823,5.82,.046,.077,2.805,.104,trim);
       box(x,5.81+s*.881,.046,2.12,.066,.102,trim);
     }
@@ -185,7 +173,6 @@ export default function alsop(T,buildings){
   box(36.92,3.872,-.033,20.54,1.107,.35,wall);
   box(36.92,8.55,-.064,20.57,.104,.426,base);
   // Older brick range along Brownlow Hill and the quieter service court.
-  const back=outline.slice(8);
   slab(back,9.42,.36,0x777675);
   function wallFace(a,b,h,masonry){
     const f=line(a,b),w=f.len;
@@ -207,8 +194,8 @@ export default function alsop(T,buildings){
       }
     });
   }
-  for(let j=0;j<back.length;j++)wallFace(back[(j+1)%back.length],back[j],9.41,true);
-  wallFace([L,0],outline[0],8.49,false);wallFace(outline[0],back.at(-1),8.5,false);
+  for(let j=0;j<back.length;j++)if(j!==4)wallFace(back[(j+1)%back.length],back[j],9.41,true);
+  wallFace([L,0],south[0],8.49,false);
   local(-1.94,-16.4,line(back[1],back[0]).angle,()=>{
     box(-14.97,3.4,1.12,29.99,.445,2.643,0xc6c2b7);
     box(-14.97,3.698,1.13,29.98,.123,2.78,0x696669);

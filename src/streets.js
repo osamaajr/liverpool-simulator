@@ -1,10 +1,13 @@
+import {placeBeds} from './landmarks/university-place.js';
 // Street-level outlines for walkable arches, arcades and projecting upper floors.
 import {victoriaGround} from './landmarks/gallery.js';
 import {hubGround,hubPaving} from './landmarks/teaching-hub.js';
 import {alsopGround} from './landmarks/alsop.js';
+import {alsopPaving} from './landmarks/alsop-passage.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng} from './geom.js';
+import {squareGreen} from './landmarks/university-square.js';
 import {guildId,guildFootprint} from './landmarks/guild.js';
 import {court,street as streetPath,shop,studio,well,foundationGround} from './landmarks/mount-pleasant.js';
 import {pleasantArt} from './landmarks/pleasant-art.js';
@@ -12,7 +15,7 @@ import {surface} from './garden.js';
 
 export function openPassages(data){
   const wings={
-    w193390738:[foundationGround],w42729397:[alsopGround],
+    w193390738:[foundationGround],w42729397:alsopGround,
     w42729162:[hubGround],
     [guildId]:[guildFootprint(data.buildings.find(b=>b.id===guildId).rings[0])],
     w264213447:[
@@ -30,7 +33,7 @@ export function openPassages(data){
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...data.areas,{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    areas:[...data.areas,...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
@@ -93,8 +96,8 @@ export function streets(buildings){
       for(let k=3;k<w-2;k+=6)if(main||i>1||k>6)line(k,0,2,.105);
       for(const s of [-1,1]){
         let left=0,right=w;
-        if(main&&s===1){if(i===4)right-=5;if(i===5)left+=5}
-        if(!main&&i===1)left=4.32;
+        if(main&&s===1){if(i===4)right-=5;if(i===5)left+=10.68}
+        if(!main&&i===1)left=s<0?10.68:4.32;
         if(!main&&i===4&&s===1){
           // Turn the west kerb into the Hart driveway.
           box((48.5+w)/2,.065,4.18,w-48.5,.121,.2,0xb7b5b2);
@@ -115,6 +118,26 @@ export function streets(buildings){
   }
   street(streetPath,false);
   street(roadPath,true);
+  // Quarter circle where Brownlow Hill turns into Mount Pleasant. Both
+  // kerbs share the same tangent frame at this junction.
+  const corner=Math.atan2(5.2,62.1),pivot=10.68;
+  orient(50.8,50.9,corner);
+  function bendPoint(r,i){
+    const a=i*Math.PI/64;
+    return [pivot-r*Math.cos(a),pivot-r*Math.sin(a)];
+  }
+  const turn=[[4,4],...Array.from({length:33},(_,i)=>bendPoint(6.5,i))];
+  const asphalt=new T.ShapeGeometry(new T.Shape(turn.map(([x,z])=>new T.Vector2(x,-z))))
+    .rotateX(-Math.PI/2).translate(0,.036,0).applyMatrix4(face);
+  const {position:ap,uv:au}=asphalt.attributes;
+  for(let i=0;i<ap.count;i++)au.setXY(i,ap.getX(i)*.22,-ap.getZ(i)*.22);
+  road.push(asphalt);
+  const pivotPoint=new T.Vector3(pivot,0,pivot).applyMatrix4(face);
+  for(let i=0;i<32;i++){
+    orient(pivotPoint.x,pivotPoint.z,corner-(i+.5)*Math.PI/64);
+    box(-6.5,.05,0,.203,.095,.323,0xb7b5b2);
+    for(const r of [6.76,6.97])line(-r,0,.083,r*Math.PI/64+.006,0xe4bf51);
+  }
   // Mitre the three changes of direction. In particular, avoid a gap
   // between the double yellows as the outside kerb rounds Reilly.
   for(let j=1;j<streetPath.length-1;j++){
@@ -188,22 +211,24 @@ export function streets(buildings){
   apron([[21,114],[34,114],[15,148],[11,147],[13,125]],[]);
   orient(50.8,50.9,-1.487);slab(16,0,23,19,.019);
   orient(44,-30,.095);slab(1,0,32,5,.021);
+  // Pave the service corner under the scooter row and the cycle stands.
+  orient(-46.7,72.5,Math.atan2(8.5,78.3));slab(-5.48,5.75,12.2,14.12,.022);
+  orient(-35.4,-22.8,Math.atan2(3.1,34.8));slab(17.4,2.85,34.8,6.33,.016);
   orient(-12.9,49,Math.atan2(7.7,67));
   slab(4.55,-8.5,8.34,21.6,.027);
-  // Iron railings with sandstone piers on the Victorian street frontage.
-  for(const [a,b] of [[9.36,21],[25,38],[46,63]]){
-    const w=b-a,m=(a+b)/2;
-    barrier(m,2.75,w,.38,1.85);
-    box(m,.27,2.75,w,.54,.35,0x78625b);box(m,.55,2.75,w,.12,.46,0xa88972);
-    for(const h of [.72,1.53])box(m,h,2.75,w,.056,.065,iron);
-    for(let x=a;x<=b;x+=.17){
-      box(x,1.18,2.75,.034,1.23,.034,iron);
-      add(new T.ConeGeometry(.055,.16,4),0xbc9a54,x,1.86,2.75);
-    }
-    for(let j=0;j<=4;j++){
-      const x=a+w*j/4;
-      box(x,.91,2.75,.36,1.82,.43,0x967969);box(x,1.85,2.75,.46,.17,.51,0xc4a489);
-      add(new T.SphereGeometry(.17,8,6),0xae8e75,x,2.08,2.75);
+  // Open pavement outside Victoria, with pale stone seats on inset bases.
+  for(const x of [13.9,22.2,36.31,53.9]){
+    box(x,.163,3.11,3.53,.28,.47,0x76645b);
+    box(x,.402,3.11,3.91,.31,.66,0xd2c0aa);
+    barrier(x,3.11,3.91,.66,.557);
+  }
+  for(const [a,b] of [[9.58,37.73],[45.81,66.92]]){
+    box((a+b)/2,.676,.192,b-a,1.349,.407,0x69584f);
+    box((a+b)/2,1.38,.21,b-a,.13,.53,0x9a7864);
+    for(let i=0;i<4;i++){
+      const y=i*.317;
+      box((a+b)/2,y+.094,.404,b-a,.016,.016,0x483c36);
+      for(let u=a+.57*(i%2);u<b;u+=1.14)box(u,y+.25,.405,.013,.31,.015,0x483c36);
     }
   }
   for(const x of [.13,9.06]){
@@ -228,8 +253,9 @@ export function streets(buildings){
     box(0,7.19,-.94*side,.36,.12,.8,iron);box(0,7.116,-.94*side,.3,.04,.72,0xfff4cf);
     barrier(0,0,.21,.21,7.2);
   }
-  for(const [x,z,a] of [[46,46,1.69],[59,55,-1.45],[46,58,0],[70,55,-1.45]]){
+  for(const [x,z,a] of [[28.1,48.47,1.69],[32.5,57.44,-1.45],[46,46,1.69],[60.7,55.05,-1.45],[46,58,0],[71.9,54.26,-1.45]]){
     orient(x,z,a);
+    if(x>50||x<40)barrier(0,0,.174,.174,3.9);
     pole(0,0,3.9,.077,iron);box(0,3.31,0,.54,1.52,.19,iron);
     for(let j=0;j<3;j++)add(new T.CircleGeometry(.173,14),j===((x===46)?0:2)?(j?0x22df92:0xff3025):0x13191c,0,3.74-j*.43,.11);
     box(0,1.1,.06,.19,.37,.18,gold);
@@ -243,6 +269,13 @@ export function streets(buildings){
   box(2.77,2.91,.58,.42,.22,.044,0x254467);
   box(-1.1,1.57,-.59,1.57,1.44,.09,cream);
   for(let j=0;j<13;j++)box(-1.1,2.17-j*.095,-.531,1.38,j?.03:.14,.02,j?metal:0x1c487e);
+  // Second shelter panel and the yellow bus cage on the approach.
+  box(1.14,1.58,-.59,1.41,1.94,.12,iron);
+  box(1.14,1.58,-.517,1.28,1.8,.034,0x00727d);
+  add(new T.CircleGeometry(.49,32),gold,1.14,1.45,-.487);
+  for(let j=0;j<3;j++)box(1.14,2.29-j*.088,-.485,.92-j*.12,.05,.014,cream);
+  for(let j=-4;j<=4;j++)line(j*1.54,3.59,.91,.1,gold);
+  for(const side of [-1,1])line(side*6.73,2.36,.11,2.56,gold);
   // Small-scale cues along both ends of the route.
   const labels=document.createElement('canvas');labels.width=1024;labels.height=512;
   const ink=labels.getContext('2d'),panels=[];
@@ -265,8 +298,8 @@ export function streets(buildings){
   const atlas=new T.CanvasTexture(labels);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
   group.add(new T.Mesh(mergeGeometries(panels),new T.MeshLambertMaterial({map:atlas})));
 
-  // Litter bins, bench on Ashton Street and the bike stands outside the library.
-  for(const [x,z] of [[-14,65.2],[8,61.5],[-29.5,55.5],[108.6,69],[66,-9],[59.35,18.14]]){
+  // Litter bins, bench on Ashton Street and the Brownlow Hill bike stands.
+  for(const [x,z] of [[-11.7,65.35],[26,63.23],[-29.5,55.5],[59.35,18.14]]){
     orient(x,z,.115);pole(0,0,1.06,.324,iron);
     add(new T.CylinderGeometry(.26,.34,.12,12),metal,0,1.11,0);
     for(const y of [.2,.73,1.02])add(new T.CylinderGeometry(.35-y*.08,.35-y*.08,.02,12),gold,0,y,0);
@@ -278,13 +311,11 @@ export function streets(buildings){
     for(let j=-3;j<=3;j++)box(0,.56,j*.1,2.45,.09,.085,0xa46f47);
     barrier(0,0,2.45,.68,.61);
   }
-  for(const [x,z,a] of [[67,-6,1.49],[67,-39,1.49],[17,60,.11]]){
-    orient(x,z,a);
-    for(let i=-2;i<=2;i++){
-      for(const s of [-1,1])pole(i*1.01,.372*s,.75,.033,metal);
-      add(new T.TorusGeometry(.37,.033,5,10,Math.PI).rotateY(1.57),metal,i*1.01,.75,0);
-      barrier(i*1.01,0,.084,.83,1.12);
-    }
+  orient(17,61.79,.11);
+  for(let i=-2;i<=2;i++){
+    for(const s of [-1,1])pole(i*1.01,.372*s,.75,.033,metal);
+    add(new T.TorusGeometry(.37,.033,5,10,Math.PI).rotateY(1.57),metal,i*1.01,.75,0);
+    barrier(i*1.01,0,.084,.83,1.12);
   }
   for(const [batch,material] of [[paving,stone],[road,ash],[parts,new T.MeshLambertMaterial({vertexColors:true})]]){
     const mesh=new T.Mesh(mergeGeometries(batch),material);mesh.name='Brownlow Hill';group.add(mesh);

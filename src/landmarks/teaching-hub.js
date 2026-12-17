@@ -181,7 +181,7 @@ export default function teachingHub(T,buildings){
   }
   frieze(left,jambs[0],-5.04,true);frieze(jambs[1],right,-6.08,false);
   // Sheltered forecourt between the separate stairs to the two auditoria.
-  function entry(width,depth){
+  function entry(width,depth,recessed=false){
     const half=width/2;
     box(0,2.325,-.206,width,4.65,.312,0x192128);
     face(0,1.49,-.034,width,2.89,art.lobby,0xa1a5a4);
@@ -205,7 +205,7 @@ export default function teachingHub(T,buildings){
     box(half-.225,1.294,.167,.103,.047,.021,0x63ca98);
     box(0,1.491,.061,.085,2.983,.144,iron);
     box(0,3.317,.035,width,.674,.166,0x242934);
-    label('CENTRAL TEACHING HUB',0,3.303,.165,width-.38,.273,0xf4f2ed,false);
+    if(!recessed)label('CENTRAL TEACHING HUB',0,3.303,.165,width-.38,.273,0xf4f2ed,false);
     box(0,4.389,depth/2,width,.313,depth+.04,0x756d65);
     box(0,.043,.627,width-.328,.017,1.218,0x5b5754);
     contact(0,.059,.026,width,depth);
@@ -260,25 +260,70 @@ export default function teachingHub(T,buildings){
   wing(sw,se,12.31);
   wing([29.45,-15.89],[34.93,-15.89],12.31);
   wing([34.93,-15.89],[34.93,-24.9],12.31);
-  wing([34.93,-28.9],sw,12.31);
+  // West entrance. The planted return runs along the left of the walk.
   local(33.08,-26.9,pi/2,()=>{
-    entry(4,1.85);
-    box(0,8.321,1.412,4.048,7.928,1.013,0xb9b6ac);
-    for(let i=0;i<3;i++){
-      face(0,5.648+i*2.29,1.935,3.632,2.085,art.glass);
-      box(0,5.648+i*2.29,2,.08,2.14,.13,steel);
+    entry(4,1.85,true);
+    const frame=0x333239,leaf=new T.IcosahedronGeometry(1);
+    box(0,8.38,1.379,4.04,7.86,.86,frame);
+    box(3.275,6.155,1.68,2.55,12.31,.34,frame);
+    for(const [x,w,bottom] of [[0,3.91,4.48],[3.32,2.28,2.91]]){
+      const h=12.31-bottom;
+      face(x,bottom+h/2,1.857,w,h,art.glass);
+      glass(x,bottom+h/2,1.87,w,h,0xb1b5c1);
+      for(let i=0;i<=2;i++)box(x+w*(i/2-.5),bottom+h/2,1.92,.06,h,.107,frame);
+      for(let y=bottom;y<12.31;y+=.79)box(x,y,1.93,w,.052,.096,frame);
+      for(let y=6;y<12;y+=3.16)box(x,y,1.948,w,.122,.11,iron);
     }
-  });
-  // A layer of plants wraps around the end of the laboratories.
-  const leaf=new T.IcosahedronGeometry(1);
-  local(34.93,-16.33,pi/2,()=>{
-    box(4.27,5.874,.259,8.54,11.708,.258,0x2e5023);
-    for(let i=0;i<390;i++){
-      const u=rand()*8.23+.19,v=.23+rand()*11.27;
-      const green=[0xb2ca94,0x90ac87,0xd3d699,0xe1e992,0xaab087][Math.floor(rand()*5)];
-      solid(leaf,u,v,.391,.197+rand()*.298,.245+rand()*.484,.114+rand()*.194,green,materials.shrub);
+    for(const x of [2.76,3.88]){
+      face(x,1.45,1.88,1.056,2.714,art.glass);
+      glass(x,1.45,1.892,1.056,2.714,0x798995);
+      box(x,1.49,1.92,.32,.19,.034,chalk);
+      box(x,1.246,1.97,.035,.46,.082,alum);
     }
-    obstacle(4.27,.282,8.54,.63,11.75);
+    box(2.063,6.16,1.96,.271,12.32,.229,0x403837);
+    box(0,3.622,1.014,4.04,.112,2.227,frame);
+    box(0,3.303,1.98,4.04,.565,.158,frame);
+    label('CENTRAL TEACHING HUB',0,3.303,2.083,3.376,.264,chalk,false);
+    glass(0,4.074,1.873,3.9,.784);
+    for(const s of [-1,1])box(s*1.966,1.86,1.976,.115,3.72,.193,frame);
+    // Grooved white panels around the neighbouring laboratory windows.
+    box(5.94,6.155,1.803,2.78,12.31,.35,pale);
+    for(let i=0;i<5;i++)box(4.83+i*.556,6.155,1.993,.542,12.31,.063,chalk);
+    for(let i=0;i<4;i++){
+      const y=1.54+3.07*i;
+      box(5.94,y+1.526,2.031,2.78,.022,.023,steel);
+      box(6.469,y,2.055,1.57,1.62,.134,frame);
+      for(const s of [-1,1])face(6.469+s*.38,y,2.13,.713,1.496,art.glass);
+    }
+    obstacle(5.94,1.992,2.78,.312,12.31);
+    box(-2.49,5.888,4.73,.64,11.776,6.22,0x423e39,brick);
+    obstacle(-2.49,4.73,1.16,6.32,11.8);
+    box(-2.49,11.81,4.73,.77,.093,6.34,iron);
+    for(let j=0;j<12;j++){
+      const z=2.117+j*.49;
+      box(-2.118,5.811,z,.171,11.622,.496,0x334523);
+      for(let i=0;i<36;i++){
+        const col=[0xc6c77b,0x829765,0x667e4a,0xac9765,0xb6be79][j%5];
+        solid(leaf,-2.016+rand()*.069,.183+i*.32,z+rand()*.072,.153+rand()*.093,.33+rand()*.197,.338,col,materials.shrub);
+      }
+    }
+    box(0,.016,4.71,3.62,.031,9.42,0x484947);
+    for(let i=0;i<21;i++)for(let j=0;j<6;j++)
+      box((j-2.5)*.59,.025,.226+i*.447,.579,.022,.435,[0x696970,0x77777a,0x858587][Math.floor(rand()*3)]);
+    for(const s of [-1,1])box(s*1.842,.033,4.71,.126,.065,9.42,pale);
+    contact(0,.042,.1,3.65,3.2);
+    for(let i=0;i<2;i++){
+      const z=4.632+i*2.31;
+      box(4.931,.178,z,4.76,.356,1.89,0x995d40);
+      box(4.931,.368,z,4.53,.044,1.66,0x574334);
+      obstacle(4.931,z,4.76,1.89,.39);
+      for(let j=0;j<22;j++)solid(leaf,2.91+rand()*4,.433,z+rand()*1.24-.62,.268,.144+rand()*.24,.25,0x94a675,materials.shrub);
+    }
+    local(2.466,7.969,-.53,()=>{
+      box(0,1.069,0,1.05,2.138,.152,alum);
+      face(0,1.103,.079,1.027,1.994,art.pylon);
+      obstacle(0,0,1.05,.152,2.14);
+    });
   });
   // Returns at ground level and a narrow service yard beside the ramp.
   local(left,-10.2,-pi/2,()=>{

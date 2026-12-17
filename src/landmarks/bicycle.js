@@ -1,0 +1,30 @@
+// Reuse the wheel geometry across all cycles in a courtyard.
+export function bicycle(T,{solid,rod,box}){
+  const pi=Math.PI,steel=0x616f78,black=0x21282c,silver=0xbcc2bf;
+  const tyre=new T.TorusGeometry(.319,.024,5,24);
+  const rim=new T.TorusGeometry(.292,.012,4,24);
+  return function cycle(paint){
+    for(const s of [-1,1]){
+      const x=s*.533;
+      solid(tyre,x,.365,0,1,1,1,black);
+      solid(rim,x,.365,0,1,1,1,silver);
+      rod(x,.365,-.096,x,.365,.096,.032,steel);
+      for(let i=0;i<10;i++){
+        const a=i*pi/5;
+        rod(x,.365,0,x+.292*Math.sin(a),.365+.292*Math.cos(a),0,.0047,silver);
+      }
+      rod(x,.365,s*.038,s<0?-.136:.376,.839,s*.029,.021,paint);
+      rod(-.533,.365,s*.055,.009,.302,s*.064,.016,paint);
+      rod(0,.321,.12*s,0,.321+.138*s,.12*s,.01,silver);
+      box(0,.321+.138*s,.159*s,.106,.026,.094,black);
+    }
+    rod(0,.302,0,.405,.759,0,.032,paint);
+    rod(0,.302,0,-.183,.975,0,.023,paint);
+    rod(-.13,.809,0,.38,.834,0,.021,paint);
+    box(-.174,.966,0,.244,.063,.139,black);
+    rod(.399,.731,0,.324,1.029,0,.018,silver);
+    rod(.324,1.024,-.292,.324,1.024,.292,.018,steel);
+    for(const s of [-1,1])rod(.324,1.024,.174*s,.304,1.039,.302*s,.025,black);
+    box(-.313,.806,0,.039,.061,.048,0xb72d24);
+  }
+}

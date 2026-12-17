@@ -1,6 +1,9 @@
+import {placeTrees} from './landmarks/university-place.js';
 import {foundationBuilding} from './landmarks/foundation.js';
 import {hartBuilding} from './landmarks/hart.js';
+import {avenueTrees} from './landmarks/university-square.js';
 import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
+import {alsopCut} from './landmarks/alsop-passage.js';
 import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
 import pembroke,{ids as pembrokeIds} from './landmarks/pembroke.js';
@@ -27,7 +30,7 @@ import {installDebug} from './debug.js';
 import ashton from './landmarks/ashton.js';
 import {cathedral} from './landmarks/crypt.js';
 import {avenue} from './planting.js';
-import shops from './landmarks/shops.js';
+import shops,{shopTrees} from './landmarks/shops.js';
 import {streets,openPassages,streetName} from './streets.js';
 import {garden} from './garden.js';
 import {inside,toPts} from './geom.js';
@@ -48,7 +51,7 @@ async function start(){
   resize();addEventListener('resize',resize);
   const field=makeHeightField(data.terrain),{heightAt}=field;
   const ground=paintGround(data,field,renderer);
-  const floor=campusFloor(ground.texture,field,cuts),grass=grassPatch(ground.texture,field);
+  const floor=campusFloor(ground.texture,field,[...cuts,alsopCut]),grass=grassPatch(ground.texture,field);
   const ids=[
     'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',
@@ -62,7 +65,7 @@ async function start(){
   const buildings=buildBuildings(data,heightAt,custom);
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
-  const decor=details(data,buildings,custom);
+  const decor=details(data,buildings,custom,[alsopCut.ring]);
   const trees=buildTrees({...data,trees:toPts([...data.trees,...decor.planted,...grove,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
@@ -74,7 +77,7 @@ async function start(){
   Object.assign(sun.shadow.camera,{left:-90,right:90,top:86,bottom:-86,near:1,far:210});sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.045;sun.shadow.bias=-.00018;scene.add(sun,sun.target);
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
-  const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings),crypt=cathedral(plot);
+  const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees]),crypt=cathedral(plot);
   const east=ashton(data,buildings);
   const districts=[labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
     .map(build=>build(T,data,buildings));
@@ -88,7 +91,7 @@ async function start(){
   captureStreet(T,renderer,scene,sky);
   road.visible=true;
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z)=>streetLevel(x,z)??Math.max(heightAt(x,z),buildings.guildFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z));
+  const walkingSurface=(x,z)=>streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z));
   const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const shade=document.createElement('canvas');shade.width=shade.height=64;

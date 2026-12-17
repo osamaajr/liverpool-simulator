@@ -1,3 +1,4 @@
+import {chadwickEntrance} from './chadwick.js';
 import alsop from './alsop.js';
 // Modernist campus blocks. Each completed building is one indexed mesh.
 import {rng} from '../geom.js';
@@ -269,6 +270,12 @@ export default function physics(T,data,buildings) {
   for(let i=0;i<ring.length;i++){
     edge(i);
     const n=Math.round(W/3.16);
+    if(i===6){
+      root.add(chadwickEntrance(T,buildings,ring[7],ring[6]));
+      sign('CHADWICK BUILDING',5,4.18,.56,5,.41,'#859395','#102976');
+      sign('Chadwick Building',8.24,1.92,3.64,1.14,.21,'#bbc2c4','#162e58');
+      continue;
+    }
     band(2.09,4.21,.16,0x814c40);
     if(i===4){
       ribbon(W/2,8.73,W-.3,9.54,6,.19);

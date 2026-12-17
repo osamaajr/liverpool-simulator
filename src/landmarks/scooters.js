@@ -2,10 +2,10 @@ import {exterior,line} from './exterior.js';
 
 // Parked scooters share the same local frame. The deck runs towards +x,
 // with the stand and brake cable on the rider’s left.
-function scooterFrame(T,paint){
+function scooterFrame(T,paint,green=0x33d575,lime=0x87ee6b){
   const bike=exterior(T,null,{paint});
   const {solid,box,piece,rod}=bike;
-  const rubber=0x191e23,metal=0x384447,green=0x33d575,lime=0x87ee6b,silver=0xbac2bd;
+  const rubber=0x191e23,metal=0x384447,silver=0xbac2bd;
   const pi=Math.PI,tyre=new T.TorusGeometry(.101,.035,6,16);
   const hub=new T.CylinderGeometry(1,1,1,14).rotateX(pi/2);
   const guard=new T.TorusGeometry(.142,.016,4,13,pi*.94).rotateZ(.16);
@@ -72,18 +72,38 @@ export function scooters(T,model,{art,decals,canvas,texture,paint}){
     [12.47,5.19,1.14],[14.81,4.95,.79],[15.69,5.21,.93],[16.61,5.32,1.17],
     [20.26,5.46,1.51],[22.8,5.17,1.37],[23.58,5.18,1.13]
   ];
+  // The smaller row on the other side of the road sits just beyond
+  // the low seating wall. Reuse the wheel and frame instances.
+  const squareRow=[[102.4,53.31,.54],[103.32,53.62,.94],[104.1,53.8,.89],
+    [104.91,54.2,.73],[105.68,54.46,.97],[106.52,54.97,.96],[107.41,55.25,.69]];
   // Each parking position drives the rendered instance, soft shadow and
   // player collision. The wheel and cable geometry is uploaded only once.
-  const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,fan.length);
+  let bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,fan.length+squareRow.length);
   bikes.name='Brownlow Hill · green scooters';
   bikes.userData.limit=101;
+  let slot=0;
+  function row(positions){
+    for(const [x,z,a] of positions)local(x,z,a,()=>{
+      bikes.setMatrixAt(slot++,model.matrix);
+      solid(plane,0,.032,0,1.789,.638,1,0xffffff,shadow,[0,0,1,1],tilt);
+      obstacle(0,0,1.075,.231,1.25);
+    });
+  }
+  model.matrix.identity();
+  row(squareRow);
   orient(line([83.9,33.4],[125.4,29.7]));
-  for(const [i,[x,z,a]] of fan.entries())local(x,z,a,()=>{
-    bikes.setMatrixAt(i,model.matrix);
-    solid(plane,0,.032,0,1.789,.638,1,0xffffff,shadow,[0,0,1,1],tilt);
-    obstacle(0,0,1.075,.231,1.25);
-  });
+  row(fan);
   model.root.add(bikes);
+  // The pink hire fleet stands against the Foundation service doors and
+  // across the road between the arch and the clock tower.
+  const parking=model.matrix.clone();
+  const west=Array.from({length:9},(_,i)=>[-47.89-.12*Math.sin(i),73.52+i*.711,.28*Math.sin(i*3.6)]);
+  const victoria=[11,11.86,12.68,15.78,16.56,17.41,18.15,19.07,20.02,33.4].map((x,i)=>[x,1.44+.13*Math.sin(i),1.14+.32*Math.cos(i*3)]);
+  bikes=new T.InstancedMesh(scooterFrame(T,paint,0xdc4260,0xff937f),paint,west.length+victoria.length);
+  bikes.name='Brownlow Hill · pink scooters';bikes.userData.limit=85;slot=0;
+  model.matrix.identity();row(west);
+  orient(line([-12.9,49],[54.1,41.3]));row(victoria);
+  model.root.add(bikes);model.matrix.copy(parking);
   // Parking marker, solar panel and two service cabinets.
   local(-10.206,3.197,-.312,()=>{
     post(0,1.411,0,.043,2.828,metal);box(0,1.666,0,.491,.456,.052,metal);

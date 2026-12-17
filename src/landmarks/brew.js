@@ -1,6 +1,6 @@
 import {exterior} from './exterior.js';
 import {pleasantArt} from './pleasant-art.js';
-import {court,reception} from './mount-pleasant.js';
+import {court,reception,offices,returnWall,brewDepth,brewWidth} from './mount-pleasant.js';
 
 export function unionBrew(T,buildings,guild){
   const materials=pleasantArt(T),{art,brick,mirror}=materials;
@@ -8,17 +8,18 @@ export function unionBrew(T,buildings,guild){
   const sheet=new T.PlaneGeometry(),dark=0x192120,steel=0x989999,cream=0xe6d9b9,white=0xf6f3eb,
     plum=0x513f3d,gold=0xf3b52e,pi=Math.PI;
   const window=(x,y,z,w,h,tint)=>solid(sheet,x,y,z,w,h,1,tint,mirror);
-  orient(court);
+  orient(offices);
   // Seven tripartite windows per ribbon, with frames proud of the brick.
   function ribbon(w,n,y){
     const pitch=w/n;
     box(w/2,y,.049,w,2.67,.21,cream);
     for(let i=0;i<n;i++){
       const x=pitch*(i+.5);
-      box(x,y,.162,pitch-.24,2.11,.051,0x395058);
+      const blind=(i+Math.round(y))%4===0;
+      box(x,y,.162,pitch-.24,2.11,.051,blind?0x667981:0x445866);
       window(x,y,.204,pitch-.29,2.07,0xd5e4eb);
-      if((i+Math.round(y))%4===0)
-        for(let j=-10;j<=10;j++)box(x+j*(pitch-.4)/21,y,.193,.08,2,.01,0x87959b);
+      if(blind)
+        for(let j=-10;j<=10;j++)box(x+j*(pitch-.4)/21,y,.193,.078,2,.01,0xc1c3bd);
       for(const k of [-1,1]){
         box(x+k*(pitch/2-.15),y,.22,.049,2.14,.074,white);
         box(x+k*pitch*.28,y,.22,.058,2.14,.074,white);
@@ -27,10 +28,13 @@ export function unionBrew(T,buildings,guild){
     }
     overhang(w/2,y-1.33,.021,w,.33);
   }
-  local(.51,-12.3,0,()=>{
+  {
     box(11.6,8.58,-5,23.2,17.16,10,plum,brick);
     box(11.6,17.17,-.08,23.28,.135,.4,dark);
     for(const y of [5.39,9.06,12.73])ribbon(23.18,7,y);
+    contact(4,.034,.094,8.1,.626);
+    for(const y of [.54,2.55,4.08,7.14,11.02,14.21])box(.135,y,.088,.223,.074,.192,steel);
+    post(.135,7.696,.157,.074,15.366,dark);
     for(let i=0;i<6;i++){
       const x=1.65+i*3.3;
       box(x,3.12,.062,3.32,1.04,.212,cream);
@@ -42,32 +46,42 @@ export function unionBrew(T,buildings,guild){
       const w=[1.62,1.41,1.55][i],x=.72+w/2,y=16.724-i*.42;
       box(x,y,.111,w,.39,.16,white);face(x,y,.206,w-.11,.362,art.text(s),dark);
     }
-  });
-  local(18,-12.3,-pi/2,()=>{
-    box(6.15,4.148,-.518,12.31,8.296,1.04,plum,brick);
-    ribbon(4.5,2,5.54);
+  }
+  orient(returnWall);
+  {
+    const w=returnWall.len;
+    box(w/2,4.148,-.518,w+.01,8.296,1.04,plum,brick);
+    box(w/2,8.311,-.422,w+.07,.147,1.191,dark);
+    ribbon(brewDepth,3,5.54);
     const side=(x,y,z,w,h,region)=>solid(sheet,x,y,z,w,h,1,0xffffff,guild.decals,region);
-    side(8.407,4.223,.044,7.83,8.44,guild.art.iridescent);
-    box(8.409,1.026,.073,7.832,2.04,.073,steel);
-    for(let i=0;i<8;i++)box(4.53+1.1*i,4.237,.063,.019,8.42,.045,0x414059);
-    for(const y of [2.91,4.41,7.36])box(8.415,y,.059,7.805,.023,.032,0x3f3851);
-    for(const x of [5.8,8.37,10.94]){
-      box(x,5.831,.096,2.435,1.993,.18,dark);
-      window(x,5.831,.201,2.392,1.886,0xbfd0db);
-      for(const t of [-1,1]){
-        box(x+t*.818,5.831,.217,.048,1.916,.07,white);
-        box(x,5.831+t*.94,.208,2.41,.061,.091,steel);
+    local(brewDepth,0,0,()=>{
+      const panel=w-brewDepth;
+      side(panel/2,4.223,.044,panel,8.44,guild.art.iridescent);
+      box(panel/2,1.026,.073,panel,2.04,.073,steel);
+      for(let i=0;i<=5;i++)box(i*panel/5,4.237,.063,.019,8.42,.045,0x414059);
+      for(const y of [2.91,4.41,7.36])box(panel/2,y,.059,panel,.023,.032,0x3f3851);
+      for(const x of [1.44,4.33]){
+        box(x,5.831,.096,2.746,1.993,.18,dark);
+        window(x,5.831,.201,2.691,1.886,0xbfd0db);
+        for(const t of [-1,1]){
+          box(x+t*.887,5.831,.217,.048,1.916,.07,white);
+          box(x,5.831+t*.94,.208,2.696,.061,.091,steel);
+        }
       }
-    }
-    for(let i=0;i<4;i++)face(6.18+1.546*i,1.734,.128,.968,2.971,art.posters[i+4]);
-    face(10.656,3.93,.15,2.912,1.115,art.entrance);
-    box(5.054,1.242,.142,.822,1.521,.189,dark);
-    face(5.058,1.823,.251,.56,.223,art.text('cash'));
-    box(5.056,1.343,.243,.497,.419,.101,0x657875);
-    box(5.056,.908,.308,.499,.108,.171,steel);
-  });
-  // Coffee bar inside a glazed L. Both screens share the corner post.
-  box(13.81,1.865,-10.156,8.407,3.704,4.25,0x362616);
+      for(let i=0;i<3;i++)face(1.758+1.521*i,1.734,.128,.968,2.971,art.posters[i+4]);
+      face(4.212,3.93,.15,2.912,1.115,art.entrance);
+      box(.532,1.242,.142,.822,1.521,.189,dark);
+      face(.532,1.823,.251,.56,.223,art.text('cash'));
+      box(.532,1.343,.243,.497,.419,.101,0x657875);
+      box(.532,.908,.308,.499,.108,.171,steel);
+    });
+  }
+  // A narrow return faces reception. The long window and the doors look
+  // across the tables towards the bow on the old brick building.
+  orient(offices);
+  const left=offices.len-brewWidth;
+  box(left+brewWidth/2,1.865,brewDepth/2,brewWidth-.155,3.704,brewDepth-.155,0x362616);
+  box(left+brewWidth/2,3.74,brewDepth/2,brewWidth,.121,brewDepth,dark);
   function cafe(w,n,door){
     box(w/2,3.482,-.173,w+.12,.537,.648,dark);
     box(w/2,3.754,-.117,w+.21,.076,.75,0x0d1417);
@@ -94,19 +108,19 @@ export function unionBrew(T,buildings,guild){
     }
     contact(w/2,.031,0,w,.69);
   }
-  local(9.6,-7.94,0,()=>cafe(8.4,5,true));
-  local(9.6,-12.3,-pi/2,()=>cafe(4.36,3,false));
-  post(17.86,2.157,-7.721,.076,4.314,dark);
-  local(17.86,-7.721,-.62,()=>{
-    face(0,4.178,.04,1.171,1.171,art.disc);
-    face(0,4.178,-.04,1.171,1.171,art.disc);
+  local(left,0,-pi/2,()=>cafe(brewDepth,4,true));
+  local(left,brewDepth,0,()=>cafe(brewWidth,3,false));
+  post(left,1.721,brewDepth,.077,3.444,dark);
+  local(left-.11,brewDepth+.123,-.74,()=>{
+    post(0,2.143,0,.054,4.286,dark);
+    const disc=new T.CylinderGeometry(.529,.529,.097,32).rotateX(pi/2);
+    solid(disc,0,4.289,0,1,1,1,dark);
+    for(const s of [-1,1])local(0,s*.056,s<0?pi:0,()=>face(0,4.29,0,1.036,1.036,art.disc));
   });
-  // The hanging blade on the exposed café corner is visible along the kerb.
-  post(9.55,2.081,-7.835,.062,4.162,dark);
-  face(9.55,4.121,-7.796,1.002,1.002,art.disc);
   finish('Union Brew · corner café and Guild offices');
 
-  const canopy=new T.ConeGeometry(1,.591,4,1,false,pi/4);
+  orient(court);
+  const canopy=new T.ConeGeometry(1,.565,8,1,false,pi/8);
   const top=new T.CylinderGeometry(1,1,1,24);
   function table(x,z,shade,turn){
     local(x,z,turn,()=>{
@@ -115,13 +129,17 @@ export function unionBrew(T,buildings,guild){
       for(const a of [0,pi/2])local(0,0,a,()=>box(0,.064,0,.668,.081,.056,gold));
       obstacle(0,0,.77,.77,.791);
       if(shade){
+        contact(0,.036,-1.814,3.656,3.65);
         post(0,1.397,0,.041,2.74,steel);
-        solid(canopy,0,2.709,0,2.59,1,2.59,0x242625);
+        solid(canopy,0,2.709,0,1.797,1,1.797,0x242625);
         post(0,3.023,0,.127,.077,dark);
-        for(const a of [-1,1])for(const b of [-1,1])rod(0,2.864,0,a*1.773,2.411,b*1.773,.024,steel);
+        for(let i=0;i<8;i++){
+          const angle=pi*(i+.5)/4;
+          rod(0,2.963,0,1.792*Math.sin(angle),2.421,1.792*Math.cos(angle),.018,0x434747);
+        }
         obstacle(0,0,.09,.09,3.04);
       }
-      for(const angle of [0,pi,pi/2])local(0,0,angle,()=>{
+      for(const angle of (shade?[0,pi,pi/2]:[0,pi]))local(0,0,angle,()=>{
         for(const s of [-1,1]){
           rod(.234*s,.03,.945,.204*s,.929,.908,.019,gold);
           rod(.239*s,.03,.47,.204*s,.465,.52,.019,gold);
@@ -133,23 +151,32 @@ export function unionBrew(T,buildings,guild){
       contact(0,.03,-.974,1.81,1.935);
     });
   }
-  for(const [x,z,a] of [[4.33,-6.79,.02],[7.22,-3.77,.04],[11.01,-4.69,-.03]])table(x,z,true,a);
-  for(const [x,z,a] of [[4.15,-3.51,-.31],[8.07,-7.395,.27],[13.76,-4.07,-.28],[6.871,-9.683,-.16]])table(x,z,false,a);
-  for(const x of [3.94,6.76,10.294,13.249]){
-    for(const s of [-1,1]){
-      post(x+s*.941,.591,-1.416,.032,1.102,dark);
-      box(x+s*.941,.064,-1.416,.072,.067,.591,dark);
-    }
-    for(let j=0;j<5;j++)box(x,.277+j*.168,-1.416,1.878,.142,.058,j%2?0xb8ac9b:0xc4b8a8);
-    box(x,1.11,-1.416,1.906,.053,.049,dark);
-    obstacle(x,-1.416,1.93,.105,1.15);
+  // The screens face the kerb. Keep a gap to the round doorway on the
+  // left, and the widest through route on the right beside the café door.
+  for(const [x,z,a] of [[4.14,-2.54,.04],[6.814,.914,.37],[9.923,-1.928,-.18]])table(x,z,true,a);
+  for(const [x,z,a] of [[4.102,1.284,-.12],[6.146,-5.642,.41],[7.936,-3.99,-.45],
+    [9.08,1.474,-.211],[11.38,.718,-.094]])table(x,z,false,a);
+  for(const [x,z,a] of [[3.961,3.54,.025],[6.159,3.486,.027],[8.956,3.414,.026],[11.159,3.357,.026]]){
+    local(x,z,a,()=>{
+      for(const s of [-1,1]){
+        post(s*.894,.502,0,.028,.961,dark);
+        box(s*.894,.064,0,.072,.067,.591,dark);
+      }
+      for(let j=0;j<5;j++){
+        box(0,.216+j*.15,0,1.781,.137,.053,j%2?0xb8ac9b:0xc4b8a8);
+        for(const sign of [-1,1])box(sign*.819,.216+j*.15,.028,.024,.024,.007,steel);
+      }
+      box(0,.947,0,1.811,.042,.049,dark);
+      contact(0,.032,-.24,1.95,.53);
+      obstacle(0,0,1.84,.116,.976);
+    });
   }
-  for(const x of [6.7,14.32])solid(sheet,x,.032,1.334,2.41,.684,1,white,materials.decals,art.pointer,
+  for(const [x,z] of [[8.11,4.433],[15.05,2.702],[21.14,3.906]])solid(sheet,x,.032,z,2.19,.637,1,white,materials.decals,art.pointer,
     new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-pi/2));
   finish('Union Brew · parasols, screens and painted steel chairs',115);
 
   // Kerbside shelter. Three clear sections with a perforated steel back.
-  local(13.086,5.322,0,()=>{
+  local(18.921,6.084,.014,()=>{
     const clear=new T.MeshBasicMaterial({color:0xbbd7dc,opacity:.18,transparent:true,side:T.DoubleSide,depthWrite:false});
     for(const x of [-1.86,1.86])for(const z of [-.62,.62]){
       post(x,1.298,z,.056,2.565,0xebb945);

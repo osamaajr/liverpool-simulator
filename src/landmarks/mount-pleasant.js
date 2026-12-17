@@ -15,7 +15,15 @@ const bow=curve(14.95);
 export const foundationGround=[[.24,15.42],[0,0],[78.76,0],[78.76,2.5],...bow,[81.38,24.53],[81.38,33.65],[64.12,33.65],[63.76,14.97]].flatMap(p=>foundation.xy(...p));
 export const tower=[[0,2.41],[-1.25,1.91],[-1.25,.55],
   ...Array.from({length:17},(_,i)=>[4.97*Math.cos(i*.136-1.088)-3.55,-3.85-4.97*Math.sin(i*.136-1.088)]),
-  [-1.25,-10.8],[.51,-10.8],[.51,-12.3],[9.6,-12.3],[9.6,-7.94],[18,-7.94]];
+  [-1.25,-10.8]];
+// The office grid is nearly north/south. The pavement and bus cage follow
+// the diagonal kerb. Keep the glazed corner common to the walls and map.
+export const offices=line(court.xy(1.88,-6.5),court.xy(13.06,-11.36));
+export const returnWall=line(offices.xy(offices.len,0),reception.xy(0,0));
+export const brewDepth=returnWall.len-5.8,brewWidth=4.1;
+export const brewOutline=[offices.xy(0,-4.7),offices.xy(0,0),
+  offices.xy(offices.len-brewWidth,0),offices.xy(offices.len-brewWidth,brewDepth),
+  returnWall.xy(brewDepth,0)];
 // Each lowered apron uses the same outline for the hole in the terrain,
 // the cut in the stone paving, and the player's surface height.
 function recess(frame,points,height){

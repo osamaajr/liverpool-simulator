@@ -7,7 +7,7 @@ export const stops=[
  ['Harrison Hughes',-10,6,1.95,.15,'Engineering'],
  ['Victoria Arch',-10.7,26,pi+.113,.12,'Brownlow Hill bridge'],
  ['Brownlow Hill',9,56,pi-.75,.02,'shops'],
- ['Harold Cohen Library',62.61,-32.56,-1.747,.135,'Ashton Street HCL'],
+ ['Harold Cohen Library',57.52,-27.535,-1.4923,.213,'Ashton Street HCL'],
  ['Guild of Students',63,63,3.61,.322,'Reilly Building Gilmour Hall'],
  ['Digital Innovation Facility',-94,-92,pi+.48,.19,'DIF'],
  ['Waterhouse Buildings',-57,-108,.22,.13],
@@ -34,13 +34,14 @@ export const stops=[
 ];
 // Additional landmarks use small points on the map and full directory entries.
 const more=[
+ ['Guild Entrance',104.3,141.7,1.09,.198,'University Place Bedford Maths bikiosk'],
  ['Robert Robinson & Donnan Laboratories',303,198,-1.57,.21],
  ['Stephenson Institute',222,236,1.48,.16,'renewable energy'],
  ['Surface Science',178,289,-.2,.17],['IT Services',224,33,-.04,.19],
  ['Guild Shop',27.91,128.89,-2.131,.102,'Guild Shop ramp'],
  ['Mount Pleasant',51,71,2.964,.12,'Mt Pleasant Brownlow Hill'],
  ['Foundation Building',51.55,87.45,1.161,.329,'Career Studio Sir Peter Rigby Centre for Enterprise'],
- ['Union Brew',48.23,99.87,-2.238,.181,'Cafe Liverpool Guild of Students'],
+ ['Union Brew',46.2,100.15,-2.16,.127,'Cafe Liverpool Guild of Students'],
  ['Hart Building',16,130,.414,.153],['Electrical Engineering · East',158,41,-.13,.24,'electronics'],
  ['University Veterinary Practice',355,96,-1.62,.04],
  ['Cancer Research Centre',-49,-391,1.61,.28],['Liverpool Dental Hospital',-6,-232,-.12,.2],
@@ -52,6 +53,9 @@ const more=[
  ['South Campus Teaching Hub',160,546,3.22,.14],['Chatham Building',182,530,-1.65,.33],
  ['Melville Grove · South',325,507,-1.4,.13],['Melville Grove · North',335,418,-1.42,.15],
  ['Alsop Building',103.5,38.6,-2.285,.115,'Student Services'],['Mathematics & Oceanography',97,139,-1.55,.04,'Maths passage'],
+ ['Alsop Bridge',106.7,83.11,-1.79,.054,'Career Studio passage covered walkway Augustus John pub Peach Street'],
+ ['Chadwick Building',206.9,123.6,3.05,.15,'left ramp'],
+ ['Teaching Hub · Living Wall',220.8,158.54,-1.64,.18,'Central Teaching Hub side entrance planted wall'],
  ['Chadwick Lecture Theatres',190,108,3.08,.11],['Oliver Lodge Building',207,335,.32,.15,'Physics'],
  ['Roxby Building',132,516,3.13,.2,'Geography'],
  ['Veterinary School',-179,-16,.16,.17],['Derby Building',-116,-51,1.86,.26],
@@ -60,15 +64,16 @@ const more=[
  ['South terrace',191,448,1.94,.14,'Archive Studies Abercromby Square'],
  ['Central Teaching Labs',211,183,-1.3,.11],['Brodie Tower',-66.5,-20.1,1.48,.18],
  ['Ronald Ross Building',219,-118,-1.67,.17],['Biosciences Building',273,-87,-.13,.18,'Bio Sciences'],
- ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',19,11,4.9,.2],
- ['Ashton Arch',28,-29,-1.476,.14,'George Holt Ashton Street'],
- ['Thompson Yates & Johnstone',10,18,0,.11],
+ ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',20.06,-5.63,4.57,.25],
+ ['Red Between',12.72,-24.87,-.135,.043,'sculpture George Holt Building'],
+ ['Ashton Arch',30.7,-28.92,-1.476,.14,'George Holt Ashton Street'],
+ ['Thompson Yates & Johnstone',-6,-13,.315,.2,'Johnston'],
  ['Victoria Gallery & Museum',62.72,30.715,1.558,.179,'Waterhouse Café Waterhouse Cafe VG&M VGM cafe museum shop Ashton Street'],
  ['Ashton Street',66.87,46.49,.024,.202,'Quadrangle entrance green scooters banners Brownlow Hill'],
  ['Electrical Engineering · Brownlow Hill',78.69,44.21,-.897,.21,'EEE Brownlow Hill frontage scooter parking'],
  ['Electrical Engineering',69.25,20.485,-1.53,.093,'EEE Electronics 235 Ashton Street Electrical Lecture Theatre ELT Block A'],
  ['Walker Building',-43,64,.17,.1],['Metropolitan Cathedral',-64,76,2.88,.17,'crypt'],
- ['University Square',85,61,2.744,.282],['Guild Reception',33.17,116.86,-1.987,.167,'Students Union'],['Tesco Express',-38,62,pi+.9,.07],
+ ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],['Guild Reception',33.17,116.86,-1.987,.167,'Students Union'],['Tesco Express',-32.5,61.2,pi+.25,.087],
  ['Greggs',-16.3,58.2,pi+.32,.07],['Subway',-8,57.2,pi+.33,.07],
  ['Costa Coffee',7,56,pi-.34,.07],
  ['Victoria Building',21,58,.17,.39,'clock tower Brownlow Hill']
@@ -89,7 +94,7 @@ function plan(data){
   for(const p of data.paths){g.beginPath();line(p.p);g.strokeStyle=p.k==='road'?'#fffffb':'#fffdf1';g.lineWidth=p.w;g.stroke()}
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
-  for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-44,72,9,66],[104,139,125,141]]){
+  for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-35,69,14,63],[104,139,125,141],[111,84,129,88,136,89.6]]){
     g.beginPath();line(route);g.strokeStyle='#b77b28';g.lineWidth=3.8;g.stroke();
     g.strokeStyle='#ffde59';g.lineWidth=2.4;g.stroke();
   }

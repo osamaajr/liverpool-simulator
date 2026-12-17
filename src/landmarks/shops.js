@@ -1,11 +1,27 @@
 // Foundation Building, OSM w193390738. Local X runs along Brownlow Hill from
 // the west end. Shop divisions are approximate, based on the mapped tenants.
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {foundation} from './mount-pleasant.js';
+import {exterior} from './exterior.js';
+import {campusArt} from './campus-art.js';
+import {pleasantArt} from './pleasant-art.js';
+
+// The kerb diverges from the office grid east of Victoria Arch.
+const bedZ=x=>-4.78-.028*Math.max(0,x-38);
+export const shopTrees=[12.55,25,30.2,45.5,55,63].map((x,i)=>[...foundation.xy(x,bedZ(x)+.22),[.81,.72,.86,.74,.83,.76][i],true]);
 
 export default function shops(T, buildings) {
   const group = new T.Group();
-  group.position.set(-46.7,0,72.5);
-  group.rotation.y=Math.atan2(8.5,78.3);
+  const [x0,z0]=foundation.xy(0,0);
+  group.position.set(x0,0,z0);
+  group.rotation.y=foundation.angle;
+  group.updateMatrix();
+  const campus=campusArt(T),front=exterior(T,buildings,campus);
+  const {mirror}=pleasantArt(T);
+  const sheetPlane=new T.PlaneGeometry();
+  // Local normals for exterior() point towards +z. Reverse them for the north face.
+  const north=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
+  const reflection=(x,y,z,w,h)=>front.solid(sheetPlane,x,y,z,w,h,1,0xaccac6,mirror,null,north);
   let seed=1997;
   const random=()=> (seed=seed*16807%2147483647)/2147483647;
   const stone=0xe3d7bf, cap=0xb0aaa1, silver=0xadb7bb, dark=0x2a333a, ink=0x152237, base=0x495458;
@@ -36,21 +52,15 @@ export default function shops(T, buildings) {
   for(let i=0;i<4;i++)rect(242+48*(i%2),147+48*Math.floor(i/2),42,42,'#ffbf2b');
   rect(0,256,1024,128,'#097335');
   text('SUB',394,327,122,'#ffcf13');text('WAY',649,327,122,'#fff');
-  rect(0,384,1024,128,'#72132f');
-  text('C O S T A   C O F F E E',512,453,79,'#fff6e7');
-  rect(0,512,1024,128,'#1c324b');text('F O U N D A T I O N    B U I L D I N G',512,580,52,'#f7efdd');
-  rect(0,640,1024,256,'#ddceba');
-  text('U N I V E R S I T Y    O F',512,712,48,'#173059');
-  text('LIVERPOOL',512,810,130,'#173059',985,'Georgia');
+  rect(0,384,1024,128,'#292226');
+  text('C O S T A',512,453,112,'#fff6ed',490);
+  rect(0,512,1024,128,'#ac2a28');text('mini mart',512,576,114,'#ffe6a1',695,'Georgia');
+  rect(0,640,1024,256,'#233850');
+  text('Hello',512,721,117,'#fff');text('Welcome to Tesco',512,832,64,'#fff');
   rect(0,896,512,128,'#164281');text('Cash machine',256,963,60,'white');
-  // Double-sided blade signs and shop posters use an unused strip of the atlas.
-  for(const [i,name,fill] of [[0,'TESCO','#194e91'],[1,'GREGGS','#045a93'],[2,'SUBWAY','#137434'],[3,'COSTA','#75172a']]){
-    const x=512+128*i;
-    rect(x,896,128,128,fill);
-    text(name,x+64,968,30,'white',114);
-    if(i===1)for(let j=0;j<4;j++) rect(x+50+j%2*15,912+15*Math.floor(j/2),13,13,'#ffc227');
-    else text(['express','','EAT FRESH','COFFEE'][i],x+64,989,12,'#fff4c2');
-  }
+  // Tesco blade sign. The adjacent squares hold the café window cards.
+  rect(512,896,128,128,'#194e91');
+  text('TESCO',576,954,30,'white',114);text('express',576,979,18,'#fff4c2');
   // Shop windows use darker foreground counters and shelves behind a sky reflection.
   for(let i=0;i<8;i++){
     c.save();c.translate(i%4*512,1024+Math.floor(i/4)*512);
@@ -71,10 +81,10 @@ export default function shops(T, buildings) {
       }
     }
     rect(0,0,512,512,'#6aaacf22');rect(0,253,512,4,'#d7f1ed8a');
-    if(i===1||i===6){
-      rect(68,116,145,158,'#efeadb');rect(73,121,135,148,i===1?'#153f84':'#a45030');
-      text(i===1?'Lunch':'Freshly',140,149,30,'white',130);
-      text(i===1?'meal deal':'baked',140,182,32,'#ffd449',127);
+    if(i===1){
+      rect(68,116,145,158,'#efeadb');rect(73,121,135,148,'#153f84');
+      text('Lunch',140,149,30,'white',130);
+      text('meal deal',140,182,32,'#ffd449',127);
       for(const [x,y,rx,ry,tint] of [[139,231,53,15,'#eab068'],[139,224,49,8,'#965122'],[139,219,57,6,'#87ad38'],[139,213,48,9,'#ffca72']]){
         c.fillStyle=tint;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill();
       }
@@ -93,6 +103,21 @@ export default function shops(T, buildings) {
     rect(x,y+379,512,6,'#8b939855');
     if(i===2)for(let j=0;j<36;j++)rect(x,y+j*9,512,7,'#b9cdcf92');
     if(i===3)rect(x,y,243,320,'#a4bcc17d');
+  }
+  // Share each graphic between the window and its projecting sign.
+  for(const [i,title,subtitle,bg] of [[1,'Hot bakes','Fresh from the oven','#10537b'],[2,'SUB OF','THE DAY','#11652e'],[3,'COSTA','COFFEE','#6e1d2d']]){
+    c.save();c.translate(512+128*i,896);
+    rect(0,0,128,128,'#e4d9bc');rect(3,3,122,122,bg);
+    text(title,64,23,23,'#fff',109);text(subtitle,64,46,i===1?11:21,'#ffca49',112);
+    if(i===3){
+      rect(44,70,40,43,'#a52c3a');rect(41,66,46,6,'white');text('COSTA',64,89,9,'white');
+    }else{
+      for(let k=0;k<4;k++){
+        c.fillStyle=['#d9984b','#487931','#933915','#ffc16b'][k];
+        c.beginPath();c.ellipse(64,98-7*k,43,11,-.2,0,7);c.fill();
+      }
+    }
+    c.restore();
   }
   const transform=new T.Matrix4();
   const face=(x,z,a=0)=>transform.makeRotationY(a).setPosition(x,0,z);
@@ -142,14 +167,73 @@ export default function shops(T, buildings) {
       box(width*.5,y+1.29,-.18,width,.24,.39,stone);
     }
   }
-  face(3.1,0);offices(58,32);
-  for(let j=0;j<=8;j++){
-    const x=j*7.25;
-    box(x,11.55,-.24,.54,14.2,.58,stone,true);
-    box(x,11.55,-.54,.53,14.2,.035,0xe7ddca,true);
+  // Three storeys of inset curtain wall behind the projecting stone piers.
+  const piers=[12,21,30.11,38.28,45.23,55.48,61];
+  for(let i=1;i<piers.length;i++){
+    const a=piers[i-1],b=piers[i],width=b-a,mid=(a+b)/2;
+    for(let row=0;row<3;row++){
+      const y=6.59+row*4.38,n=width<7?4:6,w=width/n;
+      box(mid,y,-.06,width,3.68,.15,0x304142);
+      for(let j=0;j<n;j++){
+        const x=a+w*(j+.5);
+        pane(x,y,-.146,w-.034,3.48,(j+row*3+i)%7===2?2:j%2);
+        box(x-w/2,y,-.21,.049,3.61,.128,silver);
+      }
+      reflection(mid,y,-.16,width-.15,3.44);
+      box(mid,y+1,-.21,width,.064,.095,silver);
+      box(mid,y-2.12,-.43,width,.88,.9,0xb3b4af);
+      box(mid,y-1.67,-.46,width,.06,.94,dark);
+      if(width>7)front.post(mid,y,-.63,.156,3.58,0xd0d2cc);
+    }
   }
-  face(62,0);offices(10.22,6);
-  for(const u of [0,10.22])box(u,9.4,-.23,.8,18.8,.53,stone,true);
+  box(36.4,17.99,-.45,49.5,1.58,1,stone,true);
+  for(const x of piers){
+    box(x,9.4,-.47,.68,18.8,1.04,stone,true);
+    block(x,-.5,.68,1,18.8);
+  }
+  // The stair core has narrow side lights, a grey delivery door and a
+  // strip of buff brick around the cash machine.
+  box(4.15,9.97,.98,8.3,19.94,2.16,stone,true);
+  box(4.15,19.96,1,8.39,.12,2.29,base);
+  for(let j=0;j<4;j++){
+    const y=5.69+3.69*j;
+    pane(1.24,y,-.135,1.72,3.26,1);
+    pane(7.38,y,-.135,.78,1.05,0);
+    box(1.24,y-1.74,-.19,1.78,.27,.27,silver);
+    box(7.38,y-.56,-.21,.88,.085,.28,cap);
+  }
+  box(1.24,1.59,-.17,1.82,3.18,.16,0x858986);
+  for(const x of [.8,1.68]){
+    box(x,1.37,-.26,.853,2.68,.065,0xabb3b1);
+    box(x,1.55,-.304,.31,.13,.035,0x146b59);
+  }
+  for(const x of [1.24,4.9,8.78])box(x,3.57,-.34,.44,.124,.53,dark);
+  box(10.13,9.36,-.07,3.68,18.72,.21,0x726350);
+  for(let j=0;j<138;j++)box(10.13,.098+.135*j,-.189,3.65,.114,.06,j%4?0xa2907e:0x9e8b77);
+  for(let j=0;j<7;j++)box(8.51+.49*j,9.36,-.22,.017,18.72,.015,0x584f49);
+  for(const y of [4.46,8.85,13.23,17.62])box(10.15,y,-.28,3.77,.78,.34,silver);
+  // Solid return and glazed link with louvres and a suspended canopy.
+  box(63.31,9.36,-.38,4.69,18.72,.84,stone,true);
+  for(const y of [8,16.8])pane(63.43,y,-.824,2.29,.59,1);
+  box(68.91,9.32,-.057,6.49,18.64,.14,dark);
+  for(let j=0;j<4;j++){
+    const x=66.48+j*1.62;
+    pane(x,10.83,-.14,1.587,14.11,1);
+    box(x-.8,10.91,-.195,.073,14.9,.126,base);
+  }
+  reflection(68.91,10.83,-.15,6.41,14.06);
+  for(let i=0;i<8;i++)box(68.91,4.05+i*1.87,-.18,6.47,.083,.094,base);
+  for(let i=0;i<13;i++)box(68.91,14.51+i*.265,-.44,6.47,.109,.563,base);
+  for(const s of [-1,1]){
+    const x=68.91+s*.72;
+    pane(x,1.44,-.172,1.37,2.81);
+    box(x-s*.56,1.22,-.272,.043,.68,.162,silver);
+    pane(68.91+s*2.31,1.76,-.173,1.69,3.38);
+    front.rod(68.91+s*2.91,3.66,-2.3,68.91+s*2.91,5,-.18,.029,silver);
+  }
+  for(let i=0;i<11;i++)box(68.91,3.64,-.2-.21*i,6.53,.097,.158,silver);
+  box(68.91,3.68,-2.36,6.57,.174,.148,base);
+  block(63.31,-.42,4.69,.84,18.7);
   for(let i=1;i<outline.length;i++){
     const [x,z]=outline[i],[x2,z2]=outline[(i+1)%outline.length],w=Math.hypot(x2-x,z2-z);
     face(x,z,-Math.atan2(z2-z,x2-x));
@@ -159,78 +243,85 @@ export default function shops(T, buildings) {
       for(let j=0;j<w/2-1;j++)pane(1.3+2*j,2,-.04,1.74,2.97);
       for(let j=0;j<w/7;j++)box(.37+7*j,9.4,-.19,.54,18.8,.4,stone,true)
     }else{
-      decal(11.8,13.96,-.04,6.6,1.65,[0,640,1024,256]);
-      decal(11.8,5.6,-.04,6.1,.76,[0,512,1024,128]);
-      for(let j=0;j<4;j++)pane(6,6.1+j*3.45,-.04,1,1.3);
-      box(w/2,1.88,-.03,w,3.76,.13,base);
-      for(let j=0;j<40;j++)box(.19+.38*j,1.88,-.14,.045,3.76,.11,0x60707a)
+      front.matrix.copy(transform);
+      front.local(11.87,-.065,Math.PI,()=>{
+        front.face(0,14.49,0,5.62,1.47,campus.art.brand);
+        for(const [i,str] of ['F O U N D A T I O N','B U I L D I N G'].entries())
+          front.label(str,-.77-i*.4,6.54-i*.52,0,3.37-i*.8,.34,0x14234c);
+      });
+      for(const u of [3.69,8.03])for(let j=0;j<4;j++){
+        pane(u,5.73+j*3.82,-.051,.87,1.06);
+        box(u,5.16+j*3.82,-.104,1,.083,.24,cap);
+      }
+      front.matrix.identity();
     }
   }
   face(0,0);
-  box(36,4.47,-.39,72,.3,1.09,silver);
-  box(36,4.27,-.33,72,.1,.88,dark);
   const stores=[
-    [1.25,30.11,0x143c79,11,7.75],
-    [30.11,38.28,0x05649e,35,7.55],
-    [38.28,45.23,0x097335,41,6.46],
-    [45.23,55.48,0x72132f,50,7.8],
-    [55.48,71.89,0x1c324b,67,8.2]
+    [12,30.11,0x103b91,16.5,6.68],
+    [30.11,38.28,0x05649e,35,7.35],
+    [38.28,45.23,0x097335,41,6.19],
+    [45.23,55.48,0x292226,50,8.2],
+    [55.48,61,0xac2a28,58,4.76]
   ];
   stores.forEach(([a,b,color,entry,label],idx)=>{
     const width=b-a,mid=(a+b)/2;
     box(mid,1.67,-.09,width,3.34,.19,dark);
-    box(mid,3.79,-.245,width,.98,.52,color);
-    decal(idx===0?entry:mid,3.79,-.513,label,.95,[0,idx*128,1024,128]);
+    box(mid,3.68,-.245,width,.77,.52,color);
+    decal(idx===0?entry:mid,3.68,-.513,label,.744,[0,idx*128,1024,128]);
     box(mid,.23,-.23,width,.46,.48,base);
-    const n=Math.round(width/1.62),w=width/n;
+    const n=idx===0?12:Math.round(width/1.62),w=width/n;
     const door=Math.max(0,Math.min(n-2,Math.round((entry-a)/w)-1));
     for(let j=0;j<n;j++){
       const x=a+w*(j+.5),pass=j===door||j===door+1;
-      const k=idx===0?j%4:4+j%4;
+      const k=idx===0||idx===4?j%4:4+j%4;
       decal(x,pass?1.67:1.85,-.204,w-.085,pass?3.14:2.86,[k%4*512,1024+Math.floor(k/4)*512,512,512]);
       box(x-w/2,1.65,-.29,.078,3.3,.17,silver);
       box(x,2.67,-.292,w,.094,.14,base);
       if(pass){
         box(x,.24,-.306,w,.48,.16,dark);
         box(x,1.33,-.241,w,2.59,.064,0x36474d);
-        pane(x,1.36,-.285,w-.18,2.44,1);
+        // Give the door glass a view into the shop, with paired safety decals.
+        decal(x,1.36,-.285,w-.18,2.44,[k%4*512+19,1024+Math.floor(k/4)*512+49,462,458],0xc9d5d8);
+        for(const y of [1.08,1.67])for(let i=-4;i<=4;i++)box(x+i*w*.093,y,-.297,.036,.036,.014,0xe3e3d2);
+        if(!idx&&j===door)decal(x+.13,1.92,-.307,.68,.187,[0,640,1024,256]);
         box(x+(j===door?1:-1)*(w/2-.18),1.29,-.42,.053,.76,.07,silver);
         box(x,1.3,-.32,w,.065,.047,color);
       }else if(j%3===1){
         box(x,.71,-.26,w,.34,.082,color);
       }
     }
-    box(a,2.12,-.33,.35,4.23,.72,stone,true);
-    // Steel and glass entrance canopy, individual fascia returns and hanging signs.
-    const dx=a+(door+1)*w,span=2*w+.58;
-    box(dx,3.12,-1,span,.095,1.63,0x6c8087);
-    box(dx,3.08,-1.83,span+.05,.16,.097,color);
-    for(const side of [-1,1]){
-      const u=dx+side*(span/2-.13);
-      box(u,3.04,-1,.082,.12,1.7,base);
-      box(u,2.88,-.45,.105,.48,.2,base);
-      box(u,2.12,-.42,.095,2.15,.18,color);
-      box(dx+side*.79,3.05,-1.28,.53,.032,.13,0xffecbd);
+    const dx=a+(door+1)*w;
+    box(dx,2.81,-.37,2*w+.09,.25,.28,base);
+    box(dx,2.71,-.51,2*w-.11,.045,.04,silver);
+    if(!idx)decal(dx,2.84,-.519,1.2,.26,[0,640,1024,256]);
+    if(idx>0&&idx<4){
+      // Posters sit behind the glass on the fixed light beside the door.
+      const x=a+w*(door>0?door-.5:door+2.5);
+      decal(x,1.79,-.238,.883,1.207,[512+128*idx,896,128,128]);
     }
     if(idx<4){
-      const bx=idx===0?entry+3:a+.65;
-      box(bx,3.71,-1.23,.095,.072,1.58,dark);
-      box(bx,3.24,-1.54,.15,.82,.82,dark);
-      for(const side of [-1,1])add(new T.PlaneGeometry(.76,.76).rotateY(side*Math.PI/2)
-        .translate(bx+side*.08,3.24,-1.54),0xffffff,2,[512+128*idx,896,128,128]);
+      const bx=a+.69;
+      box(bx,3.39,-.91,.095,.069,1.03,dark);
+      box(bx,3.09,-1.26,.1,.62,.62,dark);
+      for(const side of [-1,1])add(new T.PlaneGeometry(.59,.59).rotateY(side*Math.PI/2)
+        .translate(bx+side*.055,3.09,-1.26),0xffffff,2,[512+128*idx,896,128,128]);
     }
+    block(mid,-.2,width,.4,3.3);
   });
-  // Cashpoint set into Tesco Express near the western entrance.
-  box(7.1,1.35,-.34,1.93,2.69,.56,0x133571);
-  decal(7.1,2.35,-.627,1.83,.45,[0,896,512,128]);
-  box(7.1,1.28,-.67,1.14,1.42,.15,silver);
-  box(7.1,1.52,-.76,.88,.56,.05,ink);
-  box(7.1,1.52,-.792,.68,.39,.04,0x3d91ae);
-  box(7.1,.94,-.78,.91,.35,.23,base);
-  box(7.1,1.03,-.91,.72,.064,.03,dark);
+  // Recessed ATM and the wall poster at the west end of Tesco.
+  box(9.07,1.52,-.31,1.11,3.04,.21,0x27313b);
+  box(9.07,2.19,-.431,1,.76,.044,0x133571);
+  decal(9.07,1.99,-.461,.92,.223,[0,896,512,128]);
+  box(9.07,1.24,-.46,.94,.95,.17,silver);
+  box(9.07,1.32,-.56,.83,.65,.05,ink);
+  box(9.07,1.39,-.593,.5,.32,.04,0x3d91ae);
+  box(9.07,.99,-.58,.82,.22,.23,base);
+  box(9.07,1.06,-.71,.54,.052,.03,dark);
+  decal(10.78,1.42,-.265,1.37,1.67,[568,1127,176,188]);
+  block(9.07,-.41,1.12,.61,3.04);
   function block(x,z,w,d,h){
     if(!buildings)return;
-    group.updateMatrix();
     const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
       const p=new T.Vector3(x+u*w/2,0,z+v*d/2).applyMatrix4(group.matrix);
       return [p.x,p.z];
@@ -238,8 +329,49 @@ export default function shops(T, buildings) {
     const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
     buildings.grid.add({base:0,top:h,rings:[ring]},Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
   }
-  block(7.1,-.55,1.95,.68,2.69);
-  // Raised beds follow the kerb, interrupted at the shop entrances and street furniture.
+
+  // Short flight beside the scooter stand. Each tread has matching
+  // height data for the player, including the short upper landing.
+  const steps=[],cos=Math.cos(foundation.angle),sin=Math.sin(foundation.angle);
+  for(let i=0;i<6;i++){
+    const z=7.87+i*.344,d=i===5?1.87:.344,h=.139*(i+1);
+    box(-2,h/2,z+d/2,4.28,h,d,0x807e76);
+    box(-2,h-.014,z+.037,4.29,.029,.08,0xddd4bf);
+    steps.push({z,d,h});
+  }
+  buildings.foundationSteps=(x,z)=>{
+    if(x< -54||x> -44||z<79||z>86)return 0;
+    const dx=x-x0,dz=z-z0;
+    const u=dx*cos-dz*sin,v=dx*sin+dz*cos;
+    if(u< -4.14||u>.14)return 0;
+    return steps.find(t=>v>=t.z&&v<t.z+t.d)?.h??0;
+  };
+  box(-2,1.89,11.59,4.31,3.78,.29,stone,true);
+  box(-1.97,1.995,11.41,2.48,2.42,.125,base);
+  for(const u of [-2.55,-1.39]){
+    pane(u,2.36,11.335,1.02,1.432,1);
+    box(u,1.95,11.284,.056,.382,.116,silver);
+  }
+  block(-2,11.57,4.31,.27,3.8);
+  // Metal balustrade along the open side of the raised landing.
+  for(const z of [7.99,8.85,9.76,10.62,11.34])
+    front.post(-4.08,.5+Math.min(.834,(z-7.86)*.402),z,.033,1.018,silver);
+  for(const y of [.58,1.09]){
+    front.rod(-4.08,y,7.91,-4.08,y+.747,9.76,.035,silver);
+    front.rod(-4.08,y+.747,9.76,-4.08,y+.747,11.41,.035,silver);
+  }
+  block(-4.08,9.65,.11,3.6,1.89);
+  // The rounded, standing-seam service wall closes the west side.
+  const bend=new T.CylinderGeometry(3.59,3.59,4.03,48);
+  add(bend.translate(-7.73,2.02,6.47),0x656e72);
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24;
+    box(-7.73+3.59*Math.sin(a),2.08,6.47+3.59*Math.cos(a),.044,3.94,.044,0x49555c);
+  }
+  for(const y of [.17,2.57,4.06])add(new T.CylinderGeometry(3.65,3.65,.09,48)
+    .translate(-7.73,y,6.47),base);
+  for(let i=-5;i<=5;i++)block(-7.73+i*.649,6.47,.659,2*Math.sqrt(3.59**2-(i*.649)**2),4.09);
+  // Leaf texture for the roadside hedge.
   rect(1536,512,512,512,'#284322');
   for(let i=0;i<6400;i++){
     const x=1544+496*random(),y=520+496*random(),a=random()*6.28,l=4+random()*7;
@@ -253,41 +385,36 @@ export default function shops(T, buildings) {
     sprigs.push(x-u,y,z-v,x+v*1.4,y+h,z-u*1.4,x+u,y+.012,z+v);
     shades.push(color.r*.4,color.g*.4,color.b*.4,color.r,color.g,color.b,color.r*.62,color.g*.62,color.b*.62);
   }
-  function bed(a,b,z,bench=false){
-    const x=(a+b)/2,w=b-a;
-    block(x,z,w,1.18,1.14);
-    box(x,.22,z,w,.4,1.13,0x343f43);
-    for(let i=0;i<4;i++)box(x,.133+.094*i,z,w+.02,.082,1.17,i%2?0x906345:0x9e7352);
-    box(x,.49,z,w+.045,.093,1.24,0x565c58);
-    box(x,.545,z,w-.15,.032,1.045,0x4d3726);
-    for(let j=a+.09;j<b;j+=1.53)box(j,.29,z,.07,.38,1.2,base);
-    const count=Math.ceil(w/.74),step=(w-.47)/count;
-    for(let i=0;i<count;i++){
-      const X=a+.23+(i+.5)*step,Y=.728+.073*random(),h=.34+.097*random();
-      const geo=new T.SphereGeometry(.5,9,6),p=geo.attributes.position;
-      for(let j=0;j<p.count;j++){
-        const u=p.getX(j),v=p.getY(j),q=p.getZ(j),k=1+.08*Math.cos(u*23+v*61+q*12);
-        p.setXYZ(j,X+u*(step+.4)*k,Y+v*2*h*k,z+q*.88*k);
-      }
-      add(geo,i%4?0xdfefc1:0xaae0b8,2,[1545,521,494,494]);
-      for(let j=0;j<67;j++){
-        const u=random()*6.28,v=random();
-        sprig(X+.47*Math.cos(u)*Math.sqrt(1-v*v),Y+v*h-.02,z+.421*Math.sin(u)*Math.sqrt(1-v*v),.036,.112,j%2?0x8fae45:0x638b31);
-      }
+  // Low pink granite retaining wall, flush coping and dense evergreen
+  // planting. Leave the approach from the passage and the crossing clear.
+  for(const [a,b] of [[8.88,36.5],[41.88,73.42]]){
+    const angle=Math.atan2(bedZ(a)-bedZ(b),b-a),w=Math.hypot(b-a,bedZ(a)-bedZ(b));
+    face(a,bedZ(a),angle);
+    // The hedge mesh inherits the shop transform. The collision grid uses world coordinates.
+    front.matrix.multiplyMatrices(group.matrix,transform);
+    front.obstacle(w/2,0,w,1.25,1.34);
+    box(w/2,.34,0,w,.68,1.19,0x756761);
+    for(let j=0;j<2;j++)for(let i=0;i<Math.round(w/.92);i++){
+      const step=w/Math.round(w/.92);
+      box((i+.5)*step,.188+.301*j,0,step-.013,.289,1.216,[0xc2a795,0xbda599,0xb4998c][(i+2*j)%3]);
     }
-    for(let i=0;i<20*w;i++){
-      const u=a+.18+random()*(w-.36),v=z+(i%2?1:-1)*(.4+random()*.135),height=.11+random()*.18;
-      sprig(u,.54,v,.032,height,0x8caa45);
-      if(i%3===0)for(let k=0;k<3;k++)sprig(u,.54+height*.87,v,.043,.05,i%4?0xd797d5:0xffd15d);
-    }
-    if(bench){
-      block(x,z+.9,2.31,.6,.52);
-      for(let i=0;i<6;i++)box(x,.486,z+.65+.097*i,2.32,.077,.088,0xab7851);
-      for(const side of [-1,1])box(x+side*.88,.23,z+.9,.104,.46,.47,base);
+    box(w/2,.671,0,w+.06,.096,1.285,0xa9998a);
+    for(let j=.31;j<w;j+=.54){
+      const h=.37+.08*random();
+      const bush=new T.SphereGeometry(1,9,6);
+      bush.scale(.524,h,.592).translate(j,.909,0);
+      add(bush,0x96bb9a,2,[1545,521,494,494]);
+      if(Math.sin(j*.53)>0)add(new T.SphereGeometry(1,9,6).scale(.53,.57,.41)
+        .translate(j,1.045,.187),0x87a28c,2,[1545,521,494,494]);
+      for(let k=0;k<85;k++){
+        const u=random()*6.28,v=random(),r=Math.sqrt(1-v*v);
+        const p=new T.Vector3(j+.49*Math.cos(u)*r,.91+v*h,.581*Math.sin(u)*r).applyMatrix4(transform);
+        sprig(p.x,p.y,p.z,.035,.068,k%2?0x60813b:0x477030);
+      }
     }
   }
-  bed(.9,5.5,-4.74);bed(14.7,21.5,-4.67,true);bed(24.6,31.3,-4.65);
-  bed(37.4,39.46,-4.51);bed(45.55,47.79,-4.62);bed(56.48,60.43,-4.84,true);bed(69.6,75.1,-4.9);
+  front.finish('Foundation Building · glass, lettering and columns');
+  group.add(front.root);
   const detail=new T.BufferGeometry();
   detail.setAttribute('position',new T.Float32BufferAttribute(sprigs,3));
   detail.setAttribute('color',new T.Float32BufferAttribute(shades,3));

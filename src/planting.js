@@ -2,7 +2,7 @@
 // Use geometry only for the contour, sprouts and ground-level blades.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {rng,inside} from './geom.js';
+import {rng} from './geom.js';
 
 export function broadleafTexture(r) {
   const tile=document.createElement('canvas');tile.width=tile.height=512;
@@ -29,10 +29,11 @@ function vertexColors(geo,shade) {
   geo.setAttribute('color',new T.BufferAttribute(c,3));return geo;
 }
 
-export function planting(group,lawns,part,obstacle) {
+export function planting(group,floor,part,obstacle) {
   const r=rng(1836),bushes=[],sprouts=[],tints=[];
   const map=broadleafTexture(r);
   function hedge(x,y,z,w,h,d,a){
+    y+=floor(x,z);
     const geo=new T.BoxGeometry(w,h,d,7,7,3);
     const p=geo.attributes.position,uv=geo.attributes.uv,n=geo.attributes.normal;
     const base=.76+r()*.25;
@@ -56,32 +57,17 @@ export function planting(group,lawns,part,obstacle) {
     }
   }
   for(let i=0;i<20;i++){
-    const a=(i+.5)*Math.PI/10,x=10.5+11.3*Math.sin(a),z=-5.2+11.3*Math.cos(a);
+    const a=(i+.5)*Math.PI/10+.036,x=10.5+11.3*Math.sin(a),z=-5.2+11.3*Math.cos(a);
     const trunk=new T.CylinderGeometry(.065,.106,2.56,8,4);
     part(trunk,0x67533a,x,1.3,z);
     for(let k=0;k<3;k++){
       const s=k%2===0?1:-1;
       part(new T.CylinderGeometry(.018,.045,.66,6).rotateZ(-s*.64),0x68533b,x+s*.18*Math.sin(a),2.35+r()*.12,z+s*.18*Math.cos(a),a-Math.PI/2);
     }
-    part(new T.CylinderGeometry(.43,.46,.026,20),0x524430,x,.055,z);
-    part(new T.TorusGeometry(.462,.025,4,20).rotateX(-Math.PI/2),0x958678,x,.051,z);
+    part(new T.CylinderGeometry(.43,.46,.026,20),0x524430,x,.025,z);
+    part(new T.TorusGeometry(.462,.025,4,20).rotateX(-Math.PI/2),0x958678,x,.021,z);
     obstacle(x,z,.2,.2,0,4.42);
     hedge(x,3.33,z,2.15+r()*.14,2.02+r()*.14,.65+r()*.16,a-Math.PI/2);
-  }
-  // Low evergreen borders beneath the red brick frontage, with seasonal flowers.
-  const beds=[[3.5,28.25,11],[19,26.45,11],[33.8,18.24,4]];
-  for(const [x,z,w] of beds){
-    const a=.123;
-    part(new T.BoxGeometry(w,.22,1.06),0x806953,x,.12,z,a);
-    part(new T.BoxGeometry(w+.07,.09,1.13),0xb19979,x,.26,z,a);
-    obstacle(x,z,w,1.09,a,.86);
-    for(let j=.5;j<w;j++){
-      hedge(x+j*Math.cos(a)-w/2*Math.cos(a),.56,z-(j-w/2)*Math.sin(a),1.06,.55+.25*r(),.82,a);
-    }
-    for(let j=0;j<6*w;j++){
-      const u=(r()-.5)*w;
-      part(new T.IcosahedronGeometry(.037+r()*.034,0),j%3?0xffefbb:0xc1517c,x+u*Math.cos(a)-.056,.55+.31*r(),z-u*Math.sin(a)-.434,a);
-    }
   }
   group.add(new T.Mesh(mergeGeometries(bushes),new T.MeshLambertMaterial({map,vertexColors:true})));
   function detail(pos,colors){
@@ -93,13 +79,14 @@ export function planting(group,lawns,part,obstacle) {
   detail(sprouts,tints);
   const blades=[],colors=[];
   for(let j=0;j<12500;j++){
-    const x=-10.3+r()*35,z=-19.8+r()*40,dist=Math.hypot(x-10.5,z+5.2);
-    if(dist<4.54 || (dist>10.49&&dist<12.1)||!lawns.some(ring=>inside([ring],x,z)))continue;
+    const x=-10.3+r()*35,z=-19.8+r()*40,y=floor(x,z,true);
+    if(y===null)continue;
+    const base=y+.011;
     const height=.032+.042*r();
     const c=new T.Color(j%4?0x97b451:0xd0cb60).multiplyScalar(.75+.3*r());
     for(let k=0;k<3;k++){
       const a=k*2+j,dx=Math.cos(a)*.018,dz=Math.sin(a)*.018;
-      blades.push(x-dx,.023,z-dz, x+.033*k-.024,.023+height,z+.02*k, x+dx,.023,z+dz);
+      blades.push(x-dx,base,z-dz, x+.033*k-.024,base+height,z+.02*k, x+dx,base,z+dz);
       colors.push(c.r*.36,c.g*.36,c.b*.36,c.r,c.g,c.b,c.r*.56,c.g*.56,c.b*.56);
     }
   }
@@ -108,20 +95,24 @@ export function planting(group,lawns,part,obstacle) {
 }
 
 // Broadleaf trees along the museum fence, pavement and Ashton Street.
-export function avenue(buildings){
-  const r=rng(420);
-  const wood=[],crowns=[];
-  const placements=[[1.7,50.4,.99],[14,48.6,.9],[36,46,1.03],[-64,59,.81],
-    [-51,70,1.1],[-60,73,.89],[-95,78,.99],
-    [60.7,-11,.74],[59.2,-20,.78],[62,12,.97],[67.82,6.55,.92]];
-  for(const [x,z,s] of placements){
+export function avenue(buildings,extra=[]){
+  return broadleafTrees(buildings,[[-64,59,.81],
+    [-95,78,.99],
+    [60.7,-11,.74],[59.2,-20,.78],[62,12,.97],[67.82,6.55,.92],...extra]);
+}
+
+export function broadleafTrees(buildings,placements){
+  const r=rng(420),wood=[],crowns=[];
+  for(const [x,z,s,narrow] of placements){
     const trunk=new T.CylinderGeometry(.09,.188,4.32,9).translate(x,2.16,z);
     wood.push(trunk);
     const ring=[[-.14,-.14],[.14,-.14],[.14,.14],[-.14,.14]].map(([dx,dz])=>[x+dx,z+dz]);
     buildings.grid.add({rings:[ring],base:0,top:4.4},x-.2,z-.2,x+.2,z+.2);
     for(let j=0;j<8;j++){
       const a=j*2.4+x,h=(4.8+r()*1.9)*s,span=(j===7?0:1+r()*.76)*s;
-      const X=x+Math.sin(a)*span,Z=z+Math.cos(a)*span,Y=j===7?7*s:h;
+      // Young street trees have high, upright crowns over the shop signs.
+      const reach=narrow?span*.57:span;
+      const X=x+Math.sin(a)*reach,Z=z+Math.cos(a)*reach,Y=narrow?5.12+j*.41*s:(j===7?7*s:h);
       const start=new T.Vector3(x,2.68+r(),z),end=new T.Vector3(X,Y,Z);
       const delta=end.clone().sub(start);
       wood.push(new T.CylinderGeometry(.034,.094,delta.length(),6)
@@ -135,6 +126,7 @@ export function avenue(buildings){
         p.setXYZ(i,u*k,v*k*1.14,w*k);
         return new T.Color(0xdbeabe).multiplyScalar((.74+v*.32)*lum);
       });
+      if(narrow)blob.scale(.75,1.12,.75);
       crowns.push(blob.translate(X,Y,Z));
     }
   }

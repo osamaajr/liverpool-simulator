@@ -155,6 +155,7 @@ export function ashtonArt(T){
     }
   });
   art.university=tile(5,1844,670,178,()=>a.drawImage(base.decals.map.image,0,0,1160,303,0,0,670,178));
+  art.cohen=tile(692,1850,1180,110,()=>word('HAROLD COHEN LIBRARY',590,58,88,1166,'#272a33','@px Georgia','center'));
   // The EEE spandrels are grid bonded white ceramic, distinct from the
   // large limestone courses on the neighbouring library.
   const g=canvas(512,512);

@@ -70,7 +70,7 @@ export function plaza(T,model,{art,shrub,decals}){
     post(x,.991,z,.063,.033,0x66706f);obstacle(x,z,.137,.137,1.016);
   }
   lamp(63.23,34.371,-.123,true);
-  lamp(62.42,16.41,-.14);lamp(66.83,1.35,pi);lamp(61.09,-15.23,0);
+  lamp(62.42,16.41,-.14);lamp(69.89,3.33,pi);lamp(61.09,-15.23,0);
   lamp(93.36,42.277,pi/2);lamp(117.55,40.159,pi/2);
   const leaf=new T.IcosahedronGeometry(1);
   function bed(x,z,len,w,h,yaw){
@@ -127,6 +127,6 @@ export function plaza(T,model,{art,shrub,decals}){
       obstacle(0,0,.21,.19,3.95);
     });
   }
-  for(let i=0;i<18;i++)for(let j=0;j<(i<2?4:2);j++)
-    solid(floor,9.985+i*.59,.04,-4.59-.592*j,.591,.592,1,0xffffff,decals,art.tactile);
+  for(const side of [-1,1])for(let i=0;i<18;i++)for(let j=0;j<(i<2?4:2);j++)
+    solid(floor,9.985+i*.59,.04,side*(4.59+.592*j),.591,.592,1,0xffffff,decals,art.tactile);
 }

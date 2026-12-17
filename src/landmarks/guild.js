@@ -1,4 +1,6 @@
-import {court,reception as west,tower,shopDepth,ramp} from './mount-pleasant.js';
+import {place,universityPlace} from './university-place.js';
+import {court,reception as west,tower,brewOutline,shopDepth,ramp} from './mount-pleasant.js';
+import {universitySquare} from './university-square.js';
 import {unionBrew} from './brew.js';
 import {campusArt} from './campus-art.js';
 import {line,exterior} from './exterior.js';
@@ -17,9 +19,9 @@ const L=front.len,port=17.78,bays=[9.12,26.44],R=3.63,back=-1.24,sweep=Math.acos
 const doorPath=[[-4.82,0],[-4.82,2.29],[-1.06,2.29],[-1.06,1.18],[1.06,1.18],[1.06,2.29],[4.82,2.29],[4.82,0]].map(([x,z])=>front.xy(port+x,z));
 const streetPath=[[0,0],[3.37,0],[3.37,-.89],[15.22,-.89],[15.22,1.71],[19.74,1.71],[19.74,0],[west.len,0]].map(([x,z])=>west.xy(x,z));
 export function guildFootprint(r){
-  const outline=[A,...rounded(bays[0],R,back,sweep),...doorPath,...rounded(bays[1],R,back,sweep),B,...tower.map(p=>court.xy(...p)),...streetPath];
+  const outline=[A,...rounded(bays[0],R,back,sweep),...doorPath,...rounded(bays[1],R,back,sweep),B,...tower.map(p=>court.xy(...p)),...brewOutline,...streetPath];
   // Ring starts at the south-east corner and follows the outer perimeter.
-  return [...r.slice(0,4),...outline.reverse().flat(),...r.slice(30)];
+  return [...r.slice(0,4),...outline.reverse().flat(),...r.slice(30,32),...place.xy(0,-2.06),...place.xy(-27.45,-2.06),...r.slice(36)];
 }
 export default function guild(T,buildings){
   const materials=guildArt(T),{paint,brick,timber,art,decals,soft}=materials;
@@ -405,21 +407,19 @@ export default function guild(T,buildings){
   function bedford(){
     // The left-hand return faces Bedford Street. Six round windows sit
     // above the row of stone arches and the balcony.
-    const run=line([92.9,131.2],A);
-    orient(run);
-    const along=run.len;
-    const offset=along-23.12;
+    const along=23.12;
+    orient(line(place.xy(place.len-along,0),A));
     box(along/2,9.29,-.113,along,18.58,.234,masonry,brick);
     box(along/2,2.68,.039,along,5.36,.346,stone);
     for(const [y,h,d] of [[.38,.73,.414],[5.353,.37,.834],[5.64,.155,1.062],[16.697,.839,.64],[17.711,.389,1.064],[18.127,.295,1.24]])
       box(along*.5,y,.147,along,h,d,cream);
-    dentils(offset+11.55,17.378,.421,23.164);
+    dentils(11.55,17.378,.421,23.164);
     overhang(along*.5,17.49,.219,along,1.485);
     overhang(along*.5,5.244,.243,along,1.258);
     contact(along*.5,.036,.258,along,.956);
-    for(const x of [offset+.385,along-.41])quoins(x,.792,0,16.264,.217);
+    for(const x of [.385,along-.41])quoins(x,.792,0,16.264,.217);
     for(let j=0;j<6;j++){
-      const u=offset+2.506+j*3.639;
+      const u=2.506+j*3.639;
       if(j===5)cornerDoor(u,false);
       else {sash(u,2.401,.217,1.79,2.535,'tall');fan(u,3.698,.217,.899,true)}
       for(const s of [-1,1]){
@@ -438,9 +438,6 @@ export default function guild(T,buildings){
       box(u,5.618,.578,3.646,.224,1.382,stone);
       balcony(u,1.137,3.44,5.745);box(u-1.771,6.259,1.13,.402,1.192,.426,cream);
     }
-    for(let j=0;j<4;j++)for(const y of [2.971,8.853,14.03])
-      sash(1.98+4.071*j,y,y<4?.251:0,1.83,2.764,'tall');
-    pipe(offset-.21,18.658,.329);
     finish('Reilly Building · Bedford Street');
   }
   function entrance(){
@@ -644,14 +641,95 @@ export default function guild(T,buildings){
     for(const x of [35.21,41.06])box(x,1.011,3.971,5.378,.82,1.371,0xa1be82,campusArt(T).shrub);
     finish('Liverpool Guild · reception, ramp and Guild Shop');
   }
+  function placeEntrance(){
+    orient(place);
+    // Five bays of white metal casements under the brick parapet.
+    const width=place.len-23.12;
+    box(width/2,9.26,-.21,width,18.52,.42,0x955941,brick);
+    for(const [y,h] of [[4.92,.45],[15.76,.72],[18.53,.16]])
+      box(width/2,y,.086,width,h,.28,stone);
+    for(let j=0;j<5;j++)for(const y of [2.87,7.6,12.77])
+      sash(2.39+2.79*j,y,.016,1.67,3.36,'tall');
+    pipe(width-.39,18.56,.26);
+    // Recessed low wing, including the end of the hall above its roof.
+    box(-13.69,4.98,-2.34,27.5,9.96,.56,soot,brick);
+    box(-.11,9.27,-3.99,.22,18.54,7.98,darkBrick,brick);
+    local(0,0,-pi/2,()=>{
+      sash(-1.11,15.71,.22,.81,2.24);
+      sash(-4.58,12.43,.22,1.33,.81);
+    });
+    for(const [start,count,pitch,top] of [[-12.84,4,3.21,9.44],[-27.44,3,2.74,10]]){
+      const w=count*pitch,x=start+w/2;
+      box(x,(top+4.04)/2,-1.98,w,top-4.04,.26,0xd3ad80);
+      for(let i=0;i<w/.153;i++)
+        box(start+.076+i*.153,(top+4.04)/2,-1.84,.146,top-4.04,.077,rand()>.48?0xe1bf94:0xd5af85);
+      box(x,top,-1.94,w,.097,.43,steel);
+      for(let i=0;i<count;i++){
+        const u=start+(i+.5)*pitch;
+        box(u,6.51,-1.782,pitch-.096,2.77,.115,steel);
+        face(u,6.51,-1.716,pitch-.23,2.62,art.glass,0xcadbff);
+        for(const s of [-1,1])box(u+s*pitch*.294,6.51,-1.68,.064,2.69,.09,ivory);
+        for(let k=0;k<11;k++)box(u-pitch*.386,5.32+k*.234,-1.666,.39,.069,.139,steel);
+      }
+    }
+    const rise=1.28;
+    box(-4.88,rise/2,.47,10.24,rise,5.06,stone);
+    landing(-4.88,.47,10.24,5.06,rise);
+    stairs(-3.84,3,7.68,rise,8,.32);
+    for(const x of [-7.61,-5.09,-2.57,-.05]){
+      rail(x,2.82,x,5.64,rise,.04,.93,steel,1.5);
+      rail(x,2.16,x,2.82,rise,rise,.93,steel);
+    }
+    box(-5.01,2.91,-1.91,9.98,3.26,.32,0x805837,timber);
+    box(-4.14,2.88,-1.704,6.79,3.18,.13,black);
+    for(let j=0;j<6;j++){
+      const x=-6.89+j*1.1;
+      face(x,2.71,-1.626,1.04,2.68,art.glass,0x86999d);
+      box(x-.52,2.81,-1.6,.072,3,.099,steel);
+      box(x,1.39,-1.59,1.09,.175,.14,steel);
+      face(x,2.82,-1.571,.128,.18,art.sticker);
+      rod(x,2.29,-1.54,x,2.56,-1.54,.033,steel);
+    }
+    obstacle(-5,-1.79,10,.49,4.57);
+    box(-4.53,4.67,.969,13.72,.58,6.23,0xbec4ca);
+    box(-4.53,4.38,.969,13.78,.082,6.29,cream);
+    for(let i=0;i<9;i++)box(-10.95+i*1.56,4.67,4.09,.018,.55,.024,steel);
+    overhang(-4.08,4.34,-1.49,7.04,2.89);
+    contact(-4.4,rise+.012,-1.64,8.7,4);
+    // The ramp descends north along the brick bays.
+    profile([[0,0],[15.9,0],[0,rise]],.29,2.71,stone);
+    landing(7.95,1.645,15.9,2.71,rise/2,-rise/15.9);
+    for(const z of [.36,2.93])rail(0,z,15.9,z,rise,0,.98,steel,1.82);
+    for(let i=0;i<8;i++){
+      const y=i*.15;
+      box(1.52,y+.076,3.04,3,.141,.138,0xb08a56);
+    }
+    // Raised cycle deck and planted timber retaining wall.
+    box(-18.72,.64,.04,17.5,1.28,4.25,0xb89464,timber);
+    landing(-18.72,.04,17.5,4.25,rise);
+    rail(-27.46,2.12,-10,2.12,rise,rise,1.06,steel,1.59);
+    for(let j=0;j<11;j++)glass(-26.67+j*1.587,1.82,2.11,1.51,.91);
+    const leaf=new T.IcosahedronGeometry(1,0);
+    for(let i=0;i<40;i++)for(let j=0;j<3;j++){
+      const x=-27.13+i*.427,y=.31+j*.337;
+      box(x,y,2.23,.413,.237,.22,0x392f21);
+      solid(leaf,x,y+.11,2.34,.21+rand()*.16,.12+rand()*.16,.21,rand()>.5?0x526b28:0x849442);
+    }
+    obstacle(-18.72,.04,17.5,4.25,rise);
+    finish('Guild · University Place entrance');
+  }
   function rear(){
     // The hall is set well behind the low shop roof. Retain the actual
     // perimeter along the service court and the Bedford Street side.
-    const E=court.xy(.51,-12.3),G=west.xy(west.len,-12);
-    const J=[92.9,131.2],K=[94.4,131.2],M=[93.5,143.9],N=[89.9,143.7],P=[86.8,186.5],Q=[33.1,182];
+    const E=brewOutline[0],G=west.xy(west.len,-12);
+    const J=place.xy(0,0),N=place.xy(-27.45,-2.06),P=[86.8,186.5],Q=[33.1,182];
     matrix.identity();
-    roof([A,B,C,...tower.slice(1,-4).map(p=>court.xy(...p)),E,J],18.54,shadow);
-    roof([J,E,G,F,Q,P,N,M,K],13.51,0x564d48);
+    const inner=place.xy(0,-8),end=place.xy(-27.45,-8);
+    roof([A,B,C,...tower.slice(1).map(p=>court.xy(...p)),E,inner,J],18.54,shadow);
+    roof([inner,E,G,F,Q,P,N,end],13.51,0x564d48);
+    roof([inner,end,N,place.xy(0,-2.06)],9.36,0x57595a);
+    span(end,inner,13.53,9.35);
+    span(N,end,13.53,9.35);
 
     function span(a,b,h,y0=0,col=darkBrick){
       const edge=line(a,b),w=edge.len;
@@ -661,8 +739,7 @@ export default function guild(T,buildings){
       return w;
     }
     span(C,court.xy(-1.25,1.91),18.56,0,masonry);
-    span(court.xy(-1.25,-10.8),court.xy(.51,-10.8),18.55,0,masonry);
-    span(court.xy(.51,-10.8),court.xy(.51,-12.3),17.14,0,0x573e37);
+    span(court.xy(-1.25,-10.8),E,18.55,0,masonry);
     orient(court);
     local(-1.25,1.91,Math.PI/2,()=>{
       box(6.35,9.265,-.244,12.709,18.53,.482,masonry,brick);
@@ -673,30 +750,37 @@ export default function guild(T,buildings){
       for(const [y,h] of [[4.53,.615],[15.96,.628],[16.582,.147],[18.52,.13]])
         arc(5.76,-2.3,5.089,1.09,y-h/2,y+h/2,.386,stone);
       for(const t of [-.717,0,.717])local(5.76+4.97*Math.sin(t),-2.3+4.97*Math.cos(t),t,()=>{
-        if(t)sash(0,2.387,0,1.429,2.546);
+        if(t>0)sash(0,2.387,0,1.429,2.546);
         sash(0,7.461,0,1.817,4.039,'tall');
         sash(0,12.862,0,1.688,2.782);
         box(0,10.491,.055,1.957,.643,.195,cream);
       });
-      box(5.76,2.799,2.722,3.67,5.554,.453,stone);
-      obstacle(5.76,2.883,3.645,.411,5.584);
-      for(const t of [-1,1])box(5.76+t*1.431,2.566,3.01,.698,5.15,.191,cream);
-      box(5.76,5.359,2.81,3.939,.149,.792,stone);
-      box(5.76,2.324,2.997,2.156,3.685,.073,iron);
-      for(const t of [-1,1]){
-        for(let j=0;j<4;j++)face(5.76+t*.523,1.02+j*.705,3.04,.772,.459,art.glass);
-        box(5.76+t*.087,1.681,3.091,.031,.58,.069,steel);
-      }
-      box(5.76,3.693,3.048,2.198,.155,.122,cream);
-      for(let j=0;j<3;j++)face(5.76+.676*(j-1),4.008,3.061,.622,.428,art.glass);
-      box(5.76,.254,3.614,3.673,.51,1.369,stone);
-      landing(5.76,3.614,3.673,1.369,.51);
-      stairs(5.76,4.284,3.676,.512,4);
-      for(const x of [3.983,7.547])rail(x,3.211,x,5.698,.587,.015,.899,iron,1.25);
-      rail(.14,2.25,2.968,2.25,0,0,.921);
-      for(let j=0;j<19;j++)post(.212+j*.149,.463,2.25,.017,.91,iron);
+      // The café court door turns out towards the street with the drum.
+      const turn=-.683;
+      local(5.76+4.97*Math.sin(turn),-2.3+4.97*Math.cos(turn),turn,()=>{
+        box(0,2.174,.052,3.217,4.352,.453,stone);
+        obstacle(0,.213,3.21,.411,4.352);
+        for(const t of [-1,1])box(t*1.334,1.952,.34,.532,3.902,.191,cream);
+        box(0,4.193,.14,3.346,.221,.792,stone);
+        box(0,1.772,.327,2.156,3.372,.073,iron);
+        for(const t of [-1,1]){
+          for(let j=0;j<4;j++)face(t*.523,.554+j*.633,.37,.738,.412,art.glass);
+          box(t*.095,1.513,.421,.031,.58,.069,ivory);
+        }
+        box(0,2.953,.378,2.198,.14,.122,cream);
+        for(const s of [-1,1])box(s*.637,1.829,.398,.263,.156,.029,ivory);
+        box(1.39,1.885,.445,.21,.29,.043,iron);
+        box(1.39,1.907,.468,.165,.102,.012,0xf9da61);
+        for(let j=0;j<3;j++)face(.676*(j-1),3.223,.391,.622,.359,art.glass);
+        box(0,.064,.529,3.16,.128,.522,stone);
+        landing(0,.529,3.16,.522,.128);
+        rail(-1.512,.43,-1.512,1.243,.13,.026,.856,iron,1.1);
+        contact(0,.03,.815,3.233,.358);
+      });
+
     });
-    span(E,J,18.56,13.48,masonry);
+    span(E,inner,18.56,13.48,masonry);
+
     span(west.xy(0,-12),G,13.53,4.13,0x524445);
     // Sawtooth roof light with deep frames and a sloping zinc back.
     orient(west);
@@ -753,25 +837,15 @@ export default function guild(T,buildings){
         }
       }
     }
-    wing(F,Q,10);wing(Q,P,12);wing(P,N,10);
-    span(N,M,13.53);span(K,J,13.53);
-    const w=span(M,K,13.53);
-    box(w/2,6.675,.075,w-.56,13.22,.239,iron);
-    for(let i=0;i<7;i++){
-      const x=.912+i*1.818;
-      for(let j=0;j<3;j++)face(x,2.158+4.284*j,.216,1.746,3.984,art.glass);
-      box(x+.846,6.681,.302,.128,13.331,.431,steel);
-    }
-    box(w/2,3.581,.939,9.59,.348,2.432,iron);
-    label('Liverpool Guild of Students',w/2,3.58,2.205,5.319,.359,ivory,false);
-    for(const t of [-1,1])box(w/2+t*1.748,1.556,.323,.058,1.094,.195,ivory);
+    wing(F,Q,10);wing(Q,P,12);wing(P,N,6);
     finish('Guild · hall and south wing');
   }
   frontElevation();
   rightReturn();
   bedford();
+  placeEntrance();
   entrance();
   rear();
-  root.add(unionBrew(T,buildings,materials));
+  root.add(universityPlace(T,buildings,materials),unionBrew(T,buildings,materials),universitySquare(T,buildings,materials));
   return root;
 }

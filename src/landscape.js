@@ -67,7 +67,7 @@ export function frontage(b,buildings,data){
   return best;
 }
 
-export function details(data,buildings,custom){
+export function details(data,buildings,custom,lowerCourts=[]){
   const r=rng(1903),clusters=new Map(),matrix=new T.Matrix4();
   const tx=document.createElement('canvas');tx.width=2048;tx.height=2048;
   const ctx=tx.getContext('2d');
@@ -176,7 +176,7 @@ export function details(data,buildings,custom){
         const guildStreet=Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<12;
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
-        if(guildStreet||hubCourt){
+        if(guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }
@@ -197,7 +197,7 @@ export function details(data,buildings,custom){
           buildings.grid.add({rings:[corners],base:0,top:.9},Xp-4,Zp-4,Xp+4,Zp+4);
         }
         const tx=Xp+dx*5-dz*1.6*side,tz=Zp+dz*5+dx*1.6*side;
-        if(!occupied(tx,tz,3)&&r()<.62&&!(tx>230&&tx<269&&tz>111&&tz<143))planted.push(tx,tz);
+        if(!occupied(tx,tz,3)&&r()<.62&&Math.hypot(tx-206,tz-125)>6&&!(tx>230&&tx<269&&tz>111&&tz<143))planted.push(tx,tz);
       }
     }
   }
@@ -224,18 +224,20 @@ export function details(data,buildings,custom){
 // A small patch follows the camera in whole tiles. Sample the land-cover
 // map in the vertex shader so no blades grow through paths and crossings.
 export function grassPatch(texture,field){
-  const r=rng(394),pos=[],colors=[],size=32;
+  const r=rng(394),pos=[],roots=[],colors=[],size=32;
   for(let j=0;j<9200;j++){
     const x=r()*size,z=r()*size,h=.031+r()*.056;
     const c=new T.Color([0x94aa49,0xadc85a,0xa1bb56,0xcacc67][j%4]).multiplyScalar(.77+r()*.33);
     for(let i=0;i<3;i++){
       const a=j*1.3+i*2.08,dx=Math.cos(a)*.018,dz=Math.sin(a)*.018;
       pos.push(x-dx,0,z-dz,x+.022+dz,h,z+dx*1.8,x+dx,0,z+dz);
+      roots.push(x,z,x,z,x,z);
       colors.push(c.r*.41,c.g*.41,c.b*.41,c.r,c.g,c.b,c.r*.55,c.g*.55,c.b*.55);
     }
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('root',new T.Float32BufferAttribute(roots,2));
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,vertexColors:true,
@@ -243,14 +245,19 @@ export function grassPatch(texture,field){
     vertexShader:`
       uniform sampler2D ground;
       uniform vec4 rect;
+      attribute vec2 root;
       varying vec3 rgb;
       void main(){
         const float patchSize=${size.toFixed(1)};
-        vec2 p=position.xz+patchSize*floor((cameraPosition.xz-position.xz)/patchSize+0.5);
+        // Wrap a whole blade together. Collapse masked blades to a point
+        // so they cannot form a sheet over sunken steps or courtyards.
+        vec2 p=root+patchSize*floor((cameraPosition.xz-root)/patchSize+0.5);
         vec2 uv=(p-rect.xy)/rect.zw;
         vec3 s=texture2D(ground,vec2(uv.x,1.-uv.y)).rgb;
         float lawn=step(s.r*1.12,s.g)*step(s.b*1.6,s.g);
-        float y=position.y*lawn*(1.-smoothstep(6.,15.,distance(p,cameraPosition.xz)));
+        float growth=lawn*(1.-smoothstep(6.,15.,distance(p,cameraPosition.xz)));
+        p+=(position.xz-root)*growth;
+        float y=position.y*growth;
         rgb=color*mix(.83,1.06,s.g);
         gl_Position=projectionMatrix*viewMatrix*vec4(p.x,y-.001,p.y,1.);
       }

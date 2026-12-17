@@ -53,3 +53,30 @@ export function closest(px, pz, ax, az, bx, bz) {
   const x = ax + dx * t, z = az + dz * t;
   return [x, z, (px - x) ** 2 + (pz - z) ** 2];
 }
+
+export function walkableSurface(){
+  const grid=new Grid(2);
+  // Interpolate on the very same triangles the player sees, including where
+  // the risers taper out. Give vertical risers no horizontal footprint.
+  function triangle(batch,a,b,c){
+    batch.push(...a,...b,...c);
+    const [x,y,z]=a,dx=b[0]-x,dz=b[2]-z,ex=c[0]-x,ez=c[2]-z;
+    const det=dx*ez-ex*dz;
+    if(Math.abs(det)<1e-8)return;
+    grid.add({x,y,z,dx,dz,ex,ez,det,dy:b[1]-y,ey:c[1]-y,batch},
+      Math.min(x,b[0],c[0]),Math.min(z,b[2],c[2]),Math.max(x,b[0],c[0]),Math.max(z,b[2],c[2]));
+  }
+  function heightAt(x,z,only){
+    for(const t of grid.at(x,z)){
+      const u=((x-t.x)*t.ez-(z-t.z)*t.ex)/t.det;
+      const v=((z-t.z)*t.dx-(x-t.x)*t.dz)/t.det;
+      if(u>=-1e-8&&v>=-1e-8&&u+v<=1.00000001)
+        return only&&only!==t.batch ? null : t.y+u*t.dy+v*t.ey;
+    }
+    return only?null:0;
+  }
+  function band(batch,a,b,c,d){
+    triangle(batch,a,b,c);triangle(batch,a,c,d);
+  }
+  return {triangle,band,heightAt};
+}

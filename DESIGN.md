@@ -12,9 +12,27 @@ The layout follows the city-centre campus. Some mapped buildings serve several d
 
 ## University Square and the Guild
 
+The [satellite view of the square](https://www.google.com/maps/@53.40585,-2.96582,116m/data=!3m1!1e3), [Esri World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=-2.96582,53.40585&level=19) and the supplied street views guided the [layout](University%20Square%20Overhead.jpg). The three curved steps follow a radius of about 31 m. Each riser reaches 13.5 cm at its highest point and tapers to meet the level route from the crossing. The curved concrete seat backs follow the flower bed, with a separate low wall beyond the line of trees. In `src/landmarks/university-square.js` the player follows the same triangles that form the paving and treads.
+
+At [Union Brew](https://www.google.com/maps/@53.40552,-2.96623,79m/data=!3m1!1e3), the office wing turns about 23.5° from Mount Pleasant. The model leaves about 3.5 m of paving between the café screens and the kerb, with the bus shelter farther along towards Guild Reception. These dimensions are estimates from the imagery and photographs.
+
 The Reilly Building faces the open paved square. The supplied photographs guided the bowed brick bays, the recessed upper portico, the right-hand crest and the separate frontage on Mount Pleasant. The [Historic England listing](https://historicengland.org.uk/listing/the-list/list-entry/1068368) helped identify the two brick columns, the Gilmour Hall inscription and the six round windows on the Bedford Street elevation. The dimensions, banner artwork, shop graphics and details on unphotographed walls are estimates.
 
 The curved wall, doorway recesses and timber projection share their footprint with the minimap and collision system. Raised landings, stair treads and the ramp have individual walking surfaces. The plinths, columns and rails also have collision boundaries. The main frontage uses `src/landmarks/guild.js` and `src/landmarks/guild-art.js`.
+
+## Quadrangle lawn
+
+Photographs from opposite sides of the Quadrangle show three curved steps along both arcs of the lawn. The steps taper into the two paved approaches. The model uses an estimated 12 cm rise and 40 cm tread, placing the lawn, circular walk and seats 36 cm above the court.
+
+In `src/quad-lawn.js`, the player and grass blades use the same triangles as the visible surfaces. Movement checks covered walking and running in both directions at 14 points around the lawn, both approaches to the seats, and landing jumps on the middle rear step and the grass.
+
+## Quadrangle buildings and Brownlow Hill shops
+
+The supplied September 2021 night views guided the bay windows, gated arch, ironwork, curved planters and paving in the daytime model. The university’s [sculpture trail](https://www.liverpool.ac.uk/victoria-gallery-and-museum/whats-on/tours/campus-art-tours/sculpture-trail/) places Phillip King’s *Red Between* between the Johnston and George Holt buildings. The angles and dimensions of the sculpture in `src/landmarks/quad-court.js` are visual estimates.
+
+The October 2025 street views guided the Foundation Building’s recessed glazing, stone panels, shop windows, cashpoint and raised hedges. The university’s [venue directory](https://www.liverpool.ac.uk/about/our-campus/facilities/food-and-drink/venues/) helped identify Greggs, Subway and Costa. The red sign near Costa is partly obscured, so the model uses generic “mini mart” lettering. A gap in the hedge opposite Victoria Arch gives players direct access to the pavement.
+
+Walking checks in the offline build covered both directions through Victoria Arch and Ashton Arch, along 62 metres of shop frontage and up and down the steps at the west end of Foundation. Separate checks confirmed that the sculpture and hedge block movement.
 
 ## Mount Pleasant
 
@@ -26,7 +44,13 @@ The offline build was checked by running the road from the junction, walking the
 
 ## Alsop Building and Central Teaching Hub
 
+The [umbrella walk](Alsop%20Umbrellas.jpg) follows the Student Services windows. Three rows of 25 umbrellas hang from cables between timber supports. Each canopy spans about 1.37 m across the tips, estimated from the photographs. In `src/landmarks/umbrella-walk.js`, two instanced meshes draw the double-sided fabric and the black frames. The ribs follow the eight panel seams, with braces meeting the shaft above the hooked handle.
+
 The supplied corner photograph guided the [Alsop Building](Alsop%20Building.jpg). Its cream upper storey wraps around the corner of Brownlow Hill and University Square. The projecting window band has vertical blinds, high opening lights and a second row of glazing below. The [AccessAble photographs](https://www.accessable.co.uk/university-of-liverpool/access-guides/alsop-building) show the sheltered entrance, black door frames, patterned windows and wall plaque. The model keeps the Student Services and Career Studio graphics from the reference period. The university [announced the Career Studio move in 2023](https://news.liverpool.ac.uk/2023/09/27/career-studio-and-global-opportunities-on-the-move/).
+
+The [bridge](Alsop%20Bridge.jpg) crosses the [mapped footway](https://www.openstreetmap.org/way/857870951) between University Square and the Augustus John. A [2018 report](https://thetab.com/2018/10/15/the-uni-has-a-brand-new-careers-studio-liverpool-51099) places the original Career Studio under this bridge. The [AccessAble approach survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/alsop-building) records four 14 cm steps and a ramp with handrails on both sides. The [refurbishment photographs](https://www.frankrogers.co.uk/casestudies/university-of-liverpool-the-augustus-pub) guided the pub frontage and terrace. The span, ramp length and courtyard layout are estimates.
+
+In `src/landmarks/alsop-passage.js`, the paving triangles also set the walking height. The ground drops 56 cm into the courtyard and returns to street level towards Peach Street. Walking and running tests covered the stairs and ramp in both directions and the route from the **Alsop Bridge** map stop to Peach Street.
 
 The [Central Teaching Hub](Central%20Teaching%20Hub.jpg) faces the pedestrian court south of Crown Place. Its two upper halls project to different depths. The larger hall has a raked underside. The [university sculpture trail](https://www.liverpool.ac.uk/victoria-gallery-and-museum/whats-on/tours/campus-art-tours/sculpture-trail/) and its [close-up of Frederick Bushe’s Abstract Frieze](https://www.liverpool.ac.uk/media/livacuk/victoriagalleryandmuseum/websiteimagesdontdelete/Walk,2.jpg) informed the relief on either side of the doorway. The modelled panels break into smaller pieces as they approach the entrance. The lawns, paving, planting, benches, lamps and perforated sculpture follow the supplied views. The [AccessAble guide](https://www.accessable.co.uk/university-of-liverpool/access-guides/central-teaching-hub) and [campus tour photograph](https://www.liverpool.ac.uk/media/livacuk/study/self-guidedtour/tour-09-central-teaching.jpg) helped place the laboratory entrance and planted wall.
 
@@ -49,6 +73,8 @@ The [Ashton Street approach](EEE%20Entrance.jpg) has five 19 cm risers based on 
 The mesh and walking surface in `src/landmarks/eee.js` share the same riser dimensions and ramp centre line. Movement tests covered all three stair lanes in both directions, the curved ramp, collisions against the rails and glass, and a jump from the 95 cm landing. The entrance remains exterior-only.
 
 ## Harold Cohen Library
+
+The [central block](Harold%20Cohen%20Front.jpg) has seven tall windows and a solid limestone parapet. A curved iron balcony and a simplified version of Eric Kennington’s [*Learning*](https://www.liverpool.ac.uk/victoria-gallery-and-museum/whats-on/tours/campus-art-tours/sculpture-trail/) frame the middle window. Only the [projecting wings](Harold%20Cohen%20Wing.jpg) have bands of glazing beneath shallow curved metal roofs. The central parapet height of 14.42 m and the wing cornice height of 10.82 m are estimates from the photographs. The less visible north wing repeats the south wing’s glazing and signage.
 
 The [Ashton Street steps](Harold%20Cohen%20Library.jpg) follow the curve in the supplied photograph. The [AccessAble main entrance survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/harold-cohen-library) gives four 17 cm risers and locates the ramp on the left. The landing depth, stair curvature and railing positions are visual estimates. The lowest tread now projects about 5 m from the wall at the centre. The player can use all three stair lanes and the ramp to reach the glazed entrance.
 
