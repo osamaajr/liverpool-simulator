@@ -1,3 +1,4 @@
+import {cycleGreen} from './bicycle.js';
 // Distances along the Guild wall from the north jamb of the modern entrance.
 // Positive stations run north towards Reilly. Offsets run east towards Maths.
 import {line,exterior} from './exterior.js';
@@ -59,7 +60,7 @@ export function universityPlace(T,buildings,materials){
     rod(x-.43,2.1,1,x+.43,2.1,1,.033,steel);
   }
   const tyre=new T.TorusGeometry(.34,.027,5,24);
-  for(const [x,c] of [[-17.1,0x317ca1],[-14.1,0xffbd22]]){
+  for(const x of [-17.1,-14.1]){
     for(const u of [x-.54,x+.54]){
       solid(tyre,u,1.63,1.28,1,1,1,iron);
       for(let i=0;i<6;i++)rod(u,1.63,1.28,u+.33*Math.sin(i*1.047),1.63+.33*Math.cos(i*1.047),1.28,.009,steel);
@@ -67,7 +68,7 @@ export function universityPlace(T,buildings,materials){
     const frame=[[-.54,0],[-.18,.48],[0,0],[-.54,0],[-.18,.48],[.38,.48],[0,0]];
     for(let i=1;i<frame.length;i++){
       const [u,v]=frame[i-1],[U,V]=frame[i];
-      rod(x+u,1.63+v,1.28,x+U,1.63+V,1.28,.024,c);
+      rod(x+u,1.63+v,1.28,x+U,1.63+V,1.28,.024,cycleGreen);
     }
     rod(x+.54,1.63,1.28,x+.3,2.39,1.28,.023,iron);
     rod(x+.3,2.39,1.07,x+.3,2.39,1.49,.027,iron);

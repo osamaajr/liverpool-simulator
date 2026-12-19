@@ -245,7 +245,7 @@ function gateway(T,m,mat){
   for(const d of [2.65,9.81]){
     for(let j=0;j<6;j++){
       const x=27.83+j*.806;
-      local(x,-d,1.39,()=>cycle([0xbf5743,0x738994,0x47889e,0x40444f,0x9fa1a2,0xd59b49][j]));
+      local(x,-d,1.39,()=>cycle());
       box(x,.65,-d,.044,.06,1.01,aluminium);
       for(const s of [-1,1])box(x,.326,-d+.5*s,.044,.65,.044,aluminium);
     }

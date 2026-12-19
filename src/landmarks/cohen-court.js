@@ -10,7 +10,6 @@ export function cohenCourt(T,model,materials,ring){
   const rand=rng(121),pi=Math.PI,steel=0x616f78,black=0x21282c,silver=0xbcc2bf;
   const cycle=bicycle(T,model);
   const hoop=new T.TorusGeometry(.363,.028,5,14,pi).rotateY(pi/2);
-  const frames=[0x243344,0x918571,0x346e85,0x742e25,0x303838,0xb5ac98];
   function stands(n){
     for(let i=0;i<n;i++){
       const x=i-(n-1)/2;
@@ -18,7 +17,7 @@ export function cohenCourt(T,model,materials,ring){
       solid(hoop,x,.587,0,1,1,1,steel);
       if(i===n-2)continue;
       local(x+.166,rand()*.22-.11,(i%2?1:-1)*pi/2+.1*rand()-.05,()=>{
-        cycle(frames[i%frames.length]);
+        cycle();
       });
     }
     contact(0,.048,-.92,n+.21,1.84);

@@ -28,7 +28,7 @@ import {buildSky} from './sky.js';
 import {createPlayer} from './player.js';
 import {installDebug} from './debug.js';
 import ashton from './landmarks/ashton.js';
-import {cathedral} from './landmarks/crypt.js';
+import {cathedral,cryptPaving,podium} from './landmarks/crypt.js';
 import {avenue} from './planting.js';
 import shops,{shopTrees} from './landmarks/shops.js';
 import {streets,openPassages,streetName} from './streets.js';
@@ -50,7 +50,7 @@ async function start(){
   };
   resize();addEventListener('resize',resize);
   const field=makeHeightField(data.terrain),{heightAt}=field;
-  const ground=paintGround(data,field,renderer);
+  const ground=paintGround({...data,areas:[...data.areas,cryptPaving]},field,renderer);
   const floor=campusFloor(ground.texture,field,[...cuts,alsopCut]),grass=grassPatch(ground.texture,field);
   const ids=[
     'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
@@ -58,9 +58,9 @@ async function start(){
     ...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
     ...westIds,...villageIds,...northIds,...southIds,...centralIds
   ];
-  // OSM's cathedral height includes its spire. Keep the outline at nave height.
+  // The mapped footprint supports a walkable plaza beneath the cathedral.
   const plot=data.buildings.find(b=>b.id==='w44722328');
-  plot.h=9;
+  plot.h=podium;
   const custom=new Set(ids);
   const buildings=buildBuildings(data,heightAt,custom);
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
@@ -77,7 +77,7 @@ async function start(){
   Object.assign(sun.shadow.camera,{left:-90,right:90,top:86,bottom:-86,near:1,far:210});sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.045;sun.shadow.bias=-.00018;scene.add(sun,sun.target);
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
-  const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees]),crypt=cathedral(plot);
+  const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees]),crypt=cathedral(plot,buildings);
   const east=ashton(data,buildings);
   const districts=[labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
     .map(build=>build(T,data,buildings));
@@ -91,7 +91,7 @@ async function start(){
   captureStreet(T,renderer,scene,sky);
   road.visible=true;
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z)=>streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z));
+  const walkingSurface=(x,z,feet)=>streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet));
   const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const shade=document.createElement('canvas');shade.width=shade.height=64;
@@ -153,7 +153,7 @@ async function start(){
   });
   document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!menu&&!reading)toggle(true)});
   const distant=[];
-  for(const group of [...districts,east,buildings.group]){
+  for(const group of [...districts,east,buildings.group,crypt]){
     group.traverse(m=>{
       if(!m.isMesh)return;
       const bounds=m.isInstancedMesh?m:m.geometry;
@@ -173,7 +173,7 @@ async function start(){
     }else{
       player.update(dt);
       const p=player.pos;
-      const air=Math.max(0,p.y-walkingSurface(p.x,p.z));
+      const air=Math.max(0,p.y-walkingSurface(p.x,p.z,p.y));
       shadow.position.y=.056-air;
       shadow.material.opacity=1-air*.53;
       shadow.scale.setScalar(1+air*.32);

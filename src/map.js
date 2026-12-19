@@ -74,7 +74,8 @@ const more=[
  ['Ashton Street',66.87,46.49,.024,.202,'Quadrangle entrance green scooters banners Brownlow Hill'],
  ['Electrical Engineering · Brownlow Hill',78.69,44.21,-.897,.21,'EEE Brownlow Hill frontage scooter parking'],
  ['Electrical Engineering',69.25,20.485,-1.53,.093,'EEE Electronics 235 Ashton Street Electrical Lecture Theatre ELT Block A'],
- ['Walker Building',-43,64,.17,.1],['Metropolitan Cathedral',-64,76,2.88,.17,'crypt'],
+ ['Walker Building',-43,64,.17,.1],['Metropolitan Cathedral',-69.39,73.37,2.797593,.29,'church Lutyens crypt Brownlow Hill'],
+ ['Cathedral Steps',-58.117,90.03,1.226796,.17,'piazza outdoor altar crypt stairs'],
  ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],['Guild Reception',33.17,116.86,-1.987,.167,'Students Union'],['Tesco Express',-32.5,61.2,pi+.25,.087],
  ['Greggs',-16.3,58.2,pi+.32,.07],['Subway',-8,57.2,pi+.33,.07],
  ['Costa Coffee',7,56,pi-.34,.07],
@@ -96,7 +97,8 @@ function plan(data){
   for(const p of data.paths){g.beginPath();line(p.p);g.strokeStyle=p.k==='road'?'#fffffb':'#fffdf1';g.lineWidth=p.w;g.stroke()}
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
-  for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-35,69,14,63],[104,139,142.5,142],[111,84,129,88,136,89.6]]){
+  for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-35,69,14,63],[104,139,142.5,142],[111,84,129,88,136,89.6],
+    [-85.63,80.17,-61.16,88.94],[-73.4,84.56,-93.8,141.51]]){
     g.beginPath();line(route);g.strokeStyle='#b77b28';g.lineWidth=3.8;g.stroke();
     g.strokeStyle='#ffde59';g.lineWidth=2.4;g.stroke();
   }

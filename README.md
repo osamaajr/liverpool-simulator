@@ -15,13 +15,15 @@ Open **Liverpool Simulator.html** in a desktop browser with WebGL 2. The file wo
 
 ## Exploring campus
 
-The map lists 127 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the exact name or the first matching result. The blue ring shows where you are. The minimap marks the passages and shop frontage in yellow.
+The map lists 128 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the exact name or the first matching result. The blue ring shows where you are. The minimap marks the passages, shop frontage and cathedral stairs in yellow.
 
 From the starting view, walk up the three curved steps onto the [Quadrangle lawn](Quadrangle.jpg). The steps also wrap around the [back of the lawn](Quadrangle%20Steps.jpg). Both side paths slope up to the central seats.
 
 Turn around at the start or search **Red Between** to see the [sculpture and gated arch](Quadrangle%20North.jpg). Follow the curved paving past the flower beds towards the [Ashton Building](Ashton%20Building.jpg). The nearby Ashton Arch leads to Ashton Street and Harold Cohen Library.
 
-To reach [Brownlow Hill](Brownlow%20Hill.jpg) from the start, follow the right edge of the lawn past [Harrison Hughes](Harrison%20Hughes.jpg). Go through Victoria Arch and cross the road to the gap in the hedge by the [shops](Brownlow%20Shops.jpg). Greggs and Subway face the exit. Turn left for Costa or right for [Tesco Express](Tesco%20Express.jpg). Continue past the cashpoint to the [pink scooters at the west end of Foundation](Foundation%20West.jpg).
+To reach [Brownlow Hill](Brownlow%20Hill.jpg) from the start, follow the right edge of the lawn past [Harrison Hughes](Harrison%20Hughes.jpg). Go through Victoria Arch and cross the road to the gap in the hedge by the [shops](Brownlow%20Shops.jpg). Greggs and Subway face the exit. Turn left for Costa or right for [Tesco Express](Tesco%20Express.jpg). Continue past the cashpoint to the [green scooters at the west end of Foundation](Foundation%20West.jpg).
+
+Search **Metropolitan Cathedral** for the [view from Brownlow Hill](Cathedral%20Brownlow%20Hill.jpg) or **Cathedral Steps** to start at the foot of the [staircase](Cathedral%20Steps.jpg). Walk up to the central landing, turn left and climb between the coloured glass panels. Cross the [rooftop piazza](Cathedral%20Piazza.jpg) to the [outdoor altar](Cathedral%20Altar.jpg). Both side flights lead back down to the street.
 
 Search **Ashton Street** for the [view from the Brownlow Hill crossing](Ashton%20Street%20Entrance.jpg). Walk past the twin university banners towards the planted beds. The [Victoria Gallery & Museum](Victoria%20Gallery.jpg) is on your left behind three exhibition signs. Search **VGM** or **Waterhouse Café** to face the doors.
 

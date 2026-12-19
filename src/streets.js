@@ -38,6 +38,9 @@ export function openPassages(data){
     paths:[...data.paths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
+  const dx=x+76.6,dz=z-93.5,west=Math.abs(dx*.9414+dz*.3373),south=dz*.9414-dx*.3373;
+  if(west<41 && south>0 && south<68)return 'Cathedral Piazza';
+  if(west<18 && south<=0 && south>-12)return 'Lutyens Crypt';
   if(x>109&&x<143&&Math.abs(z-139.37-(x-109)*.077)<5.4)return 'Mathematical Sciences Building';
   if (x>37 && x<54 && Math.abs(z+30)<4) return 'Ashton Arch';
   if (x>54 && x<61 && z>26 && z<38) return 'Victoria Gallery & Museum';

@@ -47,7 +47,7 @@ export function chadwickEntrance(T,buildings,a,b){
   contact(13.2,.036,.28,6.4,4.42);
   const cycle=bicycle(T,model);
   for(const [i,x] of [11.34,12.54,14.76].entries())local(x,1.88,1.42,()=>{
-    cycle([0x9a3523,0x253a41,0x39735d][i]);
+    cycle();
     obstacle(0,0,1.78,.46,1.06);
   });
   const foot=3.98,head=1.15,rise=.31;
@@ -63,7 +63,7 @@ export function chadwickEntrance(T,buildings,a,b){
       rod(x,height(u)+y,u,x,height(v)+y,v,.029,y===1?0xefb522:iron);
     obstacle(x,foot/2,.08,foot,1.34);
   }
-  local(7,2.58,1.48,()=>{cycle(0xd79922);obstacle(0,0,1.78,.45,1.1)});
+  local(7,2.58,1.48,()=>{cycle();obstacle(0,0,1.78,.45,1.1)});
   for(const x of [7.6,8.88,10.31]){
     const h=x>9?1:2.14;
     post(x,h/2,3.51,.065,h,steel);

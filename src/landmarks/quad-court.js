@@ -1,3 +1,4 @@
+import {cycleGreen} from './bicycle.js';
 // Courtyard furniture follows the axes of the four surrounding façades.
 // Local +z points into the court. Keep the approaches to the two vaults free.
 import {exterior,line} from './exterior.js';
@@ -39,7 +40,7 @@ export function quadCourt(T,buildings){
           }
         }
         const frame=[[-.543,.369],[-.074,.347],[.409,.878],[-.229,.858],[-.543,.369]];
-        for(let j=1;j<frame.length;j++)rod(...frame[j-1],0,...frame[j],0,.022,0x315064);
+        for(let j=1;j<frame.length;j++)rod(...frame[j-1],0,...frame[j],0,.022,cycleGreen);
         rod(-.074,.347,0,-.255,1.013,0,.024,iron);
         rod(.543,.369,0,.376,1.131,0,.021,silver);
         box(-.239,1.022,0,.236,.072,.129,iron);
