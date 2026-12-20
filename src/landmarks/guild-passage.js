@@ -80,11 +80,17 @@ export function guildPassage(T,m,{art,timber,paint,lights}){
     for(const side of [1,-1]){
       const [u,U]=side===1?[l,L]:[r,R],w=Math.hypot(U-u,b-a);
       local((u+U)/2,-z,Math.atan2(b-a,U-u)+(side<0?pi:0),()=>{
+        if(side===-1&&i===4)return; // open to the shop and Courtyard
         if(side===-1&&(i===5||i===6))return courtyard(w,f);
         box(0,f+1.55,-.111,w+.136,4.29,.221,side===1?0xe4e0d6:0xb89979);
         box(0,f+3.118,.067,w+.022,.231,.122,wood,timber);
-        const doors=side===1?{3:'Union Brew',5:'Reception',7:'Stanley Theatre'}:{3:'Guild Shop',4:'The Courtyard',7:'Mountford Hall'};
-        if(doors[i])sideDoors(w,f,doors[i]);
+        const doors=side===1?{3:'Union Brew',5:'Reception',7:'Stanley Theatre'}:{7:'Mountford Hall'};
+        if(side===-1&&i===3){
+          // Point around the corner to the open gates, away from the lobby wall.
+          box(0,f+1.71,.064,3.18,.64,.12,ink);
+          face(.16,f+1.71,.132,2.33,.36,art.text('Guild Shop'));
+          for(const s of [-1,1])piece(-1.29,f+1.71+s*.078,.138,.23,.045,.02,cream,s*.76);
+        }else if(doors[i])sideDoors(w,f,doors[i]);
         else{
           for(let k=0;k<w-.5;k+=1.13)box(k-w/2,f+1.603,.014,.013,3.163,.017,0xb0a99b);
           if(w>4.7)directory(w*.17,f+1.55,.047);
@@ -109,7 +115,7 @@ export function guildPassage(T,m,{art,timber,paint,lights}){
     box(x+1.405,h+3.142,-d+.206,2.725,.06,.067,warm,lights);
     solid(roundel,x-.18,h+.013,-d,1.45,1,1.45,0xcbd79d,paint,null,
       new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),grade));
-    if(i===6)continue;
+    if(i===0||i===6)continue;
     const z=-d-1.53,y=passageHeight(-z);
     if(i%2===0){
       local(x+2.11,z,-pi/2,()=>{

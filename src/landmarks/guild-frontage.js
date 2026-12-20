@@ -1,3 +1,4 @@
+import {guildShop} from './guild-shop.js';
 import {reception,shopDepth,ramp,pub,bridgeHeight,entrance,signWall,mainSteps,gardenGrade} from './mount-pleasant.js';
 import {campusArt} from './campus-art.js';
 import {rng} from '../geom.js';
@@ -112,7 +113,10 @@ export function guildFrontage(T,m,materials,rail){
     box(x,2.83,.226,.185,.131,.159,ink);
     box(x,2.837,.311,.134,.09,.018,white);
   }
-  box(29.965,1.193,-.271,28.83,3.59,.34,ink);
+  for(const [a,b] of [[15.55,19.65],[22.05,44.4]]){
+    box((a+b)/2,1.193,-.271,b-a,3.59,.34,ink);
+    obstacle((a+b)/2,-.271,b-a,.34,2.99,floor);
+  }
   for(const [x,w] of [[17.61,4.07],[30,15.82],[41.18,6.43]]){
     const count=Math.ceil(w/1.47);
     for(let i=0;i<count;i++){
@@ -130,15 +134,7 @@ export function guildFrontage(T,m,materials,rail){
     box(x,1.1,.051,1.58,3.17,.084,[0x1b9592,0x6baa43,0xd74772,0x5f5596][i]);
     for(let j=0;j<6;j++)box(x,1.82-.095*j,.108,1.31-.085*j,.034,.017,cream);
   }
-  for(const s of [-1,1]){
-    const x=20.85+s*.591;
-    face(x,1.093,.122,1.139,3.111,art.glass);
-    box(x,.539,.205,.032,.655,.161,white);
-    for(const y of [-.411,1.747,2.659])box(x,y,.157,1.19,.081,.11,silver);
-    for(const side of [-1,1])box(x+side*.583,1.108,.154,.05,3.166,.137,silver);
-    face(x,.959,.155,.137,.19,art.sticker);
-  }
-  obstacle(20.85,.116,2.423,.211,2.76,floor);
+  guildShop(m,materials);
   overhang(29.98,2.682,.143,28.77,.6);
   finish('Guild · Mount Pleasant entrance and Guild Shop');
   sphinx(T,m,materials);
@@ -207,7 +203,7 @@ function approach(T,m,materials,rail){
   // of each flight clear of planters, rails and the pavement tables.
   flight(foot,pub.start,6);
   const edge=pub.turn;
-  box((pub.start+edge)/2,floor-.19,4.29,edge-pub.start,.38,1.44,stone);
+  paving(pub.start,edge,3.57,gardenGrade.foot,floor);
   // A turning space beyond the southern ramp and a continuous fall from
   // the garden path, so neither end of the bridge is a dead end.
   box((pub.end+edge)/2,floor-.19,2.515,edge-pub.end,.38,2.11,stone);
@@ -215,16 +211,16 @@ function approach(T,m,materials,rail){
     slope(gardenGrade.foot,gardenGrade.head,floor,0,pub.start-edge,edge-pub.start);
     // Cap both ends of the terrain cut where the lower walk meets 502.
     for(const z of [pub.start-edge,0])
-      box(6.565,-.283,z,3.139,.61,.089,0x8b7b70);
+      box((gardenGrade.foot+gardenGrade.head)/2,-.283,z,gardenGrade.head-gardenGrade.foot,.61,.089,0x8b7b70);
   });
-  box(edge,-.269,3.244,.104,.573,3.55,brick,materials.brick);
-  stoneRail(edge,1.46,edge,5,0,0);
+  box(edge,-.269,(gardenGrade.foot+1.46)/2,.104,.573,gardenGrade.foot-1.46,brick,materials.brick);
+  stoneRail(edge,1.46,edge,gardenGrade.foot,0,0);
   stoneRail(pub.end,1.46,edge,1.46,floor,floor);
   box((pub.end+edge)/2,-.33,1.46,edge-pub.end,.684,.109,brick,materials.brick);
   for(let i=0;i<55;i++)box(foot+.32+i*.664,floor+.003,4.31,.012,.007,1.385,joint);
   for(const z of [3.91,4.571])box((foot+edge)/2,floor+.004,z,edge-foot,.007,.012,joint);
   const shrub=campusArt(T).shrub,tuft=new T.IcosahedronGeometry(1,0),rand=rng(1914);
-  for(const [x,z,w,d] of [[13.39,5.89,.92,3.04],[30.7,6.71,9.52,1.21],[40.75,6.71,6.81,1.22]]){
+  for(const [x,z,w,d] of [[13.39,5.89,.92,3.04],[31.68,6.71,7.56,1.21],[40.75,6.71,6.81,1.22]]){
     box(x,.02,z,w,.713,d,brick,materials.brick);
     box(x,.383,z,w+.05,.086,d+.057,0x6e5d50);
     box(x,.42,z,w-.28,.065,d-.28,0x51443c);
@@ -253,11 +249,13 @@ function approach(T,m,materials,rail){
   for(const x of [door-.76,door,door+.76])box(x,.004,1.85,.01,.007,3.37,joint);
   for(const z of [1.59,2.335,3.081])box(door,.004,z,3.08,.007,.01,joint);
   flight(left,right,3.57,true);
-  tactile(left,right,3.109,0);tactile(left,right,4.82,floor);
+  tactile(left,right,3.109,0);tactile(left,right,4.43,floor);
   for(const x of [left,right]){
     stoneRail(x,3.22,x,3.57,0,0);
-    stoneRail(x,3.57,x,4.71,0,floor);
-    stoneRail(x,4.71,x,5.03,floor,floor);
+    // The last riser meets the pavement at the start of tread three.
+    // Keep the horizontal return beyond it and clear of the passing lane.
+    stoneRail(x,3.57,x,4.33,0,floor);
+    stoneRail(x,4.33,x,4.6,floor,floor);
   }
 }
 
@@ -274,12 +272,21 @@ function sphinx(T,m,materials){
   box(52.49,3.168,-4.98,16.19,.263,10.37,0x594133);
   box(52.49,1.52,-9.96,16.21,3.071,.24,0x4e3b33);
   box(reception.len-.02,1.47,-5.05,.142,3.37,10.2,brick,materials.brick);
-  for(const x of [44.58,60.46]){
+  function panelling(x){
     box(x,1.58,-4.92,.339,3.39,9.97,0xb1a99e);
     box(x,1.148,-4.96,.401,1.12,9.44,0x195644);
     box(x,1.72,-4.96,.459,.083,9.48,0x9a734c);
     for(let j=0;j<6;j++)box(x,2.27,-1-j*1.527,.37,.911,1.431,0x64615c);
   }
+  panelling(60.46);
+  // Internal door from the Courtyard beside the front booths.
+  for(const [a,b] of [[0,3.5],[5.5,9.96]]){
+    box(44.58,1.52,-(a+b)/2,.34,3.2,b-a,0xb1a99e);
+    box(44.58,1.12,-(a+b)/2,.39,1.15,b-a,0x195644);
+    obstacle(44.58,-(a+b)/2,.4,b-a,3,-.51);
+  }
+  for(const d of [3.5,5.5])box(44.58,1.16,-d,.44,2.32,.09,ink);
+  box(44.58,2.75,-4.5,.34,.88,2,0xb1a99e);
   for(const x of [44.52,60.35])box(x,1.249,.009,.411,3.14,.134,steel);
   for(let i=0;i<11;i++){
     const x=door+(i-5)*pitch;
@@ -292,7 +299,7 @@ function sphinx(T,m,materials){
     }
     box(x-pitch/2,1.36,.029,.064,2.717,.139,silver);
   }
-  for(const z of [.79,-1.21]){
+  for(const z of [.52,-1.76]){
     for(const s of [-1,1]){
       const gap=z>0?.6:.555;
       const edge=door+s*gap;
@@ -305,43 +312,43 @@ function sphinx(T,m,materials){
     box(door,2.23,z,2.8,.163,.167,silver);
     glass(door,2.486,z,2.792,.371,0xe0e3e6);
   }
-  for(const s of [-1,1])local(door+s*1.402,-.207,s*pi/2,()=>{
-    glass(0,1.326,0,2.02,2.645,0xd2dede);
-    box(0,2.673,0,2.021,.1,.125,silver);
-    box(0,.913,0,2.021,.052,.083,white);
-    obstacle(0,0,2.03,.11,2.7);
+  for(const s of [-1,1])local(door+s*1.402,-.62,s*pi/2,()=>{
+    glass(0,1.326,0,2.28,2.645,0xd2dede);
+    box(0,2.673,0,2.281,.1,.125,silver);
+    box(0,.913,0,2.281,.052,.083,white);
+    obstacle(0,0,2.29,.11,2.7);
   });
-  box(door,.046,-.234,2.73,.026,2.41,0x47423d);
+  box(door,.046,-.62,2.73,.026,2.36,0x47423d);
   box(door,2.723,.361,2.934,.112,1.16,0xb8cbcb);
   box(door,3.191,.201,2.07,.45,.122,white);
   face(door,3.196,.272,1.812,.296,art.text('THE SPHINX'),ink);
-  box(door,2.296,.926,.64,.075,.19,white);
+  box(door,2.296,.66,.64,.075,.19,white);
   for(let i=0;i<52;i++){
     box(52.48,3.012,-.123-i*.19,15.75,.11,.186,
       [0xe0bc98,0xb7875f,0xf6d4b6,0xc58555,0x885d46][i%5],timber);
   }
   const lens=new T.CylinderGeometry(.12,.12,.028,16);
   const solidLight=(x,z)=>m.solid(lens,x,2.95,z,1,1,1,0xffe7b5,lights);
-  for(const x of [46.38,49.92,54.86,58.42])for(const z of [-2.21,-5.45,-8.4]){
+  for(const x of [45.42,49.92,54.86,59.38])for(const z of [-2.21,-6.12,-8.4]){
     solidLight(x,z);
-    if(z===-5.45){
+    if(z===-6.12){
       box(x,1.51,z,.223,3,.232,0xaaa9a4);
       obstacle(x,z,.223,.232,3);
     }
   }
   // Reclaimed timber divides the leather booths. Low backs face the aisle.
-  for(const x of [47.56,57.26])for(const z of [-2.89,-6.214]){
+  for(const x of [47.39,57.41])for(const z of [-2.03,-6.96]){
     box(x,.403,z,2.06,.738,.583,leather);
     box(x,.787,z,2.11,.085,.898,0xf2c795,timber);
     contact(x,.036,z-.411,2.036,.915);
     obstacle(x,z,2.073,.86,.837);
     for(const s of [-1,1]){
       const u=z+s*.958;
-      box(x,.273,u,2.37,.489,.625,leather);
-      box(x,.686,u+s*.253,2.38,.582,.155,leather);
-      box(x,.626,u+s*.416,2.49,1.201,.135,wood,timber);
-      box(x,1.244,u+s*.416,2.53,.053,.139,0xb38257);
-      obstacle(x,u+s*.094,2.46,.768,1.26);
+      box(x,.273,u,2.23,.489,.625,leather);
+      box(x,.686,u+s*.253,2.24,.582,.155,leather);
+      box(x,.626,u+s*.416,2.32,1.201,.135,wood,timber);
+      box(x,1.244,u+s*.416,2.36,.053,.139,0xb38257);
+      obstacle(x,u+s*.094,2.32,.768,1.26);
       sit(x,.512,u,2.27,s>0?0:pi);
       for(let j=-2;j<=2;j++)box(x+j*.419,.73,u+s*.162,.023,.018,.02,0x525256);
     }

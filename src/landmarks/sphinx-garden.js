@@ -118,8 +118,8 @@ export function sphinxGarden(T,buildings,materials){
     });
   }
   // Keep the Sphinx door axis and the route to the garden gate free.
-  for(const x of [47.64,49.85,54.31,58.84,61.21,63.56])
-    picnic(x,9.36,pi/2,.021);
+  for(const x of [46.65,49.65,54.12,58.32,61.02,63.72])
+    picnic(x,9.48,pi/2,.021);
   for(const [x,z,angle] of [[49.51,12.58,0],[52.99,12.08,0],[49.67,16.85,.04],
     [53.12,16.77,0],[58.34,14.84,pi/2],[61.56,16.95,0],[64.47,16.81,0],
     [60.39,12.13,0],[63.56,12.16,0]])picnic(x,z,angle,.027);

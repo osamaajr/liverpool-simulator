@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {closest,inside,toPts} from '../src/geom.js';
+import * as T from 'three';
+import {guildShop} from '../src/landmarks/guild-shop.js';
+import {exterior} from '../src/landmarks/exterior.js';
+import {Grid,closest,inside,toPts} from '../src/geom.js';
 import {guildFootprint} from '../src/landmarks/guild.js';
 import {brewTables} from '../src/landmarks/brew.js';
-import {brewOutline,court,entrance,mainSteps,signWall,passageHeight,pub,ramp,reception,stop,streetLevel} from '../src/landmarks/mount-pleasant.js';
+import {brewOutline,court,entrance,mainSteps,signWall,passageHeight,pub,ramp,reception,retail,stop,streetLevel} from '../src/landmarks/mount-pleasant.js';
 
 const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,`${a} should be within ${eps} of ${b}`);
 const height=(x,z)=>streetLevel(...reception.xy(x,z))??0;
@@ -85,4 +88,36 @@ test('Mount Pleasant keeps a level cross-route past the open door leaves and the
       });
     }
   }
+});
+
+test('Guild shop aisles, security gates and Sphinx link clear the player radius',()=>{
+  const buildings={grid:new Grid()},paint=new T.MeshBasicMaterial();
+  const tile=[0,0,1,1],art={text:()=>tile,banners:[tile,tile]};
+  const materials={paint,timber:paint,lights:paint,decals:paint,panes:paint,art};
+  const model=exterior(T,buildings,materials);
+  model.orient(reception);
+  guildShop(model,materials);
+  function route(x,z,X,Z){
+    const n=Math.ceil(Math.hypot(X-x,Z-z)*10);
+    for(let i=0;i<=n;i++){
+      const q=reception.xy(x+(X-x)*i/n,z+(Z-z)*i/n);
+      const nearby=buildings.grid.at(...q).flatMap(b=>b.rings);
+      for(const ring of [...wings,...nearby]){
+        assert.ok(!inside([ring],...q));
+        for(let k=0;k<ring.length;k++)
+          assert.ok(closest(...q,...ring[k],...ring[(k+1)%ring.length])[2]>.35**2,
+            `Insufficient clearance on ${x},${z} to ${X},${Z} at sample ${i}`);
+      }
+    }
+  }
+  route(retail.front,2,retail.front,-10.5);
+  route(16.64,-5.78,35.72,-5.78);
+  route(19,-10.5,35,-10.5);
+  for(const x of retail.gates)route(x,-6,x,-14.85);
+  route(12,-14.85,43,-14.85);
+  route(43,-14.85,43,-4.5);
+  route(43,-4.5,pub.door,-4.5);
+  near(height(43,-4.5),0);
+  near(height(43,-12),passageHeight(12));
+  for(let x=27;x<=60;x+=.25)near(height(x,5),-.51);
 });

@@ -50,7 +50,7 @@ export const entrance={outer:-.45,inner:-3.75,leaf:1.02,clear:2.06};
 export const mainSteps={left:4.95,right:12.45,start:entrance.outer+entrance.leaf+entrance.clear,run:.39,
   get end(){return this.start+3*this.run}};
 export const signWall=[[12.45,.59],[15.55,1.4]];
-export const gardenGrade={foot:5.01,head:8.12};
+export const gardenGrade={foot:5.77,head:8.49};
 export const passage=[ // depth, north wall, south wall
   [-.47,4.95,12.45],[3,5.98,12.45],[9.5,7.36,12.58],
   [12,7.85,18.72],[22,8.78,19.47],[32.7,8.4,18.78],
@@ -62,17 +62,24 @@ export const bridgeHeight=x=>-shopDepth*Math.max(unit((pub.left-x)/(pub.left-pub
 const steps=(z,start,run=.38)=>Math.min(3,Math.max(0,Math.floor((z-start)/run)+1))*shopDepth/3;
 // One cut, including the below-ground part of the passage, prevents strips
 // of terrain coming through either the doors or the parallel access ramps.
-export const shop=recess(reception,[[mainSteps.left,-20],[20,-20],[20,-.42],
+// The Courtyard links both shop gates to the side entrance of the pub.
+export const retail={front:20.85,gates:[26.4,33.8],back:12,link:41.3,side:44.75};
+export function retailHeight(x,d){
+  if(x>=retail.link && d>=2 && d<retail.back)
+    return passageHeight(retail.back)*unit((d-5.5)/(retail.back-5.5));
+  return passageHeight(d);
+}
+export const shop=recess(reception,[[mainSteps.left,-20],[retail.side,-20],[retail.side,-.42],
   [reception.len,-.42],[reception.len,1.46],[pub.turn,1.46],[pub.turn,gardenGrade.head],
   [pub.start,gardenGrade.head],[pub.start,7.14],[mainSteps.right,7.14],
   [mainSteps.right,mainSteps.end],[mainSteps.left,mainSteps.end]],(x,z)=>{
-  if(z<0 && x<20)return passageHeight(-z);
+  if(z<0 && x<retail.side)return retailHeight(x,-z);
   if(x<mainSteps.right)return -shopDepth+steps(z,mainSteps.start,mainSteps.run);
   if(x<ramp.head)return z<ramp.inner?-shopDepth:0;
   if(z>=ramp.inner && x<ramp.foot)return z>ramp.outer?0:-shopDepth*unit((x-ramp.head)/(ramp.foot-ramp.head));
   if(x>=pub.start&&z>gardenGrade.foot)
     return -shopDepth*unit((gardenGrade.head-z)/(gardenGrade.head-gardenGrade.foot));
-  if(z>6)return -shopDepth+steps(z,6);
+  if(x<pub.start&&z>6)return -shopDepth+steps(z,6);
   if(x>=pub.start&&x<=pub.end){
     if(z<1.46 && (x<pub.left||x>pub.right))return -1.38;
     if(z<3.57)return bridgeHeight(x);
@@ -104,7 +111,8 @@ export function guildLocation(x,z){
   const u=(x-a)*c-(z-b)*s,v=(x-a)*s+(z-b)*c;
   if(u>=pub.start&&u<pub.turn&&v>-10&&v<6.4)return 'The Sphinx';
   if(u>47&&u<66.8&&v>=8.25&&v<19.54)return 'Sphinx Garden';
-  if(u>15.5&&u<38.22&&v>=0&&v<5.9)return 'Guild Shop';
+  if(u>18.7&&u<retail.side&&v<=-retail.back&&v>=-22)return 'The Courtyard';
+  if(u>15.5&&u<38.22&&v>-retail.back&&v<5.9)return 'Guild Shop';
   if(x>47.6&&x<63.5&&z>98&&z<115)return 'Union Brew';
 }
 export const cuts=[shop,well,studio];
