@@ -74,6 +74,27 @@ try {
   assert.ok(gym.paths.every(d=>d>34.5),JSON.stringify(gym));
   assert.ok(gym.below>5.8 && gym.blocked<1,JSON.stringify(gym));
   assert.deepEqual(gym.seats,[true,true]);
+
+  // Approach the University Square inscription from both sides and pass its ends.
+  const wall=await page.evaluate(()=>{
+    const p=window.toolkit.player;
+    const key=(code,type='keydown')=>dispatchEvent(new KeyboardEvent(type,{code}));
+    function approach(a,fromStreet=true){
+      const r=fromStreet?39.6:37.1;
+      p.go(91+r*Math.sin(a),92-r*Math.cos(a));
+      p.look(fromStreet?Math.PI-a:-a,0);
+      key('KeyW');
+      for(let i=0;i<48;i++)p.update(1/60);
+      key('KeyW','keyup');
+      return Math.hypot(p.pos.x-91,p.pos.z-92);
+    }
+    const ends=[approach(.18),approach(.474)],back=approach(.24,false),front=approach(.24);
+    key('KeyE');key('KeyE','keyup');p.update(1/60);
+    return {ends,front,back,seated:p.state.activity==='bench'};
+  });
+  assert.ok(Math.abs(wall.front-38.73)<.05 && Math.abs(wall.back-37.55)<.05,JSON.stringify(wall));
+  assert.ok(wall.ends.every(r=>r<37.9),JSON.stringify(wall));
+  assert.equal(wall.seated,false);
   // Exercise the actual merged furniture and scooter instances in the offline build.
   const interactions=await page.evaluate(()=>{
     const p=window.toolkit.player;

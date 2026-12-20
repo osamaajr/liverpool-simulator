@@ -1,4 +1,4 @@
-// The western stair, the two seat walls and the avenue are concentric in plan.
+// The western stair, seat backs, avenue and name wall are concentric in plan.
 // Bearings run clockwise from north. The Reilly terrace closes the west end.
 import {walkableSurface,rng} from '../geom.js';
 import {surface} from '../garden.js';
@@ -94,6 +94,45 @@ function paving(T,root){
   return (x,z)=>x<55||x>111||z<51||z>87?0:heightAt(x,z);
 }
 
+// Fixed joints keep the same wall and collision geometry on every platform.
+const joints=[0,.173,.379,.654,.839,1];
+function squareInscription(T,{canvas,texture}){
+  const w=2048,h=224,g=canvas(w,h),grain=rng(1953);
+  const wash=g.createLinearGradient(0,0,0,h);
+  wash.addColorStop(0,'#b0ada7');wash.addColorStop(.83,'#a7a6a2');wash.addColorStop(1,'#85837e');
+  g.fillStyle=wash;g.fillRect(0,0,w,h);
+  // A lit lower lip and a shadow along the upper cut suggest incised lettering.
+  g.font='148px "Times New Roman",serif';
+  // UNIVERSITY SQUARE as read from Brownlow Hill, one run per block.
+  ['UN','IVER','SITY S','QUA','RE'].forEach((run,i)=>{
+    const start=w*joints[i]+(i===0?112:10),end=w*joints[i+1]-(i===4?112:10);
+    const widths=[...run].map(c=>g.measureText(c).width);
+    const length=widths.reduce((a,b)=>a+b)+19*(run.length-1);
+    g.save();g.translate(start,0);g.scale((end-start)/length,1);
+    for(const [j,c] of [...run].entries()){
+      for(const [dy,ink] of [[3,'#dedbd2'],[-2,'#454642'],[0,'#656661']]){
+        g.fillStyle=ink;g.fillText(c==='Q'?'O':c,0,152+dy);
+        if(c==='Q'){
+          // The cut tail of the Q sweeps under the following U.
+          g.beginPath();g.moveTo(43,151+dy);
+          g.bezierCurveTo(74,189+dy,122,186+dy,151,177+dy);
+          g.bezierCurveTo(112,180+dy,84,177+dy,62,151+dy);g.fill();
+        }
+      }
+      g.translate(widths[j]+19,0);
+    }
+    g.restore();
+  });
+  const stone=g.getImageData(0,0,w,h),pixels=stone.data;
+  for(let k=0;k<pixels.length;k+=4){
+    const fleck=(grain()-.5)*36;
+    pixels[k]+=fleck;pixels[k+1]+=fleck;pixels[k+2]+=fleck;
+  }
+  g.putImageData(stone,0,0);
+  return new T.MeshLambertMaterial({map:texture(g),vertexColors:true,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+}
+
 export function universitySquare(T,buildings,materials){
   const {sit,root,local,finish,arc,box,post,rod,solid,obstacle,contact}=exterior(T,buildings,materials);
   const floor=buildings.squareFloor=paving(T,root);
@@ -101,8 +140,8 @@ export function universitySquare(T,buildings,materials){
   const radial=(a,r,draw)=>local(...polar(a,r),-a,draw);
   // Concrete seat backs flare towards the lawn. Build each cast section
   // separately so the returns and expansion joints are visible in profile.
-  function seatWall(start,end,r,count,high){
-    const step=(end-start)/count,h=high?.926:.55;
+  function seatWall(start,end,r,count){
+    const step=(end-start)/count,h=.926;
     for(let j=0;j<count;j++){
       const a=start+(j+.5)*step;
       local(91,92,Math.PI-a,()=>{
@@ -115,25 +154,40 @@ export function universitySquare(T,buildings,materials){
           band(.16+flare,h-.285+k*.05,h-.234+k*.05,.39+flare,j%2?0xb9b3a7:0xc5beb3);
         }
         band(.252,h-.039,h,.493,0xd5d2c8);
-        if(high){
-          band(-.163,.121,.432,.435,0xb0a89c);
-          band(-.16,.43,.48,.494,0xd7d1c5);
-          for(let k=0;k<5;k++)band(-.176-.09*k,.48,.512,.081,0xa57246);
-        }
+        band(-.163,.121,.432,.435,0xb0a89c);
+        band(-.16,.43,.48,.494,0xd7d1c5);
+        for(let k=0;k<5;k++)band(-.176-.09*k,.48,.512,.081,0xa57246);
       });
       for(const t of [-.33,0,.33])radial(a+t*step,r,()=>{
         const w=r*step/3+.016;
         obstacle(0,-.013,w,.475,h);
-        sit(0,high?.512:.55,high?.41:-.22,w);
-        if(high)obstacle(0,.42,w,.446,.512);
-        contact(0,.035,high?.43:.08,w+.32,.57);
+        sit(0,.512,.41,w);
+        obstacle(0,.42,w,.446,.512);
+        contact(0,.035,.43,w+.32,.57);
       });
     }
   }
-  seatWall(-.115,.11,30.07,3,true);
-  seatWall(.156,.439,30.07,4,true);
-  seatWall(.474,.642,30.07,2,true);
-  seatWall(.213,.447,38.15,4,false);
+  seatWall(-.115,.11,30.07,3);
+  seatWall(.156,.439,30.07,4);
+  seatWall(.474,.642,30.07,2);
+
+  // The taller marker behind the scooters has five upright blocks and no seat.
+  const engraving=squareInscription(T,materials),radius=38.38,depth=.48,top=.99;
+  const span=.447-.208,mid=radius-depth/2;
+  for(let i=0;i<joints.length-1;i++){
+    const u=joints[i],width=joints[i+1]-u,angle=.447-span*(u+width/2);
+    const sweep=span*width/2-.008/radius;
+    local(91,92,Math.PI-angle,()=>{
+      arc(0,0,radius,sweep,0,top-.016,depth,0xaaa8a2,materials.paint,null,8);
+      arc(0,0,radius-.012,sweep,top-.016,top,depth-.024,0xbcbab4,materials.paint,null,8);
+      arc(0,0,radius,sweep,0,top-.016,.01,0xffffff,engraving,[u,0,width,1],8);
+    });
+    const step=span*width/3;
+    for(const offset of [-step,0,step])local(...polar(angle+offset,mid),Math.PI-angle-offset,()=>{
+      obstacle(0,0,mid*step+.012,depth,top);
+      contact(0,.032,depth/2-.01,mid*step+.02,.29);
+    });
+  }
   for(const [x,z] of avenueTrees){
     local(x,z,.084,()=>{
       box(0,.028,0,1.08,.037,1.08,0x6b6454);
