@@ -52,7 +52,7 @@ Search **CTH** to face the [Central Teaching Hub](Central%20Teaching%20Hub.jpg).
 
 ## Harold Cohen Library and Electrical Engineering
 
-Search **HCL** to face [Harold Cohen Library](Harold%20Cohen%20Front.jpg) from Ashton Street. Walk straight up the [curved steps](Harold%20Cohen%20Library.jpg) or take the ramp on the left. Follow the [glazed south wing](Harold%20Cohen%20Wing.jpg) on the right to the covered cycle stands beside Electrical Engineering.
+Search **HCL** to face [Harold Cohen Library](Harold%20Cohen%20Front.jpg) from Ashton Street. Walk straight up the [curved steps](Harold%20Cohen%20Library.jpg) or take the ramp on the left. Follow the [glazed south wing](Harold%20Cohen%20Wing.jpg) on the right to the [secure cycle pod](Harold%20Cohen%20Cycle%20Pod.jpg) beside Electrical Engineering. The path ends at the [gate](Harold%20Cohen%20Cycle%20Gate.jpg).
 
 Search **EEE** or **235** to reach the [Electrical Engineering and Electronics entrance](EEE%20Entrance.jpg) on Ashton Street. Hold **W** to climb the steps and cross the [raised landing](EEE%20Landing.jpg). The [curved ramp](EEE%20Ramp.jpg) starts to the left of the blue lecture theatre sign.
 
