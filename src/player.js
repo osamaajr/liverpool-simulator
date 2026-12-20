@@ -10,9 +10,12 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
-  let current=null;
+  let current=null, parked=null;
   function nearest(){
     if(!st.ground || st.flying)return null;
+    // Let E remount the same scooter when a rack or seat is beside the exit.
+    if(parked && pos.distanceToSquared(parked.point)<1.35**2)return parked;
+    parked=null;
     let best=null, distance=1.45**2;
     for(const target of buildings.interactions??[]){
       const {x,y,z}=target.point;
@@ -24,9 +27,43 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     }
     return best;
   }
-  function leave(){
+  let rideSpeed=0, blockedExit=false;
+  function stepOff(){
+    // Try each side first, then behind/in front, avoiding adjacent scooters.
+    for(const angle of [Math.PI/2,-Math.PI/2,Math.PI,0,2.2,-2.2,.94,-.94]){
+      const a=st.yaw+angle, distance=Math.abs(Math.sin(angle))>.99?.76:1.13;
+      const x=current.point.x+distance*Math.sin(a),z=current.point.z+distance*Math.cos(a);
+      const y=heightAt(x,z,pos.y);
+      if(Math.abs(y-pos.y)>.38 || (edge && !inside(edge,x,z)))continue;
+      let clear=true;
+      for(const b of near(x,z)){
+        if(y>=b.top || y+1.8<b.base)continue;
+        const radius=R+inset(b,x,z);
+        if(inside(b.rings,x,z)||b.rings.some(r=>r.some((v,i)=>
+          closest(x,z,...v,...r[(i+1)%r.length])[2]<radius*radius))){
+          clear=false;break;
+        }
+      }
+      if(clear){pos.set(x,y,z);return true}
+    }
+    return false;
+  }
+  function leave(travelling=false){
     if(!current)return;
-    pos.copy(approach);
+    if(current.kind==='scooter'){
+      if(!travelling && (!st.ground || !stepOff())){
+        blockedExit=true;
+        return;
+      }
+      if(!st.ground){
+        const base=heightAt(pos.x,pos.z,pos.y);
+        current.ride(new THREE.Vector3(pos.x,base,pos.z),st.yaw);
+      }
+      blockedExit=false;
+      current.park();
+      parked=travelling?null:current;
+      rideSpeed=0;
+    }else pos.copy(approach);
     current=null;
     st.activity=null;
   }
@@ -40,14 +77,21 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     approach.copy(pos);
     current=target;
     st.activity=target.kind;
-    st.yaw=target.yaw;
-    pos.copy(target.point);
+    parked=null;
+    if(target.kind==='scooter'){
+      target.pickup();
+      st.yaw=st.camYaw;
+      target.ride(pos,st.yaw);
+    }else{
+      st.yaw=target.yaw;
+      pos.copy(target.point);
+    }
     return true;
   }
   function fly(enabled){
     if(enabled===st.flying)return;
     if(enabled){
-      leave();
+      leave(true);
       eye.copy(camera.position);
     }else{
       // Start a normal fall beneath the lens. Keep low passes above roofs
@@ -86,7 +130,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     cruiseSpeed=THREE.MathUtils.clamp(cruiseSpeed*1.3**steps,.25,80);
   },{passive:false});
   addEventListener('keydown', e => {
-    if (!active) return;
+    if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
     if(e.code==='KeyE' && !st.flying && (e.repeat || interact()))return;
     if (e.code === 'Space') {
       e.preventDefault();
@@ -154,6 +198,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), move = new THREE.Vector3();
   function update(dt) {
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
+    const riding=st.activity==='scooter';
+    // Keep collision steps shorter than the player radius at boost speed.
+    if(riding && dt>.021){
+      const n=Math.ceil(dt/.02);
+      for(let i=0;i<n;i++)update(dt/n);
+      return;
+    }
     st.camYaw += (Number(keys.has('KeyQ')) - Number(keys.has('KeyE') || keys.has('KeyX'))) * dt * 2.15;
     fwd.set(-Math.sin(st.camYaw), 0, -Math.cos(st.camYaw)); right.set(-fwd.z, 0, fwd.x);
     if(st.flying){
@@ -172,7 +223,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
       rig.visible=false;
       return;
     }
-    if(current){
+    if(current && !riding){
       rig.position.copy(pos);
       rig.rotation.y=st.yaw;
       pose(dt,0,0,false,0,current.kind);
@@ -181,7 +232,17 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     }
     st.sprint = move.lengthSq() > 0 && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
     const x0 = pos.x, z0 = pos.z;
-    if (move.lengthSq() > 0) {
+    if(riding){
+      const driving=move.lengthSq()>0;
+      rideSpeed=THREE.MathUtils.damp(rideSpeed,driving?(st.sprint?13:9):0,driving?5:12,dt);
+      if(rideSpeed<.015)rideSpeed=0;
+      if(driving){
+        const delta=Math.atan2(-move.x,-move.z)-st.yaw;
+        st.yaw+=THREE.MathUtils.clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-8*dt,8*dt);
+      }
+      pos.x-=Math.sin(st.yaw)*rideSpeed*dt;
+      pos.z-=Math.cos(st.yaw)*rideSpeed*dt;
+    }else if (move.lengthSq() > 0) {
       move.normalize().multiplyScalar((st.sprint ? SPRINT : WALK) * dt);
       pos.add(move);
       const want = Math.atan2(-move.x, -move.z); // turn toward where it walks
@@ -219,7 +280,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     st.phase = (st.phase + moved / (st.sprint ? 3.58 : 1.86)) % 1;
     rig.position.copy(pos);
     rig.rotation.y = st.yaw;
-    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6));
+    if(riding){
+      if(moved>.001)blockedExit=false;
+      current.ride(pos,st.yaw);
+    }
+    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6),st.activity);
 
     follow(dt,moved);
   }
@@ -227,7 +292,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   function follow(dt,moved){
     // camera: orbit the pivot, pull in when blocked
     // Cap the shoulder drop on elevated plazas so the lens stays above the paving.
-    const pivotY = current ? pos.y-.9 : pos.y - Math.min(.32, Math.max(pos.y,0)*.32);
+    const pivotY = current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(pos.y,0)*.32);
     const pivot = new THREE.Vector3(pos.x, pivotY + EYE, pos.z);
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
     const want = DIST * (st.sprint ? 1.12 : 1);
@@ -253,13 +318,15 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
 
   return {
     get prompt(){
-      if(current)return 'Stand up';
-      return nearest()?'Sit down':'';
+      if(blockedExit)return 'Move to clear ground to dismount';
+      if(current)return current.kind==='scooter'?'Dismount':'Stand up';
+      const target=nearest();
+      return !target?'':target.kind==='scooter'?'Ride scooter':'Sit down';
     },
     get flightSpeed(){return flightSpeed()},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly,
     setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
-    go(x, z) { leave(); st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
+    go(x, z) { leave(true); parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
   };
 }

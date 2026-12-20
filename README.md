@@ -27,6 +27,7 @@ Want to start somewhere else? Choose **Campus map** on the title screen. Pick a 
 | Jump | Space |
 | Look around | Move the mouse, or drag if the pointer is visible |
 | Sit down or stand up | E near a seat |
+| Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |
 | Switch character | V |
 | Open the campus map | M |

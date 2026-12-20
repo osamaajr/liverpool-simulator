@@ -55,7 +55,7 @@ function scooterFrame(T,paint){
   return bike.root.children[0].geometry;
 }
 
-export function scooters(T,model,{art,decals,canvas,texture,paint}){
+export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   const {local,orient,solid,box,obstacle,post,face}=model;
   const metal=0x384447,silver=0xbac2bd;
   const plane=new T.PlaneGeometry(),tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
@@ -84,13 +84,48 @@ export function scooters(T,model,{art,decals,canvas,texture,paint}){
   // player collision. The wheel and cable geometry is uploaded only once.
   const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,fan.length+squareRow.length+west.length+victoria.length);
   bikes.name='Brownlow Hill · green scooters';
-  bikes.userData.limit=101;
+  const shadows=new T.InstancedMesh(plane,shadow,bikes.count);
+  const offset=new T.Matrix4().compose(new T.Vector3(0,.032,0),tilt,new T.Vector3(1.789,.638,1));
+  const frame=new T.Matrix4(),shadeFrame=new T.Matrix4();
+  bikes.userData.mobile=shadows.userData.mobile=true;
+  function scooter(index,matrix){
+    const point=new T.Vector3();
+    const body={};
+    // Move the original instance and its shadow together, even far from the rack.
+    function place(transform){
+      point.setFromMatrixPosition(transform);
+      bikes.setMatrixAt(index,transform);
+      shadows.setMatrixAt(index,shadeFrame.multiplyMatrices(transform,offset));
+      bikes.instanceMatrix.needsUpdate=shadows.instanceMatrix.needsUpdate=true;
+      bikes.boundingSphere=shadows.boundingSphere=null;
+    }
+    function park(){
+      bikes.getMatrixAt(index,frame);
+      const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
+        const p=new T.Vector3(.538*u,0,.116*v).applyMatrix4(frame);
+        return [p.x,p.z];
+      });
+      const {x,y,z}=point;
+      Object.assign(body,{rings:[ring],base:y,top:y+1.25});
+      buildings.grid.add(body,x-.56,z-.56,x+.56,z+.56);
+    }
+    function pickup(){
+      const {x,z}=point;
+      buildings.grid.remove(body,x-.56,z-.56,x+.56,z+.56);
+    }
+    function ride(pos,yaw){
+      frame.makeRotationY(yaw+Math.PI/2);
+      frame.setPosition(pos.x-.12*Math.sin(yaw),pos.y,pos.z-.12*Math.cos(yaw));
+      place(frame);
+    }
+    place(matrix);
+    park();
+    (buildings.interactions??=[]).push({kind:'scooter',point,pickup,ride,park});
+  }
   let slot=0;
   function row(positions){
     for(const [x,z,a] of positions)local(x,z,a,()=>{
-      bikes.setMatrixAt(slot++,model.matrix);
-      solid(plane,0,.032,0,1.789,.638,1,0xffffff,shadow,[0,0,1,1],tilt);
-      obstacle(0,0,1.075,.231,1.25);
+      scooter(slot++,model.matrix);
     });
   }
   model.matrix.identity();
@@ -100,7 +135,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint}){
   const parking=model.matrix.clone();
   model.matrix.identity();row(west);
   orient(line([-12.9,49],[54.1,41.3]));row(victoria);
-  model.root.add(bikes);model.matrix.copy(parking);
+  model.root.add(bikes,shadows);model.matrix.copy(parking);
   // Parking marker, solar panel and two service cabinets.
   local(-10.206,3.197,-.312,()=>{
     post(0,1.411,0,.043,2.828,metal);box(0,1.666,0,.491,.456,.052,metal);

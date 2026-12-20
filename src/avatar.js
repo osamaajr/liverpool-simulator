@@ -245,8 +245,25 @@ export function createAvatar(character='male') {
   let speed = 0, run = 0, clock = 0, air = 0;
   function pose(dt, phase, effort, sprint, jump=0, activity=null) {
     clock += dt;
+    for(const {side,thigh} of limbs)thigh.position.x=side*.096;
     if(activity){
       air=run=speed=0;
+      if(activity==='scooter'){
+        // Weight over the deck, staggered feet and both hands on the grips.
+        hips.position.y=1.108;
+        torso.rotation.set(-.105,0,0);
+        head.rotation.set(.09,0,0);
+        if(tail)tail.rotation.set(-.16,0,0);
+        for(const {side,arm,forearm,thigh,calf,shoe} of limbs){
+          thigh.position.x=side*.033;
+          thigh.rotation.x=.27+side*.14;
+          calf.rotation.x=-.54;
+          shoe.rotation.x=-side*.14;
+          arm.rotation.set(.10,0,side*.025);
+          forearm.rotation.x=female?1.45:1.37;
+        }
+        return;
+      }
       hips.position.y=.095;
       torso.rotation.set(-.09+.008*Math.sin(clock*2),0,0);
       head.rotation.set(.07,0,0);

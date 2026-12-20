@@ -180,7 +180,7 @@ async function start(){
   const distant=[];
   for(const group of [...districts,east,buildings.group,crypt]){
     group.traverse(m=>{
-      if(!m.isMesh)return;
+      if(!m.isMesh || m.userData.mobile)return;
       const bounds=m.isInstancedMesh?m:m.geometry;
       if(!bounds.boundingSphere)bounds.computeBoundingSphere();
       distant.push({m,b:bounds.boundingSphere.clone().applyMatrix4(m.matrixWorld)});
@@ -212,7 +212,10 @@ async function start(){
         const verb=player.prompt;
         $('action').hidden=!verb;
         if($('verb').textContent!==verb)$('verb').textContent=verb;
-        const help=!flying?walkHelp:inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
+        let help=walkHelp;
+        if(flying)help=inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
+        else if(player.state.activity==='scooter')help='WASD  Ride　 Shift  Boost　 E  Dismount';
+        else if(player.state.activity)help='Mouse  Look　 E  Stand up';
         if($('help').textContent!==help)$('help').textContent=help;
         $('place').textContent=flying
           ? 'Flight  ·  '+Number(player.flightSpeed.toFixed(2))+' m/s  ·  X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)

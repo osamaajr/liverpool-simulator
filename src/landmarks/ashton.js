@@ -126,7 +126,7 @@ export default function ashton(data,buildings){
   model.finish('Ashton Street · Victoria Gallery & Museum');
   plaza(T,model,materials);
   model.finish('Ashton Street · museum signs and garden',157);
-  scooters(T,model,materials);
+  scooters(T,model,materials,buildings);
   model.finish('Brownlow Hill · scooter parking',101);
   group.add(model.root);
   return group;

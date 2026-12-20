@@ -42,6 +42,14 @@ export class Grid {
       l.push(item);
     }
   }
+  remove(item, x0, z0, x1, z1) {
+    const c=this.cell;
+    for(let i=Math.floor(x0/c);i<=Math.floor(x1/c);i++) for(let j=Math.floor(z0/c);j<=Math.floor(z1/c);j++){
+      const list=this.map.get(this.key(i,j));
+      const index=list?.indexOf(item)??-1;
+      if(index>=0)list.splice(index,1);
+    }
+  }
   at(x, z) { return this.map.get(this.key(Math.floor(x / this.cell), Math.floor(z / this.cell))) || EMPTY; }
 }
 const EMPTY = [];
