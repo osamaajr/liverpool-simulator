@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // 360 is the former nurses' home. The single OSM outline opposite contains
 // three separate teaching blocks, including the wing behind Harold Cohen.
 import {rng,walkableSurface} from '../geom.js';
@@ -22,11 +23,6 @@ function artwork(T){
     const tones=green?['#294956','#477780','#275457','#163538']:['#4b5a68','#9badb4','#4b616d','#272d34'];
     for(const [k,c] of tones.entries())g.addColorStop([0,.42,.57,1][k],c);
     rect(0,0,w,h,g);
-    for(let j=0;j<5;j++){
-      const y=h*(.38+random()*.28);
-      rect(w*j/5,y,w/5,h-y,green?'#0c26325a':'#3a29265c');
-      rect(w*(j+.15)/5,y+15,w*.077,h/4,'#d4ddda27');
-    }
     if(i%4){
       const b=(i%4)*h*.218;
       rect(0,0,w,b,green?'#a9ded231':'#eae2c380');
@@ -102,6 +98,7 @@ function artwork(T){
     for(let i=0;i<16;i++)rect(i*w/16+11,0,5,h,'#192229');
     for(const y of [41,363])rect(0,y,w,8,'#212328');
   });
+  reflectPanes(decals, [[0,0,2048,1084]]);
   return {...surfaces(T),decals,art};
 }
 

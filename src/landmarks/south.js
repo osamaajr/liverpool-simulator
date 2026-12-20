@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 import {sydneyJones} from './sydney-jones.js';
 // South campus. The OSM outline supplies each edge in clockwise order (east, south).
 // Facade distances run along the edge with positive depth projecting into the street.
@@ -34,10 +35,6 @@ function atlas(T,rand){
       gradient.addColorStop(0,id===6?'#30414e':'#9fc2d5');gradient.addColorStop(.56,id===7?'#5b726e':'#5a748a');gradient.addColorStop(1,'#33485c');
       rect(0,0,512,512,gradient);
       for(let j=0;j<3;j++)rect(27+j*163,77,112,4,'#fff3bf9c');
-      for(let j=0;j<14;j++){
-        let y=230+rand()*120;
-        rect(j*38,y,38,300,'#14152740');rect(j*38+5,y+24,13,24,'#d5b89928');
-      }
       if(id===4)for(let i=0;i<24;i++)rect(0,i*12,512,11,'#d2d5cd8c');
       if(id===5){
         rect(0,0,512,512,'#21374b');
@@ -90,7 +87,7 @@ export default function south(T,data,buildings){
   const root=new T.Group(),shades=new Map();
   let seed=237;
   const rand=()=> (seed=seed*16807%2147483647)/2147483647;
-  const material=new T.MeshLambertMaterial({map:atlas(T,rand),vertexColors:true,alphaTest:.35});
+  const material=reflectPanes(new T.MeshLambertMaterial({map:atlas(T,rand),vertexColors:true,alphaTest:.35}), [[1536,0,512,512],[0,512,2048,512]]);
   const white=0xffffff,ivory=0xe0d9c6,dark=0x24303b,iron=0x35424b,aluminium=0xa8b1b4,
     terra=0xc16e4e,brick=0xa05b46,chocolate=0x704f41,bronze=0xaa8165,stone=0xb2a99b;
   const color=k=>{if(!shades.has(k))shades.set(k,new T.Color(k));return shades.get(k)};

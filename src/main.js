@@ -10,6 +10,7 @@ import {avenueTrees} from './landmarks/university-square.js';
 import {sphinxTrees} from './landmarks/sphinx-garden.js';
 import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
 import {alsopCut} from './landmarks/alsop-passage.js';
+import {captureGlazing} from './landmarks/glazing.js';
 import {captureLibrary} from './landmarks/library-interior.js';
 import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
@@ -109,6 +110,7 @@ async function start(){
   captureStreet(T,renderer,scene,sky);
   road.visible=true;
   captureLibrary(T,renderer,scene,sky);
+  captureGlazing(T,renderer,scene,sky);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
   const walkingSurface=(x,z,feet)=>z<-60?
     buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):

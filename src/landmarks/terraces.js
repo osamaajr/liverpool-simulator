@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // Georgian terraces on the north, west and south sides of Abercromby Square.
 // The long principal elevations are modelled separately from the service wings.
 import {rng} from '../geom.js';
@@ -44,11 +45,6 @@ function finishAtlas(T,rand){
     const g=c.createLinearGradient(0,0,25,255);
     g.addColorStop(0,'#2c4053');g.addColorStop(.52,'#7393aa');g.addColorStop(1,'#374853');
     fill(0,0,128,256,g);
-    for(let k=0;k<9;k++){
-      const y=136+rand()*28;
-      fill(k*14,y,14,255-y,'#19263644');
-      for(let i=0;i<10;i++)fill(k*14+rand()*10,y-6+rand()*23,6,7,'#172e3435');
-    }
     if(j===2||j===5||j===7){
       for(let k=0;k<(j===5?27:8);k++)fill(2,k*8,122,7,'#e0d8c595');
     }
@@ -74,7 +70,7 @@ function finishAtlas(T,rand){
   });
   const tex=new T.CanvasTexture(sheet);
   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  return {brick,slate,white,iron,paving,sash,plaques,material:new T.MeshLambertMaterial({map:tex,vertexColors:true,alphaTest:.34})};
+  return {brick,slate,white,iron,paving,sash,plaques,material:reflectPanes(new T.MeshLambertMaterial({map:tex,vertexColors:true,alphaTest:.34}), [[0,512,1024,256]], .15)};
 }
 
 export default function terraces(T,data,buildings){

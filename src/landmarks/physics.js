@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 import maths from './maths.js';
 import {chadwickEntrance} from './chadwick.js';
 import alsop from './alsop.js';
@@ -23,10 +24,6 @@ export default function physics(T,data,buildings) {
     const shade=g.createLinearGradient(0,y,0,y+128);
     shade.addColorStop(0,j%3?'#456473':'#2b4054');shade.addColorStop(.64,j%3?'#8aafbf':'#607e97');
     shade.addColorStop(1,'#405065');g.fillStyle=shade;g.fillRect(x+4,y+4,120,120);
-    for(let k=0;k<9;k++){
-      g.fillStyle='#1c2b35a0';const h=22+rand()*34;
-      g.fillRect(x+4+k*13.3,y+124-h,13.5,h);
-    }
     if(j%4===2||j===4){
       g.fillStyle=j===4?'#d8ccb5b2':'#ebf0ee9d';
       for(let k=0;k<16;k++)g.fillRect(x+5+k*7.45,y+5,6,118);
@@ -49,7 +46,7 @@ export default function physics(T,data,buildings) {
     g.fillText(s,512,y+34,984);return u;
   }
   const map=new T.CanvasTexture(sheet);map.anisotropy=4;map.colorSpace=T.SRGBColorSpace;
-  const material=new T.MeshLambertMaterial({map,vertexColors:true});
+  const material=reflectPanes(new T.MeshLambertMaterial({map,vertexColors:true}), [[0,128,512,384]]);
   let p=[],c=[],uv=[],idx=[],X,Z,dx,dz,W,ring,rec;
   const colors=new Map();
   function face(v,color,tile=blank){

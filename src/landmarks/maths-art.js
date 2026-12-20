@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // The two entrances share a single sheet. All artwork is drawn locally.
 import {atlas,surfaces} from './surfaces.js';
 import {rng} from '../geom.js';
@@ -64,11 +65,6 @@ export function mathsArt(T){
     const c=a.createLinearGradient(0,0,0,h);
     c.addColorStop(0,'#394558');c.addColorStop(.52,'#94a5b0');c.addColorStop(1,'#33424a');
     rect(0,0,w,h,c);
-    for(let j=0;j<7&&i!==7;j++){
-      const y=97+rand()*95;
-      rect(j*54,y,54,340,'#382e32a6');
-      for(let k=0;k<3;k++)rect(j*54+6,y+k*73+16,35,47,'#25303b7a');
-    }
     if(i===0||i===7)polygon([[88,270],[161,224],[197,224],[121,270]],'#fee5b8');
     const count=[0,7,18,18,16,11,0,0][i];
     for(let j=0;j<count;j++){
@@ -151,5 +147,6 @@ export function mathsArt(T){
     a.restore();
     noise(w,h,26);
   });
+  reflectPanes(decals, [[0,311,2048,413],[1347,1265,685,413]]);
   return {...surfaces(T),art,decals,shrub:campusArt(T).shrub};
 }

@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // Printed panels and cut lettering on Ashton Street. All lettering, the glass
 // etching and the block paving are drawn locally for the standalone game.
 import {atlas,surfaces} from './surfaces.js';
@@ -172,16 +173,11 @@ export function cedarArt(T){
     for(let i=4;i<h-3;i+=5)rect(0,i,w,2,'#52494a');
     for(let i=0;i<w;i+=49)rect(i,0,3,h,'#28262b');
   });
-  // Cool spandrels, glimpses of the lift core, and reflected sashes.
+  // Cool spandrels, glimpses of the lift core, and reflective glazing.
   art.tower=tile(812,1184,944,860,(w,h)=>{
     const tint=a.createLinearGradient(0,0,0,h);
     tint.addColorStop(0,'#254557');tint.addColorStop(.36,'#618b93');
     tint.addColorStop(.68,'#417579');tint.addColorStop(1,'#234751');rect(0,0,w,h,tint);
-    for(let i=0;i<17;i++){
-      const x=i*76,y=384+71*Math.cos(i*.37);
-      rect(x,y,77,525,'#16293757');
-      for(let j=0;j<3;j++)rect(x+13,y+15+92*j,34,53,'#8599a033');
-    }
     for(let i=0;i<5;i++){
       const x=30+i*265;
       rect(x,0,29,h,'#10252f42');rect(x+1,0,4,h,'#efffff3e');
@@ -234,5 +230,6 @@ export function cedarArt(T){
   const pavers=new T.MeshLambertMaterial({map:texture(paving),vertexColors:true});
   pavers.userData.uv=true;
   const print=new T.MeshBasicMaterial({map:decals.map,vertexColors:true,alphaTest:.38,side:T.DoubleSide});
+  reflectPanes(decals,[[812,1184,944,860]]);
   return {art,print,pavers,decals};
 }

@@ -1,3 +1,4 @@
+import {clearGlass} from './glazing.js';
 // Block A, Ashton Street. Local x runs across the entrance towards Brownlow Hill.
 // Local z measures the projection out from the wall towards the Victoria Building.
 import * as T from 'three';
@@ -120,19 +121,8 @@ function graphics(){
     }
     for(let i=1;i<10;i++)rect(i*w/10,0,4,h,'#917d74');
   });
-  const reflection=tile(1440,1410,592,192,(w,h)=>{
-    const sky=g.createLinearGradient(0,0,0,h);
-    sky.addColorStop(0,'#486479');sky.addColorStop(.39,'#9daeb7');sky.addColorStop(.64,'#354450');sky.addColorStop(1,'#302b2b');
-    rect(0,0,w,h,sky);
-    for(let i=0;i<19;i++){
-      const x=i*32,y=63+Math.sin(i*2)*9;
-      rect(x,y,33,h-y,'#172029c9');
-      for(let j=0;j<4;j++)rect(x+5,y+8+j*16,13,8,'#84a9b828');
-    }
-    for(let i=0;i<7;i++)rect(i*88,80+i,40,1.6,'#e5eeee7b');
-  });
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
-  return {map,header,panels,directory,brick,mat,frosted,notice,swipe,tactile,reflection};
+  return {map,header,panels,directory,brick,mat,frosted,notice,swipe,tactile};
 }
 
 export function electricalEntrance({group,m,box,buildings,mid}){
@@ -323,12 +313,9 @@ export function electricalEntrance({group,m,box,buildings,mid}){
     box(s*step,1.182,.189,step-.47,.096,.089,0x5a272a);
   }
   boundary(-2.584,zDoor-.668,2.584,zDoor-.668,1.586,4.35);
-  // The outer glass reflects the opposite side of Ashton Street. Keep the
-  // second pair of doors and reception fittings visible through the glass.
+  // Keep the second pair of doors and reception visible behind the glass.
   const screen=new T.PlaneGeometry(doorW,3.072).translate(0,2.484,zDoor).applyMatrix4(m);
-  const uv=screen.attributes.uv,[u,v0,du,dv]=art.reflection;
-  for(let i=0;i<4;i++)uv.setXY(i,u+uv.getX(i)*du,v0+uv.getY(i)*dv);
-  group.add(new T.Mesh(screen,new T.MeshLambertMaterial({map:art.map,transparent:true,opacity:.426,depthWrite:false})));
+  group.add(new T.Mesh(screen,clearGlass(T,.38)));
   for(const s of [-1,1]){
     box(s*1.44,1.36,-1.262,.557,.711,.608,0x695741);
     box(s*1.445,1.728,-1.263,.602,.061,.686,0x9e8e78);

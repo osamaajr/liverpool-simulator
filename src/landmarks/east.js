@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // Paddington Village and Crown Place. One atlas, one mesh per footprint.
 import {rng,toPts} from '../geom.js';
 
@@ -14,11 +15,6 @@ function facade(T) {
   // Clip each Voronoi cell to the perpendicular bisectors of its neighbours.
   // The glass frit has rounded corners and different opacity on the two faces.
   rect(0,0,1536,1536,gradient('#63a1b7','#397682','#172f37',0,1536));
-  for(let i=0;i<65;i++){
-    const h=r()*405+110;
-    rect(i*24,1536-h,24,h,'#1729307a');
-    for(let j=0;j<h-8;j+=23)rect(i*24+2,1539-h+j,19,12,r()>.8?'#e8d4a445':'#91b3b829');
-  }
   for(let x=0;x<1536;x+=48){
     for(let y=0;y<1536;y+=128){
       rect(x,y,48,128,r()>.45?'#fff1':'#1112');
@@ -57,10 +53,6 @@ function facade(T) {
     const left=1536+j*128;
     rect(left,0,128,512,'#1a252e');
     rect(left+7,7,114,498,gradient('#26333c','#668497','#2c4553',0,512));
-    for(let i=0;i<18;i++){
-      const h=r()*100+67;
-      rect(left+7+i*6,505-h,6,h,'#182c3a60');
-    }
     if(j===1)rect(left+8,9,112,184,'#edd8bd94');
     if(j===2)rect(left+8,9,38,494,'#d1c7b567');
     if(j===3)rect(left+8,9,111,494,'#24283575');
@@ -81,7 +73,7 @@ function facade(T) {
     g.fillStyle=i===1||i===5?'#293951':i===4?'#f5cb65':'#fff9ed';g.fillText(s,x+512,y+80,980);
   });
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  return new T.MeshLambertMaterial({map:tex,vertexColors:true});
+  return reflectPanes(new T.MeshLambertMaterial({map:tex,vertexColors:true}), [[0,0,1536,1536],[1536,0,512,512]], .22);
 }
 export default function east(T,data,buildings){
   const root=new T.Group(),material=facade(T),rand=rng(377);

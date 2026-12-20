@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 import {architecture} from './architecture.js';
 import {xjtlu} from './xjtlu.js';
 import {sportsGround} from './sports-ground.js';
@@ -37,11 +38,6 @@ export default function central(T,data,buildings) {
     glass.addColorStop(.48,j%3?'#85a8bd':'#566b83');
     glass.addColorStop(1,'#304554');
     ctx.fillStyle=glass;ctx.fillRect(x+8,y+8,240,240);
-    ctx.fillStyle='#19313f77';
-    for(let k=0;k<7;k++)ctx.fillRect(x+8+k*34,y+157-random()*42,34,70);
-    ctx.fillRect(x+8,y+192,240,54);
-    ctx.fillStyle='#d2ddeb40';
-    ctx.beginPath();ctx.moveTo(x+8,y+8);ctx.lineTo(x+235,y+8);ctx.lineTo(x+8,y+141);ctx.fill();
     if(j===6) {
       ctx.fillStyle='#dfd8bf99';for(let k=0;k<19;k++)ctx.fillRect(x+8,y+8+k*8,240,6);
     }
@@ -68,7 +64,7 @@ export default function central(T,data,buildings) {
     labels.set(key,tex);return tex;
   }
   const atlas=new T.CanvasTexture(page);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
-  const material=new T.MeshLambertMaterial({map:atlas,vertexColors:true});
+  const material=reflectPanes(new T.MeshLambertMaterial({map:atlas,vertexColors:true}), [[1024,0,1024,512]], .49, 2.25);
   const rgb=new Map();
   let P=[], C=[], U=[], I=[], base=0, ring,W,originX,originZ,dx,dz,H;
   function emit(v,c,uv=plain){

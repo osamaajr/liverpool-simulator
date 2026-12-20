@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // One shared sheet, with each elevation assembled from complete bays.
 // Mullions and blinds are drawn at window scale. Deep piers and entrances
 // use solids so they cast shadows and have a profile from the pavement.
@@ -17,9 +18,6 @@ function sheet(T,r){
     f.addColorStop(0,j%3?'#334958':'#273441');
     f.addColorStop(.53,j%3?'#93b3c4':'#71939f');f.addColorStop(1,'#283541');
     rect(x,y,128,128,f);
-    for(let i=0;i<9;i++){
-      const h=25+r()*43;rect(x+i*14,y+128-h,15,h,'#0f223266');
-    }
     if(j%4===0)for(let k=0;k<16;k++)rect(x+2+k*8,y,6,128,'#e4d7ba90');
     if(j%4===3){
       rect(x,y,128,128,'#b9d9e62b');rect(x+18,y+21,70,3,'#ffedbe');
@@ -56,7 +54,7 @@ function sheet(T,r){
 
 export default function labs(T,data,buildings){
   const r=rng(1962),{blank,glass,panels,signs,map}=sheet(T,r);
-  const root=new T.Group(),material=new T.MeshLambertMaterial({map,vertexColors:true});
+  const root=new T.Group(),material=reflectPanes(new T.MeshLambertMaterial({map,vertexColors:true}), [[0,0,1024,256]]);
   const chalk=0xede9db,ink=0x28333f,steel=0x919598,sand=0xc9bca7,white=0xffffff;
   const colors=new Map();
   for(const [id,key] of ids.entries()){

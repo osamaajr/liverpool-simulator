@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 import {surfaces,atlas} from './surfaces.js';
 // Small procedural materials and lettering for the Reilly and Guild elevations.
 // All the elevation graphics share one texture. No photograph is pasted on a wall.
@@ -86,11 +87,6 @@ export function guildArt(T){
   art.glass=tile(395,1031,628,464,(w,h)=>{
     const grad=a.createLinearGradient(0,0,0,h);
     grad.addColorStop(0,'#1f313e');grad.addColorStop(.31,'#567285');grad.addColorStop(.84,'#273744');grad.addColorStop(1,'#172835');rect(0,0,w,h,grad);
-    for(let j=0;j<10;j++){
-      const top=213+rand()*64;
-      rect(j*64,top,65,h-top,'#0d1e2991');
-      for(let k=0;k<4;k++)rect(j*64+8,top+19+k*36,41,14,'#a5cdc81d');
-    }
     rect(60,38,298,6,'#fff8d593');
   });
   art.sticker=tile(1024,1031,146,201,()=>{
@@ -116,5 +112,6 @@ export function guildArt(T){
     });
   }
   const lights=new T.MeshBasicMaterial({vertexColors:true});
+  reflectPanes(decals, [[395,1031,628,464]]);
   return {...surfaces(T),art,decals,lights};
 }

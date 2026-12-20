@@ -1,3 +1,4 @@
+import {clearGlass} from './glazing.js';
 import {rng} from '../geom.js';
 
 // Reuse the same masonry, glazing and contact shadows throughout the district.
@@ -22,17 +23,7 @@ export function surfaces(T){
   const soft=new T.MeshBasicMaterial({map:texture(falloff),transparent:true,depthWrite:false});
   soft.map.wrapS=soft.map.wrapT=T.ClampToEdgeWrapping;
   // Glints on the outer doors remain separate from the darker lobby behind.
-  const reflections=canvas(512,384);
-  const sky=reflections.createLinearGradient(0,0,0,384);
-  sky.addColorStop(0,'#3a5667');sky.addColorStop(.43,'#add8eb');sky.addColorStop(.48,'#7890a3');
-  sky.addColorStop(1,'#24313d');
-  reflections.fillStyle=sky;reflections.fillRect(0,0,512,384);
-  reflections.fillStyle='#142b3dc7';
-  for(let i=0;i<9;i++)reflections.fillRect(i*57,161+38*Math.cos(i*7.8),58,239);
-  reflections.fillStyle='#f2ffff30';
-  reflections.beginPath();reflections.moveTo(138,0);reflections.lineTo(312,0);
-  reflections.lineTo(45,384);reflections.lineTo(-129,384);reflections.fill();
-  const panes=new T.MeshLambertMaterial({map:texture(reflections),vertexColors:true,transparent:true,opacity:.43,depthWrite:false,side:T.DoubleSide});
+  const panes=clearGlass(T);
   const g=canvas(1024,512);
   g.fillStyle='#bfa08b';g.fillRect(0,0,1024,512);
   for(let j=0;j<32;j++)for(let i=-1;i<20;i++){

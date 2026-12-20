@@ -39,7 +39,7 @@ export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
       const y=4.31+3.292*j;
       const uv=art.tower.slice();
       if((i+j)%2){uv[0]+=uv[2];uv[2]*=-1}
-      graphic(w/2,y+1.64,.08,w+.01,3.295,uv,[0xadc6c9,0xbad4d5,0xc2d3da,0xd4e6e9,0xe0eef3][j]);
+      graphic(w/2,y+1.64,.08,w+.01,3.295,uv,[0xadc6c9,0xbad4d5,0xc2d3da,0xd4e6e9,0xe0eef3][j],signs.decals);
       for(let k=0;k<n;k++){
         const x=(k+.5)*w/n;
         if((k+j+i)%3!==1)solid(lens,x,y+2.69,.101,.138,.045,.017,0xffe6a2,lamp);

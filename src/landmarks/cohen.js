@@ -1,3 +1,4 @@
+import {clearGlass} from './glazing.js';
 // Harold Cohen Library, looking east from Ashton Street.
 // The treads, rails, tactile strip and walking surface share a common centre.
 import * as T from 'three';
@@ -221,27 +222,8 @@ export function cohenEntrance({group,buildings,m,mid,add,box,pane,glass}){
     }
   }
   // Keep the light from the lobby visible behind the reflection on the doors.
-  const reflection=document.createElement('canvas');reflection.width=384;reflection.height=512;
-  const ctx=reflection.getContext('2d'),sky=ctx.createLinearGradient(0,0,0,512);
-  sky.addColorStop(0,'#cfe6ea');sky.addColorStop(.4,'#6c8a8c');
-  sky.addColorStop(.61,'#203834');sky.addColorStop(1,'#87968a');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,384,512);
-  for(let i=0;i<4;i++){
-    const x=i*103-14,y=209+i*5;
-    ctx.fillStyle='#63413285';ctx.fillRect(x,y,106,217);
-    for(let j=0;j<2;j++){
-      ctx.fillStyle='#1a2c339c';ctx.fillRect(x+16,y+23+91*j,73,64);
-      ctx.strokeStyle='#dad7c375';ctx.lineWidth=3;ctx.strokeRect(x+16,y+23+91*j,73,64);
-      ctx.fillStyle='#dedaca88';ctx.fillRect(x+50,y+23+91*j,4,64);ctx.fillRect(x+16,y+44+91*j,73,3);
-    }
-  }
-  for(let j=0;j<130;j++){
-    ctx.fillStyle=j%2?'#21372469':'#67833e5e';ctx.beginPath();
-    ctx.arc(rand()*384,154+rand()*159,6+rand()*22,0,Math.PI*2);ctx.fill();
-  }
-  const reflected=new T.CanvasTexture(reflection);reflected.colorSpace=T.SRGBColorSpace;
   group.add(new T.Mesh(new T.PlaneGeometry(2.207,4.151).translate(0,2.806,front).applyMatrix4(m),
-    new T.MeshLambertMaterial({map:reflected,opacity:.46,transparent:true,depthWrite:false})));
+    clearGlass(T,.4)));
 
   for(const y of [3.321,4.898])box(0,y,front,2.243,.106,.158,0x829592);
   box(0,3.457,front-.038,3.353,.176,.182,0xc6d0cb);

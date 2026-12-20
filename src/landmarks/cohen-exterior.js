@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // Harold Cohen Library. The high reading room and the two projecting wings
 // have different window grids, cornices and roofs. All dimensions in metres.
 import {line} from './exterior.js';
@@ -26,13 +27,6 @@ function finishes(T,{canvas,texture}){
     const sky=g.createLinearGradient(0,0,0,512);
     for(const [y,c] of [[0,'#647b94'],[.33,'#8eacbd'],[.68,'#4d6879'],[1,'#263542']])sky.addColorStop(y,c);
     g.fillStyle=sky;g.fillRect(0,0,128,512);
-    const y=211+rand()*168;
-    g.fillStyle='#463f4566';g.fillRect(0,y,128,512-y);
-    g.beginPath();g.moveTo(0,y);g.lineTo(128*rand(),y-46*rand());g.lineTo(128,y);g.fill();
-    for(let k=0;k<2;k++){
-      g.fillStyle='#20253055';g.fillRect(16+k*64,y+25,33,153);
-      g.fillStyle='#dfdfc439';g.fillRect(30+k*64,y+25,3,153);
-    }
     if(i%3!==0){
       const h=50+rand()*230;
       g.fillStyle='#ddd9b688';g.fillRect(0,0,128,h);
@@ -45,7 +39,7 @@ function finishes(T,{canvas,texture}){
     g.restore();
   }
   const finish=ctx=>new T.MeshLambertMaterial({map:texture(ctx),vertexColors:true});
-  return {stone:finish(stone),windows:finish(g)};
+  return {stone:finish(stone),windows:reflectPanes(finish(g))};
 }
 
 export function cohenExterior(T,model,materials,ring,shape){

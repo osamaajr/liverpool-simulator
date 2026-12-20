@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 import {seatFoundation} from './ashton-grade.js';
 // Northern district. The local x axis runs along each mapped elevation,
 // positive z faces the street. All bays and roof details are generated here.
@@ -48,11 +49,6 @@ export default function north(T,data,buildings){
     grad.addColorStop(.53,mirror?'#506d81':'#36444e');
     grad.addColorStop(1,mirror?'#2f424d':'#19202a');
     fill(grad,0,0,256,256);
-    for(let j=0;j<9;j++){
-      const y=121+random()*49;
-      fill('#16252e38',j*31,y,32,148);
-      for(let k=0;k<3;k++)fill('#fedcae33',j*31+k*10,y+10,5,11);
-    }
     if(i%4===1||i%4===3)for(let k=0;k<5+(i%4)*3;k++)fill('#e5dbbb63',0,k*6,256,4);
     for(let k=0;k<3;k++)if(random()<.42)fill('#fff1c676',12+random()*174,16+random()*50,48,3);
     const mull=i<4?'#ddd4bd':i<8?'#878582':'#263849';
@@ -72,7 +68,7 @@ export default function north(T,data,buildings){
   const mats={
     color:new T.MeshLambertMaterial({vertexColors:true}),
     masonry:new T.MeshLambertMaterial({vertexColors:true,map:texture(bond,true)}),
-    window:new T.MeshLambertMaterial({vertexColors:true,map:texture(glass)}),
+    window:reflectPanes(new T.MeshLambertMaterial({vertexColors:true,map:texture(glass)})),
     glass:new T.MeshBasicMaterial({transparent:true,depthWrite:false,color:0x6599ab,opacity:.28}),
     signs:new T.MeshBasicMaterial({map:texture(labels),alphaTest:.38})
   };

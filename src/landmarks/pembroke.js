@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 import {seatFoundation} from './ashton-grade.js';
 // Pembroke Place, Daulby Street and the university science buildings.
 // One textured draw per outline. Distances run along each wall, towards the street.
@@ -23,8 +24,6 @@ export default function pembroke(T,data,buildings){
     g.addColorStop(0,'#30495e');g.addColorStop(.56,k%2?'#6c8f9c':'#9abbca');g.addColorStop(1,'#2d404c');
     panes.push(tile(x,y,128,256));
     rect(x,y,128,256,k>5?'#ede3d1':'#273342');rect(x+6,y+6,116,244,g);
-    for(let l=0;l<6;l++)rect(x+6+l*19.3,y+133+random()*39,19.7,78,'#1c2f41a3');
-    rect(x+6,y+192,116,58,'#1b2e4290');
     if(k===1||k===7)for(let l=0;l<13;l++)rect(x+6,y+6+l*11,116,9,'#e6d0b5b9');
     if(k===4)rect(x+6,y+6,116,244,'#e1aa6e80');
     if(k>5){
@@ -39,7 +38,7 @@ export default function pembroke(T,data,buildings){
     ctx.fillText(name,512,y+34,993);return tile(0,y,1024,64);
   });
   const atlas=new T.CanvasTexture(sheet);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
-  const mat=new T.MeshLambertMaterial({vertexColors:true,map:atlas}),colors=new Map();
+  const mat=reflectPanes(new T.MeshLambertMaterial({vertexColors:true,map:atlas}), [[512,0,512,512]], .18),colors=new Map();
   let P,N,U,I,x0,z0,dx,dz,L,pad;
   function xyz(x,y,z){return [x0+x*dx-z*dz,y,z0+x*dz+z*dx]}
   function face(v,t,uv=blank){

@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 import {broadleafTexture} from '../planting.js';
 // Printed glass, blinds, campus signs and individually cut lettering.
 // Shared atlas, painted once when the two modernist buildings are created.
@@ -136,7 +137,6 @@ export function campusArt(T){
       rect(j,0,3,h,'#2f433c36');rect(j+3,0,3,h,'#fffffa51');
       rect(j,0,13,h,r()>.55?'#fffde61a':'#0c283211');
     }
-    for(let u=0;u<w;u+=54)rect(u,185+r()*42,54,145,'#29435024');
     poly([[0,0],[148,0],[0,277]],'#e2ffff27');
     if(i>2){
       rect(0,h-36,open,36,'#50626394');
@@ -147,7 +147,6 @@ export function campusArt(T){
     const light=a.createLinearGradient(0,0,0,h);
     light.addColorStop(0,'#243440');light.addColorStop(.53,'#87a7b1');light.addColorStop(1,'#283944');
     rect(0,0,w,h,light);
-    for(let j=0;j<9;j++)rect(j*40,223+r()*100,40,314,'#19303db6');
     for(let j=0;j<5;j++)rect(j*80,53,47,5,'#f6f4d696');
     poly([[166,0],[w,0],[0,h],[-110,h]],'#e3f8ff24');
   });
@@ -194,5 +193,6 @@ export function campusArt(T){
   });
   const shrub=new T.MeshLambertMaterial({map:broadleafTexture(r),vertexColors:true});
   shrub.userData.uv=true;
+  reflectPanes(decals, [[1680,0,360,492],[984,1164,1056,330]]);
   return materials={...surfaces(T),decals,art,shrub};
 }

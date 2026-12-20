@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // Footprint outlines from data/liverpool.json (OSM). Street elevations are
 // simplified. The detailed frontages face into the Quadrangle.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -897,12 +898,6 @@ export default function quad(T,buildings) {
     grad.addColorStop(.52,t===6?'#7aacc3':'#364957');
     grad.addColorStop(1,t===6?'#457f99':'#202932');
     fill(grad,0,0,256,384);
-    for(let i=0;i<9;i++){
-      const y=165+35*Math.sin(i*7.4+t*93);
-      fill('#1f2b393b',i*32,y,32,384-y);
-      fill('#fcf7d929',i*32+6,y+20,7,14);
-      fill('#fcf7d929',i*32+16,y+20,7,14);
-    }
     if(t===4 || t===1)for(let j=0;j<15;j++)fill('#ded7c96b',0,j*10,256,7);
     if(t===5)for(let j=0;j<9;j++)fill('#dfceae7f',0,j*10,256,9);
     if(t<3){
@@ -938,6 +933,7 @@ export default function quad(T,buildings) {
     vertexColors:true,transparent:true,opacity:.23,depthWrite:false})));
   for(const parts of [brick,detail,glazing]){
     const mat=new T.MeshLambertMaterial({vertexColors:true,map:parts===brick?map:parts===glazing?panes:null});
+    if(parts===glazing)reflectPanes(mat,[],.12);
     group.add(new T.Mesh(mergeGeometries(parts),mat));
     parts.forEach(g=>g.dispose());
   }

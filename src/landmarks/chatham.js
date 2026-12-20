@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // Chatham Street, Bedford Street South and Melville Grove. Each building uses
 // one batch. Its entrance positions follow mapped door nodes where available.
 import {rng} from '../geom.js';
@@ -29,11 +30,6 @@ function finishAtlas(T,rand){
     const g=c.createLinearGradient(0,0,25,255);
     g.addColorStop(0,'#2c4053');g.addColorStop(.52,j%2?'#7e929b':'#6688a0');g.addColorStop(1,'#374853');
     fill(0,0,128,256,g);
-    for(let k=0;k<5;k++){
-      const y=132+rand()*30;
-      fill(k*26,y,26,256-y,'#19263644');
-      for(let i=0;i<3;i++)fill(k*26+7,y+8+i*25,12,13,'#171d2834');
-    }
     if(j===2||j===5||j===7){
       for(let k=0;k<(j===5?27:8);k++)fill(2,k*8,122,7,'#e0d8c595');
     }
@@ -56,7 +52,7 @@ function finishAtlas(T,rand){
   });
   const tex=new T.CanvasTexture(sheet);
   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  return {brick,slate,white,sash,plaques,material:new T.MeshLambertMaterial({map:tex,vertexColors:true})};
+  return {brick,slate,white,sash,plaques,material:reflectPanes(new T.MeshLambertMaterial({map:tex,vertexColors:true}), [[0,512,1024,256]], .15)};
 }
 
 export default function chatham(T,data,buildings){

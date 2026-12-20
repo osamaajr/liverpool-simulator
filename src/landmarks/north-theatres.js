@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 // 311b, Sherrington. The two theatres have separate fan-shaped roofs.
 // The common foyer sits one level below the foot of the main stair tower.
 import {line,exterior} from './exterior.js';
@@ -84,17 +85,9 @@ function theatreArt(T){
     g.addColorStop(0,'#465b62');g.addColorStop(.37,'#7d9399');
     g.addColorStop(.55,'#434c54');g.addColorStop(1,'#1e2c39');
     a.fillStyle=g;a.fillRect(0,0,w,h);
-    for(let j=0;j<6;j++){
-      const y=105+Math.cos(j)*54;
-      a.fillStyle='#151b268a';a.fillRect(j*70,y,70,300);
-      for(let k=0;k<3;k++){
-        a.fillStyle='#e5dfca48';a.fillRect(j*70+19,y+20+80*k,31,50);
-      }
-    }
-    a.fillStyle='#d6e9f328';a.fill(new Path2D('M32 0 H160 L38 516 H-90 Z M185 0 H210 L88 516 H63 Z'));
     a.fillStyle='#fffbdcb0';a.fillRect(39,49,122,7);a.fillRect(237,68,64,5);
   });
-  const decals=new T.MeshLambertMaterial({vertexColors:true,map:base.texture(a),alphaTest:.4,side:T.DoubleSide});
+  const decals=reflectPanes(new T.MeshLambertMaterial({vertexColors:true,map:base.texture(a),alphaTest:.4,side:T.DoubleSide}), [[604,504,416,516]]);
   return {...base,art,decals};
 }
 

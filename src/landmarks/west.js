@@ -1,3 +1,4 @@
+import {reflectPanes} from './glazing.js';
 import {seatFoundation} from './ashton-grade.js';
 // Brownlow Street, the veterinary school and residences. Dimensions are
 // estimated from street photographs and fitted to the mapped footprints.
@@ -25,8 +26,6 @@ export default function west(T,data,buildings){
     rect(x,y,128,256,old?'#ded4c5':'#253343');
     gl.addColorStop(0,'#364254');gl.addColorStop(.42,k%2?'#92afbd':'#667988');gl.addColorStop(1,'#25303e');
     rect(x+8,y+8,112,240,gl);
-    for(let i=0;i<6;i++)rect(x+8+i*18.6,y+131+rnd()*35,19,79,'#1d2a397d');
-    rect(x+8,y+194,112,54,'#202d3f90');
     if(k%4===2)for(let i=0;i<12;i++)rect(x+8,y+8+i*12,112,10,'#d3cbb4cc');
     if(k%4===3)rect(x+8,y+8,112,240,'#eaaf6861');
     c.beginPath();c.moveTo(x+8,y+8);c.lineTo(x+120,y+8);c.lineTo(x+120,y+61);c.lineTo(x+8,y+143);
@@ -43,7 +42,7 @@ export default function west(T,data,buildings){
     c.fillStyle=i===5?'#2b3640':'#fff5de';c.fillText(name,512,y+35,1000);return tile(0,y,1024,67);
   });
   const atlas=new T.CanvasTexture(sheet);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
-  const mat=new T.MeshLambertMaterial({vertexColors:true,map:atlas});
+  const mat=reflectPanes(new T.MeshLambertMaterial({vertexColors:true,map:atlas}), [[512,0,512,512]], .18);
   const colors=new Map();
   let X,Z,U,V,L,P,A,C,I,pad;
   function align([x,z],[x2,z2]){
