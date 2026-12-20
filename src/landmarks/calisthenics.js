@@ -8,7 +8,7 @@ const pads=[[-14.9,-5.16],[-1.61,1.61],[5,10.04],[14.43,17.59]];
 export const gymPads=pads.map(([a,b])=>({rings:[[
   ...axis.xy(-2.8,a),...axis.xy(2.8,a),...axis.xy(2.8,b),...axis.xy(-2.8,b)
 ]]}));
-const trees=[[-1.48,-16.84],[-2,-3.4],[-1.94,3.51],[-1.62,11.45]];
+const trees=[[-1.48,-16.84],[-2,-3.4],[-1.94,3.51],[-1.62,10.86]];
 export const gymTrees=trees.flatMap(p=>axis.xy(...p));
 const pi=Math.PI,black=0x252b31,steel=0xcbd3d3,alloy=0x909ea4,sage=0xb0af8b,blue=0x1654bb;
 const left=-7.44,right=6.02,north=-18.4,south=17.72;
@@ -194,6 +194,19 @@ export function calisthenics(T,m){
     obstacle(0,0,2.38,1.06,2.52,2.3);
   });
   resistanceMachines(m);
+  // The low brick bed separates the south approach from the car park.
+  local(-9.43,18.98,-pi/2,()=>{
+    box(0,.195,0,7.4,.39,1.46,0x995e43);
+    for(let j=1;j<5;j++)box(0,.076*j,0,7.407,.009,1.468,0xc89675);
+    box(0,.424,0,7.49,.084,1.54,0x656266);
+    box(0,.514,0,7.25,.12,1.26,0x3a4c24);
+    obstacle(0,0,7.49,1.54,1.18);
+    const leaf=new T.IcosahedronGeometry(),rand=rng(433);
+    for(let i=0;i<24;i++)for(const z of [-.36,0,.36]){
+      solid(leaf,i*.306-3.52,.85,z,.41,.43+rand()*.08,.42,
+        [0x456729,0x537a2e,0x486d26,0x608333][Math.floor(rand()*4)]);
+    }
+  });
   // Column and hanging banner just outside the west edge of the ochre pad.
   local(-2.99,16.1,0,()=>{
     post(0,3.1,0,.086,6.2,0x4f575c);

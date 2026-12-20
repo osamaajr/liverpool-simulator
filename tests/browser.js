@@ -44,6 +44,36 @@ try {
   await page.keyboard.press('r');
   const [, startX, startZ] = stops.find(([label]) => label === 'The Quadrangle');
   await checkLocation(startX, startZ);
+  await page.keyboard.press('m');
+  await page.fill('#search', 'calisthenics');
+  await page.keyboard.press('Enter');
+  await checkLocation(100.52,213.81,.5);
+  const gym=await page.evaluate(()=>{
+    const p=window.toolkit.player;
+    const key=(code,type='keydown')=>dispatchEvent(new KeyboardEvent(type,{code}));
+    function walk(x,z,yaw,metres){
+      p.go(x,z);p.look(yaw,0);key('KeyW');
+      for(let i=0;i<Math.round(60*metres/3.45);i++)p.update(1/60);
+      key('KeyW','keyup');
+      return Math.hypot(p.pos.x-x,p.pos.z-z);
+    }
+    const south=Math.PI-.081;
+    const paths=[walk(103.2,190,south,35),walk(94.15,190,south,35)];
+    const below=walk(96.94,211,south,6);
+    const blocked=walk(98.34,195.3,south,3);
+    const seats=[[94.25,222.4],[98.66,194.43]].map(([x,z])=>{
+      p.go(x,z);
+      const start=p.pos.clone();
+      key('KeyE');key('KeyE','keyup');p.update(1/60);
+      const seated=p.state.activity;
+      key('KeyE');key('KeyE','keyup');p.update(1/60);
+      return seated==='bench'&&!p.state.activity&&p.pos.distanceTo(start)<.01;
+    });
+    return {paths,below,blocked,seats};
+  });
+  assert.ok(gym.paths.every(d=>d>34.5),JSON.stringify(gym));
+  assert.ok(gym.below>5.8 && gym.blocked<1,JSON.stringify(gym));
+  assert.deepEqual(gym.seats,[true,true]);
   // Exercise the actual merged furniture and scooter instances in the offline build.
   const interactions=await page.evaluate(()=>{
     const p=window.toolkit.player;
