@@ -2,6 +2,15 @@
 // simplified. The detailed frontages face into the Quadrangle.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+const harrison=[-44.2,25.7,-48.3,18.7,-58.2,19.7,-58.3,13,-79.8,14.1,-110.2,3.3,-111.5,-2.9,-48.8,-3.8,-20.5,-5.7,-16.2,22.4];
+const engineering=11.04, opening=3.48, spring=3.72, entryHeight=spring+opening/2;
+// Follow the same angled jambs down to the recessed glass in the walking mesh.
+export const engineeringGround=[...harrison.slice(0,-2),
+  ...[[1,0],[1,-.48],[-1,-.48],[-1,0]].flatMap(([side,z])=>{
+    const x=engineering+side*opening/2,d=Math.hypot(4.3,28.1);
+    return [-16.2+(-4.3*x+28.1*z)/d,22.4-(28.1*x+4.3*z)/d];
+  }),...harrison.slice(-2)];
+
 // The reveals and the lobby behind each set of doors have actual depth.
 // The entrance glass is batched separately to keep the views through it.
 export function lobby(box,pane,x,base,z,w,h,metal=0x40545d) {
@@ -35,7 +44,7 @@ export function lobby(box,pane,x,base,z,w,h,metal=0x40545d) {
   for(let i=1;i<=3;i++)block(0,.047,-.5*i,w,.008,.012,0x444342);
   block(0,.055,-.31,1.48,.013,.59,0x292c2a);
   // Doors, sidelights, transom bars, kick plates and raised pulls.
-  const width=Math.min(w*.34,1.03);
+  const width=Math.min(w*.34,w===opening?1.16:1.03);
   pane(x,base+h*.5,z,w,h);
   for(const at of [-w*.5,-width,0,width,w*.5])block(at,h/2,.024,.078,h,.12,metal);
   for(const y of [.11,2.2,h-.02])block(0,y,.024,w,.116,.12,metal);
@@ -166,8 +175,8 @@ export default function quad(T,buildings) {
       box(x+sign*w/4,y+h/2,z-d/2,Math.hypot(w/2,h)+.22,.2,d+.44,slate,0,-sign*Math.atan2(h,w/2));
   }
   function windowBay(x,y,w,h,n=2,rows=3,c=terra,z=.12){
-    box(x,y,z,w+.28,h+.28,.18,c);
-    lights(x,y,w,h,z+.117,3+Math.abs(Math.round((x+y)*3.76))%3);
+    box(x,y,(z+.08)/2,w+.28,h+.28,z+.14,c);
+    lights(x,y,w,h,z+.114,3+Math.abs(Math.round((x+y)*3.76))%3);
     box(x,y+h/2+.12,z+.06,w+.37,.12,.19,c);
     box(x,y-h/2-.12,z+.08,w+.43,.16,.38,c);
     for(let i=1;i<n;i++)box(x-w/2+w*i/n,y,z+.15,.08,h,.055,c);
@@ -227,7 +236,7 @@ export default function quad(T,buildings) {
     box(x,y+.06,z+.062,.059,.012,.02,0x43e0b6);
     for(const side of [-1,1])box(x+side*.04,y-.07,z+.058,.044,.051,.021,ivory);
   }
-  function oakDoors(x,z,c){
+  function oakDoors(x,z,c,steps=true){
     for(const s of [-1,1]){
       const at=x+s*.59;
       for(const y of [.76,2]){
@@ -243,8 +252,10 @@ export default function quad(T,buildings) {
       box(x+s*1.52,1.41,z,.54,2.82,.72,stone);
       for(let k=0;k<6;k++)box(x+s*1.54,.24+.463*k,z+.34,.59,.438,.097,stone);
     }
-    for(let i=0;i<3;i++)box(x,.038+i*.072,z+.65-i*.149,3.64-i*.2,.074,1.42-i*.3,0xbeb3a1);
+    if(steps){
+      for(let i=0;i<3;i++)box(x,.038+i*.072,z+.65-i*.149,3.64-i*.2,.074,1.42-i*.3,0xbeb3a1);
     blocker(x,(z+1.28)/2,3.61,z+1.28,.22);
+    }else box(x,.035,z,3.61,.07,1.12,stone);
     accessPanel(x+1.52,1.41,z+.45);
   }
 
@@ -270,8 +281,8 @@ export default function quad(T,buildings) {
   }
 
   // Harrison Hughes and the Walker frontage share this continuous elevation.
-  mass([-44.2,25.7,-48.3,18.7,-58.2,19.7,-58.3,13,-79.8,14.1,-110.2,3.3,-111.5,-2.9,-48.8,-3.8,-20.5,-5.7,-16.2,22.4],
-    11.5,0x995947,[-16.2,22.4],[-20.5,-5.7],[],[[8,10.85,2.78,4.86]]);
+  mass(harrison,
+    11.5,0x995947,[-16.2,22.4],[-20.5,-5.7],[],[[8,engineering,opening,entryHeight]]);
   roof(4.2,13);
   for(const x of [2.5,5.5]) {
     box(x,14,-6,1.05,6,1.05,red,0,0,true);
@@ -283,21 +294,23 @@ export default function quad(T,buildings) {
     for(const side of [-1,1])box(x+side*(w/2-.16),6.2,.4,.42,12.6,.35,c,0,0,true);
   }
   for(let j=0;j<5;j++) {
-    const x=1.5+j*1.5;
+    const x=[2.22,3.32,4.64,6,7.1][j];
     windowBay(x,2.8,.87,3.1,2,5,terra,.52);
     arch(x,4.4,.43,terra,.61,glass);
   }
   for(const x of [2.7,6.3])windowBay(x,7,1.6,3.45,2,2,terra,.52);
   for(const x of [2.65,4.5,6.35])windowBay(x,11.5,1.45,3.15,2,2,terra,.52);
   for(const y of [5,9.3,13.55])box(4.5,y,.46,y>13?7.62:9,.18,.38,terra);
-  windowBay(4.5,14.85,1.7,1.35,2,4,terra,.5);
+  for(const side of [-1,1])windowBay(4.5+side*.49,14.85,.64,1.35,1,4,terra,.5);
+  for(const [label,y] of [['WALKER',3.13],['BUILDING',2.83]])
+    nameplate(label,1,y,1.31,.45,'#eee9de',.219);
   for(const y of [7.35,11.03])oriel(W-4.2,y,3.82,2.88,.48,0xbcaa95);
   box(W-4.2,12.98,.71,5.31,.24,1.61,slate,.18);
-  lamp(10.85,6.32,.23);lamp(W-.72,4.69,.51);
+  lamp(engineering,6.47,.04);lamp(W-.72,4.69,.51);
   windowBay(W-4.2,2.6,1.86,1.71,3,3,0xb19a83,.55);
   for(let j=0;j<3;j++){
-    const x=10.85+j*3.56;
-    stoneArch(x,3.45,1.39,.52,0x754137);
+    const x=[engineering,14.94,18.38][j];
+    stoneArch(x,j?3.45:spring,j?1.39:opening/2,.52,0x754137);
     if(j){
       arch(x,3.45,1.39,ink,.16,glass);
       windowBay(x,2.53,2.68,1.72,3,2,0x674b44);
@@ -308,23 +321,23 @@ export default function quad(T,buildings) {
     windowBay(x,8,1.92,2.95,3,3,0x705348);
     box(x,12.25,-.85,2.33,1.9,2.3,red);
     windowBay(x,12.27,1.61,1.43,2,1,0x7e6456,.29);
-    gable(x,13.2,2.55,1.18,slate,3,.35);
+    add(new T.ConeGeometry(1.93,1.35,4).rotateY(Math.PI/4).translate(x,13.875,-.85),slate);
   }
   box(14.4,10.42,.17,10.8,.23,.6,0x76584a);
-  nameplate('HARRISON HUGHES BUILDING',14.4,5.58,10,.35);
+  nameplate('HARRISON HUGHES BUILDING',14.54,6.04,10,.034,'#fff7ed',.54);
   for(const x of [1.5,3,4.5,6,7.5]) {
     const h=4.3-Math.abs(4.5-x)*1.1;
     box(x,13.65+h/2,.51,.13,h,.13,terra);
     box(x,13.65+h,.51,.21,.28,.24,terra);
   }
   for(const x of [9.03,19.79,W-.35])box(x,5.74,.53,.13,11.48,.15,ink);
-  lobby(box,pane,10.85,.02,-.4,2.76,4.81,0x353f47);
-  box(10.85,.022,.19,2.68,.035,1.1,0x433f39);
-  box(10.85,3.45,-.32,2.79,.064,.08,0x29383e);
-  for(const [text,y,w] of [['The',3.18,.46],['School of',2.9,1.17],['Engineering',2.62,1.47]]){
-    nameplate(text,10.85,y,w,-.28,'#ffffff',.229);
-  }
-  accessPanel(12.39,1.19,.79);
+  lobby(box,pane,engineering,.02,-.48,opening,entryHeight-.02,0x28373a);
+  box(engineering,.023,.41,opening,.046,1.86,0x857e72);
+  box(engineering,.052,.06,2.36,.018,.93,0x383738);
+  box(engineering,spring,-.426,opening,.085,.092,0x29383e);
+  for(const [text,y,w] of [['The',3.43,.55],['School of',3.08,1.49],['Engineering',2.73,1.93]])
+    nameplate(text,engineering,y,w,-.383,'#ffffff',.302);
+  accessPanel(engineering+opening/2+.18,1.19,.74);
   box(8.58,1.73,.53,.65,.78,.11,0x1d3765);
   for(const y of [1.84,1.66,1.49])box(8.58,y,.6,.53,.031,.015,ivory);
 
@@ -433,7 +446,7 @@ export default function quad(T,buildings) {
       }
     }
   }
-  nameplate('WALKER BUILDING',W-4.92,5.86,3.63,.81);
+
 
   // Ashton: pale classical entrance, rusticated stone base and tall sash windows.
   mass([52.6,-24.2,55.8,19.2,36.4,20.6,35.5,8.2,31.7,8.5,29.4,-22.5],
@@ -459,7 +472,9 @@ export default function quad(T,buildings) {
   }
   box(mid,1.37,.86,2.38,2.74,.3,0x8c4821);
   arch(mid,2.74,1.19,ivory,1,0x8c4821);
-  oakDoors(mid,1.05,0x723214);
+  oakDoors(mid,1.05,0x723214,false);
+  box(mid-2.22,1.61,.895,.5,.65,.13,0x25406b);
+  for(let i=0;i<4;i++)box(mid-2.22,1.71-i*.08,.97,.36,.024,.03,ivory);
   blocker(mid,.53,10.2,1.03);
   windowBay(mid,8.89,3.1,5.65,5,7,ivory,.95);
   gable(mid,12,4.57,1.35,stone,1.41,1.54);
@@ -470,9 +485,12 @@ export default function quad(T,buildings) {
     box(mid,15.97+s*.797,1.47,5.43,.109,.156,ivory);
     box(mid+s*2.547,15.97,1.47,.104,1.48,.141,ivory);
   }
-  nameplate('ASHTON BUILDING',mid,15.97,4.52,1.467,'#76563f',.392);
-  for(let j=0;j<18;j++)box(mid-4.2+j*.49,19.55,.98,.14,1,.14,ivory);
-  box(mid,20,1,9,.18,.49,stone);
+  box(mid,4.89,1.03,4.54,.79,1.07,stone);
+  nameplate('ASHTON BUILDING',mid,4.92,3.91,1.583,'#675747',.32);
+  box(mid,19,.59,10.48,.32,1.34,stone);
+  for(const offset of [-4.68,-2.1,2.1,4.68])box(mid+offset,19.58,.84,.63,1.17,.8,stone);
+  for(let j=0;j<18;j++)box(mid-4.2+j*.49,19.55,.98,.14,1.03,.14,ivory);
+  box(mid,20.1,.84,10.26,.18,.84,stone);
   for(const s of [-1,1])for(const offset of [2.14,4.89]){
     for(let k=-1;k<=1;k++)box(mid+s*offset+k*.15,9.45,1.28,.045,9.56,.045,0xbca989);
     for(let k=-1;k<=1;k++)box(mid+s*offset,14.2+k*.14,1.05,.85+k*.13,.095,1.12+k*.09,stone);
@@ -484,6 +502,8 @@ export default function quad(T,buildings) {
   // Window surrounds, scroll capitals, shield and rusticated entrance blocks.
   for(const sign of [-1,1]){
     const x=mid+sign*1.83;
+    box(x,5.85,1.46,.67,.23,.78,ivory);
+    box(x,11.99,1.39,.71,.21,.86,ivory);
     add(new T.CylinderGeometry(.19,.24,5.67,16).translate(x,8.94,1.51),ivory);
     for(const y of [5.94,6.11,11.72,11.92])box(x,y,1.48,.56,.155,.63,stone);
     for(const u of [2.14,4.89]){
@@ -497,6 +517,8 @@ export default function quad(T,buildings) {
     }
     lamp(mid+sign*12.28,5.63,.17);
   }
+  box(mid,12,1.04,4.61,.31,1.54,stone);
+  box(mid,13.65,1,.99,1.62,.98,stone);
   box(mid,5.46,1.07,4.74,.42,1.76,0x9e8971);
   box(mid,5.73,1.18,4.83,.15,1.77,ivory);
   for(let i=-5;i<=5;i++)box(mid+i*.372,12.12,1.53,.217,.195,.28,ivory);
@@ -513,7 +535,7 @@ export default function quad(T,buildings) {
   band(2.15,4.3,.18,stone);
   for(let j=1;j<9;j++)band(j*.47,.027,.19,0xa59380);
   for(const y of [4.45,14.2,17.88,18.24])band(y,.22,.53,stone);
-  box(centre,11.44,.33,24.1,13.93,.48,stone);
+  box(centre,11.44,.25,24.1,13.93,.64,stone);
   gable(centre,18.53,24.86,4.2,stone,4,.87);
   for(let j=0;j<69;j++)box((j+.5)*W/69,17.55,.56,.3,.34,.39,stone);
   for(let j=-4;j<=4;j++){
@@ -530,7 +552,7 @@ export default function quad(T,buildings) {
   }
   for(let j=0;j<6;j++){
     const x=centre+(j-2.5)*4.59;
-    box(x,9.36,.83,1.24,9.53,.51,stone);
+    box(x,9.36,.73,1.24,9.53,.72,stone);
     for(let k=-3;k<=3;k++)box(x+k*.16,9.33,1.1,.054,8.63,.07,0xbfaf99);
     for(const y of [4.61,4.93,13.78,14.08])box(x,y,.88,1.56,.26,.79,ivory);
     box(x,15.98,.58,1.41,3.19,.28,ivory);
@@ -559,7 +581,7 @@ export default function quad(T,buildings) {
   band(5.91,.18,.76,terra);
   for(let i=0;i<56;i++){
     const x=(i+.5)*W/56;
-    box(x,11.58,.13,.29,.65,.15,ink);
+    box(x,11.58,.063,.29,.65,.17,ink);
     box(x,11.26,.18,.39,.12,.24,terra);
   }
   for(let j=0;j<9;j++){
@@ -571,9 +593,6 @@ export default function quad(T,buildings) {
       }
       box(x,15.3,.58,.18,2.35,.22,terra);
       box(x,16.58,.58,.3,.35,.3,terra);
-    }else {
-      box(x,8.7,.36,.19,5.09,.19,terra);
-      box(x,3,.34,.19,4.64,.19,terra);
     }
   }
 
@@ -588,7 +607,7 @@ export default function quad(T,buildings) {
     if(bay){
       box(x,8,.27,4,16,.67,red,0,0,true);
       gable(x,16,4.56,3.07,red,6,.64);
-      windowBay(x,16.48,1.35,1.02,3,1,stone,.76);
+      oculus(x,16.89,.53,.66);
       for(const s of [-1,1]){
         box(x+s*1.81,8,.66,.29,16,.26,terra);
         box(x+s*1.81,16.22,.66,.38,.59,.37,terra);
@@ -621,35 +640,71 @@ export default function quad(T,buildings) {
   lamp(gx,7.16,.31);lamp(.32,3.64,.35);
   // George Holt: leave the mapped footway open below Ashton Street arch.
   mass([38.5,-32.15,37.9,-37.6,29.3,-36.8,29.5,-34.9,18.3,-33.8,15.6,-61.1,36.5,-63.1,36.6,-60.7,49.8,-61.9,52,-33.45],
-    16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[8,9]);
+    16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[2,8,9]);
   roof(4.46,14);
-  box(5.5,10,.1,5.77,20,1,red,0,0,true);
-  add(new T.ConeGeometry(4.15,6.8,4).rotateY(Math.PI/4).translate(5.5,23.4,-2.3),slate);
-  for(const y of [4.78,10.44,16.21])band(y,.33,.78,stone);
-  for(const x of [1.48,5.5,9.69])for(const y of [2.62,7.68,13.1])windowBay(x,y,2.02,2.89,2,3,terra,.69);
-  windowBay(5.5,18.32,4.72,2.03,5,1,stone,.69);
-  box(5.5,19.89,.52,5.93,.31,.34,stone);
-  arch(5.5,14.55,1.39,stone,.88);
-  box(5.5,26.85,-2.3,.086,1.97,.086,ink);
-  for(const x of [1.49,9.67])gable(x,16.31,3.12,2.4,red,4,.13);
-  for(const y of [7.72,13.07])oriel(1.51,y,2.12,2.91,.79,stone);
-  nameplate('GEORGE HOLT BUILDING',6.32,4.142,6.42,.923);
-  lamp(6.35,5.26,.653);
-  // Recessed, striped doorway to the right of the tower.
-  align([29.3,-36.8],[37.9,-37.6]);
-  for(const y of [1.07,3.45,5.43,10.28,15.91])band(y,.18,.29,stone);
-  const door=3.13;
-  box(door,1.54,.34,3.59,3.08,.48,0x442b26);
-  arch(door,3.07,1.77,stone,.62,0x22413c);
-  for(let j=0;j<17;j++)add(new T.RingGeometry(1.79,2.37,4,1,j*Math.PI/17,.183)
-    .translate(door,3.07,.812),j%2?stone:terra);
-  for(const t of [-1,1]){
-    for(let j=0;j<8;j++)box(door+t*2.08,.19+j*.384,.37,.61,.381,.898,j%2?stone:terra);
-    lights(door+t*.854,1.886,1.36,1.72,.624,4);
-    box(door+t*.14,1.16,.704,.05,.5,.09,stone);
+  function oculus(x,y,r,z){
+    add(new T.CircleGeometry(r,24).translate(x,y,z+.03),glass);
+    add(new T.TorusGeometry(r,.107,7,24).translate(x,y,z+.06),stone);
+    for(const a of [0,Math.PI/2])box(x,y,z+.07,r*2,.05,.079,ink,0,a);
   }
-  nameplate('PHYSICS LABORATORY',door,3.58,2.46,.816,'#e8d39c',.19);
-  blocker(door,.36,4.76,.74);
+  function stripedArch(x){
+    const r=1.77,y=3.07;
+    arch(x,y,r,terra,.57,0x23433e);
+    for(let j=0;j<17;j++){
+      const a=j*Math.PI/17,b=(j+1)*Math.PI/17,shape=new T.Shape();
+      shape.absarc(0,0,r+.6,a,b,false);
+      shape.absarc(0,0,r,b,a,true);
+      shape.closePath();
+      add(new T.ExtrudeGeometry(shape,{depth:.88,bevelEnabled:false,curveSegments:3})
+        .translate(x,y,-.06),j%2?stone:terra);
+    }
+    for(const t of [-1,1])for(let j=0;j<8;j++)
+      box(x+t*2.07,.192+j*.384,.37,.6,.384,.9,j%2?stone:terra);
+    box(x,y,.53,3.55,.12,.34,stone);
+    blocker(x,.36,4.76,.82);
+  }
+  // The projecting laboratory bay sits above the left glazed arch.
+  const bayX=3.08,tower=8.62;
+  stripedArch(bayX);
+  windowBay(bayX,1.66,3.2,2.54,4,2,stone,.31);
+  box(bayX,10.8,.24,5.6,10.68,.64,red,0,0,true);
+  gable(bayX,16.14,5.74,3.81,red,8,.57);
+  for(const s of [-1,1]){
+    windowBay(bayX+s*1.19,14.28,1.46,2.57,2,2,stone,.62);
+    box(bayX+s*.91,17.86,.59,1.95,.16,.23,stone);
+  }
+  oriel(bayX,8.6,3.8,3.9,.55,stone);
+  for(const y of [5.57,6.27,10.97])box(bayX,y,.62,5.65,.28,1.81,stone);
+  for(let j=-3;j<=3;j++)box(bayX+j*.77,5.94,.85,.34,.61,1.19,terra);
+  for(let j=-14;j<=14;j++)box(bayX+j*.185,11.56,1.38,.052,1,.052,ink);
+  box(bayX,12,1.38,5.31,.073,.09,ink);
+  // Continuous tower returns carry the four-sided roof and the belfry.
+  box(tower,10,-1.72,5.2,20,5.2,red,0,0,true);
+  for(const y of [4.66,10.49,15.76,19.89])box(tower,y,-1.72,5.47,.32,5.47,stone);
+  for(const y of [2.26,7.59,12.84])windowBay(tower,y,y<4?2.94:2,2.77,y<4?3:2,2,stone,.96);
+  arch(tower,14.22,1,stone,1.08,glass);
+  windowBay(tower,17.97,3.86,2.47,4,1,stone,.96);
+  nameplate('GEORGE HOLT BUILDING',tower,5.38,4.69,.907,'#f4dfbd',.276);
+  blocker(tower,.46,5.2,.92);
+  add(new T.ConeGeometry(4.16,6.8,4).rotateY(Math.PI/4).translate(tower,23.4,-1.72),slate);
+  box(tower,26.85,-1.72,.086,1.97,.086,ink);
+  align([29.3,-36.8],[37.9,-37.6]);
+  const door=W/2;
+  for(const y of [1.07,5.63,10.28,15.91])band(y,.18,.29,stone);
+  gable(door,16.31,5.46,3.42,red,6,.28);
+  oculus(door,17.24,.51,.29);
+  for(const y of [7.92,13.1]){
+    windowBay(door,y,3.15,3.18,3,2,stone,.19);
+    for(const t of [-1,1])windowBay(door+t*3.16,y,1.63,2.66,2,2,stone,.15);
+  }
+  box(door,1.54,.24,3.55,3.08,.52,0x593223);
+  stripedArch(door);
+  for(const t of [-1,1]){
+    lights(door+t*.854,1.886,1.36,1.72,.507,4);
+    box(door+t*.14,1.16,.556,.05,.5,.11,stone);
+    box(door+t*.856,.54,.53,1.38,.64,.08,0x74422c);
+  }
+  accessPanel(door-2.69,1.4,.05);
   align([52,-33.45],[49.8,-61.9]);
   const entry=W/2;
   roof(4.02,13.4);

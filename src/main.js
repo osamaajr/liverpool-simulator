@@ -9,6 +9,7 @@ import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
 import {alsopCut} from './landmarks/alsop-passage.js';
 import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
+import power,{ids as powerIds} from './landmarks/energy-centres.js';
 import medicine,{ids as medicalIds} from './landmarks/medicine.js';
 import dentistry,{ids as dentalIds} from './landmarks/dentistry.js';
 import theatres,{ids as theatreIds} from './landmarks/north-theatres.js';
@@ -62,7 +63,7 @@ async function start(){
   const ids=['w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',
-    ...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
+    ...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
     ...westIds,...villageIds,...northIds,...southIds,...centralIds
   ];
   // The mapped footprint supports a walkable plaza beneath the cathedral.
@@ -86,7 +87,7 @@ async function start(){
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
   const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees]),crypt=cathedral(plot,buildings);
   const east=ashton(data,buildings);
-  const districts=[medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
+  const districts=[power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
     .map(build=>build(T,data,buildings,heightAt));
   features.add(scienceWalk(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);

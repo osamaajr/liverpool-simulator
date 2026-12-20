@@ -1,3 +1,4 @@
+import {engineeringGround} from './landmarks/quad.js';
 import {gardenPaths} from './landmarks/square.js';
 import {libraryPaving} from './landmarks/sydney-jones.js';
 import {world,kiosk,westWing,eastWing,walkPaving,station,offset} from './landmarks/chatham-plan.js';
@@ -17,8 +18,21 @@ import {court,street as streetPath,shop,studio,well,foundationGround} from './la
 import {pleasantArt} from './landmarks/pleasant-art.js';
 import {surface} from './garden.js';
 
+// Hardstanding under the clinical wings, in the service yards and around
+// both bends in Ashton Street. The road paint is drawn over these areas.
+const medicalPaving=[
+  [-67,-261,50,-250,58,-240,78,-231,101,-207,56,-195,33,-204,-64,-240],
+  [28,-216,60,-201,71,-76,77,-59,49,-50,46,-68,17,-79,22,-129,27,-135],
+  [65,-92,173,-101,171,-65,126,-60,66,-59],
+  [70,-167,108,-175,110,-102,72,-91],
+  [-113,-71,-111,-93,-53,-90,-51,-71],
+  [13,-122,30,-121,27,-84,9,-83],
+  [27,-186,40,-188,45,-159,31,-158],
+  [-85,-280,52,-266,52,-246,-85,-253]
+].map(ring=>({k:'paving',rings:[ring]}));
+
 export function openPassages(data){
-  const wings={
+  const wings={w264210365:[engineeringGround],
     w42729055:[westWing,eastWing].map(r=>world(r).flat()),
     w1422149746:[world(kiosk).flat()],
     w193390738:[foundationGround],w42729397:alsopGround,w42729264:mathsGround,
@@ -41,8 +55,8 @@ export function openPassages(data){
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
-    paths:[...data.paths,...gardenPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
+    areas:[...medicalPaving,...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    paths:[...data.paths.map(p=>p.name==='Ashton Street'&&p.k==='road'&&p.p[0]!==57.9?{...p,w:6.6}:p),...gardenPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
   if(x>180&&x<260&&z>111&&z<380){
@@ -59,7 +73,18 @@ export function streetName(x,z){
   if (x>37 && x<54 && Math.abs(z+30)<4) return 'Ashton Arch';
   if (x>54 && x<61 && z>26 && z<38) return 'Victoria Gallery & Museum';
   if (x>78 && x<124 && z>30 && z<44) return 'Brownlow Hill';
-  if (x>52 && x<78 && z<43 && z>-230) return 'Ashton Street';
+  if (z<-60){
+    if (z<-238&&z>-251&&x>19&&x<47) return 'School of Dentistry';
+    if (z<-242&&z>-255&&x>-32&&x<1) return 'Liverpool University Dental Hospital';
+    if (x>29&&x<43&&z<-183&&z>-204) return 'Cedar House · School of Medicine';
+    if (x>51.8&&x<58&&z<-175&&z>-196) return 'Sherrington Lecture Theatres';
+    if (x>53&&x<60&&z<-155&&z>=-175) return 'Sherrington · Medical School';
+    if (x>115&&x<135&&z>-78) return 'Nuffield Wing';
+    if (x>-78&&x<100&&Math.abs(z+235.6-.117*x)<8) return 'Pembroke Place';
+    if (x>14&&x<48&&Math.abs(z+81.2)<4.4) return 'Dover Street';
+    if (z>-225&&Math.abs(x-63.47-z*.084)<9.6) return 'Ashton Street';
+  }
+  if (x>52 && x<78 && z<43 && z>-68) return 'Ashton Street';
   if (x>-14 && x<-4 && z>32 && z<49) return 'Victoria Building';
   if (z>45 && z<90 && Math.abs(z-57+x*.116)<13) return 'Brownlow Hill';
   if (x>57 && x<119 && z>49 && z<109) return 'University Square';

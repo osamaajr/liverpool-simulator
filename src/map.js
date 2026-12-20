@@ -4,12 +4,12 @@ import {closest, inside} from './geom.js';
 const pi=Math.PI;
 export const stops=[
  ['The Quadrangle',5,-26,pi+.185,.14,'Victoria Building clock tower'],
- ['Harrison Hughes',-10,6,1.95,.15,'Engineering'],
+ ['Harrison Hughes',-8,10,1.71,.18,'Engineering'],
  ['Victoria Arch',-10.7,26,pi+.113,.12,'Brownlow Hill bridge'],
  ['Brownlow Hill',9,56,pi-.75,.02,'shops'],
  ['Harold Cohen Library',57.52,-27.535,-1.4923,.213,'Ashton Street HCL'],
  ['Guild of Students',63,63,3.61,.322,'Reilly Building Gilmour Hall'],
- ['Digital Innovation Facility',-94,-92,pi+.48,.19,'DIF'],
+ ['Digital Innovation Facility',-94,-92,pi+.48,.19,'DIF digital engineering 817'],
  ['Waterhouse Buildings',-57,-108,.22,.13],
  ['Foresight Centre',-41,-239,3.35,.16],
  ['Sherrington Lecture Theatres',43,-188.7,-2.02,.24,'Sherrington Building 311b Lecture Theatre 1 and 2 SLT Ashton Street'],
@@ -34,13 +34,18 @@ export const stops=[
 ];
 // Additional landmarks use small points on the map and full directory entries.
 const more=[
+ ['Energy Centre',53.66,-84.72,1.01,.174,'415 CHP Combined Heat and Power Plant Dover Street'],
+ ['Victorian Boiler House',53.78,-127.15,.896,.205,'357 former Royal Infirmary chapel'],
+ ['Dover Street',42.41,-81.36,1.485,.055,'Ashton Street Waterhouse'],
+ ['Brodie · School of Engineering',-62.5,-36.6,1.81,.292,'233 Brodie Tower engineers'],
+
  ['School of Medicine',47.15,-178.96,1.07,.226,'Cedar House 360 Ashton Street MBChB Liverpool School of Medicine'],
  ['Sherrington · Medical School',44.8,-160.2,-1.125,.176,'311a Ashton Street Sherrington reception'],
  ['Nuffield Wing',124.05,-64.86,-.088,.173,'Sherrington 311d Physiology 311f'],
  ['School of Dentistry',26.12,-229.75,-.116,.157,'Liverpool Dental School BDS Pembroke Place'],
  ['Special Care Dentistry',-62,-299,-1.45,.15,'Daulby Street'],
  ['Ashton Street · downhill',58.72,-60.73,.084,.027,'Harold Cohen Library HCL north campus Dover Street to Pembroke Place'],
- ['Sherrington · ramp',52.61,-200.54,-2.92,.093,'step free 311b'],
+ ['Sherrington · ramp',54.28,-199.01,-3.047,.093,'step free 311b'],
  ['Pembroke Place',46.23,-222.59,.74,.107,'Ashton Street crossing'],
  ['Library Plaza',202,480,-.34,.14,'Sydney Jones Grove Wing Chatham Street'],
  ['Sydney Jones · ramp',215.91,470.25,-.094,.085,'step free Abercromby Wing'],
@@ -92,7 +97,7 @@ const more=[
  ['Ashton Street',66.87,46.49,.024,.202,'Quadrangle entrance green scooters banners Brownlow Hill'],
  ['Electrical Engineering · Brownlow Hill',78.69,44.21,-.897,.21,'EEE Brownlow Hill frontage scooter parking'],
  ['Electrical Engineering',69.25,20.485,-1.53,.093,'EEE Electronics 235 Ashton Street Electrical Lecture Theatre ELT Block A'],
- ['Walker Building',-43,64,.17,.1],['Metropolitan Cathedral',-69.39,73.37,2.797593,.29,'church Lutyens crypt Brownlow Hill'],
+ ['Walker Building',-43,64,.17,.1,'School of Engineering Active Learning Labs'],['Metropolitan Cathedral',-69.39,73.37,2.797593,.29,'church Lutyens crypt Brownlow Hill'],
  ['Cathedral Steps',-58.117,90.03,1.226796,.17,'piazza outdoor altar crypt stairs'],
  ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],['Guild Reception',33.17,116.86,-1.987,.167,'Students Union'],['Tesco Express',-32.5,61.2,pi+.25,.087],
  ['Greggs',-16.3,58.2,pi+.32,.07],['Subway',-8,57.2,pi+.33,.07],
