@@ -59,3 +59,5 @@ The map is embedded as `window.campusData` in the standalone file and stored in 
 Three.js r170 and the supplied toolkit use the MIT licence. Barlow and Barlow Condensed use the OFL. See [LICENSE](LICENSE) and [vendor](vendor/). Map data is adapted from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 
 This unofficial study uses the university logo from its [website](https://www.liverpool.ac.uk/). No permission to publish the logo has been obtained. Review the [university’s terms](https://www.liverpool.ac.uk/legal/website-terms-and-conditions/) before distribution. See [design and sources](DESIGN.md).
+
+North campus elevations use the [Environment Agency’s terrain and surface data](DESIGN.md#street-levels) under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). © Environment Agency copyright and/or database right 2022. All rights reserved.
