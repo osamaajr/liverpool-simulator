@@ -112,7 +112,11 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   });
   finish('Ashton Street · parked cars',108);
   for(const [j,x] of [-76,-73,-67,-64,-60].entries())
-    parked(x,-82.29+.088*x,-pi/2-.088+(j%2)*pi,cars[j+1],j%2===0);
+    parked(x,-78.67+.088*x,-pi/2-.088+(j%2)*pi,cars[j+1],j%2===0);
+  for(let i=0;i<8;i++){
+    const x=-77.55+3*i,z=-78.67+.088*x;
+    stripe([x+.21,z-2.34],[x-.21,z+2.34],.078,white);
+  }
   finish('Dover Street · parked cars',102);
 
   // Contrasting paving along the Energy Centre with a strip of planting.
