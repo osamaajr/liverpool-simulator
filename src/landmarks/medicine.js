@@ -118,8 +118,10 @@ export default function medicine(T,data,buildings,heightAt){
   }
   // Each tread and ramp shares its top triangles with the walking surface.
   // Corners are in facade coordinates, measured up from the entrance datum.
-  function apron(frame,base,a,b,c,d,y0,y1=y0,far0=y0,far1=y1,col=0xb3aba0,material,end=d,start=c){
-    const corners=[[a,c,y0],[a,d,far0],[b,end,far1],[b,start,y1]];
+  function apron(frame,base,a,b,c,d,y0,y1=y0,far0=y0,far1=y1,col=0xb3aba0,material){
+    patch(frame,base,[[a,c,y0],[a,d,far0],[b,d,far1],[b,c,y1]],col,material);
+  }
+  function patch(frame,base,corners,col,material){
     walk.band(steps,...corners.map(([x,z,y])=>{
       const [X,Z]=frame.xy(x,z);
       return [X,y+base,Z];
@@ -151,7 +153,7 @@ export default function medicine(T,data,buildings,heightAt){
     box(x+w/2+.095,y+1.16,z+.065,.14,.215,.113,iron);
     box(x+w/2+.095,y+1.19,z+.127,.086,.029,.009,0x8cd8a3);
   }
-  const district={m,mat,tile,wall,at,ground,apron,doorway};
+  const district={m,mat,tile,wall,at,ground,apron,patch,doorway};
   for(const rec of buildings.records){
     if(rec.id===ids[0]){
       cedarHouse(T,district,rec);

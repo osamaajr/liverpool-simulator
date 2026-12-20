@@ -1,6 +1,7 @@
 // Follows the two mapped bends in Ashton Street from the top of the
 // pedestrian precinct to Pembroke Place. Distances are in world metres.
 import {line,exterior} from './exterior.js';
+import {ashtonRoad,westKerb,cedarTangent,cedarBend} from './ashton-plan.js';
 import {surfaces} from './surfaces.js';
 import {rng} from '../geom.js';
 
@@ -36,17 +37,24 @@ export default function ashtonNorth(T,data,buildings,heightAt){
       if(i)indices.push(k-2,k-1,k,k,k-1,k+1);
     }
   }
-  function kerb(edge,a,b,side){
+  function kerb(edge,a,b,side,lines=true){
     const path=(u,d)=>edge.xy(u,side*d);
     stripe(path(a,3.57),path(b,3.57),.49,0x645e57,.013);
-    stripe(path(a,3.53),path(b,3.53),.219,stone,.033);
-    for(const d of [3.02,3.19])stripe(path(a,d),path(b,d),.093,yellow);
+    stripe(path(a,westKerb-.11),path(b,westKerb-.11),.22,stone,.033);
+    if(lines)for(const d of [3.02,3.19])stripe(path(a,d),path(b,d),.093,yellow);
     for(let t=a+.7;t<b;t+=.94)stripe(path(t,3.44),path(t,3.625),.012,grey,.039);
   }
-  const main=line([56.5,-82.9],[45.9,-209.2]),end=line([45.9,-209.2],[46.6,-230.5]);
-  for(const [side,runs] of [[-1,[[4,46.2],[52,98.9],[108,main.len]]],[1,[[0,7],[72,101],[107,main.len]]]]){
+  const main=ashtonRoad,end=line([45.9,-209.2],[46.6,-230.5]);
+  for(const [side,runs] of [[-1,[[4,46.2],[52,98.9],[106.04,main.len]]],[1,[[0,7],[72,101],[107,main.len]]]]){
     for(const [a,b] of runs)kerb(main,a,b,side);
     kerb(end,0,15.52,side);
+  }
+  // Turn the kerb around the corner at Cedar. Leave the crossing flush.
+  kerb(main,cedarTangent,102.8,-1);
+  kerb(main,102.8,106.04,-1,false);
+  for(const [d,width,col,h] of [[westKerb-.11,.22,stone,.033],[3.02,.093,yellow,.022],[3.19,.093,yellow,.022]]){
+    const arc=cedarBend(d);
+    for(let i=1;i<arc.length;i++)stripe(arc[i-1],arc[i],width,col,h);
   }
   // A zebra across the end of Dover Street and another between 360
   // and the two lecture rooms. The raised paving stops at the kerbs.
@@ -54,6 +62,14 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     const lane=(u,v)=>[x+Math.cos(yaw)*u+Math.sin(yaw)*v,z-Math.sin(yaw)*u+Math.cos(yaw)*v];
     for(let j=-3;j<=3;j++)stripe(lane(j*d/7,-1.57),lane(j*d/7,1.57),d/14,white,.036);
     for(const s of [-1,1]){
+      if(s===-1&&z===-186.95){
+        // Pale tactile flags sit inside the west kerb, above the brickwork.
+        const uv=(a,b)=>main.xy(104.41+a,-westKerb-b);
+        stripe(uv(-1.52,.54),uv(1.52,.54),1.06,0xcab18e,.047);
+        for(let k=-3;k<=3;k++)stripe(uv(k*.38,.01),uv(k*.38,1.07),.016,0x93836e,.054);
+        for(let k=0;k<6;k++)stripe(uv(-1.51,.12+k*.163),uv(1.51,.12+k*.163),.025,0xb39977,.054);
+        continue;
+      }
       const u=s*(d/2+.56);
       stripe(lane(u,-1.52),lane(u,1.52),1.02,0xb7846e,.027);
       for(let k=0;k<8;k++)stripe(lane(u-.37,k*.37-1.31),lane(u+.37,k*.37-1.31),.035,0x91634d,.033);
