@@ -1,0 +1,171 @@
+// Follows the two mapped bends in Ashton Street from the top of the
+// pedestrian precinct to Pembroke Place. Distances are in world metres.
+import {line,exterior} from './exterior.js';
+import {surfaces} from './surfaces.js';
+import {rng} from '../geom.js';
+
+export const roadsideTrees=[
+  53.4,-64.3,61.61,-69.31,48.1,-74.17,41.3,-87.1,33.75,-86.58,26.04,-87.66,
+  44.18,-94.27,44.74,-107.39,44.53,-119.91,41.24,-127.14,
+  42.81,-154.36,41.96,-170.93,54.3,-215.72,73.15,-215.31,90.65,-209.85
+];
+
+const axis=z=>45.9+.084*Math.max(z+209.2,0);
+const steel=0xadb5b6,stone=0xb8afa2,black=0x202932,grey=0x4e5864,white=0xeee9da,yellow=0xe3b744;
+export default function ashtonNorth(T,data,buildings,heightAt){
+  const mat=surfaces(T),m=exterior(T,buildings,mat),r=rng(415);
+  const {root,matrix,box,local,post,rod,solid,glass,profile,obstacle,finish}=m;
+  const pi=Math.PI,angle=.0838,sphere=new T.SphereGeometry(1,10,6);
+  const model=(x,z,a,fn)=>{
+    matrix.makeRotationY(a).setPosition(x,heightAt(x,z),z);
+    fn(heightAt(x,z));
+  };
+  const block=(x,z,w,d,h,y)=>obstacle(x,z,w,d,h+y,y-.18);
+  // Paint at the height of each corner. Sampling through the centre of a
+  // long marking would leave its ends sticking up at a grade change.
+  const paint=[],colours=[],indices=[],colour=new T.Color();
+  function stripe(A,B,w,tint,h=.022){
+    const segment=line(A,B),n=Math.ceil(segment.len/1.25);
+    colour.set(tint);
+    for(let i=0;i<=n;i++){
+      const k=paint.length/3;
+      for(const s of [-1,1]){
+        const [x,z]=segment.xy(i*segment.len/n,s*w/2);
+        paint.push(x,heightAt(x,z)+h,z);colours.push(...colour.toArray());
+      }
+      if(i)indices.push(k-2,k-1,k,k,k-1,k+1);
+    }
+  }
+  function kerb(edge,a,b,side){
+    const path=(u,d)=>edge.xy(u,side*d);
+    stripe(path(a,3.57),path(b,3.57),.49,0x645e57,.013);
+    stripe(path(a,3.53),path(b,3.53),.219,stone,.033);
+    for(const d of [3.02,3.19])stripe(path(a,d),path(b,d),.093,yellow);
+    for(let t=a+.7;t<b;t+=.94)stripe(path(t,3.44),path(t,3.625),.012,grey,.039);
+  }
+  const main=line([56.5,-82.9],[45.9,-209.2]),end=line([45.9,-209.2],[46.6,-230.5]);
+  for(const [side,runs] of [[-1,[[4,46.2],[52,98.9],[108,main.len]]],[1,[[0,7],[72,101],[107,main.len]]]]){
+    for(const [a,b] of runs)kerb(main,a,b,side);
+    kerb(end,0,15.52,side);
+  }
+  // A zebra across the end of Dover Street and another between 360
+  // and the two lecture rooms. The raised paving stops at the kerbs.
+  for(const [x,z,yaw,d] of [[51.42,-82.74,-1.14,5.74],[47.8,-186.95,angle,7.04]]){
+    const lane=(u,v)=>[x+Math.cos(yaw)*u+Math.sin(yaw)*v,z-Math.sin(yaw)*u+Math.cos(yaw)*v];
+    for(let j=-3;j<=3;j++)stripe(lane(j*d/7,-1.57),lane(j*d/7,1.57),d/14,white,.036);
+    for(const s of [-1,1]){
+      const u=s*(d/2+.56);
+      stripe(lane(u,-1.52),lane(u,1.52),1.02,0xb7846e,.027);
+      for(let k=0;k<8;k++)stripe(lane(u-.37,k*.37-1.31),lane(u+.37,k*.37-1.31),.035,0x91634d,.033);
+    }
+  }
+  // Diagonal parking alongside the laboratory windows. Keep the spaces
+  // at the end clear for access to the entrance and cycle rails.
+  const bay=(i,d)=>main.xy(9.56+i*3.04+d*.61,3.31+d);
+  for(let i=0;i<=19;i++)stripe(bay(i,0),bay(i,4.02),.084,i>17?yellow:white);
+  stripe(bay(0,4.02),bay(19,4.02),.163,stone);
+  for(let i=0;i<6;i++)stripe(bay(17.7+i*.207,0),bay(17.01+i*.207,4),.089,yellow);
+  // Contrasting paving along the Energy Centre with a strip of planting.
+  for(const [a,b,d,width,col] of [[5,46,-8.29,7.82,0xac9683],[8,42,-10.36,1.97,0x554836],[56,94,-6.04,3.57,0xaf9989]]){
+    stripe(main.xy(a,d),main.xy(b,d),width,col,.014);
+    for(const s of [-1,1])stripe(main.xy(a,d+width*s/2),main.xy(b,d+width*s/2),.158,stone,.028);
+  }
+  const bush=new T.IcosahedronGeometry(1,0);
+  for(let i=0;i<92;i++){
+    const [x,z]=main.xy(8.55+r()*32.91,-10.98+r()*1.19);
+    model(x,z,i,()=>solid(bush,0,.23,0,.42+r()*.5,.325+r()*.43,.39+r()*.34,[0x767e36,0x4a6735,0x978d51,0x587c51][i%4]));
+  }
+  // Swan-neck lamps on Dover, flat projecting heads on Ashton Street.
+  function lamp(x,z,a,swan=false){
+    model(x,z,a,y=>{
+      const h=swan?5.33:6.28;
+      rod(0,-.1,0,0,h,0,.084,black);
+      post(0,.643,0,.127,1.36,black);
+      if(swan){
+        const pt=j=>[.65-.65*Math.cos(pi*j/10),h+.65*Math.sin(pi*j/10),0];
+        for(let j=0;j<10;j++)rod(...pt(j),...pt(j+1),.034,black);
+        solid(new T.CylinderGeometry(.134,.393,.22,12),1.3,h-.056,0,1,1,1,black);
+        solid(sphere,1.3,h-.18,0,.22,.23,.22,0xfff6d7);
+      }else{
+        rod(0,h-.16,0,.8,h,0,.056,black);
+        box(1.05,h,0,.67,.125,.37,black);
+        box(1.05,h-.073,0,.62,.04,.31,0xfff6d7);
+      }
+      block(0,0,.18,.18,h,y);
+    });
+  }
+  for(const z of [-90,-112,-136,-165,-197,-213])lamp(axis(z)-3.82,z,angle);
+  lamp(53.16,-193,pi);lamp(61.03,-86.91,pi);
+  for(const x of [-101,-79,-56,-28,-2,19])lamp(x,-85.2+.087*x,pi/2,true);
+  // Auto barrier across the vehicle lane. The footways remain open.
+  model(45.9,-209.24,0,y=>{
+    box(-2.32,.676,0,.51,1.36,.43,grey);
+    box(-2.32,1.397,0,.52,.115,.45,black);
+    box(-2.32,1.24,.231,.19,.079,.054,0xa1ddbe);
+    const lift=1.37;
+    const arm=(t,width,h,d,col)=>m.piece(-2.32+t*Math.cos(lift),1.03+t*Math.sin(lift),.228,width,h,d,col,lift);
+    arm(2.32,4.96,.148,.129,white);
+    for(let i=0;i<7;i++)arm(.11+i*.713,.321,.154,.133,0xbb2836);
+    box(2.39,.502,.219,.121,1.02,.12,black);
+    block(-2.28,.07,.59,.57,1.96,y);block(2.39,.219,.121,.12,1.02,y);
+    for(const x of [-3.24,3.24]){
+      post(x,.711,0,.066,1.47,black);
+      box(x,1.33,0,.24,.38,.193,black);
+      box(x,1.359,.102,.145,.115,.019,0x54859b);
+      block(x,0,.192,.22,1.53,y);
+    }
+  });
+  for(const [x,z] of [[41.78,-208.8],[49.97,-208.8],[43.54,-189.39],[52.11,-185.4],[54.8,-77.1],[62.51,-75.5],[41.14,-86.14],[49.54,-75.23]]){
+    model(x,z,0,y=>{
+      post(0,.478,0,.093,1.013,black);
+      for(let j=0;j<3;j++)post(0,.83+j*.052,0,.096,.028,steel);
+      block(0,0,.201,.201,1.02,y);
+    });
+  }
+  // Pembroke Place crossing at the School of Dentistry, with opposite
+  // signal heads, tactile slabs and a bus shelter to the west.
+  const pembroke=line([7.7,-234.8],[46.6,-230.5]);
+  for(const s of [-1,1]){
+    const at=(u,v)=>pembroke.xy(18.83+u,v);
+    for(let j=0;j<19;j++)stripe(at(1.71*s,j*.56-5.17),at(1.71*s,j*.56-4.95),.116,white,.047);
+    stripe(at(-1.6,6.22*s),at(1.6,6.22*s),1.07,0xc98267,.038);
+    model(...at(-2.06*s,6.02*s),pembroke.angle+(s<0?pi:0),y=>{
+      post(0,1.974,0,.083,4.05,grey);
+      box(0,3.038,0,.49,1.395,.29,black);
+      for(let j=0;j<3;j++){
+        solid(sphere,0,3.462-j*.417,.155,.154,.151,.039,[0xe53e37,0x5b4523,0x24483c][j]);
+        box(0,3.625-j*.417,.236,.372,.047,.236,black);
+      }
+      box(0,1.138,-.07,.244,.364,.24,yellow);
+      box(0,1.138,-.199,.216,.32,.021,black);
+      block(0,0,.26,.26,3.98,y);
+    });
+  }
+  model(10.91,-243.23,pembroke.angle,y=>{
+    for(const x of [-2.56,0,2.56]){
+      box(x,1.166,0,.098,2.588,.096,grey);
+      box(x,2.331,.67,.093,.116,1.705,grey);
+    }
+    for(const s of [-1,1]){
+      glass(s*1.28,1.33,0,2.48,1.979);
+      box(s*2.54,1.25,.71,.038,.043,1.32,yellow);
+      local(s*2.53,.68,s*pi/2,()=>glass(0,1.327,0,1.363,1.992));
+      box(s*1.255,1.25,0,2.51,.043,.032,yellow);
+      block(s*2.54,.67,.089,1.43,2.51,y);
+    }
+    for(const h of [.312,2.35])box(0,h,0,5.18,.059,.063,grey);
+    box(0,2.508,.66,5.42,.119,1.87,grey);
+    box(0,2.473,1.61,5.44,.188,.087,yellow);
+    box(0,.511,.45,3.891,.11,.39,0xbe773e);
+    for(const s of [-1,1])box(s*1.65,.26,.461,.062,.561,.218,black);
+    block(0,0,5.18,.138,2.52,y);block(0,.45,3.92,.423,.565,y);
+  });
+  finish('Ashton Street · crossings and street furniture',164);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(paint,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colours,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const surface=new T.Mesh(geometry,mat.paint);
+  surface.name='Ashton Street · kerbs and bays';surface.userData.limit=154;root.add(surface);
+  return root;
+}

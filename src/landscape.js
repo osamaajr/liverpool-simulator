@@ -90,11 +90,11 @@ export function details(data,buildings,custom,lowerCourts=[]){
   const cube=new T.BoxGeometry().toNonIndexed(),v=new T.Vector3();
   // Bake identical little reliefs into a single array per block, skipping
   // the back face of the trim where it is embedded in the masonry.
-  function box(x,y,z,w,h,d,color,trim=false){
+  function box(x,y,z,w,h,d,color,trim=false,drape=false){
     const p=cube.attributes.position,n=cube.attributes.normal,c=new T.Color(color);
     for(let i=0;i<(trim?30:36);i++){
       v.set(x+p.getX(i)*w,y+p.getY(i)*h,z+p.getZ(i)*d).applyMatrix4(matrix);
-      cell.p.push(v.x,v.y,v.z);
+      cell.p.push(v.x,v.y+(drape?buildings.heightAt(v.x,v.z):0),v.z);
       v.fromBufferAttribute(n,i).transformDirection(matrix);cell.n.push(v.x,v.y,v.z);
       cell.c.push(c.r,c.g,c.b);
     }
@@ -170,18 +170,11 @@ export function details(data,buildings,custom,lowerCourts=[]){
       const main=p.k==='road'&&p.w>=7;
       if(main&&outsideCore((x+X)/2,(z+Z)/2)){
         // Short kerb sections follow the grade, even around the bend on Pembroke Place.
+        set(x,z,a,0);
+        const graded=Math.min(z,Z)<-70 && Math.max(z,Z)>-545 && Math.max(x,X)>-275 && Math.min(x,X)<330;
         function stripe(start,end,offset,y,h,w,col){
-          const n=Math.ceil((end-start)/2);
-          for(let i=0;i<n;i++){
-            const u=start+(end-start)*i/n,v=start+(end-start)*(i+1)/n;
-            const level=t=>buildings.heightAt(x+t*dx-dz*offset,z+t*dz+dx*offset);
-            set(x,z,a,0);
-            const first=cell.p.length;
-            box((u+v)/2,y,offset,v-u,h,w,col);
-            const lo=level(u),hi=level(v);
-            for(let j=first;j<cell.p.length;j+=3)
-              cell.p[j+1]+=(cell.p[j]-x)*dx+(cell.p[j+2]-z)*dz<(u+v)/2?lo:hi;
-          }
+          const n=graded?Math.ceil((end-start)/2):1,span=(end-start)/n;
+          for(let i=0;i<n;i++)box(start+(i+.5)*span,y,offset,span,h,w,col,false,graded);
         }
         for(let k=4;k<len-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
         for(const s of [-1,1]){

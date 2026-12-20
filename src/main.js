@@ -9,6 +9,7 @@ import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
 import {alsopCut} from './landmarks/alsop-passage.js';
 import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
+import ashtonNorth,{roadsideTrees} from './landmarks/north-ashton.js';
 import power,{ids as powerIds} from './landmarks/energy-centres.js';
 import medicine,{ids as medicalIds} from './landmarks/medicine.js';
 import dentistry,{ids as dentalIds} from './landmarks/dentistry.js';
@@ -57,7 +58,7 @@ async function start(){
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   };
   resize();addEventListener('resize',resize);
-  const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill}, {heightAt}=hill;
+  const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
   const ground=paintGround({...data,areas:[...data.areas,cryptPaving]},field,renderer);
   const floor=campusFloor(ground.texture,field,[...cuts,alsopCut,...walkCuts]),grass=grassPatch(ground.texture,field);
   const ids=['w1422149746','w249599302','w47123111',
@@ -74,7 +75,7 @@ async function start(){
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const decor=details(data,buildings,custom,[alsopCut.ring,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,matureTrees:grove,trees:toPts([...data.trees,...decor.planted,...grove,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const trees=buildTrees({...data,matureTrees:grove,trees:toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -87,7 +88,7 @@ async function start(){
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
   const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees]),crypt=cathedral(plot,buildings);
   const east=ashton(data,buildings);
-  const districts=[power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
+  const districts=[ashtonNorth,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
     .map(build=>build(T,data,buildings,heightAt));
   features.add(scienceWalk(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);

@@ -39,7 +39,7 @@ export default function power(T,data,buildings,heightAt){
         if(k)box(x,y,.024,i===0||i===40?a:2*a,b*1.96,.109,0x253743);
         continue;
       }
-      const top=[x,y+b,.129],mid=[x,y-b*.44,.567];
+      const top=[x,y+b,.129],mid=[x,y-b*.88,.567];
       const left=[x-a+.012,y,.13],right=[x+a-.012,y,.13];
       P.push(...left,...mid,...top,...mid,...right,...top);
       if(k===0)P.push(...left,...right,...mid);
@@ -50,7 +50,7 @@ export default function power(T,data,buildings,heightAt){
   scales.computeVertexNormals();
   for(const edge of [east,line(r[3],r[2])]){
     frame(edge,base);
-    solid(scales,0,0,0,1,1,1,0x746457);
+    solid(scales,0,0,0,1,1,1,0x6d6663);
     box(L/2,3.063,.23,L+.16,.155,.59,lead);
     for(let i=0;i<20;i++){
       const x=(i+.5)*L/20;
@@ -113,6 +113,7 @@ export default function power(T,data,buildings,heightAt){
       for(const y of [.18,h-.53,h-.11])brick(w/2,y,0,w+.19,.219,.33,terra);
       if(h>8)brick(w/2,4.72,0,w+.18,.242,.39,terra);
       for(let j=0;j<bays;j++){
+        if(h>8 && a===0 && j===0)continue; // brick chimney
         const u=(j+.5)*w/bays;
         arch(u,.61,1.09,h>8?2.96:1.79);
         if(h>8)arch(u,5.05,1.04,2.89);
@@ -148,7 +149,7 @@ export default function power(T,data,buildings,heightAt){
   });
   // Tapered brick stack, terracotta neck and short louvred roof vent.
   const oct=(x,y,z,r,h,c)=>solid(new T.CylinderGeometry(1,1,1,8),x,y,z,r,h,r,c,mat.brick);
-  solid(new T.CylinderGeometry(.77,1,1,8),1.26,11.52,-1.13,1.58,24.77,1.58,soot,mat.brick);
+  solid(new T.CylinderGeometry(.77,1,1,8),1.26,11.52,-1.13,1.58,24.77,1.58,soot,mat.brick,[0,0,1.92,9.68]);
   for(const y of [4.71,9.95,10.43,20.74,21.71,23.76])oct(1.26,y,-1.13,y>20?1.39:1.602,.255,terra);
   oct(1.26,22.98,-1.13,1.27,1.71,terra);
   oct(1.26,24,-1.13,1.38,.29,lead);
