@@ -1,3 +1,4 @@
+import {court,bridgeDetails} from './alsop-court.js';
 import {line} from './exterior.js';
 import {walkableSurface} from '../geom.js';
 import {surface} from '../garden.js';
@@ -35,18 +36,17 @@ function pavement(T,root){
   floor(26.64,ramp,15.13,36.3);
   floor(ramp,divider,start,foot,0,low,0xb5bcc2);
   floor(divider,right,start,top-.6);
-  floor(divider,right,top-.6,top,0,0,0xffe4aa);
+  floor(divider,right,top-.6,top,0,0,0xd6c599);
   function flight(at){
     for(let i=0;i<4;i++){
       const d=i*tread,y=-i*rise,h=y-rise;
       const strip=(u,U,a,b,tint)=>panel(at(0,u,a),at(1,u,a),at(1,U,b),at(0,U,b),tint);
       strip(d,d,y,h,0x8f8880);
-      strip(d,d+.047,h,h,0xfff8e7);
-      strip(d+.047,d+tread,h,h,0xdcdad6);
+      strip(d,d+tread,h,h,0xdcdad6);
     }
   }
   flight((s,d,y)=>[s?right:divider,top+d,y]);
-  floor(divider,right,top+4*tread,foot,low,low,0xffe4aa);
+  floor(divider,right,top+4*tread,foot,low,low,0xbfc4c8);
   // Blend the court into the level pavements at the south and east edges.
   const turn=47.35;
   floor(right,side,start,14.64);
@@ -62,7 +62,12 @@ function pavement(T,root){
       panel([x,d,low],[x+tread,d,low],[x+tread,d,h],[x,d,h],0x9d9995);
   }
   floor(ramp+4*tread,turn,31,36.3,low);
-  floor(ramp,turn,36.3,end,low,0);
+  // Keep the tables level and taper the landing into the longer rise
+  // along the diagonal public footway to Peach Street.
+  panel([ramp,36.3,low],[43.95,36.3,low],[41.35,42,low],[ramp,42,low]);
+  floor(ramp,41.35,42,end,low,0);
+  panel([43.95,36.3,low],[turn,36.3,low],[turn,end,0],[43.95,end,0]);
+  panel([41.35,42,low],[43.95,36.3,low],[43.95,end,0],[41.35,end,0]);
   panel([turn,36.3,low],[side,36.3,0],[side,end,0],[turn,end,0]);
   const material=surface(false),geo=new T.BufferGeometry();
   material.vertexColors=true;
@@ -92,25 +97,25 @@ function rails(model,materials){
       const base=d===start-.42||d===foot+.4?.55:.015;
       rod(x,y(d)+base,-d,x,y(d)+.97,-d,.028,metal);
     }
-    obstacle(x,-(start+foot)/2,.23,foot-start+.84,1);
+    obstacle(x,-(start+foot)/2,.23,foot-start+.84,1,low);
   }
   wall(ramp,start,31,.62);
   wall(divider,start,top,.61);
   for(let i=0;i<4;i++)wall(divider,top+i*tread,top+(i+1)*tread,.61-(i+1)*rise);
   wall(divider,top+4*tread,foot+.4,.61+low);
   wall(right,14.55,foot,.61);
-  obstacle(right,-16,.24,3,.12);
+  obstacle(right,-16,.24,3,.12,low);
   // Low brick retaining wall and dark guard rail along the raised pub walk.
   for(let i=0;i<=6;i++){
     const d=18+i*2.15;
     rod(ramp,.056,-d,ramp,.932,-d,.031,black);
   }
   rod(ramp,.93,-18,ramp,.93,-31,.044,black);
-  obstacle(ramp,-24.45,.25,13.1,.97);
+  obstacle(ramp,-24.45,.25,13.1,.97,low);
   for(const d of [31.12,36.18]){
     rod(ramp-.3,.96,-d,ramp+1.7,.96+low,-d,.032,metal);
     for(const [x,y] of [[ramp-.3,0],[ramp+1.7,low]])rod(x,y,-d,x,.96+y,-d,.032,metal);
-    obstacle(ramp+.7,-d,2.03,.076,1);
+    obstacle(ramp+.7,-d,2.03,.076,1,low);
   }
 }
 
@@ -137,8 +142,8 @@ export function passage(T,buildings,model,materials,poster,foyer){
     for(const x of [10.28,11.44,12.6,13.76,14.92])box(x,1.7,.012,.019,3.22,.017,0xbdbbb6);
     box(10.31,1.54,.052,.68,.88,.06,metal);
     face(10.31,1.54,.087,.65,.84,art.plaque);
-    box(11.15,1.32,.046,.167,.294,.074,black);
-    box(11.15,1.372,.089,.12,.07,.018,0x67cda1);
+    box(11.15,1.1,.046,.167,.294,.074,black);
+    box(11.15,1.152,.089,.12,.07,.018,0x67cda1);
     overhang(7.53,3.31,.113,15.04,1.55);contact(7.52,.04,0,15.04,1.21);
   });
   local(right,-14.8,-Math.PI/2,()=>{
@@ -146,7 +151,7 @@ export function passage(T,buildings,model,materials,poster,foyer){
     box(7.4,.108,.049,14.8,.174,.08,black);
     for(let i=0;i<5;i++){
       const x=1.52+2.93*i;
-      poster(x,2.848,[art.glass,art.blinds[2],art.glass,art.blinds[4],art.glass][i]);
+      poster(x,2.848,art.vinyls[5-i]);
       box(x,1.682,.119,.062,2.43,.056,black);
       box(x,2.382,.12,2.834,.064,.055,black);
     }
@@ -156,12 +161,7 @@ export function passage(T,buildings,model,materials,poster,foyer){
   local(47.58,-14.65,Math.PI-.023,()=>{
     box(10.45,5.91,-.14,20.94,5.19,.28,cream);
     box(10.45,8.5,.018,21,.12,.31,black);
-    for(let i=0;i<8;i++){
-      const x=(i+.5)*2.61;
-      box(x,5.85,.027,2.18,2.75,.079,black);
-      for(const s of [-1,1])face(x+s*.53,5.85,.074,1.02,2.63,art.blinds[(i+1)%5]);
-      box(x,6.68,.095,2.15,.07,.07,black);
-    }
+    bridgeDetails(T,model,materials);
     box(3.39,1.4,-.247,6.78,3.9,.54,cream);
     box(3.39,.032,.025,6.78,.7,.08,black);
     for(const x of [1.72,4.96])poster(x,2.93,art.glass);
@@ -169,13 +169,14 @@ export function passage(T,buildings,model,materials,poster,foyer){
   box(25.79,1.65,-15.69,1.64,3.32,1.16,cream);
   rails(model,materials);
   pub(model,materials);
+  court(T,model,materials,low);
 }
 
 // The long brick return faces the picnic tables. Three white glazed bays
 // project from its far end, where the entrance faces back along the terrace.
 function pub(model,materials){
-  const {sit,local,box,face,rod,label,obstacle,contact,glass}=model;
-  const {art,timber}=materials;
+  const {local,box,face,rod,label,obstacle,contact,glass}=model;
+  const {art}=materials;
   const [u,v,w,h]=art.pub;
   function pane(x,y,z,width,height,i,n){
     face(x,y,z,width,height,[u+i*w/n,v,w/n,h]);
@@ -245,16 +246,4 @@ function pub(model,materials){
       }
     }
   });
-  for(const [x,d,a] of [[33.97,21.95,.05],[34.58,27.82,-.14],[41.31,24.2,.15],[40.9,31.1,-.23]]){
-    local(x,-d,a,()=>{
-      for(let i=-2;i<=2;i++)box(0,low+.805,i*.144,2.03,.071,.138,0xa47151,timber);
-      for(const s of [-1,1]){
-        for(const offset of [-.08,.08])box(0,low+.479,s*.747+offset,2.03,.074,.153,0xa77351,timber);
-        box(s*.71,low+.38,0,.115,.115,1.74,0x745039);
-        for(const k of [-1,1])rod(s*.71,low+.04,k*.728,s*.71,low+.767,k*.17,.082,0x694834);
-      }
-      obstacle(0,0,2.04,1.8,low+.83,low);
-      for(const s of [-1,1])sit(0,low+.516,s*.747,2.02,s>0?0:Math.PI,'table');
-    });
-  }
 }

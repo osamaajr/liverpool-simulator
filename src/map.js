@@ -94,7 +94,7 @@ export const more=[
  ['Alsop Building',103.5,38.6,-2.285,.115,'Student Services'],
  ['Mathematics & Oceanography',105.66,139.05,-1.6477,.09,'Maths Mathematical Sciences Building University Place gateway passage 206'],
  ['Peach Street',161.1,136.69,2.314,.157,'Maths rear entrance steps ramp'],
- ['Alsop Bridge',106.7,83.11,-1.79,.054,'Career Studio passage covered walkway Augustus John pub Peach Street'],
+ ['Alsop Bridge',106.7,83.11,-1.88,.054,'Career Studio passage covered walkway Augustus John pub Peach Street'],
  ['Chadwick Building',206.9,123.6,3.05,.15,'left ramp'],
  ['Teaching Hub · Living Wall',222.5,165.58,-1.657,.18,'Central Teaching Hub side entrance planted wall'],
  ['Chadwick Lecture Theatres',207.15,165.24,1.481,.077,'east entrance bridge Rotblat Barkla'],['Oliver Lodge Building',205.65,307.68,1.481,.057,'Department of Physics'],
