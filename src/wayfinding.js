@@ -1,13 +1,14 @@
+import {more} from './map.js';
 import {inside} from './geom.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Blue directory pylons with a local plan and directions from each side.
 // Positions are estimated in the broad pavements near street junctions.
 const sites=[
-  [52,-77,-.09,'Ashton Street',[7,8,9,5,1]],
-  [-100,-95,1.45,'Dover Street',[7,8,9,2,1]],
-  [51,-219,.03,'Pembroke Place',[9,10,11,12,5]],
-  [152,-191,-.37,'West Derby St',[11,10,13,14,5]],
+  [52,-77,-.09,'Ashton Street',['School of Medicine',11,'School of Dentistry',8,6]],
+  [-100,-95,1.45,'Dover Street',[8,'Brodie Tower',9,3,1]],
+  [51,-219,.03,'Pembroke Place',['School of Dentistry','Liverpool Dental Hospital','School of Medicine',11,6]],
+  [152,-191,-.37,'West Derby St',[11,'School of Medicine',12,'School of Dentistry',13]],
   [109,58,3.03,'University Square',[6,5,1,4,17]],
   [168,49,3.07,'Peach Street',[16,6,17,14,21]],
   [266,37,3.1,'Brownlow Hill',[13,14,16,17,5]],
@@ -45,7 +46,8 @@ export function wayfinding(T,data,buildings,stops){
     g.font='bold 15px Arial';g.fillText('UNIVERSITY OF LIVERPOOL',15,41,226);
     g.fillStyle='white';g.font='bold 25px Arial';g.fillText(site,15,79,222);
     for(const [j,id] of ids.entries()){
-      const [name,u,v]=stops[id-1],angle=Math.atan2(u-x,z-v)+yaw;
+      const [name,u,v]=typeof id==='string'?more.find(s=>s[0]===id):stops[id-1];
+      const angle=Math.atan2(u-x,z-v)+yaw;
       const y=112+j*32;
       g.save();g.translate(26,y-5);g.rotate(Math.round(angle/(Math.PI/4))*Math.PI/4);
       g.strokeStyle='#fdcf69';g.lineWidth=3;g.beginPath();g.moveTo(0,9);g.lineTo(0,-8);

@@ -34,16 +34,14 @@ export const stops=[
  ['Philharmonic Court',-82,641,2.34,.17,'halls of residence']
 ];
 // Additional landmarks use small points on the map and full directory entries.
-const more=[
+export const more=[
  ['Energy Centre',53.66,-84.72,1.01,.174,'415 CHP Combined Heat and Power Plant Dover Street'],
  ['Victorian Boiler House',53.78,-127.15,.896,.205,'357 former Royal Infirmary chapel'],
  ['Dover Street',42.41,-81.36,1.485,.055,'Ashton Street Waterhouse'],
- ['Brodie · School of Engineering',-62.5,-36.6,1.81,.292,'233 Brodie Tower engineers'],
-
  ['School of Medicine',47.15,-178.96,1.07,.226,'Cedar House 360 Ashton Street MBChB Liverpool School of Medicine'],
  ['Sherrington · Medical School',44.8,-160.2,-1.125,.176,'311a Ashton Street Sherrington reception'],
  ['Nuffield Wing',124.05,-64.86,-.088,.173,'Sherrington 311d Physiology 311f'],
- ['School of Dentistry',26.12,-229.75,-.116,.157,'Liverpool Dental School BDS Pembroke Place'],
+ ['School of Dentistry',26.427,-232.52,-.116,.157,'Liverpool Dental School BDS Pembroke Place'],
  ['Special Care Dentistry',-62,-299,-1.45,.15,'Daulby Street'],
  ['Ashton Street · downhill',58.72,-60.73,.084,.027,'Harold Cohen Library HCL north campus Dover Street to Pembroke Place'],
  ['Sherrington · ramp',54.28,-199.01,-3.047,.093,'step free 311b'],
@@ -88,7 +86,7 @@ const more=[
  ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-188,-87,.23,.26],
  ['School of the Arts',185,363,1.09,.18],['Bedford Street South',83,401,1.55,.21],
  ['South terrace',191,448,1.94,.14,'Archive Studies Abercromby Square'],
- ['Central Teaching Labs',220,173,-1.28,.11],['Brodie Tower',-66.5,-20.1,1.48,.18],
+ ['Central Teaching Labs',220,173,-1.28,.11],['Brodie Tower',-68.98,-11.15,.549,.327,'233 Brodie Building School of Engineering engineers'],
  ['Ronald Ross Building',219,-118,-1.67,.17],['Biosciences Building',273,-87,-.13,.18,'Bio Sciences'],
  ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',20.06,-5.63,4.57,.25],
  ['Red Between',12.72,-24.87,-.135,.043,'sculpture George Holt Building'],

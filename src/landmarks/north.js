@@ -357,8 +357,10 @@ export default function north(T,data,buildings){
   }
   finish('w42737216');
 
-  // Brodie Tower. The concrete engineer names face east, toward campus.
-  main('w42733258',5.24,0x63443d,true,{i:7,w:4.81,k:4.06,x:9.27});
+  // Brodie Tower. The long cross wing and the taller block form a T
+  // above a low teaching podium. The lettering faces east into the court.
+  const centre=22.48,span=10.12,depth=22.77;
+  main('w42733258',5.24,0x63443d,true,{i:7,w:5.32,k:3.69,x:centre});
   sides(i=>{
     band(5.14,.29,.37,chalk);
     groundBand(i,1.03,.18,.17,tin);
@@ -370,58 +372,83 @@ export default function north(T,data,buildings){
       box(x-W/(2*n),2.94,.15,.17,3.69,.31,chalk);
     }
   });
-  entrance('BRODIE TOWER',steel,blue);
   edge(7);
-  const wallLength=12.32,towerDepth=29.8;
-  wall(9.27,17.37,-towerDepth/2,wallLength,24.4,towerDepth,0x8b5039);
-  for(const s of [-1,1]){
-    box(9.27+s*6.08,17.4,-.05,.32,24.35,.71,0x685f54);
-    box(9.27+s*6.04,17.4,-14.4,.46,24.16,24,0x4e5150);
-  }
-  for(const y of [5.28,29.6])box(9.27,y,-14.92,12.74,.45,30.39,0x979185);
-  const tower=basis.clone();
-  for(const s of [-1,1]){
-    basis.copy(tower).multiply(new T.Matrix4().makeTranslation(9.27+s*6.32,0,s>0?0:-towerDepth))
-      .multiply(new T.Matrix4().makeRotationY(s*pi/2));
-    for(let i=0;i<7;i++){
-      box(15,5.47+3.45*i,.05,29.8,.36,.4,steel);
-      for(let j=0;j<8;j++)light(2.18+j*3.65,7.17+i*3.45,.088,3.41,2.95,4);
+  box(9.21,5.05,.413,18.55,.59,.21,blue);
+  sign('BRODIE TOWER',8.91,5.05,.537,7.14,.51);
+  lobby(box,pane,centre,.033,-.39,5.16,3.48,steel);
+  box(centre,3.68,1.23,14.73,.31,3.89,chalk);
+  box(centre,3.49,1.23,14.69,.09,3.81,dark);
+  for(const s of [-1,1])box(centre+s*2.8,1.84,.14,.36,3.69,.61,steel);
+  const grid=(length,n,storeys,spacing)=>{
+    const bay=length/n,h=spacing*storeys;
+    for(let i=0;i<storeys;i++){
+      const y=5.32+spacing*i;
+      box(length/2,y+spacing/2,0,length,spacing,.21,steel);
+      box(length/2,y+.16,.14,length,.25,.29,slate);
+      for(let j=0;j<n;j++){
+        const x=(j+.5)*bay;
+        light(x,y+.6*spacing,.124,bay-.14,spacing*.721,4,0xe8edf0);
+        box(x,y+.233*spacing,.169,bay-.04,.069,.13,tin);
+      }
     }
-    for(let j=0;j<=8;j++)box(.34+3.65*j,17.44,.13,.28,24.07,.31,steel);
+    for(let j=0;j<=n;j++)box(j*bay,5.31+h/2,.174,.167,h,.402,0x42484b);
+    box(length/2,5.32+h,.094,length+.34,.185,.56,tin);
+  };
+  const tower=basis.clone();
+  function elevation(x,z,a,len,n,levels,pitch){
+    basis.copy(tower).multiply(new T.Matrix4().makeTranslation(x,0,z)).multiply(new T.Matrix4().makeRotationY(a));
+    grid(len,n,levels,pitch);basis.copy(tower);
   }
-  basis.copy(tower);
+  wall(centre,15.17,-depth/2,span,19.97,depth,0x784634);
+  for(const s of [-1,1]){
+    box(centre+s*5.01,15.19,-.094,.34,20.04,.72,0x685f54);
+    elevation(centre+s*span/2,s>0?0:-depth,s*pi/2,depth,10,6,3.3);
+  }
+  box(centre,25.21,-depth/2,span+.45,.25,depth+.56,tin);
+  // The join in RENNIE is part of the inscription.
   const names=['ARCHIMEDES','LEONARDO DA','VINCI   VAUBAN','JAMES WATT','TELFORD   REN','NIE    SMEATON','MᶜADAM','G STEPHENSON','BESSEMER','COULOMB','I K BRUNEL','W M RANKINE','PARSONS'];
   names.forEach((name,i)=>{
-    const y=26.02-i*1.33,w=9.94-Math.max(0,10-name.length)*.62;
-    sign(name,9.32,y-.11,.039,w,1.49,'#382624');
-    sign(name,9.27,y,.12,w,1.49,'#cabea2');
+    const y=22.95-i*1.174,w=8.62-Math.max(0,10-name.length)*.51;
+    sign(name,centre+.058,y-.127,.039,w,1.37,'#382624');
+    sign(name,centre,y,.132,w,1.37,'#cabea2');
   });
-  for(const x of [6,8.2,10.4,12.6])shaft(x,31,-8,.07,4.71,steel);
-  box(9.3,31.89,-8,7,.17,.18,steel);
-  box(9.3,30.68,-8,7,.17,.18,steel);
-  // Low rear teaching wing and roof plant.
-  basis.identity();
-  wall(-103.1,8.05,-49.97,11.61,5.6,32.42,clay);
-  for(let i=0;i<9;i++)light(-108.14+i*1.27,8.27,-33.72,1.18,3.04,4);
+  for(const dx of [-2.7,-.9,.9,2.7])shaft(centre+dx,26.47,-2.06,.046,3.61,steel);
+  for(const y of [26.1,27.28])box(centre,y,-2.06,5.58,.11,.11,steel);
+  wall(25.41,13.44,-25.27,30.48,16.43,11.8,clay);
+  elevation(10.17,-19.37,0,30.48,15,5,3.26);
+  elevation(40.65,-31.17,pi,30.48,15,5,3.26);
+  box(25.41,21.69,-25.27,30.81,.23,12.22,tin);
+  box(14.71,14.69,-19.81,2.83,18.96,4.32,chalk);
+  for(let i=0;i<6;i++)light(14.71,6.76+i*2.99,-17.612,2.52,2.6,4);
+  box(38.47,11.08,-26.19,4.61,22.41,4.94,steel);
   finish('w42733258');
 
-  // Copper-coloured piers and full-height glazing opposite the wards.
+  // Digital Innovation Facility. Screened plant is set behind the roof.
+  // Deep brick piers alternate with narrow, projecting copper mullions.
   main('w1037383969',16.45,0x493333,true,{i:5,x:34.65,w:4.74,k:3.61});
+  const copper=0x995f48;
   sides(i=>{
     const n=Math.max(1,Math.round(W/3.47)),step=W/n;
     for(let j=0;j<n;j++){
-      const x=(j+.5)*step;
-      for(let level=0;level<4;level++){
-        if(level===0&&avoids(i,x,step))continue;
-        light(x,level===0?1.81:5.78+(level-1)*4.22,.08,step-.42,level===0?3.55:4.19,8,0xcad8e5);
-        line(x,level===0?1.81:5.78+(level-1)*4.22,.102,.057,level===0?3.55:4.19,dark);
+      const x=(j+.5)*step,entryBay=avoids(i,x,step);
+      const sill=entryBay?3.692:.02;
+      for(const [y,h,tint] of [[1.829,3.64,0xb1b5ac],[6.56,5.71,0xd1d3d3],[11.99,4.06,0xe4ecf3]]){
+        if(y<2&&entryBay)continue;
+        light(x,y,.08,step-.55,h,8,tint);
       }
-      if(!avoids(i,j*step,.91))wall(j*step,8.23,.22,.98,16.48,.8,0x8a5641);
-      else wall(j*step,10.07,.22,.98,12.77,.8,0x8a5641);
+      for(const [y,h] of [[9.685,.55],[15.194,2.36]]){
+        box(x,y,.084,step-.31,h,.043,0x40444a);
+        for(const s of [-1,1])line(x,y+s*h*.48,.109,step-.35,.065,dark);
+      }
+      box(x,(16.42+sill)/2,.232,.128,16.42-sill,.397,copper);
+      if(!avoids(i,j*step,.9))wall(j*step,8.23,.22,1.067,16.48,.93,0x774f40);
+      else wall(j*step,10.07,.22,.93,12.77,.93,0x774f40);
     }
-    band(3.67,.22,.74,0xb0664b);band(16.46,.23,.72,0xb0664b);
+    band(3.67,.22,.74,copper);band(16.46,.23,.72,copper);
   });
-  entrance('DIGITAL INNOVATION FACILITY',0x8b5946,0x263b52);
+  entrance('DIGITAL INNOVATION FACILITY',0x745346,0x263b52);
+  box(34.65,17.32,-5.76,8.21,1.88,4.18,0x704236);
+  for(let j=0;j<30;j++)box(30.66+j*.274,17.32,-3.623,.089,1.87,.119,copper);
   finish('w1037383969');
 
   // Modern research buildings. Their pale curtain walls use alternating
