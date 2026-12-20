@@ -10,7 +10,7 @@ Press **M** and pick a numbered marker or a name. You can also type a place name
 
 Use the [overhead view](Quadrangle%20Overhead.jpg) to find the two paths across the lawn. From the starting view, walk up the three curved steps onto the [Quadrangle lawn](Quadrangle.jpg). The steps also wrap around the [back of the lawn](Quadrangle%20Steps.jpg). Both side paths slope up to the central seats.
 
-Turn around at the start or search **Red Between** to see the [sculpture and gated arch](Quadrangle%20North.jpg). Follow the curved paving past the flower beds towards the [Ashton Building](Ashton%20Building.jpg). The nearby Ashton Arch leads to Ashton Street and Harold Cohen Library.
+Search **Red Between** to see the [sculpture and gated arch](Quadrangle%20North.jpg). The path between the [curved beds](Quadrangle%20Beds.jpg) leads straight to the sculpture. Face the gate to find the [flowers and timber boxes](George%20Holt%20Planting.jpg) on your left. Press **E** near any of the three benches to sit facing the lawn. Follow the curved paving towards the [Ashton Building](Ashton%20Building.jpg). The nearby Ashton Arch leads to Ashton Street and Harold Cohen Library.
 
 Search **George Holt Building** for a look at the [façade facing the lawn](George%20Holt%20Quadrangle.jpg). Choose **Harrison Hughes** to see the [engineering entrance](Engineering%20Entrance.jpg) up close.
 
@@ -32,7 +32,7 @@ From the Quadrangle, walk through **Ashton Arch** towards Harold Cohen Library a
 
 At the [zebra crossing](Ashton%20Street%20Crossing.jpg), [Cedar House](Cedar%20House.jpg) is on your left. Press **M**, search **360** and press **Enter** to face the [School of Medicine entrance](Cedar%20House%20Entrance.jpg). Walk between the black bollards and turn left just before the doors to see the [blue welcome panel](Cedar%20House%20Welcome.jpg). Look to the right for the gold anatomical illustration across the glass. The lobby is visible through the doors. The walk ends at the threshold.
 
-Across Ashton Street, the stone crest and banners mark the [Sherrington Lecture Theatres](Sherrington%20Lecture%20Theatres.jpg). Search **311b** for the entrance or **Sherrington · ramp** to walk up under the canopy. Continue past the theatre doors to climb the seven steps to **311a**. Behind the library, **311d** and **311f** take you to Nuffield Wing and Physiology.
+Across Ashton Street, the stone crest and banners mark the [Sherrington Lecture Theatres](Sherrington%20Lecture%20Theatres.jpg). Search **311b** for a view of the [entrance from the crossing](Sherrington%20Entrance.jpg). Search **Sherrington · ramp** to follow the [lower walkway](Sherrington%20Ramp.jpg) behind the blue railings. Walk past the theatre doors and climb the [seven steps](Sherrington%20Steps.jpg) to the **311a** landing. You can also reach that landing directly from the pavement beside the cycle stands. Behind the library, **311d** and **311f** take you to Nuffield Wing and Physiology.
 
 Continue downhill to Pembroke Place. Turn left and cross at the lights for the [School of Dentistry](School%20of%20Dentistry.jpg). Search **322** to line up with the four entrance steps. The [Dental Hospital](Liverpool%20Dental%20Hospital.jpg) has its own green canopy farther west. To try either step-free approach, search **Dentistry · ramp** or **Hospital · ramp** and walk straight ahead.
 
@@ -44,7 +44,9 @@ Search **Alsop Building** for the [Brownlow Hill corner](Alsop%20Building.jpg). 
 
 Search **Alsop Bridge** and hold **W** to walk through the [passage beside the Career Studio windows](Alsop%20Bridge.jpg) to Peach Street. The [glass entrance](Alsop%20Arcade.jpg) is on your left beneath the bridge. Take the four steps straight ahead or the ramp on the left into the [courtyard](Alsop%20Courtyard.jpg). The raised path beside the ramp leads to [the Augustus John](Augustus%20John.jpg).
 
-Press **E** beside a stool at the [small table under the bridge](Alsop%20Passage.jpg) or a bench on the [pub terrace](Alsop%20Terrace.jpg) to sit. Press **E** again to stand. The diagonal path between the pots and the hedge leads out to Peach Street.
+On the right, three [round tables with curved benches](Alsop%20Passage.jpg) sit under the bridge. Press **E** to sit at a table or on the [pub terrace](Alsop%20Terrace.jpg). Press **E** again to stand. The diagonal path between the pots and the hedge leads out to Peach Street.
+
+The [poster-covered gate beside the brick wall](Alsop%20Gate.jpg) closes off the service yard between Alsop and Maths. Use the open passage under the umbrellas to reach the courtyard.
 
 ## Maths and the Central Teaching Hub
 
@@ -81,11 +83,16 @@ Continue down the [Oliver Lodge slope](Oliver%20Lodge%20Passage.jpg). The [Physi
 Press **M**, search **Mount Pleasant** and press **Enter** to face [down the street](Mount%20Pleasant.jpg) from Brownlow Hill.
 
 - On the right, follow the [Foundation Building](Foundation%20Building.jpg) around its glass corner. Take the [curved steps](Career%20Studio.jpg) down to Career Studio. The [lower service stairs](Foundation%20Steps.jpg) are around the next corner, towards the [Hart Building](Hart%20Building.jpg).
-- On the left, [Union Brew](Union%20Brew.jpg) has a [seating area](Union%20Brew%20Terrace.jpg) behind the timber screens. Follow the [pavement behind the yellow bus shelter](Union%20Brew%20Pavement.jpg) to the steps up to [Guild Reception](Guild%20Reception.jpg). Beyond the timber sign, take the stairs or the ramp down to the [Guild Shop](Guild%20Shop.jpg).
+- On the left, search **Union Brew** to face the [café](Union%20Brew.jpg). Walk past the [terrace](Union%20Brew%20Terrace.jpg) and behind the [yellow bus shelter](Union%20Brew%20Pavement.jpg). The Guild turns away from the road here. [See the whole frontage from above](Guild%20Mount%20Pleasant%20Overhead.jpg).
+- Search **Guild Reception** for the [Mount Pleasant entrance](Guild%20Reception.jpg) opposite Career Studio. Go [down three steps](Guild%20Mount%20Pleasant%20Steps.jpg) and through the open middle doors. Follow [The Street](Guild%20Street.jpg) past the Courtyard seats and out to Guild Walk. Search **The Street** to start inside the corridor.
+- For a route without steps, take the ramp just beyond the timber sign, turn back along the [Guild Shop windows](Guild%20Shop.jpg) and enter through the same doors.
+- Walk south along the [Guild Shop frontage](Guild%20Shop%20Frontage.jpg) past the cash machine to [The Sphinx](The%20Sphinx.jpg). Its glass entrance sits three steps above the lower path, with a ramp on each side. Across the path, walk through the hedge gate into [Sphinx Garden](Sphinx%20Garden.jpg). Press **E** near a chair, booth or picnic bench to sit, then **E** again to stand.
 
 ## Teaching Hub 502 and the Sports Centre
 
-Press **M** and search **502 Teaching Hub**. The [timber entrance](Teaching%20Hub%20502.jpg) faces the [outdoor gym](Outdoor%20Gym.jpg). Take the steps or follow the ramp from the Guild end. Walk south past the [padel courts](Padel%20Courts.jpg) and [parking bays](Sports%20Centre%20Parking.jpg) to the [Sports and Fitness Centre](Sports%20Centre.jpg). Continue towards Oxford Street for the basketball hoops and table tennis.
+Press **M** and search **502 Teaching Hub** for the [level entrance](502%20Mount%20Pleasant.jpg) just beyond the [Sphinx picnic tables](Sphinx%20Walk.jpg). Look for the tall timber sign above the windows.
+
+For the opposite side, choose **502 East Steps** by the [outdoor gym](Outdoor%20Gym.jpg). Climb the [nine steps](Teaching%20Hub%20502.jpg) or take the ramp on the left, cross the half landing and follow the second slope to the upper deck. Turn back along the windows to reach the doors. Walk south past the [padel courts](Padel%20Courts.jpg) and [parking bays](Sports%20Centre%20Parking.jpg) to the [Sports and Fitness Centre](Sports%20Centre.jpg). Continue towards Oxford Street for the basketball hoops and table tennis.
 
 For the gym, search **calisthenics**. Start at the [bench and low bars](Outdoor%20Gym.jpg) near the Guild. Follow the path south past the rings opposite 502, then walk under the overhead ladder to the [blue machines](Outdoor%20Gym%20Machines.jpg). Press **E** next to the sit-up bench or the machine with a seat to sit down. Press **E** again to stand.
 

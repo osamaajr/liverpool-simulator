@@ -1,6 +1,7 @@
 import {reflectPanes} from './glazing.js';
 import {architecture} from './architecture.js';
 import {xjtlu} from './xjtlu.js';
+import {hub502} from './hub-502.js';
 import {sportsGround} from './sports-ground.js';
 import teachingHub from './teaching-hub.js';
 import guild,{guildId} from './guild.js';
@@ -107,7 +108,7 @@ export default function central(T,data,buildings) {
     emit([A,B,C,D],c);emit([E,A,D,J],c);emit([B,F,G,C],c);
     emit([D,C,G,J],c);emit([E,F,B,A],c);if(closed)emit([F,E,J,G],c);
   }
-  function start(id,h,color,bricks=false){
+  function start(id,h,color,bricks=false,openEnds=false){
     const rec=buildings.records.find(b=>b.id===ids[id]);
     if(!rec)throw Error('Central campus footprint missing '+ids[id]);
     base=rec.base;ring=rec.rings[0];H=h;
@@ -115,6 +116,7 @@ export default function central(T,data,buildings) {
     for(const [a,b,c] of T.ShapeUtils.triangulateShape(outline,[]))
       emit([a,c,b].map(i=>[ring[i][0],base+H,ring[i][1]]),0x656568);
     for(let i=0;i<ring.length;i++){
+      if(openEnds&&i%2)continue;
       edge(i);
       const rows=bricks?Math.ceil(H/3.35):1,cols=bricks?Math.ceil(W/4):1;
       const h=(H+.35)/rows,w=W/cols;
@@ -166,29 +168,9 @@ export default function central(T,data,buildings) {
   }
   group.add(guild(T,buildings));
 
-  // 502 faces the pedestrian spine. The windowless lecture theatres sit
-  // above the long, screened study room on the car park side.
-  start(3,10.65,0x69473d,true);
-  edge(0);
-  box(W/2,4.22,3.23,W-.65,8.44,6.8,0x514843,0,0,true);
-  box(W/2,8.51,3.23,W-.35,.24,6.95,0x444446,0,0,true);
-  edge(1);
-  band(5.24,.22,.49,steel);
-  for(let j=0;j<7;j++){
-    const x=1.64+j*3.37;
-    box(x,3.15,.143,3.35,4.09,.32,steel);
-    if(j===1){
-      for(let k=-11;k<=11;k++)box(x+k*.131,3.16,.36,.128,4,.13,k%2?0xb87746:0xc98c52);
-      for(const [name,y,w] of [['TEACHING',4.69,2.82],['HUB',4.07,1.43],['502',2.74,1.27]])
-        panel(x,y,.44,w,.573,white,lettering(name,'#ba804b','#ffffff',w/.573));
-    }else{
-      glazing(x,3.17,.34,2.99,3.45,2,ink);
-      box(x,4.14,.41,3,.12,.12,ink);
-      if(j===2||j===5)for(const s of [-1,1])box(x+s*.16,2.36,.52,.06,.82,.114,white);
-    }
-    box(x,5.55,.19,.36,.14,.4,steel);
-  }
-  glazing(W-1.91,7.72,.18,2.87,3.78,2,steel);
+  // Both entrance elevations, including their recesses, belong to hub502.
+  start(3,10.65,0x694e46,true,true);
+  group.add(hub502(T,buildings));
   edge(2);
   band(3.05,4.18,.25,steel);
   glazing(W/2,3.06,.16,W-.43,3.81,32,ink);
@@ -199,8 +181,7 @@ export default function central(T,data,buildings) {
     box(x,10.91,-11,1.64,.5,2.13,grey,0,0,true);
     box(x,11.18,-11,1.39,.08,1.86,steel,0,0,true);
   }
-  edge(3);
-  for(let i=0;i<5;i++)glazing(2.42+i*4.35,3.1,.12,3.35,3.15,2);
+
 
   // The sports hall roof dips between the two white end frames.
   start(6,12.4,0x898781);

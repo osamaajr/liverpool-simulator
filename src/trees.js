@@ -181,7 +181,12 @@ export function buildTrees(data, heightAt, buildings, ground) {
       m4.compose(new THREE.Vector3(x, heightAt(x, z) - 0.15, z), q, new THREE.Vector3(s, s * (0.9 + r() * 0.25), s));
       mesh.setMatrixAt(i,m4);
       const y=heightAt(x,z);
-      shadows.push(new THREE.Matrix4().makeScale(s,1,s).setPosition(x+.86*s,y+.032,z+.86*s));
+      // A horizontal shade patch cuts through a sloping path. Sample the
+      // grade across its footprint and anchor the offset in the same plane.
+      const X=x+.86*s,Z=z+.86*s,shadow=new THREE.Matrix4().makeScale(s,1,s);
+      shadow.elements[1]=(heightAt(X+3*s,Z)-heightAt(X-3*s,Z))/6;
+      shadow.elements[9]=(heightAt(X,Z+3*s)-heightAt(X,Z-3*s))/6;
+      shadows.push(shadow.setPosition(X,heightAt(X,Z)+.032,Z));
       const radius=.174*s;
       const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*radius,z+v*radius]);
       buildings.grid.add({base:y,top:y+3.3,rings:[ring]},x-radius,z-radius,x+radius,z+radius);

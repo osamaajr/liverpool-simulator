@@ -70,19 +70,50 @@ export function court(T,model,materials,low){
   serviceCourt(T,model,materials,low);
 }
 
-export function terrace({local,post,sit,box,rod,obstacle},{timber},low){
-  // Small sheltered table off the through route, opposite the foyer.
-  local(39.37,-5.9,0,()=>{
-    post(0,.073,0,.32,.081,iron);post(0,.41,0,.069,.67,iron);
-    post(0,.773,0,.528,.078,0xb77e4b);
-    obstacle(0,0,1,1,.812);
-    for(const a of [Math.PI/2,Math.PI,1.5*Math.PI]){
-      const x=.94*Math.cos(a),z=.94*Math.sin(a);
-      post(x,.079,z,.191,.088,iron);post(x,.255,z,.059,.39,iron);
-      post(x,.464,z,.226,.082,0xcb9056);
-      sit(x,.505,z,0,Math.PI/2-a,'table');obstacle(x,z,.407,.407,.505);
-    }
+// Along the Maths side of the passage. Stagger the circles slightly to keep
+// the diagonal from the umbrellas to Peach Street clear of the last bench.
+export const bridgeTables=[[37.38,2.56],[37.94,6.68],[38.34,10.8]];
+function roundTable({local,post,sit,box,rod,slab,obstacle,contact}){
+  const wood=[0xa5653e,0xbd8352,0xb6794a,0xc18c59,0xac7044];
+  const radius=.86,spacing=2*radius/15;
+  post(0,.053,0,.32,.064,iron);
+  post(0,.394,0,.112,.652,iron);
+  post(0,.718,0,.846,.066,iron);
+  // Cut the ends of each tabletop plank along the same circular rim.
+  for(let i=0;i<15;i++){
+    const edge=side=>Array.from({length:6},(_,j)=>{
+      const z=-radius+spacing*i+.004+(side>0?j:5-j)*(spacing-.008)/5;
+      return [side*Math.sqrt(radius*radius-z*z),z];
+    });
+    slab([...edge(1),...edge(-1)],.798,.052,wood[i%5]);
+  }
+  post(0,.8,0,.053,.01,iron);
+  post(0,.807,0,.036,.006,0x989b97);
+  // Approximate the circular collision boundary with overlapping chords.
+  for(let i=0;i<6;i++)local(0,0,i*Math.PI/6,()=>obstacle(0,0,1.66,.447,.798));
+  // Four curved two-person seats with open ends, steel rails and feet.
+  for(let i=0;i<4;i++)local(0,0,i*Math.PI/2,()=>{
+    for(const s of [-1,1])local(0,0,s*.348,()=>{
+      post(0,.05,1.245,.124,.058,iron);
+      post(0,.238,1.245,.058,.354,iron);
+      box(0,.372,1.245,.08,.072,.43,iron);
+      rod(0,.12,1.245,0,.12,.086,.042,iron);
+      contact(0,.027,1.152,.24,.295);
+    });
+    for(let j=-5;j<=5;j++)local(0,0,j*.099,()=>{
+      for(const r of [1.09,1.4])box(0,.41,r,r*.103,.062,.052,iron);
+      // The wider outside edge leaves a small, even gap between slats.
+      slab([[-.046,1.024],[.046,1.024],[.068,1.466],[-.068,1.466]],.493,.055,wood[(j+5+i)%5]);
+      if(j%2===0)for(const r of [1.09,1.4])post(0,.494,r,.009,.004,0x635548);
+    });
+    for(const a of [-.36,0,.36])local(0,0,a,()=>obstacle(0,1.235,.45,.457,.493));
+    for(const a of [-.28,.28])local(0,0,a,()=>sit(0,.493,1.245,0,0,'table'));
   });
+}
+
+export function terrace(model,{timber},low){
+  const {local,post,sit,box,rod,obstacle}=model;
+  for(const [x,d] of bridgeTables)local(x,-d,0,()=>roundTable(model));
   // Long axes follow the pub. The two banks leave the stair landing free.
   for(const [x,depths] of [[31.35,[24.7,27.1,29.48]],[34.38,[26.4,29.15,31.72,34.29]],
     [37.2,[27.9,30.6,33.1]],[33.85,[37.85,40.35]],[36.48,[37.85,40.35]],[39.12,[37.85,40.35]]]){
@@ -125,7 +156,7 @@ function serviceCourt(T,{local,box,slab,solid,obstacle,rod},{brick,shrub,canvas,
   g.fillStyle='#efbe57';g.font='bold 69px Arial';g.fillText('NO PARKING',47,537,418);
   const hatch=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
   solid(new T.PlaneGeometry(5.65,12.74).rotateX(-Math.PI/2),50.44,.054,-7.71,1,1,1,0xffffff,hatch,[0,0,1,1]);
-  slab([[47.5,-1.1],[53.35,-1.1],[53.35,-12.15],[60.6,-12.15],
+  slab([[47.16,-.48],[53.48,-.48],[53.78,-12.15],[60.6,-12.15],
     [60.6,-34],[56,-34],[56,-44],[51.58,-44],[51.58,-14.23],[47.5,-14.23]],.042,.08,0x67666a);
   for(let i=0;i<7;i++){
     const d=13.45+i*3.22;

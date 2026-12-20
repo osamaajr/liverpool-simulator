@@ -1,3 +1,4 @@
+import {hillFront,planeTree} from './landmarks/brownlow-plan.js';
 // Canvas foliage gives each clipped crown several thousand shaded leaves.
 // Use geometry only for the contour, sprouts and ground-level blades.
 import * as T from 'three';
@@ -96,8 +97,8 @@ export function planting(group,floor,part,obstacle) {
 
 // Broadleaf trees along the museum fence, pavement and Ashton Street.
 export function avenue(buildings,extra=[]){
-  return broadleafTrees(buildings,[[-64,59,.81],
-    [-95,78,.99],
+  return broadleafTrees(buildings,[[...hillFront.xy(...planeTree),1.48],
+    [-126,88,.99],
     [62,12,.97],[67.82,6.55,.92],...extra]);
 }
 

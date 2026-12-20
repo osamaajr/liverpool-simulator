@@ -135,9 +135,10 @@ async function start(){
     closeMap(false);
   });
   function reset(){
-    edgeUntil=0;player.go(5,-26);player.state.camDist=4.15;
-    player.state.yaw=player.state.camYaw=Math.PI+.185;
-    player.state.camPitch=.14;
+    const [,x,z,yaw,pitch]=stops[0];
+    edgeUntil=0;player.go(x,z);player.state.camDist=4.15;
+    player.state.yaw=player.state.camYaw=yaw;
+    player.state.camPitch=pitch;
   }
   reset();
   function toggle(show){
@@ -206,6 +207,7 @@ async function start(){
       player.update(dt);
       const p=player.pos;
       const flying=player.state.flying;
+      buildings.updateGuildDoors?.(p,dt,flying);
       if(!flying){
         const air=Math.max(0,p.y-walkingSurface(p.x,p.z,p.y));
         shadow.position.y=.056-air;

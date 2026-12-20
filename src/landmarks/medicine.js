@@ -68,22 +68,6 @@ function artwork(T){
     word('School of',16,226,32,259);word('Medical',16,260,32,259);word('Education',16,294,32,259);
     word('360',16,372,24,95);
   });
-  art.banners=pick(2,i=>tile(1150+i*144,1092,137,401,(w,h)=>{
-    rect(0,0,w,h,i?'#b52968':'#192956');
-    if(!i){
-      // Recolour the mark only, keeping its transparent outlines.
-      const brand=surfaces(T).canvas(390,106);
-      brand.drawImage(base.decals.map.image,0,0,1160,303,0,0,390,106);
-      brand.globalCompositeOperation='source-in';brand.fillStyle='white';brand.fillRect(0,0,390,106);
-      a.translate(w,0);a.rotate(pi/2);a.drawImage(brand.canvas,12,19,378,99);
-    }else{
-      a.strokeStyle='#f4c0cf';a.lineWidth=2;
-      for(let k=0;k<12;k++){
-        a.beginPath();a.arc(50+k*6,102+k*11,50+k*6,0,2*pi);a.stroke();
-      }
-      rect(0,260,137,94,'#eeeeea');logo(8,292,122);
-    }
-  }));
   art.arch=tile(1446,1092,164,405,(w,h)=>{
     const arch=(x,y,r,c)=>{
       a.fillStyle=c;a.beginPath();a.arc(x,y,r,pi,2*pi);
@@ -318,17 +302,20 @@ function laboratory({m,mat,wall,tile},a,b,H,rows,wide,sill=0,colour=0xb36951){
 }
 
 function medicalSchool(T,d,rec){
-  const {m,mat,ground,at,wall,doorway,apron}=d;
-  const {box,face,post,rod,matrix,slab,obstacle,local}=m;
+  const {m,mat,ground,at}=d;
+  const {box,face,matrix,slab,overhang}=m;
   const {art}=mat,r=rec.rings[0],front=line(r[26],r[25]),base=ground(front,0,0);
-  const H=19.47,L=front.len,landing=.98;
+  const H=19.47,L=front.len;
   const shell=[...r.slice(0,5),...r.slice(23)];
-  matrix.identity();slab(shell,base+H,H+1.25,0x875646);
+  matrix.identity();slab(shell,base+H,H-3.04,0x875646);
+  // Cut the lower storey back behind the shared entrance glazing.
+  slab([...shell.slice(0,-2),front.xy(12.92,0),front.xy(12.92,-2.16),
+    front.xy(0,-2.16),r[27]],base+3.05,4.3,0x875646);
   slab(shell,base+H+.015,.049,lead);
   for(const i of [2,3,23,24,26,27]){
     const side=line(r[(i+1)%r.length],r[i]);
     at(side,base);
-    laboratory(d,0,side.len,H,4,i===3,3.51);
+    laboratory(d,0,i===26?side.len-14.9:side.len,H,4,i===3,3.51);
   }
   at(front,base);
   // North end of the spine. The tall stair glazing wraps the stone
@@ -345,12 +332,22 @@ function medicalSchool(T,d,rec){
     for(let j=0;j<=divisions;j++)box(x+w/2,4.06+j*dy,.189,w,.114,.115,bronze);
     for(let i=0;i<=n;i++)box(x+dx*i,(h+4.06)/2,.188,.094,h-4.06,.124,bronze);
   }
-  box(tower/2,11.83,.063,tower,15.94,.164,stone);
-  stairGlass(.456,tower-.93,7,19.211,5);
+  box(tower/2,11.43,.063,tower,16.74,.164,stone);
+  stairGlass(.26,tower-.52,7,19.211,5);
   const end=line(r[27],r[26]);
   at(end,base);
   box(end.len-7.452,11.88,.054,14.9,16.03,.172,0xbeb9ad);
   stairGlass(end.len-11.52,6.01,4,18.83,5);
+  // Landings visible through the tall return, behind the bronze uprights.
+  for(let j=0;j<4;j++){
+    const x=end.len-8.515,y=4.06+j*2.954;
+    box(x,y+.65,.166,6.01,.12,.012,0x404247);
+    for(let k=0;k<2;k++){
+      const s=k?-1:1;
+      m.piece(x,y+1.46+k*1.48,.168,4.53,.135,.012,0x495257,s*.33);
+      m.piece(x,y+2.07+k*1.48,.166,4.53,.036,.01,0x394c55,s*.33);
+    }
+  }
   at(front,base);
   const breakAt=81.92;
   laboratory(d,tower,breakAt,H,4,true,3.51);
@@ -360,49 +357,7 @@ function medicalSchool(T,d,rec){
     const x=tower+1.747+3.547*i;
     if(ground(front,x,0)-base<2.11)face(x,2.835,.119,1.07,.486,art.casement[i%8],0x82909b);
   }
-  box(10.06,3.783,1.197,20.164,.584,2.792,stone);
-  rod(-.063,3.78,2.6,20.179,3.78,2.6,.299,0xbfc3c1);
-  for(let j=0;j<12;j++)box(10.047,3.477,.129+j*.217,20.094,.057,.085,0xd7d6d1);
-  for(const x of [2.98,7.91,12.52,17.62]){
-    box(x,3.419,1.442,.36,.041,.354,0xffefb3);
-  }
-  // Banner pair seen from the approach past Cedar House.
-  for(const [j,x] of [1.28,4.18].entries()){
-    rod(x,4.04,2.234,x,9.776,2.234,.048,lead);
-    local(x,2.234,-.32,()=>face(.647,7.757,.01,1.287,3.907,art.banners[j]));
-  }
-  box(6.504,1.684,.04,12.95,3.51,.113,0xc7c5bb);
-  doorway(8.773,landing,.149,6.253,2.422,1.3,steel);
-  box(12.44,2.26,.152,.671,.463,.036,navy);
-  face(12.44,2.311,.178,.565,.091,art.text('Sherrington'));
-  face(12.44,2.175,.178,.58,.082,art.text('Medical School'));
-  for(let j=0;j<2;j++)face(3.411+j*1.399,2.209,.134,1.318,2.395,art.pane[4+j]);
-  for(let j=0;j<7;j++){
-    const x=.35*j;
-    apron(front,base,x,x+.35,0,2.69,.14*(j+1));
-    box(x+.023,.14*(j+1)+.011,1.35,.044,.019,2.54,0xaba18f);
-  }
-  const rampEnd=20.22;
-  apron(front,base,2.45,11.843,0,2.69,landing);
-  apron(front,base,11.843,rampEnd,0,2.69,landing,ground(front,rampEnd,0)-base+.034);
-  rod(.11,1.065,.209,2.422,1.979,.209,.041,navy);
-  for(const x of [.2,1.938])rod(x,1.029+x*.4,.091,x,1.029+x*.4,.246,.032,navy);
-  wall(5.977,.487,2.606,11.947,1.211,.239);
-  box(5.977,1.116,2.606,12.002,.074,.302,0x9d715e);
-  for(const y of [1.465,1.924])rod(0,y,2.67,11.927,y,2.67,.039,navy);
-  for(let j=0;j<=6;j++)box(j*1.982,1.492,2.67,.061,.92,.061,navy);
-  obstacle(5.973,2.627,11.948,.261,base+1.972,base-.2);
-  for(const x of [2.91,5.98,9.12,12.28,16.02,19.81]){
-    post(x,1.871,2.59,.085,3.623,navy);
-    obstacle(x,2.59,.174,.174,base+3.38,base-.117);
-  }
-  for(let j=0;j<8;j++){
-    const x=21.05+j*1.164,y=ground(front,x,1.369)-base;
-    rod(x,y+.132,.388,x,y+.773,.388,.039,steel);
-    rod(x,y+.773,.388,x,y+.773,2.06,.039,steel);
-    rod(x,y+.773,2.06,x,y-.08,2.06,.039,steel);
-    obstacle(x,1.155,.079,1.697,base+y+.823,base+y-.201);
-  }
+  overhang(6.46,4.045,.20,12.92,.56);
   // Long skylights on the Ashton spine are interrupted by the roof plant.
   for(const [a,b] of [[20,59],[65,80]]){
     box((a+b)/2,H+.257,-6.527,b-a,.5,9.165,0x7b9195);

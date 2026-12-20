@@ -56,7 +56,7 @@ export function garden(plaza,buildings){
     buildings.grid.add({rings:[ring],base:0,top:h+floor(x,z)},x-w-d,z-w-d,x+w+d,z+w+d);
   }
   planting(group,floor,part,obstacle);
-  group.add(quadCourt(T,buildings));
+  group.add(quadCourt(T,buildings,turf));
   // Leave gaps in the seats where the two approaches reach the central disk.
   for(const a of [-1.2,-.12,.96,2.47,3.65]){
     const x=cx+3.6*Math.sin(a),z=cz+3.6*Math.cos(a);

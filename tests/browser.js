@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 import {stops} from '../src/map.js';
+import {hillFront} from '../src/landmarks/brownlow-plan.js';
+import {frontage} from '../src/landmarks/sherrington-plan.js';
+import {pub,reception,retail} from '../src/landmarks/mount-pleasant.js';
+import {hubWest,hubEast,hubDoors} from '../src/landmarks/hub-502.js';
 
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || undefined,
@@ -74,6 +78,63 @@ try {
   assert.ok(gym.paths.every(d=>d>34.5),JSON.stringify(gym));
   assert.ok(gym.below>5.8 && gym.blocked<1,JSON.stringify(gym));
   assert.deepEqual(gym.seats,[true,true]);
+  // Walk the two levels beside Sherrington using the actual player capsule.
+  // A collision with a column or lamp, or the road showing through a step,
+  // changes the distance travelled or the sequence of rises.
+  const routes=[
+    ['ramp',-26.8,1.82,24.7,0],['steps',-2,1.48,12,0],
+    ['descent',12.2,1.92,-39.6,0],['pavement',-26.75,3.38,39.1,0],
+    ['crossing',-12.4,9.1,0,-5.25],['311b',-5.29,2.24,0,-1.76],
+    ['311a',7.35,7.64,0,-7.18],['exit',7.35,.56,0,6.49]
+  ];
+  async function checkWalk(name,frame,points,expected=[]){
+    const result=await page.evaluate(([[x,z],...path])=>{
+      const p=window.toolkit.player,steps=[];
+      p.go(x,z);
+      let airborne=false,error=0;
+      for(const [X,Z] of path){
+        const dx=p.pos.x-X,dz=p.pos.z-Z;
+        p.look(Math.atan2(dx,dz),-.14);
+        const frames=Math.round(60*Math.hypot(dx,dz)/3.45);
+        dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+        for(let i=0;i<frames;i++){
+          const y=p.pos.y;
+          p.update(1/60);
+          if(!p.state.ground)airborne=true;
+          if(Math.abs(p.pos.y-y)>.05)steps.push(Math.round(100*(p.pos.y-y)));
+        }
+        dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+        error=Math.max(error,Math.hypot(X-p.pos.x,Z-p.pos.z));
+      }
+      return {steps,airborne,error};
+    },points.map(([u,d])=>frame.xy(u,d)));
+    assert.deepEqual(result.steps,expected,name);
+    assert.ok(!result.airborne&&result.error<.06,name+' '+JSON.stringify(result));
+  }
+  for(const [name,u,d,du,dd] of routes){
+    const expected=name==='steps'?Array(7).fill(14):name==='descent'?Array(7).fill(-14):[];
+    await checkWalk(name,frontage,[[u,d],[u+du,d+dd]],expected);
+  }
+  // Follow the building side of the bus shelter, then pass between the
+  // scooter row and the first stone seats on the Victoria side of the arch.
+  const hillPath=[[4,1.8],[144.3,1.8],[144.3,2.26],[158,2.26]];
+  await checkWalk('Brownlow east',hillFront,hillPath);
+  await checkWalk('Brownlow west',hillFront,hillPath.slice().reverse());
+  await checkWalk('Victoria Arch',hillFront,[[139.55,8],[139.55,-18],[139.55,8]]);
+  await checkWalk('Crypt shelter',hillFront,[[35,18.45],[41.9,18.45]]);
+  const {main,rear}=hubDoors;
+  await checkWalk('502 main',hubWest,[[main,8],[main,.6]]);
+  await checkWalk('502 steps',hubEast,[[rear,8],[rear,.68]],Array(9).fill(17));
+  await checkWalk('502 descent',hubEast,[[rear,.7],[rear,8]],Array(9).fill(-17));
+  // Keep the same capsule through both turns around the stair rails.
+  const slopes=[[-.92,2.86],[5.97,2.86],[5.97,4.29],[10.89,4.29],
+    [10.89,2.86],[22.68,2.86],[22.68,1.1],[rear,1.1]];
+  await checkWalk('502 ramp ascent',hubEast,slopes);
+  await checkWalk('502 ramp descent',hubEast,slopes.slice().reverse());
+  await checkWalk('Guild Shop',reception,[[retail.front,3.19],[retail.front,-6]]);
+  await checkWalk('Sphinx bridge',reception,[[pub.door,11.35],[pub.door,-3.55]],[17,17,17]);
+  await checkWalk('Sphinx tables',reception,[[42,11.48],[74,11.48]]);
+  await checkWalk('Garden gate',reception,[[55.93,8],[55.93,14.08]]);
   // Exercise the actual merged furniture and scooter instances in the offline build.
   const interactions=await page.evaluate(()=>{
     const p=window.toolkit.player;
@@ -112,7 +173,7 @@ try {
   assert.equal(interactions.remounted,'scooter');
   assert.equal(interactions.reset,null);
   assert.deepEqual(errors, []);
-  console.log('Startup, rendering, map travel, reset, seating and scooter controls passed.');
+  console.log('Startup, rendering, map travel, reset, Sherrington, Guild Shop, Sphinx, 502, seating and scooters passed.');
 } finally {
   await browser.close();
 }

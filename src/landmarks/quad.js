@@ -1,3 +1,5 @@
+import {hillFront,walkerPlan,toStreet} from './brownlow-plan.js';
+import {brownlowFrontage} from './brownlow.js';
 import {reflectPanes} from './glazing.js';
 // Footprint outlines from data/liverpool.json (OSM). Street elevations are
 // simplified. The detailed frontages face into the Quadrangle.
@@ -346,99 +348,26 @@ export default function quad(T,buildings) {
   box(8.58,1.73,.53,.65,.78,.11,0x1d3765);
   for(const y of [1.84,1.66,1.49])box(8.58,y,.6,.53,.031,.015,ivory);
 
-  // Walker along Brownlow Hill. Lab centre is OSM node 1669223582.
-  mass([-12.8,51.9,-147,67.1,-149.9,41.5,-85.2,34.1,-83.9,45.6,-42.2,38.9,-44.2,25.7,-16.2,22.4],
-    15.7,0x824237,[-147,67.1],[-12.8,51.9],[6,7],
-    [[0,77,4.5,4.22],[7,Math.hypot(3.4,29.5)*7.5/9,2.48,5.25]]);
-  const span=W;
-  // The modern engineering wing wraps the old building on the west.
-  // Brownlow Hill has a dark brick plinth, horizontal ribbon glazing and
-  // pale cladding below the faceted lab. The east end steps back to red brick.
-  for(const [a,b] of [[0,74.75],[79.25,96]])box((a+b)/2,2.14,.13,b-a,4.28,.38,0x524746,0,0,true);
-  box(48,5.25,.35,96,1.94,.21,0x182735);
-  for(let j=0;j<64;j++)lights(.75+1.5*j,5.25,1.41,1.72,.49,3+(j%4===1?1:0),0xc1e3e4);
-  for(const y of [4.35,6.15,11.8])box(48,y,.39,96,.13,.33,0xb2babc);
-  for(const x of [5,19,33,47,61,89]){
-    box(x,2.14,.42,4.55,4.23,.26,0x9c9a86);
-    lights(x-1.45,2.28,1.09,3.57,.59,3);
-    for(let j=0;j<4;j++)box(x-.64+j*.84,2.12,.551,.018,4.22,.013,0x797769);
-    box(x-1.45,2.31,.61,.74,2.71,.072,0x882a38);
-  }
-  box(48,8.99,.09,96,5.51,.45,0x5b5251,0,0,true);
-  box(48,9,.37,37,5.54,.35,0xbfc2c0);
-  for(let j=0;j<38;j++)box(29.5+j,9,.55,.023,5.5,.025,0x7d8386);
-  for(let j=0;j<7;j++)box(48,6.75+j*.75,.55,37,.023,.025,0x7d8386);
-  for(const x of [12,81,91])windowBay(x,9.21,8.46,1.8,7,1,0x909c9c,.4);
-  box(48,13.78,.14,96,4,.42,0x464240);
-  for(let j=0;j<48;j++)lights(1+j*2,14.14,1.91,2.61,.39,3,0x97b6c2);
-  lobby(box,pane,77,.19,-.25,4.46,4,0x859293);
-  for(const s of [-1,1]){
-    const at=77+2.42*s;
-    box(at,2,.38,.35,4,1.33,0x959d99);
-    box(at,.22,.41,.47,.43,1.41,0x4c4e4a);
-    blocker(at,.52,.47,1.08);
-  }
-  box(77,.098,.36,4.59,.18,1.31,0xaea798);
-  blocker(77,.43,4.55,.79,.18);
-  box(77,4.06,.77,5.88,.37,2.13,0x303c44);
-  box(77,3.78,1.75,5.68,.53,.2,0x1f3954);
-  nameplate('SCHOOL OF ENGINEERING',77,3.79,5.04,1.868);
-  accessPanel(79.39,1.34,1.09);
-  // Projecting glazed box with a second skin of dotted blue glass.
-  box(48,18.6,-11,30,13.4,25.22,0x364659);
-  const street = face.clone();
-  function labSide(width){
-    const count=Math.round(width/1.875);
-    for(let j=0;j<count;j++){
-      for(let i=0;i<6;i++){
-        const x=(j+.5)*width/count,y=13.25+i*2.13;
-        lights(x,y,width/count-.055,2.085,.07,6,[0xd2dedf,0xb9d9eb,0xf4ffff,0xa9d0e9][(j*7+i*13+i*j)%4]);
-        if(i%2===0)box(x,y+1.045,.099,.18,.12,.2,0xd6d9d7);
-      }
-      if(j%2===0)box(j*width/count,18.6,.12,.08,13,.23,0xd6e2e0);
-    }
-    for(const y of [12.05,18.58,25.13])box(width/2,y,.05,width+.15,.22,.32,0xb8c7ca);
-  }
-  face.multiply(new T.Matrix4().makeTranslation(33,0,1.61));labSide(30);
-  for(const sign of [-1,1]){
-    face.copy(street).multiply(new T.Matrix4().makeTranslation(48+15*sign,0,sign<0?-23.61:1.61));
-    face.multiply(new T.Matrix4().makeRotationY(sign*Math.PI/2));labSide(25.22);
-  }
-  face.copy(street);
-  for(let j=0;j<5;j++){
-    const x=100+j*7.57;
-    box(x,8,.13,7.49,16,.45,j%2?0x8e4638:0x783b32,0,0,true);
-    if(j%2===0)gable(x,16,7.74,4.95,red,12,.36);
-    for(const y of [1,5.4,11.19,15.8])box(x,y,.39,7.56,.19,.3,terra);
-    for(const s of [-1,0,1]){
-      const at=x+s*1.94;
-      for(const [y,h] of [[2.84,2.55],[7.68,3.45],[13.15,2.84]]){
-        windowBay(at,y,1.28,h,2,3,terra,.43);
-        arch(at,y+h/2,.64,terra,.54,glass);
-      }
-    }
-    if(j%2===0){
-      windowBay(x,17.38,1.4,1.72,2,3,terra,.44);
-      arch(x,18.25,.7,terra,.56,glass);
-      box(x,19.87,-4,.82,3.6,.88,red,0,0,true);
-      box(x,21.62,-4,1.03,.25,1.09,terra);
-    }
-    for(const s of [-1,1])box(x+s*3.4,8,.38,.4,16,.41,red,0,0,true);
-  }
-  box((96+span)/2,17.47,-4,(span-96),.26,9.1,slate,.4);
-  box((96+span)/2,17.47,-12,(span-96),.26,9.1,slate,-.4);
-  align([-12.8,51.9],[-16.2,22.4]);
-  roof(4.25,14);
-  for(const y of [5.64,6.05,11.1,15.25])band(y,.21,.19,terra);
+  // Walker now ends at the four glazed bays. The engineering block behind
+  // the campaign boards has its own, much lower roof and suspended lab.
+  group.add(brownlowFrontage(T,buildings));
+  const walker=toStreet(walkerPlan);
+  const corner=hillFront.xy(135,0),courtEnd=walker.slice(-2);
+  const alley=Math.hypot(courtEnd[0]-corner[0],courtEnd[1]-corner[1]);
+  mass(walker,13.05,0x844b3c,corner,courtEnd,[0,1,3,4,5],[[5,alley*7.5/9,2.48,5.25]]);
+  align(hillFront.xy(135,-6.97),courtEnd);
+  roof(4.7,14);
+  align(corner,courtEnd);
+  for(const y of [4.98,5.15,9.13,12.97])band(y,.21,.19,terra);
   for(let j=0;j<9;j++){
     const x=(j+.5)*W/9;
     if(j===5||j===8){
-      box(x,8,.23,3.48,16,.51,red,0,0,true);
-      gable(x,16,3.58,3.44,red,6,.5);
-      windowBay(x,16.93,1.25,1.38,2,2,terra,.58);
+      box(x,6.5,.23,3.48,13,.51,red,0,0,true);
+      gable(x,13,3.58,3.44,red,6,.5);
+      windowBay(x,13.93,1.25,1.38,2,2,terra,.58);
     }
     const z=(j===5||j===8)?.56:.13;
-    for(const [y,h] of [[3.08,3.43],[8.18,3.57],[12.78,2.96]]){
+    for(const [y,h] of [[2.67,3.1],[7.07,3.09],[11.11,2.49]]){
       if(j===7 && y<4){
         stoneArch(x,4,1.24,.66,terra);
         lobby(box,pane,x,.16,-.36,2.46,5.02,0x564339);
@@ -447,7 +376,7 @@ export default function quad(T,buildings) {
         accessPanel(x+1.39,1.29,.91);
       }else {
         windowBay(x,y,1.68,h,2,4,terra,z);
-        if(y<4||y>12)arch(x,y+h/2,.84,terra,z+.13,glass);
+        if(y<4||y>11)arch(x,y+h/2,.84,terra,z+.13,glass);
       }
     }
   }

@@ -6,6 +6,7 @@ import {exterior} from '../src/landmarks/exterior.js';
 import {Grid,closest,inside,toPts} from '../src/geom.js';
 import {guildFootprint} from '../src/landmarks/guild.js';
 import {brewTables} from '../src/landmarks/brew.js';
+import {approach502,hubWest,hubEast,hubDoors} from '../src/landmarks/hub-502.js';
 import {brewOutline,court,entrance,mainSteps,signWall,passageHeight,pub,ramp,reception,retail,stop,streetLevel} from '../src/landmarks/mount-pleasant.js';
 
 const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,`${a} should be within ${eps} of ${b}`);
@@ -55,6 +56,29 @@ test('Three 17 cm steps descend to the Guild and rise to the pub',()=>{
     near(height(pub.start+t*(pub.left-pub.start),2.43),-.51*(1-t));
     near(height(pub.end+t*(pub.right-pub.end),2.43),-.51*(1-t));
   }
+});
+
+test('502 has level access from the Guild and a raised east entrance',()=>{
+  const east=(u,v)=>approach502(...hubEast.xy(u,v));
+  for(const offset of [-.55,0,.55]){
+    near(approach502(...hubWest.xy(hubDoors.main+offset,.5)),0);
+    near(east(hubDoors.rear+offset,1),1.53);
+    near(east(hubDoors.rear+offset,4.3),.68);
+    near(east(hubDoors.rear+offset,6.3),0);
+  }
+  // Each slope stays level across its width and joins the same half landing.
+  for(const v of [2.21,2.86,3.51]){
+    let last=0;
+    for(let i=0;i<=227;i++){
+      const u=i/10;
+      if(u>6.5&&u<10.4)continue;
+      const y=east(u,v);
+      assert.ok(y>=last-1e-6&&y-last<.015);
+      last=y;
+    }
+    near(last,1.53);
+  }
+  for(let u=5.6;u<=11;u+=.1)near(east(u,4.3),.68);
 });
 
 test('The Street crosses the building and opens on the Guild Walk landing',()=>{

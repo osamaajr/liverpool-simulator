@@ -1,8 +1,9 @@
 import {reflectPanes} from './glazing.js';
-// Paddington Village and Crown Place. One atlas, one mesh per footprint.
+import crownPlace,{crownIds} from './crown-place.js';
+// Paddington Village. One atlas, one mesh per footprint.
 import {rng,toPts} from '../geom.js';
 
-export const ids=['w808953202','w808953198','w310720820','w310720821','w310720824','w310720829'];
+export const ids=['w808953202','w808953198',...crownIds];
 function facade(T) {
   const canvas=document.createElement('canvas');canvas.width=canvas.height=2048;
   const g=canvas.getContext('2d'),r=rng(5025);
@@ -66,7 +67,7 @@ function facade(T) {
     rect(x+(y%2)*13,y,1.1,13,'#968064');
   }
   for(let i=0;i<16000;i++)rect(1536+r()*512,512+r()*1024,2,3,'#65432b20');
-  ['The Spine','K A P L A N','University of Liverpool','C R O W N   P L A C E','ENTRANCE','KAPLAN  LIVING'].forEach((s,i)=>{
+  ['The Spine','K A P L A N','University of Liverpool','','','KAPLAN  LIVING'].forEach((s,i)=>{
     const x=i%2*1024,y=1540+Math.floor(i/2)*156;
     rect(x,y,1024,156,i===1||i===5?'#dcc39f':'#172a3a');
     g.font=(i===0?'italic bold 106px Georgia':'bold 89px Arial');g.textAlign='center';g.textBaseline='middle';
@@ -77,7 +78,7 @@ function facade(T) {
 }
 export default function east(T,data,buildings){
   const root=new T.Group(),material=facade(T),rand=rng(377);
-  const ink=0x27323b,steel=0x526574,light=0xe4e2dc,bronze=0xe5a544,white=0xffffff;
+  const ink=0x27323b,steel=0x526574,light=0xe4e2dc,white=0xffffff;
   const basis=new T.Matrix4(),p=new T.Vector3(),n=new T.Vector3(),c=new T.Color();
   const block=new T.BoxGeometry(),plane=new T.PlaneGeometry();
   let pos=[],norm=[],col=[],uv=[],indices=[];
@@ -115,9 +116,9 @@ export default function east(T,data,buildings){
     label(sign,x,3.31,.45,w,.54);
     box(x,.055,.58,w+.52,.11,1.18,0x928984);
   }
-  for(const id of ids){
+  for(const id of ids.slice(0,2)){
     const b=data.buildings.find(b=>b.id===id),ring=toPts(b.rings[0]);
-    const spine=id===ids[0],college=id===ids[1],H=spine?52:college?32:26;
+    const spine=id===ids[0],college=id===ids[1],H=spine?52:32;
     const rec=buildings.records.find(k=>k.id===id);
     rec.top=H;
     basis.identity();
@@ -128,7 +129,7 @@ export default function east(T,data,buildings){
       const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length],W=Math.hypot(X-x,Z-z);
       basis.makeRotationY(Math.atan2(Z-z,x-X)).setPosition(X,0,Z);
       const band=(y,h,d,t)=>box(W/2,y,d*.23,W+.06,h,d,t);
-      panel(W/2,H/2,0,W,H,null,spine?ink:college?0xcdb18c:0x898a89);
+      panel(W/2,H/2,0,W,H,null,spine?ink:0xcdb18c);
       if(spine){
         panel(W/2,29.54,.049,W,41.05,[4,4,W>32?1528:973,1528],i%2?0x9babb8:white);
         band(50.97,2.08,.22,0x152735);band(52,.17,.72,ink);band(9,.31,.68,ink);
@@ -167,30 +168,6 @@ export default function east(T,data,buildings){
         if(i===25||i===21||i===30)entrance(W*.5,5,4.5);
         continue;
       }
-      // Halls. A folded dark panel every few bays, patterned golden courts,
-      // individual bedroom windows and charcoal stair cores on the street.
-      const court=(id===ids[2]&&i>=14&&i<=18)||(id===ids[3]&&i>=5&&i<9)||id===ids[5];
-      const count=Math.max(1,Math.round(W/2.68)),d=W/count;
-      const door=(id===ids[2]&&i===3)||(id===ids[3]&&i===1)||(id===ids[4]&&i===0);
-      band(26.09,.27,.45,ink);band(.3,.6,.52,ink);
-      for(let j=0;j<count;j++){
-        const u=(j+.5)*d;
-        const core=!court&&(j%9===0||W<6||door&&Math.abs(u-W/2)<3);
-        const tone=core?0x403f42:court?[0xe3b347,0xe8a737,0xd28137][j%3]:[0xd3d5d4,0xf1ecd8,0xe1e4e0][j%3];
-        const face=core?.432:.17;
-        box(u,13,face/2,d-.034,26,face,tone);
-        if(W<1.8)continue;
-        for(let k=0;k<8;k++){
-          const y=k*3.19+1.86;
-          const w=d*(core?.78:.478),at=u+(core?0:.105*d);
-          if(door&&!k&&Math.abs(u-W/2)<2.46)continue;
-          room(at,y,face+.012,w,core?2.83:2.23);
-          box(at,y-(core?1.44:1.13),face+.054,w+.123,.088,.203,core?steel:ink);
-          if(!core)panel(u-.305*d,y,face+.014,d*.183,2.21,null,court?0xc6732e:(k+j)%4?0xb6b6ac:bronze);
-        }
-        if(core)box(u,26.32,.216,d,.65,.46,ink);
-      }
-      if(door)entrance(W/2,3,4.6);
     }
     const geo=new T.BufferGeometry();
     for(const [name,values]of Object.entries({position:pos,normal:norm,color:col,uv}))geo.setAttribute(name,new T.Float32BufferAttribute(values,name==='uv'?2:3));
@@ -198,5 +175,6 @@ export default function east(T,data,buildings){
     const mesh=new T.Mesh(geo,material);mesh.name=b.name;root.add(mesh);
     pos=[];norm=[];uv=[];col=[];indices=[];
   }
+  root.add(crownPlace(T,data,buildings));
   return root;
 }

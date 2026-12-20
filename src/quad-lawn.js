@@ -141,7 +141,7 @@ export function quadLawn(group,rings,cx,cz,stone,turf){
   const sweeps=[
     [[-37,-12],[-23,-10],[-15,-7],[-13,1],[-14,8],[-12,22],[-10,30]],
     [[-22,-19],[-16,-12],[-14,-6],[-15,2],[-13,10],[-8,20],[1,24],[12,24]],
-    [[-4,-21],[4,-24],[14,-24.8],[26,-26],[37,-29.8]]
+    [[-4,-21],[4,-21.8],[15,-22.75],[26,-24.4],[37,-29.8]]
   ];
   for(const [i,points] of sweeps.entries()){
     const curve=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)));

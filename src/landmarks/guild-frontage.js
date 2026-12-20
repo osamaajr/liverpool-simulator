@@ -12,8 +12,7 @@ export function guildFrontage(T,m,materials,rail){
   const {art,timber}=materials;
   const {local,box,glass,face,rod,overhang,obstacle,slab,finish}=m;
   approach(T,m,materials,rail);
-  // Iridescent rainscreen over a silver portal. Only the central pair is
-  // held open. Each opening has a second set of doors behind the first.
+  // Iridescent rainscreen over a silver portal. Only the central pair opens. Each opening has a second set of doors behind the first.
   box(7.77,4.85,-.78,15.56,3.79,2.76,0x34474d);
   face(7.77,4.86,.608,15.55,3.78,art.iridescent,0x94acac);
   for(let i=0;i<=16;i++)box(i*.97,4.86,.62,.014,3.78,.028,0x2e474d);
@@ -55,16 +54,6 @@ export function guildFrontage(T,m,materials,rail){
             box(a+(k-3.5)*.113,y,z+.019,.039,.028,.012,white);
           face(x+s*.29,.976,z+.03,.135,.186,art.sticker);
           rod(x+s*.092,.327,z+.11,x+s*.092,1.053,z+.11,.021,silver);
-        }else{
-          // Open leaves at right angles to the frame preserve 2.07 m clear.
-          local(x+s*1.0735,z,s*pi/2,()=>{
-            glass(-s*entrance.leaf/2,.59,0,entrance.leaf,2.14);
-            for(const y of [-.439,1.659])box(-s*entrance.leaf/2,y,0,entrance.leaf,.118,.077,white);
-            box(-s,.595,0,.056,2.17,.071,steel);
-            face(-s*.62,.968,.012,.147,.205,art.sticker);
-            for(let k=1;k<=7;k++)box(-s*k*.13,.55,.014,.046,.035,.018,white);
-          });
-          obstacle(x+s*1.0735,z+entrance.leaf/2,.077,entrance.leaf,2.2,floor);
         }
       }
       if(i)obstacle(x,z,pitch,.147,3,floor);
@@ -106,34 +95,47 @@ export function guildFrontage(T,m,materials,rail){
   });
   // Shop, service panels and pub share a continuous aluminium head.
   const end=reception.len;
-  box((15.55+end)/2,3.111,-.18,end-15.55,.857,.74,0xa7acad);
-  box((15.55+end)/2,3.555,.156,end-15.55,.092,.32,ink);
-  for(let x=15.58;x<end;x+=1.55)box(x,3.11,.2,.018,.86,.016,steel);
+  box((15.55+end)/2,3.192,-.18,end-15.55,1.019,.74,0xa9aaaf);
+  box((15.55+end)/2,3.711,.156,end-15.55,.078,.32,silver);
+  for(let x=15.58;x<end;x+=2.986)box(x,3.19,.2,.014,1.01,.016,0x777a7b);
   for(let x=17;x<end;x+=5.22){
     box(x,2.83,.226,.185,.131,.159,ink);
     box(x,2.837,.311,.134,.09,.018,white);
   }
-  for(const [a,b] of [[15.55,19.65],[22.05,44.4]]){
-    box((a+b)/2,1.193,-.271,b-a,3.59,.34,ink);
-    obstacle((a+b)/2,-.271,b-a,.34,2.99,floor);
+  // The October 2025 frontage has continuous vinyl across the fixed
+  // panes, interrupted twice by framed charcoal displays.
+  const green=0x43b95d,frame=0xbfc4c4,black=0x33383d;
+  for(const [a,b] of [[15.55,19.65],[22.05,pub.start]]){
+    const x=(a+b)/2;
+    box(x,1.113,-.106,b-a,3.23,.238,green);
+    box(x,.944,-.242,b-a,2.95,.044,0xe4e1d7);
+    box(x,-.457,.044,b-a,.1,.16,steel);
+    obstacle(x,-.105,b-a,.241,2.99,floor);
   }
-  for(const [x,w] of [[17.61,4.07],[30,15.82],[41.18,6.43]]){
-    const count=Math.ceil(w/1.47);
-    for(let i=0;i<count;i++){
-      const a=x-w/2+w*(i+.5)/count;
-      face(a,1.104,-.084,w/count,3.148,art.glass,0x9da8a4);
-      glass(a,1.105,.027,w/count,3.148);
+  for(const [j,s] of ['Liverpool','Guild of','Students'].entries()){
+    const width=[1.66,1.42,1.54][j],y=1.88-j*.394;
+    box(15.97+width/2,y,.03,width,.369,.014,white);
+    face(15.97+width/2,y,.048,width-.084,.317,art.text(s),0x288146);
+  }
+  for(const x of [17.64,19.61,22.09,25.44,34.63,37.94,44.36])
+    box(x,1.11,.072,.079,3.22,.129,frame);
+  face(30.035,1.124,.049,9.18,3.079,art.shop);
+  face(41.15,1.124,.049,6.414,3.079,art.shopEnd);
+  for(const [i,x] of [23.76,36.28].entries()){
+    face(x,1.125,.066,1.964,3.082,art.shopSigns[i]);
+    for(const side of [-1,1]){
+      for(let j=0;j<5;j++)face(x+side*1.326,-.114+j*.617,.063,.64,.624,art.goods);
+      box(x+side,1.109,.091,.047,3.219,.102,frame);
     }
   }
-  face(17.555,1.102,.061,3.99,3.143,art.shop);
-  face(32.74,1.107,.061,10.5,3.14,art.shop);
-  face(23.392,1.105,.065,2.555,3.14,art.shopSign);
-  for(let i=0;i<=12;i++)box(24.765+i*1.102,1.101,.081,.058,3.199,.129,silver);
-  for(let i=0;i<4;i++){
-    const x=38.835+i*1.596;
-    box(x,1.1,.051,1.58,3.17,.084,[0x1b9592,0x6baa43,0xd74772,0x5f5596][i]);
-    for(let j=0;j<6;j++)box(x,1.82-.095*j,.108,1.31-.085*j,.034,.017,cream);
-  }
+  // Flush cashpoint in the last section, with an inset screen and shelf.
+  box(39.67,.552,.071,1.19,2.105,.103,silver);
+  face(39.67,.566,.138,1.053,1.974,art.machine);
+  box(39.67,.388,.185,.61,.061,.192,black);
+  box(39.67,1.478,.206,1.063,.048,.207,black);
+  for(const side of [-1,1])box(39.67+side*.51,.927,.171,.036,1.06,.158,black);
+  for(const [a,b] of [[15.55,19.62],[22.08,39.04],[40.31,44.38]])
+    glass((a+b)/2,1.11,.085,b-a,3.13,0xdbeaf5);
   guildShop(m,materials);
   overhang(29.98,2.682,.143,28.77,.6);
   finish('Guild · Mount Pleasant entrance and Guild Shop');
@@ -201,7 +203,12 @@ function approach(T,m,materials,rail){
   stoneRail(hi,inner,head,inner,0,0);
   // The parallel path continues past the Sphinx. Leave the full width
   // of each flight clear of planters, rails and the pavement tables.
-  flight(foot,pub.start,6);
+  flight(foot,28.12,6);
+  paving(28.12,pub.start,6,7.14,0);
+  box(36.26,-.282,6.02,16.28,.574,.159,brick,materials.brick);
+  for(const y of [.12,.834])box(39.05,y,6.036,10.61,.07,.089,ink);
+  for(let j=0;j<74;j++)box(33.76+j*.145,.423,6.036,.032,.827,.034,ink);
+  obstacle(39.05,6.036,10.61,.112,.866,floor);
   const edge=pub.turn;
   paving(pub.start,edge,3.57,gardenGrade.foot,floor);
   // A turning space beyond the southern ramp and a continuous fall from
@@ -219,15 +226,15 @@ function approach(T,m,materials,rail){
   box((pub.end+edge)/2,-.33,1.46,edge-pub.end,.684,.109,brick,materials.brick);
   for(let i=0;i<55;i++)box(foot+.32+i*.664,floor+.003,4.31,.012,.007,1.385,joint);
   for(const z of [3.91,4.571])box((foot+edge)/2,floor+.004,z,edge-foot,.007,.012,joint);
-  const shrub=campusArt(T).shrub,tuft=new T.IcosahedronGeometry(1,0),rand=rng(1914);
-  for(const [x,z,w,d] of [[13.39,5.89,.92,3.04],[31.68,6.71,7.56,1.21],[40.75,6.71,6.81,1.22]]){
+  const shrub=campusArt(T).shrub,tuft=new T.IcosahedronGeometry(1,1),rand=rng(1914);
+  for(const [x,z,w,d] of [[13.39,5.89,.92,3.04],[30.95,6.79,5.66,1.53]]){
     box(x,.02,z,w,.713,d,brick,materials.brick);
     box(x,.383,z,w+.05,.086,d+.057,0x6e5d50);
     box(x,.42,z,w-.28,.065,d-.28,0x51443c);
     for(let i=0;i<w*d*8;i++){
       const px=x+(rand()-.5)*(w-.47),pz=z+(rand()-.5)*(d-.45);
-      solid(tuft,px,.538,pz,.175+rand()*.146,.214+rand()*.33,.218,rand()>.55?0xb2c983:0xdfe59d,shrub);
-      if(i%2===0)solid(tuft,px,.81,pz,.038,.118,.048,i%4?0xd793af:0xffedc5);
+      solid(tuft,px,.486,pz,.244+rand()*.13,.129+rand()*.152,.238,rand()>.55?0xb2c983:0xdfe59d,shrub);
+      if(i%2===0)solid(tuft,px,.64,pz,.045,.052,.049,i%4?0xd793af:0xffedc5);
     }
     obstacle(x,z,w,d,.76,floor);
   }
@@ -265,11 +272,11 @@ function sphinx(T,m,materials){
   const {art,timber,lights}=materials;
   const {box,local,face,glass,rod,post,piece,obstacle,contact,finish,sit}=m;
   const {door,start,end}=pub;
-  const pitch=1.5,wood=0xd19865,leather=0x292b30;
+  const frameColour=0xd7d8d4,wood=0xd19865,leather=0x292b30;
   box(52.49,.009,-5.09,16.19,.035,10.22,0x958879);
   for(let i=0;i<16;i++)box(52.47,.028,-.5-i*.6,15.68,.005,.011,0x797267);
   for(let i=0;i<16;i++)box(45+i,.028,-4.98,.014,.006,9.65,0x736c64);
-  box(52.49,3.168,-4.98,16.19,.263,10.37,0x594133);
+  box(52.49,3.168,-5.29,16.19,.263,9.75,0x594133);
   box(52.49,1.52,-9.96,16.21,3.071,.24,0x4e3b33);
   box(reception.len-.02,1.47,-5.05,.142,3.37,10.2,brick,materials.brick);
   function panelling(x){
@@ -287,17 +294,23 @@ function sphinx(T,m,materials){
   }
   for(const d of [3.5,5.5])box(44.58,1.16,-d,.44,2.32,.09,ink);
   box(44.58,2.75,-4.5,.34,.88,2,0xb1a99e);
-  for(const x of [44.52,60.35])box(x,1.249,.009,.411,3.14,.134,steel);
-  for(let i=0;i<11;i++){
-    const x=door+(i-5)*pitch;
-    if(i!==5){
-      glass(x,1.368,.018,pitch-.058,2.61,0xd7e2df);
-      box(x,.074,.034,pitch,.138,.14,silver);
-      box(x,.922,.038,pitch,.049,.087,white);
-      for(let k=0;k<8;k++)box(x+(k-3.5)*.174,1.462,.067,.054,.029,.016,cream);
-      if(i===4||i===6)obstacle(x,.01,pitch,.112,2.77,-.65);
+  // Four large groups of fixed lights. The two halves of the projecting
+  // glass lobby have their own door frames, clear of the facade posts.
+  for(const side of [-1,1]){
+    for(let bay=0;bay<2;bay++){
+      const x=door+side*(3.04+bay*3.23);
+      box(x,.127,.037,3.25,.235,.15,white);
+      glass(x,1.459,.021,3.21,2.419,0xdbeae7);
+      obstacle(x,.012,3.234,.113,2.76,-.65);
+      for(const s of [-1,1]){
+        box(x+s*1.598,1.336,.016,.193,2.69,.158,white);
+        box(x+s*.853,1.449,.057,.055,2.464,.111,frameColour);
+      }
+      for(const y of [1.03,1.625])for(let k=-8;k<=8;k++)
+        box(x+k*.166,y,.097,.042,.028,.011,white);
+      face(x,1.38,.105,1.21,.456,art.pubName,0xe4d9bd);
+      box(x,2.651,.092,3.22,.055,.105,steel);
     }
-    box(x-pitch/2,1.36,.029,.064,2.717,.139,silver);
   }
   for(const z of [.52,-1.76]){
     for(const s of [-1,1]){
@@ -320,8 +333,16 @@ function sphinx(T,m,materials){
   });
   box(door,.046,-.62,2.73,.026,2.36,0x47423d);
   box(door,2.723,.361,2.934,.112,1.16,0xb8cbcb);
-  box(door,3.191,.201,2.07,.45,.122,white);
-  face(door,3.196,.272,1.812,.296,art.text('THE SPHINX'),ink);
+  // The little projecting light box reads from both approaches.
+  box(door,3.192,.553,.84,.586,.713,white);
+  face(door,3.19,.916,.71,.273,art.pubName,0x51473a);
+  for(const s of [-1,1]){
+    local(door+s*.425,.553,s*pi/2,()=>face(0,3.19,0,.619,.24,art.pubName,0x51473a));
+    box(door+s*1.405,1.342,.528,.042,2.69,.062,0x658b8c);
+    box(door+s*.946,2.248,.597,.108,.08,.092,ink);
+    for(let j=0;j<5;j++)box(door+s*(.73+.138*j),1.377,.614,.064,.057,.014,white);
+  }
+  box(door,2.701,.919,2.942,.043,.063,0x538383);
   box(door,2.296,.66,.64,.075,.19,white);
   for(let i=0;i<52;i++){
     box(52.48,3.012,-.123-i*.19,15.75,.11,.186,

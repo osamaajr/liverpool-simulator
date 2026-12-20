@@ -3,6 +3,7 @@ import {inGarden} from './landmarks/xjtlu.js';
 import {inSchoolCourt} from './landmarks/architecture.js';
 import {inSport} from './landmarks/sports-ground.js';
 import {inWalk} from './landmarks/chatham-plan.js';
+import {recessTheatreWalk} from './landmarks/sherrington-plan.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inside,toPts,closest,rng} from './geom.js';
@@ -46,6 +47,7 @@ export function campusFloor(texture,field,cuts=[]) {
   const slope=new T.PlaneGeometry(x1-hill.x0,z1-hill.z0,nx-1,nz-1)
     .rotateX(-Math.PI/2).translate((x1+hill.x0)/2,0,(z1+hill.z0)/2);
   for(let i=0;i<h.length;i++)slope.attributes.position.setY(i,h[i]);
+  recessTheatreWalk(slope,hill);
   slope.computeVertexNormals();
   const geometry=mergeGeometries([plain,slope]);
   const {position,uv}=geometry.attributes;

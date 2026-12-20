@@ -3,10 +3,12 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Local axis of the bridge from the Brownlow Hill wall to its courtyard return.
-const cx=4.55, depth=11.45, radius=2.78, spring=3.35, rise=4.02;
+// Only the bridge recedes. Hold the courtyard portal at its existing datum.
+export const bridgeInset=2.36;
+const cx=4.55,depth=11.45-bridgeInset,radius=2.67,spring=3.12,rise=3.68;
 export function passagePiers(front){
   return [-1,1].map(side=>[[radius,0],[cx,0],[cx,-depth],[radius,-depth]]
-    .flatMap(([x,z])=>front.xy(cx+side*x,z)));
+    .flatMap(([x,z])=>front.xy(cx+side*x,z-bridgeInset)));
 }
 
 export default function victoria(T) {
@@ -121,7 +123,7 @@ export default function victoria(T) {
     });
   }
   const two=windows(2,true), three=windows(3,false), high=windows(3,true);
-  const lancet=windows(1,false);
+  const lancet=windows(1,false),five=windows(5,true);
   const red=0xb85738, dark=0x653528, edge=0xcc6a45, iron=0x352d30, stone=0x85716a;
   // Facade reference frame. Positive local z points out from a wall.
   let frame = new T.Matrix4();
@@ -158,7 +160,7 @@ export default function victoria(T) {
     box(x,y-h/2-.045,z,w+.23,.15,.32,dark);
     box(x,y-h/2+.04,z,w+.17,.07,.29,edge);
     for(const side of [-1,1])box(x+side*w*.5,y-.15,z,.11,h-.3,.15,red);
-    const count=map===lancet?1:map===two?2:3;
+    const count=map===lancet?1:map===two?2:map===five?5:3;
     for(let i=1;i<count;i++)box(x+w*(i/count-.5),y-.13,z+.035,.105,h-.24,.125,red);
     box(x,y+h*.5+.03,z,w+.12,.07,.17,dark);
   }
@@ -243,7 +245,7 @@ export default function victoria(T) {
   bay(2.48,4.96);
   face(49.3,-16.48,-pi/2);
   bay(-3,6,false);
-  face(0,0);
+  face(0,-bridgeInset);
   // Two circular arcs meet at a cusp. All orders use the same centres so
   // each moulding stays concentric through the crown and into the jamb.
   const offset=(rise*rise-radius*radius)/(2*radius);
@@ -307,7 +309,7 @@ export default function victoria(T) {
     add(new T.RingGeometry(r+thickness,r+thickness+.075,segments,1,0,pi),x,y,z+.096,dark,null);
   }
   for(const side of [0,1]){
-    face(cx,side?-depth:0,side*pi);
+    face(cx,-bridgeInset-(side?depth:0),side*pi);
     for(const s of [-1,1]){
       // Deep stepped reveals, jointed outer arch stones and hood mould.
       for(const [dr,w,projection,c] of [[0,.21,.04,0x84412e],[.09,.073,.09,edge],
@@ -338,6 +340,25 @@ export default function victoria(T) {
     for(const y of [8.42,11.22,14.37,17.56]){
       box(0,y,.008,west,.17,.22,dark);box(0,y+.12,.02,west,.06,.27,edge);
     }
+    if(!side){
+      // The street has a single triple lancet and a five-light window above.
+      for(const [y,n,w,h] of [[10.06,3,4.78,4.22],[14.92,5,5.25,2.89]]){
+        pane(0,y,.091,w,h,n===3?three:five);
+        for(const sign of [-1,1])box(0,y+sign*(h/2+.12),.085,w+.47,.19,.36,edge);
+      }
+      for(let i=-7;i<=7;i++){
+        const x=i*.579;
+        box(x,17.057,.067,.369,.438,.115,0x362522);
+        add(new T.CircleGeometry(.185,10,0,pi),x,17.276,.126,0x362522);
+        add(new T.RingGeometry(.185,.269,10,1,0,pi),x,17.276,.139,edge);
+        box(x+.257,17.17,.107,.115,.93,.28,red);
+      }
+      for(const y of [8.68,9.93,11.18,12.43,13.68,14.93,16.18]){
+        for(const sign of [-1,1])box(sign*3.572,y,.041,1.762,.218,.087,0x69463d);
+      }
+      box(0,17.69,.086,9.17,.18,.34,edge);
+      continue;
+    }
     for(const y of [9.73,12.86,15.98]){
       for(const s of [-1,1]){
         sash(1.978*s,y,.036,2.97,1.928,3);
@@ -348,7 +369,7 @@ export default function victoria(T) {
     for(let j=-9;j<=9;j++)box(j*.455,17.31,.095,.24,.23,.265,red);
     for(const y of [9.73,12.86,15.98])box(0,y,.045,.192,2.87,.148,red);
   }
-  face(0,0);
+  face(0,-bridgeInset);
   // Recessed side walls and moulded spring courses. No free-standing meshes
   // in the walking lane, even where the entrance widens into the Quadrangle.
   for(const s of [-1,1]){
@@ -382,6 +403,7 @@ export default function victoria(T) {
       pillar(cx+.261*Math.cos(a),5.49,z+.261*Math.sin(a),.021,.58,iron);
     }
   }
+  face(0,0);
   // Small corbelled turret beside the entrance.
   const bx=west+1.58;
   for(const [y,r,h,c] of [[7.72,1.06,.24,dark],[8,1.32,.36,red],[8.30,1.49,.21,dark],[8.57,1.6,.29,red],
@@ -399,6 +421,8 @@ export default function victoria(T) {
   finial(bx,22.21,0,1.12);
   box(bx,3.84,.08,2.05,7.68,.4,0xc5cdd6,brick);
   for(const x of [bx-1.24,bx+1.24])box(x,4.08,.19,.23,8.16,.42,red);
+  for(const y of [1.83,3.18,4.53,5.88,7.23])box(bx,y,.298,2.16,.203,.056,0x69463d);
+  pane(bx,3.629,.331,1.073,2.33,lancet);
   const bayStart=bx+1.62, pitch=(37.87-bayStart)/5;
   for(let i=0;i<5;i++){
     const x=bayStart+(i+.5)*pitch;

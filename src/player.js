@@ -157,7 +157,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
 
   // ---- collision: push the circle out of nearby footprint edges (only below the roof)
   // Leave room for projecting sills beyond the OSM wall footprint.
-  const margins = {w182089737:.66,w193390738:.055,w264210365:.54,w264213451:.45,w264212444:.4};
+  const margins = {w182089737:.255,w193390738:.055,w264210365:.54,w264213451:.45,w264212444:.4};
   const neighbours = new Set();
   const offsets=[[1.1,1.1],[-1.1,1.1],[1.1,-1.1],[-1.1,-1.1]];
   function near(x,z){

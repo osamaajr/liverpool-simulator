@@ -1,5 +1,7 @@
 import {ashtonPaths} from './landmarks/ashton-plan.js';
 import {seating} from './interactions.js';
+import {engineeringRoad} from './landmarks/brownlow-road.js';
+import {labPlan,walkerPlan,toStreet} from './landmarks/brownlow-plan.js';
 import {engineeringGround} from './landmarks/quad.js';
 import {gardenPaths} from './landmarks/square.js';
 import {libraryPaving} from './landmarks/sydney-jones.js';
@@ -58,6 +60,10 @@ export function openPassages(data){
   };
   const heights={w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w47123111:10.5,w193390737:8.27,w193390738:22.56};
   return {...data,buildings:data.buildings.flatMap(b=>{
+    if(b.id==='w182089737')return [
+      {...b,rings:[toStreet(walkerPlan)],h:13.05},
+      {...b,rings:[toStreet(labPlan)],h:10.6,name:'Mechanical Engineering'}
+    ];
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
     // The enclosed link over Oxford Street clears the carriageway below.
     if(b.id==='w47123111')model.minHeight=5.4;
@@ -150,25 +156,25 @@ export function streets(buildings){
       const [x,z]=path[i-1],[ex,ez]=path[i],w=Math.hypot(ex-x,ez-z);
       orient(x,z,Math.atan2(z-ez,ex-x));
       slab(w/2,0,w+2,22,.014+i*.0005);
-      slab(w/2,0,w+.8,8.25,.031+i*.00065,true);
-      // Three lanes past Foundation, narrowing to two beyond the crossing.
-      if(i===2||i===3){
-        for(let k=3;k<w-4;k+=6){
+      // The laboratory frontage joins this segment twenty metres past its start.
+      if(i<3)continue;
+      const start=i===3?20:0;
+      slab((w+start)/2,0,w-start+.8,8.25,.031+i*.00065,true);
+      if(i===3){
+        for(let k=start+3;k<w-4;k+=6){
           line(k,1.34,2,.105);
           line(k,-1.34,2,.105);
         }
-        if(i===3){
-          line(w-5,-1.81,.28,4.3);
-          for(const z of [-2.65,0]){
-            line(w-12,z,3.5,.144);
-            for(const sign of [-1,1])box(w-10.72,.05,z+sign*.22,1.18,.005,.155,cream,sign*.406);
-          }
-          line(w-12.7,.418,.147,.886);
-          for(const sign of [-1,1])box(w-12.7+sign*.16,.05,.63,.718,.005,.15,cream,sign*1.05);
+        line(w-5,-1.81,.28,4.3);
+        for(const z of [-2.65,0]){
+          line(w-12,z,3.5,.144);
+          for(const sign of [-1,1])box(w-10.72,.05,z+sign*.22,1.18,.005,.155,cream,sign*.406);
         }
+        line(w-12.7,.418,.147,.886);
+        for(const sign of [-1,1])box(w-12.7+sign*.16,.05,.63,.718,.005,.15,cream,sign*1.05);
       }else for(let k=3;k<w-2;k+=6)line(k,0,2,.105);
       for(const s of [-1,1]){
-        let left=0,right=w;
+        let left=start,right=w;
         if(s===1){if(i===4)right-=5;if(i===5)left+=10.68}
         const mid=(left+right)/2;
         box(mid,.037,s*4.18,right-left,.068,.2,0xb7b5b2);
@@ -181,6 +187,7 @@ export function streets(buildings){
       }
     }
   }
+  engineeringRoad(T,{road,orient,box,line,add});
   brownlow(roadPath);
   // Quarter circle where Brownlow Hill turns into Mount Pleasant. Both
   // kerbs share the same tangent frame at this junction.
@@ -322,11 +329,6 @@ export function streets(buildings){
       for(let u=a+.57*(i%2);u<b;u+=1.14)box(u,y+.25,.405,.013,.31,.015,0x483c36);
     }
   }
-  for(const x of [.13,9.06]){
-    pole(x,3,1.83,.052,iron);
-    add(new T.CircleGeometry(.305,24),0xb81625,x,1.81,3.06);
-    box(x,1.81,3.075,.42,.09,.02,0xffffff);
-  }
   // Tactile paving and marked pedestrian crossing.
   orient(30.4,52.8,.11);
   for(const s of [-1,1]){
@@ -335,9 +337,9 @@ export function streets(buildings){
     for(let j=-10;j<=10;j++)for(let k=0;k<5;k++)line(j*.16,s*(4.43+k*.17),.06,.06,0xae7459,.052);
     for(let i=0;i<4;i++)box(s*(2.5+i*2),.058,(s<0?1.34:0)+(-1)**i*.32,2.14,.012,.09,cream,(-1)**i*s*.31);
   }
-  // Lanterns, traffic signals and bus stop.
-  for(const x of [-116,-88,-61,-33,-3,24,48,133]){
-    const side=x===48||x===-3||x===-61 ? 1:-1;
+  // Lanterns and traffic signals east of the arch.
+  for(const x of [24,48,133]){
+    const side=x===48 ? 1:-1;
     orient(x,57-.118*x+5*side,.118);
     pole(0,0,7.3,.109,metal);pole(0,0,1.14,.155,iron);
     box(0,7.25,-.4*side,.12,.09,.91,metal);
@@ -351,22 +353,6 @@ export function streets(buildings){
     for(let j=0;j<3;j++)add(new T.CircleGeometry(.173,14),j===((x===46)?0:2)?(j?0x22df92:0xff3025):0x13191c,0,3.74-j*.43,.11);
     box(0,1.1,.06,.19,.37,.18,gold);
   }
-  orient(-42.6,56.52,.11);
-  for(const x of [-2.24,0,2.24])pole(x,-.59,2.6,.052,metal);
-  box(0,2.64,0,4.86,.16,1.68,iron);box(0,2.53,.81,4.85,.12,.06,0xffce34);
-  box(0,.56,-.29,3.65,.14,.39,0xbf4735);box(0,.32,-.41,3.5,.55,.09,metal);
-  barrier(0,-.46,4.5,.39,2.6);
-  pole(2.77,.5,3.22,.048,metal);box(2.77,2.89,.5,.57,.7,.13,gold);
-  box(2.77,2.91,.58,.42,.22,.044,0x254467);
-  box(-1.1,1.57,-.59,1.57,1.44,.09,cream);
-  for(let j=0;j<13;j++)box(-1.1,2.17-j*.095,-.531,1.38,j?.03:.14,.02,j?metal:0x1c487e);
-  // Second shelter panel and the yellow bus cage on the approach.
-  box(1.14,1.58,-.59,1.41,1.94,.12,iron);
-  box(1.14,1.58,-.517,1.28,1.8,.034,0x00727d);
-  add(new T.CircleGeometry(.49,32),gold,1.14,1.45,-.487);
-  for(let j=0;j<3;j++)box(1.14,2.29-j*.088,-.485,.92-j*.12,.05,.014,cream);
-  for(let j=-4;j<=4;j++)line(j*1.54,3.59,.91,.1,gold);
-  for(const side of [-1,1])line(side*6.73,2.36,.11,2.56,gold);
   // Small-scale cues along both ends of the route.
   const labels=document.createElement('canvas');labels.width=1024;labels.height=512;
   const ink=labels.getContext('2d'),panels=[];
@@ -378,8 +364,6 @@ export function streets(buildings){
     for(let j=0;j<4;j++)uv.setY(j,(3.02-row+.96*uv.getY(j))/4);
     panels.push(geo);
   }
-  orient(-2.65,48.73,.114);
-  panel('BROWNLOW HILL   L3',0,0,1.68,0,2.66,.37);
   orient(-4.6,30.57,Math.PI+.124);
   box(0,1.25,0,1.88,2.5,.16,0x18304a);barrier(0,0,1.88,.16,2.5);
   box(0,2.4,.084,1.87,.057,.02,gold);
@@ -390,7 +374,7 @@ export function streets(buildings){
   group.add(new T.Mesh(mergeGeometries(panels),new T.MeshLambertMaterial({map:atlas})));
 
   // Litter bins, bench on Ashton Street and the Brownlow Hill bike stands.
-  for(const [x,z] of [foundation.xy(8.07,-4.62),foundation.xy(73.32,-4.11),[-29.5,55.5],[59.35,18.14]]){
+  for(const [x,z] of [foundation.xy(8.07,-4.62),foundation.xy(73.32,-4.11),[59.35,18.14]]){
     orient(x,z,.115);pole(0,0,1.06,.324,iron);
     add(new T.CylinderGeometry(.26,.34,.12,12),metal,0,1.11,0);
     for(const y of [.2,.73,1.02])add(new T.CylinderGeometry(.35-y*.08,.35-y*.08,.02,12),gold,0,y,0);

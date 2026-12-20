@@ -3,10 +3,12 @@
 import {plaza as library,westRoute,libraryName} from './landmarks/library-walk.js';
 import {court,foundation,reception} from './landmarks/mount-pleasant.js';
 import {closest, inside} from './geom.js';
+import {hubWest,hubEast,hubDoors} from './landmarks/hub-502.js';
+import {hillFront,sections,busStops,shelterWidth} from './landmarks/brownlow-plan.js';
 import {gymPads} from './landmarks/calisthenics.js';
 const pi=Math.PI;
 export const stops=[
- ['The Quadrangle',5,-26,pi+.185,.14,'Victoria Building clock tower'],
+ ['The Quadrangle',4.7,-19.6,pi+.185,.14,'Victoria Building clock tower'],
  ['George Holt Building',26,-24,-.56,.26,'Physics laboratory'],
  ['Harrison Hughes',-8,10,1.71,.18,'238 Harrison Hughes Laboratory School of Engineering'],
  ['Victoria Arch',-10.7,26,pi+.113,.12,'Brownlow Hill bridge'],
@@ -16,7 +18,7 @@ export const stops=[
  ['Digital Innovation Facility',-94,-92,pi+.48,.19,'DIF digital engineering 817'],
  ['Waterhouse Buildings',-57,-108,.22,.13],
  ['Foresight Centre',-41,-239,3.35,.16],
- ['Sherrington Lecture Theatres',43,-188.7,-2.02,.24,'Sherrington Building 311b Lecture Theatre 1 and 2 SLT Ashton Street'],
+ ['Sherrington Lecture Theatres',43,-188.7,-2.02,.08,'Sherrington Building 311b Lecture Theatre 1 and 2 SLT Ashton Street'],
  ['Royal Liverpool Hospital',233,-169,-.7,.26,'clinical'],
  ['Liverpool Bio Innovation Hub',-6,-346,.48,.17,'Bio Hub'],
  ['Life Sciences',257,-1,-.74,.18,'Life Sciences Building'],
@@ -25,7 +27,8 @@ export const stops=[
  ['Crown Place',190,27,pi+.48,.15,'halls of residence'],
  ['Central Teaching Hub',243,113,3.25,.149,'CTH lectures labs Abstract Frieze'],
  ['Materials Innovation Factory',226.49,260.64,-1.661,.19,'MIF'],
- ['502 Teaching Hub',94,208.1,1.494,.12,'lecture theatres Guild Teaching Hub 502'],
+ ['502 Teaching Hub',...hubWest.xy(hubDoors.main,6.6),hubWest.angle,.19,'lecture theatres Guild Teaching Hub 502 Mount Pleasant main entrance'],
+ ['502 East Steps',...hubEast.xy(hubDoors.rear,9.2),hubEast.angle,.155,'502 Teaching Hub rear ramp University Place outdoor gym'],
  ['Sports and Fitness Centre',86,275,1.499,.14,'gym sports centre active liverpool'],
  ['School of Architecture',87,283.1,-1.696,.126,'Liverpool School of Architecture LSA extension Leverhulme'],
  ['Abercromby Square',140.7,385,pi-.084,.065,'Abercrombie Square garden gazebo Georgian houses'],
@@ -57,7 +60,7 @@ export const more=[
  ['Physiology',152.91,-58.08,.076,.114,'Sherrington 311f'],
  ['Special Care Dentistry',-62,-299,-1.45,.15,'Daulby Street'],
  ['Ashton Street · downhill',58.72,-60.73,.084,.027,'Harold Cohen Library HCL north campus Dover Street to Pembroke Place'],
- ['Sherrington · ramp',54.28,-199.01,-3.047,.093,'step free 311b'],
+ ['Sherrington · ramp',54.28,-199.01,-3.0646,-.1,'step free 311b'],
  ['Pembroke Place',46.23,-222.59,.74,.107,'Ashton Street crossing'],
  ['Library Plaza',202,480,-.34,.14,'Sydney Jones Grove Wing Chatham Street'],
  ['Chapters Café',...library.xy(9.62,5.32),.42,-.04,'Sydney Jones terrace cafe picnic tables'],
@@ -94,7 +97,7 @@ export const more=[
  ['Alsop Building',103.5,38.6,-2.285,.115,'Student Services'],
  ['Mathematics & Oceanography',105.66,139.05,-1.6477,.09,'Maths Mathematical Sciences Building University Place gateway passage 206'],
  ['Peach Street',161.1,136.69,2.314,.157,'Maths rear entrance steps ramp'],
- ['Alsop Bridge',106.7,83.11,-1.88,.054,'Career Studio passage covered walkway Augustus John pub Peach Street'],
+ ['Alsop Bridge',106.79,81.47,-1.91345,.015,'Career Studio passage covered walkway round benches Augustus John pub Peach Street'],
  ['Chadwick Building',206.9,123.6,3.05,.15,'left ramp'],
  ['Teaching Hub · Living Wall',222.5,165.58,-1.657,.18,'Central Teaching Hub side entrance planted wall'],
  ['Chadwick Lecture Theatres',207.15,165.24,1.481,.077,'east entrance bridge Rotblat Barkla'],['Oliver Lodge Building',205.65,307.68,1.481,.057,'Department of Physics'],
@@ -106,15 +109,18 @@ export const more=[
  ['Central Teaching Labs',220,173,-1.28,.11],['Brodie Tower',-68.98,-11.15,.549,.327,'233 Brodie Building School of Engineering engineers'],
  ['Ronald Ross Building',219,-118,-1.67,.17],['Biosciences Building',273,-87,-.13,.18,'Bio Sciences'],
  ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',20.06,-5.63,4.57,.25],
- ['Red Between',12.72,-24.87,-.135,.043,'sculpture George Holt Building'],
+ ['Red Between',12.32,-22.88,-.072,-.044,'sculpture George Holt Building'],
  ['Ashton Arch',30.7,-28.92,-1.476,.14,'George Holt Ashton Street'],
  ['Thompson Yates & Johnstone',-6,-13,.315,.2,'Johnston'],
  ['Victoria Gallery & Museum',62.72,30.715,1.558,.179,'Waterhouse Café Waterhouse Cafe VG&M VGM cafe museum shop Ashton Street'],
  ['Ashton Street',66.87,46.49,.024,.202,'Quadrangle entrance green scooters banners Brownlow Hill'],
- ['Mechanical Engineering',-108.37,77.81,-.529,.433,'234 School of Engineering Active Learning Labs Laboratory'],
+ ['Mechanical Engineering',...hillFront.xy(64.3,17.42),hillFront.angle+.91,.248,'234 School of Engineering Active Learning Labs Laboratory'],
+ ['Engineering Posters',...hillFront.xy(76.4,18.16),hillFront.angle+1.017,.096,'Brownlow Hill campaign boards Lutyens Crypt'],
+ ['Brownlow Hill Bus Stop',...hillFront.xy(113.8,3.21),hillFront.angle+1.32,.041,'Metropolitan Cathedral shelter Walker Engineering'],
+ ['Victoria Arch · street',...hillFront.xy(146.7,6.53),hillFront.angle+1.183,.099,'Brownlow Hill bridge west end pavement'],
  ['Electrical Engineering · Brownlow Hill',78.69,44.21,-.897,.21,'EEE Brownlow Hill frontage scooter parking'],
  ['Electrical Engineering',69.25,20.485,-1.53,.093,'EEE Electronics 235 Ashton Street Electrical Lecture Theatre ELT Block A'],
- ['Walker Building',-43,64,.17,.1,'237 School of Engineering Walker Engineering Laboratories'],['Metropolitan Cathedral',-69.39,73.37,2.797593,.29,'church Lutyens crypt Brownlow Hill'],
+ ['Walker Building',...hillFront.xy(124.85,12.35),hillFront.angle,.392,'237 School of Engineering Walker Engineering Laboratories'],['Metropolitan Cathedral',-69.39,73.37,2.797593,.29,'church Lutyens crypt Brownlow Hill'],
  ['Cathedral Steps',-58.117,90.03,1.226796,.17,'piazza outdoor altar crypt stairs'],
  ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],
  ['Guild Reception',...reception.xy(8.7,6.03),reception.angle,.085,'Students Union Mount Pleasant Guild entrance opposite Career Studio'],
@@ -142,6 +148,13 @@ function plan(data){
   data.areas.filter(a=>['park','grass','wood','pitch'].includes(a.k)).forEach(a=>polygon(a,'#88ad83'));
   g.lineJoin=g.lineCap='round';
   for(const p of data.paths){g.beginPath();line(p.p);g.strokeStyle=p.k==='road'?'#fffffb':'#fffdf1';g.lineWidth=p.w;g.stroke()}
+  // Show the real pavement edge and both shelter positions on the minimap.
+  const edges=[...sections.map(([u,n])=>hillFront.xy(u,n)),...sections.map(([u,,s])=>hillFront.xy(u,s)).reverse()];
+  polygon({rings:[edges.flat()]},'#fffffb');
+  for(const {x,z} of busStops){
+    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([i,j])=>hillFront.xy(x+i*shelterWidth/2,z+j*.76));
+    polygon({rings:[corners]},'#667f86');
+  }
   gymPads.forEach((pad,i)=>polygon(pad,i===3?'#c19748':'#3e6a61'));
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);

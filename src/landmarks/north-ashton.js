@@ -2,19 +2,20 @@
 // pedestrian precinct to Pembroke Place. Distances are in world metres.
 import {line,exterior} from './exterior.js';
 import {ashtonRoad,westKerb,cedarTangent,cedarBend} from './ashton-plan.js';
+import {energyFrontage,energyTrees} from './ashton-planting.js';
+import {campusArt} from './campus-art.js';
 import {surfaces} from './surfaces.js';
-import {rng} from '../geom.js';
 
 export const roadsideTrees=[
   53.4,-64.3,61.61,-69.31,48.1,-74.17,41.3,-87.1,33.75,-86.58,26.04,-87.66,
-  44.18,-94.27,44.74,-107.39,44.53,-119.91,41.24,-127.14,
+  ...energyTrees,41.24,-127.14,
   42.81,-154.36,41.96,-170.93,54.3,-215.72,73.15,-215.31,90.65,-209.85
 ];
 
 const axis=z=>45.9+.084*Math.max(z+209.2,0);
 const steel=0xadb5b6,stone=0xb8afa2,black=0x202932,grey=0x4e5864,white=0xeee9da,yellow=0xe3b744;
 export default function ashtonNorth(T,data,buildings,heightAt){
-  const mat=surfaces(T),m=exterior(T,buildings,mat),r=rng(415);
+  const mat=surfaces(T),m=exterior(T,buildings,mat);
   const {root,matrix,box,local,post,rod,solid,glass,profile,obstacle,finish}=m;
   const pi=Math.PI,angle=.0838,sphere=new T.SphereGeometry(1,10,6);
   const model=(x,z,a,fn)=>{
@@ -62,6 +63,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     const lane=(u,v)=>[x+Math.cos(yaw)*u+Math.sin(yaw)*v,z-Math.sin(yaw)*u+Math.cos(yaw)*v];
     for(let j=-3;j<=3;j++)stripe(lane(j*d/7,-1.57),lane(j*d/7,1.57),d/14,white,.036);
     for(const s of [-1,1]){
+      if(s===1&&z===-186.95)continue; // Sherrington has its own sloping tactile strip.
       if(s===-1&&z===-186.95){
         // Pale tactile flags sit inside the west kerb, above the brickwork.
         const uv=(a,b)=>main.xy(104.41+a,-westKerb-b);
@@ -154,16 +156,9 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   }
   finish('Sherrington · inner court',87);
 
-  // Contrasting paving along the Energy Centre with a strip of planting.
-  for(const [a,b,d,width,col] of [[5,46,-8.29,7.82,0xac9683],[8,42,-10.36,1.97,0x554836],[56,94,-6.04,3.57,0xaf9989]]){
-    stripe(main.xy(a,d),main.xy(b,d),width,col,.014);
-    for(const s of [-1,1])stripe(main.xy(a,d+width*s/2),main.xy(b,d+width*s/2),.158,stone,.028);
-  }
-  const bush=new T.IcosahedronGeometry(1,0);
-  for(let i=0;i<92;i++){
-    const [x,z]=main.xy(8.55+r()*32.91,-10.98+r()*1.19);
-    model(x,z,i,()=>solid(bush,0,.23,0,.42+r()*.5,.325+r()*.43,.39+r()*.34,[0x767e36,0x4a6735,0x978d51,0x587c51][i%4]));
-  }
+  energyFrontage(T,m,campusArt(T),heightAt,stripe);
+  stripe(main.xy(56,-6.04),main.xy(94,-6.04),3.57,0xaf9989,.014);
+  for(const d of [-7.825,-4.255])stripe(main.xy(56,d),main.xy(94,d),.158,stone,.028);
   // Swan-neck lamps on Dover, flat projecting heads on Ashton Street.
   function lamp(x,z,a,swan=false){
     model(x,z,a,y=>{
@@ -185,27 +180,40 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   }
   for(const z of [-90,-112,-136,-165,-202,-213])lamp(axis(z)-3.82,z,angle);
   for(const z of [-113,-144,-162])lamp(121.72+.067*z,z,pi);
-  lamp(52.88,-197.33,pi);lamp(61.03,-86.91,pi);
+  lamp(...main.xy(117.16,4.1),pi);lamp(61.03,-86.91,pi);
   for(const x of [-101,-79,-56,-28,-2,19])lamp(x,-85.2+.087*x,pi/2,true);
-  // Auto barrier across the vehicle lane. The footways remain open.
-  model(45.9,-209.24,0,y=>{
-    box(-2.32,.676,0,.51,1.36,.43,grey);
-    box(-2.32,1.397,0,.52,.115,.45,black);
-    box(-2.32,1.24,.231,.19,.079,.054,0xa1ddbe);
-    const lift=1.37;
-    const arm=(t,width,h,d,col)=>m.piece(-2.32+t*Math.cos(lift),1.03+t*Math.sin(lift),.228,width,h,d,col,lift);
-    arm(2.32,4.96,.148,.129,white);
-    for(let i=0;i<7;i++)arm(.11+i*.713,.321,.154,.133,0xbb2836);
-    box(2.39,.502,.219,.121,1.02,.12,black);
-    block(-2.28,.07,.59,.57,1.96,y);block(2.39,.219,.121,.12,1.02,y);
-    for(const x of [-3.24,3.24]){
-      post(x,.711,0,.066,1.47,black);
-      box(x,1.33,0,.24,.38,.193,black);
-      box(x,1.359,.102,.145,.115,.019,0x54859b);
-      block(x,0,.192,.22,1.53,y);
-    }
-  });
-  for(const [x,z] of [[41.78,-208.8],[49.97,-208.8],[43.54,-189.39],[52.11,-185.4],[54.8,-77.1],[62.51,-75.5],[41.14,-86.14],[49.54,-75.23]]){
+  // The entry controls stand on a narrow island just downhill of the
+  // crossing. The raised arm leaves the uphill lane and both walks clear.
+  for(const [i,u] of [107.54,110.68].entries()){
+    const side=i?-1:1;
+    model(...main.xy(u,.805),angle,y=>{
+      const x=side*.108,tilt=i?-1.41:0;
+      matrix.elements[9]=(heightAt(...main.xy(u-1,.805))-heightAt(...main.xy(u+1,.805)))/2;
+      box(0,.042,-side*.785,.794,.129,1.57,stone);
+      post(0,.042,0,.397,.129,stone);
+      box(0,.111,-side*.785,.676,.015,1.57,0x8d8981);
+      post(0,.111,0,.338,.015,0x8d8981);
+      box(x,.713,0,.374,1.19,.405,0x33415b);
+      box(x,1.317,0,.389,.073,.417,0x263247);
+      box(x,1.058,.211,.169,.081,.031,0xbabcbf);
+      const arm=(t,w,h,d,col)=>m.piece(x+side*t*Math.cos(tilt),1.158+side*t*Math.sin(tilt),.259,w,h,d,col,tilt);
+      const length=i?3.72:2.316;
+      arm(length/2,length,.109,.084,white);
+      for(let j=0;j<5;j++)arm((j+.5)*length/5,length*.124,.069,.091,0xa62d35);
+      post(-x,.744,-side*.881,.058,1.255,black);
+      box(-x,1.232,-side*.881,.216,.342,.201,0x252e3f);
+      box(-x,1.235,-side*.776,.164,.249,.024,0x495164);
+      box(-x,1.298,-side*.757,.078,.022,.012,0x9ec6a5);
+      block(0,-side*.652,.785,2.084,1.45,y);
+      if(!i)block(x+length/2,.259,length,.093,1.21,y);
+    });
+  }
+  for(const d of [3.51,-3.51]){
+    const grate=(u,v)=>main.xy(u,d+v);
+    stripe(grate(106.35,0),grate(106.93,0),.292,black,.041);
+    for(let i=0;i<9;i++)stripe(grate(106.39+i*.063,-.145),grate(106.39+i*.063,.145),.026,grey,.047);
+  }
+  for(const [x,z] of [[41.78,-208.8],[49.97,-208.8],[43.54,-189.39],[54.8,-77.1],[62.51,-75.5],[41.14,-86.14],[49.54,-75.23]]){
     model(x,z,0,y=>{
       post(0,.478,0,.093,1.013,black);
       for(let j=0;j<3;j++)post(0,.83+j*.052,0,.096,.028,steel);

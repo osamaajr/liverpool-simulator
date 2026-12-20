@@ -54,10 +54,11 @@ export function plaza(T,model,{art,shrub,decals}){
       obstacle(0,0,.931,.217,3.16);
     });
   }
-  // Start at the gallery and follow the wayfinding blades north.
+  // Leave a walkable gap at the gallery tower. Keep the direction post
+  // behind the middle bollard, in line with the centre display.
   model.matrix.identity();
-  [bollards[0],bollards[1],bollards[3]].forEach(sign);
-  local(61.52,42.05,.15,()=>{
+  [60.05,bollards[2],bollards[4]].forEach(sign);
+  local(bollards[2],41.94,.15,()=>{
     post(0,1.866,0,.081,3.732,steel);
     for(const [i,s] of ['University Square','Harold Cohen Library','The Quadrangle','Victoria Gallery'].entries()){
       local(0,0,[-.477,1.56,2.51,3.117][i],()=>{

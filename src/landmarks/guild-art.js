@@ -60,29 +60,94 @@ export function guildArt(T){
       rect(j*w/24,k*h/3,w/24,h/3,rand()<.5?'#1b234312':'#e5ffff0c');
     }
   });
-  art.shop=tile(1024,700,1020,320,(w,h)=>{
-    rect(0,0,w,h,'#00894b');
-    rect(15,25,561,40,'#fafaf2');
-    word('Welcome to Liverpool Guild of Students.',20,46,28,550,'#142130');
-    rect(15,75,274,40,'#fafaf2');word('Your Students’ Union.',20,94,27,264,'#142130');
-    a.strokeStyle='#b8dfcc';a.lineWidth=2;
-    for(let j=0;j<45;j++){
-      const x=j*24,y=165+rand()*112;
-      a.strokeRect(x,y,24,330-y);
-      for(let k=y+8;k<320;k+=17)a.strokeRect(x+6,k,10,9);
+  // Mount Pleasant vinyl. Two different campus elevations run between
+  // the charcoal shop panels. Reserve the lower right strip for the ATM.
+  const leaf='#43b95d',paper='#faf9f3',charcoal='#373b41';
+  function elevation(x,y,w,h,cols,rows){
+    a.strokeRect(x,y,w,h);
+    const dx=w/cols,dy=h/rows;
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)
+      a.strokeRect(x+dx*(i+.21),y+dy*(j+.18),dx*.58,dy*.64);
+  }
+  function outline(...pts){
+    a.beginPath();a.moveTo(...pts[0]);
+    for(const p of pts.slice(1))a.lineTo(...p);
+    a.stroke();
+  }
+  art.shop=tile(1024,700,624,210,(w,h)=>{
+    rect(0,0,w,h,leaf);
+    rect(8,11,459,28,paper);rect(8,44,230,27,paper);
+    word('Welcome to Liverpool Guild of Students.',13,26,24,448,'#182633');
+    word('Your Students’ Union.',13,59,23,220,'#182633');
+    a.strokeStyle='#c8efd4';a.lineWidth=1.2;
+    for(const r of [[-5,146,94,70,6,3],[90,126,65,88,4,4],[156,161,78,55,5,3],
+      [235,104,36,110,2,5],[271,134,90,80,5,4],[362,117,65,99,4,5],[428,147,53,74,3,3],
+      [481,93,41,120,2,5],[523,128,101,86,6,4]])elevation(...r);
+    for(const [x,y] of [[253,104],[501,93]]){
+      outline([x-18,y],[x-18,y-23],[x+18,y-23],[x+18,y]);
+      outline([x-18,y-23],[x,y-56],[x+18,y-23]);
+      a.beginPath();a.arc(x,y-11,8,0,7);a.stroke();
+      outline([x,y-16],[x,y-11],[x+4,y-10]);
     }
-    for(const [x,y] of [[311,144],[786,65],[889,119]]){
-      rect(x,y,51,320-y,'#00894b');a.strokeRect(x,y,51,320-y);
-      a.beginPath();a.moveTo(x,y);a.lineTo(x+26,y-51);a.lineTo(x+51,y);a.stroke();
-      a.beginPath();a.arc(x+25,y+28,16,0,7);a.stroke();
-      for(let j=0;j<4;j++)a.strokeRect(x+j*11+5,y+56,7,91);
-    }
+    for(let i=0;i<8;i++)a.strokeRect(533+11*i,110,7,13);
+    a.strokeRect(523,105,105,23);
   });
-  art.shopSign=tile(0,1031,380,466,(w,h)=>{
-    rect(0,0,w,h,'#222931');word('Guild Shop',24,74,66,332);
-    rect(24,133,328,3,'#f7f4ed');
-    for(const [j,s] of ['MEAL DEALS','SNACKS','COLD DRINKS','STATIONERY','UNIVERSITY GIFTS'].entries())
-      word(s,w/2,184+j*54,27,w-42,'#ffffff','bold @px Arial','center');
+  art.shopEnd=tile(1654,700,390,210,(w,h)=>{
+    rect(0,0,w,h,leaf);
+    word('Where Everything',11,27,25,240,'#182633');
+    word('Takes Place.',11,57,25,185,'#182633');
+    a.strokeStyle='#baf0cd';a.lineWidth=1.4;
+    for(const x of [188,298]){
+      elevation(x,108,67,77,4,2);
+      a.strokeRect(x,85,67,23);a.strokeRect(x+5,91,57,11);
+    }
+    rect(234,76,86,115,leaf);
+    a.strokeRect(234,76,86,115);
+    outline([234,76],[277,57],[320,76]);
+    for(let i=0;i<6;i++)a.strokeRect(240+i*14,97,5,86);
+    a.strokeRect(236,84,82,8);a.strokeRect(229,184,97,6);
+    a.strokeRect(183,190,189,6);a.strokeRect(177,196,201,5);
+  });
+  function icons(x,y,d){
+    a.save();a.translate(x,y);a.scale(d/36,d/36);
+    a.strokeStyle='#eeeedd';a.lineWidth=1.45;
+    // Cup, sandwich, apple and sweatshirt.
+    outline([6,9],[10,32],[27,32],[31,9],[6,9],[9,4],[28,4],[31,9]);
+    a.strokeRect(10,15,17,9);
+    outline([46,31],[46,24],[72,4],[72,31],[46,31],[72,12]);
+    outline([17,52],[12,49],[5,53],[4,62],[10,73],[18,71],[23,73],[30,62],[30,54],[25,50],[17,52],[20,43],[25,42]);
+    outline([50,49],[43,55],[47,62],[51,60],[51,73],[69,73],[69,60],[73,62],[77,55],[69,49],[64,48],[60,52],[56,48],[50,49]);
+    a.restore();
+  }
+  art.shopSigns=[['MEAL DEALS','SNACKS','COLD DRINKS','SWEETS','STATIONERY'],
+    ['FOOD TO GO','UNIVERSITY GIFTS','CLOTHING','ACCESSORIES']].map((lines,i)=>tile(i*192,1031,188,232,(w,h)=>{
+    rect(0,0,w,h,charcoal);
+    word('Guild Shop',w/2,42,27,161,paper,'bold @px Arial','center');
+    rect(14,60,160,1.5,'#78b6cc');
+    lines.forEach((s,j)=>word(s,w/2,91+21*j,11,136,paper,'bold @px Arial','center'));
+  }));
+  art.shopHeader=tile(0,1270,377,108,(w,h)=>{
+    rect(0,0,w,h,charcoal);
+    for(const x of [12,274])icons(x,11,42);
+    word('Guild Shop',188,57,28,141,paper,'bold @px Arial','center');
+    rect(119,75,138,2,'#83bacb');
+    for(const x of [105,269])rect(x,0,4,h,paper);
+  });
+  art.goods=tile(0,1384,105,110,(w,h)=>{
+    rect(0,0,w,h,charcoal);icons(8,10,42);
+  });
+  art.pubName=tile(112,1384,264,110,()=>{
+    for(const [s,y,w] of [['T H E',30,111],['S P H I N X',80,248]])
+      word(s,132,y,45,w,'#ffffff','@px Georgia','center');
+  });
+  art.machine=tile(1024,1239,146,252,(w,h)=>{
+    rect(0,0,w,h,'#323539');rect(6,9,134,30,'#161b20');
+    word('A T M',73,25,15,92,paper,'bold @px Arial','center');
+    rect(21,66,78,62,'#141a21');rect(27,73,66,48,'#628293');
+    rect(31,77,58,6,'#e5f6f5');rect(109,80,28,4,'#9ac251');
+    for(let i=0;i<4;i++)for(const x of [12,97])rect(x,82+10*i,9,4,'#b7c1c3');
+    rect(36,149,67,24,'#9c9fa3');rect(41,156,57,7,'#15191c');
+    rect(10,199,126,45,'#202224');
   });
   art.glass=tile(395,1031,628,464,(w,h)=>{
     const grad=a.createLinearGradient(0,0,0,h);

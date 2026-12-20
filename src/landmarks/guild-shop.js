@@ -69,10 +69,14 @@ export function guildShop(m,{art,timber,lights}){
     obstacle(x,.04,.4,.11,2.43,floor);
     for(const dx of [.8,1.2])box(front+s*dx,.97,.055,.054,2.96,.14,metal);
   }
-  box(front,2.28,.04,2.44,.75,.22,green);
+  box(front,2.28,.04,2.44,.75,.22,metal);
   box(front,2.67,-.13,2.44,.24,.48,ink);
   box(front,1.89,.05,.48,.08,.29,ink);
-  face(front,2.26,.162,1.87,.35,art.text('Guild Shop'));
+  face(front,2.261,.164,2.37,.692,art.shopHeader);
+  for(const s of [-1,1]){
+    face(front+s*.986,.991,.126,.145,.204,art.sticker);
+    box(front+s*.988,-.421,.08,.391,.135,.106,metal);
+  }
   box(front,floor+.018,-.61,2.5,.023,1.26,ink);
   // Fixed glazing between the two 1.50 m security lanes.
   for(const [a,b] of [[18.72,gates[0]-.87],[gates[0]+.87,gates[1]-.87],[gates[1]+.87,36.6]]){
