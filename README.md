@@ -60,6 +60,8 @@ This is a stylised, daytime exterior model of the Liverpool city-centre campus. 
 
 ## Development
 
+For local inspection, press **F** during play in the standalone file or on localhost. Use the mouse to look, **WASD** to fly, **Space** to rise and **C** to descend. Hold **Shift** to fly faster. **F** restores the original walking position and view. Selecting a map destination or resetting ends flight.
+
 Run `python3 tools/serve.py 5390` and open http://127.0.0.1:5390/ to use the source version. The entry point is `src/main.js`. Run `python3 tools/offline.py` with esbuild on your PATH after editing the source to refresh the standalone file. The original toolkit notes are in `tools/Toolkit-reference.md`.
 
 The map is embedded as `window.campusData` in the standalone file and stored in `data/liverpool.json` for development. To rebuild it from a matching OpenStreetMap API JSON extract, use `python3 tools/liverpool.py path/to/extract.json`. The expected bounds are in that script. Review the custom landmarks before changing the source extract because their models rely on particular ways and footprint edges.

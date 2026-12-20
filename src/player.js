@@ -7,8 +7,24 @@ const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
 export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
-  const st = { yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
+  const st = { flying:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const keys = new Set();
+  // Keep the avatar, its physics and its orbit parked during inspection.
+  const eye=new THREE.Vector3();
+  let orbit=null;
+  function fly(enabled){
+    if(enabled===st.flying)return;
+    if(enabled){
+      eye.copy(camera.position);
+      orbit=[st.camYaw,st.camPitch];
+    }else if(orbit){
+      [st.camYaw,st.camPitch]=orbit;
+      orbit=null;
+    }
+    st.flying=enabled;
+    keys.clear();
+    jumpQueued=false;
+  }
 
   const {rig, pose} = createAvatar();
   let dragging = false, travel = 0;
@@ -17,7 +33,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     if (!active) return;
     if (e.code === 'Space') {
       e.preventDefault();
-      if (!e.repeat && st.ground) jumpQueued = true;
+      if (!st.flying && !e.repeat && st.ground) jumpQueued = true;
     }
     keys.add(e.code);
   });
@@ -35,7 +51,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     if (!dragging && document.pointerLockElement !== dom) return;
     travel += Math.abs(e.movementX) + Math.abs(e.movementY);
     st.camYaw -= e.movementX * 0.003;
-    st.camPitch = Math.min(0.99, Math.max(-1.14, st.camPitch - e.movementY * 0.003));
+    st.camPitch = THREE.MathUtils.clamp(st.camPitch-e.movementY*.003,st.flying?-1.56:-1.14,st.flying?1.56:.99);
   });
 
   // ---- collision: push the circle out of nearby footprint edges (only below the roof)
@@ -83,11 +99,23 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
     st.camYaw += (Number(keys.has('KeyQ')) - Number(keys.has('KeyE'))) * dt * 2.15;
     fwd.set(-Math.sin(st.camYaw), 0, -Math.cos(st.camYaw)); right.set(-fwd.z, 0, fwd.x);
+    if(st.flying){
+      camera.rotation.set(st.camPitch,st.camYaw,0,'YXZ');
+      camera.getWorldDirection(fwd);
+    }
     move.set(0, 0, 0);
     if (keys.has('KeyW') || keys.has('ArrowUp')) move.add(fwd);
     if (keys.has('KeyS') || keys.has('ArrowDown')) move.sub(fwd);
     if (keys.has('KeyD') || keys.has('ArrowRight')) move.add(right);
     if (keys.has('KeyA') || keys.has('ArrowLeft')) move.sub(right);
+    if(st.flying){
+      move.y+=Number(keys.has('Space'))-Number(keys.has('KeyC'));
+      const fast=keys.has('ShiftLeft')||keys.has('ShiftRight');
+      eye.addScaledVector(move.normalize(),dt*(fast?55:12));
+      camera.position.copy(eye);
+      rig.visible=false;
+      return;
+    }
     st.sprint = move.lengthSq() > 0 && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
     const x0 = pos.x, z0 = pos.z;
     if (move.lengthSq() > 0) {
@@ -157,9 +185,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
   }
 
   return {
-    rig, pos, state: st, update,
+    rig, get pos(){return st.flying?eye:pos}, state: st, update, fly,
     setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
-    go(x, z) { pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
+    go(x, z) { fly(false); pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
   };
 }

@@ -97,6 +97,9 @@ async function start(){
   const walkingSurface=(x,z,feet)=>walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),libraryFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet));
   const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
+  const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const walkHelp=$('help').textContent;
+  const flyHelp='Flight   ·   WASD move   ·   Space up   ·   C down   ·   Shift fast   ·   F return';
   const shade=document.createElement('canvas');shade.width=shade.height=64;
   const brush=shade.getContext('2d'),gradient=brush.createRadialGradient(32,32,0,32,32,32);
   gradient.addColorStop(0,'rgba(21,14,18,.49)');gradient.addColorStop(1,'rgba(21,14,18,0)');
@@ -153,6 +156,10 @@ async function start(){
     else if(menu&&e.code==='Enter'&&e.target!==$('open-map'))toggle(false);
     else if(!menu&&e.code==='Escape')toggle(true);
     else if(!menu&&e.code==='KeyR')reset();
+    else if(!menu&&localDev&&e.code==='KeyF'){
+      player.fly(!player.state.flying);
+      next=edgeUntil=0;
+    }
   });
   document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!menu&&!reading)toggle(true)});
   const distant=[];
@@ -176,15 +183,22 @@ async function start(){
     }else{
       player.update(dt);
       const p=player.pos;
-      const air=Math.max(0,p.y-walkingSurface(p.x,p.z,p.y));
-      shadow.position.y=.056-air;
-      shadow.material.opacity=1-air*.53;
-      shadow.scale.setScalar(1+air*.32);
-      if(arch(camera.position.x,camera.position.z))camera.position.y=Math.min(camera.position.y,3.6);
-      if(player.state.atEdge){edgeUntil=now+1400;$('limit').hidden=false}
+      const flying=player.state.flying;
+      if(!flying){
+        const air=Math.max(0,p.y-walkingSurface(p.x,p.z,p.y));
+        shadow.position.y=.056-air;
+        shadow.material.opacity=1-air*.53;
+        shadow.scale.setScalar(1+air*.32);
+        if(arch(camera.position.x,camera.position.z))camera.position.y=Math.min(camera.position.y,3.6);
+        if(player.state.atEdge){edgeUntil=now+1400;$('limit').hidden=false}
+      }
       if(now>next){
         atlas.draw();
-        $('place').textContent=inside(outline,p.x,p.z)?'The Quadrangle':streetName(p.x,p.z)||atlas.location(p.x,p.z);
+        const help=flying?flyHelp:walkHelp;
+        if($('help').textContent!==help)$('help').textContent=help;
+        $('place').textContent=flying
+          ? 'Flight  ·  X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)
+          : inside(outline,p.x,p.z)?'The Quadrangle':streetName(p.x,p.z)||atlas.location(p.x,p.z);
         $('limit').hidden=now>edgeUntil;
         next=now+50;
       }
@@ -211,7 +225,7 @@ async function start(){
     const lookingSouth=camera.getWorldDirection(forward).z>Math.sin(Math.atan(camera.aspect*Math.tan(camera.fov*Math.PI/360)));
     surrounding.visible=z<52||camera.position.y>8||x<-8||!lookingSouth;
     museum.visible=z<49||camera.position.y>8||!lookingSouth;
-    if(Math.hypot(x,z)>395){
+    if(!player.state.flying&&Math.hypot(x,z)>395){
       retail.visible=surrounding.visible=museum.visible=east.visible=road.visible=lawn.visible=streetTrees.visible=false;
     }
     crypt.visible=crypt.visible&&Math.hypot(x+102,z-188)<425;

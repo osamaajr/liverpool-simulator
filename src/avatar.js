@@ -150,7 +150,8 @@ export function createAvatar() {
     run = T.MathUtils.damp(run, sprint ? 1 : 0, 10, dt);
     const twist = speed*Math.cos(phase*2*Math.PI);
     const bounce = Math.sin(phase*2*Math.PI)**2;
-    const rise = speed*(-.068 + .078*bounce + run*.041*bounce);
+    // A shallower ankle arc and less vertical travel soften walking contacts.
+    const rise = speed*(-.068 + (.049+.070*run)*bounce);
     hips.position.y = .95 + rise - .075 * air;
     torso.rotation.set(-.026-.11*air-speed*(.045+run*.17), -.12*twist, .025*twist);
     torso.scale.y = 1 + .003*Math.sin(clock*3.2);
@@ -162,12 +163,12 @@ export function createAvatar() {
       const stance = .5 - .215*run, stride = (.93+.86*run)*stance;
       const t = Math.max(0,(p-stance)/(1-stance));
       const reach = speed*stride*(t>0 ? -Math.cos(Math.PI*t) : 1-2*p/stance);
-      const lift = speed*(.126+.319*run)*Math.sin(Math.PI*t)**2;
+      const lift = speed*(.082+.363*run)*Math.sin(Math.PI*t)**2;
       const drop = .858+rise-lift;
       const bend = Math.acos(Math.min(1,Math.hypot(drop,reach)/.87));
       thigh.rotation.x = Math.atan2(reach,drop)+bend;
       calf.rotation.x = -2*bend;
-      shoe.rotation.x = -(thigh.rotation.x + calf.rotation.x) - lift * .95;
+      shoe.rotation.x = -(thigh.rotation.x + calf.rotation.x) - lift * .95 - .066*(1-run)*speed*Math.sin(2*Math.PI*t);
       arm.rotation.set(-.12-side*twist*(.43+.32*run)-.13*speed*run,0,side*(.11+.04*speed));
       forearm.rotation.x = .23+speed*(.18+.78*run)-side*twist*.13;
       // One knee leads the leap while the opposite arm drives forward.
