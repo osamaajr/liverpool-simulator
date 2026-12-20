@@ -10,9 +10,11 @@ Explore the University of Liverpool’s city-centre campus on foot in this unoff
 
 Use a desktop browser with WebGL 2, a keyboard and a mouse. No installation is needed.
 
-1. Choose **Play** or press **Enter** to start in the Quadrangle.
+1. Pick **Female** or **Male**, then choose **Play** or press **Enter** to start in the Quadrangle.
 2. Walk along the right side of the lawn, past Harrison Hughes. Go through Victoria Arch to reach Brownlow Hill.
 3. Press **M**, type **Cathedral Steps** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.
+
+Press **V** to switch characters without moving, or press **Esc** to choose a portrait and resume. Your browser remembers your choice when local storage is available.
 
 Want to start somewhere else? Choose **Campus map** on the title screen. Pick a marker or search by name to jump straight there.
 
@@ -25,6 +27,7 @@ Want to start somewhere else? Choose **Campus map** on the title screen. Pick a 
 | Jump | Space |
 | Look around | Move the mouse, or drag if the pointer is visible |
 | Turn the camera | Q or E |
+| Switch character | V |
 | Open the campus map | M |
 | Close the map or pause | Esc |
 | Return to the Quadrangle | R |
