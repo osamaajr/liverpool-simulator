@@ -1,8 +1,10 @@
+import {passagePiers} from './victoria.js';
 import {line} from './exterior.js';
 
 // Match the axes of the existing clock tower and courtyard walls. Here u
 // increases north along Ashton Street and depth projects towards EEE.
 const front=line([-12.9,49],[54.1,41.3]);
+export const victoriaPiers=passagePiers(front);
 const wall=line(front.xy(70,0),front.xy(70,-22.52));
 // The player already reserves 51 cm for Victoria's projecting stonework.
 // Keep the base footprint on the masonry and use local obstacles for the tower.

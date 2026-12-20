@@ -2,6 +2,13 @@
 // Local metres run east along the front wall from the southwest corner of w264213447.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+// Local axis of the bridge from the Brownlow Hill wall to its courtyard return.
+const cx=4.55, depth=11.45, radius=2.78, spring=3.35, rise=4.02;
+export function passagePiers(front){
+  return [-1,1].map(side=>[[radius,0],[cx,0],[cx,-depth],[radius,-depth]]
+    .flatMap(([x,z])=>front.xy(cx+side*x,z)));
+}
+
 export default function victoria(T) {
   const root = new T.Group();
   root.position.set(-12.9, 0, 49);
@@ -188,9 +195,6 @@ export default function victoria(T) {
     for(const s of [-1,1])box(x,21.1,-depth/2+s*depth/4,w+.3,.29,Math.hypot(depth/2,6.4)+.5,0xffffff,slate,0,s*a);
     box(x,24.36,-depth/2,w+.18,.26,.28,iron);
   }
-  // The entrance has been widened for groups. Keep the corner, projecting
-  // stonework and the windows of the west return outside that corridor too.
-  const cx=4.55, depth=11.45, radius=4.10, spring=3.35;
   const west=cx*2;
   wall(west,49.3,16.48,0xd4c2b9);
   wall(49.3,70,22.52);
@@ -240,18 +244,27 @@ export default function victoria(T) {
   face(49.3,-16.48,-pi/2);
   bay(-3,6,false);
   face(0,0);
-  // Brownlow Hill passage (OSM 1217583979). The enlarged span has 8.2 m
-  // unobstructed width between its jambs, at x=.45 and x=8.65.
-  const crown=spring+radius, eaves=17.71;
-  // The vault is slightly recessed behind the jambs so that the ribs
-  // and plinth can be modelled in relief without reducing clear width.
-  const inner=radius+.185;
+  // Two circular arcs meet at a cusp. All orders use the same centres so
+  // each moulding stays concentric through the crown and into the jamb.
+  const offset=(rise*rise-radius*radius)/(2*radius);
+  const crown=spring+rise, eaves=17.71, inner=radius+.185;
+  function arcPoint(side,r,t){
+    const R=r+offset,a=t*Math.acos(offset/R);
+    return [side*(R*Math.cos(a)-offset),R*Math.sin(a)];
+  }
+  function order(side,r,w,d,start=0,end=1,n=24){
+    const path=new T.Shape();
+    for(let j=0;j<=n;j++)path[j?'lineTo':'moveTo'](...arcPoint(side,r,start+(end-start)*j/n));
+    for(let j=n;j>=0;j--)path.lineTo(...arcPoint(side,r+w,start+(end-start)*j/n));
+    path.closePath();
+    return new T.ExtrudeGeometry(path,{depth:d,bevelEnabled:false});
+  }
   const tunnel = new T.Shape();
   tunnel.moveTo(0,0);tunnel.lineTo(cx-inner,0);
   tunnel.lineTo(cx-inner,spring);
-  for(let k=1;k<=40;k++) {
-    const a=pi*(1-k/40);
-    tunnel.lineTo(cx+inner*Math.cos(a),spring+inner*Math.sin(a));
+  for(const side of [-1,1])for(let k=1;k<=24;k++){
+    const [x,y]=arcPoint(side,inner,side<0?k/24:1-k/24);
+    tunnel.lineTo(cx+x,spring+y);
   }
   tunnel.lineTo(cx+inner,0);tunnel.lineTo(west,0);
   tunnel.lineTo(west,eaves);tunnel.lineTo(0,eaves);tunnel.closePath();
@@ -259,7 +272,7 @@ export default function victoria(T) {
   const vp=vault.attributes.position, vn=vault.attributes.normal;
   for(let i=0;i<vp.count;i++){
     const x=vp.getX(i),y=vp.getY(i),z=vp.getZ(i);
-    const distance=y<spring?y:spring+inner*Math.acos(Math.min(1,Math.abs(cx-x)/inner));
+    const distance=y<spring?y:spring+(inner+offset)*Math.atan2(y-spring,Math.abs(cx-x)+offset);
     vault.attributes.uv.setXY(i,Math.abs(vn.getZ(i))>.9?x/3.6:z/3.6,
       (Math.abs(vn.getZ(i))>.9?y:distance)/3.2);
   }
@@ -295,27 +308,34 @@ export default function victoria(T) {
   }
   for(const side of [0,1]){
     face(cx,side?-depth:0,side*pi);
-    // Concentric terracotta mouldings, radiating voussoirs and a keystone.
-    archivolt(0,spring,.046,radius,.372,49);
-    add(new T.TorusGeometry(radius+.065,.062,6,48,pi),0,spring,.17,edge,null);
-    add(new T.TorusGeometry(radius+.34,.06,6,48,pi),0,spring,.17,dark,null);
-    box(0,crown+.237,.193,.41,.47,.19,edge);
-    box(0,crown+.244,.304,.19,.19,.08,dark,null,pi/4);
     for(const s of [-1,1]){
-      const px=s*(radius+.22);
-      box(px,spring*.5,.035,.433,spring,.24,red);
-      pillar(s*(radius+.112),spring*.5,.156,.105,spring,edge);
-      for(const y of [.19,.53,spring-.13,spring])box(px,y,.065,.44,.115,.36,dark);
-      box(px,.238,.071,.436,.47,.33,stone);
+      // Deep stepped reveals, jointed outer arch stones and hood mould.
+      for(const [dr,w,projection,c] of [[0,.21,.04,0x84412e],[.09,.073,.09,edge],
+        [.21,.27,.115,dark],[.48,.14,.208,red],[.62,.09,.255,edge],[.71,.055,.18,dark]]){
+        add(order(s,radius+dr,w,projection+.24),0,spring,-.24,c,null);
+        box(s*(radius+dr+w/2),spring/2,(projection-.24)/2,w,spring,projection+.24,c);
+      }
+      for(let j=0;j<23;j++){
+        add(order(s,radius+.21,.27,.19,(j+.025)/23,(j+.975)/23,2),0,spring,-.025,
+          [0xab5339,0xa64a32,0x9e462d][j%3],null);
+      }
+      for(const u of [.105,.49,.683])pillar(s*(radius+u),spring/2,u*.3,.058,spring,edge);
+      const pier=s*(radius+.38);
+      for(const y of [.19,.53,spring-.13,spring])box(pier,y,.065,.81,.115,.45,dark);
+      box(pier,.238,.071,.809,.47,.4,stone);
+      const px=s*(cx-.23);
       box(px,10.44,.015,.35,14.14,.2,0xbca998,brick);
       box(px,10.47,.138,.087,14.09,.098,iron);
       // Gothic blind panels in the spandrels.
-      const x=s*3.52;
-      box(x,7.06,.039,.89,1.37,.093,dark);
-      box(x,7.06,.103,.75,1.23,.08,red);
-      quatrefoil(x,7.06,.155);
+      const x=s*3.09;
+      box(x,7.14,.039,1.24,1.37,.093,dark);
+      box(x,7.14,.103,1.13,1.23,.08,red);
+      quatrefoil(x,7.14,.155);
     }
-    for(const y of [8.1,11.22,14.37,17.56]){
+    for(const y of [1.06,2.82,4.54,5.93,8.41]){
+      for(const s of [-1,1])box(s*3.97,y,.018,.86,.144,.1,dark);
+    }
+    for(const y of [8.42,11.22,14.37,17.56]){
       box(0,y,.008,west,.17,.22,dark);box(0,y+.12,.02,west,.06,.27,edge);
     }
     for(const y of [9.73,12.86,15.98]){
@@ -346,12 +366,14 @@ export default function victoria(T) {
   }
   for(let i=0;i<=3;i++){
     const z=-.148-i*(depth-.296)/3;
-    add(new T.TorusGeometry(radius+.133,.129,8,36,pi),cx,spring,z,0x8e402c,null);
-    for(const s of [-1,1])add(new T.TorusGeometry(radius+.177,.055,5,36,pi),cx,spring,z+s*.147,edge,null);
+    for(const side of [-1,1]){
+      add(order(side,radius,.22,.282),cx,spring,z-.141,0x8e402c,null);
+      for(const s of [-1,1])add(order(side,radius+.073,.139,.062),cx,spring,z+s*.143-.031,edge,null);
+    }
   }
   for(let i=0;i<3;i++){
     const z=-.148-(i+.5)*(depth-.296)/3;
-    pillar(cx,crown-.63,z,.032,1.7,iron);
+    pillar(cx,(crown+6.25)/2,z,.032,crown-5.75,iron);
     pillar(cx,5.89,z,.378,.26,iron,.13,6);
     pillar(cx,5.51,z,.224,.55,0xffe2ab,.303,6);
     pillar(cx,5.19,z,.1,.144,iron,.262,6);

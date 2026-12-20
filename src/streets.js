@@ -5,7 +5,7 @@ import {world,kiosk,westWing,eastWing,walkPaving,station,offset} from './landmar
 import {mathsGround,mathsPaving} from './landmarks/maths.js';
 import {placeBeds} from './landmarks/university-place.js';
 // Street-level outlines for walkable arches, arcades and projecting upper floors.
-import {victoriaGround} from './landmarks/gallery.js';
+import {victoriaGround,victoriaPiers} from './landmarks/gallery.js';
 import {hubGround,hubPaving} from './landmarks/teaching-hub.js';
 import {alsopGround} from './landmarks/alsop.js';
 import {alsopPaving} from './landmarks/alsop-passage.js';
@@ -41,7 +41,7 @@ export function openPassages(data){
     [guildId]:[guildFootprint(data.buildings.find(b=>b.id===guildId).rings[0])],
     w264213447:[
       victoriaGround,
-      [-12.45,48.95,-12.9,49,-14.3,37.6,-13.76,37.56]
+      ...victoriaPiers
     ],
     w264213450:[
       [38.5,-32.15,37.9,-37.6,29.3,-36.8,29.5,-34.9,18.3,-33.8,15.6,-61.1,36.5,-63.1,36.6,-60.7,49.8,-61.9,52,-33.45],
