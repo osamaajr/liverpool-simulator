@@ -1,5 +1,5 @@
 import {plaza,deck} from './library-walk.js';
-import {atlas} from './surfaces.js';
+import {surfaces} from './surfaces.js';
 
 // A single probe for the backed windows and clear terrace balustrades.
 let windows;
@@ -44,11 +44,50 @@ export function captureLibrary(T,renderer,scene,sky){
   for(const mesh of hidden)mesh.visible=true;
 }
 
+// The entrance has used weighted pavement displays. The artwork is an
+// in-game cue for Chapters, so the building and terrace glass stay clear.
+function chaptersBoard(T,{box,post,local,solid,full,obstacle,contact}){
+  const {canvas,texture}=surfaces(T),g=canvas(384,544);
+  const ivory='#fff5de',gold='#f6bd73';
+  g.fillStyle='#103f42';g.fillRect(0,0,384,544);
+  g.strokeStyle=gold;g.lineWidth=3;g.strokeRect(14,14,356,516);
+  g.fillStyle=ivory;g.textAlign='center';g.font='bold 78px Georgia';
+  g.fillText('Chapters',192,113,328);
+  g.fillStyle=gold;g.font='bold 43px Arial';g.fillText('C A F É',192,180);
+  // Steam, coffee cup and the two pages of an open book.
+  g.lineCap='round';g.lineWidth=8;
+  for(const x of [162,192,222]){
+    g.beginPath();g.moveTo(x,286);g.bezierCurveTo(x+24,260,x-24,252,x,222);g.stroke();
+  }
+  g.beginPath();g.arc(262,340,30,-Math.PI/2,Math.PI/2);g.stroke();
+  g.fillStyle=ivory;g.beginPath();g.moveTo(118,308);g.lineTo(266,308);
+  g.bezierCurveTo(266,441,118,441,118,308);g.fill();
+  for(const side of [-1,1]){
+    g.save();g.translate(192,456);g.scale(side,1);
+    g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(46,-44,115,-30);
+    g.lineTo(115,-8);g.quadraticCurveTo(53,-19,0,13);g.fill();
+    g.beginPath();g.moveTo(0,26);g.quadraticCurveTo(53,-5,124,6);g.stroke();g.restore();
+  }
+  const poster=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
+  const sheet=new T.PlaneGeometry(),metal=0xbdc3c5;
+  local(7.43,6.94,.5,()=>{
+    contact(0,.009,-.25,.8,.54);
+    box(0,.046,0,.74,.086,.49,0x282c30);
+    box(0,.106,0,.71,.036,.44,0x303439);
+    box(0,.139,0,.66,.03,.38,0x383c40);
+    for(const x of [-.206,.206])post(x,.208,0,.028,.15,metal);
+    box(0,.743,0,.695,.971,.056,metal);
+    for(const turn of [0,Math.PI])local(0,0,turn,()=>{
+      solid(sheet,0,.743,.03,.656,.931,1,0xffffff,poster,full);
+    });
+    obstacle(0,0,.74,.49,deck+1.23,deck);
+  });
+}
+
 export function libraryFront(T,m,glass){
-  const {box,solid,local,orient,obstacle,finish,post}=m;
-  const {decals,art,tile,word}=atlas(T);
-  const white=0xeeeae2,stone=0xb9ae9c,alloy=0xcad1d2,black=0x25282a,slate=0x424c56,blue=0x193d65;
-  const west=1.92,south=-1.55,north=-68.96,sheet=new T.PlaneGeometry();
+  const {box,local,orient,obstacle,finish,post}=m;
+  const white=0xeeeae2,stone=0xb9ae9c,alloy=0xcad1d2,black=0x25282a,slate=0x424c56;
+  const west=1.92,south=-1.55,north=-68.96;
   orient(plaza);
   // Seal the floor footprints too, so free map clicks cannot spawn
   // behind the glass. Preserve the recessed public walkway on two sides.
@@ -106,14 +145,6 @@ export function libraryFront(T,m,glass){
   box(12.89,1.414,south+.165,.021,2.82,.044,black);
   box(12.89,2.874,south+.08,5.53,.208,.36,alloy);
   box(12.89,2.788,south+.29,.246,.068,.108,black);
-  box(12.89,4.535,.854,6.26,.624,.252,blue);
-  solid(sheet,12.89,4.612,.998,4.59,.332,1,white,decals,art.text('Sydney Jones Library'));
-  solid(sheet,12.89,4.359,.999,1.31,.145,1,white,decals,art.text('Entrance'));
-  const vinyl=tile(971,8,500,230,()=>{
-    word('THE LIBRARY',250,45,65,470,'#fba2b9','bold @px Arial','center');
-    word('CAFÉ',250,154,117,420,'#fba2b9','bold @px Arial','center');
-  });
-  for(const x of [4.1,8.27])solid(sheet,x,2.15,south+.148,1.29,.77,1,0xffffff,decals,vinyl);
-  solid(sheet,5.71,.778,10.252,1.613,.73,1,0xffffff,decals,vinyl);
+  chaptersBoard(T,m);
   finish('Sydney Jones · reflective entrance and recessed colonnade');
 }
