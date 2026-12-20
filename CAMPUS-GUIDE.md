@@ -8,9 +8,11 @@ Press **M** and pick a numbered marker or a name. You can also type a place name
 
 ## The Quadrangle
 
-From the starting view, walk up the three curved steps onto the [Quadrangle lawn](Quadrangle.jpg). The steps also wrap around the [back of the lawn](Quadrangle%20Steps.jpg). Both side paths slope up to the central seats.
+Use the [overhead view](Quadrangle%20Overhead.jpg) to find the two paths across the lawn. From the starting view, walk up the three curved steps onto the [Quadrangle lawn](Quadrangle.jpg). The steps also wrap around the [back of the lawn](Quadrangle%20Steps.jpg). Both side paths slope up to the central seats.
 
 Turn around at the start or search **Red Between** to see the [sculpture and gated arch](Quadrangle%20North.jpg). Follow the curved paving past the flower beds towards the [Ashton Building](Ashton%20Building.jpg). The nearby Ashton Arch leads to Ashton Street and Harold Cohen Library.
+
+Search **George Holt Building** for a look at the [façade facing the lawn](George%20Holt%20Quadrangle.jpg). Choose **Harrison Hughes** to see the [engineering entrance](Engineering%20Entrance.jpg) up close.
 
 ## Brownlow Hill and the cathedral
 
