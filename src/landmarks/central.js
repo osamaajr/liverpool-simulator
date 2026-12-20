@@ -1,3 +1,4 @@
+import {sportsGround} from './sports-ground.js';
 import teachingHub from './teaching-hub.js';
 import guild,{guildId} from './guild.js';
 // Liverpool's central campus. Coordinates come from the building outlines.
@@ -167,68 +168,99 @@ export default function central(T,data,buildings) {
   }
   group.add(guild(T,buildings));
 
-  // Teaching Hub 502: a dark brick hall with timber entrance and metal rails.
-  start(3,9.63,0x714a3b,true);
-  for(let i=0;i<4;i++){
-    edge(i);
-    band(8.88,.095,.19,steel);
-    if(i===2){
-      band(2.64,4.28,.48,steel);
-      glazing(W/2,2.54,.319,W-.86,3.74,18,ink);
-      const x=W*.57;
-      for(let j=0;j<19;j++)box(x-1.61+j*.18,2.65,.429,.182,4.37,.18,j%2?0xc5915e:0xd0a678);
-      sign('TEACHING',x,3.95,.59,3.21,.48,'#a27143');
-      sign('HUB',x,3.31,.59,1.56,.48,'#a27143');
-      sign('502',x,2.31,.59,2.03,.65,'#a27143');
-      for(const s of [-1,1])entry('',x+5.77*s,5.28,.42,.77,steel);
-      stair(x,15.12,5);
-      for(const s of [-1,1]){
-        const a=x+13.13*s;
-        box(a,.374,1.06,10.93,.75,1.86,0xb1835e);
-        box(a,.762,1.06,11,.104,2.01,chalk);
-        for(const y of [1.25,1.78])box(a,y,1.97,10.93,.062,.069,steel,0,0,true);
-        for(let k=-3;k<=3;k++)box(a+k*1.77,1.27,1.97,.061,1.07,.061,steel,0,0,true);
-      }
+  // 502 faces the pedestrian spine. The windowless lecture theatres sit
+  // above the long, screened study room on the car park side.
+  start(3,10.65,0x69473d,true);
+  edge(0);
+  box(W/2,4.22,3.23,W-.65,8.44,6.8,0x514843,0,0,true);
+  box(W/2,8.51,3.23,W-.35,.24,6.95,0x444446,0,0,true);
+  edge(1);
+  band(5.24,.22,.49,steel);
+  for(let j=0;j<7;j++){
+    const x=1.64+j*3.37;
+    box(x,3.15,.143,3.35,4.09,.32,steel);
+    if(j===1){
+      for(let k=-11;k<=11;k++)box(x+k*.131,3.16,.36,.128,4,.13,k%2?0xb87746:0xc98c52);
+      for(const [name,y,w] of [['TEACHING',4.69,2.82],['HUB',4.07,1.43],['502',2.74,1.27]])
+        panel(x,y,.44,w,.573,white,lettering(name,'#ba804b','#ffffff',w/.573));
     }else{
-      const n=Math.max(2,Math.floor(W/4.3));
-      for(let j=0;j<n;j++)glazing(W*(j+.5)/n,6.64,.1,W/n-.72,1.32,3,steel);
-      if(i===1)entry('TEACHING HUB 502',W*.51,7.38);
+      glazing(x,3.17,.34,2.99,3.45,2,ink);
+      box(x,4.14,.41,3,.12,.12,ink);
+      if(j===2||j===5)for(const s of [-1,1])box(x+s*.16,2.36,.52,.06,.82,.114,white);
     }
+    box(x,5.55,.19,.36,.14,.4,steel);
   }
+  glazing(W-1.91,7.72,.18,2.87,3.78,2,steel);
+  edge(2);
+  band(3.05,4.18,.25,steel);
+  glazing(W/2,3.06,.16,W-.43,3.81,32,ink);
+  for(let j=0;j<=32;j++)box(.25+j*(W-.5)/32,3.03,.44,.086,4.18,.85,grey,0,0,true);
+  for(let j=0;j<22;j++)band(5.33+j*.24,.083,.81,0xb8bcbb,.39);
+  for(let j=0;j<=16;j++)box(.25+j*(W-.5)/16,7.92,.83,.08,5.51,.12,white,0,0,true);
+  for(const x of [5,8,11,32,35,38,41,44,47]){
+    box(x,10.91,-11,1.64,.5,2.13,grey,0,0,true);
+    box(x,11.18,-11,1.39,.08,1.86,steel,0,0,true);
+  }
+  edge(3);
+  for(let i=0;i<5;i++)glazing(2.42+i*4.35,3.1,.12,3.35,3.15,2);
 
-  // Sports Centre. An inclined structural frame and a continuous metal veil
-  // wrap the court volume above the glazed entrance level.
-  start(6,16.41,0xb5bdc1);
-  for(let i=0;i<4;i++){
-    edge(i);
-    if(i===1){
-      glazing(W*.5,1.92,.101,W-.45,3.52,21,steel);
-      for(let j=0;j<6;j++){
-        const x=(j+.5)*W/6;
-        box(x,10.08,.28,W/6-.038,12.64,.45,0xdadbd9);
-      }
-      for(let j=0;j<5;j++)band(3.87+j*2.48,.057,.12,steel,.537);
-      band(16.33,.33,2.92,steel,.81);
-      for(let j=1;j<22;j++)box(j*W/22,15.72,1.89,.128,1.11,.168,white,0,-1.34,true);
-      entry('ENTRANCE',W*.48,5.87,.373);
-      sign('SPORTS AND FITNESS CENTRE',W*.691,4.86,.63,12.71,.689,'#bcc1bf','#1c3048');
-      sign('LIVERPOOL',W*.689,9.72,.63,8.88,1.25,'#bcc1bf','#224266');
-    }else if(i===3){
-      for(let j=0;j<3;j++)glazing(W/2,5.21+j*4.04,.13,W-.62,3.86,10,steel);
-      for(let j=0;j<=9;j++)box(j*(W-.73)/9+.365,8.16,1.72,.654,16.34,.77,0xddd8c6,0,-1.59,true);
-      for(const y of [3.41,7.33,11.37,15.89])band(y,.346,.66,grey,1.71-y*.094);
-      sign('SPORTS AND FITNESS CENTRE',W*.27,2.77,.48,14.75,.68,'#8d9491');
-    }else{
-      band(9.74,13.04,.56,0x878f94);
-      for(let j=0;j<59;j++)box((j+.5)*W/59,9.72,.417,W/59-.056,12.98,.218,j%2?0xa2abae:0xb4bcc0);
-      for(let j=1;j<7;j++)band(3.22+j*1.84,.036,.074,0x7e8589,.539);
-      band(3.16,.29,.69,steel,.352);
-      for(let j=0;j<16;j++)glazing((j+.5)*W/16,1.71,.113,W/16-.37,2.59,2,steel);
-      box(.21,8.22,.62,.59,16.53,.51,white,4.28,0,true);
-      box(W-.21,8.22,.62,.59,16.53,.51,white,-4.28,0,true);
-    }
+  // The sports hall roof dips between the two white end frames.
+  start(6,12.4,0x898781);
+  edge(1);
+  band(7.2,10.73,.42,0x475260,.23);
+  for(let j=0;j<64;j++){
+    const y=1.65+j*.215;
+    band(y,.162,.32,0x929b9e,4.64-.276*y);
   }
+  for(let j=0;j<=12;j++)box(.14+(W-.28)*j/12,8.33,4.41,.107,13.92,.17,steel,0,-3.84,true);
+  for(let j=0;j<3;j++)glazing((j+.5)*W/3,.86,.23,W/3-.16,1.61,9);
+  edge(2);
+  const hall=W-42,aluminium=0xd3d3cc;
+  // Plant and ducts on the lower Oxford Street block.
+  for(let j=0;j<5;j++){
+    box(13+j*4.3,13.29,-20,3.46,1.8,6.1,grey,0,0,true);
+    box(13+j*4.3,14.21,-20,3.27,.1,5.7,steel,0,0,true);
+  }
+  for(const z of [-10,-30]){
+    box(21,12.97,z,27,.93,1.43,aluminium,0,0,true);
+    for(const x of [8,34])box(x,12.97,z> -20?-14:-26,1.42,.93,8,aluminium,0,0,true);
+  }
+  for(let j=0;j<14;j++){
+    box(1.5+j*3,7,.18,2.97,10.78,.47,0xb7aa94);
+    glazing(1.5+j*3,1.5,.14,2.83,2.44,2);
+  }
+  for(const [x,title,col] of [[10,'ACTIVE LIVERPOOL','#193753'],[22,'SPORT','#275379'],[34,'FITNESS','#803d46']]){
+    box(x,7.16,.53,10.84,8.2,.2,ink);
+    panel(x,7.2,.65,10.6,7.97,white,lettering('',col,'#faf8ed',1.34));
+    panel(x,7.2,.66,9.46,1.45,white,lettering(title,col,'#faf8ed',6.52));
+  }
+  const height=t=>12.89+2.88*(2*t-1)**2;
+  for(let j=0;j<36;j++){
+    const x=42+hall*j/36,X=x+hall/36,y=height(j/36),Y=height((j+1)/36);
+    emit([pt(x,y,-46.6),pt(x,y,.82),pt(X,Y,.82),pt(X,Y,-46.6)],0xb9b6b2);
+    for(const z of [.82,-46.6])emit([pt(x,12.36,z),pt(X,12.36,z),pt(X,Y,z),pt(x,y,z)],steel);
+    emit([pt(x,y-.14,.89),pt(X,Y-.14,.89),pt(X,Y+.11,.89),pt(x,y+.11,.89)],white);
+  }
+  box(42,14.15,-23,1,3.61,47,grey,0,0,true);
+  for(let j=0;j<10;j++){
+    const x=42+(j+.5)*hall/10;
+    for(let k=0;k<5;k++)box(x,4.58+k*1.75,.19,hall/10-.039,1.72,.38,aluminium);
+    glazing(x,1.86,.19,hall/10-.075,3.46,3);
+  }
+  for(let i=0;i<6;i++)box(42+hall/2,3.69+i*1.75,.39,hall,.04,.028,0x909899);
+  entry('ENTRANCE',W-17,5.25,.352);
+  panel(W-8.92,7.69,.407,7.84,1.28,white,lettering('LIVERPOOL','#d3d3cc','#19314b',6));
+  panel(W-8.92,4.94,.41,8.65,.55,white,lettering('SPORTS & FITNESS CENTRE','#d3d3cc','#19314b',15));
+  edge(3);
+  for(let j=0;j<3;j++)glazing(W/2,4.92+j*3.01,.13,W-.62,2.88,10,steel);
+  for(let j=0;j<=8;j++)box(j*(W-.73)/8+.365,6.21,3.76,.654,12.42,.77,0xddd8c6,0,-3.28,true);
+  for(const y of [3.41,6.43,9.43,12.38])band(y,.34,.66,grey,3.91-y*.264);
+  band(12.52,1.32,1.8,grey,.81);
+  edge(0);
+  for(let j=0;j<36;j++)box((j+.5)*W/36,6.4,.18,W/36-.045,12.1,.41,j<18?0xaeb3b1:0xb2a68e);
   finish('502 Teaching Hub and Sports Centre');
+  group.add(sportsGround(T,buildings));
+
 
   // School of Architecture. A Georgian terrace on Abercromby Square, the
   // white-framed strip windows of the Leverhulme building, and the new wing.

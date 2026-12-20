@@ -4,7 +4,7 @@
 
 The links along each route open screenshots from the game. Use the names in bold to find a starting point on the campus map.
 
-Press **M** and pick a numbered marker or a name. You can also type a place name and press **Enter** to travel to the first match. The blue ring shows where you are. The minimap marks Chatham Street, the passages, shop frontage and cathedral stairs in yellow.
+Press **M** and pick a numbered marker or a name. You can also type a place name and press **Enter** to travel to the first match. The blue ring shows where you are. The minimap marks the walk down Ashton Street, Chatham Street, the passages, shop frontage and cathedral stairs in yellow.
 
 ## The Quadrangle
 
@@ -16,7 +16,7 @@ Search **George Holt Building** for a look at the [façade facing the lawn](Geor
 
 ## Brownlow Hill and the cathedral
 
-To reach [Brownlow Hill](Brownlow%20Hill.jpg) from the start, follow the right edge of the lawn past [Harrison Hughes](Harrison%20Hughes.jpg). Go through Victoria Arch and cross the road to the gap in the hedge by the [shops](Brownlow%20Shops.jpg). Greggs and Subway face the exit. Turn left for Costa or right for [Tesco Express](Tesco%20Express.jpg). Continue past the cashpoint to the [green scooters at the west end of Foundation](Foundation%20West.jpg).
+To reach [Brownlow Hill](Brownlow%20Hill.jpg) from the start, follow the right edge of the lawn past [Harrison Hughes](Harrison%20Hughes.jpg). Go through Victoria Arch and turn left along the museum. Take the marked crossing to the Knowledge Quarter sign. Turn right past the [Foundation entrance](Foundation%20Entrance.jpg) and follow the [pavement behind the hedge](Brownlow%20Shops.jpg). You’ll pass [Ryman and Costa](Ryman.jpg), Subway, Greggs and [Tesco Express](Tesco%20Express.jpg). Continue past the cashpoint to the [green scooters at the west end of Foundation](Foundation%20West.jpg).
 
 Search **Metropolitan Cathedral** for the [view from Brownlow Hill](Cathedral%20Brownlow%20Hill.jpg) or **Cathedral Steps** to start at the foot of the [staircase](Cathedral%20Steps.jpg). Walk up to the central landing, turn left and climb between the coloured glass panels. Cross the [rooftop piazza](Cathedral%20Piazza.jpg) to the [outdoor altar](Cathedral%20Altar.jpg). Both side flights lead back down to the street.
 
@@ -26,7 +26,15 @@ Search **Ashton Street** for the [view from the Brownlow Hill crossing](Ashton%2
 
 Search **EEE Brownlow** to see the [coloured window panels](EEE%20Brownlow%20Hill.jpg). The [green scooters](Green%20Scooters.jpg) follow the rail around the corner towards the steps. They are parked scenery.
 
-Search **Ashton Street · downhill** and follow the slope towards Pembroke Place. Try **School of Medicine**, **Sherrington Lecture Theatres** or **School of Dentistry** for a closer look at the entrances.
+## Medicine, Sherrington and Dentistry
+
+From the Quadrangle, walk through **Ashton Arch** towards Harold Cohen Library and turn left. You can also press **M**, search **downhill** and hold **W** to follow [Ashton Street](Ashton%20Street%20Downhill.jpg). The street drops about five metres on the way to Pembroke Place. The [overhead view](North%20Campus%20Overhead.jpg) shows the two fan-shaped theatre roofs on your right and the dental complex across the road. Look for the sawtooth roof of the **Energy Centre** and then the brick chimney on your left.
+
+At the [zebra crossing](Ashton%20Street%20Crossing.jpg), [Cedar House](Cedar%20House.jpg) is on your left. Search **360** to face the glass entrance to the School of Medicine. Opposite it, the stone crest and banners mark the [Sherrington Lecture Theatres](Sherrington%20Lecture%20Theatres.jpg). Search **311b** for the entrance or **Sherrington · ramp** to walk up under the canopy. Continue past the theatre doors to climb the seven steps to **311a**. Behind the library, **311d** and **311f** take you to Nuffield Wing and Physiology.
+
+Continue downhill to Pembroke Place. Turn left and cross at the lights for the [School of Dentistry](School%20of%20Dentistry.jpg). Search **322** to line up with the four entrance steps. The [Dental Hospital](Liverpool%20Dental%20Hospital.jpg) has its own green canopy farther west. To try either step-free approach, search **Dentistry · ramp** or **Hospital · ramp** and walk straight ahead.
+
+For the engineering buildings, turn left at **Dover Street** near the top of the slope. The **Digital Innovation Facility** faces the red-brick Waterhouse buildings. Search **233** to see [Brodie Tower](Brodie%20Tower.jpg), **234** for Mechanical Engineering, **237** for Walker and **238** for Harrison Hughes.
 
 ## Alsop Bridge and Peach Street
 
@@ -67,7 +75,13 @@ Continue down the [Oliver Lodge slope](Oliver%20Lodge%20Passage.jpg). The [Physi
 Press **M**, search **Mount Pleasant** and press **Enter** to face [down the street](Mount%20Pleasant.jpg) from Brownlow Hill.
 
 - On the right, follow the [Foundation Building](Foundation%20Building.jpg) around its glass corner. Take the [curved steps](Career%20Studio.jpg) down to Career Studio. The [lower service stairs](Foundation%20Steps.jpg) are around the next corner, towards the [Hart Building](Hart%20Building.jpg).
-- On the left, [Union Brew](Union%20Brew.jpg) is set back from the kerb just before the yellow bus shelter. Continue past the café to the steps up to [Guild Reception](Guild%20Reception.jpg). Beyond the timber sign, take the stairs or the ramp down to the [Guild Shop](Guild%20Shop.jpg).
+- On the left, [Union Brew](Union%20Brew.jpg) has a [seating area](Union%20Brew%20Terrace.jpg) behind the timber screens. Follow the [pavement behind the yellow bus shelter](Union%20Brew%20Pavement.jpg) to the steps up to [Guild Reception](Guild%20Reception.jpg). Beyond the timber sign, take the stairs or the ramp down to the [Guild Shop](Guild%20Shop.jpg).
+
+## Teaching Hub 502 and the Sports Centre
+
+Press **M** and search **502 Teaching Hub**. The [timber entrance](Teaching%20Hub%20502.jpg) faces the [outdoor gym](Outdoor%20Gym.jpg). Take the steps or follow the ramp from the Guild end. Walk south past the [padel courts](Padel%20Courts.jpg) and [parking bays](Sports%20Centre%20Parking.jpg) to the [Sports and Fitness Centre](Sports%20Centre.jpg). Continue towards Oxford Street for the basketball hoops and table tennis.
+
+[View the area from above](Guild%20and%20Sports%20Centre.jpg) or [compare the parking on South Campus](South%20Campus%20Parking.jpg).
 
 ## Sydney Jones Library and Abercromby Square
 

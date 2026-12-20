@@ -7,8 +7,9 @@ import {campusArt} from './campus-art.js';
 import {pleasantArt} from './pleasant-art.js';
 
 // The kerb diverges from the office grid east of Victoria Arch.
-const bedZ=x=>-4.78-.028*Math.max(0,x-38);
-export const shopTrees=[12.55,25,30.2,45.5,55,63].map((x,i)=>[...foundation.xy(x,bedZ(x)+.22),[.81,.72,.86,.74,.83,.76][i],true]);
+const bedZ=x=>-4.62-.028*Math.max(0,x-38.36);
+export const shopTrees=[13.4,23.08,32.7,42.83,53.39,61.87,71.29].map((x,i)=>
+  [...foundation.xy(x,bedZ(x)+.22),[.8,.74,.86,.77,.84,.73,.68][i],true,true,0x99b9a4]);
 
 export default function shops(T, buildings) {
   const group = new T.Group();
@@ -54,13 +55,16 @@ export default function shops(T, buildings) {
   text('SUB',394,327,122,'#ffcf13');text('WAY',649,327,122,'#fff');
   rect(0,384,1024,128,'#292226');
   text('C O S T A',512,453,112,'#fff6ed',490);
-  rect(0,512,1024,128,'#ac2a28');text('mini mart',512,576,114,'#ffe6a1',695,'Georgia');
+  rect(0,512,1024,128,'#b71e29');
+  text('Ryman',512,554,98,'#fff',420,'Georgia');
+  text('S T A T I O N E R Y',512,623,22,'#fff');
   rect(0,640,1024,256,'#233850');
   text('Hello',512,721,117,'#fff');text('Welcome to Tesco',512,832,64,'#fff');
   rect(0,896,512,128,'#164281');text('Cash machine',256,963,60,'white');
-  // Tesco blade sign. The adjacent squares hold the café window cards.
-  rect(512,896,128,128,'#194e91');
-  text('TESCO',576,954,30,'white',114);text('express',576,979,18,'#fff4c2');
+  rect(512,896,128,128,'#bf1725');
+  text('Ryman',576,924,28,'white',114,'Georgia');
+  text('Print & Copy',576,960,17,'white',116);
+  for(let i=0;i<5;i++)rect(534+18*i,988-4*i,15,25+4*i,['#00b3cd','#fcab15','#e4eac3','#438c79','#eb7eab'][i]);
   // Shop windows use darker foreground counters and shelves behind a sky reflection.
   for(let i=0;i<8;i++){
     c.save();c.translate(i%4*512,1024+Math.floor(i/4)*512);
@@ -68,7 +72,17 @@ export default function shops(T, buildings) {
     glow.addColorStop(0,'#52707b');glow.addColorStop(.41,'#334750');glow.addColorStop(1,'#15222a');
     rect(0,0,512,512,glow);
     for(let j=0;j<4;j++)rect(24+j*131,60+random()*14,66,5,'#fff0c6');
-    if(i<4){
+    if(i===3){
+      // Folders and stacks of paper in the stationer’s window.
+      for(let j=0;j<3;j++){
+        for(let k=0;k<21;k++){
+          const y=136+88*j+Math.round(random()*15);
+          rect(24*k,y,21,211+88*j-y,['#c5d4bc','#cb5755','#edbe5b','#5088a4','#e5ece6'][k%5]);
+          rect(24*k+3,y+11,15,26,'#eee9db');
+        }
+        rect(0,211+j*88,512,10,'#ccc6bb');
+      }
+    }else if(i<3){
       for(let j=0;j<4;j++){
         for(let k=0;k<29;k++)rect(k*17,210+j*41-random()*13,14,26,['#d5b499','#924237','#94784e','#60735d','#e6d298'][Math.floor(random()*5)]);
         rect(0,228+j*41,512,9,'#222a2b');
@@ -104,7 +118,7 @@ export default function shops(T, buildings) {
     if(i===2)for(let j=0;j<36;j++)rect(x,y+j*9,512,7,'#b9cdcf92');
     if(i===3)rect(x,y,243,320,'#a4bcc17d');
   }
-  // Share each graphic between the window and its projecting sign.
+  // Small window cards for the three food outlets.
   for(const [i,title,subtitle,bg] of [[1,'Hot bakes','Fresh from the oven','#10537b'],[2,'SUB OF','THE DAY','#11652e'],[3,'COSTA','COFFEE','#6e1d2d']]){
     c.save();c.translate(512+128*i,896);
     rect(0,0,128,128,'#e4d9bc');rect(3,3,122,122,bg);
@@ -168,11 +182,11 @@ export default function shops(T, buildings) {
     }
   }
   // Three storeys of inset curtain wall behind the projecting stone piers.
-  const piers=[12,21,30.11,38.28,45.23,55.48,61];
+  const piers=[12,15.06,30.81,45.48,60.87];
   for(let i=1;i<piers.length;i++){
     const a=piers[i-1],b=piers[i],width=b-a,mid=(a+b)/2;
     for(let row=0;row<3;row++){
-      const y=6.59+row*4.38,n=width<7?4:6,w=width/n;
+      const y=6.59+row*4.38,n=width<7?2:12,w=width/n;
       box(mid,y,-.06,width,3.68,.15,0x304142);
       for(let j=0;j<n;j++){
         const x=a+w*(j+.5);
@@ -181,15 +195,17 @@ export default function shops(T, buildings) {
       }
       reflection(mid,y,-.16,width-.15,3.44);
       box(mid,y+1,-.21,width,.064,.095,silver);
-      box(mid,y-2.12,-.43,width,.88,.9,0xb3b4af);
-      box(mid,y-1.67,-.46,width,.06,.94,dark);
-      if(width>7)front.post(mid,y,-.63,.156,3.58,0xd0d2cc);
+      box(mid,y-2.12,-.48,width,.88,1,0xb3b4af);
+      for(let j=1;j<n;j+=2)box(a+j*w,y-2.12,-.986,.018,.88,.02,0x747c81);
+      box(mid,y-1.67,-.49,width,.06,1.02,dark);
+      if(width>7)front.post(mid,y,-.72,.185,3.58,0xd0d2cc);
     }
   }
-  box(36.4,17.99,-.45,49.5,1.58,1,stone,true);
+  box(36.4,17.99,-.52,49.5,1.58,1.12,stone,true);
+  box(36.4,18.8,-.52,49.61,.12,1.27,base);
   for(const x of piers){
-    box(x,9.4,-.47,.68,18.8,1.04,stone,true);
-    block(x,-.5,.68,1,18.8);
+    box(x,9.4,-.54,.69,18.8,1.18,stone,true);
+    block(x,-.565,.69,1.13,18.8);
   }
   // The stair core has narrow side lights, a grey delivery door and a
   // strip of buff brick around the cash machine.
@@ -224,13 +240,33 @@ export default function shops(T, buildings) {
   reflection(68.91,10.83,-.15,6.41,14.06);
   for(let i=0;i<8;i++)box(68.91,4.05+i*1.87,-.18,6.47,.083,.094,base);
   for(let i=0;i<13;i++)box(68.91,14.51+i*.265,-.44,6.47,.109,.563,base);
+  // Bronze drum at the foot of the atrium, with a flat side door.
   for(const s of [-1,1]){
-    const x=68.91+s*.72;
-    pane(x,1.44,-.172,1.37,2.81);
-    box(x-s*.56,1.22,-.272,.043,.68,.162,silver);
-    pane(68.91+s*2.31,1.76,-.173,1.69,3.38);
+    const x=68.91+s*2.38;
+    pane(x,1.82,-.173,1.61,3.58);
+    reflection(x,1.82,-.186,1.58,3.57);
+    for(const edge of [-.79,.79])box(x+edge,1.82,-.23,.066,3.63,.14,base);
+    box(x,2.46,-.225,1.61,.08,.135,silver);
+    if(s<0)box(x+.59,1.11,-.321,.047,.62,.168,silver);
     front.rod(68.91+s*2.91,3.66,-2.3,68.91+s*2.91,5,-.18,.029,silver);
   }
+  pane(68.91,1.67,-.18,3.15,3.19);
+  reflection(68.91,1.65,-.201,3.1,3.2);
+  const drum=1.46,bronze=0x675d51;
+  for(const [y,h] of [[.081,.095],[2.65,.54],[2.951,.068]])
+    add(new T.CylinderGeometry(drum,drum,h,48).translate(68.91,y,-.134),bronze);
+  for(let i=-8;i<=8;i++){
+    const a=Math.PI*i/16,x=68.91+drum*Math.sin(a),z=-.134-drum*Math.cos(a);
+    if(!i||Math.abs(i)===3||Math.abs(i)===8)front.post(x,1.25,z,.033,2.32,bronze);
+    if(i===8)continue;
+    const yaw=-a-Math.PI/32,midX=68.91-drum*Math.sin(yaw),midZ=-.134-drum*Math.cos(yaw);
+    front.local(midX,midZ,yaw,()=>{
+      reflection(0,1.25,0,.288,2.31);
+      for(const y of [1.02,1.49])front.box(0,y,0,.183,.043,.02,0xcededd);
+    });
+  }
+  block(68.91,-.84,2.38,1.54,2.95);
+  block(68.91,-.48,2.94,.89,2.95);
   for(let i=0;i<11;i++)box(68.91,3.64,-.2-.21*i,6.53,.097,.158,silver);
   box(68.91,3.68,-2.36,6.57,.174,.148,base);
   block(63.31,-.42,4.69,.84,18.7);
@@ -257,57 +293,56 @@ export default function shops(T, buildings) {
     }
   }
   face(0,0);
+  // Unit lines follow the shop sequence and do not split at every column.
   const stores=[
-    [12,30.11,0x103b91,16.5,6.68],
-    [30.11,38.28,0x05649e,35,7.35],
-    [38.28,45.23,0x097335,41,6.19],
-    [45.23,55.48,0x292226,50,8.2],
-    [55.48,61,0xac2a28,58,4.76]
+    [12,30.81,0x103b91,18.27,4.98],
+    [30.81,38.44,0x05649e,35.39,6.84],
+    [38.44,45.48,0x097335,41.26,6.21],
+    [45.48,53.14,0x292226,50.08,6.88],
+    [53.14,60.87,0xb71e29,56.23,6.64]
   ];
   stores.forEach(([a,b,color,entry,label],idx)=>{
     const width=b-a,mid=(a+b)/2;
     box(mid,1.67,-.09,width,3.34,.19,dark);
-    box(mid,3.68,-.245,width,.77,.52,color);
-    decal(idx===0?entry:mid,3.68,-.513,label,.744,[0,idx*128,1024,128]);
-    box(mid,.23,-.23,width,.46,.48,base);
-    const n=idx===0?12:Math.round(width/1.62),w=width/n;
-    const door=Math.max(0,Math.min(n-2,Math.round((entry-a)/w)-1));
+    box(mid,3.68,-.3,width,.77,.62,color);
+    box(mid,3.299,-.32,width,.071,.67,idx===0?0xcfbc87:silver);
+    decal(idx===0?entry:mid,3.68,-.618,label,.744,[0,idx*128,1024,128]);
+    const n=idx===0?12:5,w=width/n;
+    const door=Math.round((entry-a)/w)-1;
     for(let j=0;j<n;j++){
       const x=a+w*(j+.5),pass=j===door||j===door+1;
-      const k=idx===0||idx===4?j%4:4+j%4;
-      decal(x,pass?1.67:1.85,-.204,w-.085,pass?3.14:2.86,[k%4*512,1024+Math.floor(k/4)*512,512,512]);
-      box(x-w/2,1.65,-.29,.078,3.3,.17,silver);
-      box(x,2.67,-.292,w,.094,.14,base);
+      const k=idx===4?3:idx===0?j%3:4+j%4;
+      const z=pass?-.217:-.52;
+      // Set the opening back from the display glass. Side jambs close
+      // the returns, and a narrow sill reveals the depth from the street.
+      decal(x,pass?1.66:1.844,-.203,w-.041,pass?3.15:2.85,[k%4*512,1024+Math.floor(k/4)*512,512,512]);
+      reflection(x,1.67,z,w-.044,3.19);
+      box(x-w/2,1.65,-.344,.07,3.3,.425,silver);
+      box(x,2.67,z-.02,w,.087,.092,base);
       if(pass){
-        box(x,.24,-.306,w,.48,.16,dark);
-        box(x,1.33,-.241,w,2.59,.064,0x36474d);
-        // Give the door glass a view into the shop, with paired safety decals.
-        decal(x,1.36,-.285,w-.18,2.44,[k%4*512+19,1024+Math.floor(k/4)*512+49,462,458],0xc9d5d8);
-        for(const y of [1.08,1.67])for(let i=-4;i<=4;i++)box(x+i*w*.093,y,-.297,.036,.036,.014,0xe3e3d2);
-        if(!idx&&j===door)decal(x+.13,1.92,-.307,.68,.187,[0,640,1024,256]);
-        box(x+(j===door?1:-1)*(w/2-.18),1.29,-.42,.053,.76,.07,silver);
-        box(x,1.3,-.32,w,.065,.047,color);
-      }else if(j%3===1){
-        box(x,.71,-.26,w,.34,.082,color);
+        box(x,1.3,z-.023,w,.065,.047,color);
+        box(x,.117,z-.04,w,.15,.12,base);
+        for(const y of [1.08,1.67])for(let i=-4;i<=4;i++)box(x+i*w*.093,y,z-.044,.036,.036,.014,0xe3e3d2);
+        if(!idx&&j===door)decal(x+.13,1.92,z-.058,.68,.187,[0,640,1024,256]);
+        const hx=x+(j===door?1:-1)*(w/2-.18);
+        box(hx,1.29,-.414,.048,.76,.051,silver);
+        for(const y of [.96,1.62])box(hx,y,-.323,.042,.04,.19,silver);
+      }else{
+        box(x,.23,-.27,w,.46,.55,base);
+        box(x,.467,-.348,w,.06,.48,silver);
+        if(j%3===1)box(x,.71,-.26,w,.34,.082,color);
+        block(x,-.275,w,.55,3.3);
       }
     }
     const dx=a+(door+1)*w;
+    block(dx,-.13,w*2,.26,3.3);
     box(dx,2.81,-.37,2*w+.09,.25,.28,base);
     box(dx,2.71,-.51,2*w-.11,.045,.04,silver);
     if(!idx)decal(dx,2.84,-.519,1.2,.26,[0,640,1024,256]);
-    if(idx>0&&idx<4){
-      // Posters sit behind the glass on the fixed light beside the door.
-      const x=a+w*(door>0?door-.5:door+2.5);
-      decal(x,1.79,-.238,.883,1.207,[512+128*idx,896,128,128]);
+    else{
+      const x=a+w*(door===1?3.5:1.5);
+      decal(x,1.79,-.412,.883,1.207,[512+128*(idx%4),896,128,128]);
     }
-    if(idx<4){
-      const bx=a+.69;
-      box(bx,3.39,-.91,.095,.069,1.03,dark);
-      box(bx,3.09,-1.26,.1,.62,.62,dark);
-      for(const side of [-1,1])add(new T.PlaneGeometry(.59,.59).rotateY(side*Math.PI/2)
-        .translate(bx+side*.055,3.09,-1.26),0xffffff,2,[512+128*idx,896,128,128]);
-    }
-    block(mid,-.2,width,.4,3.3);
   });
   // Recessed ATM and the wall poster at the west end of Tesco.
   box(9.07,1.52,-.31,1.11,3.04,.21,0x27313b);
@@ -385,31 +420,33 @@ export default function shops(T, buildings) {
     sprigs.push(x-u,y,z-v,x+v*1.4,y+h,z-u*1.4,x+u,y+.012,z+v);
     shades.push(color.r*.4,color.g*.4,color.b*.4,color.r,color.g,color.b,color.r*.62,color.g*.62,color.b*.62);
   }
-  // Low pink granite retaining wall, flush coping and dense evergreen
-  // planting. Leave the approach from the passage and the crossing clear.
-  for(const [a,b] of [[8.88,36.5],[41.88,73.42]]){
+  // Two courses of pink granite follow the shallow bend of the kerb.
+  // The lower clipped bank faces the road. Taller planting is set inside it.
+  for(const [a,b] of [[8.67,38.36],[38.36,72.06]]){
     const angle=Math.atan2(bedZ(a)-bedZ(b),b-a),w=Math.hypot(b-a,bedZ(a)-bedZ(b));
     face(a,bedZ(a),angle);
-    // The hedge mesh inherits the shop transform. The collision grid uses world coordinates.
     front.matrix.multiplyMatrices(group.matrix,transform);
-    front.obstacle(w/2,0,w,1.25,1.34);
-    box(w/2,.34,0,w,.68,1.19,0x756761);
-    for(let j=0;j<2;j++)for(let i=0;i<Math.round(w/.92);i++){
-      const step=w/Math.round(w/.92);
-      box((i+.5)*step,.188+.301*j,0,step-.013,.289,1.216,[0xc2a795,0xbda599,0xb4998c][(i+2*j)%3]);
-    }
-    box(w/2,.671,0,w+.06,.096,1.285,0xa9998a);
-    for(let j=.31;j<w;j+=.54){
-      const h=.37+.08*random();
-      const bush=new T.SphereGeometry(1,9,6);
-      bush.scale(.524,h,.592).translate(j,.909,0);
-      add(bush,0x96bb9a,2,[1545,521,494,494]);
-      if(Math.sin(j*.53)>0)add(new T.SphereGeometry(1,9,6).scale(.53,.57,.41)
-        .translate(j,1.045,.187),0x87a28c,2,[1545,521,494,494]);
-      for(let k=0;k<85;k++){
+    front.obstacle(w/2,0,w,1.85,1.47);
+    box(w/2,.34,0,w,.68,1.74,0x756761);
+    const count=Math.round(w/.92),step=w/count;
+    for(let j=0;j<2;j++)for(let i=0;i<count;i++)
+      box((i+.5)*step,.188+.301*j,0,step-.013,.289,1.78,[0xc2a795,0xbda599,0xb4998c][(i+2*j)%3]);
+    box(w/2,.671,0,w,.096,1.85,0x9d9282);
+    box(w/2,.719,0,w,.019,1.56,0x383a22);
+    for(const side of [-1,1])for(let j=.36;j<w;j+=.57){
+      const high=side>0&&Math.sin((a+j)*.58+.7)>.12;
+      const h=(high?.61:.366)+.08*random(),z=side*.36,y=high?1.13:.957;
+      const bush=new T.SphereGeometry(1,9,6),pos=bush.attributes.position;
+      for(let k=0;k<pos.count;k++){
+        const f=.94+.11*random();
+        pos.setXYZ(k,pos.getX(k)*f,Math.sign(pos.getY(k))*Math.abs(pos.getY(k))**.63*f,pos.getZ(k)*f);
+      }
+      bush.scale(.544,h,.544).translate(j,y,z);
+      add(bush,high?0x789883:0x9ab589,2,[1545,521,494,494]);
+      for(let k=0;k<58;k++){
         const u=random()*6.28,v=random(),r=Math.sqrt(1-v*v);
-        const p=new T.Vector3(j+.49*Math.cos(u)*r,.91+v*h,.581*Math.sin(u)*r).applyMatrix4(transform);
-        sprig(p.x,p.y,p.z,.035,.068,k%2?0x60813b:0x477030);
+        const p=new T.Vector3(j+.54*Math.cos(u)*r,y+v**.63*h,z+.54*Math.sin(u)*r).applyMatrix4(transform);
+        sprig(p.x,p.y,p.z,.039,.078,k%2?0x60813b:0x477030);
       }
     }
   }

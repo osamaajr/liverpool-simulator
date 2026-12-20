@@ -103,7 +103,7 @@ export function avenue(buildings,extra=[]){
 
 export function broadleafTrees(buildings,placements){
   const r=rng(420),wood=[],crowns=[];
-  for(const [x,z,s,narrow,airy] of placements){
+  for(const [x,z,s,narrow,airy,tint=0xdbeabe] of placements){
     const trunk=new T.CylinderGeometry(airy ? .062 : .09,airy ? .121 : .188,4.32,9).translate(x,2.16,z);
     wood.push(trunk);
     const ring=[[-.14,-.14],[.14,-.14],[.14,.14],[-.14,.14]].map(([dx,dz])=>[x+dx,z+dz]);
@@ -127,7 +127,7 @@ export function broadleafTrees(buildings,placements){
       vertexColors(blob,(u,v,w,i)=>{
         const k=.98+(airy ? .245 : .126)*Math.sin(u*12+v*11-w*18);
         p.setXYZ(i,u*k,v*k*1.14,w*k);
-        return new T.Color(0xdbeabe).multiplyScalar((.74+v*.32)*lum);
+        return new T.Color(tint).multiplyScalar((.74+v*.32)*lum);
       });
       if(airy)blob.scale(1.13,.76,1.13);
       else if(narrow)blob.scale(.75,1.12,.75);

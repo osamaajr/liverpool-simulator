@@ -119,6 +119,25 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   }
   finish('Dover Street · parked cars',102);
 
+  // Sherrington's inner court. Leave the eastern access road and the
+  // turning heads at the end of the four mapped aisles unobstructed.
+  const aisles=[[[81.3,-104.5],[110.2,-106.1]],[[80.6,-120.2],[109.2,-121.4]],
+    [[78.5,-135.1],[108.2,-136.8]],[[77.8,-151.9],[107.1,-153.4]]];
+  for(const [row,ends] of aisles.entries()){
+    const lane=line(...ends);
+    for(const s of [-1,1]){
+      const bay=(i,d)=>lane.xy(i*2.56,s*d);
+      stripe(bay(0,7.29),bay(10,7.29),.105,white);
+      for(let j=0;j<=10;j++){
+        stripe(bay(j,2.59),bay(j,7.29),.079,white);
+        if(j===10||(j*7+s+row*11+2)%9>2)continue;
+        const facing=(row+j)%2?1:-1;
+        parked(...bay(j+.5,4.98),lane.angle+facing*pi/2,cars[(row*11+j+s+2)%cars.length],j%2===1);
+      }
+    }
+  }
+  finish('Sherrington · inner court',87);
+
   // Contrasting paving along the Energy Centre with a strip of planting.
   for(const [a,b,d,width,col] of [[5,46,-8.29,7.82,0xac9683],[8,42,-10.36,1.97,0x554836],[56,94,-6.04,3.57,0xaf9989]]){
     stripe(main.xy(a,d),main.xy(b,d),width,col,.014);
@@ -149,6 +168,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     });
   }
   for(const z of [-90,-112,-136,-165,-197,-213])lamp(axis(z)-3.82,z,angle);
+  for(const z of [-113,-144,-162])lamp(121.72+.067*z,z,pi);
   lamp(52.88,-197.33,pi);lamp(61.03,-86.91,pi);
   for(const x of [-101,-79,-56,-28,-2,19])lamp(x,-85.2+.087*x,pi/2,true);
   // Auto barrier across the vehicle lane. The footways remain open.

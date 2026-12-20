@@ -21,7 +21,7 @@ export const palette = {
   glass: '#7d8a96',       // window glass
   // ground paint
   ground: '#a1ad72', grass: '#94ad59', park: '#82a951', wood: '#86a56f', pitch: '#9cc47e',
-  water: '#8fb7cc', path: '#cabfb1', road: '#535559', steps: '#dcd8cf', paving: '#cec4b5',
+  water: '#8fb7cc', path: '#cabfb1', road: '#535559', steps: '#dcd8cf', paving: '#cec4b5', parking: '#767678',
   // trees: crowns pick one of these, then jitter hue and value per tree
   crowns: ['#8aac6c', '#7ca266', '#97b477'], conifer: '#6f9463', trunk: '#8c7d6b',
   // the player

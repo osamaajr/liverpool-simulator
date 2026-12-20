@@ -184,16 +184,17 @@ export function foundationBuilding(T,buildings){
     box(3.844,3.608,1.147,5.085,.106,2.321,0x77918f);
     for(const t of [-1,1])rod(3.849+2.095*t,3.657,2.171,3.849+2.095*t,4.508,.114,.031,steel);
     box(-.237,10.733,-1.13,.63,21.461,2.328,wall,ashlar);
-    box(1.48,1.044,4.998,4.36,1.234,.228,wall,ashlar);
-    label('Knowledge',1.634,1.265,5.143,3.404,.431,ink);
-    label('Quarter',2.016,.845,5.142,2.646,.427,ink);
-    obstacle(1.48,4.998,4.364,.23,1.689);
-    local(-.91,4.97,-.612,()=>{
-      box(2.873,.239,0,5.792,.476,1.201,wall,ashlar);
-      box(2.874,.499,0,5.844,.069,1.279,0xcbbca5);
-      box(2.82,.77,0,5.408,.499,1.042,0xb1b985,campusArt(T).shrub);
-      obstacle(2.871,0,5.763,1.22,1.012);
-    });
+  });
+  // The end monument stands on the planter, parallel with the kerb.
+  // Keep the tactile apron clear where the crossing meets the glass corner.
+  local(76.44,-5.686,pi+.028,()=>{
+    box(2.2,.326,0,4.4,.64,1.78,0xbba495,ashlar);
+    box(2.2,.67,0,4.4,.094,1.85,0xa69989);
+    box(2.2,.94,.261,4.2,.465,.954,0x8f976d,campusArt(T).shrub);
+    box(2.2,1.288,-.434,4.36,1.16,.226,wall,ashlar);
+    label('Knowledge',2.2,1.515,-.303,3.158,.404,ink);
+    label('Quarter',2.556,1.086,-.303,2.431,.4,ink);
+    obstacle(2.2,0,4.4,1.85,1.87);
   });
   finish('Foundation Building · ashlar spine, rear stair and Brownlow return');
   // Enclosed lower service court with an open flight from the Hart side.

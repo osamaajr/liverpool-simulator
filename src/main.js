@@ -25,6 +25,8 @@ import north,{ids as northIds} from './landmarks/north.js';
 import {wayfinding} from './wayfinding.js';
 import {campusMap,stops} from './map.js';
 import south,{ids as southIds} from './landmarks/south.js';
+import {parking,parkingAreas} from './parking.js';
+import {sportsTrees,inSport} from './landmarks/sports-ground.js';
 import central,{ids as centralIds} from './landmarks/central.js';
 import * as T from 'three';
 import {campusFloor,details,grassPatch} from './landscape.js';
@@ -59,7 +61,7 @@ async function start(){
   };
   resize();addEventListener('resize',resize);
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
-  const ground=paintGround({...data,areas:[...data.areas,cryptPaving]},field,renderer);
+  const ground=paintGround({...data,areas:[...data.areas,...parkingAreas,cryptPaving]},field,renderer);
   const floor=campusFloor(ground.texture,field,[...cuts,alsopCut,...walkCuts]),grass=grassPatch(ground.texture,field);
   const ids=['w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
@@ -75,7 +77,7 @@ async function start(){
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const decor=details(data,buildings,custom,[alsopCut.ring,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,matureTrees:[...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const trees=buildTrees({...data,matureTrees:[...sportsTrees,...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:[...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inSport(x,z)&&!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()]},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -92,6 +94,8 @@ async function start(){
     .map(build=>build(T,data,buildings,heightAt));
   features.add(scienceWalk(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
+  const vehicles=parking(T,data,buildings);
+  features.add(vehicles);
   features.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.isMeshBasicMaterial&&!o.material.transparent;o.receiveShadow=true}});
   scene.add(features);
   features.updateMatrixWorld(true);
@@ -102,7 +106,7 @@ async function start(){
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
   const walkingSurface=(x,z,feet)=>z<-60?
     buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
-    walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),libraryFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet));
+    walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),libraryFloor(x,z),buildings.steps502(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet));
   const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -241,9 +245,9 @@ async function start(){
       const b=m.geometry.boundingSphere;
       m.visible=b.center.distanceTo(camera.position)<b.radius+m.userData.limit;
     }
-    sky.update(camera.position);trees.update(camera.position);renderer.render(scene,camera);
+    vehicles.userData.update(camera.position);sky.update(camera.position);trees.update(camera.position);renderer.render(scene,camera);
   };
-  installDebug({renderer,frame,player,heightAt:walkingSurface,info:{landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
+  installDebug({renderer,frame,player,heightAt:walkingSurface,info:{parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=false;
   let last=performance.now();

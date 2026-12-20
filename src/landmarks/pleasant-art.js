@@ -4,7 +4,7 @@ import {campusArt} from './campus-art.js';
 let materials;
 export function pleasantArt(T){
   if(materials)return materials;
-  const {a,art,tile,rect,word,decals}=atlas(T);
+  const {a,art,tile,rect,word,decals}=atlas(T,12);
   const {canvas,texture}=surfaces(T);
   const navy='#152d54',green='#4d9b36',white='#fcfff6',black='#101c1c';
   const centre=(s,x,y,h,w,c=white,f='bold @px Arial')=>word(s,x,y,h,w,c,f,'center');
@@ -94,6 +94,24 @@ export function pleasantArt(T){
     a.strokeStyle=white;a.lineWidth=9;a.lineJoin='round';
     centre('UNION BREW',392,63,105,755,white,'900 @px Arial Rounded MT Bold, Arial');
     a.strokeText('UNION BREW',392,63,755);
+  });
+  // Two faces of the menu pylon, below the four rows reserved for text.
+  art.brewBoard=['#efa59c','#a9c7d8'].map((ink,i)=>tile(700+i*195,1839,178,205,()=>{
+    a.scale(178/280,205/516);
+    rect(0,0,280,516,ink);rect(0,0,280,274,'#202124');
+    for(let j=0;j<28;j++)poly([[10*j,272],[10*j+10,272],[10*j+5,280]],'#202124');
+    for(const [j,s] of ['UNION','BREW'].entries())centre(s,140,56+52*j,54,236,ink,'900 @px Arial Rounded MT Bold, Arial');
+    centre('Matchas. Smoothies.',140,172,21,237);
+    centre('Breakfast. Cakes. Treats.',140,202,20,250);
+    centre('9am coffee fix.',140,235,20,238);
+    a.translate(129,400);a.rotate(-.28);
+    poly([[-78,-14],[77,-14],[58,100],[-58,100]],'#693d31');
+    dot(0,-67,36,black);dot(9,-61,25,'#efa59c');
+    path('M-54 -7 Q-16 -85 65 -12 M-80 -14 H78',black,9);
+    poly([[10,-17],[43,-62],[96,-62],[64,-17]],'#7d5950');
+  }));
+  art.brewGlass=tile(1100,1839,298,138,()=>{
+    centre('UNION',149,40,65,253);centre('BREW',149,101,65,234);
   });
   const g=canvas(512,512);
   g.fillStyle='#cbc4b6';g.fillRect(0,0,512,512);

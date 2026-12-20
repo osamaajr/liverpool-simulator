@@ -14,7 +14,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng} from './geom.js';
 import {squareGreen} from './landmarks/university-square.js';
 import {guildId,guildFootprint} from './landmarks/guild.js';
-import {court,street as streetPath,shop,studio,well,foundationGround} from './landmarks/mount-pleasant.js';
+import {court,street as streetPath,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
 import {pleasantArt} from './landmarks/pleasant-art.js';
 import {surface} from './garden.js';
 
@@ -24,13 +24,15 @@ const medicalPaving=[
   [-67,-261,50,-250,58,-240,78,-231,101,-207,56,-195,33,-204,-64,-240],
   [28,-216,60,-201,71,-76,77,-59,49,-50,46,-68,17,-79,22,-129,27,-135],
   [65,-92,173,-101,171,-65,126,-60,66,-59],
-  [70,-167,108,-175,110,-102,72,-91],
+  [70,-167,117,-175,122,-99,72,-91],
+  [9,-124,34,-128,27,-170,12,-168],
   [-113,-71,-111,-93,-53,-90,-51,-71],
   [13,-122,30,-121,27,-84,9,-83],
   [27,-186,40,-188,45,-159,31,-158],
   [-85,-280,52,-266,52,-246,-85,-253]
 ].map(ring=>({k:'paving',rings:[ring]}));
 
+import {sportsPaving} from './landmarks/sports-ground.js';
 export function openPassages(data){
   const wings={
     w264210365:[engineeringGround],
@@ -48,7 +50,7 @@ export function openPassages(data){
       [39.2,-23.2,38.85,-27.25,52.35,-28.55,52.6,-24.2]
     ]
   };
-  const heights={w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w47123111:10.5,w193390737:8.27,w193390738:22.56};
+  const heights={w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w47123111:10.5,w193390737:8.27,w193390738:22.56};
   return {...data,buildings:data.buildings.flatMap(b=>{
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
     // The enclosed link over Oxford Street clears the carriageway below.
@@ -56,7 +58,7 @@ export function openPassages(data){
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...medicalPaving,...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    areas:[...medicalPaving,...sportsPaving,...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths.map(p=>p.name==='Ashton Street'&&p.k==='road'&&Math.abs(p.p[3]-p.p[1])>Math.abs(p.p[2]-p.p[0])?{...p,w:6.6}:p),...gardenPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
@@ -139,7 +141,22 @@ export function streets(buildings){
       orient(x,z,Math.atan2(z-ez,ex-x));
       if(main)slab(w/2,0,w+2,22,.014+i*.0005);
       slab(w/2,0,w+.8,8.25,(main?.031:.024)+i*.00065,true);
-      for(let k=3;k<w-2;k+=6)if(main||i>1||k>6)line(k,0,2,.105);
+      // Three lanes past Foundation, narrowing to two beyond the crossing.
+      if(main&&(i===2||i===3)){
+        for(let k=3;k<w-4;k+=6){
+          line(k,1.34,2,.105);
+          line(k,-1.34,2,.105);
+        }
+        if(i===3){
+          line(w-5,-1.81,.28,4.3);
+          for(const z of [-2.65,0]){
+            line(w-12,z,3.5,.144);
+            for(const sign of [-1,1])box(w-10.72,.05,z+sign*.22,1.18,.005,.155,cream,sign*.406);
+          }
+          line(w-12.7,.418,.147,.886);
+          for(const sign of [-1,1])box(w-12.7+sign*.16,.05,.63,.718,.005,.15,cream,sign*1.05);
+        }
+      }else for(let k=3;k<w-2;k+=6)if(main||i>1||k>6)line(k,0,2,.105);
       for(const s of [-1,1]){
         let left=0,right=w;
         if(main&&s===1){if(i===4)right-=5;if(i===5)left+=10.68}
@@ -288,7 +305,7 @@ export function streets(buildings){
     for(let j=0;j<18;j++)line(s*1.72,j*.45-3.8,.15,.21);
     line(0,s*4.79,3.56,1.11,0xc98967,.047);
     for(let j=-10;j<=10;j++)for(let k=0;k<5;k++)line(j*.16,s*(4.43+k*.17),.06,.06,0xae7459,.052);
-    for(let i=0;i<4;i++)box(s*(2.5+i*2),.058,-.02*s+(-1)**i*.32,2.14,.012,.09,cream,(-1)**i*s*.31);
+    for(let i=0;i<4;i++)box(s*(2.5+i*2),.058,(s<0?1.34:0)+(-1)**i*.32,2.14,.012,.09,cream,(-1)**i*s*.31);
   }
   // Lanterns, traffic signals and bus stop.
   for(const x of [-116,-88,-61,-33,-3,24,48,133]){
@@ -299,7 +316,7 @@ export function streets(buildings){
     box(0,7.19,-.94*side,.36,.12,.8,iron);box(0,7.116,-.94*side,.3,.04,.72,0xfff4cf);
     barrier(0,0,.21,.21,7.2);
   }
-  for(const [x,z,a] of [[28.1,48.47,1.69],[32.5,57.44,-1.45],[46,46,1.69],[60.7,55.05,-1.45],[46,58,0],[71.9,54.26,-1.45]]){
+  for(const [x,z,a] of [[28.1,48.47,1.69],[33.16,57.36,-1.45],[46,46,1.69],[60.7,55.05,-1.45],[46,58,0],[71.9,54.26,-1.45]]){
     orient(x,z,a);
     if(x>50||x<40)barrier(0,0,.174,.174,3.9);
     pole(0,0,3.9,.077,iron);box(0,3.31,0,.54,1.52,.19,iron);
@@ -345,7 +362,7 @@ export function streets(buildings){
   group.add(new T.Mesh(mergeGeometries(panels),new T.MeshLambertMaterial({map:atlas})));
 
   // Litter bins, bench on Ashton Street and the Brownlow Hill bike stands.
-  for(const [x,z] of [[-11.7,65.35],[26,63.23],[-29.5,55.5],[59.35,18.14]]){
+  for(const [x,z] of [foundation.xy(8.07,-4.62),foundation.xy(73.32,-4.11),[-29.5,55.5],[59.35,18.14]]){
     orient(x,z,.115);pole(0,0,1.06,.324,iron);
     add(new T.CylinderGeometry(.26,.34,.12,12),metal,0,1.11,0);
     for(const y of [.2,.73,1.02])add(new T.CylinderGeometry(.35-y*.08,.35-y*.08,.02,12),gold,0,y,0);
@@ -357,7 +374,7 @@ export function streets(buildings){
     for(let j=-3;j<=3;j++)box(0,.56,j*.1,2.45,.09,.085,0xa46f47);
     barrier(0,0,2.45,.68,.61);
   }
-  orient(17,61.79,.11);
+  orient(...foundation.xy(5.62,-4.29),foundation.angle);
   for(let i=-2;i<=2;i++){
     for(const s of [-1,1])pole(i*1.01,.372*s,.75,.033,metal);
     add(new T.TorusGeometry(.37,.033,5,10,Math.PI).rotateY(1.57),metal,i*1.01,.75,0);

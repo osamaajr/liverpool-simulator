@@ -4,7 +4,11 @@ import {line} from './exterior.js';
 import {inside} from '../geom.js';
 
 export const court=line([59.18,98.1],[37.02,135.78]);
-export const reception=line(court.xy(18,0),court.xy(61.72,0));
+// Keep the south corner fixed. Recess the reception end of the wing
+// behind the stop, with the steps, ramp and collision ring in this frame.
+const receptionOrigin=[18.35,-1.92];
+export const reception=line(court.xy(...receptionOrigin),court.xy(61.72,0));
+export const stop={x:20.88,z:5.88,angle:-.014};
 export const foundation=line([-46.7,72.5],[31.6,64]);
 export const hart=line([-12.9,120.8],[21.4,116]);
 export const street=[[50.8,50.9],[53,77.1],[52.3,83.2],[48.7,94.2],[16,148]];
@@ -18,7 +22,12 @@ export const tower=[[0,2.41],[-1.25,1.91],[-1.25,.55],
   [-1.25,-10.8]];
 // The office grid is nearly north/south. The pavement and bus cage follow
 // the diagonal kerb. Keep the glazed corner common to the walls and map.
-export const offices=line(court.xy(1.88,-6.5),court.xy(13.06,-11.36));
+// Intersect the return with the office wall at a right angle. This also
+// keeps both skins of the glass box joined when the setback changes.
+const officeOrigin=[1.62,-8.15],officeAngle=Math.atan2(-4.86,11.18);
+const span=(receptionOrigin[0]-officeOrigin[0])*Math.cos(officeAngle)
+  +(receptionOrigin[1]-officeOrigin[1])*Math.sin(officeAngle);
+export const offices=line(court.xy(...officeOrigin),court.xy(officeOrigin[0]+span*Math.cos(officeAngle),officeOrigin[1]+span*Math.sin(officeAngle)));
 export const returnWall=line(offices.xy(offices.len,0),reception.xy(0,0));
 export const brewDepth=returnWall.len-5.8,brewWidth=4.1;
 export const brewOutline=[offices.xy(0,-4.7),offices.xy(0,0),

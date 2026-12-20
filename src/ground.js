@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { palette } from './look.js';
 import { toPts, rng } from './geom.js';
 
-const AREA_ORDER = ['grass', 'park', 'wood', 'pitch', 'paving', 'water'];
-const NO_TREES = new Set(['pitch', 'paving', 'water']);
+const AREA_ORDER = ['grass', 'park', 'wood', 'pitch', 'paving', 'parking', 'water'];
+const NO_TREES = new Set(['pitch', 'paving', 'parking', 'water']);
 
 function paint(ctx, data, field, s, mask) {
   const { x0, z0 } = field, X = x => (x - x0) * s, Z = z => (z - z0) * s;
@@ -28,6 +28,10 @@ function paint(ctx, data, field, s, mask) {
       ctx.strokeStyle='#bcb4ab';ctx.lineWidth=(p.w+5.6)*s;ctx.stroke();
       ctx.strokeStyle='#8c8983';ctx.lineWidth=(p.w+.58)*s;ctx.stroke();
     }
+  }
+  // Keep parking asphalt visible under the generic service-road verges.
+  if(!mask)for(const a of data.areas)if(a.k==='parking'){
+    ctx.fillStyle=palette.parking;ctx.beginPath();a.rings.map(toPts).forEach(ring);ctx.fill('evenodd');
   }
   for (const k of ['path','steps','road']) {
     ctx.strokeStyle = mask ? '#fff' : palette[k];
