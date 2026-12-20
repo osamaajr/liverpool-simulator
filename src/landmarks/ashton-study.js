@@ -135,7 +135,8 @@ export function studyGarden(T,model,{shrub}){
       local(3.04,-gap,0,shelter);
       local(0,-gap,0,()=>bed(2.48,3.72));
       local(0,-gap-2.24,Math.PI,seat);
-      local(0,-gap+3.05,0,()=>bed(2.48,1.86));
+      // Offset the shallow bed to keep the exit from the near counter open.
+      local(-1.18,-gap+3.05,0,()=>bed(1.92,1.86));
     });
   }
   finish('Ashton Street · outdoor study shelters',154);
