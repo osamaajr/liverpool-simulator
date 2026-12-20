@@ -4,8 +4,8 @@ import {rng} from '../geom.js';
 
 export function studyGarden(T,model,{shrub}){
   const {sit,matrix,local,box,post,rod,solid,contact,obstacle,finish}=model;
-  const r=rng(825),steel=0x454946,aqua=0x50b9b5,edge=0x9c9a91;
-  const boards=[0x96806b,0xa18c76,0x8c7867,0xab9580,0x857568];
+  const r=rng(825),steel=0x424448,aqua=0x66d4cf,edge=0x886654;
+  const boards=[0xb29f90,0xbba999,0xa69588,0xb5a69c,0x9d8f86];
   const wood=()=>boards[Math.floor(r()*boards.length)];
   const leaf=new T.IcosahedronGeometry(1,1),tuft=new T.ConeGeometry(1,1,4);
   const hoop=new T.TorusGeometry(.164,.014,5,20).rotateX(Math.PI/2);
@@ -26,32 +26,32 @@ export function studyGarden(T,model,{shrub}){
         obstacle(x,z,.149,.149,2.69);
       }
       for(let j=0;j<8;j++){
-        const x=s*(1.411-.096*j),z=s*1.707;
+        const x=s*(1.411-.096*j),z=-s*1.707;
         box(x,1.339,z,.063,2.61,.122,wood());
-        box(x,1.57,z+s*.063,.063,.679,.013,aqua);
+        box(x,1.57,z-s*.063,.063,.679,.013,aqua);
       }
-      box(s*1.08,.08,s*1.704,.734,.098,.129,steel);
-      obstacle(s*1.08,s*1.704,.735,.135,2.68);
+      box(s*1.08,.08,-s*1.704,.734,.098,.129,steel);
+      obstacle(s*1.08,-s*1.704,.735,.135,2.68);
       for(let j=1;j<=5;j++){
-        const z=s*(1.688-j*.106);
+        const z=-s*(1.688-j*.106);
         box(s*1.426,1.345,z,.092,2.61,.066,wood());
         box(s*1.426,1.57,z,.099,.68,.069,aqua);
       }
-      box(s*1.427,.083,s*1.403,.111,.1,.65,steel);
+      box(s*1.427,.083,-s*1.403,.111,.1,.65,steel);
       // Continuous counters with brackets and a turquoise return under the edge.
       box(s*1.251,1.036,0,.514,.093,3.35,steel);
       for(let j=0;j<5;j++)box(s*(1.045+j*.1),1.101,0,.096,.051,3.34,wood());
       box(s*1.003,1.027,0,.021,.03,3.31,aqua);
       for(const t of [-1,1])rod(s*1.41,.645,t*1.67,s*1.062,1.015,t*1.64,.028,steel);
       obstacle(s*1.25,0,.512,3.36,1.126);
-      for(const z of [-.86,.42]){
-        const x=s*.773;
+      for(const z of [-.64,.64]){
+        const x=s*.705;
         post(x,.037,z*s,.113,.068,steel);
         post(x,.386,z*s,.036,.736,aqua);
-        solid(hoop,x,.295,z*s,1,1,1,steel);
+        solid(hoop,x,.295,z*s,1,1,1,0x969c98);
         rod(x-.16,.292,z*s,x+.16,.292,z*s,.015,steel);
         post(x,.751,z*s,.168,.05,aqua);
-        post(x,.791,z*s,.185,.043,0x6b6a62);
+        post(x,.791,z*s,.185,.043,0xd1ccc1);
         contact(x,.037,z*s-.205,.41,.41);
         obstacle(x,z*s,.363,.363,.813);
         sit(x,.813,z*s,0,-s*Math.PI/2,'stool');
@@ -97,26 +97,45 @@ export function studyGarden(T,model,{shrub}){
       }
     }
   }
+  // Young trees stand in the library-side beds, clear of the seating.
+  function sapling(height){
+    const crown=rng(Math.round(height*100));
+    post(0,height*.4,0,.066,height*.8,0x74624d);
+    for(let i=0;i<12;i++){
+      const a=2.4*i,y=height*(.56+.033*i),d=.9-.049*i;
+      const x=d*Math.cos(a),z=d*Math.sin(a);
+      rod(0,y-.8,0,x,y,z,.023,0x74624d);
+      solid(leaf,x,y,z,d*.59+.18,.45+crown()*.38,d*.56+.21,
+        i%2?0x9fca70:0xb3d47a,shrub);
+    }
+  }
   function seat(){
     for(const s of [-1,1]){
-      box(s*.848,.229,0,.139,.458,.507,steel);
+      box(s*.848,.229,0,.139,.458,.507,aqua);
       box(s*.848,.061,0,.18,.108,.54,steel);
     }
     box(0,.393,0,2.21,.111,.51,steel);
-    for(let j=0;j<6;j++)box(0,.475,(j-2.5)*.097,2.26,.062,.09,wood());
+    for(let j=0;j<6;j++)box(0,.475,(j-2.5)*.097,2.26,.062,.09,j%2?0xc4b49e:0xb8aa96);
     contact(0,.035,-.355,2.4,.71);
     obstacle(0,0,2.26,.571,.506);
     sit(0,.506,0,2.26);
   }
-  // Two groups frame the cross-route. The inner walk weaves between desks,
-  // with continuous through routes along the building frontages.
-  for(const [x,z,side] of [[62.13,-15.16,1],[64.69,-22.84,-1],
-    [59.75,-39.48,1],[62.14,-48.85,-1]]){
-    local(x,z,.084,()=>{
+  // Align to the library's west wall (2.8 m east over 35.6 m south).
+  // In each pair the southern shelter is on the gallery side. Looking
+  // north, the near screen is on the left and the next roof is to the right.
+  const yaw=Math.atan2(2.8,35.6);
+  for(const [x,z,gap] of [[62.13,-15.16,7.24],[60.22,-39.48,8.72]]){
+    local(x,z,yaw,()=>{
       shelter();
-      local(side*3.064,0,0,()=>bed(2.48,3.72));
-      local(side*1.555,3.655,0,()=>bed(2.68,1.94));
-      local(side*1.555,5.01,0,seat);
+      local(3.04,0,0,()=>{bed(2.48,3.72);sapling(5.4)});
+      local(3.04,3.42,0,()=>bed(2.48,2.42));
+      local(3.04,5.01,0,seat);
+      // Face the second bench out of the planting strip. The gap between
+      // the desks stays open for pedestrians, including when seats are used.
+      local(3.04,-gap,0,shelter);
+      local(0,-gap,0,()=>bed(2.48,3.72));
+      local(0,-gap-2.24,Math.PI,seat);
+      local(0,-gap+3.05,0,()=>bed(2.48,1.86));
     });
   }
   finish('Ashton Street · outdoor study shelters',154);
