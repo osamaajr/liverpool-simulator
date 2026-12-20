@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {closest,inside,toPts} from '../src/geom.js';
 import {guildFootprint} from '../src/landmarks/guild.js';
 import {brewTables} from '../src/landmarks/brew.js';
-import {brewOutline,court,passageHeight,pub,ramp,reception,stop,streetLevel} from '../src/landmarks/mount-pleasant.js';
+import {brewOutline,court,entrance,mainSteps,signWall,passageHeight,pub,ramp,reception,stop,streetLevel} from '../src/landmarks/mount-pleasant.js';
 
 const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,`${a} should be within ${eps} of ${b}`);
 const height=(x,z)=>streetLevel(...reception.xy(x,z))??0;
@@ -44,7 +44,7 @@ test('The backs of the café chairs stay clear of both wings',()=>{
 
 test('Three 17 cm steps descend to the Guild and rise to the pub',()=>{
   const profile=(x,samples)=>samples.map(z=>Math.round(height(x,z)*100)||0);
-  assert.deepEqual(profile(8.7,[3.7,2.72,2.4,1.98]),[0,-17,-34,-51]);
+  assert.deepEqual(profile(8.7,[4.1,3.2,2.82,2.3]),[0,-17,-34,-51]);
   assert.deepEqual(profile(pub.door,[4.92,4.09,3.68,3.05]),[-51,-34,-17,0]);
   for(let i=0;i<=20;i++){
     const t=i/20;
@@ -63,6 +63,26 @@ test('The Street crosses the building and opens on the Guild Walk landing',()=>{
     for(let n=0;n<=100;n++)for(const offset of [-.35,0,.35]){
       const q=reception.xy(x+(X-x)*n/100+offset,z+(Z-z)*n/100);
       assert.ok(wings.every(r=>!inside([r],...q)),`Blocked at ${q}`);
+    }
+  }
+});
+
+test('Mount Pleasant keeps a level cross-route past the open door leaves and the sign',()=>{
+  const tip=entrance.outer+entrance.leaf;
+  assert.ok(mainSteps.start-tip>=2);
+  assert.ok(entrance.outer-entrance.inner-entrance.leaf>=2);
+  assert.ok(ramp.inner-signWall[1][1]-.24>2);
+  assert.ok(mainSteps.end<4,'leave pavement beside the angled kerb');
+  // A 70 cm player can pass the timber cladding and turn along the shop.
+  for(let x=5.5;x<26.5;x+=.1)for(const z of [1.94,2.29]){
+    near(height(x,z),-.51);
+    const point=reception.xy(x,z);
+    for(const wing of wings){
+      assert.ok(!inside([wing],...point));
+      wing.forEach((b,i)=>{
+        const a=wing[(i+1)%wing.length];
+        assert.ok(closest(...point,...a,...b)[2]>.35**2);
+      });
     }
   }
 });

@@ -42,9 +42,14 @@ function recess(frame,points,height){
 // Its two ends meet the existing Guild Walk landing and the lower shop
 // pavement. Interpolate the difference between the two local street datums.
 export const shopDepth=.51,wellDepth=1.26,walkRise=1.26;
-export const ramp={head:15.65,foot:24.65,inner:3.68,outer:5.85};
+export const ramp={head:16.35,foot:25.35,inner:4.04,outer:6};
 export const pub={start:44.4,door:52.35,left:50.8,right:53.9,end:60.3,turn:62.12};
-export const mainSteps={left:4.95,right:12.45,start:2.26,run:.33};
+// Door leaves swing towards the street. Keep the landing clear of the
+// swing while allowing for the diagonal kerb at the north end.
+export const entrance={outer:-.45,inner:-3.75,leaf:1.02,clear:2.06};
+export const mainSteps={left:4.95,right:12.45,start:entrance.outer+entrance.leaf+entrance.clear,run:.39,
+  get end(){return this.start+3*this.run}};
+export const signWall=[[12.45,.59],[15.55,1.4]];
 export const gardenGrade={foot:5.01,head:8.12};
 export const passage=[ // depth, north wall, south wall
   [-.47,4.95,12.45],[3,5.98,12.45],[9.5,7.36,12.58],
@@ -60,7 +65,7 @@ const steps=(z,start,run=.38)=>Math.min(3,Math.max(0,Math.floor((z-start)/run)+1
 export const shop=recess(reception,[[mainSteps.left,-20],[20,-20],[20,-.42],
   [reception.len,-.42],[reception.len,1.46],[pub.turn,1.46],[pub.turn,gardenGrade.head],
   [pub.start,gardenGrade.head],[pub.start,7.14],[mainSteps.right,7.14],
-  [mainSteps.right,3.25],[mainSteps.left,3.25]],(x,z)=>{
+  [mainSteps.right,mainSteps.end],[mainSteps.left,mainSteps.end]],(x,z)=>{
   if(z<0 && x<20)return passageHeight(-z);
   if(x<mainSteps.right)return -shopDepth+steps(z,mainSteps.start,mainSteps.run);
   if(x<ramp.head)return z<ramp.inner?-shopDepth:0;

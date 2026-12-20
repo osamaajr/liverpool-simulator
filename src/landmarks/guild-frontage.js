@@ -1,4 +1,4 @@
-import {reception,shopDepth,ramp,pub,bridgeHeight,mainSteps,gardenGrade} from './mount-pleasant.js';
+import {reception,shopDepth,ramp,pub,bridgeHeight,entrance,signWall,mainSteps,gardenGrade} from './mount-pleasant.js';
 import {campusArt} from './campus-art.js';
 import {rng} from '../geom.js';
 
@@ -30,10 +30,14 @@ export function guildFrontage(T,m,materials,rail){
   box(8.71,3.36,.234,7.91,.82,.98,steel);
   box(8.71,3.4,.737,7.91,.8,.052,silver);
   for(let i=0;i<7;i++)box(4.78+i*1.31,3.4,.77,.013,.81,.012,steel);
-  for(const z of [.18,-2.4]){
-    const outer=z>0,mid=outer?8.7:9.15,pitch=outer?2.5:2.19;
+  for(const z of [entrance.outer,entrance.inner]){
+    const outer=z===entrance.outer,mid=outer?8.7:9.2;
+    // The lobby narrows on the café side. Take the difference out of
+    // the closed sidelights so both open pairs have the same clear span.
+    const half=1.25,span=outer?3.75:3.195;
+    const jambs=[mid-span,mid-half,mid+half,mid+span];
     for(let i=-1;i<=1;i++){
-      const x=mid+i*pitch,w=pitch-.13;
+      const pitch=jambs[i+2]-jambs[i+1],x=jambs[i+1]+pitch/2,w=pitch-.13;
       box(x,2.75,z,w,.54,.06,0x465358);
       glass(x,2.305,z+.049,w,1.15);
       for(const y of [1.768,2.917])box(x,y,z+.035,w,.103,.147,white);
@@ -52,20 +56,19 @@ export function guildFrontage(T,m,materials,rail){
           rod(x+s*.092,.327,z+.11,x+s*.092,1.053,z+.11,.021,silver);
         }else{
           // Open leaves at right angles to the frame preserve 2.07 m clear.
-          local(x+s*1.068,z,s*pi/2,()=>{
-            glass(-s*.51,.59,0,1.02,2.14);
-            for(const y of [-.439,1.659])box(-s*.51,y,0,1.02,.118,.077,white);
+          local(x+s*1.0735,z,s*pi/2,()=>{
+            glass(-s*entrance.leaf/2,.59,0,entrance.leaf,2.14);
+            for(const y of [-.439,1.659])box(-s*entrance.leaf/2,y,0,entrance.leaf,.118,.077,white);
             box(-s,.595,0,.056,2.17,.071,steel);
             face(-s*.62,.968,.012,.147,.205,art.sticker);
             for(let k=1;k<=7;k++)box(-s*k*.13,.55,.014,.046,.035,.018,white);
           });
-          obstacle(x+s*1.08,z+.5,.09,1.13,2.2,floor);
+          obstacle(x+s*1.0735,z+entrance.leaf/2,.077,entrance.leaf,2.2,floor);
         }
       }
       if(i)obstacle(x,z,pitch,.147,3,floor);
     }
-    for(let i=0;i<=3;i++){
-      const x=mid+(i-1.5)*pitch;
+    for(const x of jambs){
       box(x,1.205,z,.157,3.45,.291,silver);
       if(outer){
         box(x,2.559,z+.186,.139,.168,.119,ink);
@@ -74,14 +77,15 @@ export function guildFrontage(T,m,materials,rail){
       }
     }
   }
-  box(8.75,floor+.009,1.02,7.14,.019,1.47,0x53524b);
-  overhang(8.71,2.931,.592,7.73,.558);
+  box(8.75,floor+.009,entrance.outer+.84,7.14,.019,1.47,0x53524b);
+  box(8.7,2.976,.086,7.59,.101,1.14,silver);
+  overhang(8.71,2.921,.592,7.73,1.03);
 
   // Cedar sign projects as a wedge in plan, with a recessed display slot.
-  const a=[12.45,1.24],b=[15.55,2.05],w=Math.hypot(3.1,.81);
+  const [a,b]=signWall,w=Math.hypot(b[0]-a[0],b[1]-a[1]);
   slab([[12.45,-.52],a,b,[15.55,-.52]],6.36,6.86,0x7e6249);
-  box(15.566,3,.776,.088,6.7,2.595,0xffeddf,timber);
-  local(...a,-Math.atan2(.81,3.1),()=>{
+  box(15.566,3,.451,.088,6.7,1.945,0xffeddf,timber);
+  local(...a,-Math.atan2(b[1]-a[1],b[0]-a[0]),()=>{
     box(w/2,-.41,.118,w,.19,.24,brick,materials.brick);
     for(const [x,y,width,h] of [[w/2,3.935,w,4.85],[w/2,.017,w,.679],[.59,.94,1.18,1.165],[2.46,.94,1.49,1.165]]){
       box(x,y,.11,width,h,.23,0xfff5e8,timber);
@@ -154,25 +158,32 @@ function approach(T,m,materials,rail){
   function tactile(a,b,z,y){
     for(let k=0;k<7;k++)box((a+b)/2,y+.009,z+k*.058,b-a,.016,.028,0xa59d8d);
   }
-  box(8.7,floor-.136,.922,7.5,.271,2.69,stone);
-  box((12.45+pub.start)/2,floor-.122,1.629,pub.start-12.45,.244,4.103,stone);
-  box((ramp.foot+pub.start)/2,floor-.12,4.84,pub.start-ramp.foot,.24,2.32,stone);
-  box(4.96,-.262,1.621,.094,.57,3.269,joint);
-  for(let i=0;i<66;i++){
-    const x=4.1+i*.61;
-    box(x,floor+.003,1.55,.011,.005,3.048,joint);
-  }
-  for(let i=0;i<5;i++)box(24.11,floor+.004,.32+i*.61,40.4,.004,.013,joint);
-  flight(mainSteps.left,mainSteps.right,mainSteps.start,false,mainSteps.run);
-  tactile(5.02,12.4,3.32,.023);tactile(5.02,12.4,1.842,floor);
-  for(const x of [4.99,7.45,9.95,12.43]){
-    const start=x===12.43?2.57:2.26;
-    stoneRail(x,start,x,3.25,floor,0);
-    stoneRail(x,3.25,x,3.53,0,0);
-  }
-  stoneRail(4.99,.34,4.99,2.26,0,0);
-  // One continuous accessible descent southwards, beside a planting bed.
   const {head,foot,inner,outer}=ramp;
+  const {left:lo,right:hi,start:bottom,end:landing,run}=mainSteps;
+  // The open leaves project towards the steps. Keep a level cross-route beyond
+  // them, all the way around the sign to the lower shop walk.
+  function paving(a,b,z,Z,y){
+    box((a+b)/2,y-.13,(z+Z)/2,b-a,.26,Z-z,stone);
+  }
+  paving(lo,hi,-.42,bottom,floor);
+  paving(hi,pub.start,-.42,inner,floor);
+  paving(foot,pub.start,inner,outer,floor);
+  box(lo,-.262,landing/2,.094,.57,landing,joint);
+  for(let x=lo+.61;x<pub.start;x+=.61){
+    const depth=x<hi?bottom:inner;
+    box(x,floor+.003,depth/2,.011,.005,depth,joint);
+  }
+  for(let z=.32;z<inner;z+=.61){
+    const a=z<bottom?lo:hi;
+    box((a+pub.start)/2,floor+.004,z,pub.start-a,.004,.013,joint);
+  }
+  flight(lo,hi,bottom,false,run);
+  tactile(lo+.07,hi-.05,landing+.07,.023);
+  tactile(lo+.07,hi-.05,bottom-.42,floor);
+  for(const x of [lo+.04,7.45,9.95,hi-.02])
+    stoneRail(x,bottom,x,landing,floor,0);
+  stoneRail(lo+.04,.34,lo+.04,bottom,0,0);
+  // One continuous accessible descent southwards, beside a planting bed.
   function slope(a,b,ya,yb,z,w){
     profile([[a,-.88],[b,-.88],[b,yb],[a,ya]],z,w,stone);
     const fall=yb-ya,run=b-a,n=Math.round(run/.615);
@@ -181,16 +192,17 @@ function approach(T,m,materials,rail){
       m.piece((a+b)/2,(ya+yb)/2+.002,z+.615*i,Math.hypot(run,fall),.006,.012,joint,Math.atan2(fall,run));
   }
   slope(head,foot,0,floor,inner,outer-inner);
-  box((head+12.45)/2,-.33,5.41,head-12.45,.66,3.46,stone);
-  box((head+foot)/2,-.31,6.496,foot-head,.62,1.3,stone);
+  paving(hi,head,inner,7.14,0);
+  paving(head,foot,outer,7.14,0);
+  box((head+hi)/2,-.33,inner+.04,head-hi,.66,.08,stone);
   for(const z of [inner,outer]){
     stoneRail(head,z,foot,z,0,floor);
-    stoneRail(foot,z,foot+.55,z,floor,floor);
+    if(z===inner)stoneRail(foot,z,foot+.55,z,floor,floor);
     rod(head,.45,z,foot,.45+floor,z,.025,steel);
   }
-  box((head+foot)/2,-.334,inner,foot-head,.685,.102,joint);
+  profile([[head,-.72],[foot,-.72],[foot,floor+.025],[head,.025]],inner-.051,.102,joint);
   box((head+foot)/2,-.274,outer,foot-head,.577,.14,brick,materials.brick);
-  stoneRail(12.45,3.69,head,3.69,0,0);
+  stoneRail(hi,inner,head,inner,0,0);
   // The parallel path continues past the Sphinx. Leave the full width
   // of each flight clear of planters, rails and the pavement tables.
   flight(foot,pub.start,6);
@@ -209,10 +221,10 @@ function approach(T,m,materials,rail){
   stoneRail(edge,1.46,edge,5,0,0);
   stoneRail(pub.end,1.46,edge,1.46,floor,floor);
   box((pub.end+edge)/2,-.33,1.46,edge-pub.end,.684,.109,brick,materials.brick);
-  for(let i=0;i<56;i++)box(24.92+i*.664,floor+.003,4.31,.012,.007,1.385,joint);
-  for(const z of [3.91,4.571])box(43.385,floor+.004,z,36.73,.007,.012,joint);
+  for(let i=0;i<55;i++)box(foot+.32+i*.664,floor+.003,4.31,.012,.007,1.385,joint);
+  for(const z of [3.91,4.571])box((foot+edge)/2,floor+.004,z,edge-foot,.007,.012,joint);
   const shrub=campusArt(T).shrub,tuft=new T.IcosahedronGeometry(1,0),rand=rng(1914);
-  for(const [x,z,w,d] of [[12.99,5.96,1.04,4.37],[30.7,6.71,9.52,1.21],[40.75,6.71,6.81,1.22]]){
+  for(const [x,z,w,d] of [[13.39,5.89,.92,3.04],[30.7,6.71,9.52,1.21],[40.75,6.71,6.81,1.22]]){
     box(x,.02,z,w,.713,d,brick,materials.brick);
     box(x,.383,z,w+.05,.086,d+.057,0x6e5d50);
     box(x,.42,z,w-.28,.065,d-.28,0x51443c);
@@ -223,7 +235,7 @@ function approach(T,m,materials,rail){
     }
     obstacle(x,z,w,d,.76,floor);
   }
-  contact(8.7,floor+.014,2.075,7.46,.185);
+  contact(8.7,floor+.014,bottom-.185,7.46,.185);
   // Basement glazing behind the pub ramps, with a bridge at the centre.
   const {start,left,right,door}=pub;
   box((start+end)/2,-1.47,.52,end-start,.18,1.9,0x726e66);
