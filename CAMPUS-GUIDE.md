@@ -60,6 +60,10 @@ Search **EEE** or **235** to reach the [Electrical Engineering and Electronics e
 
 ## Guild Walk and University Square
 
+Search **The Courtyard** to start between the [dining tables](Courtyard%20Dining.jpg). Walk straight ahead to reach the [food counter](Guild%20Canteen.jpg). Press **E** beside a seat to sit or stand. You can also walk in from the [Guild Shop](Guild%20Shop%20Stock.jpg) through either security gate.
+
+Search **Mountford Hall** to start on the [standing floor facing the stage](Mountford%20Hall.jpg). From The Street, look for the [signed double doors](Mountford%20Entrance.jpg) beside the Courtyard. They swing open as you approach and close after you pass. The stage, balcony and service rooms are closed to visitors.
+
 From **Guild Shop**, follow the railings to the steps just beyond the ramp. Turn back along the lower path and enter the [shop](Guild%20Shop%20Interior.jpg). Walk through either set of [security gates](Guild%20Shop%20Gates.jpg) into the Courtyard. Turn right, follow the windows to the end, then turn right again and look left for the [side entrance to the Sphinx](Sphinx%20Side%20Entrance.jpg). The [street entrance](Sphinx%20Approach.jpg) has three steps and a ramp on each side.
 
 Search **Guild Entrance** for the [view from Maths](Guild%20Walk.jpg). Cross the [paved walk](Guild%20Walk%20Overhead.jpg) towards the [main steps](Guild%20Walk%20Entrance.jpg). The [ramp](Guild%20Walk%20Ramp.jpg) starts just to their right and doubles back along the brick wall. To the left, the [dining terrace](Guild%20Walk%20Terrace.jpg) has its own stairs between the curved glass railings.
