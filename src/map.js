@@ -1,5 +1,6 @@
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
+import {plaza as library,westRoute} from './landmarks/library-walk.js';
 import {court,foundation} from './landmarks/mount-pleasant.js';
 import {closest, inside} from './geom.js';
 const pi=Math.PI;
@@ -27,7 +28,7 @@ export const stops=[
  ['Sports and Fitness Centre',86,275,1.499,.14,'gym sports centre active liverpool'],
  ['School of Architecture',87,283.1,-1.696,.126,'Liverpool School of Architecture LSA extension Leverhulme'],
  ['Abercromby Square',140.7,385,pi-.084,.065,'Abercrombie Square garden gazebo Georgian houses'],
- ['Sydney Jones Library',210.75,460.1,-.096,.15,'SJL Sidney Jones entrance library cafe'],
+ ['Sydney Jones Library',...library.xy(10.66,15.4),library.angle,.15,'SJL Sidney Jones entrance library cafe'],
  ['Yoko Ono Lennon Centre',329,405,1.83,.16,'Tung Auditorium'],
  ['Law and Social Justice',201,517,1.57,.13],
  ['Management School',271,509,pi-.5,.14,'ULMS'],
@@ -58,6 +59,10 @@ export const more=[
  ['Sherrington · ramp',54.28,-199.01,-3.047,.093,'step free 311b'],
  ['Pembroke Place',46.23,-222.59,.74,.107,'Ashton Street crossing'],
  ['Library Plaza',202,480,-.34,.14,'Sydney Jones Grove Wing Chatham Street'],
+ ['Chapters Café',...library.xy(9.62,5.32),.42,-.04,'Sydney Jones terrace cafe picnic tables'],
+ ['Sydney Jones · footbridge',...library.xy(-4.975,-41.21),library.angle-Math.PI/2,-.13,'Chatham Street Abercromby bridge steps'],
+ ['Sydney Jones · inside',...library.xy(12.86,-5.3),1.44,-.045,'Abercromby Wing seating library interior'],
+ ['Grove Wing · study hall',...library.xy(35.4,38.86),library.angle-Math.PI/2,.123,'Sydney Jones Library atrium computers'],
  ['Sydney Jones · ramp',215.91,470.25,-.094,.085,'step free Abercromby Wing'],
  ['Abercromby Square · west gate',80,397.4,-1.655,.055,'Bedford Street South rose garden'],
  ['Abercromby Square · east lawn',175,406,1.485,.09,'garden gazebo'],
@@ -135,6 +140,7 @@ function plan(data){
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
   for(const route of [[60.9,-31.4,57.9,-67.8,56.5,-82.9,47.8,-186.3,45.9,-209.2,46.6,-230.5,27,-232.65,28,-242],[36.5,-189,43.7,-186.6,51.92,-187.1,51.66,-195.6,54.65,-195.83,56.07,-181],[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],
+    westRoute.flatMap(p=>library.xy(...p)),
     [...foundation.xy(1.9,-6),...foundation.xy(1.9,-2.28),...foundation.xy(78.6,-2.28),...foundation.xy(78.6,-16.6)],
     [...court.xy(1.5,4.21),...court.xy(32,4.21)],[104,139,142.5,142],[111,84,129,88,136,89.6],
     [221.3,124.8,217.9,166.2,207.8,278.7,206,298.1,204.7,313.9,200.8,354.9],[191.5,164.4,240.4,167.8],

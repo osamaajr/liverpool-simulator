@@ -4,44 +4,45 @@ import {bicycle} from './bicycle.js';
 import {surface} from '../garden.js';
 import {rng} from '../geom.js';
 
-// Library Plaza coordinates in metres, with +z running south down Chatham St.
-const plaza=line([200.6,443],[270.8,449.6]); // normal to the 70.5 m west elevation
-export const libraryPaving=[[0,0],[24,0],[24,17],[19,17],[18,64],[-9,64],[-9,0]].flatMap(p=>plaza.xy(...p));
-export const libraryTrees=[14,21,28,35,42,49,56].flatMap(z=>plaza.xy(-5.4,z));
-const cos=Math.cos(plaza.angle),sin=Math.sin(plaza.angle);
-const deck=1.14,lower=.36,head=8.5,tread=.355,steps=6,foot=head+steps*tread;
-const ramp=z=>deck-(deck-lower)*Math.max(0,Math.min(1,(z-head)/16));
-const approach=z=>lower*Math.max(0,Math.min(1,(60-z)/8));
-const stairs=z=>deck-(deck-lower)/steps*Math.max(0,Math.min(steps,Math.ceil((z-head)/tread)));
-const edgeStep=x=>Math.min(lower,Math.max(0,.12*Math.ceil((x+.99)/.33)));
-export function libraryFloor(u,v){
-  if(u<190||u>228||v<442||v>506)return 0;
-  const x=(u-200.6)*cos-(v-443)*sin,z=(u-200.6)*sin+(v-443)*cos;
-  if(z<-.55||z>60||x<-.99||x>22.6)return 0;
-  if(z<=head&&x>=1.1)return deck;
-  if(z<foot&&x>=8.6&&x<=16.5)return stairs(z);
-  if(x>=16.5&&x<=19.05&&z<=24.5)return ramp(z);
-  if(z<head||x>19.05)return 0;
-  return Math.min(edgeStep(x),approach(z));
-}
+import {plaza,deck,lower,stairs,steps,head,foot,ramp,tread,libraryWalk} from './library-walk.js';
+import {libraryInterior,libraryGlass} from './library-interior.js';
+export {libraryFloor} from './library-walk.js';
+
+export const libraryPaving=[[0,0],[24,0],[24,17],[19,17],[18,64],[-9,64],[-9,15],[-14.7,15],
+  [-14.7,-72.2],[-9.6,-72.2],[-9.6,-52.1],[-6,-52.1],[-6,-42.3],[0,-42.3]].flatMap(p=>plaza.xy(...p));
+export const libraryTrees=[-66,-58,-36,-27,-15,-3,14,21,28,35,42,49,56].flatMap(z=>plaza.xy(z<0?-6.3:-5.4,z));
 
 export function sydneyJones(T,buildings,ring){
-  const artSet=campusArt(T),{art,brick}=artSet,model=exterior(T,buildings,artSet);
-  const {box,rod,post,slab,local,profile,solid,face,orient,finish,contact,glass,obstacle,overhang}=model;
-  const pi=Math.PI,r=rng(423),brown=0x765451,grey=0xaaa395,iron=0x303841,stone=0xc1b8a7,
-    chalk=0xe6e1d7,metal=0xaab3b6,shade=0x252d34,blue=0x31466a;
+  const artSet=campusArt(T),{brick}=artSet,model=exterior(T,buildings,artSet);
+  const {box,rod,post,slab,local,profile,solid,orient,finish,obstacle,overhang}=model;
+  const pi=Math.PI,r=rng(423),brown=0x716364,grey=0xaaa395,iron=0x303841,stone=0xc1b8a7,
+    chalk=0xe6e1d7,metal=0xaab3b6,shade=0x252d34;
   const board=artSet.canvas(1024,512);
   board.drawImage(artSet.decals.map.image,0,0,1160,303,0,0,1024,264);
   board.globalCompositeOperation='source-in';board.fillStyle='#f7f3e9';board.fillRect(0,0,1024,264);
   board.globalCompositeOperation='source-over';board.textBaseline='middle';
   board.font='bold 68px Georgia';board.fillText('S Y D N E Y   J O N E S',9,327,992);
   board.fillText('L I B R A R Y',9,418,716);
-  board.font='bold 37px Arial';board.fillText('The Library Café',12,491,421);
   const lettering=new T.MeshLambertMaterial({map:artSet.texture(board),alphaTest:.37,vertexColors:true});
   const plane=new T.PlaneGeometry();
+  const {reflective,clear}=libraryGlass(T);
+  function lowerWindow(x,w,y0,y1){
+    solid(plane,x,(y0+y1)/2,.059,w,y1-y0,1,0xd4eaf2,clear);
+    box(x-w/2,(y0+y1)/2,.061,.085,y1-y0,.14,iron);
+    box(x,y1-.53,.068,w,.061,.131,metal);
+  }
   function pane(x,y,z,w,h,tint=0xdbe5ec){
-    box(x,y,z,w,h,.081,iron);
-    face(x,y,z+.048,w-.096,h-.11,art.glass,tint);
+    const shade=r();
+    box(x,y,z,w,h,.062,iron);
+    box(x,y,z+.033,w-.083,h-.081,.011,shade>.5?0x435058:0x2e3c44);
+    if(h>1.6&&shade<.59){
+      const drop=(h-.1)*(.12+shade*1.32);
+      box(x,y+h/2-.052-drop/2,z+.041,w-.1,drop,.008,shade<.29?0x939992:0xb5b8b5);
+      box(x,y+h/2-.052-drop,z+.047,w-.1,.024,.012,metal);
+      if(shade>.46&&h>2.6)for(let j=1;j<12;j++)
+        box(x+(j/12-.5)*(w-.1),y+h/2-.052-drop/2,z+.05,.014,drop,.005,0x818c91);
+    }
+    solid(plane,x,y,z+.055,w-.078,h-.084,1,tint,reflective);
   }
   // Separate roof planes follow the survey ring, including the narrow link.
   const H=14.95;
@@ -54,8 +55,11 @@ export function sydneyJones(T,buildings,ring){
     if(i<=3){
       const n=i===0?5:Math.round(w/3.08);
       const pitch=i===0?2.88:(w-1.54)/n;
-      box(m,7.44,-.146,w,15,.29,brown,brick);
-      box(m,1.2,.02,w,2.44,.12,grey);
+      if(i>=2){
+        box(m,2.91,-.146,w,5.94,.29,brown,brick);
+        box(m,1.2,.02,w,2.44,.12,grey);
+        obstacle(m,-.15,w,.3,5.72);
+      }
       box(m,10.21,.305,w,8.44,.65,brown,brick);
       box(m,5.96,.39,w+.04,.23,.87,stone);
       box(m,14.65,.19,w,.69,.51,stone);
@@ -73,17 +77,15 @@ export function sydneyJones(T,buildings,ring){
         box(x,14.23,.624,1.965,.745,.084,grey);
         box(x-pitch/2,10.21,.704,.19,8.46,.178,brown,brick);
       }
-      const count=i===0?8:Math.round(w/3);
+      const count=i<2?0:Math.round(w/3);
       for(let j=0;j<count;j++){
         const x=(j+.5)*w/count;
-        pane(x,i===0?3.46:4.12,.152,w/count-.04,i===0?4.69:3.35);
+        pane(x,4.12,.152,w/count-.04,3.35);
         box(x,4.79,.224,w/count,.067,.074,metal);
         box(j*w/count,3.41,.184,.18,5.01,.28,stone);
-        if(i!==0){
-          box(x,1.5,.118,w/count-.18,2.95,.14,grey);
-          pane(x,1.58,.217,1.46,.82);
-          box(j*w/count,1.36,.198,.38,2.72,.38,stone);
-        }
+        box(x,1.5,.118,w/count-.18,2.95,.14,grey);
+        pane(x,1.58,.217,1.46,.82);
+        box(j*w/count,1.36,.198,.38,2.72,.38,stone);
       }
       overhang(m,5.88,.334,w,1.39);
       if(i===0){
@@ -94,30 +96,17 @@ export function sydneyJones(T,buildings,ring){
           box(23.17+s*1.79,10.16,.687,.076,7.2,.047,stone);
           box(23.17,10.16+s*3.6,.689,3.66,.079,.048,stone);
         }
-        solid(plane,6.52,3.05,.293,2.62,.408,1,chalk,lettering,[0,.003,.43,.091]);
-        // Double-height study windows under the cantilever, with aluminium transoms.
-        for(let j=0;j<8;j++){
-          const x=(j+.5)*w/8;
-          if(Math.abs(x-12.67)<2.44)continue;
-          box(x,2.52,.217,w/8-.12,.065,.064,metal);
-          box(x,3.42,.219,.059,4.55,.076,metal);
-          box(x,1.26,.23,w/8-.15,.196,.096,metal);
-        }
-        box(12.67,2.95,.29,4.64,3.64,.21,metal);
-        face(12.67,2.94,.405,4.43,3.47,art.lobby);
-        for(const s of [-1,1]){
-          glass(12.67+s*1.09,2.9,.422,2.12,3.4);
-          box(12.67+s*.08,2.51,.48,.047,.65,.052,metal);
-          box(12.67+s*1.11,2.51,.45,2.16,.061,.04,chalk);
-        }
         for(let j=0;j<5;j++)box(2.6+j*5.05,14.99,.74,.29,.19,.58,iron);
       }
     }else if(i===4||i===5||i===11||i===10){
-      box(m,6.6,-.08,w,13.2,.16,shade);
+      box(m,9,-.08,w,8.4,.16,shade);
+      box(m,.235,0,w,.47,.213,grey);
+      obstacle(m,0,w,.28,5.72);
       const count=Math.ceil(w/1.54);
       for(let j=0;j<count;j++){
         const x=(j+.5)*w/count;
-        for(let k=0;k<4;k++){
+        lowerWindow(x,w/count,.46,4.81);
+        for(let k=1;k<4;k++){
           const bottom=[.045,4.83,8.74,12.74][k],top=[4.8,8.7,12.7,13.18][k];
           pane(x,(bottom+top)/2,.058,w/count-.038,top-bottom,k%2?0x829dac:0xa8bfc8);
         }
@@ -136,10 +125,16 @@ export function sydneyJones(T,buildings,ring){
       }
     }else{
       // Grove Wing — recessed glazing, projecting brick spandrels and roof fascia.
-      box(m,6.96,-.12,w,14,.24,0x784b3c,brick);
+      box(m,8.65,-.12,w,10.6,.24,0x784b3c,brick);
+      box(m,.355,0,w,.754,.33,grey);
+      obstacle(m,0,w,.346,5.72);
       for(const y of [2.04,6.17,10.33]){
         const count=Math.ceil(w/2.24);
-        for(let j=0;j<count;j++)pane((j+.5)*w/count,y,.076,w/count-.036,2.62,0xaab9c4);
+        for(let j=0;j<count;j++){
+          const x=(j+.5)*w/count;
+          if(y<3)lowerWindow(x,w/count,.724,3.352);
+          else pane(x,y,.076,w/count-.036,2.62,0xaab9c4);
+        }
         if(y>3){
           box(m,y-1.69,.388,w,1.15,.81,0x84574a,brick);
           box(m,y-1.14,.472,w,.134,.99,stone);
@@ -165,16 +160,6 @@ export function sydneyJones(T,buildings,ring){
       }
     }
   }
-  // West light wells and the rail along the library side of Chatham Street.
-  const shrub=new T.IcosahedronGeometry(1);
-  orient(line(ring[2],ring[1]));
-  for(const [start,end] of [[1.5,15.9],[30.1,69.4]]){
-    const len=end-start,n=Math.ceil(len/.175);
-    for(let j=0;j<=n;j++)box(start+len*j/n,.477,3.33,.031,.934,.031,iron);
-    for(const h of [.17,.834])box((start+end)/2,h,3.33,len,.054,.069,iron);
-    obstacle((start+end)/2,3.33,len,.067,.96);
-    for(let i=0;i<len/1.1;i++)solid(shrub,start+i*1.1,.364,2.1,.82,.53+r()*.49,.82,0x73914d,artSet.shrub);
-  }
   orient(plaza);
   for(const z of [-17,-51]){
     box(13,H+.48,z,14.36,.99,23.85,iron);
@@ -197,14 +182,19 @@ export function sydneyJones(T,buildings,ring){
     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w,uv.getY(i)*d);
     solid(g.rotateX(-pi/2),x,y+.003,z,1,1,1,0xfff9ef,flag);
   }
-  paving(11.85,(head-.5)/2,21.5,head+.5,deck);
+  libraryInterior(T,model,artSet);
+  orient(plaza);
+  libraryWalk(T,model,artSet,paving);
+  paving(12.77,(head-1.55)/2,19.66,head+1.55,deck);
+  paving(5.77,9.35,5.66,1.7,deck);
+  paving(24.02,.325,2.84,3.75,deck);
   paving(9.525,(52+head)/2,19.05,52-head,lower);
   for(let i=0;i<steps;i++){
     const z=head+(i+.5)*tread,y=stairs(z);
     if(i<steps-1)paving(12.55,z,7.9,tread,y);
     box(12.55,y+.011,z+tread/2-.034,7.9,.015,.062,chalk);
   }
-  for(let i=0;i<3;i++)paving(-.165-i*.33,30.25,.33,43.5,lower-i*.12);
+  for(let i=0;i<4;i++)paving(-.165-i*.33,30.25,.33,43.5,lower-i*.12);
   local(16.5,24.5,pi/2,()=>profile([[0,lower+.007],[16,lower+.007],[16,deck]],0,2.55,stone));
   local(0,60,pi/2,()=>profile([[0,.006],[8,.006],[8,lower]],0,19.05,stone));
   for(const x of [8.72,12.55,16.38]){
@@ -225,30 +215,32 @@ export function sydneyJones(T,buildings,ring){
   const leaf=new T.IcosahedronGeometry(0.22,0);
   function parapet(x,z,length,angle){
     local(x,z,angle,()=>{
-      box(0,1.06,0,length,2.12,.27,0x434347);
-      box(0,2.17,0,length,.08,.3,metal);
+      box(0,.91,0,length,1.82,.27,0x505052);
+      box(0,1.84,0,length,.08,.3,metal);
       const n=Math.ceil(length/1.52);
       for(let i=0;i<=n;i++){
         const u=(i/n-.5)*length;
-        box(u,1.24,.137,.019,1.74,.015,iron);
-        post(u,2.37,0,.025,.52,metal);
-        if(i<n)glass(u+.5*length/n,2.394,.016,length/n-.02,.43);
+        box(u,.98,.137,.019,1.63,.015,iron);
+        post(u,2.24,0,.025,.8,metal);
+        if(i<n)solid(plane,u+.5*length/n,2.24,.016,length/n-.02,.75,1,0xcce6ed,clear);
       }
       box(0,2.64,0,length,.047,.054,metal);
       obstacle(0,0,length,.27,2.65);
     });
   }
-  parapet(4.79,head,7.38,0);parapet(1.12,4.25,8.5,pi/2);
-  parapet(20.84,head,3.52,0);parapet(22.57,4.25,8.5,pi/2);
-  box(4.6,.577,9.08,6.99,.464,.87,stone);
-  obstacle(4.6,9.08,7,.87,.83);
-  for(let i=0;i<42;i++){
-    solid(leaf,1.28+i*.16,.814,9.09,1,.9,1.4,0x547443);
-    solid(leaf,1.28+i*.16,.97+r()*.06,9.11,.39,.35,.47,i%3?0xd75a4a:0xf5d5ae);
+  parapet(5.77,10.2,5.66,0);parapet(2.94,5.36,9.68,pi/2);
+  parapet(8.53,9.35,1.7,pi/2);
+  parapet(20.84,head,3.52,0);parapet(22.57,5.35,6.3,pi/2);
+  parapet(24.02,2.2,2.84,0);
+  box(5.74,.713,10.78,5.35,.47,.87,stone);
+  obstacle(5.74,10.78,5.35,.87,.95);
+  for(let i=0;i<32;i++){
+    solid(leaf,3.25+i*.16,.94,10.79,1,.9,1.4,0x547443,artSet.shrub);
+    solid(leaf,3.25+i*.16,1.09+r()*.06,10.81,.39,.35,.47,i%3?0xd75a4a:0xf5d5ae);
   }
   for(let i=0;i<6;i++){
     const z=13.8+6.45*i;
-    post(.66,.86,z,.124,1.06,iron);post(.66,1.34,z,.132,.137,chalk);
+    post(.66,1,z,.124,1.06,iron);post(.66,1.46,z,.132,.137,chalk);
     obstacle(.66,z,.26,.26,1.45);
   }
   for(const z of [11.9,32.2,53.2]){
@@ -262,8 +254,8 @@ export function sydneyJones(T,buildings,ring){
   const cycle=bicycle(T,model);
   for(let j=0;j<8;j++){
     const z=16.35+j*1.225;
-    for(const x of [9.2,10.13])post(x,.79,z,.031,.87,metal);
-    rod(9.2,1.218,z,10.13,1.218,z,.032,metal);
+    for(const x of [9.2,10.13])post(x,.91,z,.031,.87,metal);
+    rod(9.2,1.338,z,10.13,1.338,z,.032,metal);
     if(j%3!==1)local(9.65,z+.18,.14,()=>{
       const save=model.matrix.clone();model.matrix.multiply(new T.Matrix4().makeTranslation(0,lower,0));cycle();model.matrix.copy(save);
     });
@@ -271,10 +263,10 @@ export function sydneyJones(T,buildings,ring){
   obstacle(9.65,20.79,1.76,9.59,1.45);
   // Outline of the planted island follows the west stair tower.
   for(const [z,depth] of [[32.3,4.24],[48.62,6.47]]){
-    box(14.14,.482,z,9.15,.26,depth,grey);
-    box(14.14,.62,z,8.91,.063,depth-.24,0x806d54);
+    box(14.14,.602,z,9.15,.26,depth,grey);
+    box(14.14,.74,z,8.91,.063,depth-.24,0x806d54);
     obstacle(14.14,z,9.15,depth,.65);
-    for(let i=0;i<depth*15;i++)solid(leaf,10+r()*8.3,.68,z+(r()-.5)*(depth-.52),1.4,r()*1.3,1.8,i%2?0x72834a:0xa09656);
+    for(let i=0;i<depth*15;i++)solid(leaf,10+r()*8.3,.8,z+(r()-.5)*(depth-.52),1.4,r()*1.3,1.8,i%2?0x72834a:0xa09656);
   }
   // A continuous low kerb separates the grass from the sloping access route.
   for(const x of [16.52,19.02])local(x-.055,24.5,pi/2,()=>{

@@ -59,6 +59,8 @@ export function openPassages(data){
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
     // The enclosed link over Oxford Street clears the carriageway below.
     if(b.id==='w47123111')model.minHeight=5.4;
+    // Sydney Jones has a recessed ground floor and solid upper floors.
+    if(b.id==='w44724259')return [{...model,minHeight:5.72}];
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.

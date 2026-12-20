@@ -103,7 +103,13 @@ Choose **Architecture · north lawn** to see the [gallery terrace](LSA%20North%2
 
 ## Sydney Jones Library and Abercromby Square
 
-Press **M** and search **Sydney Jones Library** to start at the [main steps](Sydney%20Jones%20Library.jpg). For the [ramp](Sydney%20Jones%20Ramp.jpg), choose **Sydney Jones · ramp**, walk straight up and turn left at the landing towards the doors. Choose **Library Plaza** to see [both wings and the link](Library%20Plaza.jpg).
+Press **M** and choose **Sydney Jones Library** to start at the [main steps](Sydney%20Jones%20Library.jpg). You can also reach the entrance by following the [ramp](Sydney%20Jones%20Ramp.jpg) on the right. The [plaza](Library%20Plaza.jpg) runs between the two wings.
+
+**Chapters Café** takes you to the [terrace tables](Library%20Terrace.jpg). Walk along the glass to see the counter and chairs from the [west](Chapters%20West.jpg) and [east](Chapters%20East.jpg). Press **E** beside a bench or chair to sit, then press **E** again to stand.
+
+**Sydney Jones · footbridge** starts on the [bridge](Sydney%20Jones%20Footbridge.jpg) above the planting beside Chatham Street. Cross towards the windows, turn right along the [covered walk](Sydney%20Jones%20West%20Walk.jpg) and follow it around the corner to the café. In the opposite direction, the bridge leads to two flights of steps down to the east side of Abercromby Square.
+
+**Sydney Jones · inside** starts in the lobby facing the [café](Sydney%20Jones%20Cafe.jpg). Walk away from the café past the help desk, turn right into the glazed link and follow the slope. Turn left in the next wing for the computer desks under the clock, or choose **Grove Wing · study hall** to [go straight there](Grove%20Study%20Hall.jpg).
 
 Search **Abercromby Square** to face the [pavilion](Abercromby%20Square.jpg). Follow the [garden paths](Abercromby%20Square%20Overhead.jpg) to the [south gate](Abercromby%20South%20Gate.jpg), or leave through the west gate to see the [Georgian terraces](Abercromby%20Terraces.jpg).
 
