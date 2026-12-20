@@ -60,6 +60,8 @@ Search **EEE** or **235** to reach the [Electrical Engineering and Electronics e
 
 ## Guild Walk and University Square
 
+From **Guild Shop**, follow the railings to the steps just beyond the ramp. Turn back along the lower path and enter the [shop](Guild%20Shop%20Interior.jpg). Walk through either set of [security gates](Guild%20Shop%20Gates.jpg) into the Courtyard. Turn right, follow the windows to the end, then turn right again and look left for the [side entrance to the Sphinx](Sphinx%20Side%20Entrance.jpg). The [street entrance](Sphinx%20Approach.jpg) has three steps and a ramp on each side.
+
 Search **Guild Entrance** for the [view from Maths](Guild%20Walk.jpg). Cross the [paved walk](Guild%20Walk%20Overhead.jpg) towards the [main steps](Guild%20Walk%20Entrance.jpg). The [ramp](Guild%20Walk%20Ramp.jpg) starts just to their right and doubles back along the brick wall. To the left, the [dining terrace](Guild%20Walk%20Terrace.jpg) has its own stairs between the curved glass railings.
 
 Choose **Guild of Students** on the map for the corner view of the [Reilly Building](Reilly%20Building.jpg). **University Square** faces the entrance across the [plaza](University%20Square.jpg). Take the [three curved steps](University%20Square%20Steps.jpg) down into the square or follow the [level route](University%20Square%20Overhead.jpg) beside the [crescent garden](University%20Square%20Garden.jpg). Follow the curved balcony round to the [café courtyard](Guild%20Courtyard.jpg).
