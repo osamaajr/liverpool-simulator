@@ -1,7 +1,8 @@
+import {pub,reception,retail,terrace} from '../src/landmarks/mount-pleasant.js';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
-import {stops} from '../src/map.js';
+import {stops,more} from '../src/map.js';
 
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || undefined,
@@ -16,7 +17,12 @@ try {
   await page.waitForFunction(() => window.toolkit && !document.querySelector('#play').disabled);
   await page.evaluate(() => window.toolkit.renderer.setAnimationLoop(null));
   await page.click('#play');
-  await page.keyboard.press('m');
+  async function openAtlas(){
+    await page.keyboard.press('m');
+    // Let Chrome finish unlocking the mouse before resuming play.
+    await page.waitForFunction(()=>!document.pointerLockElement);
+  }
+  await openAtlas();
   const [name, x, z] = stops.find(([label]) => label === 'School of Architecture');
   await page.fill('#search', name);
   await page.keyboard.press('Enter');
@@ -44,7 +50,7 @@ try {
   await page.keyboard.press('r');
   const [, startX, startZ] = stops.find(([label]) => label === 'The Quadrangle');
   await checkLocation(startX, startZ);
-  await page.keyboard.press('m');
+  await openAtlas();
   await page.fill('#search', 'calisthenics');
   await page.keyboard.press('Enter');
   await checkLocation(100.52,213.81,.5);
@@ -74,7 +80,55 @@ try {
   assert.ok(gym.paths.every(d=>d>34.5),JSON.stringify(gym));
   assert.ok(gym.below>5.8 && gym.blocked<1,JSON.stringify(gym));
   assert.deepEqual(gym.seats,[true,true]);
-  // Exercise the actual merged furniture and scooter instances in the offline build.
+  // Compare total vertical travel with the net change to catch any crest or dip.
+  async function checkWalk(name,frame,points,expected=[],monotone=false){
+    const result=await page.evaluate(([[x,z],...path])=>{
+      const p=window.toolkit.player,steps=[];
+      p.go(x,z);
+      const startY=p.pos.y;
+      let airborne=false,error=0,vertical=0;
+      for(const [X,Z] of path){
+        const dx=p.pos.x-X,dz=p.pos.z-Z;
+        p.look(Math.atan2(dx,dz),-.14);
+        const frames=Math.round(60*Math.hypot(dx,dz)/3.45);
+        dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+        for(let i=0;i<frames;i++){
+          const y=p.pos.y;
+          p.update(1/60);
+          vertical+=Math.abs(p.pos.y-y);
+          if(!p.state.ground)airborne=true;
+          if(Math.abs(p.pos.y-y)>.05)steps.push(Math.round(100*(p.pos.y-y)));
+        }
+        dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+        error=Math.max(error,Math.hypot(X-p.pos.x,Z-p.pos.z));
+      }
+      return {steps,airborne,error,reversal:vertical-Math.abs(p.pos.y-startY)};
+    },points.map(([u,d])=>frame.xy(u,d)));
+    if(monotone)assert.ok(result.reversal<.001,name+' reverses grade '+result.reversal);
+    assert.deepEqual(result.steps,expected,name);
+    assert.ok(!result.airborne&&result.error<.06,name+' '+JSON.stringify(result));
+  }
+  await checkWalk('Guild Shop',reception,[[retail.front,3.19],[retail.front,.65]]);
+  await checkWalk('Sphinx bridge',reception,[[pub.door,7.58],[pub.door,1.1]],[17,17,17]);
+  await checkWalk('Sphinx descent',reception,[[pub.door,1.1],[pub.door,7.58]],[-17,-17,-17]);
+  const pubWalk=[[26.85,3.12],[39.67,3.12],[pub.door,3.12],[62.9,3.12],
+    [65.6,3.93],[71.5,3.93],[72.13,4.38],[74.28,4.38],[74.28,2.96]];
+  await checkWalk('Shop to 502 along Sphinx windows',reception,pubWalk,[],true);
+  await checkWalk('502 to shop',reception,pubWalk.slice().reverse(),[],true);
+  await checkWalk('Cashpoint to Sphinx',reception,[[39.67,1.07],[39.67,2.77],[pub.door,2.77],[pub.door,1.1]]);
+  const tableWalk=[[39.67,2.77],[39.67,7.58],[74,7.58]];
+  await checkWalk('Sphinx tables',reception,tableWalk,[],true);
+  await checkWalk('502 to cashpoint along the hedge',reception,tableWalk.slice().reverse(),[],true);
+  for(const name of ['The Sphinx','Sphinx Garden']){
+    const [,x,z]=[...stops,...more].find(([title])=>title===name);
+    await openAtlas();
+    await page.fill('#search',name);
+    await page.keyboard.press('Enter');
+    await checkLocation(x,z,.05);
+  }
+  await checkWalk('Garden gate',reception,[[terrace.gate,7.36],[terrace.gate,10.18]]);
+  await checkWalk('Garden to Sphinx',reception,[[terrace.gate,10.18],[terrace.gate,7.58],[pub.door,7.58],[pub.door,1.18]],[17,17,17]);
+  // Exercise the merged furniture and scooter instances.
   const interactions=await page.evaluate(()=>{
     const p=window.toolkit.player;
     const key=(code,type='keydown',repeat=false)=>dispatchEvent(new KeyboardEvent(type,{code,repeat}));

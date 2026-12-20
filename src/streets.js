@@ -300,7 +300,7 @@ export function streets(buildings){
   // The west wing diverges from the road. Loop around the recessed path
   // and through-lobby cut, then follow the edge of the Sphinx Garden.
   apron([court.xy(-5,-16),[75,113],[68,151],[41,155],
-    reception.xy(67,-1),reception.xy(67,10.34),reception.xy(40,10.34),
+    reception.xy(67,-1),reception.xy(67,17.65),reception.xy(49.6,17.65),reception.xy(49.6,9.02),reception.xy(40,9.02),
     [12,155],court.xy(-5,10.8)],[shop]);
   apron([[29,60],[54,57],[58,79],[52,96],[33,123],[23,117],[17,92]],[well,studio]);
   apron([[21,114],[34,114],[15,148],[11,147],[13,125]],[]);

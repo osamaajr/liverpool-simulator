@@ -2,8 +2,8 @@ import {courtRise} from './xjtlu.js';
 import {line,exterior} from './exterior.js';
 import {calisthenics,gymTrees} from './calisthenics.js';
 
-const hub=line([84,215.8],[85.8,192.3]),centre=line([65.5,342.4],[71.7,256.4]);
-const dark=0x243139,metal=0xa5b0b4,white=0xf4f1df,wood=0xac643a,blue=0x175a8d;
+const centre=line([65.5,342.4],[71.7,256.4]);
+const dark=0x243139,metal=0xa5b0b4,white=0xf4f1df,blue=0x175a8d;
 const pi=Math.PI;
 export const sportsPaving=[
  [81,186,105,188,93,339,65,337,72,253,81,253],
@@ -19,67 +19,9 @@ export const inSport=(x,z)=>(z>181&&z<220&&x>83&&x<147)||(z>=220&&z<225&&x>89&&x
 export function sportsGround(T,buildings){
   const paint=new T.MeshLambertMaterial({vertexColors:true});
   const model=exterior(T,buildings,{paint});
-  const {root,matrix,box,post,rod,orient,local,solid,profile,finish,obstacle}=model;
+  const {root,matrix,box,post,rod,orient,local,solid,finish,obstacle}=model;
   const pane=new T.MeshPhongMaterial({color:0x84bccb,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide});
   const sheet=new T.PlaneGeometry();
-  function rail(a,b,y,Y,z){
-    const n=Math.ceil((b-a)/1.6);
-    for(let i=0;i<=n;i++)post(a+(b-a)*i/n,.53+y+(Y-y)*i/n,z,.032,1.08,metal);
-    for(const h of [.55,1.05])rod(a,y+h,z,b,Y+h,z,.033,metal);
-  }
-  orient(hub);
-  // Enclosed link fits between the two surveyed building outlines.
-  // The west end steps back behind the Sphinx lightwell. Its glazed
-  // ground floor and enclosed upper walkway line up with the pub fascia.
-  const back=-51.15;
-  box(26.32,4.3,(back+.125)/2,6.32,8.6,.125-back,0x473e39);
-  obstacle(26.32,(back+.125)/2,6.32,.125-back,8.6);
-  local(26.32,back,Math.PI,()=>{
-    box(0,3.45,.18,6.46,.829,.48,0xb2b2ae);
-    box(0,7.95,.054,6.39,1.318,.16,0x384149);
-    for(const [y,h] of [[1.506,2.95],[5.54,3.26]]){
-      for(let j=-2;j<=2;j++){
-        const x=j*1.255;
-        box(x,y,.052,1.244,h,.13,j%2?0x35434a:0x405461);
-        solid(sheet,x,y,.128,1.176,h-.092,1,0xacc2ce,pane);
-        box(x-.61,y,.143,.067,h,.107,dark);
-        box(x,y+.692,.141,1.24,.064,.111,dark);
-      }
-      box(0,y+h/2,.116,6.34,.088,.16,dark);
-    }
-    box(0,8.599,.061,6.49,.109,.348,metal);
-  });
-  box(26.32,4.45,.41,6.35,.38,2.2,0x706059);
-  for(let i=0;i<4;i++)box(24.05+1.5*i,2,.22,1.44,4,.21,0x304450);
-  box(11.79,.66,1.18,23.58,1.32,2.42,wood);
-  for(let j=0;j<10;j++)box(3.34,.071+j*.13,2.406,6.67,.117,.047,j%2?0xb77444:0x985536);
-  box(11.79,1.32,1.18,23.58,.045,2.42,0xcdc1ad);
-  for(let i=0;i<8;i++){
-    const h=(8-i)*.165,z=2.39+(i+.5)*.36;
-    box(8.39,h/2,z,3.21,h,.36,0xbab2a2);
-    box(8.39,h,z+.15,3.23,.029,.064,white);
-  }
-  for(const x of [6.8,10])local(x,2.39,-pi/2,()=>rail(0,2.88,1.32,0,0));
-  profile([[10,0],[23.55,0],[11.6,1.32],[10,1.32]],2.38,1.68,wood);
-  for(const z of [2.42,4.03])rail(11.6,23.55,1.32,0,z);
-  rail(0,6.79,1.32,1.32,2.38);
-  obstacle(3.39,2.38,6.76,.08,2.38);
-  for(const z of [2.42,4.03])obstacle(17.58,z,11.89,.072,1.77);
-  const c=Math.cos(hub.angle),s=Math.sin(hub.angle);
-  buildings.steps502=(X,Z)=>{
-    if(X<83||X>92||Z<191||Z>217)return 0;
-    const x=(X-84)*c-(Z-215.8)*s,z=(X-84)*s+(Z-215.8)*c;
-    if(x<0||x>23.56||z<0)return 0;
-    if(z<2.39)return 1.32;
-    if(x>=6.78&&x<=10)return Math.max(0,1.32-.165*Math.floor((z-2.39)/.36));
-    if(x>10&&z<4.07)return Math.min(1.32,(23.55-x)*1.32/11.95);
-    return 0;
-  };
-  // Timber cheeks and transverse rails on the entrance landing.
-  for(const x of [6.68,10.11])local(x,2.39,-pi/2,()=>{
-    profile([[0,0],[2.88,0],[2.88,.124],[0,1.32]],-.085,.17,wood);
-  });
-  rail(10.03,11.6,1.32,1.32,4.03);
   orient(centre);
   for(const x of [42,centre.len]){
     for(const d of [-1,1]){
@@ -133,7 +75,7 @@ export function sportsGround(T,buildings){
     const leaf=new T.IcosahedronGeometry();
     for(let j=0;j<45;j++)solid(leaf,x-2.53+j%15*.36,.84,8.96+.68*Math.floor(j/15),.39,.23+.14*Math.sin(j*17),.48,j%3?0x618132:0x415d27);
   }
-  finish('Guild link, 502 approach and Sports Centre');
+  finish('Sports Centre approach');
   // Mapped pair of padel pitches. Keep a full 20 by 10 m inside each enclosure.
   orient(line([104.3,202.1],[145.1,205.4]));
   matrix.elements[13]=courtRise;

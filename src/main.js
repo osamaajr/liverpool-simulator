@@ -140,13 +140,18 @@ async function start(){
     player.state.camPitch=.14;
   }
   reset();
+  // The unlock event from opening the map can arrive after a quick search
+  // has already resumed play. Only losing a new in-game lock should pause.
+  let lockedDuringPlay=false;
   function toggle(show){
+    if(show)lockedDuringPlay=false;
     menu=show;player.setActive(!show);document.querySelector('main').hidden=!show;document.querySelector('aside').hidden=show;
     if(show){document.exitPointerLock?.();$('status').textContent=started?'Resume':'Play'}
     else {started=true;document.activeElement?.blur();canvas.requestPointerLock?.()?.catch(()=>{});next=0}
   }
   function openMap(){
     reading=true;
+    lockedDuringPlay=false;
     player.setActive(false);
     document.exitPointerLock?.();
     document.querySelector('main').hidden=document.querySelector('aside').hidden=true;
@@ -183,7 +188,11 @@ async function start(){
       next=edgeUntil=0;
     }
   });
-  document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!menu&&!reading)toggle(true)});
+  document.addEventListener('pointerlockchange',()=>{
+    const lost=lockedDuringPlay&&!document.pointerLockElement;
+    lockedDuringPlay=!menu&&!reading&&document.pointerLockElement===canvas;
+    if(lost&&!menu&&!reading)toggle(true);
+  });
   const distant=[];
   for(const group of [...districts,east,buildings.group,crypt]){
     group.traverse(m=>{

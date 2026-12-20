@@ -1,7 +1,8 @@
+import {hubDoors,hubWest} from './landmarks/hub-502.js';
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
 import {plaza as library,westRoute,northRoute,libraryName} from './landmarks/library-walk.js';
-import {court,foundation,reception} from './landmarks/mount-pleasant.js';
+import {court,foundation,reception,terrace} from './landmarks/mount-pleasant.js';
 import {closest, inside} from './geom.js';
 import {gymPads} from './landmarks/calisthenics.js';
 const pi=Math.PI;
@@ -118,7 +119,8 @@ export const more=[
  ['Cathedral Steps',-58.117,90.03,1.226796,.17,'piazza outdoor altar crypt stairs'],
  ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],
  ['Guild Reception',...reception.xy(8.7,6.03),reception.angle,.085,'Students Union Mount Pleasant Guild entrance opposite Career Studio Mountford Hall Montford Hall The Courtyard canteen The Street'],
- ['The Sphinx',...reception.xy(52.35,6.96),reception.angle,.108,'Pub bar Guild Garden Mount Pleasant'],
+ ['The Sphinx',...reception.xy(52.35,3.02),reception.angle,.108,'Pub bar Guild Garden Mount Pleasant'],
+ ['Sphinx Garden',...reception.xy(terrace.gate,9.13),reception.angle+pi,.032,'Guild beer garden courtyard terrace picnic tables'],
  ['Tesco Express',...foundation.xy(18.27,-10.1),pi+foundation.angle,.104,'cash machine ATM'],
  ['Greggs',...foundation.xy(34.62,-10.16),pi+foundation.angle,.1],
  ['Subway',...foundation.xy(41.96,-10.28),pi+foundation.angle,.1],
@@ -152,8 +154,11 @@ function plan(data){
       ...reception.xy(4.5,3.8),...reception.xy(8.7,4.72),...reception.xy(8.7,-2.6),
       ...reception.xy(11.3,-16),...reception.xy(11.6,-32),...reception.xy(8,-50),...reception.xy(8,-60)],
     [...reception.xy(13.98,7.1),...reception.xy(14.6,4.85),...reception.xy(26,4.85),
-      ...reception.xy(31,2.56),...reception.xy(42,2.56),...reception.xy(47,5.34),
-      ...reception.xy(52.35,5.34),...reception.xy(52.35,-1.72)],[104,139,142.5,142],[111,84,129,88,136,89.6],
+      ...reception.xy(31,2.56),...reception.xy(42,2.96),...reception.xy(47,2.96),
+      ...reception.xy(52.35,2.96),...reception.xy(52.35,1.1)],
+    [...reception.xy(52.35,2.96),...reception.xy(62.9,2.96),...reception.xy(65.6,3.93),
+      ...reception.xy(71.5,3.93),...reception.xy(72.13,4.38),...reception.xy(74.28,4.38),...hubWest.xy(hubDoors.main,.82)],
+    [...reception.xy(52.35,2.96),...reception.xy(52.35,7.58),...reception.xy(terrace.gate,7.58),...reception.xy(terrace.gate,9.66)],[104,139,142.5,142],[111,84,129,88,136,89.6],
     [221.3,124.8,217.9,166.2,207.8,278.7,206,298.1,204.7,313.9,200.8,354.9],[191.5,164.4,240.4,167.8],
     [-85.63,80.17,-61.16,88.94],[-73.4,84.56,-93.8,141.51]]){
     g.beginPath();line(route);g.strokeStyle='#b77b28';g.lineWidth=3.8;g.stroke();

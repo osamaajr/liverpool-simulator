@@ -62,7 +62,9 @@ Search **EEE** or **235** to reach the [Electrical Engineering and Electronics e
 
 The Guild interiors are closed in the simulator. Search **Mountford Hall**, **The Courtyard**, **canteen** or **The Street** to arrive outside [Guild Reception](Guild%20Closed%20Entrance.jpg) on Mount Pleasant.
 
-From **Guild Shop**, take the steps or ramp to the [shop windows](Guild%20Shop%20Exterior.jpg). Follow the lower path south to [The Sphinx](Sphinx%20Exterior.jpg). The outdoor seating remains available.
+From **Guild Shop**, follow the windows past the [cash machine](Sphinx%20Cashpoint.jpg). The path rises once to [The Sphinx](Sphinx%20Steps.jpg), then stays level towards [Teaching Hub 502](Sphinx%20Walk.jpg).
+
+Search **Sphinx Garden** for the [gate](Sphinx%20Garden.jpg) beside the [outdoor tables](Sphinx%20Approach%20Overhead.jpg). Walk out of the gate and turn slightly right towards the three steps. Press **E** beside a bench to sit.
 
 Search **Guild Entrance** for the [view from Maths](Guild%20Walk.jpg). Cross the [paved walk](Guild%20Walk%20Overhead.jpg) towards the [main steps](Guild%20Walk%20Exterior.jpg). The [ramp](Guild%20Walk%20Ramp.jpg) starts just to their right and doubles back along the brick wall. To the left, the [dining terrace](Guild%20Walk%20Terrace.jpg) has its own stairs between the curved glass railings.
 
