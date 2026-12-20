@@ -37,6 +37,19 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
   const {rig, pose} = createAvatar();
   let dragging = false, travel = 0;
   let jumpQueued = false, active = false;
+  let cruiseSpeed=12;
+  function flightSpeed(){
+    const boost=keys.has('ShiftLeft')||keys.has('ShiftRight');
+    return boost?Math.min(120,cruiseSpeed*55/12):cruiseSpeed;
+  }
+  addEventListener('wheel', e => {
+    if(!active || !st.flying || e.ctrlKey || e.metaKey || !e.deltaY)return;
+    e.preventDefault();
+    // Scale proportionally so fine trackpad gestures stay precise at low speeds.
+    const unit=e.deltaMode===1?32:e.deltaMode===2?100:1;
+    const steps=THREE.MathUtils.clamp(-e.deltaY*unit/100,-2,2);
+    cruiseSpeed=THREE.MathUtils.clamp(cruiseSpeed*1.3**steps,.25,80);
+  },{passive:false});
   addEventListener('keydown', e => {
     if (!active) return;
     if (e.code === 'Space') {
@@ -118,8 +131,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     if (keys.has('KeyA') || keys.has('ArrowLeft')) move.sub(right);
     if(st.flying){
       move.y+=Number(keys.has('Space'))-Number(keys.has('KeyC'));
-      const fast=keys.has('ShiftLeft')||keys.has('ShiftRight');
-      eye.addScaledVector(move.normalize(),dt*(fast?55:12));
+      eye.addScaledVector(move.normalize(),dt*flightSpeed());
       camera.position.copy(eye);
       rig.visible=false;
       return;
@@ -193,6 +205,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
   }
 
   return {
+    get flightSpeed(){return flightSpeed()},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly,
     setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
     go(x, z) { st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },

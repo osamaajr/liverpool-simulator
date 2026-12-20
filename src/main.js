@@ -107,7 +107,7 @@ async function start(){
   scene.add(player.rig);
   const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const walkHelp=$('help').textContent;
-  const flyHelp='Flight   ·   WASD move   ·   Space up   ·   C down   ·   Shift fast   ·   F drop here';
+  const flyHelp='Flight   ·   WASD move   ·   Space up   ·   C down   ·   Wheel speed   ·   Shift boost   ·   F drop here';
   const shade=document.createElement('canvas');shade.width=shade.height=64;
   const brush=shade.getContext('2d'),gradient=brush.createRadialGradient(32,32,0,32,32,32);
   gradient.addColorStop(0,'rgba(21,14,18,.49)');gradient.addColorStop(1,'rgba(21,14,18,0)');
@@ -205,7 +205,7 @@ async function start(){
         const help=!flying?walkHelp:inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
         if($('help').textContent!==help)$('help').textContent=help;
         $('place').textContent=flying
-          ? 'Flight  ·  X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)
+          ? 'Flight  ·  '+Number(player.flightSpeed.toFixed(2))+' m/s  ·  X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)
           : inside(outline,p.x,p.z)?'The Quadrangle':streetName(p.x,p.z)||atlas.location(p.x,p.z);
         $('limit').hidden=now>edgeUntil;
         next=now+50;
