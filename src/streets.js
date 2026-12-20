@@ -57,7 +57,7 @@ export function openPassages(data){
   }),
     // Mask the camera-following grass across paved entrances and courts.
     areas:[...medicalPaving,...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
-    paths:[...data.paths.map(p=>p.name==='Ashton Street'&&p.k==='road'&&p.p[0]!==57.9?{...p,w:6.6}:p),...gardenPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
+    paths:[...data.paths.map(p=>p.name==='Ashton Street'&&p.k==='road'&&Math.abs(p.p[3]-p.p[1])>Math.abs(p.p[2]-p.p[0])?{...p,w:6.6}:p),...gardenPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
   if(x>180&&x<260&&z>111&&z<380){
@@ -82,7 +82,7 @@ export function streetName(x,z){
     if (x>53&&x<60&&z<-155&&z>=-175) return 'Sherrington · Medical School';
     if (x>115&&x<135&&z>-78) return 'Nuffield Wing';
     if (x>-78&&x<100&&Math.abs(z+235.6-.117*x)<8) return 'Pembroke Place';
-    if (x>14&&x<48&&Math.abs(z+81.2)<4.4) return 'Dover Street';
+    if (x>-113&&x<48&&Math.abs(z+83.36-.087*x)<4.4) return 'Dover Street';
     if (z>-225&&Math.abs(x-63.47-z*.084)<9.6) return 'Ashton Street';
   }
   if (x>52 && x<78 && z<43 && z>-68) return 'Ashton Street';

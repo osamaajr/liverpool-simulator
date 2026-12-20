@@ -65,6 +65,56 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   for(let i=0;i<=19;i++)stripe(bay(i,0),bay(i,4.02),.084,i>17?yellow:white);
   stripe(bay(0,4.02),bay(19,4.02),.163,stone);
   for(let i=0;i<6;i++)stripe(bay(17.7+i*.207,0),bay(17.01+i*.207,4),.089,yellow);
+  // A few occupied bays, with the wheels on the same plane as the
+  // markings. Roof length distinguishes the saloons from the hatchbacks.
+  const wheel=new T.CylinderGeometry(1,1,1,16).rotateX(pi/2);
+  function parked(x,z,yaw,tint,hatch){
+    model(x,z,yaw,y=>{
+      const dx=Math.cos(yaw),dz=-Math.sin(yaw);
+      matrix.elements[1]=(heightAt(x+dx,z+dz)-heightAt(x-dx,z-dz))*.5;
+      matrix.elements[9]=(heightAt(x-dz,z+dx)-heightAt(x+dz,z-dx))*.5;
+      const back=hatch?-1.54:-1.03,top=hatch?1.529:1.414;
+      const tail=hatch?-1.962:-1.771;
+      box(0,.245,0,3.72,.164,1.573,black);
+      profile([[-2.053,.322],[-1.895,.24],[1.83,.24],[2.11,.36],[2.063,.687],[1.763,.792],
+        [1.058,.892],[-.133,.966],[-1.862,.989],[-2.053,.835]],-.869,1.738,tint);
+      profile([[tail,.953],[back,top-.069],[back+.3,top],[.25,top-.023],[1.127,.881]],-.765,1.53,0x253341);
+      box((back+.26)/2,top-.021,0,.26-back,.094,1.554,tint);
+      box(-2.06,.521,0,.048,.171,.513,yellow);
+      box(2.091,.495,0,.026,.234,1.11,black);
+      box(2.113,.501,0,.047,.123,.532,white);
+      for(const s of [-1,1]){
+        const v=s*.781;
+        rod(tail,.938,v,back,top-.01,v,.057,tint);
+        rod(.213,top-.056,v,1.167,.88,v,.043,tint);
+        rod(-.432,.95,v,-.503,top,v,.061,black);
+        rod(-1.771,.98,v,1.123,.889,v,.022,steel);
+        box(.91,.986,s*.905,.207,.112,.217,tint);
+        box(-2.027,.786,s*.614,.085,.16,.467,0xb51d25);
+        box(-2.077,.802,s*.614,.016,.028,.339,0xf07a56);
+        box(2.048,.668,s*.613,.074,.127,.439,0xfffada);
+        box(0,.354,s*.868,1.949,.054,.022,black);
+        for(const xx of [-1.181,-.296])box(xx,.804,s*.882,.156,.041,.031,steel);
+        for(const xx of [-1.342,1.327]){
+          solid(wheel,xx,.312,s*.816,.324,.324,.211,0x171a1d);
+          solid(wheel,xx,.312,s*.923,.204,.204,.015,steel);
+          solid(wheel,xx,.312,s*.935,.135,.135,.015,grey);
+          for(let j=0;j<3;j++)m.piece(xx,.312,s*.95,.336,.027,.019,steel,j*1.047);
+        }
+      }
+      block(0,0,4.111,1.836,top,y);
+    });
+  }
+  const cars=[0x334456,0xaeb2b5,0x9e2525,0xecece7,0x293537,0x85827c,0x164b76,0xc3c8cc];
+  [1,3,4,7,10,12,13,16].forEach((i,j)=>{
+    const pos=bay(i+.5,2.016);
+    parked(...pos,angle+Math.atan(.61)+(j%3===1?pi:0),cars[j],j%3!==2);
+  });
+  finish('Ashton Street · parked cars',108);
+  for(const [j,x] of [-76,-73,-67,-64,-60].entries())
+    parked(x,-82.29+.088*x,-pi/2-.088+(j%2)*pi,cars[j+1],j%2===0);
+  finish('Dover Street · parked cars',102);
+
   // Contrasting paving along the Energy Centre with a strip of planting.
   for(const [a,b,d,width,col] of [[5,46,-8.29,7.82,0xac9683],[8,42,-10.36,1.97,0x554836],[56,94,-6.04,3.57,0xaf9989]]){
     stripe(main.xy(a,d),main.xy(b,d),width,col,.014);
@@ -95,7 +145,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     });
   }
   for(const z of [-90,-112,-136,-165,-197,-213])lamp(axis(z)-3.82,z,angle);
-  lamp(53.16,-193,pi);lamp(61.03,-86.91,pi);
+  lamp(52.88,-197.33,pi);lamp(61.03,-86.91,pi);
   for(const x of [-101,-79,-56,-28,-2,19])lamp(x,-85.2+.087*x,pi/2,true);
   // Auto barrier across the vehicle lane. The footways remain open.
   model(45.9,-209.24,0,y=>{
