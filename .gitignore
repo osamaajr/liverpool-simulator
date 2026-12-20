@@ -1,2 +1,9 @@
 .snaps/
 __pycache__/
+
+# Local planning drafts and Word lock files
+/Liverpool Simulator - Product Requirements*.docx
+/Liverpool Simulator - Product Requirements*.pdf
+/Liverpool Simulator PRD.docx
+~$*.docx
+.vercel/
