@@ -81,6 +81,7 @@ export function streetName(x,z){
     if (x>51.8&&x<58&&z<-175&&z>-196) return 'Sherrington Lecture Theatres';
     if (x>53&&x<60&&z<-155&&z>=-175) return 'Sherrington · Medical School';
     if (x>115&&x<135&&z>-78) return 'Nuffield Wing';
+    if (x>146&&x<165&&z>-70) return 'Sherrington · Physiology';
     if (x>-78&&x<100&&Math.abs(z+235.6-.117*x)<8) return 'Pembroke Place';
     if (x>-113&&x<48&&Math.abs(z+83.36-.087*x)<4.4) return 'Dover Street';
     if (z>-225&&Math.abs(x-63.47-z*.084)<9.6) return 'Ashton Street';
