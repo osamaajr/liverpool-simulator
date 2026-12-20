@@ -20,6 +20,8 @@ export function guildShop(m,{art,timber,lights}){
   }
   panel(15.55,36.6,0,9.5,0xb4b2aa);
   panel(15.55,36.6,9.5,back,0xb4b2aa);
+  for(let i=1;i<28;i++)box(15.55+i*.75,floor+.008,-4.75,.009,.002,9.5,0x958f86);
+  for(let i=1;i<13;i++)box(26.075,floor+.008,-i*.75,21.05,.002,.01,0x958f86);
   panel(18.72,side,back,22,0xc2b39f);
   panel(link,side,2,5.5,0xb4b2aa);
   panel(link,side,5.5,back,0xb4b2aa);
@@ -28,7 +30,7 @@ export function guildShop(m,{art,timber,lights}){
   wall(link,-7,.16,10);
   wall((link+side)/2,-2,side-link,.13);
   wall(38.95,-12,4.7,.13,green);
-  wall(31.98,-22,25.06,.16,0xbca789);
+
   wall(side,-16,.16,12,0x8a6b57);
   box(44.47,1.4,-10.03,.44,3.24,.18,0x8a6b57);
   for(const d of [7,9,11]){
@@ -39,17 +41,6 @@ export function guildShop(m,{art,timber,lights}){
   for(const d of [15,17,19,21]){
     box(side-.1,1.13,-d,.079,2.64,1.79,oak,timber);
     box(side-.16,1.3,-d,.06,.39,1.38,green);
-  }
-  // Enclose the high bay above the dining area and the change in
-  // ceiling height at the link. Leave the clerestory above the beams.
-  box(32,4.46,-22,25.4,3.18,.19,oak,timber);
-  box(side,4.44,-19,.18,3.05,6.15,ink);
-  box(32,4.48,-16,25.48,2.92,.18,ink);
-  box(19.38,4.55,-19,.22,2.94,6.15,oak,timber);
-  for(const x of [22,26,30,34,38,42]){
-    box(x,3.76,-16.11,3.8,1.22,.05,0xb7cfd4);
-    box(x,2.14,-21.87,3.72,2.41,.12,green);
-    face(x,2.14,-21.79,3.54,2.24,art.banners[x%4?0:1]);
   }
   // Return along the diagonal side of the Guild lobby.
   local(15.55,-8,Math.atan2(3.6,3.17),()=>wall(2.4,0,4.8,.14,oak));
@@ -102,12 +93,20 @@ export function guildShop(m,{art,timber,lights}){
       box(0,.702,0,1.62,2.39,.19,oak,timber);
       box(0,1.67,.115,1.57,.38,.07,green);
       box(0,1.397,.14,1.56,.055,.24,0xffefd7,lights);
+      face(0,1.67,.156,1.12,.244,art.text('Guild Shop'));
+      m.rod(-.766,1.32,.148,.766,1.32,.148,.014,metal);
       for(let i=0;i<3;i++){
         const u=(i-1)*.49,col=[0x1c2e5b,0x99373c,0x365744,0xe4d6b7][(j+i)%4];
         box(u,.72,.149,.38,.79,.08,col);
         box(u,1.02,.151,.476,.226,.087,col);
-        box(u,.89,.198,.206,.047,.013,white);
-        box(u,.073,.15,.41,.27,.24,col);
+        m.rod(u,1.33,.144,u,1.075,.144,.011,ink);
+        for(const s of [-1,1]){
+          m.piece(u+s*.194,.853,.151,.097,.47,.086,col,s*.115);
+          m.piece(u+s*.042,1.116,.202,.104,.017,.013,white,s*.48);
+        }
+        box(u,.53,.197,.246,.121,.017,col);
+        face(u,.89,.204,.287,.069,art.text('Guild Shop'));
+        for(let n=0;n<4;n++)box(u,.023+.07*n,.15,.41,.064,.24,n%2?col:ink);
       }
       box(0,-.086,.12,1.61,.042,.31,white);
       obstacle(0,.1,1.63,.33,1.94,floor);
@@ -123,10 +122,21 @@ export function guildShop(m,{art,timber,lights}){
       const y=floor+.16+k*.36;
       box(x,y,-d,.87,.05,2.62,white);
       for(let i=0;i<9;i++){
-        const col=goods[(i+2*k+Math.floor(x))%goods.length];
+        const col=goods[(Math.floor(i/3)+2*k+Math.floor(x))%goods.length];
         const z=-d+(i-4)*.282,h=.19+.029*((i+3*k)%5);
-        box(x,y+.026+h/2,z,.76,h,.253,col);
-        box(x,y+.035+h*.53,z,.766,.046,.185,white);
+        if(x===28.82){
+          for(const s of [-1,1]){
+            const u=x+s*.301;
+            post(u,y+.143,z,.103,.23,col);
+            post(u,y+.132,z,.105,.077,white);
+            post(u,y+.277,z,.054,.039,ink);
+          }
+        }else{
+          box(x,y+.026+h/2,z,.76,h,.253,col);
+          box(x,y+.035+h*.53,z,.766,.046,.185,white);
+          box(x,y+.027+h*.22,z,.766,.013,.113,ink);
+        }
+        if(i%3===1)box(x,y,z,.885,.047,.106,0xffda71);
       }
     }
     box(x,1,-d,.91,.072,2.67,green);
@@ -142,24 +152,12 @@ export function guildShop(m,{art,timber,lights}){
   for(const d of [2.46,4.46]){
     post(25.94,.53,-d,.05,.28,ink);
     box(25.94,.74,-d,.11,.33,.47,ink);
+    box(25.878,.74,-d,.019,.277,.41,0x47737a);
+    box(25.65,.432,-d,.172,.077,.37,metal);
+    box(26.264,.502,-d,.138,.209,.18,ink);
+    box(26.264,.614,-d,.094,.024,.131,0x79b099);
   }
   finish('Guild Shop · Mount Pleasant and Courtyard entrances');
-  // Leave a continuous aisle along the windows and between the tables.
-  box(32,5.88,-19,25.24,.23,6.1,ink);
-  for(const x of [21.5,25.6,29.7,33.8,37.9,42]){
-    const y=retailHeight(x,19);
-    post(x,y+.39,-19,.082,.78,ink);
-    box(x,y+.76,-19,1.93,.092,.97,oak,timber);
-    obstacle(x,-19,1.93,.97,y+.81,y-.1);
-    for(const s of [-1,1]){
-      const z=-19+s*.99,h=retailHeight(x,-z);
-      box(x,h+.245,z,1.97,.49,.49,green);
-      sit(x,h+.49,z,1.97,s>0?0:Math.PI,'table');
-      obstacle(x,z,1.97,.49,h+.49,h-.1);
-    }
-    post(x,4.7,-19,.022,2.25,ink);
-    post(x,3.56,-19,.38,.19,0xffefc5,lights);
-  }
   local(43,-6,Math.PI,()=>{
     box(0,2.38,0,3.34,.44,.132,green);
     face(0,2.38,.075,2.04,.259,art.text('THE SPHINX'));

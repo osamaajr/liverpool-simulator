@@ -119,6 +119,8 @@ export const more=[
  ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],
  ['Guild Reception',...reception.xy(8.7,6.03),reception.angle,.085,'Students Union Mount Pleasant Guild entrance opposite Career Studio'],
  ['The Sphinx',...reception.xy(52.35,6.96),reception.angle,.108,'Pub bar Guild Garden Mount Pleasant'],
+ ['Mountford Hall',...reception.xy(22.4,-41.8),reception.angle-Math.PI/2,.03,'Montford Hall Guild concert venue stage'],
+ ['The Courtyard',...reception.xy(21.5,-23.55),reception.angle-Math.PI/2,.06,'Guild canteen dining food bar'],
  ['The Street',...reception.xy(11.65,-13),reception.angle-.092,.068,'Guild corridor Courtyard Mountford Hall'],
  ['Tesco Express',...foundation.xy(18.27,-10.1),pi+foundation.angle,.104,'cash machine ATM'],
  ['Greggs',...foundation.xy(34.62,-10.16),pi+foundation.angle,.1],

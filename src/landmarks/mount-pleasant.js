@@ -111,7 +111,8 @@ export function guildLocation(x,z){
   const u=(x-a)*c-(z-b)*s,v=(x-a)*s+(z-b)*c;
   if(u>=pub.start&&u<pub.turn&&v>-10&&v<6.4)return 'The Sphinx';
   if(u>47&&u<66.8&&v>=8.25&&v<19.54)return 'Sphinx Garden';
-  if(u>18.7&&u<retail.side&&v<=-retail.back&&v>=-22)return 'The Courtyard';
+  if(u>=19.5&&u<=55&&v<=-32.8&&v>=-50.8)return 'Mountford Hall';
+  if(u>18.7&&u<retail.side&&v<=-retail.back&&v>-32.8)return 'The Courtyard';
   if(u>15.5&&u<38.22&&v>-retail.back&&v<5.9)return 'Guild Shop';
   if(x>47.6&&x<63.5&&z>98&&z<115)return 'Union Brew';
 }
