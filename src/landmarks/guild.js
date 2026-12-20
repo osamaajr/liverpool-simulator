@@ -1,3 +1,4 @@
+import {guildDoors} from './guild-doors.js';
 import {guildRamp,guildTerrace} from './guild-walk.js';
 import {place,universityPlace} from './university-place.js';
 import {court,reception as west,drum,tower,brewOutline,signWall,retail,passage,pub,walkRise,passageHeight} from './mount-pleasant.js';
@@ -44,6 +45,7 @@ export default function guild(T,buildings){
   const masonry=0xa45e49,darkBrick=0x864636,soot=0x6d3b33,cream=0xe7dcc6,
     stone=0xbeb19d,ivory=0xf5f2e8,shadow=0x65584d,iron=0x24282b,steel=0x989fa1,black=0x131e27;
   const model=exterior(T,buildings,materials);
+  guildDoors(T,buildings,model,materials);
   const {root,matrix,orient,local,finish,solid,box,piece,face,full,overhang,contact,
     glass,label,rod,post,ellipse,arc,sit,obstacle,profile,slab}=model;
   const v=new T.Vector3();
@@ -524,7 +526,7 @@ export default function guild(T,buildings){
     box(-10.5,.64,3.08,1.15,rise,.58,0xa46a4d,timber);
     rail(-11.04,2.78,-10.96,4.68,rise,rise,1.06,steel,1.2);
     local(-11.04,2.78,-1.529,()=>glass(.95,1.81,0,1.83,.91));
-    // Automatic pair held open, with fixed glazed sidelights.
+    // Fixed sidelights flank the moving entrance pair.
     for(const side of [-1,1]){
       const x=-3.84+side*2.36;
       box(x,2.86,-1.96,2.62,3.2,.19,0x946e4b,timber);
@@ -533,7 +535,7 @@ export default function guild(T,buildings){
         face(x+off,2.78,-1.85,1.13,2.72,art.glass,0x9eb8bd);
         box(x+off,1.38,-1.83,1.16,.13,.09,steel);
       }
-      box(-3.84+side*1.082,2.48,-1.47,.064,2.44,1.03,steel);
+      box(-3.84+side*1.11,2.48,-1.96,.064,2.44,.13,steel);
     }
     box(-3.84,4.02,-1.92,2.23,.78,.18,iron);
     face(-3.84,4.03,-1.821,2.11,.58,art.glass);

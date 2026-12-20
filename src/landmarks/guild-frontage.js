@@ -12,8 +12,7 @@ export function guildFrontage(T,m,materials,rail){
   const {art,timber}=materials;
   const {local,box,glass,face,rod,overhang,obstacle,slab,finish}=m;
   approach(T,m,materials,rail);
-  // Iridescent rainscreen over a silver portal. Only the central pair is
-  // held open. Each opening has a second set of doors behind the first.
+  // Iridescent rainscreen over a silver portal. Only the central pair opens. Each opening has a second set of doors behind the first.
   box(7.77,4.85,-.78,15.56,3.79,2.76,0x34474d);
   face(7.77,4.86,.608,15.55,3.78,art.iridescent,0x94acac);
   for(let i=0;i<=16;i++)box(i*.97,4.86,.62,.014,3.78,.028,0x2e474d);
@@ -55,16 +54,6 @@ export function guildFrontage(T,m,materials,rail){
             box(a+(k-3.5)*.113,y,z+.019,.039,.028,.012,white);
           face(x+s*.29,.976,z+.03,.135,.186,art.sticker);
           rod(x+s*.092,.327,z+.11,x+s*.092,1.053,z+.11,.021,silver);
-        }else{
-          // Open leaves at right angles to the frame preserve 2.07 m clear.
-          local(x+s*1.0735,z,s*pi/2,()=>{
-            glass(-s*entrance.leaf/2,.59,0,entrance.leaf,2.14);
-            for(const y of [-.439,1.659])box(-s*entrance.leaf/2,y,0,entrance.leaf,.118,.077,white);
-            box(-s,.595,0,.056,2.17,.071,steel);
-            face(-s*.62,.968,.012,.147,.205,art.sticker);
-            for(let k=1;k<=7;k++)box(-s*k*.13,.55,.014,.046,.035,.018,white);
-          });
-          obstacle(x+s*1.0735,z+entrance.leaf/2,.077,entrance.leaf,2.2,floor);
         }
       }
       if(i)obstacle(x,z,pitch,.147,3,floor);

@@ -206,6 +206,7 @@ async function start(){
       player.update(dt);
       const p=player.pos;
       const flying=player.state.flying;
+      buildings.updateGuildDoors?.(p,dt,flying);
       if(!flying){
         const air=Math.max(0,p.y-walkingSurface(p.x,p.z,p.y));
         shadow.position.y=.056-air;
