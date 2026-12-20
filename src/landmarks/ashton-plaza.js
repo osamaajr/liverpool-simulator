@@ -3,7 +3,7 @@ import {line} from './exterior.js';
 import {rng} from '../geom.js';
 
 export function plaza(T,model,{art,shrub,decals}){
-  const {orient,local,rod,post,box,solid,obstacle,contact,face,arc}=model;
+  const {sit,orient,local,rod,post,box,solid,obstacle,contact,face,arc}=model;
   const pi=Math.PI,steel=0xbcc3c0,ink=0x263035,yellow=0xffce32,navy=0x293359,r=rng(471);
   const head=new T.SphereGeometry(1,12,6);
   function lamp(x,z,a,banner=false){
@@ -105,6 +105,7 @@ export function plaza(T,model,{art,shrub,decals}){
       for(let i=0;i<5;i++)box(0,.477,.09*i-.18,2.319,.076,.08,0x94735a);
       for(let i=0;i<3;i++)box(0,.609+i*.099,-.207,2.319,.082,.062,0x785640);
       obstacle(0,0,2.346,.511,.87);
+      sit(0,.515,.025,2.3);
     });
   }
   // Dotted crossing studs, charcoal blister paving and signalled poles.

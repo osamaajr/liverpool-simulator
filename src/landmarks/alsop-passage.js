@@ -174,7 +174,7 @@ export function passage(T,buildings,model,materials,poster,foyer){
 // The long brick return faces the picnic tables. Three white glazed bays
 // project from its far end, where the entrance faces back along the terrace.
 function pub(model,materials){
-  const {local,box,face,rod,label,obstacle,contact,glass}=model;
+  const {sit,local,box,face,rod,label,obstacle,contact,glass}=model;
   const {art,timber}=materials;
   const [u,v,w,h]=art.pub;
   function pane(x,y,z,width,height,i,n){
@@ -254,6 +254,7 @@ function pub(model,materials){
         for(const k of [-1,1])rod(s*.71,low+.04,k*.728,s*.71,low+.767,k*.17,.082,0x694834);
       }
       obstacle(0,0,2.04,1.8,low+.83,low);
+      for(const s of [-1,1])sit(0,low+.516,s*.747,2.02,s>0?0:Math.PI,'table');
     });
   }
 }

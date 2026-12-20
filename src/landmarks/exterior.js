@@ -1,3 +1,5 @@
+import {seating} from '../interactions.js';
+
 // Street-facing model coordinates in metres. +x points to the viewer's
 // right and +z out into the street. All like materials share a draw call.
 export function line(a,b) {
@@ -127,6 +129,7 @@ export function exterior(T,buildings,materials){
     const g=new T.ExtrudeGeometry(path,{depth,bevelEnabled:false}).rotateX(-pi/2);
     solid(g,0,y-depth,0,1,1,1,col);
   }
-  return {root,matrix,orient,local,finish,solid,box,piece,face,full,overhang,contact,
+  const sit=(...args)=>seating(buildings,matrix,...args);
+  return {root,matrix,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
     glass,label,rod,post,ellipse,arc,obstacle,profile,slab};
 }

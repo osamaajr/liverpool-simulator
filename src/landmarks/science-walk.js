@@ -75,7 +75,7 @@ function waymarks(T){
 // the mapped cross walks open through both tree beds.
 export function scienceWalk(T,buildings){
   const mat=campusArt(T),sheet=waymarks(T),m=exterior(T,buildings,{...mat,...sheet});
-  const {root,box,post,rod,local,obstacle,solid,finish,contact,label}=m;
+  const {sit,root,box,post,rod,local,obstacle,solid,finish,contact,label}=m;
   const r=rng(241),ink=0x354148,steel=0x9da8ab,cream=0xf2eee3,pi=Math.PI;
   m.orient(axis);
   scienceBuildings(T,m,mat,sheet.art);
@@ -195,6 +195,7 @@ export function scienceWalk(T,buildings){
       for(let j=0;j<4;j++)box(0,.561+j*.105,-.225-j*.037,2.13,.091,.061,0x95623e);
       contact(0,.044,-.32,2.17,1.14);
       obstacle(0,0,2.14,.68,.916);
+      sit(0,.512,.025,2.13);
     });
   }
   for(const z of [15.8,33,39.5,53.4,62.4,83,100])bench(7.96+(z>65?.96:0),z,-pi/2);

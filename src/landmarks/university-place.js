@@ -34,7 +34,7 @@ export function universityPlace(T,buildings,materials){
     rect(0,0,336,230,'#fdfaf1');rect(9,10,318,145,'#205a80');
     word('50% OFF',26,79,69,284);word('Liverpool Guild',32,191,31,274,'#283b49');
   });
-  const {root,orient,local,box,rod,post,finish,face,obstacle,contact,solid}=exterior(T,buildings,{...materials,art,decals});
+  const {sit,root,orient,local,box,rod,post,finish,face,obstacle,contact,solid}=exterior(T,buildings,{...materials,art,decals});
   orient(place);
   const rand=rng(431),iron=0x343539;
   box(-16.1,7.08,-1.94,6.04,5.73,.16,iron);
@@ -129,6 +129,7 @@ export function universityPlace(T,buildings,materials){
       box(u,.465,z-.44,.47,.087,2.18,0xd5c8ad);
       for(const s of [-1,1])box(u,.222,z-.44+s*.88,.416,.44,.082,0xeab624);
       contact(u,.035,z-1.53,.57,2.2);obstacle(u,z-.44,.47,2.18,.5);
+      sit(u,.509,z-.44,2.18,Math.sign(a-u)*Math.PI/2);
     }
   }
   // Long drainage joint, contrasting soldier courses and stone bed surrounds.

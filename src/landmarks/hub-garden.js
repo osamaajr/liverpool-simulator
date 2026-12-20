@@ -4,7 +4,7 @@ import {line} from './exterior.js';
 
 // The entry walk is deliberately kept clear between the tapered lawn islands.
 export function hubGarden(T,model,{art,shrub}){
-  const {local,solid,box,rod,profile,face,post,finish,obstacle,contact}=model;
+  const {sit,local,solid,box,rod,profile,face,post,finish,obstacle,contact}=model;
   const pi=Math.PI,rand=rng(221),steel=0x344041,coal=0x283334,stone=0xd5d1c8,ivory=0xf0ece1;
   const flag=surface(false),turf=surface(true);
   for(const mat of [flag,turf]){mat.vertexColors=true;mat.userData.uv=true}
@@ -45,6 +45,7 @@ export function hubGarden(T,model,{art,shrub}){
       }
       if(back)for(let j=0;j<3;j++)box(0,.559+.116*j,-.155-j*.049,w-.229,.098,.083,0xe5e2dc);
       obstacle(0,0,w,.762,.496);
+      sit(0,.492,.14,w-.32);
       if(back)obstacle(0,-.213,w,.17,.847);
       contact(0,.049,-.41,w+.12,1.34);
     });
@@ -65,6 +66,7 @@ export function hubGarden(T,model,{art,shrub}){
     for(let i=0;i<5;i++)box(0,.488,-.236+i*.103,2.146,.069,.096,0x936345);
     for(let i=0;i<4;i++)box(0,.591+i*.104,-.244-i*.038,2.146,.096,.054,0x976847);
     obstacle(0,0,2.149,.622,.921);
+    sit(0,.522,.02,2.12);
   });
   // Twin perforations are cut through the solid rather than painted discs.
   local(31.305,2.12,-.21,()=>{

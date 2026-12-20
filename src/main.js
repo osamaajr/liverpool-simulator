@@ -209,6 +209,9 @@ async function start(){
       }
       if(now>next){
         atlas.draw();
+        const verb=player.prompt;
+        $('action').hidden=!verb;
+        if($('verb').textContent!==verb)$('verb').textContent=verb;
         const help=!flying?walkHelp:inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
         if($('help').textContent!==help)$('help').textContent=help;
         $('place').textContent=flying

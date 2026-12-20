@@ -9,9 +9,45 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   const st = { flying:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const keys = new Set();
   const eye=new THREE.Vector3();
+  const approach=new THREE.Vector3();
+  let current=null;
+  function nearest(){
+    if(!st.ground || st.flying)return null;
+    let best=null, distance=1.45**2;
+    for(const target of buildings.interactions??[]){
+      const {x,y,z}=target.point;
+      const d=(pos.x-x)**2+(pos.z-z)**2;
+      if(d<distance && Math.abs(pos.y-y)<1.05){
+        best=target;
+        distance=d;
+      }
+    }
+    return best;
+  }
+  function leave(){
+    if(!current)return;
+    pos.copy(approach);
+    current=null;
+    st.activity=null;
+  }
+  function interact(){
+    if(current){leave();return true}
+    const target=nearest();
+    if(!target)return false;
+    jumpQueued=false;
+    st.sprint=st.atEdge=false;
+    st.vy=0;
+    approach.copy(pos);
+    current=target;
+    st.activity=target.kind;
+    st.yaw=target.yaw;
+    pos.copy(target.point);
+    return true;
+  }
   function fly(enabled){
     if(enabled===st.flying)return;
     if(enabled){
+      leave();
       eye.copy(camera.position);
     }else{
       // Start a normal fall beneath the lens. Keep low passes above roofs
@@ -51,9 +87,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   },{passive:false});
   addEventListener('keydown', e => {
     if (!active) return;
+    if(e.code==='KeyE' && !st.flying && (e.repeat || interact()))return;
     if (e.code === 'Space') {
       e.preventDefault();
-      if (!st.flying && !e.repeat && st.ground) jumpQueued = true;
+      if (!current && !st.flying && !e.repeat && st.ground) jumpQueued = true;
     }
     keys.add(e.code);
   });
@@ -117,7 +154,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), move = new THREE.Vector3();
   function update(dt) {
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
-    st.camYaw += (Number(keys.has('KeyQ')) - Number(keys.has('KeyE'))) * dt * 2.15;
+    st.camYaw += (Number(keys.has('KeyQ')) - Number(keys.has('KeyE') || keys.has('KeyX'))) * dt * 2.15;
     fwd.set(-Math.sin(st.camYaw), 0, -Math.cos(st.camYaw)); right.set(-fwd.z, 0, fwd.x);
     if(st.flying){
       camera.rotation.set(st.camPitch,st.camYaw,0,'YXZ');
@@ -133,6 +170,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
       eye.addScaledVector(move.normalize(),dt*flightSpeed());
       camera.position.copy(eye);
       rig.visible=false;
+      return;
+    }
+    if(current){
+      rig.position.copy(pos);
+      rig.rotation.y=st.yaw;
+      pose(dt,0,0,false,0,current.kind);
+      follow(dt,0);
       return;
     }
     st.sprint = move.lengthSq() > 0 && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
@@ -177,9 +221,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     rig.rotation.y = st.yaw;
     pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6));
 
+    follow(dt,moved);
+  }
+
+  function follow(dt,moved){
     // camera: orbit the pivot, pull in when blocked
     // Cap the shoulder drop on elevated plazas so the lens stays above the paving.
-    const pivotY = pos.y - Math.min(.32, Math.max(pos.y,0)*.32);
+    const pivotY = current ? pos.y-.9 : pos.y - Math.min(.32, Math.max(pos.y,0)*.32);
     const pivot = new THREE.Vector3(pos.x, pivotY + EYE, pos.z);
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
     const want = DIST * (st.sprint ? 1.12 : 1);
@@ -204,10 +252,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   }
 
   return {
+    get prompt(){
+      if(current)return 'Stand up';
+      return nearest()?'Sit down':'';
+    },
     get flightSpeed(){return flightSpeed()},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly,
     setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
-    go(x, z) { st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
+    go(x, z) { leave(); st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
   };
 }

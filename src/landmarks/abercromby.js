@@ -4,7 +4,7 @@ import {rng} from '../geom.js';
 
 export function gardenDetails(T,buildings,plant,angle,curve,gates){
   const materials=campusArt(T),m=exterior(T,buildings,materials);
-  const {local,orient,box,post,rod,solid,profile,obstacle,contact,finish}=m;
+  const {sit,local,orient,box,post,rod,solid,profile,obstacle,contact,finish}=m;
   const pi=Math.PI,r=rng(1824),leaf=new T.IcosahedronGeometry(1),flower=new T.OctahedronGeometry(1),
     iron=0x242d31,limestone=0xb6ad98,bronze=0x44504a;
   const name=materials.canvas(768,193);
@@ -52,7 +52,8 @@ export function gardenDetails(T,buildings,plant,angle,curve,gates){
         box(0,.47,.118*j-.22,2.23,.064,.108,0x9d6943);
         box(0,.565+j*.101,-.258-j*.027,2.23,.09,.064,0x92613f);
       }
-      obstacle(0,0,2.26,.68,.94);contact(0,.046,-.42,2.42,1.02);
+      obstacle(0,0,2.26,.68,.94);
+      sit(0,.502,.025,2.2);contact(0,.046,-.42,2.42,1.02);
       post(1.83,.42,0,.29,.84,iron);post(1.83,.815,0,.314,.054,0x45504b);
       post(1.83,.856,0,.22,.037,0x171c20);obstacle(1.83,0,.59,.59,.9);
     });

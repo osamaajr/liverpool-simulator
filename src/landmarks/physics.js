@@ -163,6 +163,11 @@ export default function physics(T,data,buildings) {
       face([at(j,0,a*.6),at(j+1,0,b*.6),at(j+1,.52,b),at(j,.52,a)],0xd5b68b);
     }
     obstacle(x,z,1.76,1.76,.52);
+    const [cx,,cz]=q(x,0,z);
+    for(let i=0;i<10;i+=2){
+      const point=new T.Vector3(...at(i,.52,1.04));
+      (buildings.interactions??=[]).push({point,yaw:Math.atan2(cx-point.x,cz-point.z),kind:'bench'});
+    }
   }
   for(const s of [1,12.6])for(const z of [3.8,8.4]){
     box(s,.46,z,.24,.92,.23,black,true);

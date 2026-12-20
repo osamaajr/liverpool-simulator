@@ -3,7 +3,7 @@
 import {rng} from '../geom.js';
 
 export function studyGarden(T,model,{shrub}){
-  const {matrix,local,box,post,rod,solid,contact,obstacle,finish}=model;
+  const {sit,matrix,local,box,post,rod,solid,contact,obstacle,finish}=model;
   const r=rng(825),steel=0x454946,aqua=0x50b9b5,edge=0x9c9a91;
   const boards=[0x96806b,0xa18c76,0x8c7867,0xab9580,0x857568];
   const wood=()=>boards[Math.floor(r()*boards.length)];
@@ -54,6 +54,7 @@ export function studyGarden(T,model,{shrub}){
         post(x,.791,z*s,.185,.043,0x6b6a62);
         contact(x,.037,z*s-.205,.41,.41);
         obstacle(x,z*s,.363,.363,.813);
+        sit(x,.813,z*s,0,-s*Math.PI/2,'stool');
       }
     }
     for(let i=0;i<22;i++)box(0,2.678,(i-10.5)*.157,2.772,.133,.086,wood());
@@ -105,6 +106,7 @@ export function studyGarden(T,model,{shrub}){
     for(let j=0;j<6;j++)box(0,.475,(j-2.5)*.097,2.26,.062,.09,wood());
     contact(0,.035,-.355,2.4,.71);
     obstacle(0,0,2.26,.571,.506);
+    sit(0,.506,0,2.26);
   }
   // Two groups frame the cross-route. The inner walk weaves between desks,
   // with continuous through routes along the building frontages.

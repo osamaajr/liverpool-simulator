@@ -47,7 +47,7 @@ export function guildRamp({box,profile,slab,landing,rail,rod,post,obstacle,addFl
 
 // The deck narrows beside each long pavement table. A stair splits the
 // glass balustrade and a second stair descends along the southern end.
-export function guildTerrace(T,{box,solid,local,rod,glass,rail,stairs,obstacle,slab,addFloor,timber},rise){
+export function guildTerrace(T,{sit,box,solid,local,rod,glass,rail,stairs,obstacle,slab,addFloor,timber},rise){
   const steel=0xc8cfd0,wood=0x945f3f,leaf=new T.IcosahedronGeometry(1,0);
   const stair=-22.4,top=.21,half=1.19;
   const bank=[[-36.4,2.39],[-35,1.46],[-33.6,1.14],[-32.1,1.25],[-30.6,1.86],
@@ -111,6 +111,7 @@ export function guildTerrace(T,{box,solid,local,rod,glass,rail,stairs,obstacle,s
       for(const side of [-1,1])for(const d of [-.09,.09])
         box(0,y+.468,side*.78+d,len,.063,.174,top);
       obstacle(0,0,len,1.89,y+.81,y);
+      for(const s of [-1,1])sit(0,y+.5,s*.78,len,s>0?0:Math.PI,'table');
     });
   }
   for(const [x,z,a] of [[-12.7,.61,0],[-14.99,.61,.05],[-17.32,1.12,.18],[-19.67,1.59,0],

@@ -95,7 +95,7 @@ function paving(T,root){
 }
 
 export function universitySquare(T,buildings,materials){
-  const {root,local,finish,arc,box,post,rod,solid,obstacle,contact}=exterior(T,buildings,materials);
+  const {sit,root,local,finish,arc,box,post,rod,solid,obstacle,contact}=exterior(T,buildings,materials);
   const floor=buildings.squareFloor=paving(T,root);
   const rand=rng(1928),iron=0x313840,trim=0x989e9e,cream=0xe8e3d6;
   const radial=(a,r,draw)=>local(...polar(a,r),-a,draw);
@@ -124,6 +124,7 @@ export function universitySquare(T,buildings,materials){
       for(const t of [-.33,0,.33])radial(a+t*step,r,()=>{
         const w=r*step/3+.016;
         obstacle(0,-.013,w,.475,h);
+        sit(0,high?.512:.55,high?.41:-.22,w);
         if(high)obstacle(0,.42,w,.446,.512);
         contact(0,.035,high?.43:.08,w+.32,.57);
       });

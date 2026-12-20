@@ -30,7 +30,7 @@ export default function guild(T,buildings){
   const masonry=0xa45e49,darkBrick=0x864636,soot=0x6d3b33,cream=0xe7dcc6,
     stone=0xbeb19d,ivory=0xf5f2e8,shadow=0x65584d,iron=0x24282b,steel=0x989fa1,black=0x131e27;
   const {root,matrix,orient,local,finish,solid,box,piece,face,full,overhang,contact,
-    glass,label,rod,post,ellipse,arc,obstacle,profile,slab}=exterior(T,buildings,materials);
+    glass,label,rod,post,ellipse,arc,sit,obstacle,profile,slab}=exterior(T,buildings,materials);
   const v=new T.Vector3();
   const floors=[];
   function landing(x,z,w,d,h,slope=0){
@@ -731,7 +731,7 @@ export default function guild(T,buildings){
       return 0;
     });
     surfaces.push((x,z)=>x>=-11&&x<=-7.87&&z>=2.78&&z<=4.74-(x+11)*.335?rise:0);
-    const walk={box,profile,slab,landing,rail,rod,post,obstacle,solid,local,glass,stairs,
+    const walk={sit,box,profile,slab,landing,rail,rod,post,obstacle,solid,local,glass,stairs,
       addFloor:f=>surfaces.push(f),timber};
     guildRamp(walk,rise);
     guildTerrace(T,walk,rise);

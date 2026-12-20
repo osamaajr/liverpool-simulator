@@ -1,3 +1,4 @@
+import {seating} from './interactions.js';
 import {inSport} from './landmarks/sports-ground.js';
 import {inWalk} from './landmarks/chatham-plan.js';
 import * as T from 'three';
@@ -208,6 +209,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
         if(!main&&r()<.55){
           for(const s of [-.81,.81])box(2.3+s,.25,0,.12,.5,.52,charcoal);
           for(let j=0;j<5;j++)box(2.3,.5,j*.11-.22,2.22,.088,.094,0xa46e49);
+          seating(buildings,matrix,2.3,.544,0,2.2,side>0?0:Math.PI);
           for(let j=0;j<3;j++)box(2.3,.64+j*.12,.26*side,2.22,.1,.073,0xb37748);
           for(const s of [-.81,.81])box(2.3+s,.668,.263*side,.064,.46,.074,charcoal);
           const corners=[[-1.1,-.32],[1.1,-.32],[1.1,.32],[-1.1,.32]].map(([u,v])=>[Xp+dx*(2.3+u)-dz*v,Zp+dz*(2.3+u)+dx*v]);

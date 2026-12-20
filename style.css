@@ -40,6 +40,8 @@ a{bottom:9px;right:14px;color:#fff;font-size:11px;text-decoration:none}
 .actions button{margin:0}
 #open-map{background:#14253ad1;color:white;padding:1em 1.65em;box-shadow:inset 0 0 0 1px #ffffff70}
 #open-map:hover,#open-map:focus-visible{color:var(--yellow);background:#172945}
+#action{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);padding:.72em 1em;background:#112138ed;border-radius:6px;white-space:nowrap}
+#action kbd{display:inline-block;background:var(--yellow);color:#112138;padding:.1em .44em;border-radius:3px;font:inherit;margin-right:.35em}
 #limit{position:fixed;bottom:8vh;left:50%;transform:translateX(-50%);padding:.8em 1.35em;background:#112138e6;border-bottom:3px solid var(--yellow);border-radius:3px}
 #atlas{position:fixed;inset:0;background:#08162bc7;backdrop-filter:blur(9px);display:grid;place-items:center}
 #atlas[hidden],#atlas [hidden]{display:none}

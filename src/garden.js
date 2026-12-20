@@ -1,3 +1,4 @@
+import {seating} from './interactions.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,toPts} from './geom.js';
@@ -64,6 +65,7 @@ export function garden(plaza,buildings){
     for(let j=0;j<6;j++)slat(0,.515,.1*j-.25,2.16,.06,.085,'#ab7040');
     for(let j=0;j<4;j++)slat(0,.65+.095*j,.2,2.16,.082,.06,'#be8351');
     obstacle(x,z,2.16,.6,a,1);
+    seating(buildings,new T.Matrix4().makeRotationY(a).setPosition(x,floor(x,z),z),0,.545,-.05,2.16,0);
   }
   part(new T.CylinderGeometry(.083,.12,5.42,12),'#c3bfaf',cx,2.71,cz);
   part(new T.CylinderGeometry(.105,.105,1.3,12),'#fffae4',cx,6,cz);

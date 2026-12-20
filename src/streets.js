@@ -1,3 +1,4 @@
+import {seating} from './interactions.js';
 import {engineeringGround} from './landmarks/quad.js';
 import {gardenPaths} from './landmarks/square.js';
 import {libraryPaving} from './landmarks/sydney-jones.js';
@@ -284,6 +285,7 @@ export function streets(buildings){
     box(x,.163,3.11,3.53,.28,.47,0x76645b);
     box(x,.402,3.11,3.91,.31,.66,0xd2c0aa);
     barrier(x,3.11,3.91,.66,.557);
+    seating(buildings,face,x,.557,3.11,3.9);
   }
   for(const [a,b] of [[9.58,37.73],[45.81,66.92]]){
     box((a+b)/2,.676,.192,b-a,1.349,.407,0x69584f);
@@ -373,6 +375,7 @@ export function streets(buildings){
     for(const side of [-1,1])box(side*.99,.29,0,.23,.56,.66,0xbab5ab);
     for(let j=-3;j<=3;j++)box(0,.56,j*.1,2.45,.09,.085,0xa46f47);
     barrier(0,0,2.45,.68,.61);
+    seating(buildings,face,0,.605,0,2.45);
   }
   orient(...foundation.xy(5.62,-4.29),foundation.angle);
   for(let i=-2;i<=2;i++){

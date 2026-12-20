@@ -4,7 +4,7 @@ import {court,stop,reception,offices,returnWall,brewDepth,brewWidth} from './mou
 
 export function unionBrew(T,buildings,guild){
   const materials=pleasantArt(T),{art,brick,mirror}=materials;
-  const {root,orient,local,finish,solid,box,face,post,rod,contact,overhang,obstacle}=exterior(T,buildings,materials);
+  const {sit,root,orient,local,finish,solid,box,face,post,rod,contact,overhang,obstacle}=exterior(T,buildings,materials);
   const sheet=new T.PlaneGeometry(),dark=0x192120,steel=0x989999,cream=0xe6d9b9,white=0xf6f3eb,
     plum=0x513f3d,gold=0xf3b52e,pi=Math.PI;
   const window=(x,y,z,w,h,tint)=>solid(sheet,x,y,z,w,h,1,tint,mirror);
@@ -172,6 +172,7 @@ export function unionBrew(T,buildings,guild){
         for(let j=0;j<4;j++)box(0,.468,.541+.09*j,.453,.043,.083,gold);
         for(let j=0;j<3;j++)box(0,.67+.107*j,.903,.438,.079,.042,gold);
         obstacle(0,.712,.467,.429,.941);
+        sit(0,.49,.696,0,0,'table');
       });
       contact(0,.03,-.974,1.81,1.935);
     });

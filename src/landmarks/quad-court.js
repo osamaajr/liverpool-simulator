@@ -8,7 +8,7 @@ import {rng} from '../geom.js';
 
 export function quadCourt(T,buildings){
   const materials=campusArt(T),{shrub}=materials;
-  const {root,local,orient,box,post,solid,arc,slab,obstacle,profile,rod,finish}=exterior(T,buildings,materials);
+  const {sit,root,local,orient,box,post,solid,arc,slab,obstacle,profile,rod,finish}=exterior(T,buildings,materials);
   const r=rng(1973),pi=Math.PI,iron=0x292930,silver=0x909490,stone=0xc5b399,earth=0x574236;
   const ball=new T.IcosahedronGeometry(1,1);
   function fence(x,z,w){
@@ -158,6 +158,7 @@ export function quadCourt(T,buildings){
     for(const a of [-.295,0,.295])local(0,-4.12,a,()=>{
       box(0,.246,4.09,.166,.46,.617,stone);
       obstacle(0,4.09,1.06,.61,.55);
+      sit(0,.55,4.11,.95);
     });
   });
   for(const s of [-1,1])local(21.17,-39,0,()=>{

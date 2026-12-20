@@ -26,7 +26,8 @@ Want to start somewhere else? Choose **Campus map** on the title screen. Pick a 
 | Run | Hold Shift while walking |
 | Jump | Space |
 | Look around | Move the mouse, or drag if the pointer is visible |
-| Turn the camera | Q or E |
+| Sit down or stand up | E near a seat |
+| Turn the camera | Q or X (E also turns when no interaction is available) |
 | Switch character | V |
 | Open the campus map | M |
 | Close the map or pause | Esc |
