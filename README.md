@@ -15,7 +15,7 @@ Open **Liverpool Simulator.html** in a desktop browser with WebGL 2. The file wo
 
 ## Exploring campus
 
-The map lists 128 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the exact name or the first matching result. The blue ring shows where you are. The minimap marks the passages, shop frontage and cathedral stairs in yellow.
+The map lists 132 destinations. Pick a numbered marker or a name to travel there. Type a name into the search box and press Enter to visit the exact name or the first matching result. The blue ring shows where you are. The minimap marks Chatham Street, the passages, shop frontage and cathedral stairs in yellow.
 
 From the starting view, walk up the three curved steps onto the [Quadrangle lawn](Quadrangle.jpg). The steps also wrap around the [back of the lawn](Quadrangle%20Steps.jpg). Both side paths slope up to the central seats.
 
@@ -47,12 +47,28 @@ Choose **Guild of Students** on the map for the corner view of the [Reilly Build
 
 Search **Chadwick Building** to walk up the [left entrance ramp](Chadwick%20Building.jpg). Search **Living Wall** for the [side entrance to the Central Teaching Hub](Teaching%20Hub%20Living%20Wall.jpg).
 
+### Chatham Street
+
+Press **M**, search **Chatham Street** and press **Enter**. Hold **W** to follow the [tree-lined track](Chatham%20Street.jpg) south. The [Bikiosk](Bikiosk.jpg) is behind you at the start. Turn right for the [Chadwick Lecture Theatres footbridge](Chadwick%20Lecture%20Theatres.jpg) or left for the Teaching Hub.
+
+The first break in the trees leads to the orange [Stephenson Institute entrance](Stephenson%20Institute.jpg). Further along, look for the [School of Physical Sciences ramp](Physical%20Sciences%20Ramp.jpg) and [Chadwick Tower](Chadwick%20Tower.jpg) on your right. The path on the left crosses two lawns towards the [Materials Innovation Factory](Materials%20Innovation%20Factory%20West.jpg).
+
+Continue down the [Oliver Lodge slope](Oliver%20Lodge%20Passage.jpg). The [Physics doors](Oliver%20Lodge%20Entrance.jpg) face the passage. Walk up the other side past the School of the Arts to [Oxford Street](Oxford%20Street.jpg). Turn right for the [signal crossing](Oxford%20Street%20Crossing.jpg) towards Abercromby Square.
+
 ### Mount Pleasant
 
 Press **M**, search **Mount Pleasant** and press **Enter** to face [down the street](Mount%20Pleasant.jpg) from Brownlow Hill.
 
 - On the right, follow the [Foundation Building](Foundation%20Building.jpg) around its glass corner. Take the [curved steps](Career%20Studio.jpg) down to Career Studio. The [lower service stairs](Foundation%20Steps.jpg) are around the next corner, towards the [Hart Building](Hart%20Building.jpg).
 - On the left, [Union Brew](Union%20Brew.jpg) is set back from the kerb just before the yellow bus shelter. Continue past the café to the steps up to [Guild Reception](Guild%20Reception.jpg). Beyond the timber sign, take the stairs or the ramp down to the [Guild Shop](Guild%20Shop.jpg).
+
+### Sydney Jones Library and Abercromby Square
+
+Press **M** and search **Sydney Jones Library** to start at the [main steps](Sydney%20Jones%20Library.jpg). For the [ramp](Sydney%20Jones%20Ramp.jpg), choose **Sydney Jones · ramp**, walk straight up and turn left at the landing towards the doors. Choose **Library Plaza** to see [both wings and the link](Library%20Plaza.jpg).
+
+Search **Abercromby Square** to face the [pavilion](Abercromby%20Square.jpg). Follow the [garden paths](Abercromby%20Square%20Overhead.jpg) to the [south gate](Abercromby%20South%20Gate.jpg), or leave through the west gate to see the [Georgian terraces](Abercromby%20Terraces.jpg).
+
+### More places to explore
 
 Try the Waterhouse Buildings on North Campus, the Materials Innovation Factory on Central Campus, the gazebo in Abercromby Square and the Yoko Ono Lennon Centre to the south. You can also follow Myrtle Street and Catharine Street to reach Philharmonic Court. Streets continue into a greyer backdrop at the edge of the playable area.
 
