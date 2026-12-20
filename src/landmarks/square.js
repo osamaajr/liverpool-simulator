@@ -1,23 +1,44 @@
 // Abercromby Square garden, its ironwork and the white garden pavilion.
-import {rng} from '../geom.js';
+import {gardenDetails} from './abercromby.js';
+
 export const ids=['w236634337'];
 const gardenAngle=-.084;
 const sin=Math.sin(gardenAngle),cos=Math.cos(gardenAngle);
 const plant=(u,v)=>[137.75+cos*u+sin*v,404.2-sin*u+cos*v];
-export const grove=[];
-for(const s of [-1,1]){
-  for(const t of [-1,1]){
-    for(const [a,b] of [[42,27],[31,30],[18,29],[44,13],[31,15]])grove.push(...plant(s*a,t*b));
+// Measured from the park outline and the five approach paths. The formal
+// walks stop at the summerhouse. The east lawn is uninterrupted.
+const centre=[1.29,-1.96],halfX=51.4,halfZ=36.3;
+const loop=[[-39,-25],[-33,-29],[-18,-28],[1.29,-29.2],[21,-27.8],[34,-28],
+  [38,-24.6],[37,-15],[41,-4],[39,7],[37,15],[38,21],[35,26],[22,25.4],
+  [1.29,28.35],[-17,27.6],[-34,29],[-39,26],[-39,12],[-42,-1.96],[-40,-11]];
+// Sample the loop once for the minimap, grass exclusion and the rendered path.
+const curve=[];
+for(let i=0;i<loop.length;i++){
+  const at=j=>loop[(i+j+loop.length)%loop.length];
+  for(let k=0;k<9;k++){
+    const t=k/9;
+    curve.push(at(0).map((b,j)=>{
+      const a=at(-1)[j],c=at(1)[j],d=at(2)[j];
+      return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+    }));
   }
 }
+const path=(points,w)=>({k:'path',w,p:points.flatMap(v=>plant(...v))});
+export const gardenPaths=[path([...curve,curve[0]],2.34),
+  path([[-halfX,centre[1]],centre],3.32),path([[centre[0],-halfZ],[centre[0],halfZ]],3.24),
+  path([[38,-24.6],[45,-27.3],[halfX,-27.3]],2.45),
+  path([[38,21],[44,20.3],[halfX,20.3]],2.45)];
+export const grove=[[-45,-24],[-47,-13],[-44,9],[-46,23],[-35,-33],[-21,-32],[-9,-33],
+  [11,-32],[27,-33],[43,-31],[46,-18],[46,1],[44,14],[44,29],[32,31],[18,32],
+  [7,31],[-12,32],[-23,31],[-36,33],[-33,9],[-31,-19],[13,15],[25,19]].flatMap(v=>plant(...v));
 
 export default function square(T,data,buildings){
-  const group=new T.Group(),r=rng(1816),pi=Math.PI;
+  const group=new T.Group(),pi=Math.PI;
   const iron=0x242e35,cream=0xedece3,slate=0x676f7d,stone=0xb9b6ac,gray=0x969695;
   const pos=[],norm=[],color=[],idx=[];
   const basis=new T.Matrix4(),local=new T.Matrix4(),mat=new T.Matrix4(),nm=new T.Matrix3();
   const pt=new T.Vector3(),n=new T.Vector3(),col=new T.Color();
-  const block=new T.BoxGeometry(),leaf=new T.IcosahedronGeometry(1,0),petal=new T.OctahedronGeometry(1);
+  const block=new T.BoxGeometry(),petal=new T.OctahedronGeometry(1);
   const pillar=new T.CylinderGeometry(1,1,1,32),rod=new T.CylinderGeometry(1,1,1,6);
   function add(g,x,y,z,w,h,d,c,rz=0,ry=0){
     local.makeRotationY(ry);local.multiply(new T.Matrix4().makeRotationZ(rz));
@@ -52,8 +73,8 @@ export default function square(T,data,buildings){
   }
   place(139.2,402.35,gardenAngle);
   const disc=(y,rad,h,c)=>add(pillar,0,y,0,rad,h,rad,c);
-  disc(.022,5.63,.042,stone);disc(.055,3.38,.11,gray);
-  disc(.128,3.12,.065,cream);disc(1.55,1.99,2.87,cream);
+  disc(.029,6.76,.056,stone);disc(.055,3.38,.11,gray);
+  disc(.128,3.12,.065,cream);disc(.384,2.33,.45,gray);disc(.631,2.49,.086,cream);disc(1.55,1.99,2.87,cream);
   for(const y of [.28,.61,2.77])disc(y,2.06,.09,gray);
   disc(2.98,3.05,.13,iron);disc(3.08,3.12,.093,slate);
   const crown=new T.LatheGeometry([[3.13,3.13],[2.97,3.2],[2.65,3.27],[2.38,3.38],[2.1,3.63],[1.96,3.94],[1.87,4.23],[1.75,4.45],[1.6,4.71],[1.29,4.98],[.82,5.23],[.33,5.34],[0,5.36]].map(a=>new T.Vector2(...a)),48);
@@ -63,7 +84,16 @@ export default function square(T,data,buildings){
   const hoop=new T.TorusGeometry(.16,.023,4,12);
   for(let j=0;j<16;j++){
     place(139.2,402.35,gardenAngle+j*pi/8);
-    box(0,1.55,1.985,.115,2.79,.086,0xd4d6d1);
+    box(0,1.66,1.985,.066,2.42,.086,0xd4d6d1);
+    box(0,.52,2.23,.92,.15,.47,0xd0c9b6);
+    obstacle(0,2.23,.95,.52,.68);
+    for(const side of [-1,1])box(side*.29,2.69,2.84,.036,.68,.052,iron,side*1.04);
+    box(0,2.88,2.84,1.16,.046,.067,iron);
+    if(j===4||j===12){
+      box(0,1.67,2.02,.79,2.01,.072,0xc4bfaf);
+      for(let k=-3;k<=3;k++)box(k*.099,1.67,2.07,.092,1.92,.05,cream);
+      box(.27,1.48,2.11,.049,.12,.047,iron);
+    }
     for(const a of [-.127,.127])add(rod,a,1.56,2.84,.031,2.86,.031,iron);
     for(const h of [.4,2.49,2.85])box(0,h,2.84,.39,.07,.09,iron);
     for(const y of [1.6,2.69])add(hoop,0,y,2.84,1,1,1,iron);
@@ -72,61 +102,51 @@ export default function square(T,data,buildings){
     obstacle(0,2.84,.32,.13,3);
     if(j%2===0){
       const curve=new T.CatmullRomCurve3([[0,4.13,1.935],[0,4.66,1.65],[0,5.1,1.16],[0,5.35,.26]].map(a=>new T.Vector3(...a)));
-      add(new T.TubeGeometry(curve,10,.034,5,false),0,0,0,1,1,1,cream);
+      add(new T.TubeGeometry(curve,10,.034,5,false),0,0,0,1,1,1,iron);
     }
   }
   finish('Abercromby Square garden pavilion',238);
-  // Garden fence with breaks at the four walks and the side gates.
-  for(const side of [-1,1])for(const hor of [true,false]){
-    const a=hor?50.8:35.8;
-    place(...plant(hor?0:50.8*side,hor?35.8*side:0),gardenAngle+(hor?0:-pi/2));
-    for(const sign of [-1,1]){
-      const end=hor?a:a-12,start=6;
-      const span=end-start,x=sign*(start+end)/2;
-      for(const h of [.21,.91])box(x,h,0,span,.061,.066,iron);
-      const count=Math.round(span/.23);
-      for(let j=0;j<=count;j++){
-        const high=j%10===0||j===count,v=high?.079:.025;
-        box((start+span*j/count)*sign,.54,0,v,high?1.19:1.06,v,iron);
-      }
-      obstacle(x,0,span,.08,1.04);
-      box(start*sign,.61,0,.27,1.22,.27,iron);
-      box(start*sign,1.23,0,.39,.084,.39,slate);
-      add(petal,start*sign,1.36,0,.113,.175,.113,0xb59b66);
+  // Curved corners and paired leaves at the three axial and two east gates.
+  function fence(a,b){
+    const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    place(...plant(...a),gardenAngle-Math.atan2(b[1]-a[1],b[0]-a[0]));
+    box(len/2,.081,0,len,.16,.254,gray);
+    for(const h of [.26,1.13,1.27])box(len/2,h,0,len,.045,.055,iron);
+    const count=Math.ceil(len/.181);
+    for(let j=0;j<count;j++){
+      const x=len*j/count,post=j%13===0,w=post?.074:.029;
+      box(x,.751,0,w,post?1.45:1.25,w,iron);
+      if(post)add(petal,x,1.52,0,.074,.11,.074,iron);
     }
+    obstacle(len/2,0,len,.116,1.4);
   }
-  finish('Garden gates and railings',116);
-  // Low planted borders leave the cross paths clear. The foliage and flowers
-  // are separate solids so the beds keep their shape when seen from the side.
+  const gates=[];
+  for(const side of [-1,1])for(const horizontal of [true,false]){
+    const end=(horizontal?halfX:halfZ)-4;
+    const point=t=>horizontal?[t,side*halfZ]:[side*halfX,t];
+    const gaps=horizontal?[[centre[0],1.86]]:side<0?[[centre[1],1.92]]:[[-27.3,1.48],[20.3,1.48]];
+    let start=-end;
+    for(const [c,half] of gaps){
+      fence(point(start),point(c-half));start=c+half;
+      const a=horizontal?(side>0?0:pi):side*pi/2;
+      gates.push([...plant(...point(c)),gardenAngle+a,half]);
+      place(...plant(...point(c)),gardenAngle+a);
+      for(const s of [-1,1]){
+        const x=half*s;
+        box(x,.84,0,.17,1.68,.17,iron);box(x,1.65,0,.224,.119,.224,iron);
+        add(petal,x,1.817,0,.102,.148,.102,iron);
+        for(const y of [.21,1.19,1.39])box(x,y,-half/2,.061,.058,half,iron);
+        for(let i=1;i<=10;i++)box(x,.788,-half*i/10,.036,1.32,.036,iron);
+        obstacle(x,-half/2,.17,half,1.65);
+      }
+    }
+    fence(point(start),point(end));
+  }
   for(const s of [-1,1])for(const t of [-1,1]){
-    for(const [u,v,len] of [[14*s,6*t,11],[29*s,24*t,21]]){
-      place(...plant(u,v),gardenAngle);
-      box(0,.071,0,len,.135,1.65,0x625741);
-      for(const a of [-1,1])box(0,.1,a*.85,len+.15,.19,.11,0x998876);
-      for(let j=0;j<len/.32;j++){
-        const x=j*.32-len*.5,y=.25+r()*.25;
-        add(leaf,x,y*.53,-t*.35,.48,y,.6,r()>.5?0x567835:0x446332,r()*.34);
-        add(leaf,x,.23,t*.38,.37,.22,.41,r()>.5?0x698936:0x819849);
-        for(let k=0;k<3;k++){
-          const h=r()*.18+.43;
-          add(petal,x+r()*.38,h,t*(.14+.52*r()),.095,.106,.092,[0xe59146,0xc45979,0xffdec3,0x9f89d9][(k+Math.floor(j/6))%4]);
-        }
-      }
-    }
-    place(...plant(s*8,t*16),gardenAngle+s*pi/2);
-    for(const a of [-.95,.95]){
-      box(a,.24,0,.12,.48,.64,iron);box(a,.71,.3,.085,.68,.076,iron);
-      box(a,.66,0,.087,.069,.62,iron);
-    }
-    for(let j=0;j<5;j++){
-      box(0,.47,.12*j-.25,2.39,.08,.11,0x996037);
-      box(0,.62+j*.103,.28,2.39,.088,.071,0x9c603d);
-    }
-    obstacle(0,0,2.4,.68,.86);
-    const p=plant(s*4,t*5);place(...p,gardenAngle);
-    add(rod,0,.44,0,.29,.88,.29,0x324244);add(rod,0,.91,0,.33,.08,.33,iron);
-    add(rod,0,.75,0,.3,.045,.3,0xba9951);obstacle(0,0,.5,.5,1);
+    const corner=a=>[s*(halfX-4+4*Math.cos(a)),t*(halfZ-4+4*Math.sin(a))];
+    for(let j=0;j<7;j++)fence(corner(j*pi/14),corner((j+1)*pi/14));
   }
-  finish('Flower borders and benches',79);
+  finish('Abercromby Square · five garden gates and railings',156);
+  group.add(gardenDetails(T,buildings,plant,gardenAngle,curve,gates));
   return group;
 }

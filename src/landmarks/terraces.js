@@ -63,7 +63,7 @@ function finishAtlas(T,rand){
     fill(6,123,116,8,trim);fill(8,132,113,4,'#10151748');fill(8,9,113,12,'#1e242a66');
     c.restore();
   }
-  const names=['Abercromby Square','European Studies','Archive Studies','Bedford Street South','School of the Arts'];
+  const names=['Abercromby Square','European Studies','Archive Studies','Abercromby Square','School of the Arts'];
   const plaques=names.map((name,j)=>{
     const x=(j%3)*336,y=768+Math.floor(j/3)*128;
     fill(x,y,336,128,'#132c4e');fill(x+17,y+66,302,2,'#c4a97b');
@@ -180,7 +180,7 @@ export default function terraces(T,data,buildings){
       for(let j=0;j<7;j++)piece(bush,u+.24*Math.sin(j),1.08+rand()*.17,1.03+.23*Math.cos(j),.36,.34,.38,j%2?0x628c39:0x547c37);
     }
   }
-  function roof(h,sections,tint){
+  function roof(h,stacks,tint){
     const run=6.2,rise=2.37,length=Math.hypot(run,rise),angle=Math.atan2(run,rise);
     const tiles=Math.round(L/4);
     for(let j=0;j<tiles;j++){
@@ -199,8 +199,7 @@ export default function terraces(T,data,buildings){
         piece(geo,x,h,a===0?0:-run*2,1,1,1,tint,atlas.brick,0,a);
       }
     }
-    for(let j=0;j<sections;j++){
-      const x=(j+.13)*L/sections;
+    for(const x of stacks){
       box(x,h+1.9,-5.23,.74,3.8,2.18,tint,atlas.brick);
       box(x,h+3.8,-5.23,.91,.23,2.39,plinth);
       for(let k=-2;k<=2;k++){
@@ -237,19 +236,34 @@ export default function terraces(T,data,buildings){
     const flags=Math.round(L/4),unitLength=L/flags;
     for(let j=0;j<flags;j++)for(let k=0;k<4;k++)
       plane((j+.5)*unitLength,.014,k+.5,unitLength,1,0xffffff,atlas.paving,0,-Math.PI/2);
-    const sections=[5,3,2,7,6][k],span=L/sections,pitch=span/3;
-    let railStart=0;
-    for(let step=0;step<sections;step++){
-      const start=span*step,end=start+span,mid=(step+.5)*span;
-      const d=step%3===0?1:step%3===1?0:2,door=start+(d+.5)*pitch;
-      const porch=d===1||step===sections-1;
+    // The viewer looks east on Bedford St and north on the south side.
+    // Each house records bay count, entrance index, porch and balcony type.
+    const houses=[
+      [[3,2,0,1],[3,0,0,1],[3,1,1,1],[3,1,0,1],[4,3,0,1],[5,2,1,1]],
+      [[4,3],[4,0],[3,1,1]],
+      [[7,1,0,1]],
+      [[2,-1,0,1],[3,2,0,1],[3,0,0,2],[3,2,0,1],[5,2,1,1],[3,2,0,2],[3,0],[5,3,0,2]],
+      [[4,1,1,1],[4,3,0,1],[4,0,0,1],[3,1,1,1],[7,3,1,1]]
+    ][k];
+    const pitch=L/houses.reduce((n,h)=>n+h[0],0),stacks=[];
+    let railStart=0,start=0;
+    for(const [step,[count,d,porch,balcony]] of houses.entries()){
+      const span=count*pitch,end=start+span,mid=(start+end)/2,door=start+(d+.5)*pitch;
+      stacks.push(start+.88);
+      const stucco=k===3&&step===2;
       const hue=step%2?tint:tint-0x060707;
-      masonry(start,end,4.22,H,hue);
-      masonry(start,door-.83,-.18,4.22,hue);
-      masonry(door+.83,end,-.18,4.22,hue);
-      box((door-.83+start)/2,.975,.042,door-.83-start,.22,.19,stone);
-      box((door+.83+end)/2,.975,.042,end-door-.83,.22,.19,stone);
-      for(let j=0;j<3;j++){
+      function wall(a,b,y,h){
+        if(stucco)plane((a+b)/2,(h+y)/2,0,b-a,h-y,0xe3dbcb);
+        else masonry(a,b,y,h,hue);
+      }
+      wall(start,end,4.22,H);
+      const spans=d<0?[[start,end]]:[[start,door-.83],[door+.83,end]];
+      for(const [a,b] of spans){
+        wall(a,b,-.18,4.22);
+        box((a+b)/2,.975,.042,b-a,.22,.19,stone);
+        if(stucco)for(let j=0;j<12;j++)box((a+b)/2,1.1+j*.32,.018,b-a,.018,.018,0xb6ac9f);
+      }
+      for(let j=0;j<count;j++){
         const x=start+(j+.5)*pitch,variant=k===4?4:0;
         if(j!==d){
           sash(x,2.9,2.38,1.31,variant,true);
@@ -257,12 +271,16 @@ export default function terraces(T,data,buildings){
         }
         sash(x,6.72,2.71,1.38,variant,true);
         sash(x,10.06,1.75,1.27,variant,true);
+        if(balcony===2&&j<3){
+          box(x,4.96,.328,1.97,.19,.83,stone);
+          railing(x-.93,x+.93,true);
+        }
       }
-      if(k===4||step===Math.floor(sections/2)){
+      if(balcony===1){
         box(mid,4.96,.328,span-.29,.19,.83,stone);
         railing(start+.22,end-.22,true);
       }
-      if(porch&&d===1){
+      if(porch&&d===Math.floor(count/2)){
         for(const side of [-1,1]){
           box(door+side*.807,6.75,.12,.16,3.1,.24,trim);
           box(door+side*.47,8.55,.156,1.12,.121,.29,trim,atlas.white,0,0,-side*.42);
@@ -272,14 +290,17 @@ export default function terraces(T,data,buildings){
         box(start,H/2,.18,.087,H,.088,black);
         for(let j=0;j<4;j++)box(start,1.9+j*2.9,.185,.14,.09,.155,plinth);
       }
-      portal(door,k,porch,step===Math.floor(sections/2));
-      railing(railStart,door-.95);railStart=door+.95;
+      if(d>=0){
+        portal(door,k,porch,step===Math.floor(houses.length/2));
+        railing(railStart,door-.95);railStart=door+.95;
+      }
+      start=end;
     }
     railing(railStart,L);
     for(const [y,h,depth,c] of [[4.82,.12,.29,stone],[9.06,.13,.26,trim],[H-.43,.38,.26,stone],[H-.17,.14,.53,trim],[H,.19,.72,stone]])
       box(L/2,y,.049,L,h,depth,c);
-    roof(H,sections,tint);
-    if(k===0||k===3)for(const side of [-1,1]){
+    roof(H,stacks,tint);
+    if(k===0||k===4)for(const side of [-1,1]){
       const x=L/2+side*2.3;
       box(x,H+1.22,-3,1.65,1.58,2.76,0x646a70);
       plane(x,H+1.34,-1.59,1.41,1.11,0xf4f2ec,atlas.sash[4]);

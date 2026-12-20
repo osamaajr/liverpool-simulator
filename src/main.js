@@ -69,7 +69,7 @@ async function start(){
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const decor=details(data,buildings,custom,[alsopCut.ring,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,trees:toPts([...data.trees,...decor.planted,...grove,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const trees=buildTrees({...data,matureTrees:grove,trees:toPts([...data.trees,...decor.planted,...grove,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);

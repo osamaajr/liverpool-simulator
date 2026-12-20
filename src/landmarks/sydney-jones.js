@@ -5,9 +5,10 @@ import {surface} from '../garden.js';
 import {rng} from '../geom.js';
 
 // Library Plaza coordinates in metres, with +z running south down Chatham St.
-const plaza=line([200.6,443],[199.6+70.2,449.6]);
+const plaza=line([200.6,443],[270.8,449.6]); // normal to the 70.5 m west elevation
 export const libraryPaving=[[0,0],[24,0],[24,17],[19,17],[18,64],[-9,64],[-9,0]].flatMap(p=>plaza.xy(...p));
 export const libraryTrees=[14,21,28,35,42,49,56].flatMap(z=>plaza.xy(-5.4,z));
+const cos=Math.cos(plaza.angle),sin=Math.sin(plaza.angle);
 const deck=1.14,lower=.36,head=8.5,tread=.355,steps=6,foot=head+steps*tread;
 const ramp=z=>deck-(deck-lower)*Math.max(0,Math.min(1,(z-head)/16));
 const approach=z=>lower*Math.max(0,Math.min(1,(60-z)/8));
@@ -15,13 +16,12 @@ const stairs=z=>deck-(deck-lower)/steps*Math.max(0,Math.min(steps,Math.ceil((z-h
 const edgeStep=x=>Math.min(lower,Math.max(0,.12*Math.ceil((x+.99)/.33)));
 export function libraryFloor(u,v){
   if(u<190||u>228||v<442||v>506)return 0;
-  const a=plaza.angle,x=(u-200.6)*Math.cos(a)-(v-443)*Math.sin(a),
-    z=(u-200.6)*Math.sin(a)+(v-443)*Math.cos(a);
+  const x=(u-200.6)*cos-(v-443)*sin,z=(u-200.6)*sin+(v-443)*cos;
   if(z<-.55||z>60||x<-.99||x>22.6)return 0;
   if(z<=head&&x>=1.1)return deck;
   if(z<foot&&x>=8.6&&x<=16.5)return stairs(z);
   if(x>=16.5&&x<=19.05&&z<=24.5)return ramp(z);
-  if(z<head||x>19.05&&z>16)return 0;
+  if(z<head||x>19.05)return 0;
   return Math.min(edgeStep(x),approach(z));
 }
 
@@ -36,6 +36,7 @@ export function sydneyJones(T,buildings,ring){
   board.globalCompositeOperation='source-over';board.textBaseline='middle';
   board.font='bold 68px Georgia';board.fillText('S Y D N E Y   J O N E S',9,327,992);
   board.fillText('L I B R A R Y',9,418,716);
+  board.font='bold 37px Arial';board.fillText('The Library Café',12,491,421);
   const lettering=new T.MeshLambertMaterial({map:artSet.texture(board),alphaTest:.37,vertexColors:true});
   const plane=new T.PlaneGeometry();
   function pane(x,y,z,w,h,tint=0xdbe5ec){
@@ -93,6 +94,15 @@ export function sydneyJones(T,buildings,ring){
           box(23.17+s*1.79,10.16,.687,.076,7.2,.047,stone);
           box(23.17,10.16+s*3.6,.689,3.66,.079,.048,stone);
         }
+        solid(plane,6.52,3.05,.293,2.62,.408,1,chalk,lettering,[0,.003,.43,.091]);
+        // Double-height study windows under the cantilever, with aluminium transoms.
+        for(let j=0;j<8;j++){
+          const x=(j+.5)*w/8;
+          if(Math.abs(x-12.67)<2.44)continue;
+          box(x,2.52,.217,w/8-.12,.065,.064,metal);
+          box(x,3.42,.219,.059,4.55,.076,metal);
+          box(x,1.26,.23,w/8-.15,.196,.096,metal);
+        }
         box(12.67,2.95,.29,4.64,3.64,.21,metal);
         face(12.67,2.94,.405,4.43,3.47,art.lobby);
         for(const s of [-1,1]){
@@ -107,7 +117,10 @@ export function sydneyJones(T,buildings,ring){
       const count=Math.ceil(w/1.54);
       for(let j=0;j<count;j++){
         const x=(j+.5)*w/count;
-        pane(x,6.57,.058,w/count-.038,13.05,0x98b4c1);
+        for(let k=0;k<4;k++){
+          const bottom=[.045,4.83,8.74,12.74][k],top=[4.8,8.7,12.7,13.18][k];
+          pane(x,(bottom+top)/2,.058,w/count-.038,top-bottom,k%2?0x829dac:0xa8bfc8);
+        }
         for(const y of [4.84,8.77,12.77])box(x,y,.138,w/count,.23,.08,0x974838);
       }
       if(i===11){
@@ -151,6 +164,16 @@ export function sydneyJones(T,buildings,ring){
         for(const x of [m-12,m+12])box(x,15.28,-4,5.14,2.86,6.7,0x785146,brick);
       }
     }
+  }
+  // West light wells and the rail along the library side of Chatham Street.
+  const shrub=new T.IcosahedronGeometry(1);
+  orient(line(ring[2],ring[1]));
+  for(const [start,end] of [[1.5,15.9],[30.1,69.4]]){
+    const len=end-start,n=Math.ceil(len/.175);
+    for(let j=0;j<=n;j++)box(start+len*j/n,.477,3.33,.031,.934,.031,iron);
+    for(const h of [.17,.834])box((start+end)/2,h,3.33,len,.054,.069,iron);
+    obstacle((start+end)/2,3.33,len,.067,.96);
+    for(let i=0;i<len/1.1;i++)solid(shrub,start+i*1.1,.364,2.1,.82,.53+r()*.49,.82,0x73914d,artSet.shrub);
   }
   orient(plaza);
   for(const z of [-17,-51]){
@@ -217,7 +240,7 @@ export function sydneyJones(T,buildings,ring){
   }
   parapet(4.79,head,7.38,0);parapet(1.12,4.25,8.5,pi/2);
   parapet(20.84,head,3.52,0);parapet(22.57,4.25,8.5,pi/2);
-  box(4.6,.464,9.08,6.99,.69,.87,stone);
+  box(4.6,.577,9.08,6.99,.464,.87,stone);
   obstacle(4.6,9.08,7,.87,.83);
   for(let i=0;i<42;i++){
     solid(leaf,1.28+i*.16,.814,9.09,1,.9,1.4,0x547443);
@@ -228,9 +251,9 @@ export function sydneyJones(T,buildings,ring){
     post(.66,.86,z,.124,1.06,iron);post(.66,1.34,z,.132,.137,chalk);
     obstacle(.66,z,.26,.26,1.45);
   }
-  for(const z of [12.4,32.2,53.2]){
-    post(5.21,3.53,z,.069,6.45,metal);post(5.21,6.8,z,.64,.086,grey);
-    post(5.21,6.713,z,.38,.093,0xfff2cd);obstacle(5.21,z,.16,.16,6.9);
+  for(const z of [11.9,32.2,53.2]){
+    post(3.45,3.53,z,.069,6.45,metal);post(3.45,6.8,z,.64,.086,grey);
+    post(3.45,6.713,z,.38,.093,0xfff2cd);obstacle(3.45,z,.16,.16,6.9);
   }
   const cycle=bicycle(T,model);
   for(let j=0;j<8;j++){
@@ -249,6 +272,10 @@ export function sydneyJones(T,buildings,ring){
     obstacle(14.14,z,9.15,8.41,.65);
     for(let i=0;i<100;i++)solid(leaf,10+r()*8.3,.68,z-3.91+r()*7.8,1.4,r()*1.3,1.8,i%2?0x72834a:0xa09656);
   }
+  // A continuous low kerb separates the grass from the sloping access route.
+  for(const x of [16.52,19.02])local(x-.055,24.5,pi/2,()=>{
+    profile([[0,lower],[16,deck],[16,deck+.096],[0,lower+.096]],0,.11,grey);
+  });
   finish('Sydney Jones · Chatham Street plaza',165);
   return model.root;
 }

@@ -158,6 +158,8 @@ export function buildTrees(data, heightAt, buildings, ground) {
     else if (a.k === 'park' || (a.k === 'grass' && data.trees.length === 0)) scatter(a.rings.map(toPts), 13, 0.25, 0.1);
   }
 
+  // The surveyed garden has mature broadleaf trees planted around its perimeter.
+  const mature=new Map(toPts(data.matureTrees??[]));
   // one InstancedMesh per prototype per cell
   const protos = [0,1].map(k=>[prototypes(k,true),prototypes(k,false)]);
   const material=new THREE.MeshLambertMaterial({map:treeAtlas(),vertexColors:true,alphaTest:.43});
@@ -165,7 +167,7 @@ export function buildTrees(data, heightAt, buildings, ground) {
   for (const p of pts) {
     const k = `${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)}`;
     if (!cells.has(k)) cells.set(k, [[], []]);
-    cells.get(k)[p[2]].push(p);
+    cells.get(k)[mature.get(p[0])===p[1]?0:p[2]].push(p);
   }
   const group = new THREE.Group(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
   const crowns=[0xffffff,0xfefbdf,0xe0efd1,0xf6fff7].map(c=>new THREE.Color(c)),conifer=new THREE.Color(0xe6fff9);
@@ -174,7 +176,7 @@ export function buildTrees(data, heightAt, buildings, ground) {
     if (!list.length) return;
     const mesh = new THREE.InstancedMesh(protos[kind][0], material, list.length);
     list.forEach(([x, z], i) => {
-      const s = 0.75 + r() * 0.55;
+      const s = mature.get(x)===z ? 1.46+r()*.63 : .75+r()*.55;
       q.setFromAxisAngle(up, r() * Math.PI * 2);
       m4.compose(new THREE.Vector3(x, heightAt(x, z) - 0.15, z), q, new THREE.Vector3(s, s * (0.9 + r() * 0.25), s));
       mesh.setMatrixAt(i,m4);

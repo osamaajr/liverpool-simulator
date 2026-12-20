@@ -24,8 +24,8 @@ export const stops=[
  ['502 Teaching Hub',58,230,.08,.07,'lecture theatres'],
  ['Sports and Fitness Centre',47,232,3.22,.13,'gym'],
  ['School of Architecture',82,281,-1.76,.1],
- ['Abercromby Square',144,387,pi-.48,.065,'garden gazebo Georgian houses'],
- ['Sydney Jones Library',213,459,0,.15],
+ ['Abercromby Square',140.7,385,pi-.084,.065,'Abercrombie Square garden gazebo Georgian houses'],
+ ['Sydney Jones Library',210.75,460.1,-.096,.15,'SJL Sidney Jones entrance library cafe'],
  ['Yoko Ono Lennon Centre',329,405,1.83,.16,'Tung Auditorium'],
  ['Law and Social Justice',201,517,1.57,.13],
  ['Management School',271,509,pi-.5,.14,'ULMS'],
@@ -34,6 +34,11 @@ export const stops=[
 ];
 // Additional landmarks use small points on the map and full directory entries.
 const more=[
+ ['Library Plaza',202,480,-.34,.14,'Sydney Jones Grove Wing Chatham Street'],
+ ['Sydney Jones · ramp',215.55,472,-.095,.085,'step free Abercromby Wing'],
+ ['Abercromby Square · west gate',80,397.4,-1.655,.055,'Bedford Street South rose garden'],
+ ['Abercromby Square · east lawn',175,406,1.485,.09,'garden gazebo'],
+ ['Abercromby Square · south gate',135.6,444.5,-.084,.06,'park'],
  ['Guild Entrance',105.52,141.7,1.09,.198,'University Place Bedford'],
  ['Robert Robinson & Donnan Laboratories',303,198,-1.57,.21],
  ['Stephenson Institute',215.87,188.84,1.481,.11,'renewable energy SIRE sustainability'],
