@@ -44,8 +44,45 @@ try {
   await page.keyboard.press('r');
   const [, startX, startZ] = stops.find(([label]) => label === 'The Quadrangle');
   await checkLocation(startX, startZ);
+  // Exercise the actual merged furniture and scooter instances in the offline build.
+  const interactions=await page.evaluate(()=>{
+    const p=window.toolkit.player;
+    const key=(code,type='keydown',repeat=false)=>dispatchEvent(new KeyboardEvent(type,{code,repeat}));
+    const toggle=()=>{
+      key('KeyE');
+      key('KeyE','keydown',true);
+      key('KeyE','keyup');
+      p.update(1/60);
+    };
+    p.go(60.35,-14.15); // Ashton Street study counter
+    const approach=p.pos.clone();
+    toggle();
+    const seated=p.state.activity;
+    toggle();
+    const returned=p.pos.distanceTo(approach);
+    p.go(-47.89,72.67); // north end of the west scooter row
+    p.look(0);
+    toggle();
+    const start=p.pos.clone();
+    key('KeyW');
+    for(let i=0;i<60;i++)p.update(1/60);
+    key('KeyW','keyup');
+    const travelled=start.distanceTo(p.pos);
+    toggle();
+    const parked=p.prompt;
+    toggle();
+    const remounted=p.state.activity;
+    p.go(0,0);
+    return {seated,returned,travelled,parked,remounted,reset:p.state.activity};
+  });
+  assert.equal(interactions.seated,'stool');
+  assert.ok(interactions.returned<.01);
+  assert.ok(interactions.travelled>6 && interactions.travelled<=9);
+  assert.equal(interactions.parked,'Ride scooter');
+  assert.equal(interactions.remounted,'scooter');
+  assert.equal(interactions.reset,null);
   assert.deepEqual(errors, []);
-  console.log('Startup, rendering, map travel and reset passed.');
+  console.log('Startup, rendering, map travel, reset, seating and scooter controls passed.');
 } finally {
   await browser.close();
 }
