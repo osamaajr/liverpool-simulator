@@ -1,3 +1,4 @@
+import {studyGarden} from './ashton-study.js';
 import {line} from './exterior.js';
 import {rng} from '../geom.js';
 
@@ -76,7 +77,7 @@ export function plaza(T,model,{art,shrub,decals}){
     post(x,.991,z,.063,.033,0x66706f);obstacle(x,z,.137,.137,1.016);
   }
   lamp(64.31,35.58,road.angle,true);
-  lamp(62.42,16.41,-.14);lamp(69.89,3.33,pi);lamp(61.09,-15.23,0);
+  lamp(62.42,16.41,-.14);lamp(69.89,3.33,pi);lamp(59.48,-15.23,0);
   lamp(93.36,42.277,pi/2);lamp(117.55,40.159,pi/2);
   const leaf=new T.IcosahedronGeometry(1);
   function bed(x,z,len,w,h,yaw){
@@ -94,9 +95,8 @@ export function plaza(T,model,{art,shrub,decals}){
   }
   bed(61.889,11.966,6.99,2.261,1.114,1.509);
   bed(67.881,6.29,6.75,2.365,.942,1.54);
-  bed(60.603,-10.202,4.999,1.892,1.05,1.462);
-  bed(59.146,-19.71,5.456,1.942,1.154,1.496);
-  for(const [x,z,a] of [[63.51,11.15,-1.63],[66.184,5.988,1.531],[62.293,-9.924,-1.66]]){
+  studyGarden(T,model,{shrub});
+  for(const [x,z,a] of [[63.51,11.15,-1.63],[66.184,5.988,1.531]]){
     local(x,z,a,()=>{
       for(const s of [-1,1]){
         box(s*.813,.334,-.219,.071,.668,.071,0x26876b);

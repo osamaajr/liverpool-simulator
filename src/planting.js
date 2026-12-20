@@ -98,7 +98,7 @@ export function planting(group,floor,part,obstacle) {
 export function avenue(buildings,extra=[]){
   return broadleafTrees(buildings,[[-64,59,.81],
     [-95,78,.99],
-    [60.7,-11,.74],[59.2,-20,.78],[62,12,.97],[67.82,6.55,.92],...extra]);
+    [62,12,.97],[67.82,6.55,.92],...extra]);
 }
 
 export function broadleafTrees(buildings,placements){

@@ -6,7 +6,7 @@ import {rng} from '../geom.js';
 // strip of grass between the library and Electrical Engineering.
 export function cohenCourt(T,model,materials,ring){
   const {local,orient,box,post,rod,solid,contact,obstacle}=model;
-  const {shrub,panes}=materials;
+  const {panes}=materials;
   const rand=rng(121),pi=Math.PI,steel=0x616f78,black=0x21282c,silver=0xbcc2bf;
   const cycle=bicycle(T,model);
   const hoop=new T.TorusGeometry(.363,.028,5,14,pi).rotateY(pi/2);
@@ -81,35 +81,4 @@ export function cohenCourt(T,model,materials,ring){
     obstacle(0,0,8.032,2.82,2.59);
   });
   model.finish('Harold Cohen Library · cycle parking',107);
-
-  // Keep the middle passage clear from the Ashton arch to the library doors.
-  const front=line(ring[3],ring[2]);
-  orient(front);
-  const leaf=new T.IcosahedronGeometry(1,1);
-  for(const s of [-1,1])local(front.len/2+s*8.37,10.77,0,()=>{
-    box(0,.208,0,3.59,.399,1.44,0x564c43);
-    box(0,.396,0,3.68,.093,1.52,0x7b7467);
-    box(0,.443,0,3.49,.039,1.31,0x473424);
-    for(let i=0;i<68;i++){
-      const x=(rand()-.5)*3.2,z=(rand()-.5)*.978;
-      solid(leaf,x,.554+rand()*.102,z,.31,.22+rand()*.21,.262,0x99b37b,shrub);
-    }
-    contact(0,.032,-.964,3.92,2.127);
-    obstacle(0,0,3.65,1.478,.927);
-    post(0,1.703,0,.088,3.388,0x634e3d);
-    obstacle(0,0,.194,.194,4.53);
-    for(let i=0;i<9;i++){
-      const x=Math.sin(i*2.4)*.528,z=Math.cos(i*2.4)*.566,y=3.27+i*.222;
-      rod(0,y-1.47,0,x,y,z,.037,0x604b3b);
-      solid(leaf,x,y,z,.62+rand()*.186,.985,.694,i%2?0xb4c887:0x9eb778,shrub);
-    }
-    for(const a of [-.818,.818]){
-      for(const z of [-1.1,-.794])box(a,.246,z,.068,.464,.062,0x335747);
-      rod(a,.297,-.813,a,.916,-.747,.029,black);
-    }
-    for(let j=0;j<5;j++)box(0,.488,-.806-.093*j,2.17,.061,.081,0x98704a);
-    for(let j=0;j<3;j++)box(0,.642+j*.116,-.785,2.17,.094,.063,0x96663f);
-    obstacle(0,-1.007,2.176,.458,.947);
-  });
-  model.finish('Harold Cohen Library · trees and seating',147);
 }
