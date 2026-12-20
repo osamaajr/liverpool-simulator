@@ -2,6 +2,14 @@ import {exterior} from './exterior.js';
 import {pleasantArt} from './pleasant-art.js';
 import {court,stop,reception,offices,returnWall,brewDepth,brewWidth,brewOutline,tower} from './mount-pleasant.js';
 
+// Dimensions in metres, in the frame of the kerb. The last row ends
+// short of the brickwork, leaving a continuous path around the terrace.
+export const brewTables=[
+  [4.94,1.22,1.49],[7.41,1.4,1.64],[11.52,1.2,1.34,3],
+  [4.22,-.95,.15],[6.64,-.9,1.34,3],[9.06,-1.17,1.61],[11.64,-1.02,1.67],[14.53,-1.12,-.24],
+  [5.87,-3.53,1.61],[8.82,-3.47,1.48,3],[11.31,-3.46,1.53],[13.77,-3.63,1.29]
+];
+
 export function unionBrew(T,buildings,guild){
   const materials=pleasantArt(T),{art,brick,mirror}=materials;
   const {sit,root,orient,local,finish,solid,box,face,post,rod,contact,overhang,obstacle}=exterior(T,buildings,materials);
@@ -199,14 +207,7 @@ export function unionBrew(T,buildings,guild){
     sit(0,.471,.59,0,0,'table');
     contact(0,.035,.375,.417,.426);
   }
-  // Dimensions in metres, in the frame of the kerb. The last row ends
-  // short of the brickwork, leaving a continuous path around the terrace.
-  const tables=[
-    [4.94,1.22,1.49],[7.41,1.4,1.64],[11.52,1.2,1.34,3],
-    [4.22,-.95,.15],[6.64,-.9,1.34,3],[9.06,-1.17,1.61],[11.64,-1.02,1.67],[14.53,-1.12,-.24],
-    [5.87,-3.53,1.61],[8.82,-3.47,1.48,3],[11.31,-3.46,1.53],[13.77,-3.63,1.29]
-  ];
-  for(const [x,z,turn,count=2] of tables)local(x,z,turn,()=>{
+  for(const [x,z,turn,count=2] of brewTables)local(x,z,turn,()=>{
     solid(top,0,.758,0,.326,.031,.326,gold);
     post(0,.405,0,.036,.714,gold);
     for(const a of [0,pi/2])local(0,0,a,()=>box(0,.052,0,.492,.053,.049,gold));
