@@ -34,8 +34,14 @@ export function plaza(T,model,{art,shrub,decals}){
       obstacle(0,0,.282,.282,7.61);
     });
   }
-  function sign(x,z,i){
-    local(x,z,-.157+i*.12,()=>{
+  // The three parallel display blades sit behind the bollards. Keep the
+  // broad faces towards Brownlow Hill traffic and the thin edges towards
+  // the crossing. Rotate the plinth, shadow and collision with each blade.
+  const road=line([50.8,50.9],[112.9,45.7]);
+  const bollards=[58.65,61.53,62.87,64.27,65.74];
+  function sign(x,i){
+    const z=41.01-(x-bollards[0])*Math.tan(road.angle);
+    local(x,z,road.angle+pi*.39,()=>{
       box(0,1.585,0,.917,3.169,.143,steel);
       box(0,1.674,0,.864,2.853,.184,0x817c77);
       box(0,.15,0,.782,.28,.21,0x7f8180);
@@ -49,12 +55,12 @@ export function plaza(T,model,{art,shrub,decals}){
   }
   // Start at the gallery and follow the wayfinding blades north.
   model.matrix.identity();
-  sign(59.459,37.791,0);sign(61.489,38.539,1);sign(63.526,39.247,2);
-  local(60.225,40.649,.15,()=>{
-    post(0,1.686,0,.081,3.372,steel);
+  [bollards[0],bollards[1],bollards[3]].forEach(sign);
+  local(61.52,42.05,.15,()=>{
+    post(0,1.866,0,.081,3.732,steel);
     for(const [i,s] of ['University Square','Harold Cohen Library','The Quadrangle','Victoria Gallery'].entries()){
       local(0,0,[-.477,1.56,2.51,3.117][i],()=>{
-        const y=3.214-.193*i;
+        const y=3.574-.193*i;
         box(.735,y,0,1.354,.177,.046,navy);
         post(0,y,0,.105,.138,0xeeeeea);
         for(const side of [1,-1])local(.735,0,side===1?0:pi,()=>{
@@ -64,12 +70,12 @@ export function plaza(T,model,{art,shrub,decals}){
     }
     obstacle(0,0,.207,.217,3.38);
   });
-  for(const x of [58.65,61.53,62.87,64.27,65.74]){
+  for(const x of bollards){
     const z=42.83-(x-61)*.064;
     post(x,.497,z,.062,.954,ink);post(x,.912,z,.064,.053,steel);
     post(x,.991,z,.063,.033,0x66706f);obstacle(x,z,.137,.137,1.016);
   }
-  lamp(63.23,34.371,-.123,true);
+  lamp(64.31,35.58,road.angle,true);
   lamp(62.42,16.41,-.14);lamp(69.89,3.33,pi);lamp(61.09,-15.23,0);
   lamp(93.36,42.277,pi/2);lamp(117.55,40.159,pi/2);
   const leaf=new T.IcosahedronGeometry(1);
@@ -102,7 +108,6 @@ export function plaza(T,model,{art,shrub,decals}){
     });
   }
   // Dotted crossing studs, charcoal blister paving and signalled poles.
-  const road=line([50.8,50.9],[112.9,45.7]);
   orient(road);
   const floor=new T.PlaneGeometry().rotateX(-pi/2);
   for(const side of [-1,1]){
