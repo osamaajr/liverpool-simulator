@@ -180,10 +180,13 @@ export function details(data,buildings,custom,lowerCourts=[]){
           const n=graded?Math.ceil((end-start)/2):1,span=(end-start)/n;
           for(let i=0;i<n;i++)box(start+(i+.5)*span,y,offset,span,h,w,col,false,graded);
         }
-        for(let k=4;k<len-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
+        // The detailed Mount Pleasant kerbs take over at the Hart end.
+        // Stop the generic markings here so they don't cross the bus bay.
+        const reach=p.name==='Mount Pleasant'&&z>148&&Z<148?(148-z)/dz:len;
+        for(let k=4;k<reach-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
         for(const s of [-1,1]){
-          stripe(.3,len-.3,s*p.w/2,.025,.047,.16,0xaca697);
-          stripe(.3,len-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
+          stripe(.3,reach-.3,s*p.w/2,.025,.047,.16,0xaca697);
+          stripe(.3,reach-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
         }
       }
       if(len<18)continue;

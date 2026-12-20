@@ -16,7 +16,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng} from './geom.js';
 import {squareGreen} from './landmarks/university-square.js';
 import {guildId,guildFootprint} from './landmarks/guild.js';
-import {court,reception,guildLocation,street as streetPath,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
+import {court,reception,guildLocation,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
+import {roadPoint,busExtra,pleasantPath,start,end} from './landmarks/pleasant-road.js';
 import {pleasantArt} from './landmarks/pleasant-art.js';
 import {surface} from './garden.js';
 
@@ -66,7 +67,7 @@ export function openPassages(data){
   }),
     // Mask the camera-following grass across paved entrances and courts.
     areas:[{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},...gardenBeds,...medicalPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
-    paths:[...data.paths.flatMap(ashtonPaths),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
+    paths:[...data.paths.flatMap(ashtonPaths).map(pleasantPath),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
   const guild=guildLocation(x,z);
@@ -144,16 +145,14 @@ export function streets(buildings){
   }
   const line=(x,z,w,b,c=cream,y=.049)=>add(new T.PlaneGeometry(w,b).rotateX(-Math.PI/2),c,x,y,z);
   const roadPath=[[-158.6,76.9],[-46.7,62.2],[-9.7,58.3],[30.4,52.8],[50.8,50.9],[112.9,45.7],[193,37.5]];
-  function street(path,main){
+  function brownlow(path){
     for(let i=1;i<path.length;i++){
       const [x,z]=path[i-1],[ex,ez]=path[i],w=Math.hypot(ex-x,ez-z);
       orient(x,z,Math.atan2(z-ez,ex-x));
-      if(main)slab(w/2,0,w+2,22,.014+i*.0005);
-      // The bus lane widens the east edge along the oblique Guild pavement.
-      const extra=!main&&i===4?.61:0;
-      slab(w/2,-extra/2,w+.8,8.25+extra,(main?.031:.024)+i*.00065,true);
+      slab(w/2,0,w+2,22,.014+i*.0005);
+      slab(w/2,0,w+.8,8.25,.031+i*.00065,true);
       // Three lanes past Foundation, narrowing to two beyond the crossing.
-      if(main&&(i===2||i===3)){
+      if(i===2||i===3){
         for(let k=3;k<w-4;k+=6){
           line(k,1.34,2,.105);
           line(k,-1.34,2,.105);
@@ -167,31 +166,22 @@ export function streets(buildings){
           line(w-12.7,.418,.147,.886);
           for(const sign of [-1,1])box(w-12.7+sign*.16,.05,.63,.718,.005,.15,cream,sign*1.05);
         }
-      }else for(let k=3;k<w-2;k+=6)if(main||i>1||k>6)line(k,0,2,.105);
+      }else for(let k=3;k<w-2;k+=6)line(k,0,2,.105);
       for(const s of [-1,1]){
         let left=0,right=w;
-        if(main&&s===1){if(i===4)right-=5;if(i===5)left+=10.68}
-        if(!main&&i===1)left=s<0?10.68:4.32;
-        if(!main&&i===4&&s===1){
-          // Turn the west kerb into the Hart driveway.
-          box((48.5+w)/2,.065,4.18,w-48.5,.121,.2,0xb7b5b2);
-          for(const r of [3.71,3.92])line((w+48.5)/2,r,w-48.5,.082,0xe4bf51);
-          right=42.4;
-        }
-        if(right<=left)continue;
-        const mid=(left+right)/2,edge=s<0?extra:0;
-        box(mid,main?.037:.064,s*(4.18+edge),right-left,main?.068:.12,.2,0xb7b5b2);
-        for(const r of [3.71,3.92])line(mid,s*(r+edge),right-left,.084,0xe4bf51);
-        for(let k=left+1;k<right;k+=1.22)line(k,s*(4.18+edge),.018,.2,0x757475,main?.074:.127);
+        if(s===1){if(i===4)right-=5;if(i===5)left+=10.68}
+        const mid=(left+right)/2;
+        box(mid,.037,s*4.18,right-left,.068,.2,0xb7b5b2);
+        for(const r of [3.71,3.92])line(mid,s*r,right-left,.084,0xe4bf51);
+        for(let k=left+1;k<right;k+=1.22)line(k,s*4.18,.018,.2,0x757475,.074);
         for(let k=left+10;k<right;k+=24){
-          line(k,s*(3.44+edge),.48,.38,0x252831);
-          for(let j=-3;j<4;j++)line(k+j*.06,s*(3.44+edge),.027,.34,metal,.052);
+          line(k,s*3.44,.48,.38,0x252831);
+          for(let j=-3;j<4;j++)line(k+j*.06,s*3.44,.027,.34,metal,.052);
         }
       }
     }
   }
-  street(streetPath,false);
-  street(roadPath,true);
+  brownlow(roadPath);
   // Quarter circle where Brownlow Hill turns into Mount Pleasant. Both
   // kerbs share the same tangent frame at this junction.
   const corner=Math.atan2(5.2,62.1),pivot=10.68;
@@ -212,27 +202,61 @@ export function streets(buildings){
     box(-6.5,.05,0,.203,.095,.323,0xb7b5b2);
     for(const r of [6.76,6.97])line(-r,0,.083,r*Math.PI/64+.006,0xe4bf51);
   }
-  // Mitre the three changes of direction. In particular, avoid a gap
-  // between the double yellows as the outside kerb rounds Reilly.
-  for(let j=1;j<streetPath.length-1;j++){
-    const [x,z]=streetPath[j],prev=streetPath[j-1],next=streetPath[j+1];
-    const a=Math.atan2(prev[1]-z,x-prev[0]),b=Math.atan2(z-next[1],next[0]-x);
-    orient(x,z,(a+b)/2);
-    for(const r of [3.71,3.92,4.18]){
-      const half=Math.abs(r*Math.sin((a-b)/2)),offset=r*Math.cos((a-b)/2);
-      for(const s of [-1,1]){
-        if(r>4)box(0,.063,s*offset,2*half+.11,.122,.204,0xb7b5b2);
-        else line(0,s*offset,2*half+.037,.084,0xe4bf51,.048);
+  // Mount Pleasant. Bend the whole cross-section, including the kerbs and
+  // road markings. Independent rectangles used to leave gaps at the joins.
+  orient(0,0,0);
+  function ribbon(a,b,offset,width,y,height=0){
+    const n=Math.ceil((b-a)*2);
+    const geo=height?new T.BoxGeometry(b-a,height,width,n):
+      new T.PlaneGeometry(b-a,width,n).rotateX(-Math.PI/2);
+    const p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const d=(a+b)/2+p.getX(i),r=offset+p.getZ(i);
+      // Keep both edges of the centre dashes on the original centreline.
+      const [x,z]=roadPoint(d,r-(r< -1?busExtra(d):0));
+      p.setXYZ(i,x,p.getY(i)+y,z);
+    }
+    if(height)geo.computeVertexNormals();
+    return geo;
+  }
+  const strip=(a,b,r,w,y,color,h)=>add(ribbon(a,b,r,w,y,h),color,0,0,0);
+  const carriageway=ribbon(start-.4,end+.4,0,8.25,.027);
+  const {position:roadPos,uv:roadUV}=carriageway.attributes;
+  for(let i=0;i<roadPos.count;i++)roadUV.setXY(i,roadPos.getX(i)*.22,-roadPos.getZ(i)*.22);
+  road.push(carriageway);
+  for(let k=start+9;k<end-2;k+=6)strip(k-1,k+1,0,.105,.049,cream);
+  for(const side of [-1,1]){
+    const left=start+(side<0?10.68:4.32);
+    // Leave the west kerb open across the Hart driveway.
+    for(const [a,b] of side<0?[[left,end]]:[[left,42.4],[48.5,end]]){
+      strip(a,b,side*4.18,.2,.064,0xb7b5b2,.12);
+      for(const r of [3.71,3.92])strip(a,b,side*r,.084,.049,0xe4bf51);
+      for(let k=a+1;k<b;k+=1.22)strip(k-.009,k+.009,side*4.18,.2,.127,0x757475);
+      for(let k=a+10;k<b-1;k+=24){
+        strip(k-.24,k+.24,side*3.44,.38,.049,0x252831);
+        for(let j=-3;j<=3;j++)strip(k+j*.06-.0135,k+j*.06+.0135,side*3.44,.34,.052,metal);
       }
     }
   }
+  // Painted bus cage outside the café. The offsets exclude the bay flare.
+  const yellow=0xe8c770;
+  strip(1.85,20.292,-2.731,2.58,.036,0x904c42);
+  for(let i=0;i<11;i++)strip(2.156+1.65*i,3.126+1.65*i,-1.54,.112,.044,yellow);
+  for(const x of [1.94,20.186])strip(x-.055,x+.055,-2.738,2.421,.044,yellow);
+  const {art,decals}=pleasantArt(T);
+  const mark=ribbon(5.878,10.858,-2.635,1.587,.049);
+  const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
+  for(let j=0;j<uv.count;j++)uv.setXY(j,u+(1-uv.getY(j))*uw,v+uv.getX(j)*vh);
+  const inkColor=new T.Color(yellow),rgb=new Float32Array(uv.count*3);
+  for(let j=0;j<uv.count;j++)inkColor.toArray(rgb,j*3);
+  mark.setAttribute('color',new T.BufferAttribute(rgb,3));
+  group.add(new T.Mesh(mark,decals));
   orient(47.31,70.93,1.487);
   for(const z of [-1.12,-.49]){
     line(0,z,6.087,.613,0x625f5e,.035);
     for(let i=0;i<51;i++)line(i*.118-2.956,z,.034,.606,0x888482,.037);
   }
   orient(48.7,94.2,Math.atan2(-53.8,-32.7));
-  const yellow=0xe8c770;
   slab(45.45,9.84,6.104,11.67,.041,true);
   for(const sign of [-1,1]){
     const x=45.45+sign*3.052;
@@ -243,22 +267,10 @@ export function streets(buildings){
   }
   line(45.451,4.414,5.941,.25,iron,.061);
   for(let j=0;j<71;j++)line(42.53+j*.083,4.414,.022,.224,metal,.067);
-  // Painted bus cage outside the café. Lettering is read from Brownlow Hill.
-  line(11.071,-3.341,18.441,2.58,0x904c42,.036);
-  for(let i=0;i<11;i++)line(2.641+1.65*i,-2.15,.97,.112,yellow,.044);
-  for(const x of [1.94,20.186])line(x,-3.348,.11,2.421,yellow,.044);
-  const {art,decals}=pleasantArt(T),mark=new T.PlaneGeometry(1.587,4.98);
-  const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
-  for(let i=0;i<4;i++)uv.setXY(i,u+uv.getX(i)*uw,v+uv.getY(i)*vh);
-  mark.rotateX(-Math.PI/2).rotateY(-Math.PI/2).translate(8.368,.049,-3.245).applyMatrix4(face);
-  const yellowInk=new T.Color(yellow),rgb=new Float32Array(12);
-  for(let j=0;j<4;j++)yellowInk.toArray(rgb,j*3);
-  mark.setAttribute('color',new T.BufferAttribute(rgb,3));
-  group.add(new T.Mesh(mark,decals));
   for(let j=0;j<15;j++)line(23.54+j*1.672,-2.015,.98,.094);
   for(const x of [23,48.174])for(let j=0;j<3;j++)line(x,-2.217-j*.553,.095,.344);
   // Short spurs, oval lanterns and tapered posts beyond the crossing.
-  for(const [x,z,angle] of [[45.72,65.09,1.5],[46.08,84.74,1.23],[41.89,95.73,1.016],[32.598,110.69,.976],[21.44,127.69,.989],[29.23,136.56,-2.164]]){
+  for(const [x,z,angle] of [[45.72,65.09,1.5],[...roadPoint(-17,4.33),1.43],[...roadPoint(11,4.33),1.15],[32.598,110.69,.976],[21.44,127.69,.989],[29.23,136.56,-2.164]]){
     orient(x,z,angle);
     pole(0,0,7.711,.092,metal);
     pole(0,0,1.273,.125,metal);
