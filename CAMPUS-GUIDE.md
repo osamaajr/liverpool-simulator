@@ -83,6 +83,14 @@ Press **M** and search **502 Teaching Hub**. The [timber entrance](Teaching%20Hu
 
 [View the area from above](Guild%20and%20Sports%20Centre.jpg) or [compare the parking on South Campus](South%20Campus%20Parking.jpg).
 
+## Liverpool School of Architecture
+
+Search **School of Architecture** on the map to face the [new entrance](LSA%20Entrance.jpg) from the Sports Centre. Walk under the projecting studio beside the LSA lettering. The glass doors sit back between the new wing and the [Leverhulme Building](LSA%20Leverhulme.jpg).
+
+Choose **Architecture · north lawn** to see the [gallery terrace](LSA%20North%20Terrace.jpg), then follow the path around the [west corner](LSA%20Corner.jpg). **Architecture · Abercromby Square** takes you to the Georgian frontage.
+
+[View the school from above](LSA%20Aerial.jpg) to compare the [folded roof](LSA%20Roof.jpg) with the [older gallery rooflight](LSA%20Rooflight.jpg).
+
 ## Sydney Jones Library and Abercromby Square
 
 Press **M** and search **Sydney Jones Library** to start at the [main steps](Sydney%20Jones%20Library.jpg). For the [ramp](Sydney%20Jones%20Ramp.jpg), choose **Sydney Jones · ramp**, walk straight up and turn left at the landing towards the doors. Choose **Library Plaza** to see [both wings and the link](Library%20Plaza.jpg).

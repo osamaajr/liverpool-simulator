@@ -25,7 +25,7 @@ export const stops=[
  ['Materials Innovation Factory',226.49,260.64,-1.661,.19,'MIF'],
  ['502 Teaching Hub',94,208.1,1.494,.12,'lecture theatres Guild Teaching Hub 502'],
  ['Sports and Fitness Centre',86,275,1.499,.14,'gym sports centre active liverpool'],
- ['School of Architecture',82,281,-1.76,.1],
+ ['School of Architecture',87,283.1,-1.696,.126,'Liverpool School of Architecture LSA extension Leverhulme'],
  ['Abercromby Square',140.7,385,pi-.084,.065,'Abercrombie Square garden gazebo Georgian houses'],
  ['Sydney Jones Library',210.75,460.1,-.096,.15,'SJL Sidney Jones entrance library cafe'],
  ['Yoko Ono Lennon Centre',329,405,1.83,.16,'Tung Auditorium'],
@@ -36,6 +36,8 @@ export const stops=[
 ];
 // Additional landmarks use small points on the map and full directory entries.
 export const more=[
+ ['Architecture · north lawn',107,233,3.45,.14,'LSA gallery new extension'],
+ ['Architecture · Abercromby Square',111,358,-.081,.16,'Georgian terrace 25'],
  ['Padel courts',124.3,224,.06,.033,'paddle tennis sport'],
  ['Outdoor gym',103,201.8,.54,.04,'calisthenics exercise bars'],
  ['Basketball and table tennis',82,308,.66,.04,'sport hoops ping pong'],

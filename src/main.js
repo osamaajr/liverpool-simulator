@@ -1,3 +1,4 @@
+import {inSchoolCourt} from './landmarks/architecture.js';
 import {libraryFloor,libraryTrees} from './landmarks/sydney-jones.js';
 import {inWalk,walkCuts,walkLevel} from './landmarks/chatham-plan.js';
 import {scienceWalk} from './landmarks/science-walk.js';
@@ -77,7 +78,7 @@ async function start(){
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const decor=details(data,buildings,custom,[alsopCut.ring,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,matureTrees:[...sportsTrees,...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:[...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inSport(x,z)&&!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()]},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const trees=buildTrees({...data,matureTrees:[...sportsTrees,...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:[...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inSchoolCourt(x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()]},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
