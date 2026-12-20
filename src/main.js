@@ -36,6 +36,7 @@ import {paintGround} from './ground.js';
 import {buildBuildings} from './buildings.js';
 import {buildTrees} from './trees.js';
 import {buildSky} from './sky.js';
+import {createCharacterPicker} from './characters.js';
 import {createPlayer} from './player.js';
 import {installDebug} from './debug.js';
 import ashton from './landmarks/ashton.js';
@@ -107,7 +108,8 @@ async function start(){
   const walkingSurface=(x,z,feet)=>z<-60?
     buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
     walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),libraryFloor(x,z),buildings.steps502(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet));
-  const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
+  const avatar=createCharacterPicker(renderer);
+  const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const walkHelp=$('help').textContent;
@@ -134,7 +136,7 @@ async function start(){
   function toggle(show){
     menu=show;player.setActive(!show);document.querySelector('main').hidden=!show;document.querySelector('aside').hidden=show;
     if(show){document.exitPointerLock?.();$('status').textContent=started?'Resume':'Play'}
-    else {started=true;$('play').blur();canvas.requestPointerLock?.()?.catch(()=>{});next=0}
+    else {started=true;document.activeElement?.blur();canvas.requestPointerLock?.()?.catch(()=>{});next=0}
   }
   function openMap(){
     reading=true;
@@ -168,6 +170,7 @@ async function start(){
     else if(menu&&e.code==='Enter'&&e.target!==$('open-map'))toggle(false);
     else if(!menu&&e.code==='Escape')toggle(true);
     else if(!menu&&e.code==='KeyR')reset();
+    else if(!menu&&!player.state.flying&&e.code==='KeyV')avatar.cycle();
     else if(!menu&&localDev&&e.code==='KeyF'){
       player.fly(!player.state.flying);
       next=edgeUntil=0;

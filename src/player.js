@@ -1,11 +1,10 @@
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
-import { createAvatar } from './avatar.js';
 import { inside, closest } from './geom.js';
 
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
-export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
+export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar }) {
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const keys = new Set();
@@ -34,7 +33,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     jumpQueued=false;
   }
 
-  const {rig, pose} = createAvatar();
+  const {rig, pose} = avatar;
   let dragging = false, travel = 0;
   let jumpQueued = false, active = false;
   let cruiseSpeed=12;
