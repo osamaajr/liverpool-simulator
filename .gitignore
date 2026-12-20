@@ -7,3 +7,4 @@ __pycache__/
 /Liverpool Simulator PRD.docx
 ~$*.docx
 .vercel/
+/node_modules/
