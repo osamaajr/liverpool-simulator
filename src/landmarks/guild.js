@@ -1,12 +1,9 @@
-import {guildRooms,roomFloor} from './guild-rooms.js';
-import {guildDoors} from './guild-doors.js';
 import {guildRamp,guildTerrace} from './guild-walk.js';
 import {place,universityPlace} from './university-place.js';
-import {court,reception as west,drum,tower,brewOutline,signWall,retail,passage,pub,walkRise} from './mount-pleasant.js';
+import {court,reception as west,drum,tower,brewOutline,signWall,entrance,pub,walkRise} from './mount-pleasant.js';
 import {universitySquare} from './university-square.js';
 import {unionBrew} from './brew.js';
-import {guildFrontage} from './guild-frontage.js';
-import {guildPassage} from './guild-passage.js';
+import {guildFrontage,closedPair} from './guild-frontage.js';
 import {sphinxGarden} from './sphinx-garden.js';
 import {line,exterior} from './exterior.js';
 import {guildArt} from './guild-art.js';
@@ -22,24 +19,16 @@ const rounded=(x,r,z,span)=>Array.from({length:17},(_,i)=>{
 });
 const L=front.len,port=17.78,bays=[9.12,26.44],R=3.63,back=-1.24,sweep=Math.acos(-back/R);
 const doorPath=[[-4.82,0],[-4.82,2.29],[-1.06,2.29],[-1.06,1.18],[1.06,1.18],[1.06,2.29],[4.82,2.29],[4.82,0]].map(([x,z])=>front.xy(port+x,z));
-// Split the building into two collision polygons on the same wall lines
-// used by the interior. The Street connects the west and east pavements.
+// One solid perimeter for walking, camera collision, map and flight drops.
+// Follow the recessed doors, leaving the exterior decks and ramps outside.
 export function guildFootprint(){
-  const north=[A,...rounded(bays[0],R,back,sweep),...doorPath,...rounded(bays[1],R,back,sweep),
-    B,...tower.map(p=>court.xy(...p)),...brewOutline,west.xy(0,0),
-    ...passage.map(([d,x])=>west.xy(x,-d)),place.xy(0,-2.06),place.xy(0,0)];
-  // Keep the public ground floor out of the solid wings. Glazing, shop
-  // gates and furniture have their own colliders in the walkable rooms.
-  const south=[...passage.slice(7).map(([d,,x])=>west.xy(x,-d)).reverse(),
-    ...[[19.5,-36],[19.5,-50.8],[55,-50.8],[55,-32.8],
-      [retail.side,-32.8],[retail.side,-9.87],[60.31,-9.87],[60.31,-1.42],
-      [pub.right,-1.42],[pub.right,0]].map(p=>west.xy(...p)),F,[86.8,186.5],place.xy(-27.45,-2.06),place.xy(-7.68,-2.06)];
-  const plan=points=>points.flatMap(p=>west.xy(...p));
-  const lobby=plan([...passage.slice(0,4).map(([d,,x])=>[x,-d]).reverse(),
-    ...signWall,[15.55,0],[15.55,-8],[18.72,-11.6]]);
-  const services=plan([[36.6,0],[36.6,-12],[retail.link,-12],[retail.link,-2],
-    [retail.side,-2],[retail.side,-1.42],[pub.left,-1.42],[pub.left,0]]);
-  return [north.flat(),south.flat(),lobby,services];
+  const street=[[0,0],[4.95,0],[4.95,entrance.outer],[12.45,entrance.outer],
+    ...signWall,[15.55,0],[pub.door-1.4,0],[pub.door-1.4,.52],
+    [pub.door+1.4,.52],[pub.door+1.4,0]];
+  const outline=[A,...rounded(bays[0],R,back,sweep),...doorPath,...rounded(bays[1],R,back,sweep),
+    B,...tower.map(p=>court.xy(...p)),...brewOutline,...street.map(p=>west.xy(...p)),
+    F,[86.8,186.5],place.xy(-27.45,-2.06),place.xy(0,-2.06),place.xy(0,0)];
+  return [outline.flat()];
 }
 export default function guild(T,buildings){
   const materials=guildArt(T),{paint,brick,timber,art,decals,soft}=materials;
@@ -47,7 +36,6 @@ export default function guild(T,buildings){
   const masonry=0xa45e49,darkBrick=0x864636,soot=0x6d3b33,cream=0xe7dcc6,
     stone=0xbeb19d,ivory=0xf5f2e8,shadow=0x65584d,iron=0x24282b,steel=0x989fa1,black=0x131e27;
   const model=exterior(T,buildings,materials);
-  const pair=guildDoors(T,buildings,model,materials);
   const {root,matrix,orient,local,finish,solid,box,piece,face,full,overhang,contact,
     glass,label,rod,post,ellipse,arc,sit,obstacle,profile,slab}=model;
   const v=new T.Vector3();
@@ -463,15 +451,6 @@ export default function guild(T,buildings){
   function entrance(){
     orient(west);
     guildFrontage(T,model,materials,rail);
-    guildPassage(T,model,materials);
-    guildRooms(T,model,materials,pair);
-    // The surface below street level belongs to the terrain cut. Continue
-    // the same profile above ground until it meets the opposite landing.
-    const inv=matrix.clone().invert();
-    floors.push((x,z)=>{
-      v.set(x,0,z).applyMatrix4(inv);
-      return roomFloor(v.x,-v.z);
-    });
   }
   function placeEntrance(){
     orient(place);
@@ -529,7 +508,7 @@ export default function guild(T,buildings){
     box(-10.5,.64,3.08,1.15,rise,.58,0xa46a4d,timber);
     rail(-11.04,2.78,-10.96,4.68,rise,rise,1.06,steel,1.2);
     local(-11.04,2.78,-1.529,()=>glass(.95,1.81,0,1.83,.91));
-    // Fixed sidelights flank the moving entrance pair.
+    closedPair(model,art,-3.84,-1.96,rise,2.16,2.4);
     for(const side of [-1,1]){
       const x=-3.84+side*2.36;
       box(x,2.86,-1.96,2.62,3.2,.19,0x946e4b,timber);

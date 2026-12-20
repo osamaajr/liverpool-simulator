@@ -3,7 +3,7 @@ import {retail,retailHeight,shopDepth} from './mount-pleasant.js';
 // Mount Pleasant stationing. Depth into the Guild is negative local Z.
 export function guildShop(m,{art,timber,lights}){
   const {box,local,post,piece,glass,face,obstacle,sit,finish}=m;
-  const {front,back,gates,link,side}=retail;
+  const {back,gates,link,side}=retail;
   const ink=0x273336,white=0xf1eee5,oak=0xd6ad79,green=0x136453,metal=0x9ca9ad;
   const floor=-shopDepth;
   function wall(x,z,w,d,colour=white){
@@ -52,19 +52,7 @@ export function guildShop(m,{art,timber,lights}){
     box(x,2.83,-6,.24,.065,11.8,metal);
     box(x,2.79,-6,.16,.028,11.6,0xfff8db,lights);
   }
-  // Open street doors, with sidelights and overhead automatic operator.
-  for(const s of [-1,1]){
-    const x=front+s*.995;
-    glass(x,.72,.04,.39,2.42);
-    box(x,.62,.09,.4,.054,.04,white);
-    obstacle(x,.04,.4,.11,2.43,floor);
-    for(const dx of [.8,1.2])box(front+s*dx,.97,.055,.054,2.96,.14,metal);
-  }
-  box(front,2.28,.04,2.44,.75,.22,green);
-  box(front,2.67,-.13,2.44,.24,.48,ink);
-  box(front,1.89,.05,.48,.08,.29,ink);
-  face(front,2.26,.162,1.87,.35,art.text('Guild Shop'));
-  box(front,floor+.018,-.61,2.5,.023,1.26,ink);
+  shopFront(m,{art});
   // Fixed glazing between the two 1.50 m security lanes.
   for(const [a,b] of [[18.72,gates[0]-.87],[gates[0]+.87,gates[1]-.87],[gates[1]+.87,36.6]]){
     const n=Math.ceil((b-a)/1.48),w=(b-a)/n;
@@ -165,4 +153,22 @@ export function guildShop(m,{art,timber,lights}){
     for(const t of [-1,1])post(t*1.23,2.73,0,.014,.32,ink);
   });
   finish('Guild Courtyard · shop aisle and Sphinx link');
+}
+
+// Keep the street sign, sidelights and door operator independently of the store.
+export function shopFront({box,face,obstacle},{art}){
+  const front=retail.front,floor=-shopDepth;
+  const ink=0x273336,white=0xf1eee5,green=0x136453,metal=0x9ca9ad;
+  for(const s of [-1,1]){
+    const x=front+s*.995;
+    face(x,.72,.04,.39,2.42,art.glass);
+    box(x,.62,.09,.4,.054,.04,white);
+    obstacle(x,.04,.4,.11,2.43,floor);
+    for(const dx of [.8,1.2])box(front+s*dx,.97,.055,.054,2.96,.14,metal);
+  }
+  box(front,2.28,.04,2.44,.75,.22,green);
+  box(front,2.67,-.13,2.44,.24,.48,ink);
+  box(front,1.89,.05,.48,.08,.29,ink);
+  face(front,2.26,.162,1.87,.35,art.text('Guild Shop'));
+  box(front,floor+.018,-.61,2.5,.023,1.26,ink);
 }

@@ -1,5 +1,5 @@
-import {guildShop} from './guild-shop.js';
-import {reception,shopDepth,ramp,pub,bridgeHeight,entrance,signWall,mainSteps,gardenGrade} from './mount-pleasant.js';
+import {shopFront} from './guild-shop.js';
+import {reception,retail,shopDepth,ramp,pub,bridgeHeight,entrance,signWall,mainSteps,gardenGrade} from './mount-pleasant.js';
 import {campusArt} from './campus-art.js';
 import {rng} from '../geom.js';
 
@@ -7,12 +7,27 @@ const steel=0xb3b9b9,silver=0xd1d3d1,white=0xf6f4ed,ink=0x222931;
 const stone=0xc2b6a1,cream=0xe1d7c6,joint=0x95887a,brick=0x58423c;
 const floor=-shopDepth,pi=Math.PI;
 
+// Fixed reflective panels keep the exterior frames and handles visible.
+export function closedPair({box,face,rod,obstacle},art,x,z,y,w,h){
+  box(x,y+h/2,z-.058,w,h,.1,ink);
+  for(const s of [-1,1]){
+    const u=x+s*w/4;
+    face(u,y+h/2,z,w/2-.04,h-.09,art.glass);
+    for(const t of [-1,1])box(u+t*(w/4-.022),y+h/2,z+.022,.044,h,.068,silver);
+    for(const b of [.067,h-.056])box(u,y+b,z+.023,w/2,.11,.07,silver);
+    for(let i=1;i<8;i++)box(x+s*w*i/16,y+1.14,z+.019,.035,.03,.01,white);
+    rod(x+s*.117,y+.8,z+.099,x+s*.117,y+1.27,z+.099,.021,silver);
+    for(const b of [.82,1.25])box(x+s*.117,y+b,z+.049,.036,.037,.105,silver);
+  }
+  obstacle(x,z,w,.145,h+y,y);
+}
+
 // Local x runs towards 502. Positive z points out towards Mount Pleasant.
 export function guildFrontage(T,m,materials,rail){
   const {art,timber}=materials;
   const {local,box,glass,face,rod,overhang,obstacle,slab,finish}=m;
   approach(T,m,materials,rail);
-  // Iridescent rainscreen over a silver portal. Only the central pair opens. Each opening has a second set of doors behind the first.
+  // Recessed glass frontage below the iridescent rainscreen.
   box(7.77,4.85,-.78,15.56,3.79,2.76,0x34474d);
   face(7.77,4.86,.608,15.55,3.78,art.iridescent,0x94acac);
   for(let i=0;i<=16;i++)box(i*.97,4.86,.62,.014,3.78,.028,0x2e474d);
@@ -30,23 +45,23 @@ export function guildFrontage(T,m,materials,rail){
   box(8.71,3.36,.234,7.91,.82,.98,steel);
   box(8.71,3.4,.737,7.91,.8,.052,silver);
   for(let i=0;i<7;i++)box(4.78+i*1.31,3.4,.77,.013,.81,.012,steel);
-  for(const z of [entrance.outer,entrance.inner]){
-    const outer=z===entrance.outer,mid=outer?8.7:9.2;
-    // The lobby narrows on the café side. Take the difference out of
-    // the closed sidelights so both open pairs have the same clear span.
-    const half=1.25,span=outer?3.75:3.195;
+  box(8.7,1.21,entrance.outer-.18,7.54,3.45,.19,ink);
+  for(const s of [-1,1])box(8.7+s*3.75,1.21,-.18,.12,3.45,.62,steel);
+  closedPair(m,art,8.7,entrance.outer,floor,2.45,2.24);
+  {
+    const z=entrance.outer,mid=8.7,half=1.25,span=3.75;
     const jambs=[mid-span,mid-half,mid+half,mid+span];
     for(let i=-1;i<=1;i++){
       const pitch=jambs[i+2]-jambs[i+1],x=jambs[i+1]+pitch/2,w=pitch-.13;
       box(x,2.75,z,w,.54,.06,0x465358);
-      glass(x,2.305,z+.049,w,1.15);
+      face(x,2.305,z+.049,w,1.15,art.glass);
       for(const y of [1.768,2.917])box(x,y,z+.035,w,.103,.147,white);
       for(const s of [-1,1]){
         const u=x+s*(w/2-.027);
         box(u,1.205,z,.061,3.433,.139,silver);
         if(i){
           const a=x+s*w/4;
-          glass(a,.598,z,w/2-.058,2.17,0xb2c4cb);
+          face(a,.598,z,w/2-.058,2.17,art.glass);
           box(a,floor+.068,z+.02,w/2,.135,.085,steel);
           box(a,1.703,z+.06,w/2,.093,.108,white);
           box(x+s*.034,.603,z,.051,2.186,.101,white);
@@ -60,7 +75,7 @@ export function guildFrontage(T,m,materials,rail){
     }
     for(const x of jambs){
       box(x,1.205,z,.157,3.45,.291,silver);
-      if(outer){
+      {
         box(x,2.559,z+.186,.139,.168,.119,ink);
         box(x,2.576,z+.248,.097,.102,.018,white);
         box(x,floor+.87,z+.169,.105,.136,.059,steel);
@@ -123,7 +138,8 @@ export function guildFrontage(T,m,materials,rail){
     box(x,1.1,.051,1.58,3.17,.084,[0x1b9592,0x6baa43,0xd74772,0x5f5596][i]);
     for(let j=0;j<6;j++)box(x,1.82-.095*j,.108,1.31-.085*j,.034,.017,cream);
   }
-  guildShop(m,materials);
+  shopFront(m,materials);
+  closedPair(m,art,retail.front,.04,floor,1.56,2.4);
   overhang(29.98,2.682,.143,28.77,.6);
   finish('Guild · Mount Pleasant entrance and Guild Shop');
   sphinx(T,m,materials);
@@ -248,39 +264,21 @@ function approach(T,m,materials,rail){
   }
 }
 
-// The pub is on the high side of the approach. Both sets of glazed doors
-// are open, with the seating and bar visible through the fixed panes.
+// Retain the projecting Sphinx vestibule and the fixed window bays.
 function sphinx(T,m,materials){
-  const {art,timber,lights}=materials;
-  const {box,local,face,glass,rod,post,piece,obstacle,contact,finish,sit}=m;
-  const {door,start,end}=pub;
-  const pitch=1.5,wood=0xd19865,leather=0x292b30;
-  box(52.49,.009,-5.09,16.19,.035,10.22,0x958879);
-  for(let i=0;i<16;i++)box(52.47,.028,-.5-i*.6,15.68,.005,.011,0x797267);
-  for(let i=0;i<16;i++)box(45+i,.028,-4.98,.014,.006,9.65,0x736c64);
+  const {art}=materials;
+  const {box,local,face,obstacle,finish}=m;
+  const {door}=pub;
+  const pitch=1.5;
+  box(52.49,1.34,-.165,16.19,2.79,.26,ink);
   box(52.49,3.168,-4.98,16.19,.263,10.37,0x594133);
   box(52.49,1.52,-9.96,16.21,3.071,.24,0x4e3b33);
   box(reception.len-.02,1.47,-5.05,.142,3.37,10.2,brick,materials.brick);
-  function panelling(x){
-    box(x,1.58,-4.92,.339,3.39,9.97,0xb1a99e);
-    box(x,1.148,-4.96,.401,1.12,9.44,0x195644);
-    box(x,1.72,-4.96,.459,.083,9.48,0x9a734c);
-    for(let j=0;j<6;j++)box(x,2.27,-1-j*1.527,.37,.911,1.431,0x64615c);
-  }
-  panelling(60.46);
-  // Internal door from the Courtyard beside the front booths.
-  for(const [a,b] of [[0,3.5],[5.5,9.96]]){
-    box(44.58,1.52,-(a+b)/2,.34,3.2,b-a,0xb1a99e);
-    box(44.58,1.12,-(a+b)/2,.39,1.15,b-a,0x195644);
-    obstacle(44.58,-(a+b)/2,.4,b-a,3,-.51);
-  }
-  for(const d of [3.5,5.5])box(44.58,1.16,-d,.44,2.32,.09,ink);
-  box(44.58,2.75,-4.5,.34,.88,2,0xb1a99e);
   for(const x of [44.52,60.35])box(x,1.249,.009,.411,3.14,.134,steel);
   for(let i=0;i<11;i++){
     const x=door+(i-5)*pitch;
     if(i!==5){
-      glass(x,1.368,.018,pitch-.058,2.61,0xd7e2df);
+      face(x,1.368,.018,pitch-.058,2.61,art.glass);
       box(x,.074,.034,pitch,.138,.14,silver);
       box(x,.922,.038,pitch,.049,.087,white);
       for(let k=0;k<8;k++)box(x+(k-3.5)*.174,1.462,.067,.054,.029,.016,cream);
@@ -288,21 +286,23 @@ function sphinx(T,m,materials){
     }
     box(x-pitch/2,1.36,.029,.064,2.717,.139,silver);
   }
-  for(const z of [.52,-1.76]){
+  closedPair(m,art,door,.52,0,1.2,2.15);
+  {
+    const z=.52;
     for(const s of [-1,1]){
-      const gap=z>0?.6:.555;
+      const gap=.6;
       const edge=door+s*gap;
       box(edge+s*.036,1.113,z,.072,2.24,.131,silver);
       obstacle(door+s*(gap+1.39)/2,z,1.39-gap,.147,2.43);
-      glass(door+s*(gap+1.39)/2,1.13,z,1.39-gap,2.16);
+      face(door+s*(gap+1.39)/2,1.13,z,1.39-gap,2.16,art.glass);
       box(door+s*.979,.828,z+.058,.793,.048,.096,white);
       face(door+s*.862,1.456,z+.061,.156,.213,art.sticker);
     }
     box(door,2.23,z,2.8,.163,.167,silver);
-    glass(door,2.486,z,2.792,.371,0xe0e3e6);
+    face(door,2.486,z,2.792,.371,art.glass);
   }
   for(const s of [-1,1])local(door+s*1.402,-.62,s*pi/2,()=>{
-    glass(0,1.326,0,2.28,2.645,0xd2dede);
+    face(0,1.326,0,2.28,2.645,art.glass);
     box(0,2.673,0,2.281,.1,.125,silver);
     box(0,.913,0,2.281,.052,.083,white);
     obstacle(0,0,2.29,.11,2.7);
@@ -312,69 +312,5 @@ function sphinx(T,m,materials){
   box(door,3.191,.201,2.07,.45,.122,white);
   face(door,3.196,.272,1.812,.296,art.text('THE SPHINX'),ink);
   box(door,2.296,.66,.64,.075,.19,white);
-  for(let i=0;i<52;i++){
-    box(52.48,3.012,-.123-i*.19,15.75,.11,.186,
-      [0xe0bc98,0xb7875f,0xf6d4b6,0xc58555,0x885d46][i%5],timber);
-  }
-  const lens=new T.CylinderGeometry(.12,.12,.028,16);
-  const solidLight=(x,z)=>m.solid(lens,x,2.95,z,1,1,1,0xffe7b5,lights);
-  for(const x of [45.42,49.92,54.86,59.38])for(const z of [-2.21,-6.12,-8.4]){
-    solidLight(x,z);
-    if(z===-6.12){
-      box(x,1.51,z,.223,3,.232,0xaaa9a4);
-      obstacle(x,z,.223,.232,3);
-    }
-  }
-  // Reclaimed timber divides the leather booths. Low backs face the aisle.
-  for(const x of [47.39,57.41])for(const z of [-2.03,-6.96]){
-    box(x,.403,z,2.06,.738,.583,leather);
-    box(x,.787,z,2.11,.085,.898,0xf2c795,timber);
-    contact(x,.036,z-.411,2.036,.915);
-    obstacle(x,z,2.073,.86,.837);
-    for(const s of [-1,1]){
-      const u=z+s*.958;
-      box(x,.273,u,2.23,.489,.625,leather);
-      box(x,.686,u+s*.253,2.24,.582,.155,leather);
-      box(x,.626,u+s*.416,2.32,1.201,.135,wood,timber);
-      box(x,1.244,u+s*.416,2.36,.053,.139,0xb38257);
-      obstacle(x,u+s*.094,2.32,.768,1.26);
-      sit(x,.512,u,2.27,s>0?0:pi);
-      for(let j=-2;j<=2;j++)box(x+j*.419,.73,u+s*.162,.023,.018,.02,0x525256);
-    }
-  }
-  // A narrower pair of lounge seats by the street window.
-  for(const x of [50.06,54.79]){
-    box(x,.274,-.922,.846,.398,.74,0x874633);
-    box(x,.695,-.628,.872,.89,.151,0x7b412f);
-    for(const sign of [-1,1])box(x+sign*.37,.541,-.94,.132,.303,.686,0x804332);
-    for(let i=-2;i<=2;i++)box(x+.155*i,.755,-.709,.027,.726,.011,0xbb926e);
-    for(let i=-2;i<=2;i++)box(x,.814+.14*i,-.711,.864,.021,.014,0xac7751);
-    sit(x,.486,-.991,0,0,'chair');
-    obstacle(x,-.92,.87,.73,1.12);
-  }
-  // Service counter at the back of the pub.
-  box(52.37,1.358,-9.774,14.92,1.651,.166,0x1b594a);
-  for(let i=0;i<44;i++)for(const s of [-1,1])
-    piece(45.24+i*.33+s*.083,1.302,-9.682,.014,1.59,.016,0x387262,.13*s);
-  box(52.37,2.737,-9.661,7.42,.364,.14,wood,timber);
-  box(52.37,2.541,-9.58,7.42,.045,.055,0xffdd75);
-  face(52.37,2.754,-9.581,1.69,.231,art.text('THE SPHINX'),cream);
-  box(52.37,.566,-8.244,7.19,1.092,.789,wood,timber);
-  box(52.37,1.096,-8.244,7.39,.101,.934,ink);
-  obstacle(52.37,-8.244,7.33,.916,1.11);
-  for(const y of [1.15,1.677,2.204]){
-    box(52.37,y,-9.511,7.414,.06,.425,0x9f6941);
-    box(52.37,y-.041,-9.331,7.3,.024,.075,0xffdf95);
-    for(let j=0;j<24;j++){
-      const x=49.04+.289*j;
-      post(x,y+.16,-9.43,.07,.256,[0x5f301f,0x335840,0xbd7843][j%3]);
-      post(x,y+.319,-9.43,.03,.087,0xbda26f);
-    }
-  }
-  for(let i=0;i<6;i++){
-    const x=50.47+.676*i;
-    rod(x,1.11,-8.08,x,1.57,-8.08,.031,steel);
-    box(x,1.5,-8.01,.119,.139,.06,i%2?0xd2ac56:0x3c695d);
-  }
-  finish('The Sphinx · street entrance, booths and bar',145);
+  finish('The Sphinx · street entrance',145);
 }

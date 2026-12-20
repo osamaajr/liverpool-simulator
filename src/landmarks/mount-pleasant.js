@@ -69,11 +69,11 @@ export function retailHeight(x,d){
     return passageHeight(retail.back)*unit((d-5.5)/(retail.back-5.5));
   return passageHeight(d);
 }
-export const shop=recess(reception,[[mainSteps.left,-20],[retail.side,-20],[retail.side,-.42],
+export const shop=recess(reception,[[mainSteps.left,-.56],[mainSteps.right,-.56],[mainSteps.right,-.42],
   [reception.len,-.42],[reception.len,1.46],[pub.turn,1.46],[pub.turn,gardenGrade.head],
   [pub.start,gardenGrade.head],[pub.start,7.14],[mainSteps.right,7.14],
   [mainSteps.right,mainSteps.end],[mainSteps.left,mainSteps.end]],(x,z)=>{
-  if(z<0 && x<retail.side)return retailHeight(x,-z);
+  if(z<0&&x<pub.start)return -shopDepth;
   if(x<mainSteps.right)return -shopDepth+steps(z,mainSteps.start,mainSteps.run);
   if(x<ramp.head)return z<ramp.inner?-shopDepth:0;
   if(z>=ramp.inner && x<ramp.foot)return z>ramp.outer?0:-shopDepth*unit((x-ramp.head)/(ramp.foot-ramp.head));
@@ -102,18 +102,13 @@ export const studio=recess(foundation,doorstep,(x,z)=>{
   }
   return treads[2][2];
 });
-const streetRooms=recess(reception,passage.map(([d,x])=>[x,-d])
-  .concat(passage.map(([d,,x])=>[x,-d]).reverse()),()=>0);
 export function guildLocation(x,z){
   if(x<13||x>93||z<97||z>190)return;
-  if(inside([streetRooms.ring],x,z))return 'The Street';
   const [a,b]=reception.xy(0,0),c=Math.cos(reception.angle),s=Math.sin(reception.angle);
   const u=(x-a)*c-(z-b)*s,v=(x-a)*s+(z-b)*c;
-  if(u>=pub.start&&u<pub.turn&&v>-10&&v<6.4)return 'The Sphinx';
+  if(u>=pub.start&&u<pub.turn&&v>=0&&v<6.4)return 'The Sphinx';
   if(u>47&&u<66.8&&v>=8.25&&v<19.54)return 'Sphinx Garden';
-  if(u>=19.5&&u<=55&&v<=-32.8&&v>=-50.8)return 'Mountford Hall';
-  if(u>18.7&&u<retail.side&&v<=-retail.back&&v>-32.8)return 'The Courtyard';
-  if(u>15.5&&u<38.22&&v>-retail.back&&v<5.9)return 'Guild Shop';
+  if(u>15.5&&u<38.22&&v>=0&&v<5.9)return 'Guild Shop';
   if(x>47.6&&x<63.5&&z>98&&z<115)return 'Union Brew';
 }
 export const cuts=[shop,well,studio];
