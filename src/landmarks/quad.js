@@ -760,46 +760,126 @@ export default function quad(T,buildings) {
   accessPanel(entry+1.86,1.39,.88);
   blocker(entry,.43,4.35,.85);
 
-  // The arch is a continuous soffit between two rusticated piers, curved
-  // on the inside to preserve headroom for both character and chase camera.
+  // Ashton Street. Local +z faces the library. The two portals sit on
+  // the ends of the mapped bridge, with the open gates folded inwards.
   align([52.2,-31],[50.9,-44.5]);
-  const depth=W;
-  box(2.66,1.52,-depth/2,.42,3.04,depth,red,0,0,true);
+  const depth=W,archRadius=2.48,springLine=3.94,rail=0x24252b,limestone=0xd5c7b2;
+  const portal=face.clone();
+  box(2.66,springLine/2,-depth/2,.42,springLine,depth,red,0,0,true);
   box(-4.71,5.61,-depth/2,4.52,11.22,depth,0x9d593e,0,0,true);
   const archShape=new T.Shape();
-  archShape.moveTo(-2.48,3.04);
-  for(let j=1;j<=20;j++){
-    const a=Math.PI*(1-j/20);
-    archShape.lineTo(2.48*Math.cos(a),3.04+2.48*Math.sin(a));
+  archShape.moveTo(-archRadius,springLine);
+  archShape.absarc(0,springLine,archRadius,Math.PI,0,true);
+  archShape.lineTo(archRadius,11.22);archShape.lineTo(-archRadius,11.22);archShape.closePath();
+  add(new T.ExtrudeGeometry(archShape,{depth,bevelEnabled:false,curveSegments:24})
+    .translate(0,0,-depth),0xe1d8c8);
+  // Each rib and wedge has an underside and two returns into the vault.
+  function voussoir(r,w,z,d,a,b,c){
+    const shape=new T.Shape();
+    shape.absarc(0,0,r+w,a,b,false);
+    shape.absarc(0,0,r,b,a,true);shape.closePath();
+    add(new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:b-a>1?24:2})
+      .translate(0,springLine,z),c);
   }
-  archShape.lineTo(2.48,11.22);archShape.lineTo(-2.48,11.22);archShape.closePath();
-  add(new T.ExtrudeGeometry(archShape,{depth,bevelEnabled:false}).translate(0,0,-depth),0x884638,true);
-  for(let j=0;j<4;j++){
-    const z=-.08-j*(depth-.16)/3;
-    add(new T.TorusGeometry(2.46,.12,5,20,Math.PI).translate(0,3.04,z),stone);
-    for(const s of [-1,1])box(s*2.46,1.52,z,.19,3.04,.21,stone);
+  for(const s of [-1,1]){
+    face.copy(portal).multiply(new T.Matrix4().makeRotationY(-s*Math.PI/2)
+      .setPosition(s*2.45,0,-depth/2));
+    box(0,.22,.03,depth,.44,.19,limestone);
+    box(0,3.81,.038,depth,.31,.24,stone);
+    box(0,3.62,.05,depth,.084,.19,limestone);
+    for(const x of [-4.5,0,4.5]){
+      if(s<0){
+        windowBay(x,2.01,1.56,2.36,2,3,ivory,.07);
+        box(x,3.04,.242,1.48,.29,.055,0x4a4c4a);
+        for(let k=0;k<5;k++)box(x,2.92+k*.056,.28,1.5,.021,.04,limestone);
+      }else{
+        box(x,2,.041,3.37,2.95,.093,0x282325);
+        for(let k=-11;k<=11;k++)box(x+.145*k,2,.122,.034,3,.052,rail);
+        for(const y of [.5,1.32,3.43])box(x,y,.123,3.39,.068,.068,rail);
+      }
+    }
+    for(const x of [-2.25,2.25])box(x,1.81,.091,.43,3.62,.23,red,0,0,true);
   }
-  const portal=face.clone();
+  face.copy(portal);
+  for(const z of [-.19,-depth/3,-2*depth/3,-depth+.19]){
+    voussoir(2.36,.16,z-.13,.26,0,Math.PI,limestone);
+    for(const dz of [-.16,.16])voussoir(2.42,.08,z+dz-.037,.074,0,Math.PI,stone);
+  }
+  // Wrought-iron fan rail and continuous square fret over the street gates.
+  const gateZ=-.48;
+  for(const y of [3.18,3.74])box(0,y,gateZ,4.82,.074,.087,rail);
+  for(const s of [-1,1]){
+    for(let j=0;j<=14;j++){
+      const z=gateZ-j*.152;
+      box(s*2.12,1.6,z,.047,3.01,.041,rail);
+      add(new T.OctahedronGeometry(1).scale(.069,.16,.069).translate(s*2.12,3.16,z),rail);
+    }
+    for(const y of [.19,.86,2.85])box(s*2.12,y,gateZ-1.064,.072,.072,2.22,rail);
+    box(s*2.12,1.65,gateZ,.119,3.3,.125,rail);
+    blocker(s*2.25,gateZ-1.06,.39,2.28,3.25);
+    for(let j=0;j<5;j++){
+      const x=s*(.25+j*.425);
+      for(const [u,v,w,h] of [[0,0,.032,.54],[.16,.164,.32,.032],[.31,.046,.032,.26],
+        [.21,-.072,.23,.032],[.11,-.143,.032,.17],[.26,-.216,.33,.032]]){
+        box(x+s*u,3.46+v,gateZ,w,h,.052,rail);
+      }
+    }
+  }
+  box(0,3.46,gateZ,.5,.54,.091,rail);
+  for(let i=0;i<8;i++)box(0,3.46,gateZ+.056,.398,.024,.04,limestone,0,i*Math.PI/8);
+  // The paired seated sphinxes on the court cornice face out over the lawn.
+  function sphinx(x){
+    const carved=(y,z,w,h,d,c=limestone,tilt=0)=>add(new T.SphereGeometry(1,12,8)
+      .scale(w,h,d).rotateX(tilt).translate(x,y,z),c);
+    box(x,11.58,-.12,1.31,.51,2.76,limestone);
+    box(x,11.88,-.12,1.44,.16,2.87,stone);
+    for(let k=-6;k<=6;k++)box(x+k*.093,11.63,1.269,.04,.31,.054,stone);
+    carved(12.29,-.36,.51,.436,.96);
+    carved(12.53,.217,.449,.641,.43,stone,-.27);
+    for(const side of [-1,1]){
+      add(new T.SphereGeometry(1,10,7).scale(.243,.339,.55).translate(x+side*.332,12.24,-.82),limestone);
+      add(new T.SphereGeometry(1,10,7).scale(.17,.142,.59).translate(x+side*.226,12.071,.729),stone);
+      for(let k=-1;k<=1;k++)carveToe(side,k);
+    }
+    function carveToe(side,k){
+      add(new T.SphereGeometry(.069,7,5).translate(x+side*.226+k*.085,12.056,1.277),limestone);
+    }
+    carved(13.076,.33,.366,.495,.383,limestone);
+    carved(13.13,.535,.252,.35,.254,stone);
+    carved(13.12,.794,.063,.094,.067);
+    box(x,12.79,.73,.142,.293,.118,limestone,.24);
+    for(const s of [-1,1]){
+      box(x+s*.122,13.21,.766,.119,.028,.036,0x988972);
+      box(x+s*.284,13.007,.467,.099,.64,.27,limestone,.29);
+    }
+    box(x,13.366,.54,.584,.074,.48,stone);
+  }
   for(let end=0;end<2;end++){
     if(end)face.copy(portal).multiply(new T.Matrix4().makeTranslation(0,0,-depth)).multiply(new T.Matrix4().makeRotationY(Math.PI));
     const side=end?1:-1;
+    box(0,9.24,.071,8.01,4.19,.19,limestone);
     for(const s of [-1,1]){
-      box(s*3.17,5.66,.09,1.43,11.32,.29,stone);
-      for(let j=0;j<8;j++)box(s*3.21,.195+j*.38,.24,1.45,.35,.45,stone);
-      box(s*3.19,3.08,.29,1.68,.28,.68,ivory);
+      box(s*3.17,5.66,.09,1.43,11.32,.29,limestone);
+      for(let j=0;j<10;j++)box(s*3.18,.196+j*.39,.24,1.46,.367,.45,stone);
+      for(const y of [.24,3.72,3.91])box(s*3.18,y,.238,1.55,y<1?.48:.145,.57,ivory);
+      for(let j=0;j<6;j++)box(s*3.68,4.23+j*.52,.242,.49,.492,.4,stone);
     }
-    for(let j=0;j<21;j++){
-      add(new T.RingGeometry(2.445,3.41,3,1,j*Math.PI/21,.145).translate(0,3.04,.38),stone);
+    voussoir(2.4,1.01,-.1,.439,0,Math.PI,0x8f7d6b);
+    for(let j=0;j<23;j++){
+      voussoir(2.39,.85,.23,j===11?.44:.265,(j+.018)*Math.PI/23,(j+.982)*Math.PI/23,j%2?stone:0xe1d0b7);
     }
-    box(0,5.94,.37,.59,1.27,.49,ivory);
-    for(const y of [6.7,10.83,11.27])box(0,y,.34,8.25,.3,.62,stone);
+    for(const [r,w,d,c] of [[2.32,.095,.55,ivory],[3.22,.13,.56,stone],[3.35,.068,.49,ivory]])
+      voussoir(r,w,-.019,d,0,Math.PI,c);
+    box(0,6.91,.429,.52,1.11,.54,ivory);
+    for(let k=-2;k<=2;k++)box(.087*k,6.95,.706,.036,.53,.04,limestone);
+    for(const y of [7.46,10.83,11.27])box(0,y,.34,8.25,.3,.62,stone);
     for(let i=0;i<18;i++)box(-3.74+.44*i,10.56,.42,.23,.27,.32,ivory);
     for(const s of [-1,1]){
-      box(s*1.98,8.73,.31,.26,3.75,.38,ivory);
+      box(s*1.98,9.03,.31,.26,2.94,.38,ivory);
       box(s*1.98,10.45,.36,.43,.23,.54,stone);
-      box(s*3.19,3.31,.37,1.6,.13,.52,stone);
+      if(end)sphinx(s*3.19);
     }
-    windowBay(0,8.79,3.37,3.18,4,4,ivory,.31);
+    windowBay(0,9.02,3.37,2.43,4,4,ivory,.31);
     for(const y of [2.04,5.12,8.89])windowBay(5.36*side,y,1.48,2.12,3,4,ivory,.19);
     gable(0,11.35,8.19,1.62,stone,2,.61);
   }
