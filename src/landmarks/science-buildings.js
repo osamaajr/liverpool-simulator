@@ -286,6 +286,7 @@ export function scienceBuildings(T,m,mat,art){
     slab(wing,8.75,9.78,0x866555);
     for(let i=0;i<wing.length;i++){
       const a=wing[(i+1)%wing.length],b=wing[i],f=line(a,b),w=f.len;
+      if(wing===eastWing&&i===2)continue; // Oxford Street return below
       local(...a,f.angle,()=>{
         const bays=Math.max(1,Math.round(w/4.82)),span=w/bays;
         for(let j=0;j<bays;j++){
@@ -332,12 +333,26 @@ export function scienceBuildings(T,m,mat,art){
       face(j*2.76,.84,.129,2.28,2.7,art.physics[(j+2)%3]);
     }
   });
-  tower(27.03,168.9,24.02,41.54,7,8.75,true);
-  // The cross-street link to the Brett side is also above ground.
-  box(19.63,7.95,198.36,7.06,5.1,16.75,stone);
-  for(const s of [-1,1])local(19.63+s*3.53,198.36,s*pi/2,()=>{
-    lights(0,8.2,.052,16.72,2.88,10);
-    box(0,5.66,.07,16.83,.407,.24,ink);
-  });
-  finish('Oliver Lodge · bridge, laboratory tower and Oxford Street link');
+  // The bridge meets the low brick return, with the upper laboratories
+  // set back behind it. Keep the entrance and lower passage intact.
+  tower(27.03,157.41,24.02,18.56,3,8.75,true);
+  const returnBrick=0x854b41;
+  box(22.9,10.796,183.26,34.2,4.12,13.48,returnBrick,masonry);
+  box(22.9,12.888,183.26,34.29,.098,13.59,ink);
+  box(22.9,4.34,190,34.2,8.8,.087,returnBrick,masonry);
+  for(let i=0;i<7;i++){
+    const x=24.45+i*1.87;
+    lights(x,3.15,190.099,1.19,3.77,1);
+    box(x,3.92,190.16,1.22,.065,.125,metal);
+  }
+  lights(30.12,7.175,190.087,12.74,1.91,14);
+  lights(31.59,11.32,190.113,16.59,2.13,12);
+  for(const y of [10.19,12.51])box(31.59,y,190.136,16.69,.18,.224,ink);
+  for(const x of [8.15,12.2])for(const y of [2.45,6.28,10.16]){
+    box(x,y,190.071,1.48,3.71,.091,0x523b3a);
+    lights(x,y,190.132,1.35,2.59,1);
+    box(x,y+.65,190.18,1.37,.06,.09,metal);
+  }
+  obstacle(22.9,183.26,34.2,13.48,12.93,8.75);
+  finish('Oliver Lodge · Chatham Street bridge and Oxford Street abutment');
 }

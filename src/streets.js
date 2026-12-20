@@ -2,6 +2,8 @@ import {ashtonPaths} from './landmarks/ashton-plan.js';
 import {seating} from './interactions.js';
 import {engineeringGround} from './landmarks/quad.js';
 import {gardenPaths} from './landmarks/square.js';
+import {oxfordLink} from './landmarks/library-bridges.js';
+import {plaza} from './landmarks/library-walk.js';
 import {libraryPaving} from './landmarks/sydney-jones.js';
 import {world,kiosk,westWing,eastWing,walkPaving,station,offset} from './landmarks/chatham-plan.js';
 import {mathsGround,mathsPaving} from './landmarks/maths.js';
@@ -56,11 +58,14 @@ export function openPassages(data){
       [39.2,-23.2,38.85,-27.25,52.35,-28.55,52.6,-24.2]
     ]
   };
-  const heights={w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w47123111:10.5,w193390737:8.27,w193390738:22.56};
+  const heights={w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w193390737:8.27,w193390738:22.56};
   return {...data,buildings:data.buildings.flatMap(b=>{
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
     // The enclosed link over Oxford Street clears the carriageway below.
-    if(b.id==='w47123111')model.minHeight=5.4;
+    if(b.id==='w47123111'){
+      const {outline,h,minHeight}=oxfordLink;
+      return [{...model,h,minHeight,rings:[outline.flatMap(p=>plaza.xy(...p))]}];
+    }
     // Sydney Jones has a recessed ground floor and solid upper floors.
     if(b.id==='w44724259')return [{...model,minHeight:5.72}];
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];

@@ -5,7 +5,8 @@ import {surface} from '../garden.js';
 import {rng} from '../geom.js';
 
 import {plaza,deck,lower,stairs,steps,head,foot,ramp,tread,libraryWalk} from './library-walk.js';
-import {libraryInterior,libraryGlass} from './library-interior.js';
+import {oxfordBridge,glazedLink} from './library-bridges.js';
+import {libraryFront,libraryGlass} from './library-interior.js';
 export {libraryFloor} from './library-walk.js';
 
 export const libraryPaving=[[0,0],[24,0],[24,17],[19,17],[18,64],[-9,64],[-9,15],[-14.7,15],
@@ -26,8 +27,12 @@ export function sydneyJones(T,buildings,ring){
   const lettering=new T.MeshLambertMaterial({map:artSet.texture(board),alphaTest:.37,vertexColors:true});
   const plane=new T.PlaneGeometry();
   const {reflective,clear}=libraryGlass(T);
+  function backedGlass(x,y,z,w,h,tint=0xbad2dc){
+    box(x,y,z-.037,w+.006,h,.062,0x26373f);
+    solid(plane,x,y,z,w,h,1,tint,reflective);
+  }
   function lowerWindow(x,w,y0,y1){
-    solid(plane,x,(y0+y1)/2,.059,w,y1-y0,1,0xd4eaf2,clear);
+    backedGlass(x,(y0+y1)/2,.059,w,y1-y0);
     box(x-w/2,(y0+y1)/2,.061,.085,y1-y0,.14,iron);
     box(x,y1-.53,.068,w,.061,.131,metal);
   }
@@ -55,7 +60,10 @@ export function sydneyJones(T,buildings,ring){
     if(i<=3){
       const n=i===0?5:Math.round(w/3.08);
       const pitch=i===0?2.88:(w-1.54)/n;
-      if(i>=2){
+      if(i===2){
+        box((w-8.37)/2,2.84,-.17,w-8.37,5.69,.32,grey);
+      }
+      if(i===3){
         box(m,1.47,-.146,w,2.99,.29,grey);
         box(m,1.2,.02,w,2.44,.12,grey);
         obstacle(m,-.15,w,.3,5.72);
@@ -66,6 +74,7 @@ export function sydneyJones(T,buildings,ring){
       box(m,14.99,.19,w+.06,.085,.62,metal);
       for(let j=0;j<n;j++){
         const x=i===0?9.4+j*pitch:.77+(j+.5)*pitch;
+        if(i===2&&x>9.1&&x<16.35)continue; // Oxford Street bridge bearings
         for(const y of [8.24,12.23]){
           pane(x,y,.696,1.91,3.18,j%5?0xd6dfeb:0xadc1d6);
           for(const s of [-1,1]){
@@ -80,6 +89,7 @@ export function sydneyJones(T,buildings,ring){
       const count=i<2?0:Math.round(w/3);
       for(let j=0;j<count;j++){
         const x=(j+.5)*w/count;
+        if(i===2&&x>w-8.37)continue;
         lowerWindow(x,w/count,2.95,5.78);
         box(x,2.97,.132,w/count,.086,.242,stone);
         box(x,4.79,.096,w/count,.067,.074,metal);
@@ -100,30 +110,8 @@ export function sydneyJones(T,buildings,ring){
         for(let j=0;j<5;j++)box(2.6+j*5.05,14.99,.74,.29,.19,.58,iron);
       }
     }else if(i===4||i===5||i===11||i===10){
-      box(m,9,-.08,w,8.4,.16,shade);
-      box(m,.235,0,w,.47,.213,grey);
-      obstacle(m,0,w,.28,5.72);
-      const count=Math.ceil(w/1.54);
-      for(let j=0;j<count;j++){
-        const x=(j+.5)*w/count;
-        lowerWindow(x,w/count,.46,4.81);
-        for(let k=1;k<4;k++){
-          const bottom=[.045,4.83,8.74,12.74][k],top=[4.8,8.7,12.7,13.18][k];
-          pane(x,(bottom+top)/2,.058,w/count-.038,top-bottom,k%2?0x829dac:0xa8bfc8);
-        }
-        for(const y of [4.84,8.77,12.77])box(x,y,.138,w/count,.23,.08,0x974838);
-      }
-      if(i===11){
-        const x=w*.51;
-        box(x,8.45,.54,10.12,9.53,1.06,0x685345);
-        for(let k=0;k<5;k++)for(let j=0;j<5;j++)
-          box(x+(k-2)*2,8.45+(j-2)*1.89,1.09,1.986,1.875,.14,chalk);
-        for(const [u,y] of [[.91,10.06],[-.86,6.95]]){
-          pane(x+u,y,1.22,4.8,.94);
-          for(let k=-1;k<=1;k++)box(x+u+k*1.2,y,1.29,.074,.92,.067,iron);
-        }
-        pane(x-2.81,6.12,1.23,.92,1.74);
-      }
+      glazedLink(model,i,w,backedGlass);
+      obstacle(m,0,w,.38,5.72);
     }else{
       // Grove Wing — recessed glazing, projecting brick spandrels and roof fascia.
       box(m,8.65,-.12,w,10.6,.24,0x784b3c,brick);
@@ -183,7 +171,8 @@ export function sydneyJones(T,buildings,ring){
     for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w,uv.getY(i)*d);
     solid(g.rotateX(-pi/2),x,y+.003,z,1,1,1,0xfff9ef,flag);
   }
-  libraryInterior(T,model,artSet);
+  oxfordBridge(model,brick,pane);
+  libraryFront(T,model,backedGlass);
   orient(plaza);
   libraryWalk(T,model,artSet,paving);
   paving(12.77,(head-1.55)/2,19.66,head+1.55,deck);

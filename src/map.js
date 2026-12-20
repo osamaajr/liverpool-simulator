@@ -1,6 +1,6 @@
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
-import {plaza as library,westRoute,libraryName} from './landmarks/library-walk.js';
+import {plaza as library,westRoute,northRoute,libraryName} from './landmarks/library-walk.js';
 import {court,foundation,reception} from './landmarks/mount-pleasant.js';
 import {closest, inside} from './geom.js';
 import {gymPads} from './landmarks/calisthenics.js';
@@ -61,9 +61,9 @@ export const more=[
  ['Pembroke Place',46.23,-222.59,.74,.107,'Ashton Street crossing'],
  ['Library Plaza',202,480,-.34,.14,'Sydney Jones Grove Wing Chatham Street'],
  ['Chapters Café',...library.xy(9.62,5.32),.42,-.04,'Sydney Jones terrace cafe picnic tables'],
- ['Sydney Jones · footbridge',...library.xy(-4.975,-41.21),library.angle-Math.PI/2,-.13,'Chatham Street Abercromby bridge steps'],
- ['Sydney Jones · inside',...library.xy(12.86,-5.3),1.44,-.045,'Abercromby Wing seating library interior'],
- ['Grove Wing · study hall',...library.xy(35.4,38.86),library.angle-Math.PI/2,.123,'Sydney Jones Library atrium computers'],
+ ['Sydney Jones · footbridge',...library.xy(-11.82,-51.37),library.angle-2.02,-.158,'Chatham Street Abercromby bridge steps'],
+ ['Sydney Jones · glazed link',...library.xy(11,6.1),library.angle-1.62,.193,'Library Plaza Grove Wing link bridge'],
+ ['Oxford Street · bridge',...library.xy(-7.2,-74.2),library.angle-1.31,.208,'Sydney Jones Library Oliver Lodge enclosed bridge'],
  ['Sydney Jones · ramp',215.91,470.25,-.094,.085,'step free Abercromby Wing'],
  ['Abercromby Square · west gate',80,397.4,-1.655,.055,'Bedford Street South rose garden'],
  ['Abercromby Square · east lawn',175,406,1.485,.09,'garden gazebo'],
@@ -149,6 +149,7 @@ function plan(data){
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
   for(const route of [[60.9,-31.4,57.9,-67.8,56.5,-82.9,47.8,-186.3,45.9,-209.2,46.6,-230.5,27,-232.65,28,-242],[36.5,-189,43.7,-186.6,51.92,-187.1,51.66,-195.6,54.65,-195.83,56.07,-181],[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],
     westRoute.flatMap(p=>library.xy(...p)),
+    northRoute.flatMap(p=>library.xy(...p)),
     [...foundation.xy(1.9,-6),...foundation.xy(1.9,-2.28),...foundation.xy(78.6,-2.28),...foundation.xy(78.6,-16.6)],
     [...court.xy(1.5,4.04),...court.xy(27,4.04),...court.xy(31,5.39),
       ...reception.xy(4.5,3.8),...reception.xy(8.7,4.72),...reception.xy(8.7,-2.6),
