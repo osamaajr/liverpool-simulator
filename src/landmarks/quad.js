@@ -254,7 +254,7 @@ export default function quad(T,buildings) {
     }
     if(steps){
       for(let i=0;i<3;i++)box(x,.038+i*.072,z+.65-i*.149,3.64-i*.2,.074,1.42-i*.3,0xbeb3a1);
-    blocker(x,(z+1.28)/2,3.61,z+1.28,.22);
+      blocker(x,(z+1.28)/2,3.61,z+1.28,.22);
     }else box(x,.035,z,3.61,.07,1.12,stone);
     accessPanel(x+1.52,1.41,z+.45);
   }
@@ -306,7 +306,7 @@ export default function quad(T,buildings) {
     nameplate(label,1,y,1.31,.45,'#eee9de',.219);
   for(const y of [7.35,11.03])oriel(W-4.2,y,3.82,2.88,.48,0xbcaa95);
   box(W-4.2,12.98,.71,5.31,.24,1.61,slate,.18);
-  lamp(engineering,6.47,.04);lamp(W-.72,4.69,.51);
+  lamp(engineering,6.69,.04);lamp(W-.72,4.69,.51);
   windowBay(W-4.2,2.6,1.86,1.71,3,3,0xb19a83,.55);
   for(let j=0;j<3;j++){
     const x=[engineering,14.94,18.38][j];
@@ -324,13 +324,17 @@ export default function quad(T,buildings) {
     add(new T.ConeGeometry(1.93,1.35,4).rotateY(Math.PI/4).translate(x,13.875,-.85),slate);
   }
   box(14.4,10.42,.17,10.8,.23,.6,0x76584a);
-  nameplate('HARRISON HUGHES BUILDING',14.54,6.04,10,.034,'#fff7ed',.54);
+  box(14.54,6.12,.26,10.92,.655,.6,0x995947,0,0,true);
+  nameplate('HARRISON HUGHES BUILDING',14.54,6.12,10,.578,'#fff7ed',.54);
   for(const x of [1.5,3,4.5,6,7.5]) {
     const h=4.3-Math.abs(4.5-x)*1.1;
     box(x,13.65+h/2,.51,.13,h,.13,terra);
     box(x,13.65+h,.51,.21,.28,.24,terra);
   }
-  for(const x of [9.03,19.79,W-.35])box(x,5.74,.53,.13,11.48,.15,ink);
+  for(const x of [9.03,19.96,W-.35]){
+    box(x,5.74,.53,.13,11.48,.15,ink);
+    for(const y of [.43,3.24,6.47,9.88,11.36])box(x,y,.26,.18,.087,.62,ink);
+  }
   lobby(box,pane,engineering,.02,-.48,opening,entryHeight-.02,0x28373a);
   box(engineering,.023,.41,opening,.046,1.86,0x857e72);
   box(engineering,.052,.06,2.36,.018,.93,0x383738);
@@ -456,7 +460,7 @@ export default function quad(T,buildings) {
   for(let j=1;j<10;j++)band(j*.42,.022,.2,0x987e6a);
   for(const y of [4.4,14.6,17.8,18.12,18.92])band(y,.23,y>17?.58:.31,stone);
   for(let j=0;j<63;j++)box(.22+j*.49,17.53,.27,.25,.33,.38,stone);
-  box(mid,9.55,.37,10.2,18.95,.81,stone);
+  box(mid,9.51,.37,10.2,19.02,.81,stone);
   for(let i=-4;i<=4;i++){
     if(!i)continue;
     const x=mid+i*3.47,z=Math.abs(i)===1?.84:.28;
@@ -467,7 +471,7 @@ export default function quad(T,buildings) {
   }
   for(const s of [-1,1])for(const offset of [2.14,4.89]){
     const x=mid+offset*s;
-    box(x,9,1,.53,17.7,.56,stone);
+    box(x,9,.97,.53,18,.62,stone);
     for(const y of [4.38,14.5,17.84])box(x,y,1,.95,.46,1,ivory);
   }
   box(mid,1.37,.86,2.38,2.74,.3,0x8c4821);
@@ -575,7 +579,13 @@ export default function quad(T,buildings) {
       windowBay(x,12.69,2.22,1.43,3,1,ivory,.56);
       box(x-1.45,14,-2,.66,5,.75,red,0,0,true);
     }
-    for(const [y,h] of [[2.93,4.3],[8.78,4.62]])windowBay(x,y,2.24,h,2,3,terra,prominent?.58:.16);
+    for(const [y,h] of [[2.93,4.3],[8.78,4.62]]){
+      const z=prominent?.58:.16;
+      windowBay(x,y,2.24,h,2,3,terra,z);
+      for(const side of [-1,1])box(x+side*1.14,y,z+.14,.08,h,.08,ivory);
+      box(x,y,z+.166,.11,h+.14,.096,ivory);
+      box(x,y+h*.17,z+.17,2.31,.111,.094,ivory);
+    }
   }
   band(5.64,.17,.86,ink);
   band(5.91,.18,.76,terra);
@@ -640,7 +650,7 @@ export default function quad(T,buildings) {
   lamp(gx,7.16,.31);lamp(.32,3.64,.35);
   // George Holt: leave the mapped footway open below Ashton Street arch.
   mass([38.5,-32.15,37.9,-37.6,29.3,-36.8,29.5,-34.9,18.3,-33.8,15.6,-61.1,36.5,-63.1,36.6,-60.7,49.8,-61.9,52,-33.45],
-    16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[2,8,9]);
+    16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[1,8,9]);
   roof(4.46,14);
   function oculus(x,y,r,z){
     add(new T.CircleGeometry(r,24).translate(x,y,z+.03),glass);
@@ -754,6 +764,7 @@ export default function quad(T,buildings) {
   // on the inside to preserve headroom for both character and chase camera.
   align([52.2,-31],[50.9,-44.5]);
   const depth=W;
+  box(2.66,1.52,-depth/2,.42,3.04,depth,red,0,0,true);
   box(-4.71,5.61,-depth/2,4.52,11.22,depth,0x9d593e,0,0,true);
   const archShape=new T.Shape();
   archShape.moveTo(-2.48,3.04);

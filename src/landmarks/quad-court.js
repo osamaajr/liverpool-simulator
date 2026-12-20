@@ -130,17 +130,23 @@ export function quadCourt(T,buildings){
   // West court, beyond the entrance of Harrison Hughes.
   const west=line([-16.2,22.4],[-20.5,-5.7]);
   orient(west);
+  cycles(15.28,1.35,1,true);
   cycles(24.19,1.56,4,true);
   for(const x of [2.16,17.8,23.5])grate(x,3.93);
   orient(line([-35.4,-22.8],[-.6,-25.9]));
   cycles(22.4,1.93,4);fence(30.61,1.21,6.91);
-  // Grilles and young trees by the engineering court.
-  orient(west);
-  const trees=[[20.87,3.49,.78],[31.05,1.9,.68],[35.26,1.92,.66],[5.21,2.58,.82]];
-  root.add(broadleafTrees(buildings,trees.map(([x,z,k])=>[...west.xy(x,z),k])));
-  for(const [x,z] of trees){
-    box(x,.031,z,1.55,.05,1.56,earth);
-    for(let i=-7;i<=7;i++)box(x+i*.1,.065,z,.055,.022,1.51,iron);
+  // Keep the arches clear. The young trees line the north return.
+  const north=line([-35.4,-22.8],[-.6,-25.9]);
+  for(const [axis,trees] of [
+    [west,[[31.05,1.9,.68],[35.26,1.92,.66]]],
+    [north,[15.55,19.42,23.31,27.19,31.07].map(x=>[x,3.32,.65])]
+  ]){
+    orient(axis);
+    root.add(broadleafTrees(buildings,trees.map(([x,z,k])=>[...axis.xy(x,z),k,true,true])));
+    for(const [x,z] of trees){
+      box(x,.031,z,1.45,.05,1.46,earth);
+      for(let i=-7;i<=7;i++)box(x+i*.1,.065,z,.055,.022,1.42,iron);
+    }
   }
   // Terminate the two diagonal bands at iron drain covers.
   orient(line([0,0],[1,0]));

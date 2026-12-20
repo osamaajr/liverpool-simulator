@@ -4,6 +4,7 @@ import {closest, inside} from './geom.js';
 const pi=Math.PI;
 export const stops=[
  ['The Quadrangle',5,-26,pi+.185,.14,'Victoria Building clock tower'],
+ ['George Holt Building',26,-24,-.56,.26,'Physics laboratory'],
  ['Harrison Hughes',-8,10,1.71,.18,'Engineering'],
  ['Victoria Arch',-10.7,26,pi+.113,.12,'Brownlow Hill bridge'],
  ['Brownlow Hill',9,56,pi-.75,.02,'shops'],

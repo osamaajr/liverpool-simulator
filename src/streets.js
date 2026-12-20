@@ -32,7 +32,8 @@ const medicalPaving=[
 ].map(ring=>({k:'paving',rings:[ring]}));
 
 export function openPassages(data){
-  const wings={w264210365:[engineeringGround],
+  const wings={
+    w264210365:[engineeringGround],
     w42729055:[westWing,eastWing].map(r=>world(r).flat()),
     w1422149746:[world(kiosk).flat()],
     w193390738:[foundationGround],w42729397:alsopGround,w42729264:mathsGround,
