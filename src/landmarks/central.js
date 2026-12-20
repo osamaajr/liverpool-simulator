@@ -1,3 +1,5 @@
+import {architecture} from './architecture.js';
+import {xjtlu} from './xjtlu.js';
 import {sportsGround} from './sports-ground.js';
 import teachingHub from './teaching-hub.js';
 import guild,{guildId} from './guild.js';
@@ -259,7 +261,7 @@ export default function central(T,data,buildings) {
   edge(0);
   for(let j=0;j<36;j++)box((j+.5)*W/36,6.4,.18,W/36-.045,12.1,.41,j<18?0xaeb3b1:0xb2a68e);
   finish('502 Teaching Hub and Sports Centre');
-  group.add(sportsGround(T,buildings));
+  group.add(sportsGround(T,buildings),xjtlu(T,buildings));
 
 
   // School of Architecture. A Georgian terrace on Abercromby Square, the
@@ -268,6 +270,7 @@ export default function central(T,data,buildings) {
   for(let i=0;i<ring.length;i++){
     edge(i);
     if(W<3)continue;
+    if(i===2)continue; // the north return joins the new entrance link
     if(i===1||i===3){
       glazing(W/2,3.01,.084,W-1.1,3.34,Math.ceil(W/1.71),white);
       for(const y of [1.27,1.93,2.64,3.35,4.06,4.68])band(y,.088,.147,white,.139);
@@ -315,32 +318,8 @@ export default function central(T,data,buildings) {
       sign('SCHOOL OF ARCHITECTURE',W/2,4.93,.29,10.23,.66);
     }
   }
-  start(5,15.78,0xb96951,true);
-  for(let i=0;i<ring.length;i++){
-    edge(i);
-    if(W<4)continue;
-    const full=i===4;
-    const n=Math.ceil(W/1.38);
-    band(5.56,1.46,.59,0xc1bbae);
-    glazing(W/2,2.56,.078,W-.86,4.57,n,0x775246);
-    glazing(W/2,8.47,.105,W-.93,4.28,n,0x5e453d);
-    for(let j=1;j<n;j++)box(.45+j*(W-.9)/n,8.54,.241,.12,4.49,.44,0x9f704b);
-    if(full||i===2||i===5){
-      glazing(W/2,13.38,.092,W-2.14,3.82,n,brass);
-      for(let j=0;j<=n;j++)box(1.07+j*(W-2.14)/n,13.43,.31,.23,4.36,.72,0x9d6545);
-    }
-    if(i===0)entry('School of Architecture',W*.47,7.66,.311,0,brass);
-    if(full){
-      entry('LIVERPOOL SCHOOL OF ARCHITECTURE',W-14.08,11.19,.17,0,brass);
-      for(let j=0;j<3;j++)box(1+j*15.62,2.47,.19,.49,5.27,.636,0xb4ada2);
-      band(15.68,.271,.641,0x8a5d48);
-    }
-    if(i===3||i===2||i===1){
-      box(W/2,5.67,.7,W,1.67,1.61,0xc6c0b6,0,0,true);
-      box(.69,2.48,.49,.631,4.99,1.12,0xbeb6a8,1.11);
-    }
-  }
-  finish('School of Architecture');
+  finish('School of Architecture · Leverhulme and Abercromby Square');
+  group.add(architecture(T,data,buildings));
 
   group.add(teachingHub(T,buildings));
   start(2,17.7,0xdbd8cc);

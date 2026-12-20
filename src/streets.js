@@ -33,9 +33,12 @@ const medicalPaving=[
   [-85,-280,52,-266,52,-246,-85,-253]
 ].map(ring=>({k:'paving',rings:[ring]}));
 
+import {gardenBeds,gardenPaths as pavilionPaths} from './landmarks/xjtlu.js';
+import {architectureGround,schoolPaving} from './landmarks/architecture.js';
 import {sportsPaving} from './landmarks/sports-ground.js';
 export function openPassages(data){
   const wings={
+    w1491017251:[architectureGround(data.buildings.find(b=>b.id==='w1491017251').rings[0])],
     w264210365:[engineeringGround],
     w42729055:[westWing,eastWing].map(r=>world(r).flat()),
     w1422149746:[world(kiosk).flat()],
@@ -51,7 +54,7 @@ export function openPassages(data){
       [39.2,-23.2,38.85,-27.25,52.35,-28.55,52.6,-24.2]
     ]
   };
-  const heights={w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w47123111:10.5,w193390737:8.27,w193390738:22.56};
+  const heights={w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w47123111:10.5,w193390737:8.27,w193390738:22.56};
   return {...data,buildings:data.buildings.flatMap(b=>{
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
     // The enclosed link over Oxford Street clears the carriageway below.
@@ -59,8 +62,8 @@ export function openPassages(data){
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...medicalPaving,...sportsPaving,...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
-    paths:[...data.paths.map(p=>p.name==='Ashton Street'&&p.k==='road'&&Math.abs(p.p[3]-p.p[1])>Math.abs(p.p[2]-p.p[0])?{...p,w:6.6}:p),...gardenPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
+    areas:[...gardenBeds,...medicalPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    paths:[...data.paths.map(p=>p.name==='Ashton Street'&&p.k==='road'&&Math.abs(p.p[3]-p.p[1])>Math.abs(p.p[2]-p.p[0])?{...p,w:6.6}:p),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
   if(x>180&&x<260&&z>111&&z<380){

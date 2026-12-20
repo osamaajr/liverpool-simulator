@@ -1,4 +1,6 @@
 import {seating} from './interactions.js';
+import {inGarden} from './landmarks/xjtlu.js';
+import {inSchoolCourt} from './landmarks/architecture.js';
 import {inSport} from './landmarks/sports-ground.js';
 import {inWalk} from './landmarks/chatham-plan.js';
 import * as T from 'three';
@@ -194,7 +196,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
         const medical=Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
-        if(inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
+        if(inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }

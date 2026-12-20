@@ -85,6 +85,22 @@ Press **M** and search **502 Teaching Hub**. The [timber entrance](Teaching%20Hu
 
 [View the area from above](Guild%20and%20Sports%20Centre.jpg) or [compare the parking on South Campus](South%20Campus%20Parking.jpg).
 
+## Chinese garden and XJTLU Pavilion
+
+Press **M**, search **XJTLU Pavilion** and walk ahead along the [stone approach](XJTLU%20Pavilion.jpg). Look down at the floor inscription, then turn right to leave through the opening towards the [garden benches](Garden%20Seating.jpg).
+
+From **Architecture garden**, cross the [open lawn](Architecture%20Garden.jpg) towards the pavilion. The [zigzag path](Pavilion%20Path.jpg) joins the asphalt walk along the padel courts. Go up the [five steps](Padel%20Steps.jpg) and turn right on the landing, then enter the east court on either side of the net. The slope at the west end leads to the other court.
+
+[See the paths and seating from above](Architecture%20Garden%20Overhead.jpg) or [look back from the School of Architecture](Architecture%20Garden%20from%20LSA.jpg).
+
+## Liverpool School of Architecture
+
+Search **School of Architecture** on the map to face the [new entrance](LSA%20Entrance.jpg) from the Sports Centre. Walk under the projecting studio beside the LSA lettering. The glass doors sit back between the new wing and the [Leverhulme Building](LSA%20Leverhulme.jpg).
+
+Choose **Architecture · north lawn** to see the [gallery terrace](LSA%20North%20Terrace.jpg), then follow the path around the [west corner](LSA%20Corner.jpg). **Architecture · Abercromby Square** takes you to the Georgian frontage.
+
+[View the school from above](LSA%20Aerial.jpg) to compare the [folded roof](LSA%20Roof.jpg) with the [older gallery rooflight](LSA%20Rooflight.jpg).
+
 ## Sydney Jones Library and Abercromby Square
 
 Press **M** and search **Sydney Jones Library** to start at the [main steps](Sydney%20Jones%20Library.jpg). For the [ramp](Sydney%20Jones%20Ramp.jpg), choose **Sydney Jones · ramp**, walk straight up and turn left at the landing towards the doors. Choose **Library Plaza** to see [both wings and the link](Library%20Plaza.jpg).

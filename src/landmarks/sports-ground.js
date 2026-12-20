@@ -1,4 +1,6 @@
+import {courtRise} from './xjtlu.js';
 import {line,exterior} from './exterior.js';
+import {calisthenics,gymTrees} from './calisthenics.js';
 
 const hub=line([84,215.8],[85.8,192.3]),centre=line([65.5,342.4],[71.7,256.4]);
 const dark=0x243139,metal=0xa5b0b4,white=0xf4f1df,wood=0xac643a,blue=0x175a8d;
@@ -8,15 +10,16 @@ export const sportsPaving=[
  [103,201,146,204.5,145,220,102,217]
 ].map(r=>({k:'paving',rings:[r]}));
 export const sportsTrees=[
-  90.3,194.2,89.7,202.1,88.2,214.3,100.2,226.7,99.5,237.1,
+  ...gymTrees,100.2,226.7,99.5,237.1,
   77.9,228.6,77.4,245.4,65.6,224.5,50.2,223.3,48.7,245.5,34.5,244.8,
   79.6,261.9,79.4,280.4,84.4,294.6,82.2,315.7,75.9,332.7,
-  113.1,188.3,146.6,181.6,146.1,197.2,115.2,238.8,136.1,241.6
+  113.1,188.3,146.6,181.6,146.1,197.2,106.8,239.4,115.2,238.8,122.6,238.9
 ];
-export const inSport=(x,z)=>(z>181&&z<220&&x>83&&x<147)||(z>251&&z<335&&x>66&&x<87);
+export const inSport=(x,z)=>(z>181&&z<220&&x>83&&x<147)||(z>=220&&z<225&&x>89&&x<102)||(z>251&&z<335&&x>66&&x<87);
 export function sportsGround(T,buildings){
   const paint=new T.MeshLambertMaterial({vertexColors:true});
-  const {root,box,post,rod,orient,local,solid,profile,finish,obstacle}=exterior(T,buildings,{paint});
+  const model=exterior(T,buildings,{paint});
+  const {root,matrix,box,post,rod,orient,local,solid,profile,finish,obstacle}=model;
   const pane=new T.MeshPhongMaterial({color:0x84bccb,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide});
   const sheet=new T.PlaneGeometry();
   function rail(a,b,y,Y,z){
@@ -115,6 +118,7 @@ export function sportsGround(T,buildings){
   finish('Guild link, 502 approach and Sports Centre');
   // Mapped pair of padel pitches. Keep a full 20 by 10 m inside each enclosure.
   orient(line([104.3,202.1],[145.1,205.4]));
+  matrix.elements[13]=courtRise;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#192832';
   ctx.fillRect(0,0,4,64);ctx.fillRect(0,0,64,4);
@@ -128,20 +132,20 @@ export function sportsGround(T,buildings){
     box(0,.049,0,20,.015,10,0x1c77af);
     box(0,.06,0,14,.01,.057,white);
     local(0,0,pi/2,()=>fence(0,.495,0,10,.9));
-    box(0,.95,0,.06,.044,10,white);obstacle(0,0,.08,10,.95);
+    box(0,.95,0,.06,.044,10,white);obstacle(0,0,.08,10,.95+courtRise);
     for(const s of [-1,1]){
       box(s*6.95,.06,0,.055,.01,10,white);
       local(s*10,0,pi/2,()=>{
         fence(0,1.55,0,10,3,true);fence(0,3.55,0,10,1);
         for(let j=-5;j<=5;j+=2)post(j,2,0,.055,4.1,dark);
         for(const y of [3.05,4.05])box(0,y,0,10,.07,.07,dark);
-        obstacle(0,0,10,.08,4);
+        obstacle(0,0,10,.08,4+courtRise);
       });
       for(const t of [-1,1]){
         const z=t*5;
         fence(s*8,1.55,z,4,3,true);fence(s*3.56,1.55,z,4.88,3);
         box(s*5.56,3.05,z,8.88,.068,.08,dark);
-        obstacle(s*5.56,z,8.88,.083,3.1);
+        obstacle(s*5.56,z,8.88,.083,3.1+courtRise);
         for(const a of [1.12,3.55,6,8])post(a*s,1.56,z,.052,3.1,dark);
         post(4.6*s,3,z+.17*t,.079,6,dark);
         box(4.6*s,6,z,.79,.32,.34,dark);box(4.6*s,5.96,z-.18*t,.72,.24,.05,white);
@@ -149,32 +153,7 @@ export function sportsGround(T,buildings){
     }
   });
   finish('Padel courts · Chatham Street',190);
-  orient(line([96.25,185.1],[100.25,185.42]));
-  box(2,.023,8,5.65,.046,16.4,0x436960);
-  const orange=0xef8327;
-  function upright(x,z,h){
-    post(x,h/2,z,.078,h,dark);post(x,h,z,.085,.093,orange);obstacle(x,z,.17,.17,h);
-  }
-  for(const x of [.56,2.56]){
-    for(const z of [1,4,6])upright(x,z,2.54);
-    rod(x,2.36,1,x,2.36,6,.041,orange);
-  }
-  for(let i=0;i<=8;i++)rod(.56,2.36,1+i*.37,2.56,2.36,1+i*.37,.034,orange);
-  for(let j=1;j<=7;j++)rod(.56,.32*j,6,2.56,.32*j,6,.033,metal);
-  for(const x of [.3,1.02,2.87,3.58]){
-    for(const z of [7.3,9.26])upright(x,z,1.16);
-    rod(x,1.17,7.3,x,1.17,9.26,.043,orange);
-  }
-  for(const z of [11,13,15]){
-    upright(2,z,1.32);
-    for(const s of [-1,1]){
-      rod(2,.6,z,2+s*.72,.27,z,.059,metal);
-      box(2+s*.72,.26,z,.32,.1,.64,orange);
-      rod(2+s*.72,.32,z,2+s*.52,1.46,z,.042,metal);
-      rod(2+s*.52,1.46,z,2+s*.52,1.46,z+.35,.041,dark);
-    }
-    obstacle(2,z,1.8,.58,1.5);
-  }
+  calisthenics(T,model);
   finish('Outdoor gym',125);
   return root;
 }
