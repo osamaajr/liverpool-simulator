@@ -3,8 +3,8 @@ import {line} from './exterior.js';
 // Same centreline as the 6.6 m carriageway in the campus data. Distances
 // along this line increase towards Pembroke Place. Cedar is on its west.
 export const ashtonRoad=line([56.5,-82.9],[45.9,-209.2]);
-export const westKerb=3.64, cedarTangent=101.55;
-const radius=3.3;
+export const westKerb=3.64, cedarTangent=102.48;
+const radius=2.4;
 
 // The red apron, kerbstones and double yellows share concentric arcs at
 // the service lane. The tangent and radius are estimated from Street View.
@@ -25,4 +25,17 @@ export function cedarBoundary(doors){
   for(const u of [2.12,4.41,6.63,9.29,11.56,13.6,15.9,18.62])
     points.push([u,z+(u-x)*slope]);
   return points;
+}
+
+// The access lane narrows between the brick return and the projecting
+// welcome panel. Its original full-width stroke ran under the entrance.
+export function ashtonPaths(path){
+  if(path.k!=='road')return path;
+  const [x,z,X,Z]=path.p;
+  if(path.name==='Ashton Street'&&Math.abs(Z-z)>Math.abs(X-x))return {...path,w:6.6};
+  if(x===18.6&&z===-150.5&&X===21.2&&Z===-183.2){
+    return [{...path,p:[x,z,X,Z,30,-183.2]},
+      {...path,w:2.58,p:[30,-183.2,35,-182.15,38,-180.75,42,-180.75,48.1,-181.3]}];
+  }
+  return path;
 }

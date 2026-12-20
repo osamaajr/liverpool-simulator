@@ -163,13 +163,9 @@ export function cedarArt(T){
     fit('Entrance',91,278,101,22,light,'#112658');
     school(243,172,.58);
   });
-  art.recycle=tile(0,1852,340,192,(w,h)=>{
-    rect(0,0,w,h,'#ededdf');rect(0,0,w,35,'#79ac45');
-    fit('Mixed recycling',23,91,295,37,heavy,'#163341');
-    for(let i=0;i<5;i++){
-      rect(22+i*62,111,46,59,['#e49948','#518aac','#c4cb82','#a8a8aa','#bd8652'][i]);
-      rect(29+i*62,124,32,19,'#f5f5ee');
-    }
+  art.sideDoor=tile(0,1852,340,70,(w,h)=>{
+    rect(0,0,w,h,'#195989');
+    fit('KEEP CLEAR',62,51,216,34,heavy,'white');
   });
   art.mat=tile(350,1852,446,192,(w,h)=>{
     rect(0,0,w,h,'#241f24');

@@ -45,7 +45,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     for(let t=a+.7;t<b;t+=.94)stripe(path(t,3.44),path(t,3.625),.012,grey,.039);
   }
   const main=ashtonRoad,end=line([45.9,-209.2],[46.6,-230.5]);
-  for(const [side,runs] of [[-1,[[4,46.2],[52,98.9],[106.04,main.len]]],[1,[[0,7],[72,101],[107,main.len]]]]){
+  for(const [side,runs] of [[-1,[[4,46.2],[52,97.24],[106.04,main.len]]],[1,[[0,7],[72,101],[107,main.len]]]]){
     for(const [a,b] of runs)kerb(main,a,b,side);
     kerb(end,0,15.52,side);
   }
@@ -183,7 +183,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
       block(0,0,.18,.18,h,y);
     });
   }
-  for(const z of [-90,-112,-136,-165,-197,-213])lamp(axis(z)-3.82,z,angle);
+  for(const z of [-90,-112,-136,-165,-202,-213])lamp(axis(z)-3.82,z,angle);
   for(const z of [-113,-144,-162])lamp(121.72+.067*z,z,pi);
   lamp(52.88,-197.33,pi);lamp(61.03,-86.91,pi);
   for(const x of [-101,-79,-56,-28,-2,19])lamp(x,-85.2+.087*x,pi/2,true);

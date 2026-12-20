@@ -190,11 +190,11 @@ export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
   const pave=(points,tint)=>patch(doors,base,points.map(([x,z,y=border(x,z)])=>[x,z,y]),tint,pavers);
   // Keep the existing ramp level at the doors. Extend the brickwork to
   // the service lane on the left and right up to the octagonal stair.
-  pave([[-.09,.042],[-2.73,3.348],[.08,3.348],[.08,.042,.019]],0xeed4c5);
+  pave([[-.09,.042],[-2.36,3.348],[.08,3.348],[.08,.042,.019]],0xeed4c5);
   pave([[9.29,.042,.019],[9.29,3.348],[17.02,3.348],[17.02,.042]],0xeed4c5);
   const boundary=cedarBoundary(doors);
-  const leftEdge=-3.52,rightEdge=17.74;
-  pave([[-2.73,3.348],[leftEdge,4.66],[.08,4.66],[.08,3.348]],0xffecda);
+  const leftEdge=-2.43,rightEdge=17.74;
+  pave([[-2.36,3.348],[leftEdge,4.66],[.08,4.66],[.08,3.348]],0xffecda);
   pave([[.08,3.348],[.08,4.66],[9.29,4.66],[9.29,3.348]],0xffecda);
   pave([[9.29,3.348],[9.29,4.66],[rightEdge,4.66],[17.02,3.348]],0xffecda);
   // The last row terminates exactly on the back of the kerb. Interpolate
@@ -232,7 +232,7 @@ export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
   for(let j=0;j<v.count;j++)v.setY(j,-v.getZ(j)*.578);
   top.computeVertexNormals();
   // Three posts follow the side lane, then the row turns across the plaza.
-  for(const [x,z] of [[-1.96,4.97],[-1.94,6.13],[-1.84,7.29],[-.09,6.58],[2.26,5.42],
+  for(const [x,z] of [[-1.66,4.95],[-1.69,5.89],[-1.72,7.28],[2.26,5.42],
     [6.77,5.1],[8.74,4.85],[10.71,4.59],[12.68,4.34],[14.65,4.09]]){
     const y=border(x,z);
     post(x,y+.418,z,.093,.846,iron);
@@ -244,7 +244,7 @@ export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
   }
 
   // Weighted signboard stands off the route to the door.
-  const boardX=-2.46,boardZ=4.539,by=border(boardX,boardZ);
+  const boardX=-1.876,boardZ=4.462,by=border(boardX,boardZ);
   m.local(boardX,boardZ,.76,()=>{
     box(0,by+.063,0,.797,.109,.487,pewter);
     box(0,by+.113,0,.69,.063,.354,0x636668);
@@ -262,24 +262,18 @@ export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
   box(8.381,binY+1.143,.86,.312,.012,.245,iron);
   obstacle(8.381,.86,.485,.482,base+binY+1.155,base-.41);
 
-  // Tucked behind the right pier in the older oblique entrance view.
-  for(const [x,z,c] of [[10.06,.977,0x1b4984],[11.43,1.02,0x214b84],[12.902,1.198,0xa12b29]]){
-    const y=border(x,z);
-    for(const u of [-.447,.447]){
-      for(const v of [-.311,.311]){
-        box(x+u,y+.142,z+v,.053,.165,.079,pewter);
-        rod(x+u-.038,y+.081,z+v,x+u+.038,y+.081,z+v,.082,iron);
-      }
-      box(x+u,y+.657,z+.445,.035,.81,.052,c);
-      box(x+u,y+1.195,z-.398,.111,.134,.098,iron);
-    }
-    box(x,y+.73,z,1.208,1.013,.883,c);
-    box(x,y+1.113,z,1.312,.108,.99,c);
-    box(x,y+1.211,z,1.287,.099,.951,iron);
-    for(const u of [-.416,-.145,.145,.416])box(x+u,y+1.273,z,.058,.042,.788,iron);
-    box(x,y+.997,z+.474,.786,.043,.048,iron);
-    for(const u of [-.24,.24])box(x+u,y+1.011,z+.481,.03,.073,.025,c);
-    if(x<12)graphic(x,y+.761,z+.451,.697,.376,art.recycle,0xd4dbe3);
-    obstacle(x,z,1.301,.962,base+y+1.28,base+y-.4);
-  }
+  // The right-hand bay has a separate single glazed door on a pale sill.
+  const y=border(12.96,.76)+.152;
+  box(13.63,1.766,.248,3.406,4.594,.495,0xd68b70);
+  box(12.954,1.766,.507,2.063,4.534,.074,iron);
+  face(12.957,1.757,.554,1.924,4.359,mat.art.pane[3]);
+  for(const x of [12.28,13.735])box(x,1.765,.591,.071,4.445,.098,iron);
+  for(const h of [y+.133,y+2.403,2.978,3.635])
+    box(12.958,h,.593,2.078,.078,.105,iron);
+  post(13.548,y+1.27,.716,.019,.624,silver);
+  for(const h of [.991,1.555])rod(13.548,y+h,.619,13.548,y+h,.721,.017,silver);
+  graphic(13.005,y+1.683,.615,.316,.444,art.notice,0xede9e4);
+  graphic(13.005,y+1.316,.62,.762,.133,art.sideDoor);
+  apron(doors,base,12.148,13.847,.55,1.22,y+.157,y+.087,y+.131,y+.061,0xc8c6b9);
+  obstacle(13.63,.305,3.404,.612,base+4.15,base-.65);
 }
