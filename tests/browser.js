@@ -80,7 +80,7 @@ try {
     const p=window.toolkit.player;
     const key=(code,type='keydown')=>dispatchEvent(new KeyboardEvent(type,{code}));
     function approach(a,fromStreet=true){
-      const r=fromStreet?39.6:37.1;
+      const r=fromStreet?39.3:36.1;
       p.go(91+r*Math.sin(a),92-r*Math.cos(a));
       p.look(fromStreet?Math.PI-a:-a,0);
       key('KeyW');
@@ -88,13 +88,24 @@ try {
       key('KeyW','keyup');
       return Math.hypot(p.pos.x-91,p.pos.z-92);
     }
-    const ends=[approach(.18),approach(.474)],back=approach(.24,false),front=approach(.24);
+    const ends=[approach(.18),approach(.512)],back=approach(.24,false),front=approach(.24);
     key('KeyE');key('KeyE','keyup');p.update(1/60);
-    return {ends,front,back,seated:p.state.activity==='bench'};
+    const seated=p.state.activity==='bench';
+    // This line passes directly through the former lamp position.
+    p.go(108.4,52.38);p.look(Math.PI/2+.0835,0);key('KeyW');
+    for(let i=0;i<180;i++)p.update(1/60);
+    key('KeyW','keyup');
+    const pathClear=Math.hypot(p.pos.x-98.09,p.pos.z-53.24)<.08;
+    p.go(105.4,53.24);p.look(0);
+    key('KeyE');key('KeyE','keyup');p.update(1/60);
+    const mounted=p.state.activity==='scooter';
+    key('KeyE');key('KeyE','keyup');p.update(1/60);
+    return {ends,front,back,seated,pathClear,ride:mounted&&!p.state.activity};
   });
-  assert.ok(Math.abs(wall.front-38.73)<.05 && Math.abs(wall.back-37.55)<.05,JSON.stringify(wall));
-  assert.ok(wall.ends.every(r=>r<37.9),JSON.stringify(wall));
+  assert.ok(Math.abs(wall.front-37.70)<.05 && Math.abs(wall.back-36.52)<.05,JSON.stringify(wall));
+  assert.ok(wall.ends.every(r=>r<36.9),JSON.stringify(wall));
   assert.equal(wall.seated,false);
+  assert.ok(wall.pathClear && wall.ride,JSON.stringify(wall));
   // Exercise the actual merged furniture and scooter instances in the offline build.
   const interactions=await page.evaluate(()=>{
     const p=window.toolkit.player;

@@ -4,15 +4,15 @@ import {walkableSurface,rng} from '../geom.js';
 import {surface} from '../garden.js';
 import {exterior} from './exterior.js';
 import {umbrellaWalk} from './umbrella-walk.js';
+import {polar,wall,treeRadius,endPost,lightColumn} from './square-bay.js';
 
-const polar=(a,r)=>[91+r*Math.sin(a),92-r*Math.cos(a)];
 const first=-.119,last=.646;
 const gardenRadius=a=>32.77-1.34*Math.pow(Math.max(0,a)/last,2);
 const arcPoints=(a,b,r,n=48)=>Array.from({length:n+1},(_,i)=>{
   const t=a+(b-a)*i/n;return polar(t,r(t));
 });
 export const squareGreen=[...arcPoints(first,last,gardenRadius),...arcPoints(last,first,()=>30.07)].flat();
-export const avenueTrees=[.096,.206,.316,.426].map((a,i)=>[...polar(a,36.28),[.92,1.01,.98,.94][i]]);
+export const avenueTrees=[.155,.267,.381,.489].map((a,i)=>[...polar(a,treeRadius),[.92,1.01,.98,.94][i]]);
 
 function paving(T,root){
   const {band,heightAt}=walkableSurface();
@@ -68,10 +68,12 @@ function paving(T,root){
     strip(at(a,30.1,.094),at(a,end,.094),at(b,end,.094),at(b,30.1,.094),0xe0d9cc);
     strip(at(a,30.1,0),at(a,end,0),at(a,end,.094),at(a,30.1,.094),0x938d8a);
   }
-  // A thin stone arc threads the tree grates on the far side of the wall.
-  for(let i=0;i<54;i++){
-    const a=.019+.009*i,b=a+.009;
-    strip(at(a,36.132,0),at(b,36.132,0),at(b,36.46,0),at(a,36.46,0),0xc4cbd0,true);
+  // The grey paving band continues past the wall towards the crossing.
+  for(const [start,end,r,w] of [[.019,.528,treeRadius,.33],[-.19,wall.crossing,wall.radius-.24,.46]]){
+    for(let i=0;i<54;i++){
+      const a=start+(end-start)*i/54,b=start+(end-start)*(i+1)/54;
+      strip(at(a,r-w/2,0),at(b,r-w/2,0),at(b,r+w/2,0),at(a,r+w/2,0),0xc4cbd0,true);
+    }
   }
   for(let i=0;i<9;i++){
     const a=-.26+.141*i/9,b=-.26+.141*(i+1)/9;
@@ -172,10 +174,10 @@ export function universitySquare(T,buildings,materials){
   seatWall(.474,.642,30.07,2);
 
   // The taller marker behind the scooters has five upright blocks and no seat.
-  const engraving=squareInscription(T,materials),radius=38.38,depth=.48,top=.99;
-  const span=.447-.208,mid=radius-depth/2;
+  const engraving=squareInscription(T,materials),{radius,depth,alsop,crossing}=wall,top=.99;
+  const span=alsop-crossing,mid=radius-depth/2;
   for(let i=0;i<joints.length-1;i++){
-    const u=joints[i],width=joints[i+1]-u,angle=.447-span*(u+width/2);
+    const u=joints[i],width=joints[i+1]-u,angle=alsop-span*(u+width/2);
     const sweep=span*width/2-.008/radius;
     local(91,92,Math.PI-angle,()=>{
       arc(0,0,radius,sweep,0,top-.016,depth,0xaaa8a2,materials.paint,null,8);
@@ -215,7 +217,38 @@ export function universitySquare(T,buildings,materials){
     post(x,y+.949,z,.084,.038,0x404851);
     obstacle(x,z,.154,.154,y+.97);
   }
-  for(const [x,z] of [[59.76,74.2],[64.58,64.71],[72.35,58.74],[81.42,56.04],[86.06,54.92],[103.7,52.77]]){
+  // A single short bollard stands off the Alsop return. The full-height
+  // light columns begin beyond the trees on the crossing side.
+  local(...endPost,-alsop,()=>{
+    post(0,.445,0,.112,.89,iron);
+    post(0,.887,0,.116,.024,0x454d54);
+    post(0,.046,0,.126,.064,0x262d32);
+    obstacle(0,0,.224,.224,.90);
+  });
+  // The darker setts start at the first timber upright under the umbrellas.
+  local(110.55,55.78,-.053,()=>{
+    box(0,.021,0,2.4,.009,2.88,0x726d66);
+    const setts=[0x88827a,0x928b80,0x8b857e,0x968f85];
+    for(let i=0;i<10;i++)for(let j=0;j<12;j++)
+      box((i-4.5)*.24,.026,(j-5.5)*.24,.231,.006,.231,setts[(i*3+j*j+i*j)%4]);
+  });
+  // Keep the inspection covers flush with the flags and line up the pairs
+  // of yellow kerb marks with the Brownlow Hill tangent in streets.js.
+  local(50.8,50.9,Math.atan2(5.2,62.1),()=>{
+    for(const s of [43.1,47.88,52.18,56.55]){
+      for(const dx of [-.09,.09])box(s+dx,.074,4.18,.083,.005,.2,0xd6bd5e);
+    }
+    box(50.13,.021,4.83,1.86,.008,.89,0x655f57);
+    for(let i=-1;i<=1;i++){
+      box(50.13+i*.61,.025,4.83,.594,.006,.838,0xb5aa98);
+      for(const dz of [-.343,.343])box(50.13+i*.61,.03,4.83+dz,.082,.006,.026,0x514d48);
+    }
+    box(56.46,.021,6.9,.61,.011,1.28,0x585859);
+    for(let i=0;i<2;i++)box(56.46,.026,6.59+i*.62,.567,.008,.598,0x888784);
+    box(56.46,.022,6.03,.32,.01,.31,iron);
+    for(let i=-2;i<=2;i++)box(56.46+.059*i,.029,6.03,.019,.007,.295,0x757779);
+  });
+  for(const [x,z] of [[59.76,74.2],[64.58,64.71],[72.35,58.74],[81.42,56.04],[86.06,54.92],lightColumn]){
     const y=floor(x,z);
     post(x,y+2.006,z,.116,4.002,iron);
     post(x,y+5.149,z,.115,2.303,0xf5f5ec);
