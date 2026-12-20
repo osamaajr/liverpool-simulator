@@ -44,6 +44,8 @@ Search **Alsop Building** for the [Brownlow Hill corner](Alsop%20Building.jpg). 
 
 Search **Alsop Bridge** and hold **W** to walk through the [passage beside the Career Studio windows](Alsop%20Bridge.jpg) to Peach Street. The [glass entrance](Alsop%20Arcade.jpg) is on your left beneath the bridge. Take the four steps straight ahead or the ramp on the left into the [courtyard](Alsop%20Courtyard.jpg). The raised path beside the ramp leads to [the Augustus John](Augustus%20John.jpg).
 
+Press **E** beside a stool at the [small table under the bridge](Alsop%20Passage.jpg) or a bench on the [pub terrace](Alsop%20Terrace.jpg) to sit. Press **E** again to stand. The diagonal path between the pots and the hedge leads out to Peach Street.
+
 ## Maths and the Central Teaching Hub
 
 Search **Maths** to face the [Mathematical Sciences Building](Maths%20Building.jpg) on University Place. Hold **W** to walk past the [metal screen and cycle store](Maths%20Gateway.jpg) and follow the [covered path](Maths%20Courtyard.jpg) to the glass doors. Search **Peach Street** to visit the [rear entrance](Maths%20Peach%20Street.jpg) by the steps and ramp.
