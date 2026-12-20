@@ -9,17 +9,25 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const keys = new Set();
-  // Keep the avatar, its physics and its orbit parked during inspection.
   const eye=new THREE.Vector3();
-  let orbit=null;
   function fly(enabled){
     if(enabled===st.flying)return;
     if(enabled){
       eye.copy(camera.position);
-      orbit=[st.camYaw,st.camPitch];
-    }else if(orbit){
-      [st.camYaw,st.camPitch]=orbit;
-      orbit=null;
+    }else{
+      // Start a normal fall beneath the lens. Keep low passes above roofs
+      // even when the eye is less than one avatar height above the surface.
+      if(edge && !inside(edge,eye.x,eye.z))return;
+      pos.copy(eye);
+      pos.y=Math.max(eye.y-EYE,heightAt(eye.x,eye.z,eye.y));
+      for(const b of buildings.grid.at(eye.x,eye.z)){
+        if(b.top>pos.y && b.base<=eye.y && inside(b.rings,eye.x,eye.z))pos.y=b.top;
+      }
+      st.yaw=st.camYaw;
+      st.camPitch=THREE.MathUtils.clamp(st.camPitch,-1.14,.99);
+      st.camDist=.3;
+      st.vy=0;
+      st.ground=false;
     }
     st.flying=enabled;
     keys.clear();
@@ -187,7 +195,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
   return {
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly,
     setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
-    go(x, z) { fly(false); pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
+    go(x, z) { st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
   };
 }

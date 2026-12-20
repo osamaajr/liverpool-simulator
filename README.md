@@ -48,7 +48,7 @@ python3 tools/serve.py 5390
 
 Open [the local game](http://127.0.0.1:5390/). Start with [src/main.js](src/main.js) to see how the scene fits together. After editing, run `python3 tools/offline.py` with `esbuild` on your PATH to refresh the offline file.
 
-For local inspection, press **F** during play in the standalone file or on localhost. Use the mouse to look, **WASD** to fly, **Space** to rise and **C** to descend. Hold **Shift** to fly faster. **F** restores the original walking position and view. Selecting a map destination or resetting ends flight.
+For local inspection, press **F** during play in the standalone file or on localhost. Use the mouse to look, **WASD** to fly, **Space** to rise and **C** to descend. Hold **Shift** to fly faster. Press **F** again to drop straight down at your current location, facing the way you were flying. Return inside the campus boundary before dropping. Selecting a map destination or resetting ends flight.
 
 The map is embedded as `window.campusData` in the standalone file and stored in `data/liverpool.json` for development. To rebuild it from a matching OpenStreetMap API JSON extract, use `python3 tools/liverpool.py path/to/extract.json`. The expected bounds are in that script. Review the custom landmarks before changing the source extract because their models rely on particular ways and footprint edges. See the [toolkit notes](tools/Toolkit-reference.md) for more detail.
 
