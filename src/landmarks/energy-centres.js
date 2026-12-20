@@ -136,7 +136,51 @@ export default function power(T,data,buildings,heightAt){
   }
   hall(14.68,11.72,9.92,5.21,6);
   local(14.61,-5.14,0,()=>hall(13.8,6.53,4.72,2.14,5));
-  local(28.32,-.17,0,()=>hall(12.61,11.69,4.75,2.64,4));
+  local(28.32,-.17,0,()=>hall(8.71,11.69,4.75,2.64,3));
+  // Only the low return immediately behind the Medicine welcome panel.
+  // The small metal hip, patchy plinth and white casements face Cedar.
+  local(40.93,-.17,pi/2,()=>{
+    const w=11.69,hip=4.63,h=3.26;
+    brick(w/2,.68,-1.946,w,5.12,3.92,0x875443);
+    brick(w/2,-.48,-1.962,w+.11,2.33,4.054,0x7b6b58);
+    box(w/2,.679,.07,w+.1,.112,.21,0x736558);
+    box(w/2,h,.025,w+.19,.134,.258,iron);
+    for(const x of [.12,hip+.05,w-.11]){
+      post(x,1.03,.177,.064,4.554,iron);
+      for(const y of [.52,2.74])post(x,y,.177,.082,.071,lead);
+    }
+    for(const x of [hip/2,hip+1.32,hip+3.48,hip+5.67]){
+      brick(x,1.764,.04,1.292,1.92,.109,terra);
+      box(x,1.764,.109,.916,1.518,.036,0xa79785);
+      box(x,1.764,.144,.803,1.39,.046,0x354047);
+      for(const y of [1.52,1.91])box(x,y,.186,.838,.052,.045,0xc4bdb0);
+      box(x,.983,.153,1.121,.106,.278,0xb19e87);
+      box(x,2.696,.132,1.382,.114,.157,terra);
+      glass(x,1.764,.175,.802,1.391);
+    }
+    // Standing seams fan out to the lower edge of each sloping face.
+    const peak=[hip/2,h+1.71,-2.28];
+    const eaves=[[-.116,h+.05,.162],[hip+.116,h+.05,.162],[hip+.116,h+.05,-4.12],[-.116,h+.05,-4.12]];
+    for(let j=0;j<4;j++){
+      const a=eaves[j],b=eaves[(j+1)%4];
+      const panel=new T.BufferGeometry();
+      panel.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...peak],3));
+      panel.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,.5,1],2));
+      panel.computeVertexNormals();solid(panel,0,0,0,1,1,1,0x889299);
+      for(let k=0;k<9;k++)rod(...peak,...a.map((v,i)=>v+(b[i]-v)*k/9),.022,steel);
+    }
+    const width=w-hip;
+    local(hip+width/2,-1.97,0,()=>{
+      const cover=new T.BoxGeometry(width+.19,.173,4.734).rotateX(.445);
+      solid(cover,0,h+1.01,0,1,1,1,lead);
+      for(let k=0;k<18;k++)box(0,h+.17+k*.116, .17+1.97-k*.243,width+.18,.032,.059,0x6e7271);
+    });
+    local(0,-3.918,-pi/2,()=>{
+      brick(1.96,1.583,.014,3.93,3.21,.081,soot);
+      arch(1.96,.16,1.014,1.86);
+      box(1.96,h,.01,4.069,.14,.266,iron);
+    });
+  });
   local(8.4,.15,0,()=>{
     brick(2.99,5.02,-.34,5.98,10.34,.96,soot);
     profile([[0,10.12],[5.98,10.12],[2.99,13.65]],-5.79,5.93,soot);

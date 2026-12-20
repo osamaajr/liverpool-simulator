@@ -42,7 +42,7 @@ export const more=[
  ['Energy Centre',53.66,-84.72,1.01,.174,'415 Energy Centre 1 CHP Combined Heat and Power Plant Dover Street'],
  ['Victorian Boiler House',53.78,-127.15,.896,.205,'357 Energy Centre 2 former Royal Infirmary chapel'],
  ['Dover Street',42.41,-81.36,1.485,.055,'Ashton Street Waterhouse'],
- ['School of Medicine',47.15,-178.96,1.07,.226,'Cedar House 360 Ashton Street MBChB Liverpool School of Medicine'],
+ ['School of Medicine',45.26,-186.94,1.328,.158,'Cedar House 360 Ashton Street MBChB Liverpool School of Medicine Medical Pioneers'],
  ['Sherrington · Medical School',44.8,-160.2,-1.125,.176,'311a Ashton Street Sherrington reception'],
  ['Nuffield Wing',124.97,-64.86,.076,.111,'Sherrington 311d'],
  ['School of Dentistry',26.21,-230.91,-.133,.157,'322 Liverpool School of Dentistry Liverpool Dental School BDS Pembroke Place'],

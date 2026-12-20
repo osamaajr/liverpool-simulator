@@ -4,6 +4,8 @@ import {rng,walkableSurface} from '../geom.js';
 import {exterior,line} from './exterior.js';
 import {atlas,surfaces} from './surfaces.js';
 import {campusArt} from './campus-art.js';
+import {cedarEntrance} from './cedar-entrance.js';
+import {cedarArt} from './cedar-art.js';
 
 export const ids=['w42737371','w68096446'];
 const ivory=0xe8e2d7,stone=0xd2c7b5,lead=0x515b61,iron=0x212c33,navy=0x1c305f;
@@ -67,7 +69,7 @@ function artwork(T){
   art.plaque=tile(849,1092,291,401,(w,h)=>{
     rect(0,0,w,h,'#172e5d');rect(0,0,w,106,'#f9f7f2');
     logo(16,19,260);word('Cedar House',16,159,42,259);
-    word('School of',16,259,36,259);word('Medicine',16,304,36,259);
+    word('School of',16,226,32,259);word('Medical',16,260,32,259);word('Education',16,294,32,259);
     word('360',16,372,24,95);
   });
   art.banners=pick(2,i=>tile(1150+i*144,1092,137,401,(w,h)=>{
@@ -116,8 +118,8 @@ export default function medicine(T,data,buildings,heightAt){
   }
   // Each tread and ramp shares its top triangles with the walking surface.
   // Corners are in facade coordinates, measured up from the entrance datum.
-  function apron(frame,base,a,b,c,d,y0,y1=y0,far0=y0,far1=y1,col=0xb3aba0){
-    const corners=[[a,c,y0],[a,d,far0],[b,d,far1],[b,c,y1]];
+  function apron(frame,base,a,b,c,d,y0,y1=y0,far0=y0,far1=y1,col=0xb3aba0,material,end=d,start=c){
+    const corners=[[a,c,y0],[a,d,far0],[b,end,far1],[b,start,y1]];
     walk.band(steps,...corners.map(([x,z,y])=>{
       const [X,Z]=frame.xy(x,z);
       return [X,y+base,Z];
@@ -126,7 +128,8 @@ export default function medicine(T,data,buildings,heightAt){
     for(const [x,z,y] of corners)p.push(x,y-1.35,z);
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(p,3));
-    g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(16),2));
+    const uv=corners.flatMap(([x,z])=>[x/1.6,z/1.6]);
+    g.setAttribute('uv',new T.Float32BufferAttribute([...uv,...uv],2));
     const idx=[0,1,2,0,2,3];
     for(let j=0;j<4;j++){
       const k=(j+1)%4;
@@ -134,7 +137,7 @@ export default function medicine(T,data,buildings,heightAt){
     }
     g.setIndex(idx);
     const flat=g.toNonIndexed();flat.computeVertexNormals();
-    solid(flat,0,0,0,1,1,1,col);
+    solid(flat,0,0,0,1,1,1,col,material);
   }
   buildings.medicineFloor=(x,z)=>walk.heightAt(x,z,steps)??undefined;
   function doorway(x,y,z,w,h,gap,metal){
@@ -163,7 +166,9 @@ export default function medicine(T,data,buildings,heightAt){
   return root;
 }
 
-function cedarHouse(T,{m,mat,tile,wall,at,ground,apron,doorway},rec){
+function cedarHouse(T,district,rec){
+  const {m,mat,tile,wall,at,ground,apron}=district;
+  const signs=cedarArt(T);
   const {box,face,post,solid,obstacle,slab,matrix,label}=m;
   const {art}=mat,r=rec.rings[0];
   // Two short returns face Pembroke Place. A lower, saw-toothed infill
@@ -251,6 +256,11 @@ function cedarHouse(T,{m,mat,tile,wall,at,ground,apron,doorway},rec){
       }
       obstacle(x+s*(1.54+len/2),lip,len,.33,base+street+1.71,base-3.6);
     }
+    // The arrow on the north railings points back towards Ashton Street.
+    const railX=x-16.48;
+    const railY=ground(frame,railX,lip)-base+1.014;
+    box(railX,railY,lip+.031,2.53,1.341,.05,0x1e3479);
+    solid(new T.PlaneGeometry(),railX,railY,lip+.063,2.51,1.327,1,0xeeeeff,signs.print,signs.art.direction);
     obstacle(x,1.73,w,3.44,base+4.85,base-3.6);
     box(x,H+1.43,-5.342,7.317,2.86,5.74,0x795e50);
     box(x,H+2.879,-5.342,7.49,.145,5.913,0x989593);
@@ -283,53 +293,7 @@ function cedarHouse(T,{m,mat,tile,wall,at,ground,apron,doorway},rec){
     box(front.len/2,3.769,.094,front.len+.041,.362,.38,lead);
     obstacle(front.len/2,-2.89,front.len,5.9,base+4.32,base-3.4);
   }
-  // The 2006 glazed lift tower sits behind a projecting flat canopy.
-  // Model both returns, visible end-on from the long descent down Ashton.
-  const corner=[34.87,-186.21];
-  const lantern=[west,east,corner,[25.04,-189.12]];
-  matrix.identity();slab([west,east,r[7],r[8]],base+4.375,7.2,0x935a4a);
-  slab(lantern,base+20.763,16.393,0xa26b59);
-  for(let i=1;i<4;i++){
-    const side=line(lantern[(i+1)%4],lantern[i]);
-    at(side,base);
-    const width=i===1?side.len-2.266:side.len;
-    if(i===1)box(side.len-1.124,12.576,.103,2.274,16.49,.278,0xd5967a);
-    const n=Math.max(3,Math.round(width/1.91));
-    for(let j=0;j<5;j++){
-      const y=4.31+3.292*j;
-      for(let k=0;k<n;k++){
-        face((k+.5)*width/n,y+1.643,.116,width/n+.004,3.298,art.pane[(k+j)%4],0x9bc9c4);
-      }
-      box(width/2,y+.094,.201,width+.23,.2,.272,0x172c35);
-      for(let t=1;t<4;t++)box(width/2,y+.823*t,.159,width+.19,.044,.076,0x243038);
-    }
-    box(width/2,20.74,.208,width+.388,.195,.371,iron);
-    for(let k=0;k<=n;k++)box(k*width/n,12.53,.169,.055,16.41,.082,iron);
-  }
-  const south=line(r[8],r[7]);
-  at(south,base);
-  for(let i=0;i<7;i++)face(1.15+i*2.3,2.07,.073,2.301,4.2,art.pane[i%4],0x7eabab);
-  box(8.01,4.345,.43,16.62,.224,2.64,iron);
-  box(8.01,4.169,.442,16.55,.152,2.577,stone);
-  at(doors,base);
-  doorway(4.36,0,.081,5.924,4.038,1.8,iron);
-  box(4.66,4.298,.73,10.21,.218,3.25,iron);
-  box(4.66,4.135,.726,10.15,.155,3.195,ivory);
-  box(7.976,2.022,.818,1.196,4.133,2.322,ivory);
-  face(7.981,1.778,1.994,.685,.941,art.plaque);
-  obstacle(7.976,.811,1.194,2.305,base+4.25,base-.49);
-  for(const x of [.55,9.39]){
-    post(x,1.95,1.85,.127,4.26,ivory);
-    obstacle(x,1.85,.25,.25,base+4.25,base-.49);
-  }
-  for(let j=0;j<5;j++)box(1.61+j*1.204,4.044,1.598,.255,.032,.235,0xffedba);
-  const low=x=>ground(doors,x,3.348)-base+.034;
-  apron(doors,base,.08,9.29,.042,3.348,.019,.019,low(.08),low(9.29),0xa56748);
-  for(const x of [.25,2.15,6.63,8.55]){
-    const y=low(x);
-    post(x,y+.412,3.284,.093,.859,iron);
-    obstacle(x,3.284,.175,.175,base+y+.853,base+y-.25);
-  }
+  cedarEntrance(T,district,signs,{west,east,doors,base,r});
 }
 
 // The concrete grid is proud of the brickwork. In each bay two lights
