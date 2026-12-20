@@ -56,7 +56,7 @@ export function sydneyJones(T,buildings,ring){
       const n=i===0?5:Math.round(w/3.08);
       const pitch=i===0?2.88:(w-1.54)/n;
       if(i>=2){
-        box(m,2.91,-.146,w,5.94,.29,brown,brick);
+        box(m,1.47,-.146,w,2.99,.29,grey);
         box(m,1.2,.02,w,2.44,.12,grey);
         obstacle(m,-.15,w,.3,5.72);
       }
@@ -80,8 +80,9 @@ export function sydneyJones(T,buildings,ring){
       const count=i<2?0:Math.round(w/3);
       for(let j=0;j<count;j++){
         const x=(j+.5)*w/count;
-        pane(x,4.12,.152,w/count-.04,3.35);
-        box(x,4.79,.224,w/count,.067,.074,metal);
+        lowerWindow(x,w/count,2.95,5.78);
+        box(x,2.97,.132,w/count,.086,.242,stone);
+        box(x,4.79,.096,w/count,.067,.074,metal);
         box(j*w/count,3.41,.184,.18,5.01,.28,stone);
         box(x,1.5,.118,w/count-.18,2.95,.14,grey);
         pane(x,1.58,.217,1.46,.82);

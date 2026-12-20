@@ -21,6 +21,15 @@ const pads=[
   [-3.32,-41.21,5.74,2.1,deck],[-6.3,-43.125,4.46,1.75,deck],
   [-7.31,-44.61,2.44,1.22,deck],[-7.31,-50.18,2.44,3.7,5*rise]
 ];
+export function libraryName(u,v){
+  const x=(u-200.6)*cos-(v-443)*sin,z=(u-200.6)*sin+(v-443)*cos;
+  if(x>=21.24&&x<72.46&&z>=15.76&&z<62.32)return 'Sydney Jones · Grove Wing';
+  if(x>=25.4&&x<=32.31&&z>=-18.39&&z<15.87)return 'Sydney Jones · Link';
+  if(x>=1.92&&x<=25.4&&z>=-70.5&&z< -1.55)
+    return x<10.65&&z> -12.34?'Chapters Café':'Sydney Jones · Abercromby Wing';
+  if(x>=-8.51&&x<=1.92&&z>=-52&&z< -40.16&&libraryFloor(u,v)>0)return 'Sydney Jones · Footbridge';
+  return '';
+}
 export function libraryFloor(u,v){
   if(u<183||u>274||v<370||v>513)return 0;
   const x=(u-200.6)*cos-(v-443)*sin,z=(u-200.6)*sin+(v-443)*cos;

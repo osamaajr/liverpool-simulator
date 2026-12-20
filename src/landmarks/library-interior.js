@@ -118,8 +118,11 @@ export function libraryInterior(T,m,materials){
   for(let j=0;j<234;j++)box(.69,4.09,-.3*j,2.53,.05,.043,stone);
   opaque(25.22,-14.035,.39,8.877,4.13,white);
   opaque(25.22,-1.966,.39,2.816,4.13,white);
-  opaque(13.43,-70.28,23.4,.48,4.13,white);
-  opaque(24.63,-44.25,.27,52.33,4.13,white);
+  // Leave the north and east study windows open above the sill.
+  box(13.41,.735,-70.28,23.38,1.47,.48,white);
+  box(24.63,.735,-44.25,.27,1.47,52.33,white);
+  barrier(13.41,-70.28,23.38,.48,4.13);
+  barrier(24.63,-44.25,.27,52.33,4.13);
   opaque(24.92,-18.23,.61,.24,4.1,white);
   // Open sliding leaves sit against the sidelights. Clear width 2.74 m.
   window(12.89,3.5,south,2.74,1.22);
@@ -162,12 +165,13 @@ export function libraryInterior(T,m,materials){
   // instead so the thin slabs do not stretch the texture into streaks.
   const tiles=new Map();
   function carpet(x,y,z,w,h,d,col){
-    if(!tiles.has(w)){
+    const key=w+'/'+d;
+    if(!tiles.has(key)){
       const tile=new T.BoxGeometry(),uv=tile.attributes.uv;
       for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/1.48,uv.getY(i)*d/1.48);
-      tiles.set(w,tile);
+      tiles.set(key,tile);
     }
-    solid(tiles.get(w),x,y,z,w,h,d,col,textile);
+    solid(tiles.get(key),x,y,z,w,h,d,col,textile);
   }
   carpet(13.52,-.758,-35.92,23.31,1.515,68.75,0x415364);
   carpet(13.52,.002,-7.47,23.27,.012,11.84,0xc5bfb3);
@@ -316,6 +320,18 @@ export function libraryInterior(T,m,materials){
   // automatic doors through the gates to the back of the study area.
   opaque(20.4,-11.24,8.74,.19,4.12,0xc65b2e);
   sign('Library Help',20.5,2.51,-11.12,4.26,.637);
+  for(const x of [17.27,23.522]){
+    box(x,1.751,-11.076,1.451,2.494,.171,white);
+    for(let j=0;j<3;j++){
+      const y=.969+j*.779;
+      box(x,y,-10.96,1.32,.71,.108,0x974228);
+      for(let i=-1;i<=1;i++){
+        box(x+i*.347,y-.146,-10.849,.216,.342,.044,[blue,teal,oak][i+1]);
+        box(x+i*.347,y-.11,-10.82,.148,.058,.015,white);
+      }
+      box(x,y-.331,-10.87,1.368,.052,.334,white);
+    }
+  }
   shadeFloor(20.48,-7.85,7.26,2.264);
   arc(20.48,-12.36,5.02,.81,.027,1.137,.692,oak,timber);
   arc(20.48,-12.36,5.086,.81,1.137,1.206,.839,white);
@@ -404,10 +420,16 @@ export function libraryInterior(T,m,materials){
   }
   for(const z of [-55.79,-59.5,-63.21,-66.89])study(19.567,z,5,true);
   for(let j=0;j<5;j++){
-    const z=-22.5-j*4.9,col=j%2?0xe78044:0x439498;
+    const z=-22.5-j*4.9,col=[0x439498,0xe78044,0xc74554,0xd4ad34,0x5d8aa5][j];
     local(15.325,z,-pi/2,()=>{
       opaque(0,-.55,2.78,.137,1.95,blue);
       box(0,1.921,0,2.784,.103,1.231,blue);
+      box(0,1.168,-.468,2.519,1.382,.035,col);
+      for(const side of [-1,1]){
+        window(side*.91,.951,.583,.805,1.814);
+        box(side*.528,.958,.588,.046,1.828,.059,blue);
+      }
+      solid(cube,0,1.853,0,1.681,.025,.116,0xfff7d4,glow);
       for(const s of [-1,1]){
         opaque(s*1.33,0,.137,1.225,1.943,blue);
         box(s*.908,.358,0,.667,.279,1.114,col);
@@ -424,6 +446,7 @@ export function libraryInterior(T,m,materials){
   // same inclined plane used by the walker, with level landings at each end.
   orient(plaza);
   box(28.72,deck/2,-9.96,6.72,deck,16.92,stone);
+  box(25.26,deck-.037,-6.48,.46,.093,6.36,alloy);
   local(25.39,15.5,pi/2,()=>m.profile([[0,0],[17,0],[17,deck],[0,lower]],0,6.91,stone));
   box(28.76,4.66,-1.32,6.83,.214,34.22,white);
   for(const x of [25.62,32.024]){
@@ -451,10 +474,14 @@ export function libraryInterior(T,m,materials){
   carpet(46.93,-.245,38.99,51.51,.495,46.91,0xaea89b);
   for(const z of [24.801,53.306]){
     box(46.92,3.021,z,51.4,.196,18.512,white);
+    obstacle(46.92,z,51.4,18.51,5.72,lower+2.93);
     for(let i=0;i<6;i++)for(let j=0;j<11;j++)
       solid(cube,23.806+j*4.571,2.863,z-7.637+i*3.059,3.53,.12,.216,0xfff8dc,glow);
   }
-  for(const x of [26.57,67.565])box(x,3.021,39.053,10.684,.196,10.144,white);
+  for(const x of [26.57,67.565]){
+    box(x,3.021,39.053,10.684,.196,10.144,white);
+    obstacle(x,39.053,10.684,10.144,5.72,lower+2.93);
+  }
   // Shelf faces share an atlas of coloured spines, labels and dividers.
   const shelves=[0,1].map(j=>tile(537,465+j*431,1494,420,(width,height)=>{
     rect(0,0,width,height,'#3c3530');

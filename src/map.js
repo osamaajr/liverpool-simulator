@@ -1,6 +1,6 @@
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
-import {plaza as library,westRoute} from './landmarks/library-walk.js';
+import {plaza as library,westRoute,libraryName} from './landmarks/library-walk.js';
 import {court,foundation,reception} from './landmarks/mount-pleasant.js';
 import {closest, inside} from './geom.js';
 const pi=Math.PI;
@@ -277,6 +277,10 @@ export function campusMap(data,player,buildings,markers,travel){
   }
   const roads=data.paths.filter(p=>p.name&&p.w>=2);
   function location(x,z){
+    if(x>185&&x<274&&z>370&&z<513){
+      const room=libraryName(x,z);
+      if(room)return room;
+    }
     if(x>82&&x<193&&z>364&&z<444)return 'Abercromby Square';
     let best=1e8,label='';
     for(const q of roads){
