@@ -77,8 +77,10 @@ export const shop=recess(reception,[[mainSteps.left,-20],[retail.side,-20],[reta
   if(x<mainSteps.right)return -shopDepth+steps(z,mainSteps.start,mainSteps.run);
   if(x<ramp.head)return z<ramp.inner?-shopDepth:0;
   if(z>=ramp.inner && x<ramp.foot)return z>ramp.outer?0:-shopDepth*unit((x-ramp.head)/(ramp.foot-ramp.head));
-  if(x>=pub.start&&z>gardenGrade.foot)
+  if(x>=pub.start&&z>gardenGrade.foot){
+    if(x<pub.left||x>pub.right)return 0;
     return -shopDepth*unit((gardenGrade.head-z)/(gardenGrade.head-gardenGrade.foot));
+  }
   if(x<pub.start&&z>6)return x<28.12?-shopDepth+steps(z,6):0;
   if(x>=pub.start&&x<=pub.end){
     if(z<1.46 && (x<pub.left||x>pub.right))return -1.38;
@@ -111,7 +113,8 @@ export function guildLocation(x,z){
   const u=(x-a)*c-(z-b)*s,v=(x-a)*s+(z-b)*c;
   if(u>=pub.start&&u<pub.turn&&v>-10&&v<6.4)return 'The Sphinx';
   if(u>49.6&&u<71.5&&v>=8.51&&v<21.68)return 'Sphinx Garden';
-  if(u>18.7&&u<retail.side&&v<=-retail.back&&v>=-22)return 'The Courtyard';
+  if(u>=19.5&&u<=55&&v<=-32.8&&v>=-50.8)return 'Mountford Hall';
+  if(u>18.7&&u<retail.side&&v<=-retail.back&&v>-32.8)return 'The Courtyard';
   if(u>15.5&&u<38.22&&v>-retail.back&&v<5.9)return 'Guild Shop';
   if(x>47.6&&x<63.5&&z>98&&z<115)return 'Union Brew';
 }

@@ -2,13 +2,15 @@ import {rng} from '../geom.js';
 import {campusArt} from './campus-art.js';
 import {surface} from '../garden.js';
 import {exterior,line} from './exterior.js';
+import {sphinxTerrace} from './sphinx-terrace.js';
 import {reception} from './mount-pleasant.js';
 
 // Tree centres on the grass between Mount Pleasant and the beer garden.
 export const sphinxTrees=[23.6,153.2,21.7,163.1,11.5,172.9,12.2,182.2,14.8,195.3];
 
 export function sphinxGarden(T,buildings,materials){
-  const {root,orient,local,box,post,solid,rod,sit,face,full,contact,obstacle,finish}=exterior(T,buildings,materials);
+  const m=exterior(T,buildings,materials);
+  const {root,orient,local,box,post,solid,rod,sit,face,full,contact,obstacle,finish}=m;
   const {shrub}=campusArt(T),{timber}=materials;
   const random=rng(501),pi=Math.PI,steel=0x353733,black=0x202325;
   orient(reception);
@@ -25,6 +27,7 @@ export function sphinxGarden(T,buildings,materials){
   // The public path runs along the east hedge. Leave the gate and the
   // aisle between the steps and the pavement tables completely open.
   const turf=surface(true),paving=surface(false);
+  paving.map.repeat.setScalar(.31);
   for(const mat of [turf,paving]){mat.vertexColors=true;mat.userData.uv=true}
   function patch(ring,material,y,colour){
     const path=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z)));
@@ -32,9 +35,9 @@ export function sphinxGarden(T,buildings,materials){
   }
   // The long wedge narrows into the Mount Pleasant pavement at the
   // shop ramp. The parallel walk belongs outside the garden hedge.
-  patch([[27.04,11.37],[51,11.91],[72,11.91],[80.5,9.4],[70.4,32.21]],turf,.036,0xd1e0b1);
+  patch([[29.3,11.22],[51,11.91],[72,11.91],[80.5,9.4],[69.45,33.88],[29.3,14.03]],turf,.036,0xd1e0b1);
   patch([[35,7.16],[44.32,7.16],[44.32,8.51],[62.2,8.51],[62.2,2.45],
-    [88.5,2.45],[82.23,8.88],[71.8,12.58],[49.8,12.58],[35,10.86]],paving,.041,0xe1d4bd);
+    [88.5,2.45],[82.23,8.88],[71.8,12.58],[49.8,12.58],[40.9,12.23],[35,10.86]],paving,.041,0xe1d4bd);
   box(60.55,.024,16.96,21.39,.052,9.17,0x887d70);
   for(let i=0;i<20;i++)for(let j=0;j<9;j++)
     box(50.43+i*1.069,.051,12.94+j,1.054,.011,.989,[0xc9bdac,0xcec1b0,0xc5baa9][Math.floor(random()*3)]);
@@ -51,18 +54,36 @@ export function sphinxGarden(T,buildings,materials){
           solid(crown,u,h*(.53+.25*random()),.29*side,.45,.46,.16,0x749855,shrub);
         }
       }
-      contact(0,.031,-.63,len,.61);
-      contact(0,.031,.31,len,.46);
+      contact(0,.062,-.63,len,.61);
+      contact(0,.062,.31,len,.46);
       obstacle(0,0,len,.7,1.24*scale);
     });
   }
   for(const x of [49.97,71.1])hedge(x,16.99,8.73,pi/2);
   hedge(60.55,21.29,20.98);
-  hedge(52.61,12.65,5.13);
-  hedge(63.82,12.65,14.31);
-  const boundary=line([26.96,11.64],[70.16,32.17]);
+  // The fence is porous. Vertical timber fins alternate with privet
+  // instead of a continuous clipped hedge across the garden entrance.
+  function screen(a,b){
+    const n=Math.round((b-a)/.224),pitch=(b-a)/n,x=(a+b)/2;
+    for(const h of [.19,1.04])box(x,h,12.745,b-a,.071,.044,steel);
+    for(let i=0;i<n;i++){
+      const u=a+(i+.5)*pitch;
+      box(u,.665,12.635,.107,1.18,.189,[0xc09a73,0xb9926d,0xd1aa85][i%3],timber);
+      for(const h of [.19,1.04])box(u,h,12.536,.022,.022,.011,steel);
+    }
+    for(const u of [a+.06,b-.06])box(u,.58,12.79,.084,1.12,.082,steel);
+    obstacle(x,12.65,b-a,.28,1.25);
+  }
+  for(const [a,b] of [[50,51.35],[53.96,55.23],[56.63,58.12],[61.91,63.56],[67.88,69.56]])
+    screen(a,b);
+  for(const [a,b] of [[51.35,53.96],[58.12,61.91],[63.56,67.88],[69.56,71.12]])
+    hedge((a+b)/2,12.65,b-a);
+  // Roadside hedge offset by the pavement width. Its far end stops
+  // short of the access drive to the 502 service court.
+  const boundary=line([29.64,13.64],[69.43,33.34]);
   hedge(...boundary.xy(boundary.len/2,0),boundary.len,boundary.angle,.84);
-  hedge(32.28,11.24,10.93,-.036,.88);
+  hedge(29.64,12.51,2.26,pi/2,.88);
+  hedge(33.7,11.54,8.14,-.036,.88);
   // Open iron leaves fold back into the garden. The dark screen sits on
   // the hinge side of the entrance in the view from the Sphinx steps.
   // Two 100 mm posts on 1.30 m centres give a 1.20 m clear opening.
@@ -83,25 +104,41 @@ export function sphinxGarden(T,buildings,materials){
 
   // Three offset shelters inside the privet, with the centre one
   // closest to Mount Pleasant.
-  const roof=new T.ConeGeometry(1,1,4,1,true,pi/4),lining=roof.clone();
-  lining.index.array.reverse();
-  lining.computeVertexNormals();
+  // Square tensioned cloth. Each rib rises to a vent cap and the
+  // fabric bows slightly between a corner and the short middle stay.
   function parasol(x,z,half){
     local(x,z,0,()=>{
-      const r=half*Math.SQRT2;
+      const cloth=[],divisions=10;
+      const vertex=(i,k)=>{
+        const r=i/divisions,t=k/4-1;
+        const sag=.073*Math.sin(Math.PI*Math.abs(t));
+        return [half*t*r,3.255-.93*r-.54*r*(1-r)-sag*r,half*r];
+      };
+      for(let i=1;i<=divisions;i++)for(let k=0;k<8;k++){
+        const a=vertex(i-1,k),b=vertex(i,k),c=vertex(i,k+1),d=vertex(i-1,k+1);
+        cloth.push(...a,...b,...c,...c,...b,...a);
+        if(i>1)cloth.push(...a,...c,...d,...d,...c,...a);
+      }
+      const panel=new T.BufferGeometry();
+      panel.setAttribute('position',new T.Float32BufferAttribute(cloth,3));
+      panel.computeVertexNormals();
       post(0,1.64,0,.047,3.23,steel);
-      solid(roof,0,2.82,0,r,.92,r,0xffdf75);
-      solid(lining,0,2.813,0,r,.92,r,0xffdb67);
-      solid(roof,0,3.276,0,.51,.155,.51,0xffde72);
+      solid(new T.ConeGeometry(1,1,4,1,false,pi/4),0,3.276,0,.51,.155,.51,0xffde72);
       post(0,3.36,0,.053,.086,black);
       post(0,2.05,0,.071,.11,black);
       for(let i=0;i<4;i++)local(0,0,pi*i/2,()=>{
-        rod(0,3.224,0,half,2.324,half,.023,steel);
-        rod(0,2.05,0,half*.43,2.84,half*.43,.016,steel);
-        box(0,2.336,half,2*half,.061,.02,0xe7b538);
+        solid(panel,0,0,0,1,1,1,i%2?0xffdf75:0xffe683);
+        for(const k of [0,4]){
+          for(let j=0;j<divisions;j+=2){
+            const a=vertex(j,k),b=vertex(j+2,k);
+            rod(a[0],a[1]-.025,a[2],b[0],b[1]-.025,b[2],.018,steel);
+          }
+          rod(0,2.05,0,...vertex(4,k),.016,steel);
+        }
+        for(let j=0;j<8;j++)rod(...vertex(divisions,j),...vertex(divisions,j+1),.013,0xe5b13a);
       });
       obstacle(0,0,.1,.1,3.38);
-      shadow(.033,half*2.5,half*2.5);
+      shadow(.062,half*2.5,half*2.5);
     });
   }
   parasol(57.64,15.12,2.31);
@@ -111,21 +148,12 @@ export function sphinxGarden(T,buildings,materials){
 
   // Weathered slatted tops and two separate timber benches per set.
   // Register the bench tops before batching, so both sides can be used.
-  function picnic(x,z,angle,y,pavement=false){
+  function picnic(x,z,angle,y){
     local(x,z,angle,()=>{
       const wood=[0xad7351,0x9e5d3c,0x9d7054,0x926042][Math.floor(random()*4)];
       for(const side of [-1,1]){
         const u=side*.764;
-        if(pavement){
-          // Powder-coated yellow loop legs on the sets beside the pub.
-          for(const s of [-1,1]){
-            const gold=0xefbc27;
-            rod(u,y+.62,.23*s,u,y+.044,.37*s,.039,gold);
-            rod(u,y+.044,.37*s,u,y+.044,.73*s,.039,gold);
-            rod(u,y+.044,.73*s,u,y+.41,.73*s,.039,gold);
-            box(u,y+.406,.695*s,.092,.037,.289,gold);
-          }
-        }else for(const s of [-1,1]){
+        for(const s of [-1,1]){
           box(u,y+.312,.268*s,.091,.624,.09,0x71452f);
           box(u,y+.204,.692*s,.095,.408,.235,0x75432b);
           box(u,y+.39,.692*s,.129,.056,.323,0x75432b);
@@ -141,10 +169,8 @@ export function sphinxGarden(T,buildings,materials){
       shadow(y+.008,2.69,2.52);
     });
   }
-  // The central opening lines up with the bridge and the second gap
-  // leaves an unobstructed turn from the through path into the garden.
-  for(const x of [41.05,43.63,46.21,48.79,54.12,57.82,60.4,62.98,65.56,68.14,70.72])
-    picnic(x,9.54,pi/2,.042,true);
+  sphinxTerrace(m,{timber,shrub},crown,random,shadow);
+  finish('The Sphinx · yellow steel and hardwood terrace',110);
   for(const [x,z,angle] of [[52.06,14.31,0],[52.06,17.04,0],[52.06,19.53,0],
     [57.64,15.12,0],[55.39,19.36,pi/2],[58.12,19.36,pi/2],[62.34,18.16,pi/2],
     [61.02,14.33,pi/2],[63.81,14.33,pi/2],[68.1,15.16,0],[66.81,19.41,0],

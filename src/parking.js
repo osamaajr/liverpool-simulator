@@ -5,7 +5,7 @@ import {Grid,toPts,inside,rng,closest} from './geom.js';
 export const parkingAreas=lots.map(([,r])=>({k:'parking',rings:[r]}));
 
 // A single reusable mesh per trim. The nose points along +x.
-function vehicle(T,paint,colour,type){
+export function vehicle(T,paint,colour,type){
   const {root,finish,box,profile,solid,rod}=exterior(T,null,{paint});
   const black=0x161b21,glass=0x263b4b,silver=0xaab2b6;
   const hatch=type===0,suv=type===2,L=hatch?1.94:2.21,h=suv?1.66:hatch?1.48:1.41;
@@ -60,7 +60,7 @@ export function parking(T,data,buildings){
   for(const [id,flat] of lots){
     // north-ashton.js places cars and bay markings on the measured slope
     // along Ashton Street and between the laboratory wings.
-    if(id===264210360||id===444307477)continue;
+    if(id===264210358||id===264210360||id===444307477)continue;
     const ring=toPts(flat),random=rng(id);
     let best=[];
     const longest=ring.map((p,i)=>line(p,ring[(i+1)%ring.length])).sort((a,b)=>b.len-a.len)[0];

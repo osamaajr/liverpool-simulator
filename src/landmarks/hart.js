@@ -1,10 +1,15 @@
+import {cathedralHouse} from './cathedral-house.js';
 import {exterior,line} from './exterior.js';
+import {bicycle} from './bicycle.js';
+import {hartCourt} from './hart-court.js';
+export {hartTrees} from './hart-court.js';
 import {hart} from './mount-pleasant.js';
 import {pleasantArt} from './pleasant-art.js';
 
 export function hartBuilding(T,buildings){
   const materials=pleasantArt(T),{mirror,ashlar,brick}=materials;
-  const {root,orient,local,finish,solid,box,post,rod,obstacle,profile,label,overhang,contact,slab}=exterior(T,buildings,materials);
+  const m=exterior(T,buildings,materials);
+  const {root,orient,local,finish,solid,box,post,rod,obstacle,profile,label,overhang,contact,slab}=m;
   const sheet=new T.PlaneGeometry(),iron=0x273637,silver=0x9ca5a4,wall=0xe5ddcd,navy=0x192a5d,cream=0xe1dbc9,pi=Math.PI;
   const ink=0x20282b,w=hart.len;
   const pane=(x,y,z,w,h)=>solid(sheet,x,y,z,w,h,1,0x9abcb0,mirror);
@@ -61,6 +66,7 @@ export function hartBuilding(T,buildings){
   for(const x of [20.677,24.449]){
     post(x,.564,1.993,.083,1.115,silver);obstacle(x,1.993,.127,.127,1.121);
   }
+  const cycle=bicycle(T,m);
   for(let i=0;i<7;i++){
     const x=28.273+i*.863;
     for(const s of [-1,1])post(x,.41,1.217+s*.419,.023,.783,silver);
@@ -68,7 +74,12 @@ export function hartBuilding(T,buildings){
       const t=j*pi/8,u=t+pi/8;
       rod(x,.795+.19*Math.sin(t),1.217+.419*Math.cos(t),x,.795+.19*Math.sin(u),1.217+.419*Math.cos(u),.023,silver);
     }
+    for(const side of [-1,1])post(x,.062,1.217+side*.419,.077,.054,iron);
     obstacle(x,1.219,.055,.868,.99);
+    if(i===1||i===5)local(x+.142,1.31,i===1?1.58:-1.49,()=>{
+      cycle();
+      obstacle(0,0,1.77,.38,1.09);
+    });
   }
   for(const x of [9.656,18.829,31.792]){
     box(x,8.389,.021,.422,.247,.143,ink);
@@ -106,19 +117,7 @@ export function hartBuilding(T,buildings){
       rod(x,.06,3.094,x+side*d,.06,3.094+d,.044,yellow);
     }
   }
-  // Leave a pedestrian bypass on either end of the arm.
-  orient(line([48.7,94.2],[16,148]));
-  local(49,9.4,0,()=>{
-    box(0,.662,0,.415,1.283,.493,iron);
-    box(0,1.327,0,.547,.27,.516,0x545b5f);
-    box(-3.448,1.214,0,7.135,.137,.102,0xf3eee4);
-    for(let j=0;j<12;j++)box(-.252-j*.589,1.209,0,.274,.114,.113,0xce3d2c);
-    obstacle(-3.474,0,7.273,.231,1.436);
-    for(const x of [-8.078,-9.886,1.433,3.24,4.955]){
-      post(x,.567,.157,.065,1.077,silver);
-      obstacle(x,.157,.134,.134,1.11);
-    }
-  });
+  hartCourt(T,m,materials);
   // A low retaining wall, two small tree beds and pedestrian lights.
   for(const [x,z] of [[26.32,109.8],[30.84,103.41]]){
     orient(line([x,z],[x+1,z]));
@@ -139,5 +138,6 @@ export function hartBuilding(T,buildings){
     obstacle(0,0,.116,.116,4.24);
   }
   finish('Hart · vehicle entrance and tree court',160);
+  cathedralHouse(m,materials);
   return root;
 }

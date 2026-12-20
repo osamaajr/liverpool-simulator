@@ -1,3 +1,4 @@
+import {approachPaving} from './landmarks/pleasant-steps.js';
 import {gardenFloor,inGarden} from './landmarks/xjtlu.js';
 import {inSchoolCourt} from './landmarks/architecture.js';
 import {libraryFloor,libraryTrees} from './landmarks/sydney-jones.js';
@@ -5,7 +6,8 @@ import {inWalk,walkCuts,walkLevel} from './landmarks/chatham-plan.js';
 import {scienceWalk} from './landmarks/science-walk.js';
 import {placeTrees} from './landmarks/university-place.js';
 import {foundationBuilding} from './landmarks/foundation.js';
-import {hartBuilding} from './landmarks/hart.js';
+import {pleasantSouth} from './landmarks/pleasant-south.js';
+import {hartTrees,hartBuilding} from './landmarks/hart.js';
 import {avenueTrees} from './landmarks/university-square.js';
 import {sphinxTrees} from './landmarks/sphinx-garden.js';
 import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
@@ -69,7 +71,7 @@ async function start(){
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
   const ground=paintGround({...data,areas:[...data.areas,...parkingAreas,cryptPaving]},field,renderer);
   const floor=campusFloor(ground.texture,field,[...cuts,alsopCut,...walkCuts]),grass=grassPatch(ground.texture,field);
-  const ids=['w1422149746','w249599302','w47123111',
+  const ids=['w44722593','w1509755885','w1509755886','w1509755888','w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',
     ...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
@@ -83,7 +85,7 @@ async function start(){
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const decor=details(data,buildings,custom,[...cuts.map(c=>c.ring),alsopCut.ring,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,matureTrees:[...sphinxTrees,...sportsTrees,...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:[...sphinxTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()]},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const trees=buildTrees({...data,matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside(outline,x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -98,7 +100,7 @@ async function start(){
   const east=ashton(data,buildings);
   const districts=[ashtonNorth,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
     .map(build=>build(T,data,buildings,heightAt));
-  features.add(scienceWalk(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
+  features.add(pleasantSouth(T,buildings,data),scienceWalk(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   const vehicles=parking(T,data,buildings);
   features.add(vehicles);

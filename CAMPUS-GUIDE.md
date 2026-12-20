@@ -62,6 +62,12 @@ Search **EEE** or **235** to reach the [Electrical Engineering and Electronics e
 
 ## Guild Walk and University Square
 
+Search **The Courtyard** to start between the [dining tables](Courtyard%20Dining.jpg). Walk straight ahead to reach the [food counter](Guild%20Canteen.jpg). Press **E** beside a seat to sit or stand. You can also walk in from the [Guild Shop](Guild%20Shop%20Stock.jpg) through either security gate.
+
+Search **Mountford Hall** to start on the [standing floor facing the stage](Mountford%20Hall.jpg). From The Street, look for the [signed double doors](Mountford%20Entrance.jpg) beside the Courtyard. They swing open as you approach and close after you pass. The stage, balcony and service rooms are closed to visitors.
+
+Search **Sphinx Garden** for the gate beside the [outdoor tables](Sphinx%20Terrace.jpg). The [overhead view](Sphinx%20Courtyard%20Overhead.jpg) shows the two groups of tables and the path between them. Cross that path to reach the pub steps or follow the railings to either ramp. Press **E** beside a bench to sit.
+
 From **Guild Shop**, follow the railings to the steps just beyond the ramp. Turn back along the lower path and enter the [shop](Guild%20Shop%20Interior.jpg). Walk through either set of [security gates](Guild%20Shop%20Gates.jpg) into the Courtyard. Turn right, follow the windows to the end, then turn right again and look left for the [side entrance to the Sphinx](Sphinx%20Side%20Entrance.jpg). The [street entrance](Sphinx%20Approach.jpg) has three steps and a ramp on each side.
 
 Search **Guild Entrance** for the [view from Maths](Guild%20Walk.jpg). Cross the [paved walk](Guild%20Walk%20Overhead.jpg) towards the [main steps](Guild%20Walk%20Entrance.jpg). The [ramp](Guild%20Walk%20Ramp.jpg) starts just to their right and doubles back along the brick wall. To the left, the [dining terrace](Guild%20Walk%20Terrace.jpg) has its own stairs between the curved glass railings.
@@ -81,6 +87,8 @@ Continue down the [Oliver Lodge slope](Oliver%20Lodge%20Passage.jpg). The [Physi
 ## Mount Pleasant
 
 Press **M**, search **Mount Pleasant** and press **Enter** to face [down the street](Mount%20Pleasant.jpg) from Brownlow Hill.
+
+Continue past the [Guild cycle stands](Guild%20Cycle%20Stands.jpg) and the [Mountford Hall stop](Mount%20Pleasant%20South.jpg). The pub garden is on the left. Beyond the two gates, the road [bends towards Oxford Street](Mount%20Pleasant%20Bend.jpg). Search **126 Mount Pleasant** for the red brick corner or **Cathedral · Mount Pleasant** for the [steps facing Hope Street](Cathedral%20Mount%20Pleasant.jpg). All three stair lanes lead to the upper terrace.
 
 - On the right, follow the [Foundation Building](Foundation%20Building.jpg) around its glass corner. Take the [curved steps](Career%20Studio.jpg) down to Career Studio. The [lower service stairs](Foundation%20Steps.jpg) are around the next corner, towards the [Hart Building](Hart%20Building.jpg).
 - On the left, search **Union Brew** to face the [café](Union%20Brew.jpg). Walk past the [terrace](Union%20Brew%20Terrace.jpg) and behind the [yellow bus shelter](Union%20Brew%20Pavement.jpg). The Guild turns away from the road here. [See the whole frontage from above](Guild%20Mount%20Pleasant%20Overhead.jpg).
@@ -118,11 +126,13 @@ Choose **Architecture · north lawn** and walk under the [gallery terrace](LSA%2
 
 Press **M** and choose **Sydney Jones Library** to start at the [main steps](Sydney%20Jones%20Library.jpg). You can also reach the entrance by following the [ramp](Sydney%20Jones%20Ramp.jpg) on the right. The [plaza](Library%20Plaza.jpg) runs between the two wings.
 
-**Chapters Café** takes you to the [terrace tables](Library%20Terrace.jpg). Walk along the glass to see the counter and chairs from the [west](Chapters%20West.jpg) and [east](Chapters%20East.jpg). Press **E** beside a bench or chair to sit, then press **E** again to stand.
+**Sydney Jones · footbridge** starts at the [Chatham Street steps](Sydney%20Jones%20Steps.jpg). Go up five steps, turn right on the landing and climb eight more. Follow the bends across the [footbridge](Sydney%20Jones%20Footbridge.jpg). Turn right at the windows for the [covered walk](Sydney%20Jones%20West%20Walk.jpg) to the café terrace or left for the Oxford Street end.
 
-**Sydney Jones · footbridge** starts on the [bridge](Sydney%20Jones%20Footbridge.jpg) above the planting beside Chatham Street. Cross towards the windows, turn right along the [covered walk](Sydney%20Jones%20West%20Walk.jpg) and follow it around the corner to the café. In the opposite direction, the bridge leads to two flights of steps down to the east side of Abercromby Square.
+**Chapters Café** takes you to the [terrace tables](Library%20Terrace.jpg). Press **E** by a bench to sit and again to stand.
 
-**Sydney Jones · inside** starts in the lobby facing the [café](Sydney%20Jones%20Cafe.jpg). Walk away from the café past the help desk, turn right into the glazed link and follow the slope. Turn left in the next wing for the computer desks under the clock, or choose **Grove Wing · study hall** to [go straight there](Grove%20Study%20Hall.jpg).
+**Sydney Jones · glazed link** faces the [cream panels and recessed windows](Sydney%20Jones%20Glazed%20Link.jpg) between the Abercromby and Grove wings. The library doors are closed. You can explore the terrace, ramp and covered walk outside.
+
+**Oxford Street · bridge** faces the [red-brick bridge to Oliver Lodge](Oxford%20Street%20Bridge.jpg). Walk beneath it and turn round to see the [opposite side](Oxford%20Street%20Bridge%20East.jpg).
 
 Search **Abercromby Square** to face the [pavilion](Abercromby%20Square.jpg). Follow the [garden paths](Abercromby%20Square%20Overhead.jpg) to the [south gate](Abercromby%20South%20Gate.jpg), or leave through the west gate to see the [Georgian terraces](Abercromby%20Terraces.jpg).
 

@@ -174,7 +174,8 @@ export function details(data,buildings,custom,lowerCourts=[]){
       if(len<8)continue;
       const a=Math.atan2(z-Z,X-x),dx=(X-x)/len,dz=(Z-z)/len;
       const main=p.k==='road'&&p.w>=7;
-      if(main&&outsideCore((x+X)/2,(z+Z)/2)){
+      const pleasant=p.name==='Mount Pleasant'&&x>=-99.9;
+      if(main&&!pleasant&&outsideCore((x+X)/2,(z+Z)/2)){
         // Short kerb sections follow the grade, even around the bend on Pembroke Place.
         set(x,z,a,0);
         const graded=Math.min(z,Z)<-70 && Math.max(z,Z)>-545 && Math.max(x,X)>-275 && Math.min(x,X)<330;
@@ -182,13 +183,10 @@ export function details(data,buildings,custom,lowerCourts=[]){
           const n=graded?Math.ceil((end-start)/2):1,span=(end-start)/n;
           for(let i=0;i<n;i++)box(start+(i+.5)*span,y,offset,span,h,w,col,false,graded);
         }
-        // The detailed Mount Pleasant kerbs take over at the Hart end.
-        // Stop the generic markings here so they don't cross the bus bay.
-        const reach=p.name==='Mount Pleasant'&&z>148&&Z<148?(148-z)/dz:len;
-        for(let k=4;k<reach-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
+        for(let k=4;k<len-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
         for(const s of [-1,1]){
-          stripe(.3,reach-.3,s*p.w/2,.025,.047,.16,0xaca697);
-          stripe(.3,reach-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
+          stripe(.3,len-.3,s*p.w/2,.025,.047,.16,0xaca697);
+          stripe(.3,len-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
         }
       }
       if(len<18)continue;
@@ -197,7 +195,8 @@ export function details(data,buildings,custom,lowerCourts=[]){
         const Xp=x+q*dx-dz*offset,Zp=z+q*dz+dx*offset;
         if((Xp>83&&Xp<192&&Zp>364&&Zp<446)||!outsideCore(Xp,Zp)||!inside([data.edge],Xp,Zp)||occupied(Xp,Zp,4.8)||roads.some(([u,v])=>(Xp-u)**2+(Zp-v)**2<9**2))continue;
         // Keep the Guild forecourt clear for the actual steps, shelter and planting.
-        const guildStreet=(Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<15)
+        const guildStreet=pleasant||(Zp>=149&&Zp<333&&Xp<32&&Xp>Math.max(-110,74-Zp*.68))
+          ||(Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<15)
           ||(Xp>13&&Xp<36&&Zp>=149&&Zp<192);
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;

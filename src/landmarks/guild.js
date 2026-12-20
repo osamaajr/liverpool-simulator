@@ -1,7 +1,8 @@
+import {guildRooms,roomFloor} from './guild-rooms.js';
 import {guildDoors} from './guild-doors.js';
 import {guildRamp,guildTerrace} from './guild-walk.js';
 import {place,universityPlace} from './university-place.js';
-import {court,reception as west,drum,tower,brewOutline,signWall,retail,passage,pub,walkRise,passageHeight} from './mount-pleasant.js';
+import {court,reception as west,drum,tower,brewOutline,signWall,retail,passage,pub,walkRise} from './mount-pleasant.js';
 import {universitySquare} from './university-square.js';
 import {unionBrew} from './brew.js';
 import {guildFrontage} from './guild-frontage.js';
@@ -29,8 +30,9 @@ export function guildFootprint(){
     ...passage.map(([d,x])=>west.xy(x,-d)),place.xy(0,-2.06),place.xy(0,0)];
   // Keep the public ground floor out of the solid wings. Glazing, shop
   // gates and furniture have their own colliders in the walkable rooms.
-  const south=[...passage.slice(5).map(([d,,x])=>west.xy(x,-d)).reverse(),
-    ...[[retail.side,-22],[retail.side,-9.87],[60.31,-9.87],[60.31,-1.42],
+  const south=[...passage.slice(7).map(([d,,x])=>west.xy(x,-d)).reverse(),
+    ...[[19.5,-36],[19.5,-50.8],[55,-50.8],[55,-32.8],
+      [retail.side,-32.8],[retail.side,-9.87],[60.31,-9.87],[60.31,-1.42],
       [pub.right,-1.42],[pub.right,0]].map(p=>west.xy(...p)),F,[86.8,186.5],place.xy(-27.45,-2.06),place.xy(-7.68,-2.06)];
   const plan=points=>points.flatMap(p=>west.xy(...p));
   const lobby=plan([...passage.slice(0,4).map(([d,,x])=>[x,-d]).reverse(),
@@ -45,7 +47,7 @@ export default function guild(T,buildings){
   const masonry=0xa45e49,darkBrick=0x864636,soot=0x6d3b33,cream=0xe7dcc6,
     stone=0xbeb19d,ivory=0xf5f2e8,shadow=0x65584d,iron=0x24282b,steel=0x989fa1,black=0x131e27;
   const model=exterior(T,buildings,materials);
-  guildDoors(T,buildings,model,materials);
+  const pair=guildDoors(T,buildings,model,materials);
   const {root,matrix,orient,local,finish,solid,box,piece,face,full,overhang,contact,
     glass,label,rod,post,ellipse,arc,sit,obstacle,profile,slab}=model;
   const v=new T.Vector3();
@@ -59,7 +61,7 @@ export default function guild(T,buildings){
     });
   }
   buildings.guildFloor=(x,z)=>{
-    if(x<28||x>105||z<74||z>180)return 0;
+    if(x<28||x>105||z<74||z>185)return 0;
     let top=0;for(const f of floors)top=Math.max(top,f(x,z));return top;
   };
   function stairs(x,z,w,height,count,run=.34){
@@ -462,12 +464,13 @@ export default function guild(T,buildings){
     orient(west);
     guildFrontage(T,model,materials,rail);
     guildPassage(T,model,materials);
+    guildRooms(T,model,materials,pair);
     // The surface below street level belongs to the terrain cut. Continue
     // the same profile above ground until it meets the opposite landing.
     const inv=matrix.clone().invert();
     floors.push((x,z)=>{
       v.set(x,0,z).applyMatrix4(inv);
-      return v.x>5.2&&(v.x<19.6||(v.x<retail.side&&v.z>=-22))&&v.z<=-19.9&&v.z>=-52.1 ? passageHeight(-v.z) : 0;
+      return roomFloor(v.x,-v.z);
     });
   }
   function placeEntrance(){

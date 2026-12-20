@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
+import {approach as cathedralApproach} from '../src/landmarks/pleasant-steps.js';
 import {stops} from '../src/map.js';
 import {hillFront} from '../src/landmarks/brownlow-plan.js';
 import {frontage} from '../src/landmarks/sherrington-plan.js';
@@ -135,6 +136,17 @@ try {
   await checkWalk('Sphinx bridge',reception,[[pub.door,11.35],[pub.door,-3.55]],[17,17,17]);
   await checkWalk('Sphinx tables',reception,[[42,11.48],[74,11.48]]);
   await checkWalk('Garden gate',reception,[[55.93,8],[55.93,14.08]]);
+  const world={xy:(x,z)=>[x,z]};
+  for(const offset of [-7.5,0,7.5]){
+    const climb=[[-2,offset],[25.7,offset]];
+    await checkWalk('Cathedral approach',cathedralApproach,climb,Array(56).fill(14));
+    await checkWalk('Cathedral return',cathedralApproach,climb.reverse(),Array(56).fill(-14));
+  }
+  await checkWalk('Garden to Sphinx',reception,[[55.93,14.08],[55.93,11.48],[pub.door,11.48],[pub.door,5.1]]);
+  await checkWalk('502 service gate',world,[[-9.9,191.3],[1.9,196.3]]);
+  await checkWalk('Car park gate',world,[[-30.6,221.5],[-20,226.8]]);
+  await checkWalk('Cathedral driveway',world,[[-51.7,257],[-63.25,250]]);
+  await checkWalk('Cycle shelter aisle',world,[[1.32,207.5],[1.32,211.5]]);
   // Exercise the actual merged furniture and scooter instances in the offline build.
   const interactions=await page.evaluate(()=>{
     const p=window.toolkit.player;

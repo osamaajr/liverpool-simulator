@@ -31,29 +31,6 @@ export function guildPassage(T,m,{art,timber,paint,lights}){
     }
     face(0,y+2.591,.092,1.77,.242,art[name]??art.text(name),ink);
   }
-  // A shallow view through the internal glass towards the Courtyard.
-  // Tables, banquettes and pendants are behind the circulation boundary.
-  function courtyard(w,f){
-    box(0,f+1.61,-3.86,w+.31,4.43,.17,0x8e7763);
-    box(0,f+.031,-1.904,w,.16,3.84,0xcaab85,timber);
-    box(0,f+3.452,-1.904,w,.208,3.84,cream);
-    const n=Math.ceil(w/1.7);
-    for(let k=0;k<n;k++){
-      const x=(k+.5)*w/n-w/2;
-      glass(x,f+1.56,.063,w/n-.026,3.028,0xd5ddd8);
-      box(x-w/(2*n),f+1.57,.077,.048,3.09,.086,ink);
-      box(x,f+.441,-3.325,w/n,.656,.783,ink);
-      box(x,f+.886,-3.598,w/n,.598,.258,ink);
-      if(k%2===0){
-        post(x,f+.512,-2.13,.047,.779,ink);
-        post(x,f+.91,-2.13,.551,.045,cream);
-        post(x,f+2.879,-2.44,.013,.9,ink);
-        solid(lamp,x,f+2.431,-2.44,.387,.262,.387,warm,lights);
-      }
-    }
-    for(const side of [-1,1])box(side*w/2,f+1.61,-1.88,.13,4.42,3.88,cream);
-    box(0,f+.072,.019,w,.81,.085,0xb7b3a3);
-  }
   const lamp=new T.CylinderGeometry(1,1,1,16);
   for(let i=1;i<passage.length;i++){
     const [a,l,r]=passage[i-1],[b,L,R]=passage[i];
@@ -80,11 +57,10 @@ export function guildPassage(T,m,{art,timber,paint,lights}){
     for(const side of [1,-1]){
       const [u,U]=side===1?[l,L]:[r,R],w=Math.hypot(U-u,b-a);
       local((u+U)/2,-z,Math.atan2(b-a,U-u)+(side<0?pi:0),()=>{
-        if(side===-1&&i===4)return; // open to the shop and Courtyard
-        if(side===-1&&(i===5||i===6))return courtyard(w,f);
+        if(side===-1&&i>=4&&i<=6)return; // public rooms open off The Street
         box(0,f+1.55,-.111,w+.136,4.29,.221,side===1?0xe4e0d6:0xb89979);
         box(0,f+3.118,.067,w+.022,.231,.122,wood,timber);
-        const doors=side===1?{3:'Union Brew',5:'Reception',7:'Stanley Theatre'}:{7:'Mountford Hall'};
+        const doors=side===1?{3:'Union Brew',5:'Reception',7:'Stanley Theatre'}:{};
         if(side===-1&&i===3){
           // Point around the corner to the open gates, away from the lobby wall.
           box(0,f+1.71,.064,3.18,.64,.12,ink);
@@ -115,7 +91,7 @@ export function guildPassage(T,m,{art,timber,paint,lights}){
     box(x+1.405,h+3.142,-d+.206,2.725,.06,.067,warm,lights);
     solid(roundel,x-.18,h+.013,-d,1.45,1,1.45,0xcbd79d,paint,null,
       new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),grade));
-    if(i===0||i===6)continue;
+    if(i===0||i===3||i===6)continue;
     const z=-d-1.53,y=passageHeight(-z);
     if(i%2===0){
       local(x+2.11,z,-pi/2,()=>{

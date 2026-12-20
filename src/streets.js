@@ -1,9 +1,12 @@
+import {pleasantFurniture,stopsAlongHill} from './landmarks/pleasant-furniture.js';
 import {ashtonPaths} from './landmarks/ashton-plan.js';
 import {seating} from './interactions.js';
 import {engineeringRoad} from './landmarks/brownlow-road.js';
 import {labPlan,walkerPlan,toStreet} from './landmarks/brownlow-plan.js';
 import {engineeringGround} from './landmarks/quad.js';
 import {gardenPaths} from './landmarks/square.js';
+import {oxfordLink} from './landmarks/library-bridges.js';
+import {plaza} from './landmarks/library-walk.js';
 import {libraryPaving} from './landmarks/sydney-jones.js';
 import {world,kiosk,westWing,eastWing,walkPaving,station,offset} from './landmarks/chatham-plan.js';
 import {mathsGround,mathsPaving} from './landmarks/maths.js';
@@ -19,7 +22,7 @@ import {rng} from './geom.js';
 import {squareGreen} from './landmarks/university-square.js';
 import {guildId,guildFootprint} from './landmarks/guild.js';
 import {court,reception,guildLocation,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
-import {roadPoint,busExtra,pleasantPath,start,end} from './landmarks/pleasant-road.js';
+import {roadPoint,streetPoint,eastFlare,pleasantPath,start,end,oxford,kerbRuns,entrances} from './landmarks/pleasant-road.js';
 import {pleasantArt} from './landmarks/pleasant-art.js';
 import {surface} from './garden.js';
 
@@ -58,7 +61,7 @@ export function openPassages(data){
       [39.2,-23.2,38.85,-27.25,52.35,-28.55,52.6,-24.2]
     ]
   };
-  const heights={w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w47123111:10.5,w193390737:8.27,w193390738:22.56};
+  const heights={w44722593:7.42,w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w193390737:8.27,w193390738:22.56};
   return {...data,buildings:data.buildings.flatMap(b=>{
     if(b.id==='w182089737')return [
       {...b,rings:[toStreet(walkerPlan)],h:13.05},
@@ -66,7 +69,10 @@ export function openPassages(data){
     ];
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
     // The enclosed link over Oxford Street clears the carriageway below.
-    if(b.id==='w47123111')model.minHeight=5.4;
+    if(b.id==='w47123111'){
+      const {outline,h,minHeight}=oxfordLink;
+      return [{...model,h,minHeight,rings:[outline.flatMap(p=>plaza.xy(...p))]}];
+    }
     // Sydney Jones has a recessed ground floor and solid upper floors.
     if(b.id==='w44724259')return [{...model,minHeight:5.72}];
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
@@ -108,6 +114,10 @@ export function streetName(x,z){
   if (x>-14 && x<-4 && z>32 && z<49) return 'Victoria Building';
   if (z>45 && z<90 && Math.abs(z-57+x*.116)<13) return 'Brownlow Hill';
   if (x>57 && x<119 && z>49 && z<109) return 'University Square';
+  if(z>=147&&z<=338&&x>-111&&x<30){
+    const [u,v]=streetPoint(end+(z-148)*1.17);
+    if(Math.hypot(x-u,z-v)<13)return 'Mount Pleasant';
+  }
   if ((Math.abs(x-51)<13 && z>56 && z<102) || (Math.abs(x-48.7+.60*(z-94))<12 && z>=94 && z<150)) return 'Mount Pleasant';
   return '';
 }
@@ -220,22 +230,27 @@ export function streets(buildings){
     for(let i=0;i<p.count;i++){
       const d=(a+b)/2+p.getX(i),r=offset+p.getZ(i);
       // Keep both edges of the centre dashes on the original centreline.
-      const [x,z]=roadPoint(d,r-(r< -1?busExtra(d):0));
+      const [x,z]=streetPoint(d,r-(r< -1?eastFlare(d):0));
       p.setXYZ(i,x,p.getY(i)+y,z);
     }
     if(height)geo.computeVertexNormals();
     return geo;
   }
   const strip=(a,b,r,w,y,color,h)=>add(ribbon(a,b,r,w,y,h),color,0,0,0);
-  const carriageway=ribbon(start-.4,end+.4,0,8.25,.027);
+  const carriageway=ribbon(start-.4,oxford+.1,0,8.25,.027);
   const {position:roadPos,uv:roadUV}=carriageway.attributes;
   for(let i=0;i<roadPos.count;i++)roadUV.setXY(i,roadPos.getX(i)*.22,-roadPos.getZ(i)*.22);
   road.push(carriageway);
-  for(let k=start+9;k<end-2;k+=6)strip(k-1,k+1,0,.105,.049,cream);
+  for(let k=start+9;k<oxford-7;k+=6)strip(k-1,k+1,0,.105,.049,cream);
   for(const side of [-1,1]){
-    const left=start+(side<0?10.68:4.32);
-    // Leave the west kerb open across the Hart driveway.
-    for(const [a,b] of side<0?[[left,end]]:[[left,42.4],[48.5,end]]){
+    // Pave both footways as one continuous ribbon through each bend.
+    const from=side<0?end-7:48.5;
+    const footway=ribbon(from,oxford-4.16,side*5.64,3.12,.032);
+    const {position:q,uv}=footway.attributes;
+    for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i),-q.getZ(i));
+    paving.push(footway);
+    for(const [a,b] of kerbRuns(side)){
+      strip(a,b,side*4.42,.28,.037,0x968e81);
       strip(a,b,side*4.18,.2,.064,0xb7b5b2,.12);
       for(const r of [3.71,3.92])strip(a,b,side*r,.084,.049,0xe4bf51);
       for(let k=a+1;k<b;k+=1.22)strip(k-.009,k+.009,side*4.18,.2,.127,0x757475);
@@ -245,19 +260,51 @@ export function streets(buildings){
       }
     }
   }
+  // The three side roads cut through the footway. Splay the kerb
+  // returns and leave the same opening in the yellow lines.
+  for(const {d,side,width,to} of entrances){
+    const [x,z]=streetPoint(d);
+    const yaw=Math.atan2(z-to[1],to[0]-x);
+    orient(x,z,yaw);
+    slab(6.23,0,4.48,4.55,.046,true);
+    for(const sign of [-1,1]){
+      const [X,Z]=streetPoint(d+sign*width/2,side*4.18);
+      const endPoint=new T.Vector3(6.47,0,-side*sign*2.31).applyMatrix4(face);
+      const len=Math.hypot(endPoint.x-X,endPoint.z-Z);
+      orient((X+endPoint.x)/2,(Z+endPoint.z)/2,Math.atan2(Z-endPoint.z,endPoint.x-X));
+      box(0,.064,0,len,.12,.176,0xb7b5b2);
+      orient(x,z,yaw);
+      box(7.47,.064,-side*sign*2.31,2.09,.12,.176,0xb7b5b2);
+      for(let j=0;j<4;j++)line(4.48,sign*(.28+j*.542),.127,.349,cream,.061);
+    }
+  }
+  orient(0,0,0);
   // Painted bus cage outside the café. The offsets exclude the bay flare.
   const yellow=0xe8c770;
   strip(1.85,20.292,-2.731,2.58,.036,0x904c42);
   for(let i=0;i<11;i++)strip(2.156+1.65*i,3.126+1.65*i,-1.54,.112,.044,yellow);
   for(const x of [1.94,20.186])strip(x-.055,x+.055,-2.738,2.421,.044,yellow);
   const {art,decals}=pleasantArt(T);
-  const mark=ribbon(5.878,10.858,-2.635,1.587,.049);
-  const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
-  for(let j=0;j<uv.count;j++)uv.setXY(j,u+(1-uv.getY(j))*uw,v+uv.getX(j)*vh);
-  const inkColor=new T.Color(yellow),rgb=new Float32Array(uv.count*3);
-  for(let j=0;j<uv.count;j++)inkColor.toArray(rgb,j*3);
-  mark.setAttribute('color',new T.BufferAttribute(rgb,3));
-  group.add(new T.Mesh(mark,decals));
+  function busLettering(d,side){
+    const mark=ribbon(d-2.49,d+2.49,side*2.635,1.587,.054);
+    const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
+    const rgb=new Float32Array(uv.count*3),inkColor=new T.Color(yellow);
+    for(let j=0;j<uv.count;j++){
+      const x=uv.getX(j),y=uv.getY(j);
+      uv.setXY(j,u+(side<0?1-y:y)*uw,v+(side<0?x:1-x)*vh);
+      inkColor.toArray(rgb,j*3);
+    }
+    mark.setAttribute('color',new T.BufferAttribute(rgb,3));
+    group.add(new T.Mesh(mark,decals));
+  }
+  busLettering(8.368,-1);
+  for(const [d] of stopsAlongHill){
+    const a=d-6.1,b=d+11.8;
+    for(let k=a+.3;k<b-1;k+=1.65)strip(k,k+.97,1.54,.112,.051,yellow);
+    for(const x of [a,b])strip(x-.055,x+.055,2.74,2.42,.052,yellow);
+    busLettering(d+2.85,1);
+  }
+  group.add(pleasantFurniture(T,buildings));
   orient(47.31,70.93,1.487);
   for(const z of [-1.12,-.49]){
     line(0,z,6.087,.613,0x625f5e,.035);

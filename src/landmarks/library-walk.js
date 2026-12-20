@@ -6,47 +6,60 @@ export const deck=1.5,lower=.48,head=8.5,tread=.355,steps=6,foot=head+steps*trea
 export const ramp=z=>deck-(deck-lower)*Math.max(0,Math.min(1,(z-head)/16));
 export const stairs=z=>deck-(deck-lower)/steps*Math.max(0,Math.min(steps,Math.ceil((z-head)/tread)));
 const cos=Math.cos(plaza.angle),sin=Math.sin(plaza.angle);
-// Gentle transition through the glazed link between the two wings.
-export const linkLevel=z=>deck-(deck-lower)*Math.max(0,Math.min(1,(z+1.5)/17));
-export const westRoute=[[-12.56,-50.9],[-7.31,-50.9],[-7.31,-43.15],[-5.15,-43.15],
-  [-5.15,-41.21],[.71,-41.21],[.71,-.58],[3,-.42],[12.89,.46],[12.89,-4.7]];
+// Way 1497813530 and its approaches. The lower line includes level
+// pavement before and after the flight. The upper run measures 3.53 m.
+export const westRoute=[[-12.56,-50.76],[-7.26,-50.96],[-7.30,-48.33],[-7.39,-44.80],
+  [-7.39,-43.15],[-5.15,-43.15],[-5.15,-41.07],[.06,-41.24],[.62,-41.25],
+  [.65,-39.05],[.68,-.68],[2.56,-.75],[2.94,-.41],[4.23,.61],[12.83,.53],[12.89,-.72]];
+export const northRoute=[westRoute[8],[.54,-43.54],[.51,-70.04],[7.69,-70.06]];
+const rise=deck/13;
+function strip(a,b,width){
+  const frame=line(a,b),[x,z]=a,c=Math.cos(frame.angle),s=Math.sin(frame.angle);
+  return {...frame,x,z,width,along:(u,v)=>(u-x)*c-(v-z)*s,across:(u,v)=>(u-x)*s+(v-z)*c};
+}
+const approach=line(westRoute[0],westRoute[1]);
 const flights=[
-  {x:-10.05,z:-50.9,count:5,base:0,angle:0},
-  {x:-7.31,z:-48.33,count:8,base:5,angle:-Math.PI/2}
+  {...strip(approach.xy(2.1,0),approach.xy(4.1,0),2.38),count:5,base:0},
+  {...strip(westRoute[2],westRoute[3],2.38),count:8,base:5}
 ];
-const rise=deck/13,run=.39;
+const span=strip(westRoute[6],westRoute[7],2.08);
+// Opposite corners of each landing, shared by geometry and height tests.
 const pads=[
-  // centre, width, depth, height
-  [.72,-35.9,2.47,68.8,deck],[1.22,-.45,3.44,2.1,deck],
-  [-3.32,-41.21,5.74,2.1,deck],[-6.3,-43.125,4.46,1.75,deck],
-  [-7.31,-44.61,2.44,1.22,deck],[-7.31,-50.18,2.44,3.7,5*rise]
+  [-8.53,-52.15,-6.09,-48.29,5*rise],
+  [-8.58,-44.84,-6.20,-42.12,deck],
+  [-6.20,-44.19,-4.11,-42.12,deck],
+  [-6.20,-42.12,-4.11,-40.03,deck]
 ];
+const walk=[
+  [-.50,-71.12,1.92,.54],
+  [1.92,-71.12,8.37,-68.96],
+  [1.92,-1.55,2.94,.54]
+];
+function within(x,z,[x0,z0,x1,z1]){return x>=x0&&x<=x1&&z>=z0&&z<=z1}
 export function libraryName(u,v){
   const x=(u-200.6)*cos-(v-443)*sin,z=(u-200.6)*sin+(v-443)*cos;
-  if(x>=21.24&&x<72.46&&z>=15.76&&z<62.32)return 'Sydney Jones · Grove Wing';
-  if(x>=25.4&&x<=32.31&&z>=-18.39&&z<15.87)return 'Sydney Jones · Link';
-  if(x>=1.92&&x<=25.4&&z>=-70.5&&z< -1.55)
-    return x<10.65&&z> -12.34?'Chapters Café':'Sydney Jones · Abercromby Wing';
-  if(x>=-8.51&&x<=1.92&&z>=-52&&z< -40.16&&libraryFloor(u,v)>0)return 'Sydney Jones · Footbridge';
+  if(x> -11&&x<1.92&&z>=-52.15&&z< -40&&libraryFloor(u,v)>0)return 'Sydney Jones · Footbridge';
+  if(walk.some(rect=>within(x,z,rect)))return 'Sydney Jones · Covered walk';
+  if(x>=3&&x<8.6&&z>0&&z<=10.2)return 'Chapters Café';
+  if(x>18&&x<25.4&&z>0&&z<13)return 'Sydney Jones · Glazed link';
+  if(x>8.22&&x<15.44&&z>=-87.19&&z< -70.64)return 'Oxford Street · Bridge';
   return '';
 }
 export function libraryFloor(u,v){
-  if(u<183||u>274||v<370||v>513)return 0;
+  if(u<183||u>235||v<370||v>508)return 0;
   const x=(u-200.6)*cos-(v-443)*sin,z=(u-200.6)*sin+(v-443)*cos;
-  if(x>=21.24&&x<72.46&&z>=15.76&&z<62.32)return lower;
-  if(x>=25.4&&x<=32.31&&z>=-18.39&&z<15.87)return linkLevel(z);
   if(x>=22.6&&x<25.43&&z>=-1.55&&z<=2.2)return deck;
-  if(z<0){
+  if(z< -39&&z> -53&&x<.15){
     for(const f of flights){
-      const t=f.angle?z-f.z:x-f.x,d=f.angle?x-f.x:z-f.z;
-      if(t>=0&&t<=f.count*run&&Math.abs(d)<=1.2)return rise*Math.min(f.base+f.count,f.base+1+Math.floor(t/run));
+      const t=f.along(x,z);
+      if(t>=0&&t<=f.len&&Math.abs(f.across(x,z))<=f.width/2)
+        return rise*(f.base+Math.min(f.count,1+Math.floor(t*f.count/f.len)));
     }
-    if(x>=1.92&&x<=(z< -18.46?25.28+.0117*(z+18.46):25.4)&&z>=-70.5)return deck;
+    if(span.along(x,z)>=0&&span.along(x,z)<=span.len&&Math.abs(span.across(x,z))<=span.width/2)return deck;
+    for(const p of pads)if(within(x,z,p))return p[4];
   }
-  if(x<3&&z<1){
-    for(const [a,b,w,d,h] of pads)if(Math.abs(x-a)<=w/2+.004&&Math.abs(z-b)<=d/2+.004)return h;
-  }
-  if(z< -1.6||z>60||x< -1.32||x>22.6)return 0;
+  if(z<=.54&&walk.some(rect=>within(x,z,rect)))return deck;
+  if(z< -1.55||z>60||x< -1.32||x>22.6)return 0;
   if(x>=2.94&&(z<=head||(x<8.6&&z<=10.2)))return deck;
   if(z<foot&&x>=8.6&&x<=16.5)return stairs(z);
   if(x>=16.5&&x<=19.05&&z<=24.5)return ramp(z);
@@ -55,7 +68,7 @@ export function libraryFloor(u,v){
 }
 
 export function libraryWalk(T,m,materials,paving){
-  const {sit,box,post,rod,solid,obstacle,local,finish,contact}=m;
+  const {sit,box,post,rod,solid,obstacle,local,finish,contact,profile}=m;
   const rail=0x323b40,ash=0xafaa9e,cap=0xd2cec1,pi=Math.PI;
   const leaf=new T.IcosahedronGeometry(1,1);
   // Light wells behind the footbridge, with narrow basement lights.
@@ -67,70 +80,106 @@ export function libraryWalk(T,m,materials,paving){
     box(1.61,.475,z,.26,.077,1.54,cap);
     box(1.61,.79,z,.08,.61,.058,rail);
   }
-  // A thin deck on piers leaves daylight under the bridge.
-  for(const [x,z,w,d,h] of pads){
-    if(x===-3.32){
-      box(x,h-.135,z,w,.27,d,ash);
-      for(let j=0;j<10;j++)box(x+(j-4.5)*.574,h-.008,z,.565,.02,d,cap);
-      for(const a of [-5.32,-1.08])box(a,.64,z,.34,1.28,1.91,ash);
-    }else if(x===.72){
-      box(x,h-.14,z,w,.28,d,ash);
-      box(x,h-.012,z,w,.027,d,0x787672);
-    }else paving(x,z,w,d,h);
+  // The covered walk turns at the northern corner and ends against
+  // the bearing of the enclosed bridge.
+  for(const [x,z,X,Z] of walk){
+    box((x+X)/2,deck-.154,(z+Z)/2,X-x,.278,Z-z,ash);
+    box((x+X)/2,deck-.014,(z+Z)/2,X-x,.029,Z-z,0x777575);
   }
-  // Upper connecting landing above the ashlar cheek walls.
+  box(5.16,.685,-69,6.51,1.37,.21,ash);
+  obstacle(5.16,-69,6.51,.21,deck);
+  for(const [x,z,X,Z,h] of pads){
+    paving((x+X)/2,(z+Z)/2,X-x,Z-z,h);
+    obstacle((x+X)/2,(z+Z)/2,X-x,Z-z,h-rise-.03);
+  }
+  // Continuous sloping cheeks, jointed paving and nosings. Neither
+  // flight has a handrail. The guard starts on the landings.
   for(const f of flights)local(f.x,f.z,f.angle,()=>{
+    const run=f.len/f.count,w=f.width;
     for(let i=0;i<f.count;i++){
       const h=(f.base+i+1)*rise;
-      paving((i+.5)*run,0,run,2.4,h);
-      box(.032+i*run,h+.008,0,.056,.011,2.38,cap);
+      paving((i+.5)*run,0,run,w,h);
+      box(i*run+.024,h+.005,0,.058,.013,w,cap);
+      box(i*run-.003,h-.041,0,.009,.036,w,0x8c8579);
+      for(let j=-1;j<=1;j++)box((i+.5)*run,h+.005,j*w/4,run,.005,.009,0x8b847c);
     }
-    for(const s of [-1,1])for(let i=0;i<f.count;i++){
-      const h=(f.base+i+1)*rise+.15;
-      box((i+.5)*run,h/2,s*1.23,run,h,.145,ash);
-      obstacle((i+.5)*run,s*1.23,run,.145,h);
+    const y=(f.base+1)*rise+.073,Y=y+f.count*rise;
+    for(const side of [-1,1]){
+      const z=side*w/2;
+      profile([[0,0],[f.len,0],[f.len,Y],[0,y]],z-.089,.178,ash);
+      profile([[0,y],[f.len,Y],[f.len,Y+.047],[0,y+.047]],z-.1,.2,cap);
+      obstacle(f.len/2,z,f.len,.18,Y+.047);
     }
   });
-  function balustrade(x,z,w,a,h=deck){
+  function guard(x,z,len,a,h=deck){
     local(x,z,a,()=>{
-      const n=Math.ceil(w/1.3);
-      for(let j=0;j<=n;j++)post(j*w/n,h+.55,0,.033,1.1,rail);
-      for(let j=1;j<n*8;j++)box(j*w/(n*8),h+.52,0,.024,.9,.024,rail);
-      for(const y of [.11,1.02,1.1])box(w/2,h+y,0,w,.044,.045,rail);
-      obstacle(w/2,0,w,.08,h+1.1);
+      box(len/2,h+.153,0,len,.33,.195,ash);
+      box(len/2,h+.336,0,len+.019,.049,.222,cap);
+      const n=Math.ceil(len/1.4);
+      for(let j=0;j<=n;j++){
+        const u=.052+(len-.104)*j/n;
+        box(u,h+.711,0,.053,.733,.056,rail);
+        box(u,h+.382,0,.124,.044,.121,rail);
+      }
+      for(const level of [.51,.74,1.061])rod(0,h+level,0,len,h+level,0,level>1?.033:.019,rail);
+      obstacle(len/2,0,len,.196,h+1.1);
     });
   }
-  balustrade(-4.1,-42.24,3.63,0);
-  balustrade(-6.16,-40.19,5.69,0);
-  balustrade(-6.16,-42.25,2.06,-pi/2);
-  balustrade(-8.49,-42.25,2.33,0);
-  balustrade(-6.12,-45.16,1.17,-pi/2);
-  balustrade(-6.12,-44,2.02,0);
-  balustrade(-8.51,-52,2.4,0,5*rise);
-  balustrade(-8.49,-45.15,2.9,-pi/2);
-  balustrade(-4.1,-44,1.77,-pi/2);
-  balustrade(-6.11,-52,3.65,-pi/2,5*rise);
-  balustrade(-8.51,-49.65,1.32,-pi/2,5*rise);
-  balustrade(-.47,.52,3.42,0);
-  balustrade(-.47,-70.26,2.32,0);
-  // Outboard concrete panels have slots looking down into the planted strip.
-  for(const [a,b] of [[-70.3,-42.25],[-40.18,.54]]){
-    const n=Math.round((b-a)/3),step=(b-a)/n;
-    for(let j=0;j<n;j++){
-      const z=a+step*(j+.5);
-      box(-.495,1.408,z,.26,2.8,step*.58,ash);
-      box(-.495,1.26,z,.245,1.52,step,ash);
-      box(-.495,2.734,z,.265,.128,step,cap);
-      for(let k=0;k<3;k++)box(-.495,2.16+.17*k,z-.46*step,.041,.033,step*.53,rail);
+  // The oblique span turns off the last landing over the planted strip.
+  local(span.x,span.z,span.angle,()=>{
+    const len=span.len-.525;
+    box(len/2,deck-.184,0,len,.31,span.width,ash);
+    box(len/2,deck-.038,0,len,.063,span.width,0x817f79);
+    for(let i=0;i<8;i++)for(let j=-1;j<=1;j++)
+      box((i+.5)*len/8,deck-.009,j*.685,len/8-.012,.025,.676,cap);
+    for(const x of [.382,len-.29]){
+      box(x,.54,0,.256,1.08,1.62,ash);
+      box(x,1.119,0,.433,.105,1.87,0x77746f);
     }
-    obstacle(-.495,(a+b)/2,.26,b-a,2.83);
+    for(const side of [-1,1]){
+      box(len/2,1.203,.91*side,len,.21,.187,0x8d8981);
+      const start=side===1?0:1.009;
+      guard(start,.996*side,len-start,0);
+    }
+    obstacle(len/2,0,len,span.width,deck-.026);
+  });
+  for(const p of [
+    [-8.53,-52.11,2.43,0,5*rise],[-6.12,-52.11,3.78,-pi/2,5*rise],
+    [-8.49,-49.68,1.36,-pi/2,5*rise],[-8.55,-44.8,2.66,-pi/2],
+    [-8.55,-42.16,2.405,0],[-6.145,-42.16,2.09,-pi/2],
+    [-6.145,-40.07,1.045,0],[-6.19,-44.8,.655,-pi/2],
+    [-6.19,-44.145,2.044,0],[-4.146,-44.145,2.04,-pi/2]
+  ])guard(...p);
+  // Precast parapet with basement lights and horizontal rails in slots.
+  function screen(x,z,len,a){
+    local(x,z,a,()=>{
+      const n=Math.round(len/3),pitch=len/n;
+      box(len/2,.92,0,len,1.84,.284,ash);
+      for(let j=0;j<n;j++){
+        const u=j*pitch,b=pitch*.57;
+        box(u+b/2,2.312,0,b,.994,.324,ash);
+        box(u+b/2,2.82,0,b+.014,.051,.339,cap);
+        for(const y of [2.04,2.29,2.54])box(u+(b+pitch)/2,y,0,pitch-b,.036,.043,rail);
+        const mid=u+(b+pitch)/2;
+        box(mid,1.41,.165,pitch-b-.085,.826,.078,cap);
+        box(mid,1.41,.208,pitch-b-.175,.723,.018,0x333d43);
+        box(mid,1.42,.223,pitch-b-.215,.623,.014,0x495e66);
+        box(mid,1.41,.239,pitch-b-.195,.033,.028,cap);
+        box(mid,1.024,.237,pitch-b-.064,.053,.116,cap);
+        box(u+.021,1.412,.164,.014,2.75,.007,0x888178);
+      }
+      obstacle(len/2,0,len,.33,2.83);
+    });
   }
-  // Drain slots and joints between the precast screens.
+  screen(-.50,-71.12,28.885,-pi/2);
+  screen(-.50,-40.225,40.765,-pi/2);
+  screen(8.37,-71.12,8.87,pi);
+  screen(-.5,.54,3.44,0);
+  box(8.37,2.72,-70.14,.409,5.44,2.15,ash);
+  obstacle(8.37,-70.14,.409,2.15,5.44);
   for(let j=0;j<23;j++){
     const z=-1.1-3.01*j;
     if(Math.abs(z+41.21)<1.62)continue;
-    box(-.637,1.352,z,.009,2.671,.024,0x7f7c74);
-    box(-.343,1.357,z,.016,2.671,.024,0x7f7c74);
     for(let i=-3;i<=3;i++)box(-.113,deck+.009,z+i*.046,.265,.01,.024,rail);
   }
   // Slim rail and mixed hedge stop either side of the crossing.
@@ -143,6 +192,10 @@ export function libraryWalk(T,m,materials,paving){
       solid(leaf,-2.12,.446,j,.92,.73+.23*Math.sin(j*3),.89,0x678257,materials.shrub);
     }
   }
+  // Paved returns meet the existing Oxford Street pavements under the
+  // bridge. Leave the carriageway and the junction at their original width.
+  paving(12.12,-72.33,25.88,3.78,.035);
+  paving(15.02,-85.21,34.3,4.16,.035);
   // Paved Chatham Street beside the garden, lined with drainage channels.
   paving(-12.17,-28.62,5.13,87.18,.026);
   for(const x of [-14.41,-9.8]){

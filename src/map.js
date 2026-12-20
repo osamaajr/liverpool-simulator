@@ -1,6 +1,6 @@
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
-import {plaza as library,westRoute,libraryName} from './landmarks/library-walk.js';
+import {plaza as library,westRoute,northRoute,libraryName} from './landmarks/library-walk.js';
 import {court,foundation,reception} from './landmarks/mount-pleasant.js';
 import {closest, inside} from './geom.js';
 import {hubWest,hubEast,hubDoors} from './landmarks/hub-502.js';
@@ -64,9 +64,9 @@ export const more=[
  ['Pembroke Place',46.23,-222.59,.74,.107,'Ashton Street crossing'],
  ['Library Plaza',202,480,-.34,.14,'Sydney Jones Grove Wing Chatham Street'],
  ['Chapters Café',...library.xy(9.62,5.32),.42,-.04,'Sydney Jones terrace cafe picnic tables'],
- ['Sydney Jones · footbridge',...library.xy(-4.975,-41.21),library.angle-Math.PI/2,-.13,'Chatham Street Abercromby bridge steps'],
- ['Sydney Jones · inside',...library.xy(12.86,-5.3),1.44,-.045,'Abercromby Wing seating library interior'],
- ['Grove Wing · study hall',...library.xy(35.4,38.86),library.angle-Math.PI/2,.123,'Sydney Jones Library atrium computers'],
+ ['Sydney Jones · footbridge',...library.xy(-11.82,-51.37),library.angle-2.02,-.158,'Chatham Street Abercromby bridge steps'],
+ ['Sydney Jones · glazed link',...library.xy(11,6.1),library.angle-1.62,.193,'Library Plaza Grove Wing link bridge'],
+ ['Oxford Street · bridge',...library.xy(-7.2,-74.2),library.angle-1.31,.208,'Sydney Jones Library Oliver Lodge enclosed bridge'],
  ['Sydney Jones · ramp',215.91,470.25,-.094,.085,'step free Abercromby Wing'],
  ['Abercromby Square · west gate',80,397.4,-1.655,.055,'Bedford Street South rose garden'],
  ['Abercromby Square · east lawn',175,406,1.485,.09,'garden gazebo'],
@@ -125,6 +125,12 @@ export const more=[
  ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],
  ['Guild Reception',...reception.xy(8.7,6.03),reception.angle,.085,'Students Union Mount Pleasant Guild entrance opposite Career Studio'],
  ['The Sphinx',...reception.xy(52.35,6.96),reception.angle,.108,'Pub bar Guild Garden Mount Pleasant'],
+ ['Mountford Hall',...reception.xy(22.4,-41.8),reception.angle-Math.PI/2,.03,'Montford Hall Guild concert venue stage'],
+ ['The Courtyard',...reception.xy(21.5,-23.55),reception.angle-Math.PI/2,.06,'Guild canteen dining food bar'],
+ ['Sphinx Garden',...reception.xy(55.93,10.99),reception.angle+pi,.032,'Guild beer garden courtyard terrace picnic tables'],
+ ['Mount Pleasant · Guild Shop',24.34,142.56,-2.71,.112,'cycle stands Hart Mountford Hall'],
+ ['Cathedral · Mount Pleasant',-139.94,290.4,-.312,.315,'Hope Street cathedral main steps'],
+ ['126 Mount Pleasant',-91,297,-1.77,.18,'Cathedral Oxford Street'],
  ['The Street',...reception.xy(11.65,-13),reception.angle-.092,.068,'Guild corridor Courtyard Mountford Hall'],
  ['Tesco Express',...foundation.xy(18.27,-10.1),pi+foundation.angle,.104,'cash machine ATM'],
  ['Greggs',...foundation.xy(34.62,-10.16),pi+foundation.angle,.1],
@@ -160,6 +166,7 @@ function plan(data){
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
   for(const route of [[60.9,-31.4,57.9,-67.8,56.5,-82.9,47.8,-186.3,45.9,-209.2,46.6,-230.5,27,-232.65,28,-242],[36.5,-189,43.7,-186.6,51.92,-187.1,51.66,-195.6,54.65,-195.83,56.07,-181],[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],
     westRoute.flatMap(p=>library.xy(...p)),
+    northRoute.flatMap(p=>library.xy(...p)),
     [...foundation.xy(1.9,-6),...foundation.xy(1.9,-2.28),...foundation.xy(78.6,-2.28),...foundation.xy(78.6,-16.6)],
     [...court.xy(1.5,4.04),...court.xy(27,4.04),...court.xy(31,5.39),
       ...reception.xy(4.5,3.8),...reception.xy(8.7,4.72),...reception.xy(8.7,-2.6),

@@ -27,10 +27,15 @@ export function guildDoors(T,buildings,model,materials){
       const {box,glass,rod,root}=leaf,w=width/2,mid=-sign*w/2;
       const metal=0xcdcfca,edge=wood?0x363332:metal;
       if(wood){
-        box(mid,height/2,0,w-.012,height-.035,.064,0x975f38,materials.timber);
+        // Cut out the vision panel so it works from either side.
+        const stile=(w-.012-.24)/2;
+        box(mid,.59,0,w-.012,1.14,.064,0x975f38,materials.timber);
+        box(mid,(height+1.92)/2,0,w-.012,height-1.96,.064,0x975f38,materials.timber);
+        glass(mid,1.55,0,.24,.78);
         for(const side of [-1,1]){
-          box(mid,1.55,side*.037,.27,.78,.018,edge);
-          box(mid,1.55,side*.049,.218,.722,.009,0x374752);
+          box(mid+side*(.12+stile/2),1.55,0,stile,.78,.064,0x975f38,materials.timber);
+          box(mid+side*.12,1.55,0,.028,.78,.076,edge);
+          box(mid,1.55+side*.39,0,.267,.026,.076,edge);
           box(mid,1.01,side*.075,w-.1,.058,.078,metal);
         }
       }else{

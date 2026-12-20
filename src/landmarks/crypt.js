@@ -4,6 +4,7 @@ import * as T from 'three';
 import {inside,toPts} from '../geom.js';
 import {exterior,line} from './exterior.js';
 import {cathedralArt} from './cathedral-art.js';
+import {cathedralApproach} from './pleasant-steps.js';
 import {steps} from './cathedral-steps.js';
 import {upperChurch} from './metropolitan.js';
 
@@ -32,9 +33,11 @@ export function cathedral(plot,buildings){
       box(x,podium+1.132,0,w+.095,.063,.55,iron);
       obstacle(x,0,w,.45,podium+1.15,podium-.2);
     }
-    if(j===13){edge(0,24.52);edge(34.32,side.len)}
+    if(j===30){edge(0,1.05);edge(21.87,side.len)}
+    else if(j===13){edge(0,24.52);edge(34.32,side.len)}
     else edge(0,side.len);
   }
+  cathedralApproach(m,mat,stairs,ring,podium);
   m.orient(north);
   northFace(m,mat,stairs);
   approach(m,mat,stairs);

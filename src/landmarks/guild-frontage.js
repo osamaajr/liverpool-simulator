@@ -215,11 +215,29 @@ function approach(T,m,materials,rail){
   // the garden path, so neither end of the bridge is a dead end.
   box((pub.end+edge)/2,floor-.19,2.515,edge-pub.end,.38,2.11,stone);
   m.local(pub.start,0,-pi/2,()=>{
-    slope(gardenGrade.foot,gardenGrade.head,floor,0,pub.start-edge,edge-pub.start);
-    // Cap both ends of the terrain cut where the lower walk meets 502.
-    for(const z of [pub.start-edge,0])
-      box((gardenGrade.foot+gardenGrade.head)/2,-.283,z,gardenGrade.head-gardenGrade.foot,.61,.089,0x8b7b70);
+    slope(gardenGrade.foot,gardenGrade.head,floor,0,pub.start-pub.right,pub.right-pub.left);
   });
+  // The terrace is level behind the two lengths of retaining wall. Only
+  // the gap directly opposite the Sphinx doors falls to the lower walk.
+  const {foot:toe,head:top}=gardenGrade;
+  for(const [a,b,side] of [[pub.start,pub.left,-1],[pub.right,edge,1]]){
+    const mid=(a+b)/2,span=b-a,jamb=side<0?b:a;
+    paving(a,b,toe,top,0);
+    box(mid,-.174,toe,span,.736,.224,brick,materials.brick);
+    box(mid,.213,toe,span,.056,.243,0x887366);
+    box(jamb+side*.104,-.174,(toe+top)/2,.208,.736,top-toe,brick,materials.brick);
+    box(jamb+side*.104,.213,(toe+top)/2,.23,.056,top-toe,0x887366);
+    stoneRail(a,toe,b,toe,.242,.242);
+    stoneRail(jamb,toe,jamb,top,floor,0);
+    // Continuous rounded handrail returns, visible from the garden.
+    for(let j=0;j<8;j++){
+      const p=j*pi/8,q=(j+1)*pi/8;
+      rod(jamb,.709+.236*Math.cos(p),top+.236*Math.sin(p),
+        jamb,.709+.236*Math.cos(q),top+.236*Math.sin(q),.031,steel);
+    }
+    obstacle(jamb+side*.104,(toe+top)/2,.225,top-toe,.242,floor);
+    for(let x=a+.41;x<b;x+=.41)box(x,.003,(toe+top)/2,.009,.007,top-toe,joint);
+  }
   box(edge,-.269,(gardenGrade.foot+1.46)/2,.104,.573,gardenGrade.foot-1.46,brick,materials.brick);
   stoneRail(edge,1.46,edge,gardenGrade.foot,0,0);
   stoneRail(pub.end,1.46,edge,1.46,floor,floor);
