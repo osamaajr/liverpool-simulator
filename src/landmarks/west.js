@@ -1,3 +1,4 @@
+import {seatFoundation} from './ashton-grade.js';
 // Brownlow Street, the veterinary school and residences. Dimensions are
 // estimated from street photographs and fitted to the mapped footprints.
 import {rng} from '../geom.js';
@@ -44,7 +45,7 @@ export default function west(T,data,buildings){
   const atlas=new T.CanvasTexture(sheet);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
   const mat=new T.MeshLambertMaterial({vertexColors:true,map:atlas});
   const colors=new Map();
-  let X,Z,U,V,L,P,A,C,I;
+  let X,Z,U,V,L,P,A,C,I,pad;
   function align([x,z],[x2,z2]){
     X=x;Z=z;L=Math.hypot(x2-x,z2-z);U=(x2-x)/L;V=(z2-z)/L;
   }
@@ -74,7 +75,7 @@ export default function west(T,data,buildings){
   function obstacle(x,w,d,h){
     const ring=[[-1,0],[1,0],[1,d],[-1,d]].map(([s,z])=>{const p=pt(x+s*w/2,0,z);return [p[0],p[2]]});
     const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
-    buildings.grid.add({base:0,top:h,rings:[ring]},Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
+    buildings.grid.add({base:pad,top:pad+h,rings:[ring]},Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
   }
   function arch(x,y,d,r,w,t){
     const v=(j,r)=>pt(x+Math.cos(j*Math.PI/14)*r,y+Math.sin(j*Math.PI/14)*r,d);
@@ -126,7 +127,7 @@ export default function west(T,data,buildings){
   for(let id=0;id<ids.length;id++){
     const record=buildings.records.find(b=>b.id===ids[id]),ring=record.rings[0];
     const H=Hs[id],tone=[0x93574a,0xc76d50,0xc97855,0xc37552,0xb35941][id];
-    record.top=record.base+H;
+    pad=record.pad;record.top=pad+H;
     P=[];A=[];C=[];I=[];
     const points=ring.map(([x,z])=>new T.Vector2(x,z));
     for(const [i,j,k] of T.ShapeUtils.triangulateShape(points,[]))face([i,k,j].map(n=>[ring[n][0],H,ring[n][1]]),coal);
@@ -267,7 +268,7 @@ export default function west(T,data,buildings){
     g.setAttribute('position',new T.Float32BufferAttribute(P,3));
     g.setAttribute('uv',new T.Float32BufferAttribute(A,2));
     g.setAttribute('color',new T.Float32BufferAttribute(C,3));
-    g.setIndex(I);g.computeVertexNormals();
+    g.setIndex(I);seatFoundation(g,record);g.computeVertexNormals();
     const mesh=new T.Mesh(g,mat);mesh.name=record.name;root.add(mesh);
   }
   return root;

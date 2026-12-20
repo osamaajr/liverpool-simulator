@@ -1,5 +1,6 @@
 import {inWalk} from './landmarks/chatham-plan.js';
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inside,toPts,closest,rng} from './geom.js';
 
 // Road and path detail is drawn in metres before lighting. A small repeated
@@ -34,8 +35,15 @@ export function campusFloor(texture,field,cuts=[]) {
   const {x0,z0,W,D}=field;
   const points=r=>r.map(([x,z])=>new T.Vector2(x,-z));
   const sheet=new T.Shape(points([[x0,z0],[x0+W,z0],[x0+W,z0+D],[x0,z0+D]]));
-  for(const {ring} of cuts)sheet.holes.push(new T.Path(points(ring)));
-  const geometry=new T.ShapeGeometry(sheet).rotateX(-Math.PI/2);
+  const hill=field.hill;
+  for(const {ring} of [...cuts,hill])sheet.holes.push(new T.Path(points(ring)));
+  const plain=new T.ShapeGeometry(sheet).rotateX(-Math.PI/2);
+  const {x1,z1,nx,nz,h}=hill;
+  const slope=new T.PlaneGeometry(x1-hill.x0,z1-hill.z0,nx-1,nz-1)
+    .rotateX(-Math.PI/2).translate((x1+hill.x0)/2,0,(z1+hill.z0)/2);
+  for(let i=0;i<h.length;i++)slope.attributes.position.setY(i,h[i]);
+  slope.computeVertexNormals();
+  const geometry=mergeGeometries([plain,slope]);
   const {position,uv}=geometry.attributes;
   for(let i=0;i<position.count;i++)
     uv.setXY(i,(position.getX(i)-x0)/W,1-(position.getZ(i)-z0)/D);
@@ -74,10 +82,10 @@ export function details(data,buildings,custom,lowerCourts=[]){
   const ctx=tx.getContext('2d');
   const stone=0xd8c7ae,charcoal=0x283640,light=0xe9e5d8,blue=0x223452;
   let cell,labels=0;
-  const set=(x,z,a)=>{
+  const set=(x,z,a,y=buildings.heightAt(x,z))=>{
     const k=Math.floor(x/100)+','+Math.floor(z/100);
     if(!clusters.has(k))clusters.set(k,{p:[],n:[],c:[],s:[],uv:[]});
-    cell=clusters.get(k);matrix.makeRotationY(a).setPosition(x,0,z);
+    cell=clusters.get(k);matrix.makeRotationY(a).setPosition(x,y,z);
   };
   const cube=new T.BoxGeometry().toNonIndexed(),v=new T.Vector3();
   // Bake identical little reliefs into a single array per block, skipping
@@ -134,7 +142,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
       const [X,Z]=ring[i],[X1,Z1]=ring[(i+1)%ring.length];
       const L=Math.hypot(X1-X,Z1-Z);
       if(L<6.2)continue;
-      set((X+X1)/2,(Z+Z1)/2,Math.atan2(Z1-Z,X-X1));
+      set((X+X1)/2,(Z+Z1)/2,Math.atan2(Z1-Z,X-X1),b.pad);
       box(0,b.h-.04,.09,L+.22,.28,.35,trim,true);
       box(0,.32,.064,L,.64,.15,0x726a64,true);
       const count=Math.ceil(L/(classic?8.2:12));
@@ -161,11 +169,24 @@ export function details(data,buildings,custom,lowerCourts=[]){
       const a=Math.atan2(z-Z,X-x),dx=(X-x)/len,dz=(Z-z)/len;
       const main=p.k==='road'&&p.w>=7;
       if(main&&outsideCore((x+X)/2,(z+Z)/2)){
-        set(x,z,a);
-        for(let k=4;k<len-3;k+=6)box(k,.023,0,2,.007,.115,light);
+        // Short kerb sections follow the grade, even around the bend on Pembroke Place.
+        function stripe(start,end,offset,y,h,w,col){
+          const n=Math.ceil((end-start)/2);
+          for(let i=0;i<n;i++){
+            const u=start+(end-start)*i/n,v=start+(end-start)*(i+1)/n;
+            const level=t=>buildings.heightAt(x+t*dx-dz*offset,z+t*dz+dx*offset);
+            set(x,z,a,0);
+            const first=cell.p.length;
+            box((u+v)/2,y,offset,v-u,h,w,col);
+            const lo=level(u),hi=level(v);
+            for(let j=first;j<cell.p.length;j+=3)
+              cell.p[j+1]+=(cell.p[j]-x)*dx+(cell.p[j+2]-z)*dz<(u+v)/2?lo:hi;
+          }
+        }
+        for(let k=4;k<len-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
         for(const s of [-1,1]){
-          box(len/2,.025,s*p.w/2,len-.6,.047,.16,0xaca697);
-          box(len/2,.023,s*(p.w/2-.21),len-.6,.007,.083,0xd6b555);
+          stripe(.3,len-.3,s*p.w/2,.025,.047,.16,0xaca697);
+          stripe(.3,len-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
         }
       }
       if(len<18)continue;
@@ -177,14 +198,15 @@ export function details(data,buildings,custom,lowerCourts=[]){
         const guildStreet=Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<12;
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
-        if(inWalk(Xp,Zp)||guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
+        const medical=Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
+        if(medical||inWalk(Xp,Zp)||guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }
         set(Xp,Zp,a);roads.push([Xp,Zp]);
-        const height=main?6.8:4.3;
+        const height=main?6.8:4.3,base=buildings.heightAt(Xp,Zp);
         const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[Xp+u*.076,Zp+v*.076]);
-        buildings.grid.add({rings:[ring],base:0,top:height},Xp-.08,Zp-.08,Xp+.08,Zp+.08);
+        buildings.grid.add({rings:[ring],base,top:base+height},Xp-.08,Zp-.08,Xp+.08,Zp+.08);
         box(0,height/2,0,.103,height,.103,charcoal);
         box(0,.48,0,.165,.96,.165,0x394656);
         box(0,height,-side*.22,.29,.14,.72,0x36434a);
@@ -195,7 +217,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
           for(let j=0;j<3;j++)box(2.3,.64+j*.12,.26*side,2.22,.1,.073,0xb37748);
           for(const s of [-.81,.81])box(2.3+s,.668,.263*side,.064,.46,.074,charcoal);
           const corners=[[-1.1,-.32],[1.1,-.32],[1.1,.32],[-1.1,.32]].map(([u,v])=>[Xp+dx*(2.3+u)-dz*v,Zp+dz*(2.3+u)+dx*v]);
-          buildings.grid.add({rings:[corners],base:0,top:.9},Xp-4,Zp-4,Xp+4,Zp+4);
+          buildings.grid.add({rings:[corners],base,top:base+.9},Xp-4,Zp-4,Xp+4,Zp+4);
         }
         const tx=Xp+dx*5-dz*1.6*side,tz=Zp+dz*5+dx*1.6*side;
         if(!occupied(tx,tz,3)&&r()<.62&&Math.hypot(tx-206,tz-125)>6&&!(tx>230&&tx<269&&tz>111&&tz<143))planted.push(tx,tz);
@@ -240,11 +262,24 @@ export function grassPatch(texture,field){
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   geo.setAttribute('root',new T.Float32BufferAttribute(roots,2));
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const {h,nx,nz,x0,z0,step}=field.hill;
+  const hills=new T.DataTexture(h,nx,nz,T.RedFormat,T.FloatType);
+  hills.needsUpdate=true;
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,vertexColors:true,
-    uniforms:{ground:{value:texture},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
+    uniforms:{hills:{value:hills},ground:{value:texture},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
     vertexShader:`
-      uniform sampler2D ground;
+      uniform sampler2D ground, hills;
+      float terrain(vec2 p){
+        vec2 q=(p-vec2(${x0}.0,${z0}.0))/${step}.0;
+        if(any(lessThan(q,vec2(0.)))||any(greaterThanEqual(q,vec2(${nx-1}.0,${nz-1}.0))))return 0.;
+        ivec2 i=ivec2(q);
+        vec2 f=fract(q);
+        float b=texelFetch(hills,i+ivec2(1,0),0).r, c=texelFetch(hills,i+ivec2(0,1),0).r;
+        float w=1.-f.x-f.y;
+        return w>=0.?w*texelFetch(hills,i,0).r+b*f.x+c*f.y :
+          -w*texelFetch(hills,i+ivec2(1,1),0).r+b*(1.-f.y)+c*(1.-f.x);
+      }
       uniform vec4 rect;
       attribute vec2 root;
       varying vec3 rgb;
@@ -258,7 +293,7 @@ export function grassPatch(texture,field){
         float lawn=step(s.r*1.12,s.g)*step(s.b*1.6,s.g);
         float growth=lawn*(1.-smoothstep(6.,15.,distance(p,cameraPosition.xz)));
         p+=(position.xz-root)*growth;
-        float y=position.y*growth;
+        float y=terrain(p)+position.y*growth;
         rgb=color*mix(.83,1.06,s.g);
         gl_Position=projectionMatrix*viewMatrix*vec4(p.x,y-.001,p.y,1.);
       }

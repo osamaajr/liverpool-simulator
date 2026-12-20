@@ -147,7 +147,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     // Stay planted on the next tread or a descending ramp. A slow frame
     // at sprint speed can cross two treads. Jumps still use the full arc.
     const followSteps = st.ground && prevY > ground && prevY === heightAt(x0,z0,prevY)
-      && prevY - ground <= (Math.hypot(pos.x-x0,pos.z-z0) > .37 ? .4 : .205);
+      && prevY - ground <= (Math.hypot(pos.x-x0,pos.z-z0) > .37 ? .43 : .22);
     st.ground = pos.y <= ground || followSteps;
     if (st.ground) {pos.y = ground; st.vy = 0;}
     collide();
@@ -156,7 +156,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     st.phase = (st.phase + moved / (st.sprint ? 3.58 : 1.86)) % 1;
     rig.position.copy(pos);
     rig.rotation.y = st.yaw;
-    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + pos.y*1.6));
+    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6));
 
     // camera: orbit the pivot, pull in when blocked
     // Cap the shoulder drop on elevated plazas so the lens stays above the paving.
@@ -165,7 +165,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge }) {
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
     const want = DIST * (st.sprint ? 1.12 : 1);
     let free = want;
-    for (let t = 0.3; t <= want; t += 0.25) { if (solid(pivot.x+t*dir.x, Math.max(pivot.y+t*dir.y,.48), pivot.z+t*dir.z)) { free = Math.max(0.3, t - 0.3); break; } }
+    for (let t = 0.3; t <= want; t += 0.25) { if (solid(pivot.x+t*dir.x, Math.max(pivot.y+t*dir.y,Math.min(0,pos.y)+.48), pivot.z+t*dir.z)) { free = Math.max(0.3, t - 0.3); break; } }
     st.camDist = free < st.camDist ? free : st.camDist + (free - st.camDist) * Math.min(1, dt * 3);
     camera.position.copy(pivot).addScaledVector(dir, st.camDist);
     // On the descent the steps behind the player rise into the follow camera.

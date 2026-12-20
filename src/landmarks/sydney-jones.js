@@ -255,6 +255,10 @@ export function sydneyJones(T,buildings,ring){
     post(3.45,3.53,z,.069,6.45,metal);post(3.45,6.8,z,.64,.086,grey);
     post(3.45,6.713,z,.38,.093,0xfff2cd);obstacle(3.45,z,.16,.16,6.9);
   }
+  for(const x of [19.62,20.49,21.36]){
+    post(x,.46,10.09,.084,.92,metal);
+    obstacle(x,10.09,.18,.18,.92);
+  }
   const cycle=bicycle(T,model);
   for(let j=0;j<8;j++){
     const z=16.35+j*1.225;
@@ -266,11 +270,11 @@ export function sydneyJones(T,buildings,ring){
   }
   obstacle(9.65,20.79,1.76,9.59,1.45);
   // Outline of the planted island follows the west stair tower.
-  for(const z of [30.3,49.2]){
-    box(14.14,.482,z,9.15,.26,8.41,grey);
-    box(14.14,.62,z,8.91,.063,8.16,0x806d54);
-    obstacle(14.14,z,9.15,8.41,.65);
-    for(let i=0;i<100;i++)solid(leaf,10+r()*8.3,.68,z-3.91+r()*7.8,1.4,r()*1.3,1.8,i%2?0x72834a:0xa09656);
+  for(const [z,depth] of [[32.3,4.24],[48.62,6.47]]){
+    box(14.14,.482,z,9.15,.26,depth,grey);
+    box(14.14,.62,z,8.91,.063,depth-.24,0x806d54);
+    obstacle(14.14,z,9.15,depth,.65);
+    for(let i=0;i<depth*15;i++)solid(leaf,10+r()*8.3,.68,z+(r()-.5)*(depth-.52),1.4,r()*1.3,1.8,i%2?0x72834a:0xa09656);
   }
   // A continuous low kerb separates the grass from the sloping access route.
   for(const x of [16.52,19.02])local(x-.055,24.5,pi/2,()=>{

@@ -12,7 +12,7 @@ export const stops=[
  ['Digital Innovation Facility',-94,-92,pi+.48,.19,'DIF'],
  ['Waterhouse Buildings',-57,-108,.22,.13],
  ['Foresight Centre',-41,-239,3.35,.16],
- ['Sherrington Building',44,-207,-1.83,.22],
+ ['Sherrington Lecture Theatres',43,-188.7,-2.02,.24,'Sherrington Building 311b Lecture Theatre 1 and 2 SLT Ashton Street'],
  ['Royal Liverpool Hospital',233,-169,-.7,.26,'clinical'],
  ['Liverpool Bio Innovation Hub',-6,-346,.48,.17,'Bio Hub'],
  ['Life Sciences',257,-1,-.74,.18,'Life Sciences Building'],
@@ -34,8 +34,16 @@ export const stops=[
 ];
 // Additional landmarks use small points on the map and full directory entries.
 const more=[
+ ['School of Medicine',47.15,-178.96,1.07,.226,'Cedar House 360 Ashton Street MBChB Liverpool School of Medicine'],
+ ['Sherrington · Medical School',44.8,-160.2,-1.125,.176,'311a Ashton Street Sherrington reception'],
+ ['Nuffield Wing',124.05,-64.86,-.088,.173,'Sherrington 311d Physiology 311f'],
+ ['School of Dentistry',26.12,-229.75,-.116,.157,'Liverpool Dental School BDS Pembroke Place'],
+ ['Special Care Dentistry',-62,-299,-1.45,.15,'Daulby Street'],
+ ['Ashton Street · downhill',58.72,-60.73,.084,.027,'Harold Cohen Library HCL north campus Dover Street to Pembroke Place'],
+ ['Sherrington · ramp',52.61,-200.54,-2.92,.093,'step free 311b'],
+ ['Pembroke Place',46.23,-222.59,.74,.107,'Ashton Street crossing'],
  ['Library Plaza',202,480,-.34,.14,'Sydney Jones Grove Wing Chatham Street'],
- ['Sydney Jones · ramp',215.55,472,-.095,.085,'step free Abercromby Wing'],
+ ['Sydney Jones · ramp',215.91,470.25,-.094,.085,'step free Abercromby Wing'],
  ['Abercromby Square · west gate',80,397.4,-1.655,.055,'Bedford Street South rose garden'],
  ['Abercromby Square · east lawn',175,406,1.485,.09,'garden gazebo'],
  ['Abercromby Square · south gate',135.6,444.5,-.084,.06,'park'],
@@ -54,7 +62,7 @@ const more=[
  ['Union Brew',46.2,100.15,-2.16,.127,'Cafe Liverpool Guild of Students'],
  ['Hart Building',16,130,.414,.153],['Electrical Engineering · East',158,41,-.13,.24,'electronics'],
  ['University Veterinary Practice',355,96,-1.62,.04],
- ['Cancer Research Centre',-49,-391,1.61,.28],['Liverpool Dental Hospital',-6,-232,-.12,.2],
+ ['Cancer Research Centre',-49,-391,1.61,.28],['Liverpool Dental Hospital',-21,-235.26,-.116,.217,'Liverpool University Dental Hospital NHS Pembroke Place'],
  ['Jane Herdman Building',-105,-161,1.93,.23,'Earth Ocean Ecological Sciences'],
  ['Earth Sciences',-167,-89,0,.22],['National Oceanography Centre',-104,-130,1.33,.14],
  ['Whelan Building',-52,-12,-.34,.19],
@@ -107,7 +115,7 @@ function plan(data){
   for(const p of data.paths){g.beginPath();line(p.p);g.strokeStyle=p.k==='road'?'#fffffb':'#fffdf1';g.lineWidth=p.w;g.stroke()}
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
-  for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-35,69,14,63],[104,139,142.5,142],[111,84,129,88,136,89.6],
+  for(const route of [[60.9,-31.4,57.9,-67.8,56.5,-82.9,47.8,-186.3,45.9,-209.2,46.6,-230.5,27,-232.65,28,-242],[38,-186.3,56,-187.7],[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-35,69,14,63],[104,139,142.5,142],[111,84,129,88,136,89.6],
     [221.3,124.8,217.9,166.2,207.8,278.7,206,298.1,204.7,313.9,200.8,354.9],[191.5,164.4,240.4,167.8],
     [-85.63,80.17,-61.16,88.94],[-73.4,84.56,-93.8,141.51]]){
     g.beginPath();line(route);g.strokeStyle='#b77b28';g.lineWidth=3.8;g.stroke();
@@ -124,7 +132,7 @@ export function campusMap(data,player,buildings,markers,travel){
   function clear(x,z){
     for(let i=0;i<9;i++){
       const u=x+(i?.95*Math.sin(i*pi/4):0),v=z+(i?.95*Math.cos(i*pi/4):0);
-      if(!inside([data.edge],u,v)||buildings.grid.at(u,v).some(b=>b.base<1.9&&inside(b.rings,u,v)))return false;
+      if(!inside([data.edge],u,v)||buildings.grid.at(u,v).some(b=>b.base<buildings.heightAt(u,v)+1.9&&inside(b.rings,u,v)))return false;
     }
     return true;
   }
@@ -142,7 +150,8 @@ export function campusMap(data,player,buildings,markers,travel){
         let d=.3;
         for(;d<=4.16;d+=.25){
           const a=u+Math.sin(heading)*d,b=v+Math.cos(heading)*d;
-          if(buildings.grid.at(a,b).some(t=>t.base<1.8&&t.top>.55&&inside(t.rings,a,b)))break;
+          const ground=buildings.heightAt(a,b);
+          if(buildings.grid.at(a,b).some(t=>t.base<ground+1.8&&t.top>ground+.55&&inside(t.rings,a,b)))break;
         }
         const candidate=[name,u,v,heading,pitch];
         if(!turn&&d>4.15)return candidate;

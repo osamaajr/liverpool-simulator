@@ -136,7 +136,7 @@ export function buildBuildings(data, heightAt, skip = new Set()) {
     const base = g[g.length >> 1], foot = g[0] - 0.6, top = base + b.h;
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (const [x, z] of outer) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
-    const rec = { id: b.id, name: b.name, rings, base, top, h: b.h, box: [x0, z0, x1, z1] };
+    const rec = { id: b.id, name: b.name, rings, pad:base, base:g[0], top, h: b.h, box: [x0, z0, x1, z1] };
     records.push(rec);
     if (b.minHeight != null) rec.base = base + b.minHeight;
     grid.add(rec, x0, z0, x1, z1);
@@ -177,7 +177,7 @@ export function buildBuildings(data, heightAt, skip = new Set()) {
   const material = buildingMaterial(), group = new THREE.Group();
   let triangles = 0;
   for (const B of chunks.values()) { const m = B.mesh(material); triangles += B.P.length / 9; group.add(m); }
-  return { group, grid, records, material, stats: { buildings: extruded, chunks: chunks.size, drawCalls: chunks.size, triangles } };
+  return { group, grid, records, heightAt, material, stats: { buildings: extruded, chunks: chunks.size, drawCalls: chunks.size, triangles } };
 }
 
 // The ONE material for every extruded building. Restyle the facade here (window shapes, bands, glass) or add more

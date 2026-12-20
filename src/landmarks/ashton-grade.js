@@ -1,0 +1,57 @@
+// Street-centre medians from the Environment Agency 1 m LiDAR composite
+// DTM (2022), in metres above ODN. Dover Street is the local datum.
+// Keep kerbs and interpolation under roofs out of the walking profile.
+const levels=[
+  [75,50.79],[80,50.69],[85,50.60],[90,50.44],[100,50.08],
+  [110,49.74],[120,49.43],[130,49.05],[140,48.73],[150,48.38],
+  [160,48.07],[170,47.72],[180,47.36],[190,47.04],[200,46.68],
+  [210,46.33],[215,46.16],[220,45.89],[225,45.72],[230,45.75]
+];
+function blend(a,b,v){
+  const t=Math.min(1,Math.max(0,(v-a)/(b-a)));
+  return t*t*(3-2*t);
+}
+function level(x,n){
+  let h=levels.at(-1)[1];
+  for(let i=1;i<levels.length;i++){
+    const [b,B]=levels[i];
+    if(n>b)continue;
+    const [a,A]=levels[i-1];
+    h=A+(B-A)*(n-a)/(b-a);
+    break;
+  }
+  // Pembroke Place falls west by about 1.6 m per 100 m. Reduce
+  // this crossfall towards the top of Ashton and the hospital corner.
+  const cross=.016*Math.max(-120,Math.min(70,x-46))*blend(160,225,n);
+  // Blend the modelled streets into the level campus beyond this block.
+  return (h-levels[0][1]+cross)*blend(-270,-75,x)*blend(325,130,x)*blend(540,315,n);
+}
+
+export function ashtonGrade(){
+  const x0=-270,z0=-540,step=5,nx=120,nz=94;
+  const h=new Float32Array(nx*nz);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)h[j*nx+i]=level(x0+i*step,-z0-j*step);
+  const x1=x0+(nx-1)*step,z1=z0+(nz-1)*step;
+  const ring=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+  // Match PlaneGeometry's diagonal. One surface for physics, trees,
+  // kerbs and the mesh inset into the campus floor.
+  function heightAt(x,z){
+    if(x<=x0||x>=x1||z<=z0||z>=z1)return 0;
+    const s=(x-x0)/step,t=(z-z0)/step,i=Math.floor(s),j=Math.floor(t);
+    const k=i+j*nx,u=s-i,v=t-j;
+    return u+v<=1?h[k]*(1-u-v)+h[k+1]*u+h[k+nx]*v:
+      h[k+nx+1]*(u+v-1)+h[k+nx]*(1-u)+h[k+1]*(1-v);
+  }
+  return {x0,z0,x1,z1,step,nx,nz,h,ring,heightAt};
+}
+
+// Retain level rooflines and floors in the neighbouring older models.
+// Extend the foot of the wall to cover the lowest part of the site.
+export function seatFoundation(geometry,record,pad=record.pad){
+  if(!pad&&!record.base)return;
+  const p=geometry.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const y=p.getY(i);
+    p.setY(i,y+pad+(y<.001?Math.min(0,record.base-pad-.15):0));
+  }
+}

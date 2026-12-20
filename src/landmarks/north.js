@@ -1,10 +1,11 @@
+import {seatFoundation} from './ashton-grade.js';
 // Northern district. The local x axis runs along each mapped elevation,
 // positive z faces the street. All bays and roof details are generated here.
 import {toPts,rng} from '../geom.js';
 import {lobby} from './quad.js';
 
 const wards=['w264210368','w264210362','w264210361'];
-export const ids=[...wards,'w42737216','w42733258','w1037383969','w264339738',
+export const ids=[...wards,'w42737216','w42733258','w1037383969',
   'w250004870','w236634927','w420089761','w250004872','r16220757'];
 
 export default function north(T,data,buildings){
@@ -15,7 +16,7 @@ export default function north(T,data,buildings){
   const basis=new T.Matrix4(),local=new T.Matrix4(),point=new T.Vector3(),normal=new T.Vector3();
   const color=new T.Color(),unit=new T.BoxGeometry(),flat=new T.PlaneGeometry();
   const scale=new T.Vector3(),rot=new T.Quaternion(),euler=new T.Euler(),normalMatrix=new T.Matrix3();
-  let W,H,ring,entry,cache={};
+  let W,H,ring,entry,record,pad,cache={};
   const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
   const texture=(canvas,repeat=false)=>{
     const map=new T.CanvasTexture(canvas);
@@ -102,6 +103,7 @@ export default function north(T,data,buildings){
       for(const [a,v,n] of [['position',q.p,3],['normal',q.n,3],['color',q.rgb,3],['uv',q.uv,2]])
         if(v.length)g.setAttribute(a,new T.Float32BufferAttribute(v,n));
       g.setIndex(q.idx);
+      seatFoundation(g,record,pad);
       const mesh=new T.Mesh(g,mats[k]);mesh.name=id+' / '+k;group.add(mesh);
     }
     cache={};
@@ -126,7 +128,7 @@ export default function north(T,data,buildings){
       point.set(x+i*w/2,0,z+j*d/2).applyMatrix4(basis);return [point.x,point.z];
     });
     const X=r.map(p=>p[0]),Z=r.map(p=>p[1]);
-    buildings.grid.add({rings:[r],base:0,top},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
+    buildings.grid.add({rings:[r],base:pad,top:pad+top},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
   }
   function orient(a,b){
     const dx=b[0]-a[0],dz=b[1]-a[1];W=Math.hypot(dx,dz);
@@ -135,12 +137,17 @@ export default function north(T,data,buildings){
   function edge(i){orient(ring[(i+1)%ring.length],ring[i])}
   function main(id,height,t,masonry,door){
     const b=byId.get(id);ring=toPts(b.rings[0]);H=height;entry=door;
+    record=buildings.records.find(r=>r.id===id);
+    pad=record.pad;
     const s=new T.Shape();
     ring.forEach(([x,z],i)=>{
       s[i?'lineTo':'moveTo'](x,-z);
       if(door&&i===door.i){
         edge(i);
         door.x=door.x??W/2;
+        point.set(door.x,0,.5).applyMatrix4(basis);
+        pad=buildings.heightAt(point.x,point.z);
+        record.top=pad+Math.max(record.h,height);
         const {x:cx,w,k}=door;
         for(const [u,v] of [[w/2,0],[w/2,-3.3],[-w/2,-3.3],[-w/2,0]]){
           point.set(cx+u,0,v).applyMatrix4(basis);s.lineTo(point.x,-point.z);
@@ -416,32 +423,6 @@ export default function north(T,data,buildings){
   });
   entrance('DIGITAL INNOVATION FACILITY',0x8b5946,0x263b52);
   finish('w1037383969');
-
-  // Red brick and white ashlar at the corner of Ashton Street
-  // and Pembroke Place, with a raised stair tower on the west.
-  main('w264339738',24.48,0xa85539,true,{i:2,w:4.57,k:4.4});
-  sides(i=>{
-    const count=Math.max(1,Math.floor(W/3.26));
-    for(const y of [.58,4.48,8.79,12.73,16.63,20.59,23.98,24.48])
-      groundBand(i,y,y===20.59?.45:.21,y===20.59?.49:.27,y<5||y>=20?chalk:0x823b2c);
-    for(let j=0;j<count;j++){
-      const x=W*(j+.5)/count,w=Math.min(1.86,W/count*.58);
-      for(let r=0;r<6;r++){
-        if(!r&&avoids(i,x,w))continue;
-        frame(x,!r?2.55:6.83+(r-1)*3.94,.131,w,r===5?2.02:2.62,!r,r===0||r===5?chalk:0xb96b4b);
-      }
-      if(j%4===0)box(W*j/count+.12,12.3,.16,.15,24.5,.14,0x4c3831);
-    }
-    if(W>7)for(let j=.22;j<W;j+=.74)box(j,20.17,.21,.27,.4,.44,cream);
-    if(W>8)for(let j=.2;j<4.5;j+=.57)box(.21,j,.13,.83,.27,.42,chalk);
-  });
-  entrance('THE SHERRINGTON BUILDINGS',chalk,blue,3);
-  edge(0);
-  shaft(8.47,12.88,-.72,3.21,25.76,brick);
-  for(const y of [4.47,8.79,12.74,16.63,20.56,24.48,25.79])shaft(8.47,y,-.72,3.38,.27,y>=20?cream:brick);
-  blocker(8.47,1.09,4.67,2.08,26);
-  for(let i=0;i<6;i++)frame(8.47,2.74+i*3.92,2.51,1.51,2.35,true,cream);
-  finish('w264339738');
 
   // Modern research buildings. Their pale curtain walls use alternating
   // widths of glass, aluminium and shadowed vertical reveals.

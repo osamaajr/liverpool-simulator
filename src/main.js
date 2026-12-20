@@ -9,6 +9,9 @@ import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
 import {alsopCut} from './landmarks/alsop-passage.js';
 import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
+import medicine,{ids as medicalIds} from './landmarks/medicine.js';
+import dentistry,{ids as dentalIds} from './landmarks/dentistry.js';
+import theatres,{ids as theatreIds} from './landmarks/north-theatres.js';
 import pembroke,{ids as pembrokeIds} from './landmarks/pembroke.js';
 import chatham,{ids as chathamIds} from './landmarks/chatham.js';
 import physics,{ids as physicsIds} from './landmarks/physics.js';
@@ -23,6 +26,7 @@ import south,{ids as southIds} from './landmarks/south.js';
 import central,{ids as centralIds} from './landmarks/central.js';
 import * as T from 'three';
 import {campusFloor,details,grassPatch} from './landscape.js';
+import {ashtonGrade} from './landmarks/ashton-grade.js';
 import {makeHeightField} from './terrain.js';
 import {paintGround} from './ground.js';
 import {buildBuildings} from './buildings.js';
@@ -52,13 +56,13 @@ async function start(){
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   };
   resize();addEventListener('resize',resize);
-  const field=makeHeightField(data.terrain),{heightAt}=field;
+  const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill}, {heightAt}=hill;
   const ground=paintGround({...data,areas:[...data.areas,cryptPaving]},field,renderer);
   const floor=campusFloor(ground.texture,field,[...cuts,alsopCut,...walkCuts]),grass=grassPatch(ground.texture,field);
   const ids=['w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',
-    ...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
+    ...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
     ...westIds,...villageIds,...northIds,...southIds,...centralIds
   ];
   // The mapped footprint supports a walkable plaza beneath the cathedral.
@@ -82,8 +86,8 @@ async function start(){
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
   const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees]),crypt=cathedral(plot,buildings);
   const east=ashton(data,buildings);
-  const districts=[labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
-    .map(build=>build(T,data,buildings));
+  const districts=[medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
+    .map(build=>build(T,data,buildings,heightAt));
   features.add(scienceWalk(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   features.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.isMeshBasicMaterial&&!o.material.transparent;o.receiveShadow=true}});
@@ -94,7 +98,9 @@ async function start(){
   captureStreet(T,renderer,scene,sky);
   road.visible=true;
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z,feet)=>walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),libraryFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet));
+  const walkingSurface=(x,z,feet)=>z<-60?
+    buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
+    walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),libraryFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet));
   const player=createPlayer({camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);

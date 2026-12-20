@@ -38,7 +38,7 @@ export function wayfinding(T,data,buildings,stops){
     m.fill('evenodd');
   }
   function side(x,z,yaw,site,ids,slot){
-    matrix.makeRotationY(yaw).setPosition(x,0,z);
+    matrix.makeRotationY(yaw).setPosition(x,buildings.heightAt(x,z),z);
     const tx=(slot%8)*256,ty=Math.floor(slot/8)*512;
     g.save();g.translate(tx,ty);
     g.fillStyle='#ecbf5a';g.fillRect(0,6,256,7);
@@ -71,7 +71,8 @@ export function wayfinding(T,data,buildings,stops){
     side(x,z,a+Math.PI,label,ids,index*2+1);
     post(0,1.29,0,1.1,2.19,.16);post(0,.13,0,1.13,.26,.23);
     const r=[[-.55,-.1],[.55,-.1],[.55,.1],[-.55,.1]].map(([u,v])=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)]);
-    buildings.grid.add({rings:[r],base:0,top:2.4},x-.65,z-.65,x+.65,z+.65);
+    const base=buildings.heightAt(x,z);
+    buildings.grid.add({rings:[r],base,top:base+2.4},x-.65,z-.65,x+.65,z+.65);
   }
   const map=new T.CanvasTexture(atlas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const mesh=new T.Mesh(mergeGeometries(pieces),new T.MeshLambertMaterial({map}));
