@@ -1,7 +1,7 @@
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
 import {plaza as library,westRoute} from './landmarks/library-walk.js';
-import {court,foundation} from './landmarks/mount-pleasant.js';
+import {court,foundation,reception} from './landmarks/mount-pleasant.js';
 import {closest, inside} from './geom.js';
 const pi=Math.PI;
 export const stops=[
@@ -76,10 +76,10 @@ export const more=[
  ['Oliver Lodge Passage',206.83,289.88,3.052,.04,'physics bridge underpass Chatham Street'],
  ['Oxford Street',201.3,351.3,2.75,.085,'Abercromby Square crossing Sydney Jones Library'],
  ['Surface Science',178,289,-.2,.17],['IT Services',224,33,-.04,.19],
- ['Guild Shop',27.91,128.89,-2.131,.102,'Guild Shop ramp'],
+ ['Guild Shop',...reception.xy(21.1,8.1),reception.angle,.144,'Guild Shop ramp'],
  ['Mount Pleasant',51,71,2.964,.12,'Mt Pleasant Brownlow Hill'],
  ['Foundation Building',51.55,87.45,1.161,.329,'Career Studio Sir Peter Rigby Centre for Enterprise'],
- ['Union Brew',46.2,100.15,-2.16,.127,'Cafe Liverpool Guild of Students'],
+ ['Union Brew',...court.xy(8.1,5.22),court.angle-1.014,.14,'Cafe Liverpool Guild of Students'],
  ['Hart Building',16,130,.414,.153],['Electrical Engineering · East',158,41,-.13,.24,'236 Electronics Block B'],
  ['University Veterinary Practice',355,96,-1.62,.04],
  ['Cancer Research Centre',-49,-391,1.61,.28],['Liverpool Dental Hospital',-21,-235.26,-.116,.217,'Liverpool University Dental Hospital NHS Pembroke Place'],
@@ -115,7 +115,9 @@ export const more=[
  ['Electrical Engineering',69.25,20.485,-1.53,.093,'EEE Electronics 235 Ashton Street Electrical Lecture Theatre ELT Block A'],
  ['Walker Building',-43,64,.17,.1,'237 School of Engineering Walker Engineering Laboratories'],['Metropolitan Cathedral',-69.39,73.37,2.797593,.29,'church Lutyens crypt Brownlow Hill'],
  ['Cathedral Steps',-58.117,90.03,1.226796,.17,'piazza outdoor altar crypt stairs'],
- ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],['Guild Reception',33.17,116.86,-1.987,.167,'Students Union'],['Tesco Express',...foundation.xy(18.27,-10.1),pi+foundation.angle,.104,'cash machine ATM'],
+ ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],['Guild Reception',...reception.xy(8.7,6.03),reception.angle,.085,'Students Union Mount Pleasant entrance The Street'],
+ ['The Sphinx',...reception.xy(52.35,6.96),reception.angle,.108,'Pub bar Guild Garden Mount Pleasant'],
+ ['The Street',...reception.xy(11.65,-13),reception.angle-.092,.068,'Guild corridor Courtyard Mountford Hall'],['Tesco Express',...foundation.xy(18.27,-10.1),pi+foundation.angle,.104,'cash machine ATM'],
  ['Greggs',...foundation.xy(34.62,-10.16),pi+foundation.angle,.1],
  ['Subway',...foundation.xy(41.96,-10.28),pi+foundation.angle,.1],
  ['Costa Coffee',...foundation.xy(49.31,-10.5),pi+foundation.angle,.1],

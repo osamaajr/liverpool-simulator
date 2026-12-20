@@ -4,11 +4,10 @@ import {line} from './exterior.js';
 import {inside} from '../geom.js';
 
 export const court=line([59.18,98.1],[37.02,135.78]);
-// Keep the south corner fixed. Recess the reception end of the wing
-// behind the stop, with the steps, ramp and collision ring in this frame.
-const receptionOrigin=[18.35,-1.92];
-export const reception=line(court.xy(...receptionOrigin),court.xy(61.72,0));
-export const stop={x:20.88,z:5.88,angle:-.014};
+// The street and the retail wing diverge by about 26 degrees. The latter
+// follows the survey roof edges, with a 60.6 m run down to The Sphinx.
+export const reception=line([39.46,122.6],[34.4,183]);
+export const stop={x:23.4,z:5.5,angle:-.027};
 export const foundation=line([-46.7,72.5],[31.6,64]);
 export const hart=line([-12.9,120.8],[21.4,116]);
 export const street=[[50.8,50.9],[53,77.1],[52.3,83.2],[48.7,94.2],[16,148]];
@@ -17,20 +16,19 @@ export const first=-1.13,last=.64,bays=16;
 export const curve=(r,a=first,b=last,n=bays)=>Array.from({length:n+1},(_,i)=>bend(r,a+i*(b-a)/n));
 const bow=curve(14.95);
 export const foundationGround=[[.24,15.42],[0,0],[78.76,0],[78.76,2.5],...bow,[81.38,24.53],[81.38,33.65],[64.12,33.65],[63.76,14.97]].flatMap(p=>foundation.xy(...p));
-export const tower=[[0,2.41],[-1.25,1.91],[-1.25,.55],
-  ...Array.from({length:17},(_,i)=>[4.97*Math.cos(i*.136-1.088)-3.55,-3.85-4.97*Math.sin(i*.136-1.088)]),
-  [-1.25,-10.8]];
-// The office grid is nearly north/south. The pavement and bus cage follow
-// the diagonal kerb. Keep the glazed corner common to the walls and map.
-// Intersect the return with the office wall at a right angle. This also
-// keeps both skins of the glass box joined when the setback changes.
-const officeOrigin=[1.62,-8.15],officeAngle=Math.atan2(-4.86,11.18);
-const span=(receptionOrigin[0]-officeOrigin[0])*Math.cos(officeAngle)
-  +(receptionOrigin[1]-officeOrigin[1])*Math.sin(officeAngle);
-export const offices=line(court.xy(...officeOrigin),court.xy(officeOrigin[0]+span*Math.cos(officeAngle),officeOrigin[1]+span*Math.sin(officeAngle)));
+// Circle fitted to the five mapped points on the Reilly stair drum.
+// The fire exit projects towards the terrace at the crown of the arc.
+export const drum={x:2.83,z:-11.94,r:5.35,sweep:1.1};
+const arc=Array.from({length:25},(_,i)=>{
+  const angle=drum.sweep*(i/12-1);
+  return [drum.x+drum.r*Math.sin(angle),drum.z+drum.r*Math.cos(angle)];
+});
+export const tower=[[0,2.41],[arc[0][0],1.91],...arc];
+// The café projects off the north face of the Guild, not the kerb line.
+export const offices=line([57.6,111.4],[56.24,124.33]);
 export const returnWall=line(offices.xy(offices.len,0),reception.xy(0,0));
-export const brewDepth=returnWall.len-5.8,brewWidth=4.1;
-export const brewOutline=[offices.xy(0,-4.7),offices.xy(0,0),
+export const brewDepth=7.335,brewWidth=8.78;
+export const brewOutline=[offices.xy(0,-4),offices.xy(0,0),
   offices.xy(offices.len-brewWidth,0),offices.xy(offices.len-brewWidth,brewDepth),
   returnWall.xy(brewDepth,0)];
 // Each lowered apron uses the same outline for the hole in the terrain,
@@ -40,12 +38,36 @@ function recess(frame,points,height){
   const c=Math.cos(frame.angle),s=Math.sin(frame.angle);
   return {ring,at:(u,v)=>height((u-x)*c-(v-z)*s,(u-x)*s+(v-z)*c)};
 }
-export const shopDepth=.59,wellDepth=1.26;
-export const ramp={foot:21.68,head:28.75,stairs:30.34};
-export const shop=recess(reception,[[19.74,-.18],[reception.len,-.18],[reception.len,3.72],[19.74,3.72]],(x,z)=>{
-  if(z<1.95)return -shopDepth;
-  if(x<ramp.stairs)return -shopDepth*Math.max(0,Math.min(1,(ramp.head-x)/(ramp.head-ramp.foot)));
-  return Math.min(0,-shopDepth+Math.floor((z-1.95)/.36)*shopDepth/5);
+// Stations along the Guild wall. Depth is measured east into The Street.
+// Its two ends meet the existing Guild Walk landing and the lower shop
+// pavement. Interpolate the difference between the two local street datums.
+export const shopDepth=.51,wellDepth=1.26,walkRise=1.26;
+export const ramp={head:15.65,foot:24.65,inner:3.68,outer:5.85};
+export const pub={start:44.4,door:52.35,left:50.8,right:53.9,end:60.3};
+export const passage=[ // depth, north wall, south wall
+  [-.47,4.95,12.45],[3,5.98,12.45],[9.5,7.36,12.58],
+  [12,7.85,18.72],[22,8.78,19.47],[32.7,8.4,18.78],
+  [36,8,14.87],[43,6.62,12.3],[49.5,5.8,11.8],[52.02,5.8,11.8]
+];
+const unit=t=>Math.max(0,Math.min(1,t));
+export const passageHeight=d=>-shopDepth+(walkRise+shopDepth)*unit((d-9.5)/33.5);
+export const bridgeHeight=x=>-shopDepth*Math.max(unit((pub.left-x)/(pub.left-pub.start)),unit((x-pub.right)/(pub.end-pub.right)));
+const steps=(z,start)=>Math.min(3,Math.max(0,Math.floor((z-start)/.38)+1))*.17;
+// One cut, including the below-ground part of the passage, prevents strips
+// of terrain coming through either the doors or the parallel access ramps.
+export const shop=recess(reception,[[3.8,-20],[20,-20],[20,-.42],
+  [reception.len,-.42],[reception.len,7.14],[12.45,7.14],[12.45,4.24],[3.8,4.24]],(x,z)=>{
+  if(z<0 && x<20)return passageHeight(-z);
+  if(x<12.45)return -shopDepth+steps(z,3.1);
+  if(x<ramp.head)return z<3.68?-shopDepth:0;
+  if(z>=ramp.inner && x<ramp.foot)return z>ramp.outer?0:-shopDepth*unit((x-ramp.head)/(ramp.foot-ramp.head));
+  if(z>6)return -shopDepth+steps(z,6);
+  if(x>=pub.start&&x<=pub.end){
+    if(z<1.46 && (x<pub.left||x>pub.right))return -1.38;
+    if(z<3.57)return bridgeHeight(x);
+    if(x>=pub.left&&x<=pub.right)return -steps(z,3.57);
+  }
+  return -shopDepth;
 });
 export const well=recess(foundation,[[65,33.54],[76.35,33.54],[76.35,36.68],[65,36.68]],
   x=>-wellDepth*Math.min(8,1+Math.floor((x-65)/.34))/8);
@@ -64,6 +86,6 @@ export const studio=recess(foundation,doorstep,(x,z)=>{
 });
 export const cuts=[shop,well,studio];
 export function streetLevel(x,z){
-  if(z<73||z>154||x<12||x>60)return;
+  if(z<73||z>184||x<12||x>62)return;
   for(const cut of cuts)if(inside([cut.ring],x,z))return cut.at(x,z);
 }

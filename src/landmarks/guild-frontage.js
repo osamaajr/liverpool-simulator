@@ -1,0 +1,321 @@
+import {reception,shopDepth,ramp,pub,bridgeHeight} from './mount-pleasant.js';
+import {campusArt} from './campus-art.js';
+import {rng} from '../geom.js';
+
+const steel=0xb3b9b9,silver=0xd1d3d1,white=0xf6f4ed,ink=0x222931;
+const stone=0xc2b6a1,cream=0xe1d7c6,joint=0x95887a,brick=0x58423c;
+const floor=-shopDepth,pi=Math.PI;
+
+// Local x runs towards 502. Positive z points out towards Mount Pleasant.
+export function guildFrontage(T,m,materials,rail){
+  const {art,timber}=materials;
+  const {local,box,glass,face,rod,overhang,obstacle,slab,finish}=m;
+  approach(T,m,materials,rail);
+  // Iridescent rainscreen over a silver portal. Only the central pair is
+  // held open. Each opening has a second set of doors behind the first.
+  box(7.77,4.85,-.78,15.56,3.79,2.76,0x34474d);
+  face(7.77,4.86,.608,15.55,3.78,art.iridescent,0x94acac);
+  for(let i=0;i<=16;i++)box(i*.97,4.86,.62,.014,3.78,.028,0x2e474d);
+  for(let i=0;i<16;i++)box(.485+i*.97,4.35+(i%3)*.43,.618,.96,.016,.026,0x42565a);
+  box(7.77,6.757,.34,15.63,.088,.69,steel);
+  box(2.45,1.69,-1.99,4.92,3.9,.12,ink);
+  box(2.45,1.49,-.76,4.91,3.76,.17,0x4a4a42);
+  for(let i=0;i<3;i++){
+    const x=.825+i*1.65;
+    glass(x,1.238,.02,1.63,3.42,0xd1d4ce);
+    box(x-.8,1.235,.043,.068,3.46,.124,silver);
+    box(x,1.5,.058,1.65,.059,.076,silver);
+  }
+  box(2.46,3.46,.161,4.96,1.06,.87,0x41636a);
+  box(8.71,3.36,.234,7.91,.82,.98,steel);
+  box(8.71,3.4,.737,7.91,.8,.052,silver);
+  for(let i=0;i<7;i++)box(4.78+i*1.31,3.4,.77,.013,.81,.012,steel);
+  for(const z of [.47,-2.4]){
+    const outer=z>0,mid=outer?8.7:9.15,pitch=outer?2.5:2.19;
+    for(let i=-1;i<=1;i++){
+      const x=mid+i*pitch,w=pitch-.13;
+      box(x,2.75,z,w,.54,.06,0x465358);
+      glass(x,2.305,z+.049,w,1.15);
+      for(const y of [1.768,2.917])box(x,y,z+.035,w,.103,.147,white);
+      for(const s of [-1,1]){
+        const u=x+s*(w/2-.027);
+        box(u,1.205,z,.061,3.433,.139,silver);
+        if(i){
+          const a=x+s*w/4;
+          glass(a,.598,z,w/2-.058,2.17,0xb2c4cb);
+          box(a,floor+.068,z+.02,w/2,.135,.085,steel);
+          box(a,1.703,z+.06,w/2,.093,.108,white);
+          box(x+s*.034,.603,z,.051,2.186,.101,white);
+          for(let k=0;k<8;k++)for(const y of [.55,.628])
+            box(a+(k-3.5)*.113,y,z+.019,.039,.028,.012,white);
+          face(x+s*.29,.976,z+.03,.135,.186,art.sticker);
+          rod(x+s*.092,.327,z+.11,x+s*.092,1.053,z+.11,.021,silver);
+        }else{
+          // Open leaves at right angles to the frame preserve 2.07 m clear.
+          local(x+s*1.068,z,s*pi/2,()=>{
+            glass(-s*.51,.59,0,1.02,2.14);
+            for(const y of [-.439,1.659])box(-s*.51,y,0,1.02,.118,.077,white);
+            box(-s,.595,0,.056,2.17,.071,steel);
+            face(-s*.62,.968,.012,.147,.205,art.sticker);
+            for(let k=1;k<=7;k++)box(-s*k*.13,.55,.014,.046,.035,.018,white);
+          });
+          obstacle(x+s*1.08,z+.5,.09,1.13,2.2,floor);
+        }
+      }
+      if(i)obstacle(x,z,pitch,.147,3,floor);
+    }
+    for(let i=0;i<=3;i++){
+      const x=mid+(i-1.5)*pitch;
+      box(x,1.205,z,.157,3.45,.291,silver);
+      if(outer){
+        box(x,2.559,z+.186,.139,.168,.119,ink);
+        box(x,2.576,z+.248,.097,.102,.018,white);
+        box(x,floor+.87,z+.169,.105,.136,.059,steel);
+      }
+    }
+  }
+  box(8.75,floor+.009,1.63,7.14,.019,1.98,0x53524b);
+  overhang(8.71,2.931,.592,7.73,.558);
+
+  // Cedar sign projects as a wedge in plan, with a recessed display slot.
+  const a=[12.45,1.24],b=[15.55,2.05],w=Math.hypot(3.1,.81);
+  slab([[12.45,-.52],a,b,[15.55,-.52]],6.36,6.86,0x7e6249);
+  box(15.566,3,.776,.088,6.7,2.595,0xefd7b4,timber);
+  local(...a,-Math.atan2(.81,3.1),()=>{
+    box(w/2,-.41,.118,w,.19,.24,brick,materials.brick);
+    for(const [x,y,width,h] of [[w/2,3.935,w,4.85],[w/2,.017,w,.679],[.59,.94,1.18,1.165],[2.46,.94,1.49,1.165]]){
+      box(x,y,.11,width,h,.23,0xf0dab9,timber);
+    }
+    box(1.45,.94,.018,.536,1.164,.067,ink);
+    face(1.45,.926,.062,.441,.98,art.glass);
+    box(w/2,6.38,.063,w+.079,.093,.445,0x68594c);
+    box(.51,4.059,.29,.082,2.66,.143,white);
+    for(const [j,s] of ['Liverpool','Guild of','Students'].entries()){
+      const width=[1.66,1.42,1.54][j],x=.55+width/2,y=5.19-j*.433;
+      box(x,y,.298,width,.4,.163,white);
+      face(x,y,.389,width-.117,.353,art.text(s),ink);
+      overhang(x,y-.195,.237,width,.158);
+    }
+    box(.354,3.43,.396,.39,.078,.392,ink);
+    box(.354,3.383,.463,.319,.022,.244,white);
+  });
+  // Shop, service panels and pub share a continuous aluminium head.
+  const end=reception.len;
+  box((15.55+end)/2,3.111,-.18,end-15.55,.857,.74,0xa7acad);
+  box((15.55+end)/2,3.555,.156,end-15.55,.092,.32,ink);
+  for(let x=15.58;x<end;x+=1.55)box(x,3.11,.2,.018,.86,.016,steel);
+  for(let x=17;x<end;x+=5.22){
+    box(x,2.83,.226,.185,.131,.159,ink);
+    box(x,2.837,.311,.134,.09,.018,white);
+  }
+  box(29.965,1.193,-.271,28.83,3.59,.34,ink);
+  for(const [x,w] of [[17.61,4.07],[30,15.82],[41.18,6.43]]){
+    const count=Math.ceil(w/1.47);
+    for(let i=0;i<count;i++){
+      const a=x-w/2+w*(i+.5)/count;
+      face(a,1.104,-.084,w/count,3.148,art.glass,0x9da8a4);
+      glass(a,1.105,.027,w/count,3.148);
+    }
+  }
+  face(17.555,1.102,.061,3.99,3.143,art.shop);
+  face(32.74,1.107,.061,10.5,3.14,art.shop);
+  face(23.392,1.105,.065,2.555,3.14,art.shopSign);
+  for(let i=0;i<=12;i++)box(24.765+i*1.102,1.101,.081,.058,3.199,.129,silver);
+  for(let i=0;i<4;i++){
+    const x=38.835+i*1.596;
+    box(x,1.1,.051,1.58,3.17,.084,[0x1b9592,0x6baa43,0xd74772,0x5f5596][i]);
+    for(let j=0;j<6;j++)box(x,1.82-.095*j,.108,1.31-.085*j,.034,.017,cream);
+  }
+  for(const s of [-1,1]){
+    const x=20.85+s*.591;
+    face(x,1.093,.122,1.139,3.111,art.glass);
+    box(x,.539,.205,.032,.655,.161,white);
+    for(const y of [-.411,1.747,2.659])box(x,y,.157,1.19,.081,.11,silver);
+    for(const side of [-1,1])box(x+side*.583,1.108,.154,.05,3.166,.137,silver);
+    face(x,.959,.155,.137,.19,art.sticker);
+  }
+  obstacle(20.85,.116,2.423,.211,2.76,floor);
+  overhang(29.98,2.682,.143,28.77,.6);
+  finish('Guild · Mount Pleasant entrance and Guild Shop');
+  sphinx(T,m,materials);
+}
+
+function approach(T,m,materials,rail){
+  const {box,rod,solid,profile,obstacle,contact}=m;
+  const end=reception.len;
+  const stoneRail=(x,z,u,v,y,h)=>rail(x,z,u,v,y,h,.945,steel,1.22,.031);
+  function flight(a,b,z,down=false){
+    for(let i=0;i<3;i++){
+      const y=down?-.17*(i+1):floor+.17*(i+1);
+      box((a+b)/2,y-.315,z+.19+i*.38,b-a,.63,.381,stone);
+      box((a+b)/2,y-.011,z+(down?.345:.035)+i*.38,b-a,.028,.065,cream);
+    }
+  }
+  function tactile(a,b,z,y){
+    for(let k=0;k<7;k++)box((a+b)/2,y+.009,z+k*.058,b-a,.016,.028,0xa59d8d);
+  }
+  box(8.125,floor-.136,1.33,8.65,.271,3.58,stone);
+  box((12.45+pub.start)/2,floor-.122,1.629,pub.start-12.45,.244,4.103,stone);
+  box((ramp.foot+pub.start)/2,floor-.12,4.84,pub.start-ramp.foot,.24,2.32,stone);
+  box(3.81,-.262,1.9,.094,.57,4.683,joint);
+  for(let i=0;i<66;i++){
+    const x=4.1+i*.61;
+    box(x,floor+.003,1.55,.011,.005,3.048,joint);
+  }
+  for(let i=0;i<5;i++)box(24.11,floor+.004,.32+i*.61,40.4,.004,.013,joint);
+  flight(3.8,12.45,3.1);
+  tactile(4,12.39,4.35,.023);tactile(4,12.39,2.666,floor);
+  for(const x of [3.84,7.45,9.95,12.43]){
+    stoneRail(x,2.51,x,2.93,floor,floor);
+    stoneRail(x,2.93,x,4.17,floor,0);
+    stoneRail(x,4.17,x,4.63,0,0);
+  }
+  stoneRail(3.84,.07,3.84,2.51,0,0);
+  // One continuous accessible descent southwards, beside a planting bed.
+  const {head,foot,inner,outer}=ramp;
+  const slope=(a,b,ya,yb,z,w)=>profile([[a,-.88],[b,-.88],[b,yb],[a,ya]],z,w,stone);
+  slope(head,foot,0,floor,inner,outer-inner);
+  box((head+12.45)/2,-.33,5.41,head-12.45,.66,3.46,stone);
+  box((head+foot)/2,-.31,6.496,foot-head,.62,1.3,stone);
+  for(const z of [inner,outer]){
+    stoneRail(head,z,foot,z,0,floor);
+    stoneRail(foot,z,foot+.55,z,floor,floor);
+    rod(head,.45,z,foot,.45+floor,z,.025,steel);
+  }
+  box((head+foot)/2,-.334,inner,foot-head,.685,.102,joint);
+  box((head+foot)/2,-.274,outer,foot-head,.577,.14,brick,materials.brick);
+  stoneRail(12.45,3.69,head,3.69,0,0);
+  // The parallel path continues past the Sphinx. Leave the full width
+  // of each flight clear of planters, rails and the pavement tables.
+  flight(foot,end,6);
+  box((pub.start+end)/2,floor-.19,4.786,end-pub.start,.38,2.43,stone);
+  box(end,-.269,2.776,.104,.573,6.45,brick,materials.brick);
+  stoneRail(end,0,end,6,0,0);
+  const shrub=campusArt(T).shrub,tuft=new T.IcosahedronGeometry(1,0),rand=rng(1914);
+  for(const [x,z,w,d] of [[12.99,5.96,1.04,4.37],[30.7,6.71,9.52,1.21],[40.75,6.71,6.81,1.22]]){
+    box(x,.02,z,w,.713,d,brick,materials.brick);
+    box(x,.383,z,w+.05,.086,d+.057,0x6e5d50);
+    box(x,.42,z,w-.28,.065,d-.28,0x51443c);
+    for(let i=0;i<w*d*8;i++){
+      const px=x+(rand()-.5)*(w-.47),pz=z+(rand()-.5)*(d-.45);
+      solid(tuft,px,.538,pz,.175+rand()*.146,.214+rand()*.33,.218,rand()>.55?0xb2c983:0xdfe59d,shrub);
+      if(i%2===0)solid(tuft,px,.81,pz,.038,.118,.048,i%4?0xd793af:0xffedc5);
+    }
+    obstacle(x,z,w,d,.76,floor);
+  }
+  contact(8.12,floor+.014,2.91,8.62,.19);
+  // Basement glazing behind the pub ramps, with a bridge at the centre.
+  const {start,left,right,door}=pub;
+  box((start+end)/2,-1.47,.52,end-start,.18,1.9,0x726e66);
+  for(const [a,b] of [[start,left],[right,pub.end]]){
+    const h=bridgeHeight(a),k=bridgeHeight(b);
+    slope(a,b,h,k,1.46,2.11);
+    for(const z of [1.5,3.54])stoneRail(a,z,b,z,h,k);
+    box((a+b)/2,-.916,1.49,b-a,.985,.089,brick,materials.brick);
+    box((a+b)/2,-.935,-.226,b-a,1.378,.366,ink);
+    for(let i=0;i<4;i++)m.face(a+(i+.5)*(b-a)/4,-.739,-.021,(b-a)/4-.05,1.191,materials.art.glass);
+  }
+  box(door,-.747,1.581,right-left,1.494,3.986,stone);
+  flight(left,right,3.57,true);
+  tactile(left,right,3.109,0);tactile(left,right,4.82,floor);
+  for(const x of [left,right]){
+    stoneRail(x,3.22,x,3.57,0,0);
+    stoneRail(x,3.57,x,4.71,0,floor);
+    stoneRail(x,4.71,x,5.03,floor,floor);
+  }
+}
+
+// The pub is on the high side of the approach. Both sets of glazed doors
+// are open, with the seating and bar visible through the fixed panes.
+function sphinx(T,m,{art,timber}){
+  const {box,local,face,glass,rod,post,obstacle,contact,finish,sit}=m;
+  const {door,start,end}=pub;
+  const pitch=1.56,wood=0xd19865,leather=0x292b30;
+  box(52.49,.009,-5.09,16.19,.035,10.22,0x726962);
+  box(52.49,3.168,-4.98,16.19,.263,10.37,0x594133);
+  box(52.49,1.52,-9.96,16.21,3.071,.24,0x4e3b33);
+  for(const x of [44.58,60.46])box(x,1.58,-4.92,.339,3.39,9.97,0xb1a99e);
+  for(let i=0;i<11;i++){
+    const x=door+(i-5)*pitch;
+    if(i!==5){
+      glass(x,1.368,.018,pitch-.058,2.61,0xd7e2df);
+      box(x,.074,.034,pitch,.138,.14,silver);
+      box(x,.922,.038,pitch,.049,.087,white);
+      for(let k=0;k<8;k++)box(x+(k-3.5)*.174,1.462,.067,.054,.029,.016,cream);
+      if(i===4||i===6)obstacle(x,.01,pitch,.112,2.77,-.65);
+    }
+    box(x-pitch/2,1.36,.029,.064,2.717,.139,silver);
+  }
+  for(const z of [.79,-1.21]){
+    for(const s of [-1,1]){
+      const gap=z>0?.6:.555;
+      const edge=door+s*gap;
+      box(edge+s*.036,1.113,z,.072,2.24,.131,silver);
+      obstacle(door+s*(gap+1.39)/2,z,1.39-gap,.147,2.43);
+      glass(door+s*(gap+1.39)/2,1.13,z,1.39-gap,2.16);
+      box(door+s*.979,.828,z+.058,.793,.048,.096,white);
+      face(door+s*.862,1.456,z+.061,.156,.213,art.sticker);
+    }
+    box(door,2.23,z,2.8,.163,.167,silver);
+    glass(door,2.486,z,2.792,.371,0xe0e3e6);
+  }
+  for(const s of [-1,1])local(door+s*1.402,-.207,s*pi/2,()=>{
+    glass(0,1.326,0,2.02,2.645,0xd2dede);
+    box(0,2.673,0,2.021,.1,.125,silver);
+    box(0,.913,0,2.021,.052,.083,white);
+    obstacle(0,0,2.03,.11,2.7);
+  });
+  box(door,.046,-.234,2.73,.026,2.41,0x47423d);
+  box(door,2.723,.361,2.934,.112,1.16,0xb8cbcb);
+  box(door,3.017,.201,2.07,.45,.122,white);
+  face(door,3.021,.272,1.812,.296,art.text('THE SPHINX'),ink);
+  box(door,2.296,.926,.64,.075,.19,white);
+  for(let i=0;i<52;i++){
+    box(52.48,3.012,-.123-i*.19,15.75,.11,.186,
+      [0xe0bc98,0xb7875f,0xf6d4b6,0xc58555,0x885d46][i%5],timber);
+  }
+  for(const x of [46.38,49.92,54.86,58.42])for(const z of [-2.21,-5.45,-8.4]){
+    post(x,2.956,z,.114,.029,0xffecc2);
+    if(z===-5.45){
+      box(x,1.51,z,.223,3,.232,0xaaa9a4);
+      obstacle(x,z,.223,.232,3);
+    }
+  }
+  // Reclaimed timber divides the leather booths. Low backs face the aisle.
+  for(const x of [47.56,57.26])for(const z of [-2.89,-6.214]){
+    box(x,.403,z,2.06,.738,.583,leather);
+    box(x,.787,z,2.11,.085,.898,0xf2c795,timber);
+    contact(x,.036,z-.411,2.036,.915);
+    obstacle(x,z,2.073,.86,.837);
+    for(const s of [-1,1]){
+      const u=z+s*.958;
+      box(x,.273,u,2.37,.489,.625,leather);
+      box(x,.686,u+s*.253,2.38,.582,.155,leather);
+      box(x,.626,u+s*.416,2.49,1.201,.135,wood,timber);
+      box(x,1.244,u+s*.416,2.53,.053,.139,0xb38257);
+      obstacle(x,u+s*.094,2.46,.768,1.26);
+      sit(x,.512,u,2.27,s>0?0:pi);
+      for(let j=-2;j<=2;j++)box(x+j*.419,.73,u+s*.162,.023,.018,.02,0x525256);
+    }
+  }
+  // Service counter at the back of the pub.
+  box(52.37,1.358,-9.774,14.92,1.651,.166,0x1b594a);
+  box(52.37,.566,-8.244,7.19,1.092,.789,wood,timber);
+  box(52.37,1.096,-8.244,7.39,.101,.934,ink);
+  obstacle(52.37,-8.244,7.33,.916,1.11);
+  for(const y of [1.15,1.677,2.204]){
+    box(52.37,y,-9.511,7.414,.06,.425,0x9f6941);
+    box(52.37,y-.041,-9.331,7.3,.024,.075,0xffdf95);
+    for(let j=0;j<24;j++){
+      const x=49.04+.289*j;
+      post(x,y+.16,-9.43,.07,.256,[0x5f301f,0x335840,0xbd7843][j%3]);
+      post(x,y+.319,-9.43,.03,.087,0xbda26f);
+    }
+  }
+  for(let i=0;i<6;i++){
+    const x=50.47+.676*i;
+    rod(x,1.11,-8.08,x,1.57,-8.08,.031,steel);
+    box(x,1.5,-8.01,.119,.139,.06,i%2?0xd2ac56:0x3c695d);
+  }
+  finish('The Sphinx · street entrance, booths and bar',145);
+}

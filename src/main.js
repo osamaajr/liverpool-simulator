@@ -7,6 +7,7 @@ import {placeTrees} from './landmarks/university-place.js';
 import {foundationBuilding} from './landmarks/foundation.js';
 import {hartBuilding} from './landmarks/hart.js';
 import {avenueTrees} from './landmarks/university-square.js';
+import {sphinxTrees} from './landmarks/sphinx-garden.js';
 import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
 import {alsopCut} from './landmarks/alsop-passage.js';
 import {captureLibrary} from './landmarks/library-interior.js';
@@ -80,8 +81,8 @@ async function start(){
   const buildings=buildBuildings(data,heightAt,custom);
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
-  const decor=details(data,buildings,custom,[alsopCut.ring,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,matureTrees:[...sportsTrees,...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:[...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()]},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const decor=details(data,buildings,custom,[...cuts.map(c=>c.ring),alsopCut.ring,...walkCuts.map(c=>c.ring)]);
+  const trees=buildTrees({...data,matureTrees:[...sphinxTrees,...sportsTrees,...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:[...sphinxTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()]},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);

@@ -192,7 +192,8 @@ export function details(data,buildings,custom,lowerCourts=[]){
         const Xp=x+q*dx-dz*offset,Zp=z+q*dz+dx*offset;
         if((Xp>83&&Xp<192&&Zp>364&&Zp<446)||!outsideCore(Xp,Zp)||!inside([data.edge],Xp,Zp)||occupied(Xp,Zp,4.8)||roads.some(([u,v])=>(Xp-u)**2+(Zp-v)**2<9**2))continue;
         // Keep the Guild forecourt clear for the actual steps, shelter and planting.
-        const guildStreet=Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<12;
+        const guildStreet=(Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<15)
+          ||(Xp>13&&Xp<36&&Zp>=149&&Zp<192);
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
         const medical=Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;

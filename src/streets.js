@@ -15,7 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng} from './geom.js';
 import {squareGreen} from './landmarks/university-square.js';
 import {guildId,guildFootprint} from './landmarks/guild.js';
-import {court,street as streetPath,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
+import {court,reception,street as streetPath,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
 import {pleasantArt} from './landmarks/pleasant-art.js';
 import {surface} from './garden.js';
 
@@ -44,7 +44,7 @@ export function openPassages(data){
     w1422149746:[world(kiosk).flat()],
     w193390738:[foundationGround],w42729397:alsopGround,w42729264:mathsGround,
     w42729162:[hubGround],
-    [guildId]:[guildFootprint(data.buildings.find(b=>b.id===guildId).rings[0])],
+    [guildId]:guildFootprint(),
     w264213447:[
       victoriaGround,
       ...victoriaPiers
@@ -64,7 +64,7 @@ export function openPassages(data){
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...gardenBeds,...medicalPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    areas:[{k:'paving',rings:[[14,145,63,116,94,133,91,149,39,152,36,191,15,190]]},...gardenBeds,...medicalPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths.map(p=>p.name==='Ashton Street'&&p.k==='road'&&Math.abs(p.p[3]-p.p[1])>Math.abs(p.p[2]-p.p[0])?{...p,w:6.6}:p),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
@@ -146,7 +146,9 @@ export function streets(buildings){
       const [x,z]=path[i-1],[ex,ez]=path[i],w=Math.hypot(ex-x,ez-z);
       orient(x,z,Math.atan2(z-ez,ex-x));
       if(main)slab(w/2,0,w+2,22,.014+i*.0005);
-      slab(w/2,0,w+.8,8.25,(main?.031:.024)+i*.00065,true);
+      // The bus lane widens the east edge along the oblique Guild pavement.
+      const extra=!main&&i===4?.61:0;
+      slab(w/2,-extra/2,w+.8,8.25+extra,(main?.031:.024)+i*.00065,true);
       // Three lanes past Foundation, narrowing to two beyond the crossing.
       if(main&&(i===2||i===3)){
         for(let k=3;k<w-4;k+=6){
@@ -174,13 +176,13 @@ export function streets(buildings){
           right=42.4;
         }
         if(right<=left)continue;
-        const mid=(left+right)/2;
-        box(mid,main?.037:.064,s*4.18,right-left,main?.068:.12,.2,0xb7b5b2);
-        for(const r of [3.71,3.92])line(mid,s*r,right-left,.084,0xe4bf51);
-        for(let k=left+1;k<right;k+=1.22)line(k,s*4.18,.018,.2,0x757475,main?.074:.127);
+        const mid=(left+right)/2,edge=s<0?extra:0;
+        box(mid,main?.037:.064,s*(4.18+edge),right-left,main?.068:.12,.2,0xb7b5b2);
+        for(const r of [3.71,3.92])line(mid,s*(r+edge),right-left,.084,0xe4bf51);
+        for(let k=left+1;k<right;k+=1.22)line(k,s*(4.18+edge),.018,.2,0x757475,main?.074:.127);
         for(let k=left+10;k<right;k+=24){
-          line(k,s*3.44,.48,.38,0x252831);
-          for(let j=-3;j<4;j++)line(k+j*.06,s*3.44,.027,.34,metal,.052);
+          line(k,s*(3.44+edge),.48,.38,0x252831);
+          for(let j=-3;j<4;j++)line(k+j*.06,s*(3.44+edge),.027,.34,metal,.052);
         }
       }
     }
@@ -239,13 +241,13 @@ export function streets(buildings){
   line(45.451,4.414,5.941,.25,iron,.061);
   for(let j=0;j<71;j++)line(42.53+j*.083,4.414,.022,.224,metal,.067);
   // Painted bus cage outside the café. Lettering is read from Brownlow Hill.
-  line(11.071,-2.731,18.441,2.58,0x904c42,.036);
-  for(let i=0;i<11;i++)line(2.641+1.65*i,-1.54,.97,.112,yellow,.044);
-  for(const x of [1.94,20.186])line(x,-2.738,.11,2.421,yellow,.044);
+  line(11.071,-3.341,18.441,2.58,0x904c42,.036);
+  for(let i=0;i<11;i++)line(2.641+1.65*i,-2.15,.97,.112,yellow,.044);
+  for(const x of [1.94,20.186])line(x,-3.348,.11,2.421,yellow,.044);
   const {art,decals}=pleasantArt(T),mark=new T.PlaneGeometry(1.587,4.98);
   const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
   for(let i=0;i<4;i++)uv.setXY(i,u+uv.getX(i)*uw,v+uv.getY(i)*vh);
-  mark.rotateX(-Math.PI/2).rotateY(-Math.PI/2).translate(8.368,.049,-2.635).applyMatrix4(face);
+  mark.rotateX(-Math.PI/2).rotateY(-Math.PI/2).translate(8.368,.049,-3.245).applyMatrix4(face);
   const yellowInk=new T.Color(yellow),rgb=new Float32Array(12);
   for(let j=0;j<4;j++)yellowInk.toArray(rgb,j*3);
   mark.setAttribute('color',new T.BufferAttribute(rgb,3));
@@ -275,7 +277,11 @@ export function streets(buildings){
     for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i),-p.getZ(i));
     paving.push(geo);
   }
-  apron([[-5,-16],[63,-16],[63,10.8],[-5,10.8]].map(p=>court.xy(...p)),[shop]);
+  // The west wing diverges from the road. Loop around the recessed path
+  // and through-lobby cut, then follow the edge of the Sphinx Garden.
+  apron([court.xy(-5,-16),[75,113],[68,151],[41,155],
+    reception.xy(67,-1),reception.xy(67,10.34),reception.xy(40,10.34),
+    [12,155],court.xy(-5,10.8)],[shop]);
   apron([[29,60],[54,57],[58,79],[52,96],[33,123],[23,117],[17,92]],[well,studio]);
   apron([[21,114],[34,114],[15,148],[11,147],[13,125]],[]);
   orient(50.8,50.9,-1.487);slab(16,0,23,19,.019);
