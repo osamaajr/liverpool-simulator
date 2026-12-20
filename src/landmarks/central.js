@@ -314,21 +314,32 @@ export default function central(T,data,buildings) {
   start(2,17.7,0xdbd8cc);
   for(let i=0;i<4;i++){
     edge(i);
-    const front=i===0;
-    const startX=front?8.67:.973;
-    const w=W-startX-.94;
+    if(i===0){
+      // The Hub supplies the only entrance at the north end of this face.
+      // Three ribbons of west-facing glazing with vertical solar fins.
+      const span=W-8,mid=8+span/2;
+      box(mid,8.85,.063,span,17.7,.12,0xe5e3db);
+      for(let j=0;j<3;j++){
+        const y=2.56+j*5.29;
+        glazing(mid,y,.184,span-3.25,2.82,44,ink);
+        for(let k=4;k<=88;k++){
+          const x=mid+(k/88-.5)*(span-3.25);
+          box(x,y,.311,k%4?.048:.105,2.88,.323,k%4?0x41474a:steel);
+        }
+        box(mid,y-1.46,.224,span-3.18,.083,.365,steel);
+      }
+      for(let j=1;j<40;j++)box(8+j*span/40,8.85,.128,.016,17.65,.01,0xbdbcb8);
+      box(mid,17.21,.151,span,.36,.35,steel);
+      band(17.64,.249,.836,white);
+      continue;
+    }
+    const startX=.973,w=W-startX-.94;
     for(let j=0;j<4;j++){
       const y=2.36+j*4.22;
       glazing(startX+w*.5,y,.129,w,2.81,Math.round(w/1.46),ink);
       band(y+1.66,.315,.312,0xf4efe3,.084);
     }
     for(let x=startX;x<W-.78;x+=2.876)box(x,8.786,.238,.095,17.36,.34,0xbebcb4);
-    if(front){
-      glazing(4.56,8.61,.181,7.86,16.94,4,steel);
-      for(const y of [4.28,8.52,12.76,16.98])box(4.56,y,.28,8.11,.141,.241,steel);
-      entry('Central Teaching Labs',4.52,7.36,.42);
-      sign('CENTRAL TEACHING LABORATORIES',19.02,4.42,.49,15.92,.814,'#d7d6cd','#1a3550');
-    }
     if(i===2){
       box(W*.67,9.17,.231,8.18,18.35,.48,steel);
       glazing(W*.67,9.37,.48,7.45,16.23,5,ink);
