@@ -83,6 +83,8 @@ Press **M**, search **Mount Pleasant** and press **Enter** to face [down the str
 
 Press **M** and search **502 Teaching Hub**. The [timber entrance](Teaching%20Hub%20502.jpg) faces the [outdoor gym](Outdoor%20Gym.jpg). Take the steps or follow the ramp from the Guild end. Walk south past the [padel courts](Padel%20Courts.jpg) and [parking bays](Sports%20Centre%20Parking.jpg) to the [Sports and Fitness Centre](Sports%20Centre.jpg). Continue towards Oxford Street for the basketball hoops and table tennis.
 
+For the gym, search **calisthenics**. Start at the [bench and low bars](Outdoor%20Gym.jpg) near the Guild. Follow the path south past the rings opposite 502, then walk under the overhead ladder to the [blue machines](Outdoor%20Gym%20Machines.jpg). Press **E** next to the sit-up bench or the machine with a seat to sit down. Press **E** again to stand.
+
 [View the area from above](Guild%20and%20Sports%20Centre.jpg) or [compare the parking on South Campus](South%20Campus%20Parking.jpg).
 
 ## Chinese garden and XJTLU Pavilion
