@@ -1,3 +1,4 @@
+import {sydneyJones} from './sydney-jones.js';
 // South campus. The OSM outline supplies each edge in clockwise order (east, south).
 // Facade distances run along the edge with positive depth projecting into the street.
 export const ids=['w917391339','w44724259','w47122778','w442504077','w44724315','w193370513','w193370512'];
@@ -99,6 +100,7 @@ export default function south(T,data,buildings){
     const pos=[],uv=[],rgb=[],tri=[];
     const ring=record.rings[0],points=[];
     for(let i=0;i<ring.length;i+=2)points.push([ring[i],ring[i+1]]);
+    if(index===1){root.add(sydneyJones(T,buildings,points));continue}
     // Round the corner pavilions of Vine Court. The cadastral outlines are square.
     if(index>=5){
       const [a,b,c]=points.slice(1,4),R=4.4;
@@ -254,59 +256,7 @@ export default function south(T,data,buildings){
             front(W-31,5.93,12.5,1.49,.083,white,10);
           }
         }
-      }else if(index===1){
-        // Sydney Jones Library, two separated wings and glazed link.
-        const south=e===0,original=e<=3,link=e===4||e>=10;
-        cladding(m,H/2,W,H,0,original?chocolate:0xc7bea9,original?0:2);
-        if(link){
-          for(let f=0;f<4;f++)ribbon(0,W,1.85+f*3.7,3.7);
-        }else if(original){
-          block(m,1.27,W,2.54,.06,stone);
-          if(e===1){
-            for(let j=1.5;j<W;j+=3.21){
-              block(j,1.24,.33,2.48,.31,stone);
-              glass(j+1.4,1.37,1.81,.82,.12);
-            }
-            for(let j=0;j<4;j++)raisedBed(7+j*15.5,10.67,1.46,.37);
-          }
-          ribbon(0,W,4.12,3.4,.155,south?12.5:-1,2.6,aluminium);
-          sill(m,5.93,W,.5);
-          block(m,14.5,W,.86,.079,0xaca798);
-          const count=south?5:Math.round(W/3);
-          for(let j=0;j<count;j++){
-            const x=south?5.97+j*2.86:W*(j+.5)/count;
-            for(const y of [8.2,12.25]){
-              glass(x,y,1.97,3.3,.12,rand()<.7?3:4,aluminium);
-              for(const k of [-1.1,1.08])block(x,y+k,1.92,.063,.171,aluminium);
-              sill(x,y-1.68,2.14,.27);
-            }
-            block(x-1.25,10.1,.51,8.25,.225,chocolate,0,0);
-            if(e===1&&j<5)front(x,4.13,1.32,2.38,.21,white,7);
-          }
-          if(south){
-            front(W-3.54,12.58,6.23,1.68,.196,white,8);
-            front(W-3.41,8.1,5.5,1.44,.196,white,9);
-            for(const sign of [-1,1]){
-              block(2.55+sign*2.04,10.02,.086,7.18,.14,ivory);
-              block(2.55,10.02+3.54*sign,4.13,.091,.14,ivory);
-            }
-            // The glazing at the entry extends down to the raised forecourt.
-            glass(12.43,3.27,4.25,4.7,.25,6,aluminium);
-            entrance(12.43,6.35,7);
-            for(const xx of [5,20.52]){
-              block(xx,.72,8.12,1.44,1.8,iron);
-              barrier(xx,.9,8.12,1.8,1.44);
-              for(let i=0;i<6;i++)block(xx-3.9+i*1.55,1.91,.05,.93,1.77,aluminium,1.71);
-              block(xx,2.35,8.12,.073,1.81,aluminium,1.7);
-              raisedBed(xx,7.72,2.72,.39);
-            }
-          }
-        }else{
-          for(let j=0;j<3;j++)ribbon(.65,W-.65,2.4+j*4.52,j?1.2:2.8,.08,-1,2.6);
-          for(let i=0;i<W;i+=8.15)block(i,7.4,.51,14.8,.28,ivory);
-        }
-      }
-      else if(index===2){
+      }else if(index===2){
         // Law School. A dark brick plinth supports a bronze rainscreen with a
         // two-storey oriel facing the pedestrian route down Chatham Street.
         cladding(m,2.47,W,4.94,0,chocolate);

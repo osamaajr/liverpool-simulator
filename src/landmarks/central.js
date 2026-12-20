@@ -352,12 +352,14 @@ export default function central(T,data,buildings) {
     edge(i);
     if(W<1.25)continue;
     if(i===7||i===8||i===6){
-      const n=Math.max(2,Math.round(W/2.01));
+      const n=Math.max(2,Math.round(W/1.61));
       for(let j=0;j<4;j++)glazing(W*.5,2.32+j*4.45,.111,W-.22,4.32,n,0x28404d);
-      for(let j=1;j<13;j++)band(1.393*j,.072,.242,steel,.211);
+      for(let j=1;j<13;j++)band(1.393*j,.085,.242,0x273847,.211);
+      for(let j=0;j<=n;j++)box(.11+j*(W-.22)/n,8.95,.24,.079,17.8,.23,0x1b303e);
       if(i===7){
         entry('Materials Innovation Factory',W*.423,7.14,.46);
-        box(W*.423,4.1,.96,7.78,.52,1.29,0xb66f43,0,0,true);
+        box(W*.423,4.1,1.27,7.78,.52,2.42,0x854b38,0,0,true);
+        for(const side of [-1,1])box(W*.423+side*3.77,2,2.25,.23,4,.28,0x694235,0,0,true);
       }
       if(i===8)for(let j=0;j<3;j++)
         box(j%2?W*.78:W*.22,5.32+j*4.48,.315,.459,4.39,.332,0x9eb9be,W*(j%2?-.56:.56));
@@ -369,13 +371,17 @@ export default function central(T,data,buildings) {
         for(let k=0;k<(j%2?5:4);k++){
           const h=14.62/4;
           const a=Math.max(0,(k-j%2*.5)*h),b=Math.min(14.62,(k+1-j%2*.5)*h);
-          const c=[0xb96c42,0xd88c55,0xb4653f,0xe1995c,0xc77b49][(j*3+k)%5];
+          const c=[0x834933,0x955941,0x814733,0x89533e,0x8a4c37][(j*3+k)%5];
           box(x,3.42+(a+b)/2,.542,w-.032,b-a-.038,.192,c);
         }
-        box(x-w/2,10.68,.632,.091,14.61,.148,0x995730);
+        for(let k=0;k<6;k++)box(x-w/2+k*w/6,10.71,.646,.029,14.61,.083,k?0x754937:0x633927);
       }
-      if(W>15)glazing(W/2,1.73,.079,W-1,2.97,Math.round(W/2.37),ink);
-      if(i===5||i===9)sign('LIVERPOOL  |  Materials Innovation Factory',W/2,1.91,.277,W-.88,.733,'#d7d3c6','#394454');
+      if(i===5||i===9){
+        band(1.74,3.38,.27,0xd4cfc2,.092);
+        for(let j=1;j<W/1.35;j++)box(j*1.35,1.74,.231,.016,3.38,.01,0xaea999);
+        const width=Math.min(W-.7,9.24);
+        panel(W/2,1.78,.256,width,.54,0xffffff,lettering('LIVERPOOL   |   Materials Innovation Factory','#d4cfc2','#394454',width/.54));
+      }else if(W>15)glazing(W/2,1.73,.079,W-1,2.97,Math.round(W/2.37),ink);
     }
     band(18.19,.24,1.24,steel,.192);
   }

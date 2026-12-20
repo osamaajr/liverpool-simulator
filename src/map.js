@@ -20,7 +20,7 @@ export const stops=[
  ['International College',388,62,-1.14,.23,'Kaplan Paddington Village'],
  ['Crown Place',190,27,pi+.48,.15,'halls of residence'],
  ['Central Teaching Hub',243,113,3.25,.149,'CTH lectures labs Abstract Frieze'],
- ['Materials Innovation Factory',231,249,-2.08,.14,'MIF'],
+ ['Materials Innovation Factory',226.49,260.64,-1.661,.19,'MIF'],
  ['502 Teaching Hub',58,230,.08,.07,'lecture theatres'],
  ['Sports and Fitness Centre',47,232,3.22,.13,'gym'],
  ['School of Architecture',82,281,-1.76,.1],
