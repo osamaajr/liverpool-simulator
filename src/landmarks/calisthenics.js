@@ -5,6 +5,9 @@ import {line} from './exterior.js';
 // Edges in metres estimated from the aerial view, including the grass breaks.
 const axis=line([97.6,206.62],[107.6,207.43]);
 const pads=[[-14.9,-5.16],[-1.61,1.61],[5,10.04],[14.43,17.59]];
+export const gymPads=pads.map(([a,b])=>({rings:[[
+  ...axis.xy(-2.8,a),...axis.xy(2.8,a),...axis.xy(2.8,b),...axis.xy(-2.8,b)
+]]}));
 const trees=[[-1.48,-16.84],[-2,-3.4],[-1.94,3.51],[-1.62,11.45]];
 export const gymTrees=trees.flatMap(p=>axis.xy(...p));
 const pi=Math.PI,black=0x252b31,steel=0xcbd3d3,alloy=0x909ea4,sage=0xb0af8b,blue=0x1654bb;
@@ -22,7 +25,7 @@ function surfacing(T){
   fill('#747475',left,north,right-left,south-north);
   g.save();g.rotate(pi/4);g.scale(.117,.117);
   const pavers=['#939191','#9c9694','#88888a','#969397','#8d8989','#999694'];
-  for(let j=-162;j<162;j++)for(let i=j-224;i<163;i+=4){
+  for(let j=-162;j<162;j++)for(let i=j%4-164;i<163;i+=4){
     fill(pavers[Math.floor(rand()*6)],i,j,1.96,.96);
     fill(pavers[Math.floor(rand()*6)],i+3,j,.96,1.96);
   }
@@ -43,16 +46,33 @@ function surfacing(T){
     fill(i===3?'#b89953':'#304944',-2.78,a,5.56,b-a);
     if(i===3)continue;
     // The worn Sport Liverpool stencil faces the east path.
-    g.save();g.translate(i===1?-1.59:-.66,(a+b)/2);g.rotate(-pi/2);
+    g.save();g.translate(i===1?-1.17:-.28,i===0?-8.85:(a+b)/2);g.rotate(-pi/2);
     g.fillStyle=g.strokeStyle='#d8dbca';g.globalAlpha=.86;
     g.lineWidth=.095;
-    for(const [r,t] of [[.82,1.08],[.65,.88]]){
-      g.beginPath();g.ellipse(0,-.37,r,t,-.62,2.36,5.65);g.stroke();
+    for(const offset of [0,.19]){
+      g.beginPath();g.moveTo(-.9+offset,-.09);
+      g.bezierCurveTo(-1.29+offset,-1.28,.5,-1.68,.94-offset,-.13);
+      g.stroke();
     }
     g.scale(.01,.01);g.textAlign='center';g.font='italic 900 44px Arial, sans-serif';
     g.fillText('SPORT',0,28,175);
     g.font='bold 29px Arial, sans-serif';g.fillText('LIVERPOOL',0,61,192);
     g.restore();
+  }
+  // Contact shade under the uprights and the overhanging equipment.
+  function shade(x,z,w,d){
+    g.save();g.translate(x,z);g.scale(w,d);
+    const fade=g.createRadialGradient(0,0,0,0,0,1);
+    fade.addColorStop(0,'#0a101585');fade.addColorStop(1,'#0a101500');
+    fill(fade,-1,-1,2,2);g.restore();
+  }
+  shade(0,-13.1,1.38,.52);
+  for(let j=0;j<4;j++)shade((j-1.5)*1.17,-10.27,.24,.24);
+  for(const s of [-1,1]){
+    shade(.18,s*.763,.31,.29);
+    shade(s*1.26,7.52,.38,.88);
+    shade(s*1.22,15.87,.62,1.25);
+    for(const j of [-1,0,1])shade(s*1.03,-7.42+.64*j,.26,.22);
   }
   const pixels=g.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
   for(let i=0;i<data.length;i+=4){
@@ -65,7 +85,7 @@ function surfacing(T){
 }
 
 export function calisthenics(T,m){
-  const {orient,solid,box,post,rod,piece,obstacle,local}=m;
+  const {orient,solid,box,post,rod,piece,obstacle,local,sit}=m;
   orient(axis);
   solid(new T.PlaneGeometry().rotateX(-pi/2),(left+right)/2,.024,(north+south)/2,
     right-left,1,south-north,0xffffff,surfacing(T),[0,0,1,1]);
@@ -110,6 +130,7 @@ export function calisthenics(T,m){
       rod(-.84,.418,s*.16,.78,.399,s*.16,.03,alloy);
     }
     piece(-.03,.451,0,1.68,.076,.428,0xd4d6cb,-.012);
+    sit(.07,.488,.025);
     for(const y of [.36,.64]){
       rod(-.84,y,-.3,-.84,y,.3,.033,steel);
       for(const s of sides)rod(-.84,y,s*.058,-.84,y,s*.235,.054,black);
@@ -173,10 +194,21 @@ export function calisthenics(T,m){
     obstacle(0,0,2.38,1.06,2.52,2.3);
   });
   resistanceMachines(m);
+  // Column and hanging banner just outside the west edge of the ochre pad.
+  local(-2.99,16.1,0,()=>{
+    post(0,3.1,0,.086,6.2,0x4f575c);
+    post(0,.68,0,.106,1.36,black);
+    obstacle(0,0,.22,.22,6.2);
+    for(const y of [2.37,4.58])rod(0,y,0,-.85,y,0,.019,alloy);
+    box(-.49,3.476,0,.7,2.18,.032,0x116a99);
+    for(let j=0;j<4;j++)piece(-.49,2.86+j*.21,.019,.58,.091,.009,j%2?0x3a9cb3:0x2587b2,.47);
+    box(-.37,6.18,0,.89,.095,.18,black);
+    box(-.56,6.12,0,.45,.047,.16,0xffefc4);
+  });
 }
 
 // On the ochre pad both blue columns face south, with the seat to the west.
-function resistanceMachines({local,box,rod,obstacle}){
+function resistanceMachines({local,box,rod,obstacle,sit}){
   for(const s of [-1,1])local(s*1.22,15.45,0,()=>{
     box(0,.079,0,.39,.11,.39,black);
     box(0,.153,0,.31,.046,.31,0x143d84);
@@ -188,21 +220,22 @@ function resistanceMachines({local,box,rod,obstacle}){
       rod(a*.153,.13,b*.153,a*.153,.15,b*.153,.016,alloy);
     if(s<0){
       // Seat, back pad, centre beam, footplates and pivoting handles.
-      box(0,.217,.49,.122,.139,.97,blue);
-      box(0,.12,.92,.417,.18,.151,0x304a71);
-      box(0,.36,.41,.101,.186,.124,alloy);
-      box(0,.483,.414,.433,.085,.359,black);
-      box(0,.779,.188,.369,.435,.112,black);
-      box(0,.799,.121,.129,.146,.11,alloy);
-      rod(-.34,.274,.894,.34,.274,.894,.043,alloy);
+      box(0,.14,.49,.122,.114,.97,blue);
+      box(0,.09,.92,.417,.13,.151,0x304a71);
+      box(0,.397,.41,.097,.48,.121,alloy);
+      box(0,.636,.427,.433,.085,.392,black);
+      box(0,.973,.165,.369,.435,.112,black);
+      box(0,.98,.121,.129,.146,.11,alloy);
+      sit(0,.678,.484);
+      rod(-.34,.18,.894,.34,.18,.894,.043,alloy);
       for(const k of [-1,1]){
-        box(k*.164,.315,.92,.146,.061,.25,black);
-        for(let j=-2;j<=2;j++)box(k*.164,.35,.92+.04*j,.142,.012,.013,0x4f575a);
-        rod(k*.31,.27,.894,k*.358,.409,1.08,.029,steel);
+        box(k*.135,.196,.94,.155,.047,.29,black);
+        for(let j=-2;j<=2;j++)box(k*.135,.222,.94+.049*j,.152,.012,.013,0x4f575a);
+        rod(k*.31,.18,.894,k*.358,.409,1.08,.029,steel);
         rod(k*.358,.409,1.08,k*.358,.952,.948,.029,steel);
         rod(k*.358,.952,.948,k*.358,.952,.713,.034,black);
       }
-      obstacle(0,.448,.45,.64,.54);
+      obstacle(0,.448,.45,.64,.68);
       obstacle(0,.939,.77,.332,1);
     }else{
       // Paired arms on a common pivot, each with a grip and end weight.

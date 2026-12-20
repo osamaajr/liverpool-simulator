@@ -3,6 +3,7 @@
 import {plaza as library,westRoute,libraryName} from './landmarks/library-walk.js';
 import {court,foundation,reception} from './landmarks/mount-pleasant.js';
 import {closest, inside} from './geom.js';
+import {gymPads} from './landmarks/calisthenics.js';
 const pi=Math.PI;
 export const stops=[
  ['The Quadrangle',5,-26,pi+.185,.14,'Victoria Building clock tower'],
@@ -42,7 +43,7 @@ export const more=[
  ['Architecture · north lawn',107,233,3.45,.14,'LSA gallery new extension'],
  ['Architecture · Abercromby Square',111,358,-.081,.16,'Georgian terrace 25'],
  ['Padel courts',124.3,224,.06,.033,'paddle tennis sport'],
- ['Outdoor gym',100.65,212.6,.56,-.22,'calisthenics gym rings monkey bars pull-up bars parallel bars exercise machines 502'],
+ ['Outdoor gym',100.52,213.81,.76,-.24,'calisthenics gym rings monkey bars pull-up bars parallel bars exercise machines 502'],
  ['Basketball and table tennis',82,308,.66,.04,'sport hoops ping pong'],
  ['Energy Centre',53.66,-84.72,1.01,.174,'415 Energy Centre 1 CHP Combined Heat and Power Plant Dover Street'],
  ['Victorian Boiler House',53.78,-127.15,.896,.205,'357 Energy Centre 2 former Royal Infirmary chapel'],
@@ -139,6 +140,7 @@ function plan(data){
   data.areas.filter(a=>['park','grass','wood','pitch'].includes(a.k)).forEach(a=>polygon(a,'#88ad83'));
   g.lineJoin=g.lineCap='round';
   for(const p of data.paths){g.beginPath();line(p.p);g.strokeStyle=p.k==='road'?'#fffffb':'#fffdf1';g.lineWidth=p.w;g.stroke()}
+  gymPads.forEach((pad,i)=>polygon(pad,i===3?'#c19748':'#3e6a61'));
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
   for(const route of [[60.9,-31.4,57.9,-67.8,56.5,-82.9,47.8,-186.3,45.9,-209.2,46.6,-230.5,27,-232.65,28,-242],[36.5,-189,43.7,-186.6,51.92,-187.1,51.66,-195.6,54.65,-195.83,56.07,-181],[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],
