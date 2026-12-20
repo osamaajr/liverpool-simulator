@@ -1,0 +1,15 @@
+{
+  "name": "liverpool-simulator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:offline": "python3 tools/offline.py",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser.js",
+    "check": "npm test && npm run build:offline && git diff --exit-code --stat HEAD -- 'Liverpool Simulator.html' && npm run test:browser"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}
