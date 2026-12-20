@@ -109,5 +109,12 @@ export function guildArt(T){
     word('U N I V E R S I T Y   O F',287,129,43,544,'white','bold @px Arial','center');
     rect(10,165,555,4,'white');word('LIVERPOOL',285,239,106,557,'white','@px Georgia','center');
   });
-  return {...surfaces(T),art,decals};
+  // The remaining strip above the reusable sign rows.
+  for(const [i,name] of ['Reception','Stanley Theatre'].entries()){
+    art[name]=tile(1468+288*i,1440,282,55,()=>{
+      word(name,141,29,37,270,'white','bold @px Arial','center');
+    });
+  }
+  const lights=new T.MeshBasicMaterial({vertexColors:true});
+  return {...surfaces(T),art,decals,lights};
 }

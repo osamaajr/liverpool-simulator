@@ -173,7 +173,13 @@ function approach(T,m,materials,rail){
   stoneRail(4.99,.34,4.99,2.04,0,0);
   // One continuous accessible descent southwards, beside a planting bed.
   const {head,foot,inner,outer}=ramp;
-  const slope=(a,b,ya,yb,z,w)=>profile([[a,-.88],[b,-.88],[b,yb],[a,ya]],z,w,stone);
+  function slope(a,b,ya,yb,z,w){
+    profile([[a,-.88],[b,-.88],[b,yb],[a,ya]],z,w,stone);
+    const fall=yb-ya,run=b-a,n=Math.round(run/.615);
+    for(let i=1;i<n;i++)box(a+run*i/n,ya+fall*i/n+.001,z+w/2,.012,.006,w,joint);
+    for(let i=1;i<w/.64;i++)
+      m.piece((a+b)/2,(ya+yb)/2+.002,z+.615*i,Math.hypot(run,fall),.006,.012,joint,Math.atan2(fall,run));
+  }
   slope(head,foot,0,floor,inner,outer-inner);
   box((head+12.45)/2,-.33,5.41,head-12.45,.66,3.46,stone);
   box((head+foot)/2,-.31,6.496,foot-head,.62,1.3,stone);
@@ -195,10 +201,16 @@ function approach(T,m,materials,rail){
   box((pub.end+edge)/2,floor-.19,2.515,edge-pub.end,.38,2.11,stone);
   m.local(pub.start,0,-pi/2,()=>{
     slope(gardenGrade.foot,gardenGrade.head,floor,0,pub.start-edge,edge-pub.start);
+    // Cap both ends of the terrain cut where the lower walk meets 502.
+    for(const z of [pub.start-edge,0])
+      box(6.565,-.283,z,3.139,.61,.089,0x8b7b70);
   });
   box(edge,-.269,3.244,.104,.573,3.55,brick,materials.brick);
   stoneRail(edge,1.46,edge,5,0,0);
   stoneRail(pub.end,1.46,edge,1.46,floor,floor);
+  box((pub.end+edge)/2,-.33,1.46,edge-pub.end,.684,.109,brick,materials.brick);
+  for(let i=0;i<56;i++)box(24.92+i*.664,floor+.003,4.31,.012,.007,1.385,joint);
+  for(const z of [3.91,4.571])box(43.385,floor+.004,z,36.73,.007,.012,joint);
   const shrub=campusArt(T).shrub,tuft=new T.IcosahedronGeometry(1,0),rand=rng(1914);
   for(const [x,z,w,d] of [[12.99,5.96,1.04,4.37],[30.7,6.71,9.52,1.21],[40.75,6.71,6.81,1.22]]){
     box(x,.02,z,w,.713,d,brick,materials.brick);
@@ -223,7 +235,11 @@ function approach(T,m,materials,rail){
     box((a+b)/2,-.935,-.226,b-a,1.378,.366,ink);
     for(let i=0;i<4;i++)m.face(a+(i+.5)*(b-a)/4,-.739,-.021,(b-a)/4-.05,1.191,materials.art.glass);
   }
+  for(const x of [start,end])box(x,-.68,.621,.077,1.411,1.71,brick,materials.brick);
+  stoneRail(start,.06,start,1.51,floor,floor);
   box(door,-.747,1.581,right-left,1.494,3.986,stone);
+  for(const x of [door-.76,door,door+.76])box(x,.004,1.85,.01,.007,3.37,joint);
+  for(const z of [1.59,2.335,3.081])box(door,.004,z,3.08,.007,.01,joint);
   flight(left,right,3.57,true);
   tactile(left,right,3.109,0);tactile(left,right,4.82,floor);
   for(const x of [left,right]){
@@ -235,16 +251,22 @@ function approach(T,m,materials,rail){
 
 // The pub is on the high side of the approach. Both sets of glazed doors
 // are open, with the seating and bar visible through the fixed panes.
-function sphinx(T,m,{art,timber}){
+function sphinx(T,m,{art,timber,lights}){
   const {box,local,face,glass,rod,post,piece,obstacle,contact,finish,sit}=m;
   const {door,start,end}=pub;
-  const pitch=1.56,wood=0xd19865,leather=0x292b30;
+  const pitch=1.5,wood=0xd19865,leather=0x292b30;
   box(52.49,.009,-5.09,16.19,.035,10.22,0x958879);
   for(let i=0;i<16;i++)box(52.47,.028,-.5-i*.6,15.68,.005,.011,0x797267);
   for(let i=0;i<16;i++)box(45+i,.028,-4.98,.014,.006,9.65,0x736c64);
   box(52.49,3.168,-4.98,16.19,.263,10.37,0x594133);
   box(52.49,1.52,-9.96,16.21,3.071,.24,0x4e3b33);
-  for(const x of [44.58,60.46])box(x,1.58,-4.92,.339,3.39,9.97,0xb1a99e);
+  for(const x of [44.58,60.46]){
+    box(x,1.58,-4.92,.339,3.39,9.97,0xb1a99e);
+    box(x,1.148,-4.96,.401,1.12,9.44,0x195644);
+    box(x,1.72,-4.96,.459,.083,9.48,0x9a734c);
+    for(let j=0;j<6;j++)box(x,2.27,-1-j*1.527,.37,.911,1.431,0x64615c);
+  }
+  for(const x of [44.52,60.35])box(x,1.249,.009,.411,3.14,.134,steel);
   for(let i=0;i<11;i++){
     const x=door+(i-5)*pitch;
     if(i!==5){
@@ -284,8 +306,10 @@ function sphinx(T,m,{art,timber}){
     box(52.48,3.012,-.123-i*.19,15.75,.11,.186,
       [0xe0bc98,0xb7875f,0xf6d4b6,0xc58555,0x885d46][i%5],timber);
   }
+  const lens=new T.CylinderGeometry(.12,.12,.028,16);
+  const solidLight=(x,z)=>m.solid(lens,x,2.95,z,1,1,1,0xffe7b5,lights);
   for(const x of [46.38,49.92,54.86,58.42])for(const z of [-2.21,-5.45,-8.4]){
-    post(x,2.956,z,.114,.029,0xffecc2);
+    solidLight(x,z);
     if(z===-5.45){
       box(x,1.51,z,.223,3,.232,0xaaa9a4);
       obstacle(x,z,.223,.232,3);
@@ -308,13 +332,23 @@ function sphinx(T,m,{art,timber}){
       for(let j=-2;j<=2;j++)box(x+j*.419,.73,u+s*.162,.023,.018,.02,0x525256);
     }
   }
+  // A narrower pair of lounge seats by the street window.
+  for(const x of [50.06,54.79]){
+    box(x,.274,-.922,.846,.398,.74,0x874633);
+    box(x,.695,-.628,.872,.89,.151,0x7b412f);
+    for(const sign of [-1,1])box(x+sign*.37,.541,-.94,.132,.303,.686,0x804332);
+    for(let i=-2;i<=2;i++)box(x+.155*i,.755,-.709,.027,.726,.011,0xbb926e);
+    for(let i=-2;i<=2;i++)box(x,.814+.14*i,-.711,.864,.021,.014,0xac7751);
+    sit(x,.486,-.991,0,0,'chair');
+    obstacle(x,-.92,.87,.73,1.12);
+  }
   // Service counter at the back of the pub.
   box(52.37,1.358,-9.774,14.92,1.651,.166,0x1b594a);
   for(let i=0;i<44;i++)for(const s of [-1,1])
     piece(45.24+i*.33+s*.083,1.302,-9.682,.014,1.59,.016,0x387262,.13*s);
-  box(52.37,2.541,-9.661,7.42,.596,.14,wood,timber);
-  box(52.37,2.268,-9.58,7.42,.045,.055,0xffdd75);
-  face(52.37,2.563,-9.581,1.84,.25,art.text('THE SPHINX'),cream);
+  box(52.37,2.737,-9.661,7.42,.364,.14,wood,timber);
+  box(52.37,2.541,-9.58,7.42,.045,.055,0xffdd75);
+  face(52.37,2.754,-9.581,1.69,.231,art.text('THE SPHINX'),cream);
   box(52.37,.566,-8.244,7.19,1.092,.789,wood,timber);
   box(52.37,1.096,-8.244,7.39,.101,.934,ink);
   obstacle(52.37,-8.244,7.33,.916,1.11);

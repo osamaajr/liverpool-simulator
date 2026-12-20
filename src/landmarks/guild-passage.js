@@ -3,7 +3,7 @@ import {passage,passageHeight} from './mount-pleasant.js';
 // The Street, from the Mount Pleasant lobby through to Guild Walk.
 // Each station is shared with both Guild collision rings. The bow in the
 // middle opens out to the seating bays along the Courtyard glazing.
-export function guildPassage(T,m,{art,timber,paint}){
+export function guildPassage(T,m,{art,timber,paint,lights}){
   const {local,solid,box,face,piece,glass,post,sit,obstacle,finish}=m;
   const steel=0x979991,ink=0x293038,wood=0xd7a766,warm=0xffefd2,cream=0xe6e0d5;
   const pi=Math.PI,roundel=new T.CircleGeometry(1,40).rotateX(-pi/2);
@@ -29,8 +29,32 @@ export function guildPassage(T,m,{art,timber,paint}){
         face(s*.388,y+.47+j*.343,.231,.194,.257,art.glass);
       }
     }
-    face(0,y+2.591,.092,1.77,.242,art.text(name),ink);
+    face(0,y+2.591,.092,1.77,.242,art[name]??art.text(name),ink);
   }
+  // A shallow view through the internal glass towards the Courtyard.
+  // Tables, banquettes and pendants are behind the circulation boundary.
+  function courtyard(w,f){
+    box(0,f+1.61,-3.86,w+.31,4.43,.17,0x8e7763);
+    box(0,f+.031,-1.904,w,.16,3.84,0xcaab85,timber);
+    box(0,f+3.452,-1.904,w,.208,3.84,cream);
+    const n=Math.ceil(w/1.7);
+    for(let k=0;k<n;k++){
+      const x=(k+.5)*w/n-w/2;
+      glass(x,f+1.56,.063,w/n-.026,3.028,0xd5ddd8);
+      box(x-w/(2*n),f+1.57,.077,.048,3.09,.086,ink);
+      box(x,f+.441,-3.325,w/n,.656,.783,ink);
+      box(x,f+.886,-3.598,w/n,.598,.258,ink);
+      if(k%2===0){
+        post(x,f+.512,-2.13,.047,.779,ink);
+        post(x,f+.91,-2.13,.551,.045,cream);
+        post(x,f+2.879,-2.44,.013,.9,ink);
+        solid(lamp,x,f+2.431,-2.44,.387,.262,.387,warm,lights);
+      }
+    }
+    for(const side of [-1,1])box(side*w/2,f+1.61,-1.88,.13,4.42,3.88,cream);
+    box(0,f+.072,.019,w,.81,.085,0xb7b3a3);
+  }
+  const lamp=new T.CylinderGeometry(1,1,1,16);
   for(let i=1;i<passage.length;i++){
     const [a,l,r]=passage[i-1],[b,L,R]=passage[i];
     const y=passageHeight(a),Y=passageHeight(b),z=(a+b)/2,f=(y+Y)/2;
@@ -50,25 +74,18 @@ export function guildPassage(T,m,{art,timber,paint}){
     const lamps=Math.ceil(len/2.5);
     for(let j=0;j<lamps;j++){
       const t=(j+.5)/lamps,d=a+t*(b-a),h=passageHeight(d);
-      for(const side of [-1,1])post((l+r+(L+R-l-r)*t)/2+side*1.24,h+3.302,-d,.118,.036,warm);
+      for(const side of [-1,1])solid(lamp,(l+r+(L+R-l-r)*t)/2+side*1.24,h+3.302,-d,.101,.04,.101,0xffeed0,lights);
     }
     // Continuous opaque returns on the inside of the perimeter.
     for(const side of [1,-1]){
       const [u,U]=side===1?[l,L]:[r,R],w=Math.hypot(U-u,b-a);
       local((u+U)/2,-z,Math.atan2(b-a,U-u)+(side<0?pi:0),()=>{
+        if(side===-1&&(i===5||i===6))return courtyard(w,f);
         box(0,f+1.55,-.111,w+.136,4.29,.221,side===1?0xe4e0d6:0xb89979);
         box(0,f+3.118,.067,w+.022,.231,.122,wood,timber);
-        const doors=side===1?{3:'Union Brew',5:'Mountford Hall'}:{3:'Guild Shop',4:'The Courtyard',7:'Mountford Hall'};
+        const doors=side===1?{3:'Union Brew',5:'Reception',7:'Stanley Theatre'}:{3:'Guild Shop',4:'The Courtyard',7:'Mountford Hall'};
         if(doors[i])sideDoors(w,f,doors[i]);
-        else if(side===-1&&i>=5&&i<=6){
-          const n=Math.ceil(w/1.7);
-          for(let k=0;k<n;k++){
-            const X=(k+.5)*w/n-w/2;
-            face(X,f+1.56,.027,w/n-.032,3.02,art.glass,k%2?0xb6d1c2:0xc3b9af);
-            glass(X,f+1.56,.063,w/n-.026,3.028,0xfff7c4);
-            box(X-w/(2*n),f+1.57,.077,.048,3.09,.086,ink);
-          }
-        }else{
+        else{
           for(let k=0;k<w-.5;k+=1.13)box(k-w/2,f+1.603,.014,.013,3.163,.017,0xb0a99b);
           if(w>4.7)directory(w*.17,f+1.55,.047);
           else if(w>2.6){
@@ -89,7 +106,7 @@ export function guildPassage(T,m,{art,timber,paint}){
       obstacle(u,-d,.209,.347,h+3.3,h-.17);
     }
     box(x+1.397,h+3.113,-d,3,.242,.347,ink);
-    box(x+1.405,h+3.142,-d+.206,2.725,.06,.067,warm);
+    box(x+1.405,h+3.142,-d+.206,2.725,.06,.067,warm,lights);
     solid(roundel,x-.18,h+.013,-d,1.45,1,1.45,0xcbd79d,paint,null,
       new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),grade));
     if(i===6)continue;
@@ -122,6 +139,7 @@ export function guildPassage(T,m,{art,timber,paint}){
       box(0,h+2.876,0,2.177,.421,.096,ink);
       face(0,h+2.88,.057,1.611,.232,art.text(s));
       box(-.998,h+2.876,.057,.101,.397,.045,0x72b63e);
+      local(0,-.056,pi,()=>face(0,h+2.88,.005,1.56,.232,art.text(a?'Guild Walk':'Mount Pleasant')));
       for(const side of [-1,1])box(side*.766,h+3.19,0,.028,.322,.028,steel);
     });
   }

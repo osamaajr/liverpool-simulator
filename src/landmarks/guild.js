@@ -664,10 +664,15 @@ export default function guild(T,buildings){
     // The Sphinx has a dark brick gable rising towards 502.
     const w=west.len-pub.start;
     profile([[pub.start,3.5],[west.len,3.5],[west.len,12.02],[pub.start,8.6]],-22,20.91,0x4c4140);
+    for(const [x,h] of [[pub.start,8.59],[west.len,12.01]]){
+      box(x,(3.5+h)/2,-11.53,.117,h-3.5,20.96,soot,brick);
+      box(x,h,-11.53,.177,.157,21.16,steel);
+    }
     for(let j=0;j<16;j++){
       const x=pub.start+(j+.5)*w/16,top=8.6+3.42*(j+.5)/16;
       box(x,(top+3.52)/2,-1.05,w/16+.01,top-3.52,.21,soot,brick);
     }
+    piece(pub.start+w/2,10.229,-.975,Math.hypot(w,3.42)+.12,.217,.165,soot,Math.atan2(3.42,w));
     piece(pub.start+w/2,10.32,-11.52,Math.hypot(w,3.42)+.12,.149,21.38,0x7d7b79,Math.atan2(3.42,w));
     for(const [j,s] of ['Liverpool','Guild of','Students'].entries()){
       const width=[1.65,1.39,1.5][j],x=45.17+width/2,y=8.06-j*.396;
