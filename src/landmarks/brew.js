@@ -33,8 +33,9 @@ export function unionBrew(T,buildings,guild){
     const upper=offices.len+8.4,base=offices.len+.85;
     box(base/2,1.69,-5,base,3.38,10,plum,brick);
     box(upper/2,8.47,-5,upper,10.18,10,plum,brick);
+    box(upper/2,13.569,-5,upper-.18,.044,9.91,0x4d5051);
     box(upper/2,13.56,-.08,upper+.08,.119,.4,dark);
-    for(const y of [4.32,7.16,10])ribbon(upper,7,y);
+    for(const y of [4.32,7.16,10])ribbon(offices.len,4,y);
     contact(2.1,.034,.094,4.2,.626);
     for(const y of [.54,2.55,4.08,7.14,11.02])box(.135,y,.088,.223,.074,.192,steel);
     post(.135,6.026,.157,.074,12.012,dark);

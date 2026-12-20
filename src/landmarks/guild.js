@@ -573,7 +573,7 @@ export default function guild(T,buildings){
     const rim=tower.slice(1).map(p=>court.xy(...p)),hinge=court.xy(tower[1][0],-14.5);
     const seam=line(E,inner).xy(5.54,0),lowRoof=13.51;
     roof([A,B,C,rim[0],hinge,seam,inner,J],18.54,shadow);
-    roof([...rim,E,seam,hinge],lowRoof,shadow);
+    roof([...rim.slice(1),E,seam,hinge],lowRoof,shadow);
     roof([inner,E,west.xy(0,-16),G,west.xy(pub.start,-22),Q,P,N,end],13.51,0x564d48);
     roof([inner,end,N,place.xy(0,-2.06)],9.36,0x57595a);
     span(end,inner,13.53,9.35);
