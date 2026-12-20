@@ -64,7 +64,10 @@ export default function central(T,data,buildings) {
     labels.set(key,tex);return tex;
   }
   const atlas=new T.CanvasTexture(page);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
-  const material=reflectPanes(new T.MeshLambertMaterial({map:atlas,vertexColors:true}), [[1024,0,1024,512]], .49, 2.25);
+  // The first three tiles are traditional divided lights. Keep the last
+  // two (drawn blinds and a lit room) softer than the open modern panes.
+  const material=reflectPanes(new T.MeshLambertMaterial({map:atlas,vertexColors:true}),
+    [[1024,0,768,256,.44],[1792,0,256,256],[1024,256,512,256],[1536,256,512,256,.65]],.46,1.55);
   const rgb=new Map();
   let P=[], C=[], U=[], I=[], base=0, ring,W,originX,originZ,dx,dz,H;
   function emit(v,c,uv=plain){

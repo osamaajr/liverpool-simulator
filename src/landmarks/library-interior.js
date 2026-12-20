@@ -42,6 +42,7 @@ export function captureLibrary(T,renderer,scene,sky){
   sky.update(camera.position);
   camera.update(renderer,scene);
   for(const mesh of hidden)mesh.visible=true;
+  return target.texture;
 }
 
 // The entrance has used weighted pavement displays. The artwork is an

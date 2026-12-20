@@ -1,4 +1,4 @@
-import {reflectPanes} from './glazing.js';
+import {clearGlass,reflectPanes} from './glazing.js';
 // Footprint outlines from data/liverpool.json (OSM). Street elevations are
 // simplified. The detailed frontages face into the Quadrangle.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -95,15 +95,17 @@ export default function quad(T,buildings) {
     W=Math.hypot(dx,dz);
     face.makeRotationY(-Math.atan2(dz,dx)).setPosition(a[0],0,a[1]);
   }
-  // Flat, painted window lights share a single atlas. The frame and sill
-  // at the front of each main bay remain three-dimensional.
-  function lights(x,y,w,h,z,type=0,tint=0xffffff){
-    const g=new T.PlaneGeometry(w,h);
+  // The final tile is a plain light for fanlights and roundels. Keep
+  // tracery in the solid batch so only the glass catches the reflection.
+  function glazed(g,type=7,tint=0xffffff){
     const uv=g.attributes.uv;
-    for(let j=0;j<4;j++){
+    for(let j=0;j<uv.count;j++){
       uv.setXY(j,(type%4+.01+uv.getX(j)*.98)/4,1-(Math.floor(type/4)+.99-uv.getY(j)*.98)/2);
     }
-    add(g.translate(x,y,z),tint,'glass');
+    add(g,tint,'glass');
+  }
+  function lights(x,y,w,h,z,type=0,tint=0xffffff){
+    glazed(new T.PlaneGeometry(w,h).translate(x,y,z),type,tint);
   }
   function elevation(width,height,c){
     const n=Math.max(1,Math.round(width/3.25)), f=Math.round(height/4.45);
@@ -184,7 +186,9 @@ export default function quad(T,buildings) {
     for(let i=1;i<rows;i++)box(x,y-h/2+h*i/rows,z+.15,w,.07,.055,c);
   }
   function arch(x,y,r,c,z=.12,fill=ink){
-    add(new T.CircleGeometry(r,16,0,Math.PI).translate(x,y,z+.05),fill);
+    const fan=new T.CircleGeometry(r,16,0,Math.PI).translate(x,y,z+.05);
+    if(fill===glass)glazed(fan);
+    else add(fan,fill);
     add(new T.RingGeometry(r,r+.25,16,1,0,Math.PI).translate(x,y,z+.1),c);
     for(let i=1;i<6;i++){
       const a=i*Math.PI/6;
@@ -654,7 +658,7 @@ export default function quad(T,buildings) {
     16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[1,8,9]);
   roof(4.46,14);
   function oculus(x,y,r,z){
-    add(new T.CircleGeometry(r,24).translate(x,y,z+.03),glass);
+    glazed(new T.CircleGeometry(r,24).translate(x,y,z+.03));
     add(new T.TorusGeometry(r,.107,7,24).translate(x,y,z+.06),stone);
     for(const a of [0,Math.PI/2])box(x,y,z+.07,r*2,.05,.079,ink,0,a);
   }
@@ -894,8 +898,7 @@ export default function quad(T,buildings) {
     const outer=['#ad5941','#914a35','#e0d1b6'][t];
     const grad=pen.createLinearGradient(0,0,40,380);
     grad.addColorStop(0,t===6?'#d3edf2':'#7d99a6');
-    grad.addColorStop(.48,t===6?'#81b8d0':'#4b6372');
-    grad.addColorStop(.52,t===6?'#7aacc3':'#364957');
+    grad.addColorStop(.5,t===6?'#81b8d0':'#425664');
     grad.addColorStop(1,t===6?'#457f99':'#202932');
     fill(grad,0,0,256,384);
     if(t===4 || t===1)for(let j=0;j<15;j++)fill('#ded7c96b',0,j*10,256,7);
@@ -929,11 +932,10 @@ export default function quad(T,buildings) {
   }
   const map=new T.CanvasTexture(tile);
   map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
-  group.add(new T.Mesh(mergeGeometries(clear),new T.MeshBasicMaterial({
-    vertexColors:true,transparent:true,opacity:.23,depthWrite:false})));
+  group.add(new T.Mesh(mergeGeometries(clear),clearGlass(T,.23,1.38)));
   for(const parts of [brick,detail,glazing]){
     const mat=new T.MeshLambertMaterial({vertexColors:true,map:parts===brick?map:parts===glazing?panes:null});
-    if(parts===glazing)reflectPanes(mat,[],.12);
+    if(parts===glazing)reflectPanes(mat,[],.15,1.63);
     group.add(new T.Mesh(mergeGeometries(parts),mat));
     parts.forEach(g=>g.dispose());
   }

@@ -1,4 +1,4 @@
-import {reflectPanes} from './glazing.js';
+import {clearGlass,reflectPanes} from './glazing.js';
 import {seatFoundation} from './ashton-grade.js';
 // Northern district. The local x axis runs along each mapped elevation,
 // positive z faces the street. All bays and roof details are generated here.
@@ -45,8 +45,7 @@ export default function north(T,data,buildings){
     const grad=c.createLinearGradient(0,0,i%2?32:-16,256);
     const mirror=i>=8;
     grad.addColorStop(0,mirror?'#a4ced8':'#85949c');
-    grad.addColorStop(.5,mirror?'#6592af':'#42525c');
-    grad.addColorStop(.53,mirror?'#506d81':'#36444e');
+    grad.addColorStop(.5,mirror?'#54798b':'#42525c');
     grad.addColorStop(1,mirror?'#2f424d':'#19202a');
     fill(grad,0,0,256,256);
     if(i%4===1||i%4===3)for(let k=0;k<5+(i%4)*3;k++)fill('#e5dbbb63',0,k*6,256,4);
@@ -68,8 +67,11 @@ export default function north(T,data,buildings){
   const mats={
     color:new T.MeshLambertMaterial({vertexColors:true}),
     masonry:new T.MeshLambertMaterial({vertexColors:true,map:texture(bond,true)}),
-    window:reflectPanes(new T.MeshLambertMaterial({vertexColors:true,map:texture(glass)})),
-    glass:new T.MeshBasicMaterial({transparent:true,depthWrite:false,color:0x6599ab,opacity:.28}),
+    // The top two rows are the older sash and office lights. The bottom
+    // two are the uninterrupted mirror glass on the newer wings.
+    window:reflectPanes(new T.MeshLambertMaterial({vertexColors:true,map:texture(glass)}),
+      [[0,0,1024,512,.54],[0,512,1024,512]],.43,1.08),
+    glass:clearGlass(T,.28),
     signs:new T.MeshBasicMaterial({map:texture(labels),alphaTest:.38})
   };
   // Batch by building and material for frustum culling. Transform reusable

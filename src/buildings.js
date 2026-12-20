@@ -9,6 +9,7 @@
 //   (no textures, no extra geometry), and fades the detail out with distance before it can shimmer.
 // - Landmark ids (src/landmarks/) are skipped here; they still collide via their footprint.
 import * as THREE from 'three';
+import {glazingShader,glazingUniforms} from './landmarks/glazing.js';
 import { U, LIGHT, FOG, palette } from './look.js';
 import { toPts, hash, area, Grid } from './geom.js';
 
@@ -198,7 +199,7 @@ function buildingMaterial() {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     vertexColors: true,
-    uniforms: { ...U, uBrick: {value:bricks}, uTrim: { value: new THREE.Color(palette.trim) }, uBase: { value: new THREE.Color(palette.base) }, uGlass: { value: new THREE.Color(palette.glass) } },
+    uniforms: { ...U, ...glazingUniforms, uBrick: {value:bricks}, uTrim: { value: new THREE.Color(palette.trim) }, uBase: { value: new THREE.Color(palette.base) }, uGlass: { value: new THREE.Color(palette.glass) } },
     vertexShader: /* glsl */`
       attribute vec4 aFac, aStyle;
       varying vec3 vWorld, vN, vCol; varying vec4 vFac, vStyle;
@@ -208,7 +209,8 @@ function buildingMaterial() {
       }`,
     fragmentShader: /* glsl */`${LIGHT}${FOG}
       uniform sampler2D uBrick;
-      uniform vec3 uTrim, uBase, uGlass, uSkyMid;
+      uniform vec3 uTrim, uBase, uGlass;
+      ${glazingShader}
       varying vec3 vWorld, vN, vCol; varying vec4 vFac, vStyle;
       void main() {
         vec3 n = normalize(vN), col = vCol;
@@ -231,12 +233,18 @@ function buildingMaterial() {
             vec2 q = abs(vec2(cx, fy - fh * 0.3 - wh * 0.5)) - vec2(ww, wh) * 0.5;
             float d = max(q.x, q.y), on = step(0.0, u) * step(u, span) * step(0.6, v) * step(v, top - 0.9);
             float glass = (1.0 - smoothstep(-fw, fw, d)) * on, frame = (1.0 - smoothstep(-fw, fw, d - 0.1)) * on - glass;
-            vec3 g = mix(uGlass, uSkyMid, 0.3 * pow(1.0 - abs(dot(n, normalize(cameraPosition - vWorld))), 2.0));
+            vec3 g = uGlass * mix(vec3(.56,.64,.78), vec3(.56,.82,.84), stone);
             // Recessed glass, transoms, aluminium frames and cast shadows under stone sills.
             float pane=(fy-fh*.3)/wh;
             float variation=fract(sin(dot(vec2(floor(u/bay),fl),vec2(13.13,94.32)))*341.651);
             g=mix(vec3(.019,.027,.043),g,smoothstep(-.3,1.2,pane)*(.65+.5*variation));
             g*=.58+.42*smoothstep(.0,.16,1.-pane);
+            if (glazingReady && glass > .0 && detail > .0) {
+              vec3 eye = normalize(vWorld - cameraPosition);
+              vec3 reflection = campusView(vWorld, reflect(eye,n), mix(2.7,1.9,stone));
+              float coat = mix(.19,.34,stone) * (.83 + .29 * variation);
+              g = mix(g, reflection, mix(coat,.75,glassGrazing(eye,n)));
+            }
             float bars=min(abs(cx),abs(pane-.68)*wh);
             vec3 trim=mix(uTrim*.62,vec3(.09,.11,.12),stone);
             g=mix(g,trim,1.-smoothstep(.018,.045+fw,bars));

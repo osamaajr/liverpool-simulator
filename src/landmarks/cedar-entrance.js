@@ -139,6 +139,7 @@ export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
   box(mid,.067,-.115,wing.len+.022,.132,.296,iron);
   box(2.016,1.739,.052,4.045,3.262,.069,0x49559b);
   graphic(2.016,1.74,.095,4.033,3.252,art.welcome);
+  glass(2.016,1.74,.102,4.033,3.252,0xcddfea);
   box(2.016,.126,.095,4.062,.044,.029,0xf4bd54);
   for(const x of [.012,4.038])box(x,1.743,.067,.018,3.263,.061,0x3b4992);
   box(4.296,1.18,.043,.198,.169,.043,iron);

@@ -1,5 +1,6 @@
 // Ashton Street and the two corners of Brownlow Hill. Electrical Engineering
 // faces the Victoria Gallery, with its long south wing along the road.
+import {clearGlass,reflectPanes} from './glazing.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,toPts} from '../geom.js';
@@ -31,7 +32,7 @@ export default function ashton(data,buildings){
   const ctx=paneMap.getContext('2d');
   for(let i=0;i<4;i++){
     const grad=ctx.createLinearGradient(0,0,0,512);
-    grad.addColorStop(0,'#233542');grad.addColorStop(.1,'#7b9dac');grad.addColorStop(.61,'#47616d');grad.addColorStop(.65,'#334553');grad.addColorStop(1,'#1b262d');
+    grad.addColorStop(0,'#243e48');grad.addColorStop(.24,'#57757f');grad.addColorStop(1,'#203640');
     ctx.fillStyle=grad;ctx.fillRect(i*128,0,128,512);
     for(let j=0;j<4;j++){ctx.fillStyle='#fdfae867';ctx.fillRect(i*128+r()*78,108+r()*140,30+r()*18,5)}
     if(i%2){ctx.fillStyle='#e8dbc732';for(let j=0;j<16;j++)ctx.fillRect(i*128,j*11,128,6)}
@@ -116,11 +117,12 @@ export default function ashton(data,buildings){
       const map=new T.CanvasTexture(i===1?tile:paneMap);
       map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;mat.map=map;
     }
+    if(i===2)reflectPanes(mat,[],.36,1.44);
     group.add(new T.Mesh(mergeGeometries(parts),mat));
   }
-  group.add(new T.Mesh(mergeGeometries(clear),new T.MeshBasicMaterial({
-    transparent:true,depthWrite:false,opacity:.27,side:T.DoubleSide,color:0x98dbed
-  })));
+  const vestibule=clearGlass(T,.27,1.18);
+  vestibule.vertexColors=false;
+  group.add(new T.Mesh(mergeGeometries(clear),vestibule));
   gallery(T,model,materials);
   ashtonBay(T,model,materials);
   model.finish('Ashton Street · Victoria Gallery & Museum');

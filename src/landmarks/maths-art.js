@@ -147,6 +147,8 @@ export function mathsArt(T){
     a.restore();
     noise(w,h,26);
   });
-  reflectPanes(decals, [[0,311,2048,413],[1347,1265,685,413]]);
+  // The middle five bays carry vertical blinds. Keep their warm and cool
+  // slats distinct from the clearer windows at either end of the sheet.
+  reflectPanes(decals,[[0,311,331,413],[338,311,1683,413,.52],[1347,1265,685,413]],.33,1.75);
   return {...surfaces(T),art,decals,shrub:campusArt(T).shrub};
 }

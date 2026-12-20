@@ -1,5 +1,6 @@
 // Foundation Building, OSM w193390738. Local X runs along Brownlow Hill from
 // the west end. Shop divisions are approximate, based on the mapped tenants.
+import {reflectPanes} from './glazing.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {foundation} from './mount-pleasant.js';
 import {exterior} from './exterior.js';
@@ -193,7 +194,6 @@ export default function shops(T, buildings) {
         pane(x,y,-.146,w-.034,3.48,(j+row*3+i)%7===2?2:j%2);
         box(x-w/2,y,-.21,.049,3.61,.128,silver);
       }
-      reflection(mid,y,-.16,width-.15,3.44);
       box(mid,y+1,-.21,width,.064,.095,silver);
       box(mid,y-2.12,-.48,width,.88,1,0xb3b4af);
       for(let j=1;j<n;j+=2)box(a+j*w,y-2.12,-.986,.018,.88,.02,0x747c81);
@@ -237,21 +237,18 @@ export default function shops(T, buildings) {
     pane(x,10.83,-.14,1.587,14.11,1);
     box(x-.8,10.91,-.195,.073,14.9,.126,base);
   }
-  reflection(68.91,10.83,-.15,6.41,14.06);
   for(let i=0;i<8;i++)box(68.91,4.05+i*1.87,-.18,6.47,.083,.094,base);
   for(let i=0;i<13;i++)box(68.91,14.51+i*.265,-.44,6.47,.109,.563,base);
   // Bronze drum at the foot of the atrium, with a flat side door.
   for(const s of [-1,1]){
     const x=68.91+s*2.38;
     pane(x,1.82,-.173,1.61,3.58);
-    reflection(x,1.82,-.186,1.58,3.57);
     for(const edge of [-.79,.79])box(x+edge,1.82,-.23,.066,3.63,.14,base);
     box(x,2.46,-.225,1.61,.08,.135,silver);
     if(s<0)box(x+.59,1.11,-.321,.047,.62,.168,silver);
     front.rod(68.91+s*2.91,3.66,-2.3,68.91+s*2.91,5,-.18,.029,silver);
   }
   pane(68.91,1.67,-.18,3.15,3.19);
-  reflection(68.91,1.65,-.201,3.1,3.2);
   const drum=1.46,bronze=0x675d51;
   for(const [y,h] of [[.081,.095],[2.65,.54],[2.951,.068]])
     add(new T.CylinderGeometry(drum,drum,h,48).translate(68.91,y,-.134),bronze);
@@ -464,6 +461,9 @@ export default function shops(T, buildings) {
       map.wrapS=map.wrapT=T.RepeatWrapping;
       mat.map=map;
     }
+    // Upper offices and stair lights only. The displays have their own
+    // transparent street reflection and the fourth tile is a hedge.
+    if(i===2)reflectPanes(mat,[[1024,0,1024,512],[1024,512,512,512,.55]],.43,1.25);
     const mesh=new T.Mesh(mergeGeometries(batches[i]),mat);
     mesh.name='Foundation Building';group.add(mesh);
     batches[i].forEach(p=>p.dispose());

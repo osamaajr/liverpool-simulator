@@ -1,59 +1,102 @@
-// One static view of the court, captured before the avatar is added. The
-// school can use the sharp image. Elsewhere only broad sky, ground and tree
-// colours survive the mip filter, so we don't mirror a specific street.
-const environment={value:null};
+// The player moves, the scenery doesn't. Share these startup captures between
+// the detailed landmark materials and the procedural windows on ordinary blocks.
+export const glazingUniforms={
+  quadView:{value:null}, streetView:{value:null}, courtView:{value:null}, libraryView:{value:null},
+  glazingReady:{value:false}
+};
 
-export function captureGlazing(T,renderer,scene,sky){
-  const target=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
-  const camera=new T.CubeCamera(.25,9000,target);
-  camera.position.set(96,4.2,242);
-  sky.update(camera.position);
-  environment.value=null; // Never sample the target while writing to it.
-  camera.update(renderer,scene);
-  environment.value=target.texture;
+export function captureGlazing(T,renderer,scene,sky,street,library){
+  function capture(x,y,z){
+    const target=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+    const camera=new T.CubeCamera(.25,9000,target);
+    camera.position.set(x,y,z);
+    sky.update(camera.position);
+    camera.update(renderer,scene);
+    return target.texture;
+  }
+  // No glass samples a target while it's being written.
+  glazingUniforms.glazingReady.value=false;
+  glazingUniforms.quadView.value=capture(4.5,4.2,0);
+  glazingUniforms.courtView.value=capture(96,4.2,242);
+  glazingUniforms.streetView.value=street;
+  glazingUniforms.libraryView.value=library;
+  glazingUniforms.glazingReady.value=true;
 }
 
-// Atlas rectangles in canvas pixels, top-left origin. Test the UV in the
-// vertex shader: masonry and labels share batches with the windows, but no
-// triangle straddles two tiles. The reflection direction is per pixel.
-export function reflectPanes(material,rects=[],strength=.32,blur=3.15){
+// Cross-fade only at district boundaries. Use the pane position rather than
+// the player's position, so the image stays continuous along a curtain wall.
+export const glazingShader=/* glsl */`
+  uniform samplerCube quadView, streetView, courtView, libraryView;
+  uniform bool glazingReady;
+  vec3 campusView(vec3 p, vec3 ray, float blur){
+    // Lift the view on upper floors. A soft focus keeps remote landmarks
+    // indistinct, while the school's sharp garden glass keeps its own view.
+    float soft = smoothstep(0.3, 1.8, blur);
+    ray.y += soft * clamp((p.y - 4.2) / 36.0, -0.1, 0.38);
+    float lod = blur + soft * 0.65 * smoothstep(115.0, 295.0, abs(p.x - 72.0));
+    vec3 image;
+    if(p.z < 44.0){
+      image = textureLod(quadView, ray, lod).rgb;
+      if(p.z > 12.0) image = mix(image, textureLod(streetView, ray, lod + 0.58).rgb, smoothstep(12.0,44.0,p.z));
+    }else if(p.z < 177.0){
+      image = textureLod(streetView, ray, lod + 0.58).rgb;
+      if(p.z > 126.0) image = mix(image, textureLod(courtView, ray, lod).rgb, smoothstep(126.0,177.0,p.z));
+    }else if(p.z < 369.0){
+      image = textureLod(courtView, ray, lod).rgb;
+      if(p.z > 311.0) image = mix(image, textureLod(libraryView, ray, lod).rgb, smoothstep(311.0,369.0,p.z));
+    }else{
+      image = textureLod(libraryView, ray, lod).rgb;
+    }
+    return image * vec3(0.79,0.93,1.0);
+  }
+  float glassGrazing(vec3 incident, vec3 n){
+    return pow(1.0 - min(1.0, abs(dot(incident,n))), 4.0);
+  }
+`;
+
+// Atlas rectangles in canvas pixels, top-left origin. The optional fifth
+// number attenuates the coat over blinds, backed displays or secondary doors.
+// No triangle straddles two tiles. On opaque Gothic windows the texture's
+// alpha channel can mask out the arch and bars within a single tile.
+export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=false){
   const regions=rects.map(([x,y,w,h])=>{
     const {width,height}=material.map.image;
     return [x/width,1-(y+h)/height,(x+w)/width,1-y/height];
   });
-  const inside=regions.map((_,i)=>
-    `(all(greaterThanEqual(vMapUv, paneBounds[${i}].xy)) && all(lessThanEqual(vMapUv, paneBounds[${i}].zw)))`
-  ).join(' || ')||'true';
-  material.customProgramCacheKey=()=>'campus-glass-'+regions.length;
+  const coverage=regions.map((_,i)=>
+    `if(all(greaterThanEqual(vMapUv, paneBounds[${i}].xy)) && all(lessThanEqual(vMapUv, paneBounds[${i}].zw))) paneWeight = paneWeights[${i}];`
+  ).join('\n');
+  material.customProgramCacheKey=()=>'campus-glass-'+regions.length+'-'+alphaMask;
   material.onBeforeCompile=shader=>{
-    shader.uniforms.courtView=environment;
+    Object.assign(shader.uniforms,glazingUniforms);
     shader.uniforms.paneStrength={value:strength};
     shader.uniforms.paneBlur={value:blur};
-    if(regions.length)shader.uniforms.paneBounds={value:new Float32Array(regions.flat())};
-    const common='varying vec3 paneRay; varying float isPane;\n';
-    const bounds=regions.length?`uniform vec4 paneBounds[${regions.length}];\n`:'';
+    if(regions.length){
+      shader.uniforms.paneBounds={value:new Float32Array(regions.flat())};
+      shader.uniforms.paneWeights={value:new Float32Array(rects.map(r=>r[4]??1))};
+    }
+    const common='varying vec3 paneRay; varying float paneWeight;\n';
+    const bounds=regions.length?`uniform vec4 paneBounds[${regions.length}]; uniform float paneWeights[${regions.length}];\n`:'';
     shader.vertexShader=common+bounds+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
-      isPane = (${inside}) ? 1.0 : 0.0;
-      paneRay = mvPosition.xyz;
+      paneWeight = ${regions.length?'0.0':'1.0'};
+      ${coverage}
+      paneRay = mvPosition.xyz * mat3(viewMatrix);
     `);
-    shader.fragmentShader=common+`
-      uniform samplerCube courtView;
+    shader.fragmentShader=common+glazingShader+`
       uniform float paneStrength;
       uniform float paneBlur;
     `+shader.fragmentShader.replace('#include <opaque_fragment>',`
-      if(isPane > 0.5){
+      if(glazingReady && paneWeight > 0.0){
         vec3 incident = normalize(paneRay);
-        vec3 ray = inverseTransformDirection(reflect(incident, normal), viewMatrix);
-        vec3 sky = textureLod(courtView, ray, paneBlur).rgb;
-        float haze = smoothstep(1.0,3.0,paneBlur);
-        vec3 cool = vec3(0.33,0.51,0.62) * smoothstep(-0.2,0.55,ray.y);
-        sky = mix(sky,vec3(dot(sky,vec3(.22,.68,.10))) + cool,0.46*haze);
-        float grazing = pow(1.0 - min(1.0, abs(dot(incident,normal))), 3.0);
-        // Leave pale sash bars, blinds and bright ceiling strips legible.
+        vec3 n = normal * mat3(viewMatrix);
+        vec3 sky = campusView(cameraPosition + paneRay, reflect(incident,n), paneBlur);
+        float grazing = glassGrazing(incident,n);
+        float mask = paneWeight${alphaMask?' * clamp(2.0 * (1.0 - diffuseColor.a), 0.0, 1.0)':''};
+        // Keep pale blinds, light fittings and painted sashes visible.
         float coat = paneStrength * (1.0 - 0.75 * smoothstep(0.28,0.80,diffuseColor.g));
-        outgoingLight = mix(outgoingLight,sky*vec3(0.79,0.93,1.0),mix(coat,0.82,grazing));
-        diffuseColor.a += (1.0 - diffuseColor.a) * 0.55 * grazing;
+        outgoingLight = mix(outgoingLight,sky,mask * mix(coat,0.82,grazing));
+        diffuseColor.a += (1.0 - diffuseColor.a) * mask * 0.55 * grazing;
       }
       #include <opaque_fragment>
     `);
@@ -62,7 +105,7 @@ export function reflectPanes(material,rects=[],strength=.32,blur=3.15){
 }
 
 // Transparent outer skin for entrances with a real room behind the pane.
-export function clearGlass(T,opacity=.36,blur=2.8){
+export function clearGlass(T,opacity=.36,blur=1.65){
   const mat=new T.MeshLambertMaterial({color:0x6c91a0,vertexColors:true,transparent:true,
     depthWrite:false,side:T.DoubleSide,opacity});
   mat.forceSinglePass=true;

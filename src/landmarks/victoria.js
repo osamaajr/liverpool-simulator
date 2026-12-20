@@ -1,5 +1,6 @@
 // Victoria Building, from the north elevation and Brownlow Hill photographs.
 // Local metres run east along the front wall from the southwest corner of w264213447.
+import {reflectPanes} from './glazing.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Local axis of the bridge from the Brownlow Hill wall to its courtyard return.
@@ -90,8 +91,9 @@ export default function victoria(T) {
     }
     circle(21,gold,ink,10);
   });
+  const windowMaps=new Set();
   function windows(n,light) {
-    return texture(512,512,c=>{
+    const map=texture(512,512,c=>{
       c.fillStyle='#8d3e2b';c.fillRect(0,0,512,512);
       const w=512/n;
       for(let i=0;i<n;i++) {
@@ -108,6 +110,11 @@ export default function victoria(T) {
         glass.addColorStop(.45,light?'#c5c2ad':'#718695');
         glass.addColorStop(1,light?'#68645d':'#24303c');
         arch(w*.318,57,glass,484);
+        // Store the glass silhouette in the unused alpha of this opaque
+        // texture. The sash bars painted afterwards restore full alpha.
+        c.globalCompositeOperation='destination-out';
+        arch(w*.318,57,'rgba(0,0,0,.5)',484);
+        c.globalCompositeOperation='source-over';
         c.fillStyle='#302326';c.fillRect(-.33*w,181,w*.66,13);
         c.fillStyle='#8b422d';c.fillRect(-.33*w,184,w*.66,5);
         c.fillStyle='#261c204f';c.fillRect(-1.5,61,3,423);
@@ -119,6 +126,8 @@ export default function victoria(T) {
         c.restore();
       }
     });
+    windowMaps.add(map);
+    return map;
   }
   const two=windows(2,true), three=windows(3,false), high=windows(3,true);
   const lancet=windows(1,false);
@@ -283,12 +292,17 @@ export default function victoria(T) {
   for(let i=0;i<roofUV.count;i++)roofUV.setXY(i,roofUV.getX(i)*11,roofUV.getY(i)*2);
   add(hip,cx,eaves+2.37,-depth/2,0xffffff,slate);
   finial(cx,eaves+4.75,-depth/2,1.15);
+  const sashGlass=texture(32,128,c=>{
+    const shade=c.createLinearGradient(0,0,0,128);
+    shade.addColorStop(0,'#748894');shade.addColorStop(1,'#283b49');
+    c.fillStyle=shade;c.fillRect(0,0,32,128);
+  });
   function sash(x,y,z,w,h,n=2) {
     box(x,y,z,w,h,.11,dark);
     for(let j=0;j<n;j++){
       const px=x+((j+.5)/n-.5)*w;
       box(px,y,z+.073,w/n-.105,h-.16,.05,0xd6c6ac);
-      box(px,y,z+.105,w/n-.19,h-.26,.025,0x54606a);
+      add(new T.PlaneGeometry(w/n-.19,h-.26),px,y,z+.118,0xffffff,sashGlass);
       box(px,y+h*.24,z+.127,w/n-.17,.055,.043,0xd1c6bb);
     }
     for(const s of [-1,1]) {
@@ -638,6 +652,8 @@ export default function victoria(T) {
   for(const [map,parts] of batches) {
     const merged=mergeGeometries(parts);
     const material=map===dial?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map,vertexColors:true});
+    if(windowMaps.has(map))reflectPanes(material,[],.21,1.85,true);
+    if(map===sashGlass)reflectPanes(material,[],.21,1.85);
     const mesh = new T.Mesh(merged,material);
     mesh.name=map===dial?'Jubilee clock faces':'Victoria Building';
     root.add(mesh);

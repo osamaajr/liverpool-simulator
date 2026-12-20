@@ -51,21 +51,6 @@ export function cedarArt(T){
     rect(0,0,w,h,blue);
     path('M0 944L964 0H1200V1000H0Z','#9697d138');
     path('M0 0H890L1200 300V574L570 0Z','#070c2b25');
-    // Reflections of the brick bays and tall casements opposite.
-    for(let k=0;k<10;k++){
-      const x=130*k,y=236+34*Math.sin(k);
-      rect(x,y,112,566,'#0a16300e');
-      for(let j=0;j<3;j++)rect(x+9,y+147*j,81,100,'#bfdaf014');
-      rect(x+51,y,6,540,'#1118330e');
-    }
-    // Arc of the white lecture theatre facade reflected across the street.
-    path('M392 15Q944 124 1142 500L1142 846Q987 610 392 584Z','#b8cce522');
-    for(let j=0;j<3;j++){
-      a.save();a.translate(0,j*129);
-      path('M434 140Q924 203 1133 530L1133 609Q920 307 434 235Z','#12184730');
-      a.restore();
-    }
-    path('M0 860Q685 679 1200 910V1000H0Z','#16264828');
     rect(0,982,w,18,'#f6bc43');
     a.drawImage(logo.canvas,67,55,450,118);
     fit('welcome to the',65,306,562,73,'italic 100px Georgia,serif','#ffd271');

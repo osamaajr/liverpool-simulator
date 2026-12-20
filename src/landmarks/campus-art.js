@@ -145,10 +145,10 @@ export function campusArt(T){
   }));
   art.glass=tile(1680,0,360,492,(w,h)=>{
     const light=a.createLinearGradient(0,0,0,h);
-    light.addColorStop(0,'#243440');light.addColorStop(.53,'#87a7b1');light.addColorStop(1,'#283944');
+    light.addColorStop(0,'#20303c');light.addColorStop(.24,'#56747b');light.addColorStop(1,'#233644');
     rect(0,0,w,h,light);
-    for(let j=0;j<5;j++)rect(j*80,53,47,5,'#f6f4d696');
-    poly([[166,0],[w,0],[0,h],[-110,h]],'#e3f8ff24');
+    rect(0,0,w,16,'#111d2852');
+    rect(66,54,142,5,'#fff5d76b');
   });
   // View through the sliding doors. A darker second set of doors sits
   // behind the reflective pane, with floor lines and ceiling strips.
@@ -193,6 +193,9 @@ export function campusArt(T){
   });
   const shrub=new T.MeshLambertMaterial({map:broadleafTexture(r),vertexColors:true});
   shrub.userData.uv=true;
-  reflectPanes(decals, [[1680,0,360,492],[984,1164,1056,330]]);
+  // Strongest on the full-height lights. Leave the vertical blinds,
+  // recessed lobby and warm pub fittings readable through the glass.
+  reflectPanes(decals,[[1680,0,360,492],[984,1164,1056,330,.46],
+    [0,1730,984,315,.67],[996,1730,670,315,.52]],.42,1.54);
   return materials={...surfaces(T),decals,art,shrub};
 }

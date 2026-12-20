@@ -39,7 +39,7 @@ function finishes(T,{canvas,texture}){
     g.restore();
   }
   const finish=ctx=>new T.MeshLambertMaterial({map:texture(ctx),vertexColors:true});
-  return {stone:finish(stone),windows:reflectPanes(finish(g))};
+  return {stone:finish(stone),windows:reflectPanes(finish(g),[],.29,1.65)};
 }
 
 export function cohenExterior(T,model,materials,ring,shape){

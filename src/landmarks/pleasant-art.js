@@ -140,4 +140,5 @@ export function captureStreet(T,renderer,scene,sky){
   sky.update(camera.position);
   camera.update(renderer,scene);
   for(const o of hidden)o.visible=true;
+  return target.texture;
 }

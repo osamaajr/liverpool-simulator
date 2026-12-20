@@ -1,5 +1,6 @@
 // Printed vinyl, gallery posters and wayfinding share one atlas. The white
 // university lockup uses exactly the same outlines as the campus map.
+import {reflectPanes} from './glazing.js';
 import {atlas,surfaces} from './surfaces.js';
 import {campusArt} from './campus-art.js';
 import {rng} from '../geom.js';
@@ -166,5 +167,8 @@ export function ashtonArt(T){
   }
   const ceramic=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
   ceramic.userData.tileSize=[3.2,3.2];
+  // Brownlow Hill return of Electrical Engineering. Keep the printed
+  // ground-floor wraps and terracotta tracery on the same sheet matte.
+  reflectPanes(decals,[[0,1008,1052,486]],.36,1.44);
   return {...base,decals,art,ceramic};
 }

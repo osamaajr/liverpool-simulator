@@ -1,4 +1,5 @@
 // Local textures for the granite crypt, Gibberd's podium and the crown.
+import {reflectPanes} from './glazing.js';
 import {atlas,surfaces} from './surfaces.js';
 import {rng} from '../geom.js';
 
@@ -99,5 +100,7 @@ export function cathedralArt(T){
     for(const [j,t] of ['METROPOLITAN','CATHEDRAL','CRYPT','SIR EDWIN LUTYENS'].entries())
       word(t,232,130+j*64,j===2?66:32,356,'#eeeae3','bold @px Georgia','center');
   });
+  // A faint sheen through the crypt's leadwork, clear of the coloured crown.
+  reflectPanes(decals,[[2,2,800,512]],.13,2.38);
   return {...shared,granite,pavers,tesserae,roof,art,decals};
 }
