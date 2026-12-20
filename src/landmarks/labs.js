@@ -60,7 +60,7 @@ export default function labs(T,data,buildings){
   const chalk=0xede9db,ink=0x28333f,steel=0x919598,sand=0xc9bca7,white=0xffffff;
   const colors=new Map();
   for(const [id,key] of ids.entries()){
-    if(id===4)continue; // Hart has its own two-storey model.
+    if(id===1||id===4)continue; // Stephenson and Hart have separate models.
     const rec=buildings.records.find(b=>b.id===key),ring=rec.rings[0];
     const pos=[],rgb=[],uv=[],idx=[];
     function face(vertices,col,region=blank){
@@ -149,28 +149,6 @@ export default function labs(T,data,buildings){
             for(let j=0;j<4;j++)box(a-2+j*1.14,H+2.18,-4,.64,2.26,.64,0xd1cdc1,true);
           }
         }
-      }else if(id===1){
-        // Cast stone wing, anodised glazing, exposed steel supports.
-        const n=Math.max(1,Math.round(W/3.44));
-        for(let j=0;j<5;j++){
-          run(W/2,2.31+3.63*j,.085,W-.38,j?1.96:2.57,2*n,0);
-          band(3.44+j*3.63,.2,.41,steel);
-        }
-        for(let j=0;j<=n;j++){
-          const x=.15+(W-.3)*j/n;
-          box(x,1.91,.19,.24,3.82,.39,0x854133);
-          box(x,11.54,.116,.083,14.91,.19,steel);
-        }
-        if(e===0||e===2||e===11){
-          const x=W*.66;box(x,11.34,.24,5.27,15.36,.79,0xcabdaa,true);
-          for(const s of [-1,1]){
-            run(x+2.21*s,11.4,.65,.72,14.6,1,0);
-            for(let k=0;k<6;k++)box(x+2.21*s,4.46+k*2.48,.68,.72,.09,.08,steel);
-          }
-          for(let k=0;k<5;k++)box(W/2,H+.27+k*.28,-1.47,W-3.41,.15,.24,0x937b5d,true);
-        }
-        if(e===0)entry(W-20.09,7.35,1.99);
-        if(e===16)entry(W/2,2.67,1.07);
       }else if(id===2){
         // Smaller research annex connected to the institute.
         for(let k=0;k<3;k++){

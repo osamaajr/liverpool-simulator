@@ -1,3 +1,4 @@
+import {world,kiosk,westWing,eastWing,walkPaving,station,offset} from './landmarks/chatham-plan.js';
 import {mathsGround,mathsPaving} from './landmarks/maths.js';
 import {placeBeds} from './landmarks/university-place.js';
 // Street-level outlines for walkable arches, arcades and projecting upper floors.
@@ -16,6 +17,8 @@ import {surface} from './garden.js';
 
 export function openPassages(data){
   const wings={
+    w42729055:[westWing,eastWing].map(r=>world(r).flat()),
+    w1422149746:[world(kiosk).flat()],
     w193390738:[foundationGround],w42729397:alsopGround,w42729264:mathsGround,
     w42729162:[hubGround],
     [guildId]:[guildFootprint(data.buildings.find(b=>b.id===guildId).rings[0])],
@@ -28,16 +31,25 @@ export function openPassages(data){
       [39.2,-23.2,38.85,-27.25,52.35,-28.55,52.6,-24.2]
     ]
   };
-  const heights={w193390737:8.27,w193390738:22.56};
+  const heights={w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w47123111:10.5,w193390737:8.27,w193390738:22.56};
   return {...data,buildings:data.buildings.flatMap(b=>{
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
+    // The enclosed link over Oxford Street clears the carriageway below.
+    if(b.id==='w47123111')model.minHeight=5.4;
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...data.areas,...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    areas:[...data.areas,{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
+  if(x>180&&x<260&&z>111&&z<380){
+    const t=station(x,z),u=offset(x,z);
+    if(t>192&&t<205)return 'Oxford Street';
+    if(Math.abs(u)<5&&t>131&&t<151)return 'Oliver Lodge Building';
+    if(u>-27&&u<-9&&Math.abs(t)<3)return 'Chadwick Lecture Theatres';
+    if(u>-10&&u<9&&t>-41&&t<192)return 'Chatham Street';
+  }
   const dx=x+76.6,dz=z-93.5,west=Math.abs(dx*.9414+dz*.3373),south=dz*.9414-dx*.3373;
   if(west<41 && south>0 && south<68)return 'Cathedral Piazza';
   if(west<18 && south<=0 && south>-12)return 'Lutyens Crypt';

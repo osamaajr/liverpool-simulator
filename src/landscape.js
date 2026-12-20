@@ -1,3 +1,4 @@
+import {inWalk} from './landmarks/chatham-plan.js';
 import * as T from 'three';
 import {inside,toPts,closest,rng} from './geom.js';
 
@@ -176,7 +177,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
         const guildStreet=Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<12;
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
-        if(guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
+        if(inWalk(Xp,Zp)||guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }

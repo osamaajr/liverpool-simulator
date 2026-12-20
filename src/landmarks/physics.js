@@ -134,43 +134,6 @@ export default function physics(T,data,buildings) {
     if(name)sign(name,x,3.38,d+.25,w+.38,.45);
   }
 
-  // Oliver Lodge. Low teaching wing and tall, silver-clad laboratory block
-  // with red steel columns, alternating vent panes and a roof louvre screen.
-  start(0);mass(-.1,8.6,0x886553);
-  for(let i=0;i<ring.length;i++){
-    edge(i);if(W<3)continue;
-    if(i===6){lobby('OLIVER LODGE BUILDING',W/2,5.27,1.3,ash);continue}
-    for(let j=0;j<2;j++)ribbon(W/2,2.15+j*4,W-.8,2.48,Math.ceil(W/1.75),.08,true);
-    for(let k=0;k<=Math.round(W/5);k++)box(.21+(W-.42)*k/Math.round(W/5),4.45,.16,.34,8.9,.41,rust);
-    band(4,.24,.38,rust);band(8.5,.3,.49,rust);
-  }
-  edge(6);
-  box(3.83,.09,1.44,6.8,.18,2.89,ash,true);
-  ribbon(3.94,5.85,6.76,2.95,5,.064,true);
-  band(4.18,.29,.53,rust);band(8.52,.31,.5,rust);
-  box(6.97,1.65,.18,.91,1.21,.14,cream,true);
-  for(let j=0;j<6;j++)box(6.97,2.06-j*.15,.26,.76,.05,.022,carbon);
-  for(const s of [-1,1]){
-    for(let k=0;k<4;k++)box(3.9+3.22*s,.59,.4+k*.8,.065,1.12,.065,carbon,true);
-    for(let k=0;k<2;k++)box(3.9+3.22*s,.64+k*.47,1.61,.075,.07,2.47,carbon,true);
-  }
-  ring=[[219,314.6],[243.7,316.6],[240.4,358.92],[215.6,356.29]];
-  mass(8.6,33.5,0xa3aab1);
-  for(let i=0;i<4;i++){
-    edge(i);const n=Math.round(W/5.2);
-    band(8.74,.28,.58,carbon);
-    for(let j=1;j<8;j++)ribbon(W/2,6.3+3.53*j,W,1.87,Math.floor(W/1.81),.059,true);
-    for(let j=1;j<n*2;j++)box(W*j/(n*2),21.06,.078,.038,24.78,.06,grey);
-    if(i%2===0){
-      box(W*.79,21.06,.22,4.5,24.88,.43,0x8d959b);
-      for(const s of [-1,1])ribbon(W*.79+3*s,21.06,1.49,24.82,1,.28);
-      for(let j=1;j<8;j++)box(W*.79,5.41+3.53*j,.46,7.7,.11,.1,grey);
-    }
-    for(let j=0;j<8;j++)box(W/2,33.72+j*.237,-.94,W-1.83,.146,.25,bronze,true);
-    for(let j=0;j<=n;j++)box(1.16+(W-2.32)*j/n,34.45,-.92,.16,1.94,.16,black,true);
-  }
-  finish();
-
   // The narrow ends of Roxby have deep concrete spandrels and a dark
   // ground-floor lobby. Two five-point cast benches sit in the north court.
   start(1);mass(-.06,47,0x86847f);
@@ -209,36 +172,11 @@ export default function physics(T,data,buildings) {
 
   root.add(maths(T,buildings));
 
-  // Chadwick lecture theatres. A projecting glazed stair bay, textured
-  // lower plinth and a deep canopy face the footway to Crown Place.
-  start(3);mass(-.03,13.65,0xb4b0a8);
-  for(let i=0;i<ring.length;i++){
-    edge(i);
-    const n=Math.round(W/3.16);
-    if(i===6){
-      root.add(chadwickEntrance(T,buildings,ring[7],ring[6]));
-      sign('CHADWICK BUILDING',5,4.18,.56,5,.41,'#859395','#102976');
-      sign('Chadwick Building',8.24,1.92,3.64,1.14,.21,'#bbc2c4','#162e58');
-      continue;
-    }
-    band(2.09,4.21,.16,0x814c40);
-    if(i===4){
-      ribbon(W/2,8.73,W-.3,9.54,6,.19);
-      for(let j=0;j<8;j++)band(4.54+j*1.22,.094,.41,cream);
-      lobby('CHADWICK LECTURE THEATRES',W*.58,6.23,1.81,carbon);
-      continue;
-    }
-    ribbon(W/2,2.72,W-.55,1.68,n*2,.17);
-    ribbon(W/2,11.47,W-.24,2.41,n*2,.1,true);
-    band(4.24,.57,.81,grey);
-    band(9.73,.17,.59,cream);
-    for(let j=0;j<=n;j++){
-      const x=.14+(W-.28)*j/n;
-      box(x,6.84,.18,.27,13.7,.68,cream,true);
-      for(let k=1;k<8&&j<n;k++)box(x+(W-.28)/n*k/8,6.99,.15,.102,4.78,.28,0x928979);
-    }
-    if(i===0)sign('CHADWICK LECTURE THEATRES',W/2,7.04,.42,11.4,.85);
-  }
+  // Retain the existing north ramp, separate from the Chatham Street bridge.
+  start(3);edge(6);
+  root.add(chadwickEntrance(T,buildings,ring[7],ring[6]));
+  sign('CHADWICK BUILDING',5,4.18,.56,5,.41,'#859395','#102976');
+  sign('Chadwick Building',8.24,1.92,3.64,1.14,.21,'#bbc2c4','#162e58');
   finish();
 
   root.add(alsop(T,buildings));

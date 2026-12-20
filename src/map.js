@@ -36,7 +36,12 @@ export const stops=[
 const more=[
  ['Guild Entrance',105.52,141.7,1.09,.198,'University Place Bedford'],
  ['Robert Robinson & Donnan Laboratories',303,198,-1.57,.21],
- ['Stephenson Institute',222,236,1.48,.16,'renewable energy'],
+ ['Stephenson Institute',215.87,188.84,1.481,.11,'renewable energy SIRE sustainability'],
+ ['Bikiosk',222.55,151.86,1.481,.11,'bike kiosk workshop Peloton'],
+ ['Chatham Street',217.89,166.23,3.052,.088,'sprint track walking route central campus'],
+ ['School of Physical Sciences',211.57,236,1.481,.076,'student support Chadwick Tower Muspratt'],
+ ['Oliver Lodge Passage',206.83,289.88,3.052,.04,'physics bridge underpass Chatham Street'],
+ ['Oxford Street',201.3,351.3,2.75,.085,'Abercromby Square crossing Sydney Jones Library'],
  ['Surface Science',178,289,-.2,.17],['IT Services',224,33,-.04,.19],
  ['Guild Shop',27.91,128.89,-2.131,.102,'Guild Shop ramp'],
  ['Mount Pleasant',51,71,2.964,.12,'Mt Pleasant Brownlow Hill'],
@@ -58,7 +63,7 @@ const more=[
  ['Alsop Bridge',106.7,83.11,-1.79,.054,'Career Studio passage covered walkway Augustus John pub Peach Street'],
  ['Chadwick Building',206.9,123.6,3.05,.15,'left ramp'],
  ['Teaching Hub · Living Wall',222.5,165.58,-1.657,.18,'Central Teaching Hub side entrance planted wall'],
- ['Chadwick Lecture Theatres',190,108,3.08,.11],['Oliver Lodge Building',207,335,.32,.15,'Physics'],
+ ['Chadwick Lecture Theatres',207.15,165.24,1.481,.077,'east entrance bridge Rotblat Barkla'],['Oliver Lodge Building',205.65,307.68,1.481,.057,'Department of Physics'],
  ['Roxby Building',132,516,3.13,.2,'Geography'],
  ['Veterinary School',-179,-16,.16,.17],['Derby Building',-116,-51,1.86,.26],
  ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-188,-87,.23,.26],
@@ -98,6 +103,7 @@ function plan(data){
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
   for(const route of [[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],[-35,69,14,63],[104,139,142.5,142],[111,84,129,88,136,89.6],
+    [221.3,124.8,217.9,166.2,207.8,278.7,206,298.1,204.7,313.9,200.8,354.9],[191.5,164.4,240.4,167.8],
     [-85.63,80.17,-61.16,88.94],[-73.4,84.56,-93.8,141.51]]){
     g.beginPath();line(route);g.strokeStyle='#b77b28';g.lineWidth=3.8;g.stroke();
     g.strokeStyle='#ffde59';g.lineWidth=2.4;g.stroke();

@@ -138,6 +138,7 @@ export function buildBuildings(data, heightAt, skip = new Set()) {
     for (const [x, z] of outer) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
     const rec = { id: b.id, name: b.name, rings, base, top, h: b.h, box: [x0, z0, x1, z1] };
     records.push(rec);
+    if (b.minHeight != null) rec.base = base + b.minHeight;
     grid.add(rec, x0, z0, x1, z1);
     if (skip.has(b.id)) continue;
     extruded++;
