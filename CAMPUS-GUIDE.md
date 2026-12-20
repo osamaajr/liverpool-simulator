@@ -115,7 +115,7 @@ Press **M** and choose **Sydney Jones Library** to start at the [main steps](Syd
 
 **Sydney Jones · footbridge** starts at the [Chatham Street steps](Sydney%20Jones%20Steps.jpg). Go up five steps, turn right on the landing and climb eight more. Follow the bends across the [footbridge](Sydney%20Jones%20Footbridge.jpg). Turn right at the windows for the [covered walk](Sydney%20Jones%20West%20Walk.jpg) to the café terrace or left for the Oxford Street end.
 
-**Chapters Café** takes you to the [terrace tables](Library%20Terrace.jpg). Press **E** by a bench to sit and again to stand.
+**Chapters Café** takes you to the [terrace tables](Library%20Terrace.jpg). From the main steps, turn left at the [green coffee sign](Sydney%20Jones%20Cafe.jpg). Press **E** by a bench to sit and again to stand.
 
 **Sydney Jones · glazed link** faces the [cream panels and recessed windows](Sydney%20Jones%20Glazed%20Link.jpg) between the Abercromby and Grove wings. The library doors are closed. You can explore the terrace, ramp and covered walk outside.
 
