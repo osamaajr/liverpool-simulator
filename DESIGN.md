@@ -256,9 +256,17 @@ The [LSA studio](LSA%20Studio.jpg) has three groups of three tall windows with s
 
 ## Campus window reflections
 
-The game captures a single view in six directions near the LSA garden at startup. Each pane samples that view according to the camera angle. The school uses a sharp reflection, while the rest of campus uses softer reflections with different strengths for curtain walls and older sash windows. These represent the light and colours of the campus. They do not track individual passers-by or reproduce the exact view across each street.
+Walk past Electrical Engineering and the reflections move across the red frames. The glass in older sash windows has a softer sheen. At Alsop and Mathematics you can still see the blinds, and at the School of Architecture you can see into the modelled rooms. Where there is no interior, the window has an opaque backing.
 
-Window regions are marked in the shared texture sheets so adjacent brickwork and signs keep their finish. Sydney Jones and Mount Pleasant retain their own local reflection captures.
+| Digital Innovation Facility | Electrical Engineering | Victoria Building |
+| --- | --- | --- |
+| ![Tall glazed bays reflecting brickwork and trees](Campus%20Glass%20-%20Digital%20Innovation%20Facility.jpg) | ![Blue glass, red frames and a clear entrance](Campus%20Glass%20-%20Electrical%20Engineering.jpg) | ![Sash windows and fanlights on Brownlow Hill](Campus%20Glass%20-%20Victoria%20Building.jpg) |
+
+The [Digital Innovation Facility](https://www.liverpool.ac.uk/institute-of-digital-engineering-autonomous-systems/facilities/), [Teaching Hub 502](https://www.liverpool.ac.uk/professional-services/property-and-campus-services/ulcco-spltd/ourprojects/completed-works/) and [Victoria Building](https://uolmuseums.volunteermakers.org/gallery/) photographs helped guide the differences between modern glazing, entrances and historic windows.
+
+The renderer captures four views of the game at startup, one each in the Quadrangle, on Mount Pleasant, in the Architecture garden and outside Sydney Jones. Windows across campus reuse these views. The shader blends between them by location and adjusts the reflection for the height of the pane and the viewing angle. The reflections approximate the surrounding streets and omit moving people. They need no new scene renders while you walk.
+
+Each window region on a shared texture sheet has its own reflection strength. For the Gothic arches at Victoria, a mask in the texture separates the glass from the surrounding brickwork and sash bars.
 
 ## XJTLU Pavilion and Chinese garden
 
