@@ -41,6 +41,8 @@ Search **HCL** to face [Harold Cohen Library](Harold%20Cohen%20Front.jpg) from A
 
 Search **EEE** or **235** to reach the [Electrical Engineering and Electronics entrance](EEE%20Entrance.jpg) on Ashton Street. Hold **W** to climb the steps and cross the [raised landing](EEE%20Landing.jpg). The [curved ramp](EEE%20Ramp.jpg) starts to the left of the blue lecture theatre sign.
 
+Search **Guild Entrance** for the [view from Maths](Guild%20Walk.jpg). Cross the [paved walk](Guild%20Walk%20Overhead.jpg) towards the [main steps](Guild%20Walk%20Entrance.jpg). The [ramp](Guild%20Walk%20Ramp.jpg) starts just to their right and doubles back along the brick wall. To the left, the [dining terrace](Guild%20Walk%20Terrace.jpg) has its own stairs between the curved glass railings.
+
 Choose **Guild of Students** on the map for the corner view of the [Reilly Building](Reilly%20Building.jpg). **University Square** faces the entrance across the [plaza](University%20Square.jpg). Take the [three curved steps](University%20Square%20Steps.jpg) down into the square or follow the [level route](University%20Square%20Overhead.jpg) beside the [crescent garden](University%20Square%20Garden.jpg). Follow the curved balcony round to the [café courtyard](Guild%20Courtyard.jpg).
 
 Search **Chadwick Building** to walk up the [left entrance ramp](Chadwick%20Building.jpg). Search **Living Wall** for the [side entrance to the Central Teaching Hub](Teaching%20Hub%20Living%20Wall.jpg).

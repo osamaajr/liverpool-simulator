@@ -1,4 +1,3 @@
-import {cycleGreen} from './bicycle.js';
 // Distances along the Guild wall from the north jamb of the modern entrance.
 // Positive stations run north towards Reilly. Offsets run east towards Maths.
 import {line,exterior} from './exterior.js';
@@ -7,41 +6,39 @@ import {rng} from '../geom.js';
 
 export const place=line([92.9,131.2],[96.2,91.9]);
 const beds=[
-  [-48,-38,8,3.8,[-44]],
-  [-34,-17,8.25,4,[-30,-22]],
-  [-11.4,5,8.55,4.15,[-10.15,2]],
-  [10,31,8.4,4.6,[16,26]],
+  [-48,-38,9.56,3.54,[-44]],
+  [-34,-17,9.74,3.62,[-30,-22]],
+  [-10.6,5,10.05,3.24,[-8.85,2.7]],
+  [10,31,9.52,4.08,[16,26]],
   [36,40,10.2,2,[]]
 ];
-export const placeTrees=beds.flatMap(([, ,z,,trees])=>trees.map((x,i)=>[...place.xy(x,z+i*.34),i ? .82 : .73,true]));
+export const placeTrees=beds.flatMap(([, ,z,,trees])=>trees.map((x,i)=>[...place.xy(x,z+i*.34),i ? .88 : .79,true,true]));
 export const placeBeds=beds.map(([a,b,z,w])=>[place.xy(a,z-w/2),place.xy(b,z-w/2),place.xy(b,z+w/2),place.xy(a,z+w/2)].flat());
 
 export function universityPlace(T,buildings,materials){
   const {a,art,tile,rect,word,decals}=atlas(T);
-  const pink=a.createLinearGradient(0,0,920,920);
-  pink.addColorStop(0,'#952768');pink.addColorStop(1,'#fa668f');
   art.banner=tile(0,0,960,960,(w,h)=>{
-    rect(0,0,w,h,pink);
-    for(let i=0;i<6;i++){
-      a.save();a.translate(160+320*(i%3),240+480*Math.floor(i/3));a.rotate(-.37);
-      rect(-145,-170,290,340,i%2?'#fe754751':'#83219355');
-      if(i===1||i===5){
-        a.strokeStyle='white';a.lineWidth=13;
-        a.beginPath();a.roundRect(-67,-67,134,134,33);a.stroke();
-        a.beginPath();a.arc(0,0,33,0,7);a.stroke();rect(38,-49,13,13,'white');
-      }else{
-        word(['FOLLOW US','','LIVERPOOL','YOUR GUILD','JOIN IN'][i],0,-20,37,261,'white','bold @px Arial','center');
-        word('@LiverpoolGuild',0,23,28,258,'white','bold @px Arial','center');
-      }
-      a.restore();
+    const green=a.createLinearGradient(0,0,w,h);
+    green.addColorStop(0,'#61ac74');green.addColorStop(1,'#177751');
+    rect(0,0,w,h,green);
+    for(let j=0;j<13;j++)for(let i=j;i<16;i++)rect(502+i*27,38+j*23,6,6,'#bce7a9');
+    word('We promise to',53,330,119,857,'#123e39');
+    for(const [i,line] of ['Support our members','Put members first','Make a difference'].entries()){
+      const y=514+i*154;
+      a.strokeStyle='white';a.lineWidth=5;a.beginPath();a.arc(110,y,45,0,7);a.stroke();
+      a.beginPath();a.moveTo(89,y);a.lineTo(105,y+15);a.lineTo(135,y-19);a.stroke();
+      word(line,187,y,55,718);
     }
   });
-  const {root,orient,local,box,rod,post,finish,face,label,obstacle,contact,solid}=exterior(T,buildings,{...materials,art,decals});
+  art.deal=tile(975,0,336,230,()=>{
+    rect(0,0,336,230,'#fdfaf1');rect(9,10,318,145,'#205a80');
+    word('50% OFF',26,79,69,284);word('Liverpool Guild',32,191,31,274,'#283b49');
+  });
+  const {root,orient,local,box,rod,post,finish,face,obstacle,contact,solid}=exterior(T,buildings,{...materials,art,decals});
   orient(place);
-  const rand=rng(431),iron=0x343539,steel=0xbac1c4;
-  box(-16.1,6.71,-1.98,6.04,6.04,.16,iron);
-  face(-16.1,6.71,-1.89,5.87,5.87,art.banner);
-  label('bikiosk',-14.8,3.32,-1.87,1.65,.45,0xffffff,false);
+  const rand=rng(431),iron=0x343539;
+  box(-16.1,7.08,-1.94,6.04,5.73,.16,iron);
+  face(-16.1,7.08,-1.85,5.87,5.56,art.banner);
   local(-9.46,4.22,.33,()=>{
     box(0,.67,0,3.34,1.34,.4,0x8a5442,materials.brick);
     box(0,3.54,0,3.34,4.42,.4,0xffffff,materials.timber);
@@ -54,70 +51,73 @@ export function universityPlace(T,buildings,materials){
       face(x,y,.337,w-.14,.365,art.text(str),0x222430);
     }
   });
-  // Cycle hoops and two parked bikes behind the elevated glass balustrade.
-  for(let x=-24;x<-12;x+=1.45){
-    for(const s of [-1,1])rod(x+s*.43,1.27,1,x+s*.43,2.1,1,.033,steel);
-    rod(x-.43,2.1,1,x+.43,2.1,1,.033,steel);
-  }
-  const tyre=new T.TorusGeometry(.34,.027,5,24);
-  for(const x of [-17.1,-14.1]){
-    for(const u of [x-.54,x+.54]){
-      solid(tyre,u,1.63,1.28,1,1,1,iron);
-      for(let i=0;i<6;i++)rod(u,1.63,1.28,u+.33*Math.sin(i*1.047),1.63+.33*Math.cos(i*1.047),1.28,.009,steel);
-    }
-    const frame=[[-.54,0],[-.18,.48],[0,0],[-.54,0],[-.18,.48],[.38,.48],[0,0]];
-    for(let i=1;i<frame.length;i++){
-      const [u,v]=frame[i-1],[U,V]=frame[i];
-      rod(x+u,1.63+v,1.28,x+U,1.63+V,1.28,.024,cycleGreen);
-    }
-    rod(x+.54,1.63,1.28,x+.3,2.39,1.28,.023,iron);
-    rod(x+.3,2.39,1.07,x+.3,2.39,1.49,.027,iron);
-    box(x-.21,2.2,1.28,.29,.083,.13,iron);
-  }
-  finish('University Place · Guild signage and bicycles');
+  for(const [x,z,angle] of [[-13.91,1.94,0],[-19.46,3.075,.01],[-26.61,3.23,-.08]])
+    local(x,z,angle,()=>face(0,1.84,0,.68,.46,art.deal));
+  finish('University Place · Guild signage and terrace');
   // Tapered blades in a single mesh, with a darker root and a bent tip.
   const pos=[],colors=[],colour=new T.Color();
   function tuft(x,z,size){
-    const tint=[0xa5ae60,0x818e46,0x55743e,0xd2b678,0x809856][Math.floor(rand()*5)];
+    const tint=[0xa0ce55,0x6cb54d,0x349058,0x8eba42,0x5fa339][Math.floor(rand()*5)];
     for(let i=0;i<23;i++){
-      const t=rand()*6.283,s=Math.sin(t),c=Math.cos(t),r=rand()*size,h=size*(1.23-r/size*.78+rand()*.28);
+      const t=rand()*6.283,s=Math.sin(t),c=Math.cos(t),r=(.34+.66*rand())*size,h=size*(1.23-r/size*.78+rand()*.28);
       const p=[x+s*r*.3,.055,z+c*r*.3],q=[x+s*r*.65,h*.81+.06,z+c*r*.65];
-      const l=[p[0]-c*.026,p[1],p[2]+s*.026],m=[q[0]-c*.021,q[1],q[2]+s*.021];
+      const l=[p[0]-c*.035,p[1],p[2]+s*.035],m=[q[0]-c*.027,q[1],q[2]+s*.027];
       pos.push(...p,...l,...q,...q,...l,...m,...m,...q,x+s*r,h+.06,z+c*r);
-      const k=.74+rand()*.38;
-      for(const f of [.22,.22,.77,.77,.22,.77,.77,.77,1.29])colour.set(tint).multiplyScalar(k*f).toArray(colors,colors.length);
+      const k=.86+rand()*.4;
+      for(const f of [.34,.34,.94,.94,.34,.94,.94,.94,1.42])colour.set(tint).multiplyScalar(k*f).toArray(colors,colors.length);
     }
   }
   // Slender street lamps and bins on the inside edge of the walk.
-  for(const x of [-25,3.8,24]){
-    post(x,3.94,5.76,.078,7.88,0x36424b);
-    rod(x,6.95,5.76,x-1.24,6.73,5.76,.056,iron);
-    post(x-1.24,6.68,5.76,.31,.11,iron);
-    post(x-1.24,6.6,5.76,.22,.06,0xfff7dc);
-    obstacle(x,5.76,.16,.16,7.88);
-    post(x+.52,.49,5.76,.274,.98,iron);
-    post(x+.52,.9,5.76,.28,.147,0x101314);
-    post(x+.52,1.025,5.76,.31,.102,iron);
-    for(const y of [.14,.78])post(x+.52,y,5.76,.28,.027,0xc29e5c);
-    obstacle(x+.52,5.76,.55,.55,1.09);
+  for(const x of [-27,-9.3,23]){
+    post(x,3.94,7.77,.078,7.88,0x36424b);
+    rod(x,6.95,7.77,x-1.24,6.73,7.77,.056,iron);
+    post(x-1.24,6.68,7.77,.31,.11,iron);
+    post(x-1.24,6.6,7.77,.22,.06,0xfff7dc);
+    obstacle(x,7.77,.16,.16,7.88);
+    post(x+.52,.49,7.77,.274,.98,iron);
+    post(x+.52,.9,7.77,.28,.147,0x101314);
+    post(x+.52,1.025,7.77,.31,.102,iron);
+    for(const y of [.14,.78])post(x+.52,y,7.77,.28,.027,0xc29e5c);
+    obstacle(x+.52,7.77,.55,.55,1.09);
   }
-  const bulb=new T.SphereGeometry(.063,8,6);
+  art.flag=tile(1325,0,290,759,(w,h)=>{
+    rect(0,0,w,h,'#ae164e');
+    word('UNIVERSITY OF',22,57,26,242);word('LIVERPOOL',22,98,39,246);
+    for(const [i,line] of ['THANK','YOU FOR','KEEPING','OUR','CAMPUS','SAFE.'].entries())
+      word(line,20,198+55*i,51,246,i<2?'#fffef6':'#ffed71');
+    word('#TeamLivUni',20,636,33,247);
+  });
+  box(-8.78,4.69,7.77,.94,2.38,.034,0xb01f4e);
+  face(-8.78,4.69,7.793,.94,2.38,art.flag);
+  const bulb=new T.SphereGeometry(.063,8,6),shrub=new T.IcosahedronGeometry(1,0);
   for(const [a,b,z,w] of beds){
     const x=(a+b)/2,len=b-a;
-    box(x,.036,z,len,.052,w,0x70523c);
+    box(x,.036,z,len,.052,w,0x43662d);
+    // Low rounded shrubs break up the rows of fine blades.
+    for(let i=0;i<len*1.45;i++){
+      const u=a+.45+rand()*(len-.9),v=z+(rand()-.5)*(w-.83);
+      for(let j=0;j<6;j++){
+        const angle=j*2.4,r=.13+rand()*.16;
+        solid(shrub,u+r*Math.cos(angle),.26+rand()*.18,v+r*Math.sin(angle),
+          .207,.185,.205,j%2?0x479748:0x74b74b);
+      }
+    }
     for(const sign of [-1,1]){
       box(x,.054,z+sign*w/2,len,.064,.082,0xdcd3c5);
       box(x+sign*len/2,.054,z,.083,.064,w,0xdcd3c5);
     }
-    for(let u=a+.32;u<b-.2;u+=.51)for(let v=z-w/2+.3;v<z+w/2-.1;v+=.49)
-      tuft(u+rand()*.23,v+rand()*.18,.22+rand()*.39);
+    // Low ground cover fills between irregular groups of taller fountain grass.
+    for(let u=a+.21;u<b-.14;u+=.38)for(let v=z-w/2+.2;v<z+w/2-.12;v+=.36){
+      const wave=.5+.5*Math.cos(u*2.31+v*3);
+      tuft(u+rand()*.16-.08,v+rand()*.16-.08,.27+wave*.19+rand()*.19);
+    }
     if(len<6)continue;
     const wire=z-w/2+.17,n=Math.ceil(len/7);
     for(let j=0;j<=n;j++){
       const u=a+len*j/n;
-      post(u,1.99,wire,.066,3.98,0x916739);obstacle(u,wire,.14,.14,4);
+      post(u,2.32,wire,.058,4.64,0x916739);obstacle(u,wire,.14,.14,4.64);
       if(!j)continue;
-      const y=t=>3.88-1.14*t*(1-t);
+      const y=t=>4.54-1.14*t*(1-t);
       for(let k=1;k<=8;k++){
         const X=u+(k/8-1)*len/n,Y=y(k/8);
         rod(X-len/n/8,y((k-1)/8),wire,X,Y,wire,.013,iron);
@@ -131,11 +131,16 @@ export function universityPlace(T,buildings,materials){
       contact(u,.035,z-1.53,.57,2.2);obstacle(u,z-.44,.47,2.18,.5);
     }
   }
+  // Long drainage joint, contrasting soldier courses and stone bed surrounds.
+  for(const z of [6.81,12.27]){
+    box(-5,.034,z,87,.009,.162,0xac9988);
+    box(-5,.041,z,87,.008,.034,0x575149);
+  }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   g.computeVertexNormals();g.rotateY(place.angle);g.translate(92.9,0,131.2);
-  const grass=new T.Mesh(g,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
+  const grass=new T.Mesh(g,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,emissive:0x12320d}));
   grass.name='University Place · ornamental grasses';grass.userData.limit=68;root.add(grass);
   // Two-by-one pavers interlock on a four-course diagonal repeat.
   const tileMap=materials.canvas(512,512);

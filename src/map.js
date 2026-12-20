@@ -34,7 +34,7 @@ export const stops=[
 ];
 // Additional landmarks use small points on the map and full directory entries.
 const more=[
- ['Guild Entrance',104.3,141.7,1.09,.198,'University Place Bedford bikiosk'],
+ ['Guild Entrance',105.52,141.7,1.09,.198,'University Place Bedford'],
  ['Robert Robinson & Donnan Laboratories',303,198,-1.57,.21],
  ['Stephenson Institute',222,236,1.48,.16,'renewable energy'],
  ['Surface Science',178,289,-.2,.17],['IT Services',224,33,-.04,.19],
@@ -53,7 +53,7 @@ const more=[
  ['South Campus Teaching Hub',160,546,3.22,.14],['Chatham Building',182,530,-1.65,.33],
  ['Melville Grove · South',325,507,-1.4,.13],['Melville Grove · North',335,418,-1.42,.15],
  ['Alsop Building',103.5,38.6,-2.285,.115,'Student Services'],
- ['Mathematics & Oceanography',104.94,139.05,-1.6477,.09,'Maths Mathematical Sciences Building University Place gateway passage 206'],
+ ['Mathematics & Oceanography',105.66,139.05,-1.6477,.09,'Maths Mathematical Sciences Building University Place gateway passage 206'],
  ['Peach Street',161.1,136.69,2.314,.157,'Maths rear entrance steps ramp'],
  ['Alsop Bridge',106.7,83.11,-1.79,.054,'Career Studio passage covered walkway Augustus John pub Peach Street'],
  ['Chadwick Building',206.9,123.6,3.05,.15,'left ramp'],

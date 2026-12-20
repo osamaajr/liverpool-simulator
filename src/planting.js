@@ -103,30 +103,34 @@ export function avenue(buildings,extra=[]){
 
 export function broadleafTrees(buildings,placements){
   const r=rng(420),wood=[],crowns=[];
-  for(const [x,z,s,narrow] of placements){
-    const trunk=new T.CylinderGeometry(.09,.188,4.32,9).translate(x,2.16,z);
+  for(const [x,z,s,narrow,airy] of placements){
+    const trunk=new T.CylinderGeometry(airy ? .062 : .09,airy ? .121 : .188,4.32,9).translate(x,2.16,z);
     wood.push(trunk);
     const ring=[[-.14,-.14],[.14,-.14],[.14,.14],[-.14,.14]].map(([dx,dz])=>[x+dx,z+dz]);
     buildings.grid.add({rings:[ring],base:0,top:4.4},x-.2,z-.2,x+.2,z+.2);
-    for(let j=0;j<8;j++){
+    // Smaller branch-end clusters leave daylight through young street trees.
+    if(airy)wood.push(new T.CylinderGeometry(.024,.068,2.3,7).translate(x,5.45,z));
+    const clusters=airy?19:8;
+    for(let j=0;j<clusters;j++){
       const a=j*2.4+x,h=(4.8+r()*1.9)*s,span=(j===7?0:1+r()*.76)*s;
       // Young street trees have high, upright crowns over the shop signs.
-      const reach=narrow?span*.57:span;
-      const X=x+Math.sin(a)*reach,Z=z+Math.cos(a)*reach,Y=narrow?5.12+j*.41*s:(j===7?7*s:h);
-      const start=new T.Vector3(x,2.68+r(),z),end=new T.Vector3(X,Y,Z);
+      const reach=airy?(1.91-j*.077)*s*(.78+r()*.5):narrow?span*.57:span;
+      const X=x+Math.sin(a)*reach,Z=z+Math.cos(a)*reach,Y=airy?4.15+j*.258*s:narrow?5.12+j*.41*s:(j===7?7*s:h);
+      const start=new T.Vector3(x,airy?2.94+j*.18:2.68+r(),z),end=new T.Vector3(X,Y,Z);
       const delta=end.clone().sub(start);
-      wood.push(new T.CylinderGeometry(.034,.094,delta.length(),6)
+      wood.push(new T.CylinderGeometry(airy ? .019 : .034,airy ? .057 : .094,delta.length(),6)
         .applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize()))
         .translate(...start.lerp(end,.5).toArray()));
-      const radius=(1.2+r()*.71)*s;
+      const radius=airy?(.64+r()*.54)*s:(1.2+r()*.71)*s;
       const blob=new T.SphereGeometry(radius,10,7),p=blob.attributes.position;
-      const lum=.63+.53*r();
+      const lum=airy?1.52+.88*r():.63+.53*r();
       vertexColors(blob,(u,v,w,i)=>{
-        const k=.98+.126*Math.sin(u*12+v*11-w*18);
+        const k=.98+(airy ? .245 : .126)*Math.sin(u*12+v*11-w*18);
         p.setXYZ(i,u*k,v*k*1.14,w*k);
         return new T.Color(0xdbeabe).multiplyScalar((.74+v*.32)*lum);
       });
-      if(narrow)blob.scale(.75,1.12,.75);
+      if(airy)blob.scale(1.13,.76,1.13);
+      else if(narrow)blob.scale(.75,1.12,.75);
       crowns.push(blob.translate(X,Y,Z));
     }
   }

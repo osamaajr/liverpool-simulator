@@ -1,3 +1,4 @@
+import {guildRamp,guildTerrace} from './guild-walk.js';
 import {place,universityPlace} from './university-place.js';
 import {court,reception as west,tower,brewOutline,shopDepth,ramp} from './mount-pleasant.js';
 import {universitySquare} from './university-square.js';
@@ -29,7 +30,7 @@ export default function guild(T,buildings){
   const masonry=0xa45e49,darkBrick=0x864636,soot=0x6d3b33,cream=0xe7dcc6,
     stone=0xbeb19d,ivory=0xf5f2e8,shadow=0x65584d,iron=0x24282b,steel=0x989fa1,black=0x131e27;
   const {root,matrix,orient,local,finish,solid,box,piece,face,full,overhang,contact,
-    glass,label,rod,post,ellipse,arc,obstacle,profile}=exterior(T,buildings,materials);
+    glass,label,rod,post,ellipse,arc,obstacle,profile,slab}=exterior(T,buildings,materials);
   const v=new T.Vector3();
   const floors=[];
   function landing(x,z,w,d,h,slope=0){
@@ -673,13 +674,28 @@ export default function guild(T,buildings){
       }
     }
     const rise=1.28;
-    box(-4.88,rise/2,.47,10.24,rise,5.06,stone);
-    landing(-4.88,.47,10.24,5.06,rise);
-    stairs(-3.84,3,7.68,rise,8,.32);
+    const steps=1.75;
+    box(-5,rise/2,-.155,10,rise,3.81,stone);
+    landing(-5,-.155,10,3.81,rise);
+    stairs(-3.84,steps,7.68,rise,8,.32);
     for(const x of [-7.61,-5.09,-2.57,-.05]){
-      rail(x,2.82,x,5.64,rise,.04,.93,steel,1.5);
-      rail(x,2.16,x,2.82,rise,rise,.93,steel);
+      const start=x===-.05?2.32:steps;
+      rail(x,start,x,4.31,rise-(start-steps)*.5,.04,.93,steel,1.5);
+      if(x!==-.05)rod(x,rise+.93,steps,x,rise+.62,steps,.032,steel);
     }
+    // Join the high landing to the ramp without a gap at the last rail.
+    box(-.059,rise/2,2.035,.118,rise,.57,stone);
+    landing(-.059,2.035,.118,.57,rise);
+    rod(-.05,rise+.65,2.32,0,rise+.98,2.32,.033,steel);
+    // The timber sign folds back towards the doors alongside the stairs.
+    box(-7.864,2.2,2.57,.258,4.4,2.31,0xd09c68,timber);
+    obstacle(-7.864,2.57,.258,2.31,4.4);
+    box(-8.94,rise/2,2.64,2.12,rise,1.78,stone);
+    landing(-8.94,2.64,2.12,1.78,rise);
+    slab([[-11.04,2.78],[-10,3.44],[-7.87,3.44],[-7.87,3.69],[-11,4.74]],rise,rise,0x8f694b);
+    box(-10.5,.64,3.08,1.15,rise,.58,0xa46a4d,timber);
+    rail(-11.04,2.78,-10.96,4.68,rise,rise,1.06,steel,1.2);
+    local(-11.04,2.78,-1.529,()=>glass(.95,1.81,0,1.83,.91));
     box(-5.01,2.91,-1.91,9.98,3.26,.32,0x805837,timber);
     box(-4.14,2.88,-1.704,6.79,3.18,.13,black);
     for(let j=0;j<6;j++){
@@ -692,30 +708,33 @@ export default function guild(T,buildings){
     }
     obstacle(-5,-1.79,10,.49,4.57);
     box(-4.53,4.67,.969,13.72,.58,6.23,0xbec4ca);
+    box(-16,2.56,-1.98,5.94,2.55,.2,iron);
+    for(let j=0;j<5;j++){
+      const x=-18.36+j*1.18;
+      face(x,2.55,-1.868,1.10,2.36,art.glass);
+      box(x-.57,2.55,-1.84,.054,2.5,.1,steel);
+    }
+    box(-21.1,2.55,-1.961,2.4,2.54,.21,0x354558);
+    for(const x of [-21.69,-20.51])box(x,2.45,-1.83,.033,.5,.072,steel);
     box(-4.53,4.38,.969,13.78,.082,6.29,cream);
     for(let i=0;i<9;i++)box(-10.95+i*1.56,4.67,4.09,.018,.55,.024,steel);
     overhang(-4.08,4.34,-1.49,7.04,2.89);
     contact(-4.4,rise+.012,-1.64,8.7,4);
-    // The ramp descends north along the brick bays.
-    profile([[0,0],[15.9,0],[0,rise]],.29,2.71,stone);
-    landing(7.95,1.645,15.9,2.71,rise/2,-rise/15.9);
-    for(const z of [.36,2.93])rail(0,z,15.9,z,rise,0,.98,steel,1.82);
-    for(let i=0;i<8;i++){
-      const y=i*.15;
-      box(1.52,y+.076,3.04,3,.141,.138,0xb08a56);
-    }
-    // Raised cycle deck and planted timber retaining wall.
-    box(-18.72,.64,.04,17.5,1.28,4.25,0xb89464,timber);
-    landing(-18.72,.04,17.5,4.25,rise);
-    rail(-27.46,2.12,-10,2.12,rise,rise,1.06,steel,1.59);
-    for(let j=0;j<11;j++)glass(-26.67+j*1.587,1.82,2.11,1.51,.91);
-    const leaf=new T.IcosahedronGeometry(1,0);
-    for(let i=0;i<40;i++)for(let j=0;j<3;j++){
-      const x=-27.13+i*.427,y=.31+j*.337;
-      box(x,y,2.23,.413,.237,.22,0x392f21);
-      solid(leaf,x,y+.11,2.34,.21+rand()*.16,.12+rand()*.16,.21,rand()>.5?0x526b28:0x849442);
-    }
-    obstacle(-18.72,.04,17.5,4.25,rise);
+    const inv=matrix.clone().invert(),surfaces=[];
+    floors.push((x,z)=>{
+      v.set(x,0,z).applyMatrix4(inv);
+      if(v.x < -37 || v.x>15 || v.z < -2.1 || v.z>4.4)return 0;
+      for(const height of surfaces){
+        const h=height(v.x,v.z);
+        if(h)return h;
+      }
+      return 0;
+    });
+    surfaces.push((x,z)=>x>=-11&&x<=-7.87&&z>=2.78&&z<=4.74-(x+11)*.335?rise:0);
+    const walk={box,profile,slab,landing,rail,rod,post,obstacle,solid,local,glass,stairs,
+      addFloor:f=>surfaces.push(f),timber};
+    guildRamp(walk,rise);
+    guildTerrace(T,walk,rise);
     finish('Guild · University Place entrance');
   }
   function rear(){
