@@ -1,9 +1,10 @@
+import {cedarBoundary} from './ashton-plan.js';
 import {line} from './exterior.js';
 
 const iron=0x212930,pewter=0x41464b,ivory=0xf4eadc,silver=0xdadbd7,blue=0x132e77;
 
 export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
-  const {m,mat,at,ground,apron}=district;
+  const {m,mat,at,ground,apron,patch}=district;
   const {matrix,solid,slab,box,post,rod,face,glass,obstacle,overhang}=m;
   const sheet=new T.PlaneGeometry(),horizontal=new T.PlaneGeometry().rotateX(-Math.PI/2);
   const {art,print,pavers}=signs;
@@ -186,16 +187,23 @@ export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
   const low=x=>level(x,3.348)+.034;
   apron(doors,base,.08,9.29,.042,3.348,.019,.019,low(.08),low(9.29),0xeed4c5,pavers);
   const border=(x,z)=>level(x,z)+.034;
-  const xs=[-2.68,.08,2.12,4.41,6.63,9.29,11.56,13.6];
-  const edgeZ=x=>8.39-Math.max(0,x-9.29)*.681-Math.max(0,-x)*.345;
-  for(let i=0;i<xs.length-1;i++){
-    const a=xs[i],b=xs[i+1];
-    if(!i||a>=9.29)
-      apron(doors,base,a,b,.042,3.348,a===9.29?.019:border(a,.042),b===.08?.019:border(b,.042),low(a),low(b),0xeed4c5,pavers);
-    apron(doors,base,a,b,3.348,4.66,low(a),low(b),border(a,4.66),border(b,4.66),0xffecda,pavers);
-    const A=edgeZ(a),B=edgeZ(b);
-    apron(doors,base,a,b,4.66,A,border(a,4.66),border(b,4.66),border(a,A),border(b,B),0xfff0e2,pavers,B);
-    apron(doors,base,a,b,A,A+.12,border(a,A),border(b,B),border(a,A+.12),border(b,B+.12),0x99806e,undefined,B+.12,B);
+  const pave=(points,tint)=>patch(doors,base,points.map(([x,z,y=border(x,z)])=>[x,z,y]),tint,pavers);
+  // Keep the existing ramp level at the doors. Extend the brickwork to
+  // the service lane on the left and right up to the octagonal stair.
+  pave([[-.09,.042],[-2.73,3.348],[.08,3.348],[.08,.042,.019]],0xeed4c5);
+  pave([[9.29,.042,.019],[9.29,3.348],[17.02,3.348],[17.02,.042]],0xeed4c5);
+  const boundary=cedarBoundary(doors);
+  const leftEdge=-3.52,rightEdge=17.74;
+  pave([[-2.73,3.348],[leftEdge,4.66],[.08,4.66],[.08,3.348]],0xffecda);
+  pave([[.08,3.348],[.08,4.66],[9.29,4.66],[9.29,3.348]],0xffecda);
+  pave([[9.29,3.348],[9.29,4.66],[rightEdge,4.66],[17.02,3.348]],0xffecda);
+  // The last row terminates exactly on the back of the kerb. Interpolate
+  // the inner row to keep each quad convex through both tapered ends.
+  const first=boundary[0][0],span=boundary.at(-1)[0]-first;
+  const inner=x=>[leftEdge+(rightEdge-leftEdge)*(x-first)/span,4.66];
+  for(let i=1;i<boundary.length;i++){
+    const a=boundary[i-1],b=boundary[i];
+    pave([inner(a[0]),a,b,inner(b[0])],0xfff0e2);
   }
   // Place the mat on the same sloping triangle as the tactile threshold.
   const slope=(low(9.29)-.019)/(3.348-.042);
@@ -219,12 +227,19 @@ export function cedarEntrance(T,district,signs,{west,east,doors,base,r}){
   for(let i=0;i<points.count;i++)if(points.getY(i)>0)
     points.setY(i,points.getY(i)-points.getZ(i)*.578);
   cap.computeVertexNormals();
-  for(const x of [-1.96,.77,2.26,7.26,8.93,10.60,12.27]){
-    const z=5.42,y=border(x,z);
+  const top=new T.CircleGeometry(.094,12).rotateX(-Math.PI/2);
+  const v=top.attributes.position;
+  for(let j=0;j<v.count;j++)v.setY(j,-v.getZ(j)*.578);
+  top.computeVertexNormals();
+  // Three posts follow the side lane, then the row turns across the plaza.
+  for(const [x,z] of [[-1.96,4.97],[-1.94,6.13],[-1.84,7.29],[-.09,6.58],[2.26,5.42],
+    [6.77,5.1],[8.74,4.85],[10.71,4.59],[12.68,4.34],[14.65,4.09]]){
+    const y=border(x,z);
     post(x,y+.418,z,.093,.846,iron);
     post(x,y+.026,z,.115,.044,pewter);
     m.contact(x,y+.019,z,.156,.38);
     solid(cap,x,y+.89,z,1,1,1,0x303842);
+    solid(top,x,y+.95,z,1,1,1,0xabadab);
     obstacle(x,z,.19,.19,base+y+.97,base+y-.22);
   }
 
