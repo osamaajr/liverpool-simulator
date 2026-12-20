@@ -21,7 +21,7 @@ Use a different server port for each checkout.
 
 ## Verification
 
-Use Node 22 and Python 3.12. Install dependencies once per checkout.
+Use Node 22.15 or newer and Python 3.12. Install dependencies once per checkout.
 
 ```sh
 npm ci
