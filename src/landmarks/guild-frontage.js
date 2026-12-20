@@ -166,11 +166,11 @@ function approach(T,m,materials,rail){
   flight(mainSteps.left,mainSteps.right,mainSteps.start,false,mainSteps.run);
   tactile(5.02,12.4,3.32,.023);tactile(5.02,12.4,1.842,floor);
   for(const x of [4.99,7.45,9.95,12.43]){
-    const start=x===12.43?2.57:2.04;
+    const start=x===12.43?2.57:2.26;
     stoneRail(x,start,x,3.25,floor,0);
     stoneRail(x,3.25,x,3.53,0,0);
   }
-  stoneRail(4.99,.34,4.99,2.04,0,0);
+  stoneRail(4.99,.34,4.99,2.26,0,0);
   // One continuous accessible descent southwards, beside a planting bed.
   const {head,foot,inner,outer}=ramp;
   function slope(a,b,ya,yb,z,w){
@@ -251,7 +251,8 @@ function approach(T,m,materials,rail){
 
 // The pub is on the high side of the approach. Both sets of glazed doors
 // are open, with the seating and bar visible through the fixed panes.
-function sphinx(T,m,{art,timber,lights}){
+function sphinx(T,m,materials){
+  const {art,timber,lights}=materials;
   const {box,local,face,glass,rod,post,piece,obstacle,contact,finish,sit}=m;
   const {door,start,end}=pub;
   const pitch=1.5,wood=0xd19865,leather=0x292b30;
@@ -260,6 +261,7 @@ function sphinx(T,m,{art,timber,lights}){
   for(let i=0;i<16;i++)box(45+i,.028,-4.98,.014,.006,9.65,0x736c64);
   box(52.49,3.168,-4.98,16.19,.263,10.37,0x594133);
   box(52.49,1.52,-9.96,16.21,3.071,.24,0x4e3b33);
+  box(reception.len-.02,1.47,-5.05,.142,3.37,10.2,brick,materials.brick);
   for(const x of [44.58,60.46]){
     box(x,1.58,-4.92,.339,3.39,9.97,0xb1a99e);
     box(x,1.148,-4.96,.401,1.12,9.44,0x195644);

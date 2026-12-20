@@ -29,8 +29,26 @@ export function sportsGround(T,buildings){
   }
   orient(hub);
   // Enclosed link fits between the two surveyed building outlines.
-  box(26.32,4.3,-26.3,6.32,8.6,52.85,0x473e39);
-  obstacle(26.32,-26.3,6.32,52.85,8.6);
+  // The west end steps back behind the Sphinx lightwell. Its glazed
+  // ground floor and enclosed upper walkway line up with the pub fascia.
+  const back=-51.15;
+  box(26.32,4.3,(back+.125)/2,6.32,8.6,.125-back,0x473e39);
+  obstacle(26.32,(back+.125)/2,6.32,.125-back,8.6);
+  local(26.32,back,Math.PI,()=>{
+    box(0,3.45,.18,6.46,.829,.48,0xb2b2ae);
+    box(0,7.95,.054,6.39,1.318,.16,0x384149);
+    for(const [y,h] of [[1.506,2.95],[5.54,3.26]]){
+      for(let j=-2;j<=2;j++){
+        const x=j*1.255;
+        box(x,y,.052,1.244,h,.13,j%2?0x35434a:0x405461);
+        solid(sheet,x,y,.128,1.176,h-.092,1,0xacc2ce,pane);
+        box(x-.61,y,.143,.067,h,.107,dark);
+        box(x,y+.692,.141,1.24,.064,.111,dark);
+      }
+      box(0,y+h/2,.116,6.34,.088,.16,dark);
+    }
+    box(0,8.599,.061,6.49,.109,.348,metal);
+  });
   box(26.32,4.45,.41,6.35,.38,2.2,0x706059);
   for(let i=0;i<4;i++)box(24.05+1.5*i,2,.22,1.44,4,.21,0x304450);
   box(11.79,.66,1.18,23.58,1.32,2.42,wood);

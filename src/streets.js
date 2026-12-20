@@ -16,7 +16,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng} from './geom.js';
 import {squareGreen} from './landmarks/university-square.js';
 import {guildId,guildFootprint} from './landmarks/guild.js';
-import {court,reception,street as streetPath,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
+import {court,reception,guildLocation,street as streetPath,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
 import {pleasantArt} from './landmarks/pleasant-art.js';
 import {surface} from './garden.js';
 
@@ -69,6 +69,8 @@ export function openPassages(data){
     paths:[...data.paths.flatMap(ashtonPaths),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
+  const guild=guildLocation(x,z);
+  if(guild)return guild;
   if(x>180&&x<260&&z>111&&z<380){
     const t=station(x,z),u=offset(x,z);
     if(t>192&&t<205)return 'Oxford Street';
