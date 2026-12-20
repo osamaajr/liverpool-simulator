@@ -1,7 +1,38 @@
 import {exterior,line} from './exterior.js';
 import {foundation,first,last,bays,bend,curve,doorstep,nose,treads,wellDepth} from './mount-pleasant.js';
+import {rng} from '../geom.js';
+import {surfaces} from './surfaces.js';
 import {campusArt} from './campus-art.js';
 import {pleasantArt} from './pleasant-art.js';
+
+// The Brownlow Hill gateway is a single slab. Keep the wordmark, dotted
+// motif and small inscription on one opaque face so they mipmap together.
+function quarterStone(T){
+  const {canvas,texture}=surfaces(T),g=canvas(1024,640),random=rng(150);
+  g.fillStyle='#ddd7c5';
+  g.fillRect(0,0,1024,640);
+  for(let i=0;i<48000;i++){
+    g.fillStyle=i%3?'#72695927':'#fffff870';
+    g.fillRect(random()*1024,random()*640,1+random()*2,1+random()*2);
+  }
+  g.fillStyle='#232222';
+  for(let i=0;i<80;i++){
+    const t=i*2.4,r=14*Math.sqrt(i);
+    g.beginPath();
+    g.arc(185+Math.cos(t)*r,310+Math.sin(t)*r,3+i*.039,0,2*Math.PI);
+    g.fill();
+  }
+  g.textBaseline='middle';
+  g.font='bold 126px Georgia, serif';
+  g.fillText('Knowledge',350,251,634);
+  g.fillText('Quarter',350,361,473);
+  g.font='bold 58px Georgia, serif';
+  g.fillText('Liverpool',351,446);
+  g.fillStyle='#534f49';
+  g.font='49px Georgia, serif';
+  g.fillText('Where great discoveries are made',61,540,902);
+  return new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
+}
 
 export function foundationBuilding(T,buildings){
   const materials=pleasantArt(T),{art,brick,ashlar,mirror}=materials;
@@ -185,16 +216,31 @@ export function foundationBuilding(T,buildings){
     for(const t of [-1,1])rod(3.849+2.095*t,3.657,2.171,3.849+2.095*t,4.508,.114,.031,steel);
     box(-.237,10.733,-1.13,.63,21.461,2.328,wall,ashlar);
   });
-  // The end monument stands on the planter, parallel with the kerb.
-  // Keep the tactile apron clear where the crossing meets the glass corner.
+  // Continue the two granite courses from the shops up to the crossing.
+  // The sign cuts diagonally across the end of the bed, facing the junction.
   local(76.44,-5.686,pi+.028,()=>{
-    box(2.2,.326,0,4.4,.64,1.78,0xbba495,ashlar);
-    box(2.2,.67,0,4.4,.094,1.85,0xa69989);
-    box(2.2,.94,.261,4.2,.465,.954,0x8f976d,campusArt(T).shrub);
-    box(2.2,1.288,-.434,4.36,1.16,.226,wall,ashlar);
-    label('Knowledge',2.2,1.515,-.303,3.158,.404,ink);
-    label('Quarter',2.556,1.086,-.303,2.431,.4,ink);
-    obstacle(2.2,0,4.4,1.85,1.87);
+    box(2.2,.34,0,4.4,.68,1.74,0x756761);
+    for(let j=0;j<2;j++)for(let i=0;i<5;i++)
+      box(.44+i*.88,.188+j*.301,0,.867,.289,1.78,(i+j)%2?0xbda599:0xc2a795);
+    box(2.2,.671,0,4.4,.096,1.85,0x9d9282);
+    box(2.2,.719,0,4.22,.019,1.56,0x483a27);
+    local(1.32,0,-.79,()=>{
+      box(0,1.38,0,2.08,1.32,.17,0xd8d2c1);
+      solid(sheet,0,1.38,.088,2.08,1.32,1,0xffffff,quarterStone(T),[0,0,1,1]);
+    });
+    const shrub=campusArt(T).shrub,bush=new T.SphereGeometry(1,12,8);
+    const random=rng(741);
+    // Keep all tall growth behind the slab. The exposed triangle at the
+    // crossing has ankle-high plants below even the small inscription.
+    for(const side of [-1,1])for(let x=side<0?1.55:2.42;x<4.4;x+=.48){
+      solid(bush,x,1.02,side*.36,.48,.49+random()*.15,.45,0x91af83,shrub);
+    }
+    for(let i=0;i<50;i++){
+      const x=.15+random()*1.48,z=.08+random()*.55;
+      if(x>z+1)continue;
+      solid(bush,x,.75,z,.16,.05+random()*.049,.14,i%2?0xa4c981:0x86ae61,shrub);
+    }
+    obstacle(2.2,0,4.4,1.85,2.04);
   });
   finish('Foundation Building · ashlar spine, rear stair and Brownlow return');
   // Enclosed lower service court with an open flight from the Hart side.
