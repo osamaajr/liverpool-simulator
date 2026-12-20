@@ -99,9 +99,9 @@ From **Architecture garden**, cross the [open lawn](Architecture%20Garden.jpg) t
 
 ## Liverpool School of Architecture
 
-Search **School of Architecture** on the map to face the [new entrance](LSA%20Entrance.jpg) from the Sports Centre. Walk under the projecting studio beside the LSA lettering. The glass doors sit back between the new wing and the [Leverhulme Building](LSA%20Leverhulme.jpg).
+Search **School of Architecture** on the map to face the [new entrance](LSA%20Entrance.jpg) from the Sports Centre. Look up at the [studio windows](LSA%20Studio.jpg) to see the desks behind the timber fins. Walk past the LSA lettering to the [recessed doors](LSA%20Doors.jpg) between the new wing and the [Leverhulme Building](LSA%20Leverhulme.jpg).
 
-Choose **Architecture · north lawn** to see the [gallery terrace](LSA%20North%20Terrace.jpg), then follow the path around the [west corner](LSA%20Corner.jpg). **Architecture · Abercromby Square** takes you to the Georgian frontage.
+Choose **Architecture · north lawn** and walk under the [gallery terrace](LSA%20North%20Terrace.jpg). Look through the glass for [student models and the red stair](LSA%20Exhibition.jpg), then follow the path around the [west corner](LSA%20Corner.jpg). **Architecture · Abercromby Square** takes you to the Georgian frontage.
 
 [View the school from above](LSA%20Aerial.jpg) to compare the [folded roof](LSA%20Roof.jpg) with the [older gallery rooflight](LSA%20Rooflight.jpg).
 
