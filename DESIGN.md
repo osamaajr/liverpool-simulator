@@ -198,6 +198,14 @@ Two 1600 × 900 headless Chrome runs per build in the order original, updated, u
 
 The third build retains the Quad and Victoria Building. It adds glazing set back into the engineering entrances, transoms, door pulls, vestibules, masonry returns, lighting and entry signs. The street frontage has raised planted beds, seats, window displays and a cashpoint. The Brownlow Hill passage, Ashton arch and Mathematics undercroft are traversable. Doors in teaching buildings are scenery.
 
+### Dover Street and the Waterhouse courts
+
+Open the map with **M** and search for **Dover Street** to [look west from Ashton Street](Dover%20Street%20West.jpg). **Waterhouse Buildings** takes you to [the arches of Block B](Waterhouse%20Buildings.jpg). Follow the stone base towards Block C to reach the Digital Innovation Facility opposite.
+
+The [April 2024 view of the three wards](https://commons.wikimedia.org/wiki/File:University_of_Liverpool_Waterhouse_Buildings_A,_B_and_C,_Dover_Street,_Liverpool_%28April_2024%29.jpg) and [Dover Street photographs](https://commons.wikimedia.org/wiki/Category:Dover_Street,_Liverpool) guided the terracotta trim, slate roofs and railings. The two courtyards have different entrances. [Iron gates between A and B](https://commons.wikimedia.org/wiki/File:Between_blocks_A_%26_B,_Waterhouse_Building.jpg) open onto a parking court. [Low brick walls between B and C](https://commons.wikimedia.org/wiki/File:Between_blocks_B_%26_C,_Waterhouse_Building.jpg) frame the [tree-lined drive](Waterhouse%20Courts.jpg).
+
+[Esri aerial imagery](https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=-2.96765,53.40728&level=19) helped align the kerbs and parking rows. The [University’s photographs](https://www.liverpool.ac.uk/institute-of-digital-engineering-autonomous-systems/facilities/) informed the brick fins and recessed glass entrance opposite Block C. The three marked bays follow the [AccessAble parking guide](https://www.accessable.co.uk/university-of-liverpool/access-guides/digital-innovation-facility). Building heights, street furniture positions and the mix of parked cars are estimates.
+
 ### Visual references by district
 
 The images below guided the modelling. The building surfaces, glazing, signs and greenery are generated in code. Where only a front view was available, sides and rear elevations were inferred from the footprint and nearby architecture.
