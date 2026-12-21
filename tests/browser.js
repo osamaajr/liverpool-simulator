@@ -48,6 +48,37 @@ try {
   await page.fill('#search', 'calisthenics');
   await page.keyboard.press('Enter');
   await checkLocation(100.52,213.81,.5);
+  // Walk the ward drives, both pavements and the approaches to the DIF
+  // and Quadrangle in both directions with the real player collider.
+  const blockedDoverRoutes=await page.evaluate(()=>{
+    const p=window.toolkit.player,blocked=[];
+    const key=type=>dispatchEvent(new KeyboardEvent(type,{code:'KeyW'}));
+    const along=(x,d=0)=>[x,-83.65+.089*x+d];
+    const routes=[
+      [along(32),along(-102)],
+      [along(-16,-4.38),along(5,-4.38)],
+      [along(-51,-4.18),along(-32,-4.18)],
+      [along(-82,-3.95),along(-71,-3.95)],
+      [along(11.4),[14.45,-121.57]],
+      [along(-21.6),[-17.9,-130.59]],
+      [along(-61.6),[-57.9,-134.13]],
+      [along(25,8.76),along(-23,8.76)],
+      [along(-77.96),[-78.73,-81.98]],
+      [along(-73.8,8.35),along(-55,8.35)],
+      [along(-81,8.2),along(-56,8.2)],
+      [[-40,-77],[-37.3,-46]]
+    ];
+    for(const [a,b] of routes)for(const [from,to] of [[a,b],[b,a]]){
+      const dx=to[0]-from[0],dz=to[1]-from[1];
+      p.go(...from);p.look(Math.atan2(-dx,-dz),0);
+      key('keydown');
+      for(let i=0;i<Math.round(60*Math.hypot(dx,dz)/3.45);i++)p.update(1/60);
+      key('keyup');
+      if(Math.hypot(p.pos.x-to[0],p.pos.z-to[1])>.095)blocked.push({from,to,x:p.pos.x,z:p.pos.z});
+    }
+    return blocked;
+  });
+  assert.deepEqual(blockedDoverRoutes,[]);
   const gym=await page.evaluate(()=>{
     const p=window.toolkit.player;
     const key=(code,type='keydown')=>dispatchEvent(new KeyboardEvent(type,{code}));
