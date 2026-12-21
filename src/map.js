@@ -1,3 +1,5 @@
+import {courtMap} from './landmarks/waterhouse-plan.js';
+import {doverMap} from './landmarks/dover-plan.js';
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
 import {plaza as library,westRoute,northRoute,libraryName} from './landmarks/library-walk.js';
@@ -13,8 +15,10 @@ export const stops=[
  ['Brownlow Hill',9,56,pi-.75,.02,'shops'],
  ['Harold Cohen Library',57.52,-27.535,-1.4923,.213,'Ashton Street HCL'],
  ['Guild of Students',63,63,3.61,.322,'Reilly Building Gilmour Hall'],
- ['Digital Innovation Facility',-94,-92,pi+.48,.19,'DIF digital engineering 817'],
- ['Waterhouse Buildings',-57,-108,.22,.13],
+ ['Digital Innovation Facility',-78.11,-91.44,pi-.089,.16,'DIF digital engineering 817'],
+ ['Waterhouse Buildings',-45.34,-85.07,-.21,.32,'Waterhouse Buildings Dover Street Royal Infirmary block B'],
+ ['Waterhouse · Block A',-7.08,-82.26,-.248,.29,'Waterhouse Building A Dover Street'],
+ ['Waterhouse · Block C',-83.08,-88.86,-.247,.36,'Waterhouse Building C Dover Street'],
  ['Foresight Centre',-41,-239,3.35,.16],
  ['Sherrington Lecture Theatres',43,-188.7,-2.02,.24,'Sherrington Building 311b Lecture Theatre 1 and 2 SLT Ashton Street'],
  ['Royal Liverpool Hospital',233,-169,-.7,.26,'clinical'],
@@ -47,7 +51,9 @@ export const more=[
  ['Basketball and table tennis',82,308,.66,.04,'sport hoops ping pong'],
  ['Energy Centre',53.66,-84.72,1.01,.174,'415 Energy Centre 1 CHP Combined Heat and Power Plant Dover Street'],
  ['Victorian Boiler House',53.78,-127.15,.896,.205,'357 Energy Centre 2 former Royal Infirmary chapel'],
- ['Dover Street',42.41,-81.36,1.485,.055,'Ashton Street Waterhouse'],
+ ['Dover Street',46.52,-86.19,1.269,.055,'Ashton Street Waterhouse Energy Centre junction'],
+ ['Dover Street · crossing',53.12,-74.23,.55,.042,'George Holt Ashton Street zebra crossing'],
+ ['George Holt · Dover Street',43.2,-66.71,1.911,.172,'service lane Johnston Building rear'],
  ['School of Medicine',45.26,-186.94,1.328,.158,'Cedar House 360 Ashton Street MBChB Liverpool School of Medicine Medical Pioneers'],
  ['Sherrington · Medical School',44.8,-160.2,-1.125,.176,'311a Ashton Street Sherrington reception'],
  ['Nuffield Wing',124.97,-64.86,.076,.111,'Sherrington 311d'],
@@ -141,6 +147,7 @@ function plan(data){
   data.areas.filter(a=>['park','grass','wood','pitch'].includes(a.k)).forEach(a=>polygon(a,'#88ad83'));
   g.lineJoin=g.lineCap='round';
   for(const p of data.paths){g.beginPath();line(p.p);g.strokeStyle=p.k==='road'?'#fffffb':'#fffdf1';g.lineWidth=p.w;g.stroke()}
+  for(const [ring,col] of [...doverMap,...courtMap])polygon({rings:[ring.flat()]},col);
   gymPads.forEach((pad,i)=>polygon(pad,i===3?'#c19748':'#3e6a61'));
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);

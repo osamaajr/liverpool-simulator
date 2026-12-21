@@ -1,3 +1,6 @@
+import {courtTrees} from './waterhouse-plan.js';
+import {doverStreet} from './dover-street.js';
+import {tangent,trees} from './dover-plan.js';
 // Follows the two mapped bends in Ashton Street from the top of the
 // pedestrian precinct to Pembroke Place. Distances are in world metres.
 import {line,exterior} from './exterior.js';
@@ -6,7 +9,7 @@ import {surfaces} from './surfaces.js';
 import {rng} from '../geom.js';
 
 export const roadsideTrees=[
-  53.4,-64.3,61.61,-69.31,48.1,-74.17,41.3,-87.1,33.75,-86.58,26.04,-87.66,
+  ...trees.flat(),...courtTrees.flat(),
   44.18,-94.27,44.74,-107.39,44.53,-119.91,41.24,-127.14,
   42.81,-154.36,41.96,-170.93,54.3,-215.72,73.15,-215.31,90.65,-209.85
 ];
@@ -45,7 +48,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     for(let t=a+.7;t<b;t+=.94)stripe(path(t,3.44),path(t,3.625),.012,grey,.039);
   }
   const main=ashtonRoad,end=line([45.9,-209.2],[46.6,-230.5]);
-  for(const [side,runs] of [[-1,[[4,46.2],[52,97.24],[106.04,main.len]]],[1,[[0,7],[72,101],[107,main.len]]]]){
+  for(const [side,runs] of [[-1,[[tangent,46.2],[52,97.24],[106.04,main.len]]],[1,[[0,7],[72,101],[107,main.len]]]]){
     for(const [a,b] of runs)kerb(main,a,b,side);
     kerb(end,0,15.52,side);
   }
@@ -56,9 +59,8 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     const arc=cedarBend(d);
     for(let i=1;i<arc.length;i++)stripe(arc[i-1],arc[i],width,col,h);
   }
-  // A zebra across the end of Dover Street and another between 360
-  // and the two lecture rooms. The raised paving stops at the kerbs.
-  for(const [x,z,yaw,d] of [[51.42,-82.74,-1.14,5.74],[47.8,-186.95,angle,7.04]]){
+  // Sherrington crossing. The Dover crossing follows its curved kerbs.
+  for(const [x,z,yaw,d] of [[47.8,-186.95,angle,7.04]]){
     const lane=(u,v)=>[x+Math.cos(yaw)*u+Math.sin(yaw)*v,z-Math.sin(yaw)*u+Math.cos(yaw)*v];
     for(let j=-3;j<=3;j++)stripe(lane(j*d/7,-1.57),lane(j*d/7,1.57),d/14,white,.036);
     for(const s of [-1,1]){
@@ -75,6 +77,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
       for(let k=0;k<8;k++)stripe(lane(u-.37,k*.37-1.31),lane(u+.37,k*.37-1.31),.035,0x91634d,.033);
     }
   }
+  root.add(doverStreet(T,buildings,heightAt));
   // Diagonal parking alongside the laboratory windows. Keep the spaces
   // at the end clear for access to the entrance and cycle rails.
   const bay=(i,d)=>main.xy(9.56+i*3.04+d*.61,3.31+d);
@@ -127,14 +130,6 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     parked(...pos,angle+Math.atan(.61)+(j%3===1?pi:0),cars[j],j%3!==2);
   });
   finish('Ashton Street · parked cars',108);
-  for(const [j,x] of [-76,-73,-67,-64,-60].entries())
-    parked(x,-78.67+.088*x,-pi/2-.088+(j%2)*pi,cars[j+1],j%2===0);
-  for(let i=0;i<8;i++){
-    const x=-77.55+3*i,z=-78.67+.088*x;
-    stripe([x+.21,z-2.34],[x-.21,z+2.34],.078,white);
-  }
-  finish('Dover Street · parked cars',102);
-
   // Sherrington's inner court. Leave the eastern access road and the
   // turning heads at the end of the four mapped aisles unobstructed.
   const aisles=[[[81.3,-104.5],[110.2,-106.1]],[[80.6,-120.2],[109.2,-121.4]],
@@ -186,7 +181,8 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   for(const z of [-90,-112,-136,-165,-202,-213])lamp(axis(z)-3.82,z,angle);
   for(const z of [-113,-144,-162])lamp(121.72+.067*z,z,pi);
   lamp(52.88,-197.33,pi);lamp(61.03,-86.91,pi);
-  for(const x of [-101,-79,-56,-28,-2,19])lamp(x,-85.2+.087*x,pi/2,true);
+  // Heads reach over the carriageway from the back of the north kerb.
+  for(const x of [-87.3,-69.6,-54.8,-28,-2,19,36.72])lamp(x,-87.22+.089*x,-pi/2-.089,true);
   // Auto barrier across the vehicle lane. The footways remain open.
   model(45.9,-209.24,0,y=>{
     box(-2.32,.676,0,.51,1.36,.43,grey);

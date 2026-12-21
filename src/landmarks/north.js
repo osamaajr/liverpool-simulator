@@ -38,6 +38,14 @@ export default function north(T,data,buildings){
     bctx.fillStyle='#38271b44';bctx.fillRect(left,y*16+13,31,1.3);
     for(let j=0;j<19;j++)bctx.fillRect(left+random()*30,y*16+random()*15,1.3,1.3);
   }
+  // Slate courses on the infirmary roof follow the ridge on each pitch.
+  const tiles=canvas(512,512),slates=tiles.getContext('2d'),weather=rng(1890);
+  slates.fillStyle='#747b83';slates.fillRect(0,0,512,512);
+  for(let j=0;j<32;j++)for(let i=-1;i<16;i++){
+    const v=Math.round(181+74*weather());
+    slates.fillStyle='rgb('+[v-6,v,v+2]+')';
+    slates.fillRect(32*i+16*(j%2),16*j,31,15);
+  }
   const glass=canvas(1024,1024),c=glass.getContext('2d');
   for(let i=0;i<16;i++){
     c.save();c.translate(i%4*256,(i>>2)*256);
@@ -66,6 +74,7 @@ export default function north(T,data,buildings){
   let row=0;
   const mats={
     color:new T.MeshLambertMaterial({vertexColors:true}),
+    roof:new T.MeshLambertMaterial({vertexColors:true,map:texture(tiles,true)}),
     masonry:new T.MeshLambertMaterial({vertexColors:true,map:texture(bond,true)}),
     // The top two rows are the older sash and office lights. The bottom
     // two are the uninterrupted mirror glass on the newer wings.
@@ -90,6 +99,7 @@ export default function north(T,data,buildings){
       q.n.push(normal.x,normal.y,normal.z);
       q.rgb.push(color.r,color.g,color.b);
       if(kind==='masonry')q.uv.push((point.x+point.z)/4,point.y/2);
+      if(kind==='roof')q.uv.push((point.x+point.z)/5.8,point.y/3.26);
       if(kind==='window')q.uv.push((uvIndex%4+.018+uv.getX(i)*.964)/4,1-((uvIndex>>2)+.982-uv.getY(i)*.964)/4);
       if(kind==='signs')q.uv.push(uv.getX(i),1-(uvIndex+1-uv.getY(i))/64);
     }
@@ -217,59 +227,158 @@ export default function north(T,data,buildings){
     box(x,y-h/2-.12,z,w+.43,.145,.32,t);
   }
 
-  // The former Royal Infirmary's three open loggias on Dover Street.
-  function arcade(x,base,w,h,count,central){
-    const r=central?w*.257:w/count*.5;
-    const sizes=central?[(w-2*r)/4,r,(w-2*r)/4]:Array(count).fill(r);
+  // The Dover ends of the old infirmary have two open loggias. On the
+  // lower one only the middle three arches share stone columns.
+  const soot=0x64514a, moulding=0xb7583c, redClay=0x98462f,lead=0x9ba2a2;
+  const hood=new T.RingGeometry(.84,1,10,1,0,pi);
+  function arcade(x,base,w,top,upper){
+    const widths=upper?[.22,.56,.22]:[.22,.186,.188,.186,.22];
     let start=x-w/2;
-    for(const radius of sizes){
-      const cx=start+radius, spring=base+h-radius-.37;
-      const s=new T.Shape();s.moveTo(-radius,0);
-      for(let n=1;n<=14;n++){
-        const a=pi*(1-n/14);s.lineTo(radius*Math.cos(a),radius*Math.sin(a));
+    for(const [i,frac] of widths.entries()){
+      const middle=upper&&i===1;
+      const span=w*frac,cx=start+span/2,r=span/2-(middle?.26:.175);
+      const spring=top-(middle?.34:upper?1.76:.39)-r;
+      const sh=new T.Shape();
+      for(let n=0;n<=18;n++){
+        const a=pi*(1-n/18);
+        sh[n?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a));
       }
-      s.lineTo(radius,radius+.41);s.lineTo(-radius,radius+.41);s.closePath();
-      add(new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}),cx,spring,-.97,1,1,1,clay,'masonry');
+      sh.lineTo(span/2,0);sh.lineTo(span/2,top-spring+.04);
+      sh.lineTo(-span/2,top-spring+.04);sh.lineTo(-span/2,0);sh.closePath();
+      add(new T.ExtrudeGeometry(sh,{depth:.62,bevelEnabled:false}),cx,spring,-.59,1,1,1,soot,'masonry');
       for(const u of [-1,1]){
-        const px=cx+u*(radius-.09);
-        shaft(px,(spring+base)/2,-.21,.126,spring-base,0x813e31);
-        box(px,spring,-.18,.32,.21,.61,terra);
-        box(px,base+.23,-.18,.29,.52,.51,terra);
+        const px=cx+u*(r+.102),y=(spring+base)/2;
+        if(!upper&&(i===2||i===1&&u>0||i===3&&u<0)){
+          if(i===2){
+            const X=cx+u*(r+.175);
+            shaft(X,y,-.18,.139,spring-base,0xbcae98,12);
+            for(const [dy,rad] of [[-.1,.225],[-.25,.176],[base-spring+.86,.19]])
+              shaft(X,spring+dy,-.18,rad,.14,redClay);
+          }
+        }else{
+          wall(px,y,-.28,.233,spring-base,.62,soot);
+          box(px,spring,-.19,.31,.14,.61,moulding);
+          box(px,y,.049,.161,spring-base,.068,redClay);
+        }
       }
-      add(new T.TorusGeometry(radius,.1,5,15,pi),cx,spring,.024,1,1,1,terra);
-      arch(cx,spring,radius,.053,terra);
-      start+=2*radius;
+      const lip=middle?.215:.138;
+      add(new T.TorusGeometry(r+lip/2,lip*.54,6,20,pi),cx,spring,.046,1,1,1,moulding);
+      add(new T.TorusGeometry(r-.01,.048,5,20,pi),cx,spring,-.13,1,1,1,redClay);
+      start+=span;
     }
-    for(const y of [base,base+.84])box(x,y,-.16,w,.14,.49,terra);
-    for(let j=1;j<w/.263;j++)box(start-j*.263,base+.43,-.16,.105,.78,.18,0x9a472e);
+    for(const y of [base,base+.79])box(x,y,-.14,w+.08,.14,.53,moulding);
+    const n=Math.round(w/.27);
+    for(let j=1;j<n;j++)box(start-j*w/n,base+.405,-.11,.09,.75,.124,redClay);
+  }
+  // Two pitches, lead flashings, a louvred lantern and a needle finial.
+  const taper=new T.CylinderGeometry(.36,.7071,1,4).rotateY(pi/4);
+  function pavilion(x,w){
+    add(taper,x,16.03,-2.75,w,3.22,6.04,0x686c70,'roof');
+    add(taper,x,18.29,-2.75,w*.525,1.35,3.16,0x5c6269,'roof');
+    for(const [y,s,t] of [[14.44,1,moulding],[17.63,.54,lead],[18.98,.296,lead]])
+      box(x,y,-2.75,s*w+.11,.133,s*6.04+.12,t);
+    for(const s of [-1,1])shaft(x+s*.146*w,19.16,-2.75,.035,.48,lead);
+    box(x,19.4,-2.75,.68,.93,.67,0x343236);
+    for(let j=0;j<5;j++)box(x,19.03+.17*j,-2.75,.744,.043,.74,lead);
+    add(new T.ConeGeometry(.555,1.66,4).rotateY(pi/4),x,20.64,-2.75,1,1,1,lead);
+    shaft(x,21.49,-2.75,.028,.46,dark);
+  }
+  function plinth(x,w,h){
+    const rows=Math.round(h/.41),pitch=h/rows;
+    for(let j=0;j<rows;j++){
+      const n=Math.ceil(w/1.16),step=w/n;
+      for(let k=0;k<n+j%2;k++){
+        const a=Math.max(0,k-.5*(j%2)),b=Math.min(n,k+1-.5*(j%2));
+        box(x-w/2+(a+b)*step/2,(j+.5)*pitch,.164,(b-a)*step-.01,pitch-.012,.29,
+          [0x89796c,0xa39280,0x978a7c,0x9a8976,0x928375][(j*13+k*3+Math.floor(k/3))%5]);
+      }
+    }
+    box(x,h,.126,w+.07,.174,.52,redClay);
+    if(h>1.65)for(let j=0;j<w/2.41;j++)line(x-w/2+1.24+j*2.41,h-.66,.319,.118,.84,0x342b27);
+  }
+  function pavilionWall(x,w,h){
+    plinth(x,w,h);
+    for(const [y,d] of [[h+.39,.23],[8.01,.15],[8.43,.21],[12.1,.17],[13.62,.23],[14.36,.16]])
+      box(x,y,.165,w+.04,d,.36,moulding);
+    for(const s of [-1,1]){
+      const u=x+s*w*.124;
+      for(const [y,height] of [[5.14,2.06],[10.24,2.99]]){
+        const head=y+height/2,round=y<6;
+        line(u,y,.243,1.02,height+.23,redClay);
+        if(round){
+          add(halfDisc,u,head,.25,.512,.512,1,moulding);
+          add(halfDisc,u,head,.256,.303,.303,1,0x303b41);
+        }
+        light(u,y,.264,.552,height,0,0xe5e3db);
+        for(const j of [-1,1])box(u+j*.355,y,.247,.13,height+.17,.147,moulding);
+      }
+      box(u,7.185,.216,.603,.61,.14,redClay);
+      for(const j of [-1,1])for(const k of [-1,1])line(u+j*.115,7.185+k*.115,.291,.136,.146,dark);
+      for(const v of [.279,.431])box(x+s*w*v,10.21,.243,.236,3.66,.18,moulding);
+    }
+    const teeth=Math.round(w/.625);
+    for(let j=0;j<teeth;j++){
+      const u=x-w/2+(j+.5)*w/teeth;
+      add(hood,u,13.046,.29,.318,.327,1,moulding);
+      box(u-w/teeth/2,12.894,.219,.128,.34,.209,redClay);
+    }
+    box(x,12.68,.17,w+.025,.94,.18,redClay);
+    box(x-w*.42,7.28,.379,.105,14.6,.108,0x342c2e);
+    for(const y of [2.87,7.32,11.98])box(x-w*.42,y,.381,.157,.088,.16,dark);
+  }
+  function chimney(x,y,z){
+    shaft(x,y+.7,z,.77,1.9,redClay,12);
+    for(let j=0;j<12;j++){
+      const a=j*pi/6;
+      add(unit,x+.754*Math.sin(a),y+1.02,z+.754*Math.cos(a),.194,.752,.048,dark,'color',0,a);
+    }
+    for(const h of [.45,1.55])shaft(x,y+h,z,.88,.154,moulding,12);
+    add(new T.CylinderGeometry(.48,.84,1.12,12),x,y+2.15,z,1,1,1,moulding);
+    for(const s of [-1,1])shaft(x+s*.24,y+2.78,z,.203,.38,redClay);
   }
   for(let n=0;n<3;n++){
     const id=wards[n],front=[1,23,30][n],back=[4,2,2][n];
-    main(id,13.75,clay,true,{i:front,w:10.66,k:13.72});
+    const base=[3.36,2.12,1.21][n];
+    main(id,14.4,soot,true,{i:front,w:10.66,k:14.38});
     sides(i=>{
       if(i===front||W<2.95)return;
+      if(i===(front+1)%ring.length||i===(front+ring.length-1)%ring.length){
+        pavilionWall(W/2,W,base);
+        return;
+      }
       const count=Math.max(1,Math.round(W/2.93)),step=W/count;
-      for(const y of [.51,3.34,8.37,13.48])band(y,.25,.21,y===.51?.0+0x4a3b38:terra);
+      for(const y of [.51,3.34,8.37,13.48,14.36])band(y,.21,.19,y===.51?0x4a3b38:terra);
       for(let j=0;j<count;j++){
         const x=(j+.5)*step,w=Math.min(1.31,step*.54);
-        frame(x,1.79,.074,w,1.42,true);
+        frame(x,1.79,.074,w,1.42,false);
         frame(x,5.57,.074,w+.18,2.97,true);
         frame(x,10.78,.074,w+.19,3.36,false);
-        if(j%4===0)box(x-step*.45,6.74,.178,.11,13.48,.11,0x393534);
+        for(const s of [-1,1])box(x+s*(w/2+.245),10.88,.124,.24,4.92,.191,redClay);
+        if(j%4===0)box(x-step*.45,7.14,.214,.11,14.28,.11,0x393534);
       }
       if(W>20)for(let j=.3;j<W;j+=.51)box(j,13.16,.1,.19,.37,.31,terra);
     });
     edge(back);
-    for(const s of [-1,1]){
-      box(W/2,15.51,-5.85+s*3,W+1,.25,7.35,slate,'color',s*.55);
-    }
-    box(W/2,17.39,-5.85,W+.9,.27,.27,terra);
+    for(const s of [-1,1])
+      box(W/2,16.16,-5.85+s*3,W+1,.25,7.35,0x535960,'roof',s*.55);
+    box(W/2,18.04,-5.85,W+.9,.27,.27,terra);
+    chimney(8.15,17.73,-5.86);
+    chimney(W-6.7,17.73,-5.86);
     // The return towers and round-ended ward blocks behind the loggias.
     basis.identity();
     const [tx,tz]=[[-78,-144],[-40,-140],[0,-144]][n];
     wall(tx,15.15,tz,7.8,4.2,7.8,brick);
     hip(tx,17.18,tz,8.13,8.13,5.6);
-    for(let j=-1;j<=1;j++)frame(tx+j*1.99,15.18,tz+3.94,1.24,2.05,true);
+    for(let side=0;side<4;side++){
+      basis.makeRotationY(side*pi/2).setPosition(tx,0,tz);
+      box(0,17.08,3.94,7.94,.25,.295,moulding);
+      for(let j=-1;j<=1;j++){
+        line(j*1.89,15.55,3.956,1.36,1.69,moulding);
+        line(j*1.89,15.55,3.986,1.07,1.56,dark);
+        for(let k=0;k<6;k++)box(j*1.89,14.91+k*.23,4.014,1.05,.073,.089,slate);
+      }
+    }
+    basis.identity();
     if(n!==1){
       const [x,z]=n===0?[-84.8,-179.35]:[2.83,-171.3];
       add(new T.ConeGeometry(10.43,5.8,14),x,16.55,z,1,1,1,slate);
@@ -281,34 +390,29 @@ export default function north(T,data,buildings){
     }
     edge(front);
     const cx=W/2,wing=cx-5.33;
-    // A dark backplane, the lower doors and the upper storey's windows
-    // remain visible through foreground arches as the camera moves.
-    box(cx,6.89,-3.12,10.7,13.67,.22,0x57362a);
-    for(const y of [3.95,10.18])for(let j=-2;j<=2;j++)frame(cx+j*2,y,-2.98,1.41,3.42,true);
-    for(const y of [2.28,7.78,13.57]){
-      box(cx,y,-1.53,10.76,.26,3.46,0x714131);
-      box(cx,y+.16,.054,10.92,.1,.34,terra);
+    wall(cx,7.2,-3.17,10.7,14.4,.24,soot);
+    for(const y of [5.45,10.99])for(let j=-2;j<=2;j++)frame(cx+j*2,y,-3,1.41,2.77,true);
+    wall(cx,base/2+.23,-1.5,10.68,base+.46,3.04,soot);
+    plinth(cx,10.68,base);
+    for(const y of [base+.42,8.04,14.31]){
+      box(cx,y,-1.53,10.74,.241,3.39,0x623a2b);
+      box(cx,y+.12,.054,10.92,.12,.37,terra);
     }
-    wall(cx,1.1,-1.5,10.75,2.24,3.04,clay);
-    box(cx,.36,-.06,10.89,.72,.44,0x5c4c46);
-    arcade(cx,2.39,10.68,5.31,5,false);
-    arcade(cx,7.98,10.68,5.54,3,true);
-    gable(cx,13.71,.12,11.8,4.3,7.4,clay);
+    arcade(cx,base+.54,10.66,7.97,false);
+    arcade(cx,8.19,10.66,14.32,true);
+    gable(cx,14.37,.09,11.44,4.01,7.25,soot);
     for(const s of [-1,1]){
-      box(cx+s*2.92,15.53,.16,7.3,.24,.23,terra,'color',0,-s*.63);
+      box(cx+s*2.86,16.35,.16,7.21,.25,.24,terra,'color',0,-s*.611);
+      line(cx+s*.236,16.95,.117,.278,.822,redClay);
+      line(cx+s*.236,16.94,.125,.147,.699,dark);
       const x=cx+s*(5.33+wing/2);
-      wall(x,7.19,-2.6,wing,14.38,5.58,clay);
-      hip(x,14.49,-2.6,wing+.24,5.95,4.69);
-      for(const y of [2.15,2.44,7.79,8.25,13.2,13.82,14.39])box(x,y,.17,wing+.17,.18,.4,terra);
-      for(const j of [-1,1]){
-        frame(x+j*.77,4.61,.24,.76,1.91);
-        frame(x+j*.86,10.79,.24,1.16,3.33,false);
-        box(x+j*wing*.46,7.41,.15,.19,13.21,.22,0x924634);
-      }
-      for(let j=0;j<9;j++)box(x+(j-4)*wing/9,13.55,.26,.19,.54,.33,terra);
+      pavilionWall(x,wing,base);
+      pavilion(x,wing);
     }
-    sign('BLOCK '+['C','B','A'][n],wing/2,6.8,.214,2.71,.63,'#efe7cf',null,'bold 49px Georgia');
-    box(cx,17.99,.05,.17,1.62,.2,terra);
+    sign('BLOCK '+['C','B','A'][n],wing/2,base+.844,.348,wing*.66,.57,'#f6efdf',null,'47px Georgia');
+    box(cx,18.45,.051,.174,1.32,.22,terra);
+    shaft(cx,19.04,.051,.165,.22,redClay);
+    if(n===0)sign('DOVER STREET',.85,base-.32,.35,1.38,.29,'#262524','#eeeae1');
     finish(id);
   }
 
@@ -421,33 +525,75 @@ export default function north(T,data,buildings){
   box(38.47,11.08,-26.19,4.61,22.41,4.94,steel);
   finish('w42733258');
 
-  // Digital Innovation Facility. Screened plant is set behind the roof.
-  // Deep brick piers alternate with narrow, projecting copper mullions.
-  main('w1037383969',16.45,0x493333,true,{i:5,x:34.65,w:4.74,k:3.61});
-  const copper=0x995f48;
-  sides(i=>{
-    const n=Math.max(1,Math.round(W/3.47)),step=W/n;
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*step,entryBay=avoids(i,x,step);
-      const sill=entryBay?3.692:.02;
-      for(const [y,h,tint] of [[1.829,3.64,0xb1b5ac],[6.56,5.71,0xd1d3d3],[11.99,4.06,0xe4ecf3]]){
-        if(y<2&&entryBay)continue;
-        light(x,y,.08,step-.55,h,8,tint);
+  // Dover frontage runs east to west. A full-height glazed slot separates
+  // the two brick screens. The deep return facing the crossing is blind.
+  const claret=0x754639,copper=0xa06950,portal=25.47,opening=4.82;
+  main('w1037383969',16.45,0x74483d,true,{i:5,x:portal,w:opening,k:16.42});
+  function screen(a,b,count,projection){
+    const step=(b-a)/count;
+    for(let j=0;j<count;j++){
+      const x=a+(j+.5)*step;
+      for(const [y,h,tint] of [[1.84,3.56,0x878b8c],[6.53,5.28,0xbac2ca],[12.95,6.53,0xdfdee3]]){
+        light(x,y,.074,step-.73,h,8,tint);
+        box(x,y,.177,.092,h,.24,copper);
       }
-      for(const [y,h] of [[9.685,.55],[15.194,2.36]]){
-        box(x,y,.084,step-.31,h,.043,0x40444a);
-        for(const s of [-1,1])line(x,y+s*h*.48,.109,step-.35,.065,dark);
-      }
-      box(x,(16.42+sill)/2,.232,.128,16.42-sill,.397,copper);
-      if(!avoids(i,j*step,.9))wall(j*step,8.23,.22,1.067,16.48,.93,0x774f40);
-      else wall(j*step,10.07,.22,.93,12.77,.93,0x774f40);
+      for(const y of [3.72,7.81,9.49,14.98])box(x,y,.107,step-.72,.094,.109,0x292a32);
+      line(x,9.99,.092,step-.75,.88,0x464954);
     }
-    band(3.67,.22,.74,copper);band(16.46,.23,.72,copper);
+    for(let j=0;j<=count;j++){
+      const x=a+j*step;
+      wall(x,8.246,projection/2-.044,.996,16.48,projection,claret);
+      box(x,16.471,projection/2-.026,1.03,.14,projection+.06,copper);
+    }
+    for(const y of [3.78,16.476])box((a+b)/2,y,projection-.027,b-a+1.02,.185,.16,copper);
+  }
+  sides(i=>{
+    if(i===0){
+      for(let j=0;j<6;j++){
+        const x=(j+.5)*W/6;
+        wall(x,8.24,.147,W/6-.143,16.51,.437,claret);
+        box(x-W/12,8.22,.029,.162,16.41,.072,0x372b2b);
+        box(x-W/12+.064,8.22,.19,.041,16.41,.346,copper);
+        box(x,16.49,.071,W/6,.149,.74,copper);
+      }
+      band(3.78,.186,.391,copper);
+    }else if(i===5){
+      screen(0,portal-opening/2-.5,6,.71);
+      screen(portal+opening/2+.5,W,7,.88);
+    }else screen(0,W,Math.max(1,Math.round(W/3.65)),.47);
   });
-  entrance('DIGITAL INNOVATION FACILITY',0x745346,0x263b52);
-  box(34.65,17.32,-5.76,8.21,1.88,4.18,0x704236);
-  for(let j=0;j<30;j++)box(30.66+j*.274,17.32,-3.623,.089,1.87,.119,copper);
+  edge(5);
+  const x=portal;
+  box(x,8.26,-2.38,opening,16.55,.18,0x29292d);
+  for(let j=-1;j<=1;j++){
+    const u=x+j*1.57;
+    for(const [y,h] of [[2,3.89],[6.77,5.5],[12.96,6.78]])light(u,y,-2.26,1.54,h,8,0xb8c4ca);
+    box(u-.781,8.25,-2.19,.094,16.5,.2,copper);
+  }
+  for(const s of [-1,1]){
+    wall(x+s*2.33,8.22,-.92,.24,16.43,3.12,claret);
+    box(x+s*1.394,1.676,-.829,.14,3.37,2.86,dark);
+    light(x+s*.68,1.55,.409,1.313,3,8,0x808891);
+    box(x+s*.127,1.22,.526,.044,.79,.08,0xc6c6c1);
+    for(let j=0;j<8;j++)line(x+s*(.116+j*.154),1.44,.467,.061,.047,chalk);
+  }
+  box(x,3.166,.33,3.02,.169,.49,dark);
+  box(x,3.474,-.385,3.37,.175,3.886,0x37363a);
+  box(x,3.322,-.318,2.87,.121,3.52,0x67594d);
+  sign('Digital Innovation',x+2.869,1.91,.929,.925,.138,'#ffffff','#233e70');
+  sign('Facility',x+2.869,1.795,.929,.925,.104,'#ffffff','#233e70');
+  blocker(x,-.29,opening,1.45);
+  // Parapet returns and the long recessed louvred plant enclosure.
+  for(const v of [-.42,-8.01])box(W/2,16.7,v,W,.49,.219,0x633d33);
+  box(W/2,16.47,-4.189,W-.19,.052,7.63,0x575452);
+  box(34.65,17.42,-5.76,17.68,1.88,4.18,0x615854);
+  for(let j=0;j<54;j++)box(26+j*.328,17.42,-3.62,.094,1.87,.145,copper);
+  for(let j=0;j<4;j++){
+    box(28.32+j*3.92,18.48,-5.64,2.86,.248,2.2,0x8c8982);
+    shaft(28.32+j*3.92,18.621,-5.64,.853,.067,dark,16);
+  }
   finish('w1037383969');
+
 
   // Modern research buildings. Their pale curtain walls use alternating
   // widths of glass, aluminium and shadowed vertical reveals.

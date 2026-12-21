@@ -199,7 +199,8 @@ export function details(data,buildings,custom,lowerCourts=[]){
           ||(Xp>13&&Xp<36&&Zp>=149&&Zp<192);
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
-        const medical=Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
+        const dover=Xp> -104&&Xp<14&&Zp> -143&&Zp< -69;
+        const medical=dover||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
         if((Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;

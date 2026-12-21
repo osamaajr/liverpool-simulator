@@ -1,3 +1,4 @@
+import {streetLots,doverFleet} from './landmarks/waterhouse-plan.js';
 import {lots} from './parking-sites.js';
 import {exterior,line} from './landmarks/exterior.js';
 import {Grid,toPts,inside,rng,closest} from './geom.js';
@@ -61,6 +62,11 @@ export function parking(T,data,buildings){
     // north-ashton.js places cars and bay markings on the measured slope
     // along Ashton Street and between the laboratory wings.
     if(id===264210360||id===444307477)continue;
+    // The two ward courts and Dover Street share explicit bay centres.
+    if(streetLots.has(id)){
+      stats.push([id,streetLots.get(id).length]);
+      continue;
+    }
     const ring=toPts(flat),random=rng(id);
     let best=[];
     const longest=ring.map((p,i)=>line(p,ring[(i+1)%ring.length])).sort((a,b)=>b.len-a.len)[0];
@@ -76,9 +82,8 @@ export function parking(T,data,buildings){
         for(const du of [-1.06,0,1.06])for(const dv of [-2.33,-1.15,0,1.15,2.33]){
           const [X,Z]=project(u+du,v+dv);
           // Keep the Nuffield steps, Physiology doors and their approaches
-          // clear. The west end of Dover already has perpendicular bays.
+          // clear.
           if(id===24729742 && Z< -52 && (Math.abs(X-125)<4 || Math.abs(X-153)<3.5))return false;
-          if(id===264210359 && X< -54)return false;
           if(!inside([ring],X,Z)||Math.abs(buildings.heightAt(X,Z)-y)>.12)return false;
           for(const t of access.at(X,Z))if(closest(X,Z,t.a,t.b,t.c,t.d)[2]<t.r*t.r)return false;
           for(const t of buildings.grid.at(X,Z)){
@@ -126,6 +131,17 @@ export function parking(T,data,buildings){
     }
     stats.push([id,count]);
   }
+  draw.matrix.identity();
+  for(const [x,z,yaw,i] of doverFleet)local(x,z,yaw,()=>{
+    const y=buildings.heightAt(x,z);
+    draw.matrix.elements[13]=y+.024;
+    // Match both axles to the local slope.
+    const {elements:e}=draw.matrix,dx=e[0],dz=e[2];
+    const rise=(u,v)=>(buildings.heightAt(x+u,z+v)-buildings.heightAt(x-u,z-v))*.5;
+    e[1]=rise(dx,dz);e[9]=rise(-dz,dx);
+    variants[i].matrices.push(draw.matrix.clone());
+    obstacle(0,0,i%3===0?3.9:4.43,1.82,y+1.56,y);
+  });
   finish('Parking bay markings');
   const fleets=[];
   for(const {geometry,matrices} of variants){
