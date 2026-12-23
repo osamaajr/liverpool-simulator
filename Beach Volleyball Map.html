@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beach Volleyball Court · Liverpool Simulator</title>
+<style>
+@font-face{font-family:Barlow;src:url(vendor/ui.woff2)}
+*{box-sizing:border-box}
+body{--ink:#132d37;--red:#a53922;margin:0;background:#f7f6f1;color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:1510px;padding:clamp(18px,4.5vw,74px);margin:auto}
+header,footer,.controls,.nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-top:4px solid var(--ink);padding:18px 0 32px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.035em;line-height:1.1}
+h1{font-size:clamp(32px,4vw,66px)}
+h2{font-size:clamp(26px,2.6vw,40px);margin:.38em 0 .3em}
+small,.number{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--red)}
+header small{display:block;margin-bottom:8px}
+a{color:var(--red);font-weight:bold;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{color:var(--ink)}
+header a{border:1px solid var(--ink);padding:10px 16px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+header a:hover{color:white;background:var(--ink)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.41fr);gap:clamp(20px,3.2vw,54px);align-items:start}
+.plan{position:relative;container-type:inline-size;isolation:isolate;background:#d5d2c9}
+img{display:block;width:100%;height:auto}
+.plan>img{aspect-ratio:1;filter:saturate(.72)}
+button{appearance:none;display:grid;place-items:center;font:inherit;font-weight:600;cursor:pointer}
+.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(17px,5.45cqi,32px);aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--ink);color:white;font-size:clamp(11px,3.15cqi,15px);box-shadow:0 2px 6px #10222db3;padding:0}
+.pin:hover,.pin[aria-current=true]{background:#c44326;z-index:2;transform:translate(-50%,-50%) scale(1.07)}
+.pin[aria-current=true]{outline:2px solid #c44326}
+button:focus-visible,a:focus-visible{outline:3px solid #00749d;outline-offset:4px}
+.details{display:flex;flex-direction:column}
+#scene{aspect-ratio:1920/990;background:#ddd}
+.controls{margin-top:16px}
+.nav{gap:9px}
+.nav button{width:42px;height:38px;font:22px/1 system-ui;background:none;color:var(--ink);border:1px solid #849599}
+.nav button:hover{background:var(--ink);color:#fff}
+#caption{max-width:65ch}
+#reference{align-self:start;margin-top:12px}
+.hint,footer{font-size:15px;color:#496067}
+.hint{margin-top:12px}
+.distance{position:absolute;bottom:12px;left:11px;background:#fafaf5ec;padding:4px;text-align:center;font-size:12px;font-weight:bold;width:19.81%;border-bottom:3px solid var(--ink)}
+.north{position:absolute;right:12px;top:12px;padding:4px 8px;background:#fafaf5ed;font-weight:bold;font-size:14px}
+footer{margin-top:32px;border-top:1px solid #b6c1bf;padding-top:19px;flex-wrap:wrap}
+footer a{color:inherit}
+@media(max-width:850px){
+  header{padding:10px 0 20px;flex-wrap:wrap}
+  header a{font-size:15px;padding:6px 10px}
+  .spread{grid-template-columns:1fr;gap:20px}
+  .map{max-width:520px;width:100%;margin:auto}
+  .controls{margin-top:10px}
+  #caption{font-size:16px}
+  .pin{border-width:1px}
+  footer{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>Liverpool Simulator &nbsp; / &nbsp; Oxford Street</small><h1>Beach Volleyball Court</h1></div>
+  <a href="Liverpool%20Simulator.html">Open the game ↗</a>
+</header>
+<div class="spread">
+  <div class="map">
+    <nav id="plan" class="plan" aria-label="Camera positions">
+      <img src="Beach%20Volleyball%20Plan.jpg" alt="North-up view of the game. Oxford Street runs along the bottom. The court is west of the drive, with the growing beds to the north.">
+      <span class="north">↑ N</span><span class="distance">20 m</span>
+    </nav>
+    <p class="hint">Select a numbered viewpoint or use the arrow keys. Open a game image at full size or follow its link to the source.</p>
+  </div>
+  <section class="details" aria-label="Selected viewpoint">
+    <a id="full" target="_blank" rel="noopener"><img id="scene" alt=""></a>
+    <div class="controls">
+      <div class="number" id="number"></div>
+      <div class="nav">
+        <button type="button" id="prev" aria-label="Previous view">←</button>
+        <button type="button" id="next" aria-label="Next view">→</button>
+      </div>
+    </div>
+    <div aria-live="polite"><h2 id="name"></h2><p id="caption"></p></div>
+    <a id="reference" target="_blank" rel="noopener"></a>
+  </section>
+</div>
+<footer><span>In the game, press <b>M</b> and search <b>Beach Volleyball Court</b>.</span>
+<span>Game views with map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></footer>
+</main>
+<script>
+const views=[
+  ["Above Oxford Street","Beach Volleyball Flight",276.8,377.5,"From the flight position in your screenshot, look between Oliver Lodge on the left and the Donnan laboratories on the right. Beyond the sand are the garden and the Materials Innovation Factory.","Google satellite view","https://www.google.com/maps/@?api=1&map_action=map&center=53.403460,-2.963146&zoom=20&basemap=satellite"],
+  ["From the west","Beach Volleyball West",234.43,367.14,"Walk east along Oxford Street. The low iron fence starts just beyond the red brick corner of Oliver Lodge. The tall green catch net stands behind it.","Street View from the west","https://www.google.com/maps/@?api=1&map_action=pano&pano=TLG5jg_G9qYL8lZA8o4FGA&heading=58&pitch=3&fov=64"],
+  ["Looking through the railings","Beach Volleyball Street",244.89,368.12,"The green net has a short first span beside the laboratory windows and three longer spans across the street end. The lamp column stands just in front of the second post.","Street View across the court","https://www.google.com/maps/@?api=1&map_action=pano&pano=5Hdwgs90mLF1Beoll9HVnQ&heading=33&pitch=1&fov=67"],
+  ["At the Oxford Street fence","Beach Volleyball Railings",253.66,364.07,"The iron fence runs along the pavement. Behind it, the green net stands on a separate line of posts. The white direction board is just in front of the net on the right.","May 2024 visitor photo","https://www.google.com/maps/place/University+of+Liverpool+Beach+Volleyball+Court/@53.4033623,-2.9632894,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgICTvKiLoAE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8WhX8dicwS-F5Uv7z5cSMlfeEhtbwM6OFwfTqXiUQUrgakLB8FLqIj7SlIZRMzKRg4vNaq_Ik63xWUDmNP7LCxOKamzJg22unMTOYw9OI9EzmWupNgpMENdyEsZv29kcHxY8duxWSQ%3Dw114-h86-k-no!7i3264!8i2448!4m7!3m6!1s0x487b210026bdfec5:0xdc503ef4b2b9ef5!8m2!3d53.4033623!4d-2.9632894!10e5!16s%2Fg%2F11y2fv740j"],
+  ["The white sign","Beach Volleyball Sign",264.03,370.18,"The sign beside the court points visitors to the Materials Innovation Factory. Look past it to see the change from low railings to pointed iron gates.","Street View of the sign","https://www.google.com/maps/@?api=1&map_action=pano&pano=TvbGX_DIEym8sMpQN1i5dA&heading=334&pitch=-2&fov=19"],
+  ["Gates under the trees","Materials Innovation Factory Gates",275.44,370.97,"Two smaller iron panels flank the open vehicle gates. Follow the drive towards the red and white barrier, or take the pavement past the brick wall on the right.","Street View down the drive","https://www.google.com/maps/@?api=1&map_action=pano&pano=iNuTRJ165updHeTPyekKyg&heading=355&pitch=1&fov=68"],
+  ["Under the laboratory canopy","Donnan Drive Entrance",280.79,338.65,"The stair tower projects over the pavement beside the Donnan laboratories. An older panorama shows the brickwork and window bays through the bare branches.","April 2021 panorama","https://www.google.com/maps/@?api=1&map_action=pano&pano=USAD5zdZlKSDDKUTVadRRQ&heading=15&pitch=14&fov=43"],
+  ["The turn before the barrier","Beach Volleyball Drive",274.1,340.71,"Two pale bollards mark the turn. In the game, turn left just before them to follow the path behind the court. The pavement on the right continues to the rear parking bays.","Street View of the barrier","https://www.google.com/maps/@?api=1&map_action=pano&pano=iNuTRJ165updHeTPyekKyg&heading=357&pitch=1&fov=15"],
+  ["The cross path","Beach Volleyball Path",269.79,331.19,"Walk west along the brick path. Three timber rails separate it from the sand on the left. On the right, the planting strip leads to the growing beds.","Overhead view of the path","https://www.google.com/maps/@?api=1&map_action=map&center=53.403518,-2.963207&zoom=21&basemap=satellite"],
+  ["Beside Oliver Lodge","Beach Volleyball Entrance",246.15,327.96,"Turn left at the end of the timber fence. You can step onto the sand or follow the grass past the laboratory doors. The width of this opening is estimated.","Aerial detail of the north end","https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/169806/257828"],
+  ["Along the laboratory windows","Oliver Lodge Laboratory Bays",243.63,345.6,"Walk north along the narrow paved strip. The brick piers and projecting shades run beside the windows. The opening into the garden path is straight ahead.","Oliver Lodge in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=5Hdwgs90mLF1Beoll9HVnQ&heading=4&pitch=-1&fov=30"],
+  ["On the sand","Beach Volleyball Court",251.69,354.24,"Four black lines follow the uneven sand. The white top tape dips slightly between the yellow posts. Walk around either post to cross the court.","Visitor photo from the court","https://www.google.com/maps/place/University+of+Liverpool+Beach+Volleyball+Court/@53.4031711,-2.9633176,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgMDonYGV-QE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FALf8eb5BBh3TsXRkvt-ik6JaifAidIl8VcnIo1VOEXdFs3n8CotJCFr7CS4AkcqkWtze_nA75sUrPGXarvD5ZdibzwG1g6bejfgxIRY-lmE71hqaUcPhjRvDhQE1TzMvqFZAHRjfLv3G8w%3Dw203-h270-k-no!7i3000!8i4000!4m7!3m6!1s0x487b210026bdfec5:0xdc503ef4b2b9ef5!8m2!3d53.4033623!4d-2.9632894!10e5!16s%2Fg%2F11y2fv740j"],
+  ["Beside the yellow post","Beach Volleyball East",260.83,350.21,"Look along the white tape towards Oliver Lodge. The black ties run from the edge of the mesh to the tilted post. A timber rail and wire fence follow the tree line on the right.","April 2025 visitor photo","https://www.google.com/maps/place/University+of+Liverpool+Beach+Volleyball+Court/@53.4031711,-2.9633176,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgMDonYGV-QE!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgps-cs-s%2FALf8eb5BBh3TsXRkvt-ik6JaifAidIl8VcnIo1VOEXdFs3n8CotJCFr7CS4AkcqkWtze_nA75sUrPGXarvD5ZdibzwG1g6bejfgxIRY-lmE71hqaUcPhjRvDhQE1TzMvqFZAHRjfLv3G8w%3Dw203-h270-k-no!7i3000!8i4000!4m7!3m6!1s0x487b210026bdfec5:0xdc503ef4b2b9ef5!8m2!3d53.4033623!4d-2.9632894!10e5!16s%2Fg%2F11y2fv740j"],
+  ["Across the net","Beach Volleyball Net",249.99,341.65,"Look south-east through the playing net. Beyond the timber fence, the Oxford Street trees frame the red brick and dark glazing of the Yoko Ono Lennon Centre.","University volleyball photograph","https://www.liverpool.ac.uk/media/livacuk/sports/operations/Sand,Volleyball.jpg"],
+  ["From the garden end","Beach Volleyball South",257.61,333.22,"Face Oxford Street with the hedge and service drive on your left. The tall net turns back at the corners, leaving the stretch of grass beside Oliver Lodge open.","Oxford Street corner in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=5Hdwgs90mLF1Beoll9HVnQ&heading=345&pitch=17&fov=83"],
+  ["Oliver Lodge Garden","Oliver Lodge Garden",252.51,320.98,"Two rows of raised beds flank the central aisle. Look for the hand-painted green marker, daffodils, cane frames and the low cover over the brassicas.","University garden photograph","https://www.liverpool.ac.uk/media/livacuk/sustainability/UOL,Sustainability,week,280224,045-366x260.JPG"],
+  ["The factory from the parking bays","Materials Innovation Factory Yard",275.63,318.92,"The five parking bays face the hedge. Beyond them, vertical fins divide the factory windows, with strips of sunshades between floors. Follow the glass west towards Chatham Street.","Satellite view of the service yard","https://www.google.com/maps/@?api=1&map_action=map&center=53.403778,-2.963163&zoom=20&basemap=satellite"]
+];
+const el=id=>document.getElementById(id);
+// The overhead render is 84 m above street level with a square 62° field of view.
+const span=168*Math.tan(31*Math.PI/180);
+const pins=views.map(([title,,x,z],i)=>{
+  const pin=document.createElement('button');
+  pin.className='pin';
+  pin.textContent=i+1;
+  pin.setAttribute('aria-label',(i+1)+' · '+title);
+  pin.title=title;
+  pin.style.left=(50+100*(x-264)/span)+'%';
+  pin.style.top=(50+100*(z-331)/span)+'%';
+  pin.onclick=()=>show(i);
+  el('plan').append(pin);
+  return pin;
+});
+let selected=0;
+function show(i){
+  selected=(i+views.length)%views.length;
+  const [title,file,x,z,caption,label,url]=views[selected];
+  pins.forEach((pin,j)=>pin.setAttribute('aria-current',j===selected?'true':'false'));
+  el('number').textContent=String(selected+1).padStart(2,'0')+' / '+views.length+'   ·   X '+x.toFixed(1)+'   Z '+z.toFixed(1);
+  el('scene').src=el('full').href=encodeURI(file+'.jpg');
+  el('scene').alt=title+' in Liverpool Simulator';
+  el('name').textContent=title;
+  el('caption').textContent=caption;
+  el('reference').textContent=label+' ↗';
+  el('reference').href=url;
+}
+el('prev').onclick=()=>show(selected-1);
+el('next').onclick=()=>show(selected+1);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    show(selected+(e.key==='ArrowRight'?1:-1));
+    if(document.activeElement.classList.contains('pin'))pins[selected].focus();
+  }
+});
+show(0);
+</script>
+</body>
+</html>

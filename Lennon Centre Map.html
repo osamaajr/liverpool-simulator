@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoko Ono Lennon Centre · Liverpool Simulator</title>
+<style>
+@font-face{font-family:Barlow;src:url(vendor/ui.woff2)}
+*{box-sizing:border-box}
+body{--ink:#132d37;--red:#a53922;margin:0;background:#f7f6f1;color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:1510px;padding:clamp(18px,4.5vw,74px);margin:auto}
+header,footer,.controls,.nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-top:4px solid var(--ink);padding:18px 0 32px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.035em;line-height:1.1}
+h1{font-size:clamp(32px,4vw,66px)}
+h2{font-size:clamp(26px,2.6vw,40px);margin:.38em 0 .3em}
+small,.number{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--red)}
+header small{display:block;margin-bottom:8px}
+a{color:var(--red);font-weight:bold;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{color:var(--ink)}
+header a{border:1px solid var(--ink);padding:10px 16px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+header a:hover{color:white;background:var(--ink)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.41fr);gap:clamp(20px,3.2vw,54px);align-items:start}
+.plan{position:relative;container-type:inline-size;isolation:isolate;background:#d5d2c9}
+img{display:block;width:100%;height:auto}
+.plan>img{aspect-ratio:1;filter:saturate(.72)}
+button{appearance:none;display:grid;place-items:center;font:inherit;font-weight:600;cursor:pointer}
+.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(17px,5.45cqi,32px);aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--ink);color:white;font-size:clamp(11px,3.15cqi,15px);box-shadow:0 2px 6px #10222db3;padding:0}
+.pin:hover,.pin[aria-current=true]{background:#c44326;z-index:2;transform:translate(-50%,-50%) scale(1.07)}
+.pin[aria-current=true]{outline:2px solid #c44326}
+button:focus-visible,a:focus-visible{outline:3px solid #00749d;outline-offset:4px}
+.details{display:flex;flex-direction:column}
+#scene{aspect-ratio:1920/943;background:#ddd}
+.controls{margin-top:16px}
+.nav{gap:9px}
+.nav button{width:42px;height:38px;font:22px/1 system-ui;background:none;color:var(--ink);border:1px solid #849599}
+.nav button:hover{background:var(--ink);color:#fff}
+#caption{max-width:65ch}
+#reference{align-self:start;margin-top:12px}
+.hint,footer{font-size:15px;color:#496067}
+.hint{margin-top:12px}
+.distance{position:absolute;bottom:12px;left:11px;background:#fafaf5ec;padding:4px;text-align:center;font-size:12px;font-weight:bold;width:16%;border-bottom:3px solid var(--ink)}
+.north{position:absolute;right:12px;top:12px;padding:4px 8px;background:#fafaf5ed;font-weight:bold;font-size:14px}
+footer{margin-top:32px;border-top:1px solid #b6c1bf;padding-top:19px;flex-wrap:wrap}
+footer a{color:inherit}
+@media(max-width:850px){
+  header{padding:10px 0 20px;flex-wrap:wrap}
+  header a{font-size:15px;padding:6px 10px}
+  .spread{grid-template-columns:1fr;gap:20px}
+  .map{max-width:520px;width:100%;margin:auto}
+  .controls{margin-top:10px}
+  #caption{font-size:16px}
+  .pin{border-width:1px}
+  footer{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>Liverpool Simulator &nbsp; / &nbsp; South campus</small><h1>Yoko Ono Lennon Centre</h1></div>
+  <a href="Liverpool%20Simulator.html">Open the game ↗</a>
+</header>
+<div class="spread">
+  <div class="map">
+    <nav id="plan" class="plan" aria-label="Camera positions">
+      <img src="Lennon%20Centre%20Plan.jpg" alt="North-up game view. Oxford Street runs across the top. Grove Street runs south past the park on the right.">
+      <span class="north">↑ N</span><span class="distance">20 m</span>
+    </nav>
+    <p class="hint">Select a numbered viewpoint or use the arrow keys. Open each game image for the full-size view.</p>
+  </div>
+  <section class="details" aria-label="Selected viewpoint">
+    <a id="full" target="_blank" rel="noopener"><img id="scene" alt=""></a>
+    <div class="controls">
+      <div class="number" id="number"></div>
+      <div class="nav">
+        <button type="button" id="prev" aria-label="Previous view">←</button>
+        <button type="button" id="next" aria-label="Next view">→</button>
+      </div>
+    </div>
+    <div aria-live="polite"><h2 id="name"></h2><p id="caption"></p></div>
+    <a id="reference" target="_blank" rel="noopener"></a>
+  </section>
+</div>
+<footer><span>In the game, press <b>M</b> and search <b>Yoko Ono Lennon Centre</b>.</span>
+<span>Game views with map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></footer>
+</main>
+<script>
+const views=[
+  ["Above Grove Street","Yoko Ono Lennon Centre",339.4,381.4,"Your original flight position looks southwest over the park. The red path leads past the glazed corner to the car park behind Sydney Jones.","Elevated photograph","https://brickability.co.uk/uploads/images/_636x414_fit_center-center_none/Yoko-Ono-Centre-47-of-49-edit.jpg"],
+  ["The four crossings","Oxford Street and Grove Street",334,367.97,"Follow the dropped kerbs through the railings. Look west along Oxford Street for the cycle stop box, just beyond the dotted crossing.","Street View","https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40305863,-2.96196195&heading=231&pitch=6&fov=89"],
+  ["The two flights","Lennon Centre Steps",324.14,382.21,"The broad steps wrap around a planted bank. Count 11 steps from Oxford Street and 13 from the park. Both flights meet on the same terrace.","Corner photograph","https://brickability.co.uk/uploads/images/_864x560_crop_center-center_none/Yoko-Ono-Centre-10-of-49.jpg"],
+  ["The ramp","Lennon Centre Ramp",289.3,383.48,"The lower path heads toward Brett. Double back between the planting and the black railing to reach the upper walkway.","Oxford Street panorama","https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40311742,-2.96254963&heading=166&pitch=4&fov=103"],
+  ["Brett and the poster wall","Lennon Centre Oxford Street",274,367.99,"The short flight beside the concert posters leads to the ramp turn. The longer flight on the right takes you past the columns to the plaza.","Brett panorama","https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40313550,-2.96289622&heading=179&pitch=0&fov=91"],
+  ["The plaza doors","Lennon Centre Plaza",275.24,413.96,"Four pairs of doors sit in the deep brick recess. This route meets the upper terrace around the north side of the building.","Glazing detail","https://dortech.co.uk/wp-content/uploads/2021/10/IMG_8217-Large-600x600.jpg"],
+  ["Under the auditorium","Tung Auditorium Approach",309.09,404.2,"The fluted wall follows the inside of the corner. Look for the two pairs of doors beneath the brick overhang at the end of the walk.","Entrance photograph","https://dortech.co.uk/wp-content/uploads/2021/10/IMG_8220-Large-600x600.jpg"],
+  ["The lower court","Lennon Centre Lower Court",311.15,411.23,"A spur from the park runs past the four cycle stands to the lower entrance. The high railing above it belongs to the terrace.","Court photograph","https://www.bsfg.co.uk/media/5c/3d/17/1769623008/900.0135%20Yoko%20Ono%20Lennon%20Centre%20%281%29.jpg"],
+  ["Linear park","Grove Street Linear Park",319.12,418.22,"Walk south between the trees and past the staggered seating bays. Press E to sit or stand. The zebra crossing is just beyond the last hedge.","Park photograph","https://www.bsfg.co.uk/media/c7/4b/a3/1769623009/900.0135%20Yoko%20Ono%20Lennon%20Centre%20%2814%29.jpg"],
+  ["From the service road","Lennon Centre South",324.1,459.5,"Look north to see the brick path in context. The raised walk is on the far side of the projecting pier, beyond the benches and the cycle court.","Southern corner","https://brickability.co.uk/uploads/images/_636x414_fit_center-center_none/Yoko-Ono-Centre-1-of-49.jpg"]
+];
+const el=id=>document.getElementById(id);
+// The overhead render is 104 m above street level with a square 62° field of view.
+const span=208*Math.tan(31*Math.PI/180);
+const pins=views.map(([title,,x,z],i)=>{
+  const pin=document.createElement('button');
+  pin.className='pin';
+  pin.textContent=i+1;
+  pin.setAttribute('aria-label',(i+1)+' · '+title);
+  pin.title=title;
+  pin.style.left=(50+100*(x-302)/span)+'%';
+  pin.style.top=(50+100*(z-413)/span)+'%';
+  pin.onclick=()=>show(i);
+  el('plan').append(pin);
+  return pin;
+});
+let selected=0;
+function show(i){
+  selected=(i+views.length)%views.length;
+  const [title,file,x,z,caption,label,url]=views[selected];
+  pins.forEach((pin,j)=>pin.setAttribute('aria-current',j===selected?'true':'false'));
+  el('number').textContent=String(selected+1).padStart(2,'0')+' / '+views.length+'   ·   X '+x.toFixed(1)+'   Z '+z.toFixed(1);
+  el('scene').src=el('full').href=encodeURI(file+'.jpg');
+  el('scene').alt=title+' in Liverpool Simulator';
+  el('name').textContent=title;
+  el('caption').textContent=caption;
+  el('reference').textContent=label+' ↗';
+  el('reference').href=url;
+}
+el('prev').onclick=()=>show(selected-1);
+el('next').onclick=()=>show(selected+1);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    show(selected+(e.key==='ArrowRight'?1:-1));
+    if(document.activeElement.classList.contains('pin'))pins[selected].focus();
+  }
+});
+show(0);
+</script>
+</body>
+</html>
