@@ -1,13 +1,18 @@
+import {holtStreet} from './holt-street.js';
+import {harrisonEntrance,portal,bays} from './harrison-entrance.js';
+import {hillFront,walkerPlan,toStreet} from './brownlow-plan.js';
+import {brownlowFrontage} from './brownlow.js';
+import {bridgeInset} from './victoria.js';
 import {clearGlass,reflectPanes} from './glazing.js';
 // Footprint outlines from data/liverpool.json (OSM). Street elevations are
 // simplified. The detailed frontages face into the Quadrangle.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const harrison=[-44.2,25.7,-48.3,18.7,-58.2,19.7,-58.3,13,-79.8,14.1,-110.2,3.3,-111.5,-2.9,-48.8,-3.8,-20.5,-5.7,-16.2,22.4];
-const engineering=11.04, opening=3.48, spring=3.72, entryHeight=spring+opening/2;
+const {x:engineering,width:opening,spring,recess}=portal,entryHeight=spring+opening/2;
 // Follow the same angled jambs down to the recessed glass in the walking mesh.
 export const engineeringGround=[...harrison.slice(0,-2),
-  ...[[1,0],[1,-.48],[-1,-.48],[-1,0]].flatMap(([side,z])=>{
+  ...[[1,0],[1,-recess],[-1,-recess],[-1,0]].flatMap(([side,z])=>{
     const x=engineering+side*opening/2,d=Math.hypot(4.3,28.1);
     return [-16.2+(-4.3*x+28.1*z)/d,22.4-(28.1*x+4.3*z)/d];
   }),...harrison.slice(-2)];
@@ -45,7 +50,7 @@ export function lobby(box,pane,x,base,z,w,h,metal=0x40545d) {
   for(let i=1;i<=3;i++)block(0,.047,-.5*i,w,.008,.012,0x444342);
   block(0,.055,-.31,1.48,.013,.59,0x292c2a);
   // Doors, sidelights, transom bars, kick plates and raised pulls.
-  const width=Math.min(w*.34,w===opening?1.16:1.03);
+  const width=Math.min(w*.34,1.03);
   pane(x,base+h*.5,z,w,h);
   for(const at of [-w*.5,-width,0,width,w*.5])block(at,h/2,.024,.078,h,.12,metal);
   for(const y of [.11,2.2,h-.02])block(0,y,.024,w,.116,.12,metal);
@@ -287,7 +292,7 @@ export default function quad(T,buildings) {
 
   // Harrison Hughes and the Walker frontage share this continuous elevation.
   mass(harrison,
-    11.5,0x995947,[-16.2,22.4],[-20.5,-5.7],[],[[8,engineering,opening,entryHeight]]);
+    11.5,0x99665c,[-16.2,22.4],[-20.5,-5.7],[],[[8,engineering,opening,entryHeight]]);
   roof(4.2,13);
   for(const x of [2.5,5.5]) {
     box(x,14,-6,1.05,6,1.05,red,0,0,true);
@@ -311,26 +316,29 @@ export default function quad(T,buildings) {
     nameplate(label,1,y,1.31,.45,'#eee9de',.219);
   for(const y of [7.35,11.03])oriel(W-4.2,y,3.82,2.88,.48,0xbcaa95);
   box(W-4.2,12.98,.71,5.31,.24,1.61,slate,.18);
-  lamp(engineering,6.69,.04);lamp(W-.72,4.69,.51);
-  windowBay(W-4.2,2.6,1.86,1.71,3,3,0xb19a83,.55);
-  for(let j=0;j<3;j++){
-    const x=[engineering,14.94,18.38][j];
-    stoneArch(x,j?3.45:spring,j?1.39:opening/2,.52,0x754137);
-    if(j){
-      arch(x,3.45,1.39,ink,.16,glass);
-      windowBay(x,2.53,2.68,1.72,3,2,0x674b44);
-      windowBay(x,.91,2.68,1.04,3,2,0x674b44);
-      for(let b=0;b<11;b++)box(x-1.28+.256*b,.73,.59,.035,1.28,.035,0x24262f);
-      for(const y of [.16,1.26])box(x,y,.59,2.79,.05,.056,0x24262f);
+  lamp(12.65,8.24,.04);lamp(W-.72,4.69,.51);
+  for(const x of bays){
+    // The three stone-framed upper windows line up with the arches.
+    for(let k=-1;k<=1;k++){
+      const u=x+k*.606;
+      lights(u,8.039,.546,2.889,.097,7,k===-1?0xbfc9c3:0x9ba4a1);
+      for(const y of [6.611,7.69,8.72,9.46])box(u,y,.157,.594,.058,.086,0x655451);
+      for(const s of [-1,1]){
+        box(u+s*.296,8.032,.162,.069,2.944,.16,0x6d4b41);
+        box(u+s*.251,8.042,.141,.023,2.783,.029,0xb2b5ac);
+      }
+      for(const y of [6.665,7.634,8.657,9.397])box(u,y,.158,.515,.023,.034,0xc4c1b8);
     }
-    windowBay(x,8,1.92,2.95,3,3,0x705348);
+    box(x,6.51,.171,2.098,.13,.379,0x65443d);
+    box(x,9.587,.189,2.034,.117,.364,0x704735);
     box(x,12.25,-.85,2.33,1.9,2.3,red);
     windowBay(x,12.27,1.61,1.43,2,1,0x7e6456,.29);
     add(new T.ConeGeometry(1.93,1.35,4).rotateY(Math.PI/4).translate(x,13.875,-.85),slate);
   }
   box(14.4,10.42,.17,10.8,.23,.6,0x76584a);
-  box(14.54,6.12,.26,10.92,.655,.6,0x995947,0,0,true);
-  nameplate('HARRISON HUGHES BUILDING',14.54,6.12,10,.578,'#fff7ed',.54);
+  box(14.48,10.289,.178,10.73,.096,.487,0x613e37);
+  for(const shade of [true,false])nameplate('H A R R I S O N   H U G H E S   B U I L D I N G',
+    14.48+(shade?.025:0),6.052-(shade?.033:0),9.87,shade?.028:.092,shade?'#412f29':'#f5f0e8',.549);
   for(const x of [1.5,3,4.5,6,7.5]) {
     const h=4.3-Math.abs(4.5-x)*1.1;
     box(x,13.65+h/2,.51,.13,h,.13,terra);
@@ -340,109 +348,37 @@ export default function quad(T,buildings) {
     box(x,5.74,.53,.13,11.48,.15,ink);
     for(const y of [.43,3.24,6.47,9.88,11.36])box(x,y,.26,.18,.087,.62,ink);
   }
-  lobby(box,pane,engineering,.02,-.48,opening,entryHeight-.02,0x28373a);
-  box(engineering,.023,.41,opening,.046,1.86,0x857e72);
-  box(engineering,.052,.06,2.36,.018,.93,0x383738);
-  box(engineering,spring,-.426,opening,.085,.092,0x29383e);
-  for(const [text,y,w] of [['The',3.43,.55],['School of',3.08,1.49],['Engineering',2.73,1.93]])
-    nameplate(text,engineering,y,w,-.383,'#ffffff',.302);
-  accessPanel(engineering+opening/2+.18,1.19,.74);
-  box(8.58,1.73,.53,.65,.78,.11,0x1d3765);
-  for(const y of [1.84,1.66,1.49])box(8.58,y,.6,.53,.031,.015,ivory);
+  harrisonEntrance(T,{box,pane,add,lights,glazed,sign:nameplate,blocker});
 
-  // Walker along Brownlow Hill. Lab centre is OSM node 1669223582.
-  mass([-12.8,51.9,-147,67.1,-149.9,41.5,-85.2,34.1,-83.9,45.6,-42.2,38.9,-44.2,25.7,-16.2,22.4],
-    15.7,0x824237,[-147,67.1],[-12.8,51.9],[6,7],
-    [[0,77,4.5,4.22],[7,Math.hypot(3.4,29.5)*7.5/9,2.48,5.25]]);
-  const span=W;
-  // The modern engineering wing wraps the old building on the west.
-  // Brownlow Hill has a dark brick plinth, horizontal ribbon glazing and
-  // pale cladding below the faceted lab. The east end steps back to red brick.
-  for(const [a,b] of [[0,74.75],[79.25,96]])box((a+b)/2,2.14,.13,b-a,4.28,.38,0x524746,0,0,true);
-  box(48,5.25,.35,96,1.94,.21,0x182735);
-  for(let j=0;j<64;j++)lights(.75+1.5*j,5.25,1.41,1.72,.49,3+(j%4===1?1:0),0xc1e3e4);
-  for(const y of [4.35,6.15,11.8])box(48,y,.39,96,.13,.33,0xb2babc);
-  for(const x of [5,19,33,47,61,89]){
-    box(x,2.14,.42,4.55,4.23,.26,0x9c9a86);
-    lights(x-1.45,2.28,1.09,3.57,.59,3);
-    for(let j=0;j<4;j++)box(x-.64+j*.84,2.12,.551,.018,4.22,.013,0x797769);
-    box(x-1.45,2.31,.61,.74,2.71,.072,0x882a38);
+  // Walker now ends at the four glazed bays. The engineering block behind
+  // the campaign boards has its own, much lower roof and suspended lab.
+  group.add(brownlowFrontage(T,buildings));
+  const walker=toStreet(walkerPlan);
+  const corner=hillFront.xy(135,0),courtEnd=walker.slice(-2);
+  const alley=Math.hypot(courtEnd[0]-corner[0],courtEnd[1]-corner[1]);
+  mass(walker,13.05,0x844b3c,corner,courtEnd,[0,1,3,4,5],[[5,alley*7.5/9,2.48,5.25]]);
+  align(hillFront.xy(135,-6.97),courtEnd);
+  roof(4.7,14);
+  align(corner,courtEnd);
+  for(const y of [4.98,5.15,9.13,12.97])band(y,.21,.19,terra);
+  // The narrow return beside the portal takes one bay. Leave room for
+  // the pier moulding and keep the arched heads below the string courses.
+  const reveal=bridgeInset-.24;
+  for(const [bottom,top,arched] of [[1.12,4.78,true],[5.525,8.615,false],[9.865,12.76,true]]){
+    const width=reveal-.82,h=top-bottom-(arched?width/2+.25:0);
+    windowBay(reveal/2,bottom+h/2,width,h,2,4,terra,.13);
+    if(arched)arch(reveal/2,bottom+h,width/2,terra,.26,glass);
   }
-  box(48,8.99,.09,96,5.51,.45,0x5b5251,0,0,true);
-  box(48,9,.37,37,5.54,.35,0xbfc2c0);
-  for(let j=0;j<38;j++)box(29.5+j,9,.55,.023,5.5,.025,0x7d8386);
-  for(let j=0;j<7;j++)box(48,6.75+j*.75,.55,37,.023,.025,0x7d8386);
-  for(const x of [12,81,91])windowBay(x,9.21,8.46,1.8,7,1,0x909c9c,.4);
-  box(48,13.78,.14,96,4,.42,0x464240);
-  for(let j=0;j<48;j++)lights(1+j*2,14.14,1.91,2.61,.39,3,0x97b6c2);
-  lobby(box,pane,77,.19,-.25,4.46,4,0x859293);
-  for(const s of [-1,1]){
-    const at=77+2.42*s;
-    box(at,2,.38,.35,4,1.33,0x959d99);
-    box(at,.22,.41,.47,.43,1.41,0x4c4e4a);
-    blocker(at,.52,.47,1.08);
-  }
-  box(77,.098,.36,4.59,.18,1.31,0xaea798);
-  blocker(77,.43,4.55,.79,.18);
-  box(77,4.06,.77,5.88,.37,2.13,0x303c44);
-  box(77,3.78,1.75,5.68,.53,.2,0x1f3954);
-  nameplate('SCHOOL OF ENGINEERING',77,3.79,5.04,1.868);
-  accessPanel(79.39,1.34,1.09);
-  // Projecting glazed box with a second skin of dotted blue glass.
-  box(48,18.6,-11,30,13.4,25.22,0x364659);
-  const street = face.clone();
-  function labSide(width){
-    const count=Math.round(width/1.875);
-    for(let j=0;j<count;j++){
-      for(let i=0;i<6;i++){
-        const x=(j+.5)*width/count,y=13.25+i*2.13;
-        lights(x,y,width/count-.055,2.085,.07,6,[0xd2dedf,0xb9d9eb,0xf4ffff,0xa9d0e9][(j*7+i*13+i*j)%4]);
-        if(i%2===0)box(x,y+1.045,.099,.18,.12,.2,0xd6d9d7);
-      }
-      if(j%2===0)box(j*width/count,18.6,.12,.08,13,.23,0xd6e2e0);
-    }
-    for(const y of [12.05,18.58,25.13])box(width/2,y,.05,width+.15,.22,.32,0xb8c7ca);
-  }
-  face.multiply(new T.Matrix4().makeTranslation(33,0,1.61));labSide(30);
-  for(const sign of [-1,1]){
-    face.copy(street).multiply(new T.Matrix4().makeTranslation(48+15*sign,0,sign<0?-23.61:1.61));
-    face.multiply(new T.Matrix4().makeRotationY(sign*Math.PI/2));labSide(25.22);
-  }
-  face.copy(street);
-  for(let j=0;j<5;j++){
-    const x=100+j*7.57;
-    box(x,8,.13,7.49,16,.45,j%2?0x8e4638:0x783b32,0,0,true);
-    if(j%2===0)gable(x,16,7.74,4.95,red,12,.36);
-    for(const y of [1,5.4,11.19,15.8])box(x,y,.39,7.56,.19,.3,terra);
-    for(const s of [-1,0,1]){
-      const at=x+s*1.94;
-      for(const [y,h] of [[2.84,2.55],[7.68,3.45],[13.15,2.84]]){
-        windowBay(at,y,1.28,h,2,3,terra,.43);
-        arch(at,y+h/2,.64,terra,.54,glass);
-      }
-    }
-    if(j%2===0){
-      windowBay(x,17.38,1.4,1.72,2,3,terra,.44);
-      arch(x,18.25,.7,terra,.56,glass);
-      box(x,19.87,-4,.82,3.6,.88,red,0,0,true);
-      box(x,21.62,-4,1.03,.25,1.09,terra);
-    }
-    for(const s of [-1,1])box(x+s*3.4,8,.38,.4,16,.41,red,0,0,true);
-  }
-  box((96+span)/2,17.47,-4,(span-96),.26,9.1,slate,.4);
-  box((96+span)/2,17.47,-12,(span-96),.26,9.1,slate,-.4);
-  align([-12.8,51.9],[-16.2,22.4]);
-  roof(4.25,14);
-  for(const y of [5.64,6.05,11.1,15.25])band(y,.21,.19,terra);
-  for(let j=0;j<9;j++){
+  // Bays 1–3 are inside the brick vault. Resume at the courtyard.
+  for(let j=4;j<9;j++){
     const x=(j+.5)*W/9;
     if(j===5||j===8){
-      box(x,8,.23,3.48,16,.51,red,0,0,true);
-      gable(x,16,3.58,3.44,red,6,.5);
-      windowBay(x,16.93,1.25,1.38,2,2,terra,.58);
+      box(x,6.5,.23,3.48,13,.51,red,0,0,true);
+      gable(x,13,3.58,3.44,red,6,.5);
+      windowBay(x,13.93,1.25,1.38,2,2,terra,.58);
     }
     const z=(j===5||j===8)?.56:.13;
-    for(const [y,h] of [[3.08,3.43],[8.18,3.57],[12.78,2.96]]){
+    for(const [y,h] of [[2.67,3.1],[7.07,3.09],[11.11,2.49]]){
       if(j===7 && y<4){
         stoneArch(x,4,1.24,.66,terra);
         lobby(box,pane,x,.16,-.36,2.46,5.02,0x564339);
@@ -451,7 +387,7 @@ export default function quad(T,buildings) {
         accessPanel(x+1.39,1.29,.91);
       }else {
         windowBay(x,y,1.68,h,2,4,terra,z);
-        if(y<4||y>12)arch(x,y+h/2,.84,terra,z+.13,glass);
+        if(y<4||y>11)arch(x,y+h/2,.84,terra,z+.13,glass);
       }
     }
   }
@@ -694,7 +630,7 @@ export default function quad(T,buildings) {
   lamp(gx,7.16,.31);lamp(.32,3.64,.35);
   // George Holt: leave the mapped footway open below Ashton Street arch.
   mass([38.5,-32.15,37.9,-37.6,29.3,-36.8,29.5,-34.9,18.3,-33.8,15.6,-61.1,36.5,-63.1,36.6,-60.7,49.8,-61.9,52,-33.45],
-    16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[1,8,9]);
+    16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[1,5,7,8,9]);
   roof(4.46,14);
   function oculus(x,y,r,z){
     glazed(new T.CircleGeometry(r,24).translate(x,y,z+.03));
@@ -759,50 +695,7 @@ export default function quad(T,buildings) {
     box(door+t*.856,.54,.53,1.38,.64,.08,0x74422c);
   }
   accessPanel(door-2.69,1.4,.05);
-  align([52,-33.45],[49.8,-61.9]);
-  const entry=W/2;
-  roof(4.02,13.4);
-  for(const y of [.7,4.67,10.07,15.08,16.3])band(y,.23,.27,stone);
-  for(let j=0;j<7;j++){
-    const x=entry+(j-3)*3.91;
-    if(j!==3){
-      windowBay(x,2,2.1,2,3,2,stone);
-      arch(x,3,1.05,terra,.24,glass);
-    }
-    for(const y of [7,12.35]){
-      windowBay(x,y,2.27,3.24,3,3,stone);
-      arch(x,y+1.63,1.14,terra,.23,glass);
-    }
-    if(j===0||j===3||j===6){
-      gable(x,16.32,4.87,3.84,red,6,.38);
-      windowBay(x,17.29,1.66,1.32,3,2,stone,.42);
-    }
-  }
-  // Striped voussoirs around the original physics school entrance.
-  box(entry,1.59,.32,3.08,3.18,.29,0x48271e);
-  arch(entry,3.18,1.54,stone,.58,0x28574c);
-  for(let j=0;j<15;j++){
-    const a=j*Math.PI/15;
-    add(new T.RingGeometry(1.55,2.14,3,1,a,.206).translate(entry,3.18,.8),j%2?stone:terra);
-  }
-  for(const s of [-1,1]){
-    for(let j=0;j<8;j++)box(entry+s*1.88,.2+j*.4,.41,.67,.39,.79,j%2?stone:terra);
-    lights(entry+s*.67,2,1,1.43,.48,3,0x806658);
-    box(entry+s*.12,1.13,.52,.08,.51,.09,stone);
-  }
-  box(entry-2.72,1.88,.26,.92,1.24,.14,0x243971);
-  for(let j=0;j<3;j++)box(entry-2.72,1.82-j*.17,.35,.78,.033,.03,ivory);
-  nameplate('GEORGE HOLT',entry-2.72,2.13,.82,.35,'#ffffff',.118);
-  nameplate('PHYSICS',entry,3.78,1.37,.82,'#d6c38e',.29);
-  for(const s of [-1,1]){
-    box(entry+s*1.28,1.53,.58,.28,3.04,.41,stone);
-    box(entry+s*.65,.74,.51,.96,.66,.1,0x37231b);
-    box(entry+s*.66,2.04,.55,1.1,.073,.08,0x342a22);
-    box(entry+s*.119,1.18,.64,.046,.43,.14,0xc69b61);
-  }
-  box(entry,3.04,.61,2.8,.3,.41,stone);
-  accessPanel(entry+1.86,1.39,.88);
-  blocker(entry,.43,4.35,.85);
+  holtStreet(T,{align,add,box,band,lights,glazed,blocker,gable,roof});
 
   // Ashton Street. Local +z faces the library. The two portals sit on
   // the ends of the mapped bridge, with the open gates folded inwards.

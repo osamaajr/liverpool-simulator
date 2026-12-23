@@ -1,16 +1,19 @@
 import {line,exterior} from './exterior.js';
+import alsopArcade,{shopLine} from './alsop-arcade.js';
 import {campusArt} from './campus-art.js';
 import {west, passage, bridge} from './alsop-passage.js';
+import {serviceFront} from './alsop-gate.js';
 
 // Only the first floor joins the two wings across the covered footway.
-const L=west.len,back=[[-1.94,-16.4],[-5.46,-46.28],[32.45,-45.28],
+const L=west.len,back=[[32.45,-45.28],
   [31.12,-36.3],[27.7,-36.52],[26.64,-15.13]];
 const south=[[47.59,-14.64],[L,0],[bridge.right,0],[bridge.right,-14.8]];
-const north=[[bridge.left,-15.13],[bridge.left,0],[3.36,0],[3.36,-16.4],...back];
-export const alsopGround=[north,south].map(r=>r.flatMap(p=>west.xy(...p)));
+const north=[[bridge.left,-15.13],[bridge.left,0],[3.36,0],[3.36,-16.4]];
+const project=p=>west.xy(...p);
+export const alsopGround=[[...north.map(project),...shopLine,...back.map(project)].flat(),south.flatMap(project)];
 
 export default function alsop(T,buildings){
-  const materials=campusArt(T),{art,brick}=materials;
+  const materials=campusArt(T),{art}=materials;
   const model=exterior(T,buildings,materials);
   const {root,orient,local,box,face,overhang,contact,slab,label,rod,glass,obstacle,finish,profile,solid}=model;
   const pi=Math.PI,white=0xf8f5ee,wall=0xf3f3ef,trim=0x29292a,
@@ -149,7 +152,7 @@ export default function alsop(T,buildings){
   passage(T,buildings,model,materials,poster,foyer);
   contact(14.16,.055,0,21.64,1.76);
   box(43.982,1.668,-7.163,6.364,3.34,14.3,wall);
-  foyer(43.95,.176,3.86);face(46.485,1.573,.026,.493,.649,art.plaque);
+  serviceFront(T,model,materials,bridge.right,L);
   // Control joints and wall-mounted floodlights along the square.
   for(const x of [24.123,28.69,40.482,45.49]){
     box(x,8.248,.298,.046,.043,.667,base);
@@ -172,43 +175,23 @@ export default function alsop(T,buildings){
   box(36.92,7.916,-.033,20.54,1.333,.35,wall);
   box(36.92,3.872,-.033,20.54,1.107,.35,wall);
   box(36.92,8.55,-.064,20.57,.104,.426,base);
-  // Older brick range along Brownlow Hill and the quieter service court.
-  slab(back,9.42,.36,0x777675);
-  function wallFace(a,b,h,masonry){
-    const f=line(a,b),w=f.len;
-    local(...a,f.angle,()=>{
-      box(w/2,h/2,-.139,w+.052,h,.28,masonry?0x966658:wall,masonry?brick:undefined);
-      box(w/2,h,.018,w+.088,.142,.198,base);
-      const count=Math.round(w/3.28);
-      for(let i=0;i<count;i++){
-        const x=(i+.5)*w/count;
-        for(const y of [1.681,5.189,7.681]){
-          if(!masonry&&y>7)continue;
-          const width=masonry?1.74:2.27,ht=masonry?1.513:2.257;
-          box(x,y,.026,width+.16,ht+.138,.09,white);
-          face(x,y,.081,width,ht,art.glass,i%3?0xb4b3af:0xffffff);
-          box(x,y+.28,.11,width,.065,.058,white);
-          box(x,y,.115,.061,ht,.079,white);
-          box(x,y-ht/2-.06,.107,width+.23,.102,.238,0xbfbab1);
-        }
-      }
-    });
-  }
-  for(let j=0;j<back.length;j++)if(j!==4)wallFace(back[(j+1)%back.length],back[j],9.41,true);
-  wallFace([L,0],south[0],8.49,false);
-  local(-1.94,-16.4,line(back[1],back[0]).angle,()=>{
-    box(-14.97,3.4,1.12,29.99,.445,2.643,0xc6c2b7);
-    box(-14.97,3.698,1.13,29.98,.123,2.78,0x696669);
-    for(let i=0;i<10;i++){
-      const x=-1.5-3*i;
-      box(x,1.55,.169,2.982,3.193,.329,trim);face(x,1.586,.342,2.85,2.947,art.glass);
-      box(x,1.544,.366,.057,3.039,.097,alum);
-      if(i%2===1){
-        box(x,1.612,2.03,.216,3.246,.223,white);obstacle(x,2.03,.216,.223,3.2);
+  // The white southern return and the separate shops on Brownlow Hill.
+  const end=line([L,0],south[0]),w=end.len,count=Math.round(w/3.28);
+  local(L,0,end.angle,()=>{
+    box(w/2,4.245,-.139,w+.052,8.49,.28,wall);
+    box(w/2,8.49,.018,w+.088,.142,.198,base);
+    for(let i=0;i<count;i++){
+      const x=(i+.5)*w/count;
+      for(const y of [1.681,5.189]){
+        box(x,y,.026,2.43,2.395,.09,white);
+        face(x,y,.081,2.27,2.257,art.glass,i%3?0xb4b3af:0xffffff);
+        box(x,y+.28,.11,2.27,.065,.058,white);
+        box(x,y,.115,.061,2.257,.079,white);
+        box(x,y-1.189,.107,2.5,.102,.238,0xbfbab1);
       }
     }
-    label('BARCLAYS',-5.11,3.395,2.499,3.61,.46,0x175782,false);
   });
+  root.add(alsopArcade(T,buildings));
   // Plant deck, guard rails and folded metal weather hood.
   box(16.6,9.59,-6.02,9.62,2.11,5.27,0xafa895);
   for(let i=0;i<5;i++){

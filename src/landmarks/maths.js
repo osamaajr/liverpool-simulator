@@ -36,7 +36,11 @@ export default function maths(T,buildings){
   block(0,7.32,11.94,13,low,cream);
   block(7.32,27,11.94,33.7,low,cream);
   block(7.32,27,33.7,35.25,high,brick,mat.brick);
-  block(2.42,58.96,35.25,45.48,high,brick,mat.brick);
+  // A glazed stair hall, two flights deep, occupies the north-east corner.
+  block(8,58.96,35.25,45.48,high,brick,mat.brick);
+  block(2.42,8,35.25,42.05,high,brick,mat.brick);
+  block(2.42,8,42.05,45.48,high,brick,mat.brick,soffit);
+  obstacle(5.21,-43.765,5.58,3.43,soffit);
   block(27,58.96,33.7,35.25,high,brick,mat.brick);
   block(37.94,48.35,14.53,30.6,4.55,0xc5bfae);
   block(48.35,53.7,20.6,26.57,4.55,0xb7b3a9);
@@ -44,8 +48,8 @@ export default function maths(T,buildings){
   box(51.04,4.5,-23.585,5.52,.24,6.17,fin);
   // Precast infill between projecting black steel fins. The transom
   // sits well below the middle of the aluminium window.
-  function bays(w,n,base=4.67,storeys=1){
-    const step=w/n,h=storeys===1?3.49:3.26;
+  function bays(w,n,base=4.67,storeys=1,street=false){
+    const step=w/n,h=street?(high-base-.714)/storeys:storeys===1?3.49:3.26;
     box(w/2,base+storeys*h/2,.026,w,h*storeys,.07,0x6f6c66);
     for(let i=0;i<=n;i++){
       const x=i*step;
@@ -67,6 +71,10 @@ export default function maths(T,buildings){
     }
     const cap=base+h*storeys;
     for(const [mid,height] of [[base-.298,.596],[cap+.357,.714]]){
+      if(street){
+        box(w/2,mid,.156,w+.15,height,.34,fin);
+        continue;
+      }
       box(w/2,mid,.156,w+.25,height,.34,0xa8a59e);
       for(let i=0;i<n;i++)box((i+.5)*step,mid,.284,step-.016,height-.016,.191,white);
     }
@@ -122,16 +130,30 @@ export default function maths(T,buildings){
   local(27,-33.7,0,()=>offices(31.96,16,axis-27));
   local(7.32,-33.7,0,()=>bays(19.68,10,3.8,5));
   local(58.96,-45.48,Math.PI,()=>{
-    offices(56.54,28,58.96-axis);
-    box(45.44,10.75,.61,5.96,21.5,1.27,0xead8b3,mat.brick);
-    obstacle(45.44,.61,5.96,1.27,21.5);
-    for(let j=0;j<5;j++){
-      box(48.05,2.7+3.26*j,1.27,.51,2.96,.09,fin);
-      glass(48.05,2.7+3.26*j,1.32,.39,2.85);
+    const run=45.94;
+    bays(run,23,4.58,6,true);rail(run,high);
+    box(run/2,3.874,.177,run,.694,.342,0x434449);
+    for(let j=0;j<23;j++){
+      const w=run/23,x=(j+.5)*w;
+      if(Math.abs(x-(58.96-axis))<2.91)continue;
+      face(x,2.934,.082,w,1.33,mat.art.windows[(3*j+2)%8],0xc1cbce);
+      box(x,2.239,.149,w,.086,.304,fin);
+      box(x-w/2,2.932,.134,.068,1.416,.129,iron);
+      face(x,1.582,.126,w-.014,1.292,mat.art.stone,0xdbe4de);
+      box(x,.921,.116,w,.082,.244,aluminium);
+      box(x,.42,.051,w,.834,.112,0x5e5752);
+      if(j%2===0)box(x,.58,.117,w*.84,.56,.04,0x32373e);
+      if(j%4===1){
+        rod(x,3.76,.29,x,4.46,1.37,.04,iron);
+        box(x,4.439,1.353,.31,.193,.271,fin);
+        box(x,4.34,1.353,.276,.026,.216,0xfff3d6);
+      }
     }
+    stairCorner(m,mat,run);
   });
   for(const u of [2.42,58.96]){
     box(u,high,-40.3,.34,.27,10.65,fin);
+    if(u===2.42)continue;
     for(const d of [36,44.7])box(u,high/2,-d,.182,high,.11,fin);
   }
   // Glazed mechanical storey with a corrugated folded roof.
@@ -406,4 +428,93 @@ function courtyard(T,m,mat,buildings){
     }
   }
   piece((b+end)/2,.374,-e,end-b,.162,.109,fin,-Math.atan(slope));
+}
+
+// The two stair flights meet at a half landing behind the centre transom.
+function stairCorner(m,mat,run){
+  const {box,face,glass,local,rod,piece,obstacle}=m;
+  const a=50.96,b=56.54,mid=(a+run)/2,width=a-run,H=21.4;
+  box(mid,H/2,.379,width,H,.806,0xc7c4bb);
+  obstacle(mid,.39,width,.78,H);
+  const masonry=(w,n)=>{
+    for(let j=0;j<8;j++)for(let i=0;i<n;i++)
+      face((i+.5)*w/n,(j+.5)*H/8,.009,w/n,H/8,mat.art.core);
+  };
+  local(run,.782,0,()=>masonry(width,3));
+  local(a,.782,Math.PI/2,()=>masonry(.8,1));
+  local(run,0,-Math.PI/2,()=>masonry(.79,1));
+  box(mid,H,.391,width+.08,.093,.881,aluminium);
+  box(mid+.43,1.703,.806,.387,.412,.043,0x34518c);
+  for(let i=0;i<4;i++)box(mid+.43,1.808-.058*i,.832,.218,.016,.015,cream);
+  // Glazed plant enclosure above the projecting masonry.
+  box(mid,22.82,-.401,width-.22,2.93,2.13,0x3d464d);
+  for(let i=0;i<4;i++){
+    const u=mid+(i-1.5)*1.192;
+    glass(u,23.03,.681,1.14,2.17);
+    box(u-.596,23.04,.689,.072,2.42,.086,fin);
+  }
+  box(mid,21.64,.691,width-.13,.54,.121,concrete);
+  box(mid,24.277,-.381,width+.039,.161,2.48,cream);
+  // Four narrower bays with high-level vents in the lower storeys.
+  const w=(b-a)/4,p=(high-4.58-.714)/6;
+  box((a+b)/2,4.225,.184,b-a+.08,.727,.406,fin);
+  for(let i=0;i<4;i++){
+    const u=a+(i+.5)*w;
+    box(u-w/2,12.34,.172,.161,15.67,.351,fin);
+    for(let j=0;j<6;j++){
+      const y=4.58+j*p,h=j<3?2.02:1.12;
+      face(u,y+h/2,.173,w-.16,h,mat.art.relief);
+      box(u,y+h+.035,.188,w-.15,.071,.106,aluminium);
+      box(u,y+h+(p-h)/2,.049,w-.155,p-h,.123,iron);
+      face(u,y+h+(p-h)/2,.119,w-.314,p-h-.184,mat.art.windows[(i+2*j)%7],0xb0bdc2);
+    }
+  }
+  box(b-.041,12.33,.177,.127,15.64,.31,aluminium);
+  box((a+b)/2,20.48,.169,b-a+.14,.753,.392,fin);
+  box(53.75,2.028,-3.385,5.58,4.08,.089,0x535b5e);
+  box(a+.042,2.04,-1.698,.101,4.08,3.396,0x8d8c84);
+  box(53.75,.046,-1.679,5.58,.097,3.48,0x74716c);
+  box(53.75,3.949,-1.679,5.58,.152,3.48,0x76716b);
+  const left=a+.744,right=b-1.13;
+  for(const s of [1,-1]){
+    const z=s>0?-.857:-2.518,start=s>0?left:right,end=s>0?right:left;
+    const y=s>0?.092:2.059,step=(end-start)/11;
+    for(let j=0;j<11;j++){
+      const x=start+step*j,h=y+(j+1)*.179;
+      box(x+step/2,h-.087,z,Math.abs(step)+.012,.183,1.43,0x9c9b94);
+      box(x,h-.012,z,.043,.03,1.431,0xc4c0af);
+      if(j%2===0)box(x,h+.413,z+.681,.028,.91,.032,fin);
+    }
+    piece((start+end)/2,y+.885,z,Math.hypot(end-start,1.969),.167,1.43,0x96958e,s*Math.atan(1.969/(right-left)));
+    for(const dy of [.577,1.037])rod(start,y+dy,z+.681,end,y+dy+1.969,z+.681,.026,iron);
+  }
+  box(b-.565,1.955,-1.69,1.13,.213,3.38,0xa19d93);
+  glass(53.75,1.974,.052,5.595,3.826,0x889b9c);
+  for(const u of [a,52.67,54.58,b])box(u,1.964,.073,.063,3.926,.119,iron);
+  box(b-.143,1.946,.028,.318,3.907,.277,0xb4afa5);
+  box(53.75,2.076,.079,5.59,.203,.105,iron);
+  box(53.75,2.175,.149,.39,.196,.131,fin);
+  box(53.75,2.168,.218,.285,.126,.027,0xe0e2cb);
+  for(let i=0;i<4;i++){
+    const x=a+.092+i*w;
+    box(x,4.53,.32,.252,.146,.22,fin);
+    box(x,4.47,.44,.188,.056,.033,0x989a97);
+  }
+  for(const h of [.114,2.076,3.832])box(53.75,h,.079,5.59,.105,.124,iron);
+  local(b,0,Math.PI/2,()=>{
+    box(5.11,4.241,.163,10.26,.77,.345,fin);
+    box(2.406,1.93,-.43,2.273,3.86,1.036,0x9f998a);
+    rod(.582,0,.176,.582,3.808,.176,.087,fin);
+    for(const y of [.311,2.586,3.655])box(.582,y,.157,.196,.052,.243,aluminium);
+    box(1.738,1.895,.166,1.015,3.79,.169,0x252429);
+    glass(1.738,1.798,.264,.943,3.233);
+    box(1.738,2.756,.289,1.006,.074,.068,aluminium);
+    glass(.61,1.94,.059,1.29,3.79);
+    box(1.249,1.933,.077,.082,3.91,.127,aluminium);
+    box(.636,2.071,.078,1.261,.083,.125,fin);
+    box(2.15,3.128,.177,.33,.166,.196,iron);
+    box(2.15,3.107,.282,.28,.098,.026,0xfff5ca);
+    for(const y of [7.14,9.71,12.27,14.84,17.4])box(5.11,y,.021,10.225,.05,.048,0x593d36);
+    rod(3.56,.02,.109,3.56,3.88,.109,.066,fin);
+  });
 }

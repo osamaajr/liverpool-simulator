@@ -1,6 +1,11 @@
+import {northTerrace} from './north-terrace.js';
+import {oxfordCrossing} from './oxford-crossing.js';
+import {sportsCentre} from './sports-centre.js';
+import {materialsFactory} from './mif.js';
 import {reflectPanes} from './glazing.js';
 import {architecture} from './architecture.js';
 import {xjtlu} from './xjtlu.js';
+import {hub502} from './hub-502.js';
 import {sportsGround} from './sports-ground.js';
 import teachingHub from './teaching-hub.js';
 import guild,{guildId} from './guild.js';
@@ -10,7 +15,7 @@ export const ids=[guildId,'w42729162','w193369808','w1589268239','w502458717','w
 
 export default function central(T,data,buildings) {
   const group=new T.Group(), white=0xf3eedf, ink=0x243549, steel=0x52636d, chalk=0xd7c7ae;
-  const brick=0xa0543b, grey=0xc8c9c7, brass=0xbb8652;
+  const grey=0xc8c9c7;
   // One shared texture atlas for the remaining buildings. Give every region a
   // gutter so that labels, reflected windows and masonry survive minification.
   const page=document.createElement('canvas');
@@ -50,18 +55,6 @@ export default function central(T,data,buildings) {
       for(let k=1;k<4;k++)ctx.fillRect(x+8,y+k*64,240,4);
       for(let k=1;k<3;k++)ctx.fillRect(x+k*85,y+8,4,240);
     }
-  }
-  let labelIndex=0;
-  const labels=new Map();
-  function lettering(text,bg,fg,aspect=10){
-    const key=[text,bg,fg,aspect].join(',');
-    if(labels.has(key))return labels.get(key);
-    const x=labelIndex%3*682,y=512+Math.floor(labelIndex/3)*96;labelIndex++;
-    const width=Math.min(682,Math.ceil(89*aspect+6));
-    const tex=tile(x,y,width,96,bg);
-    ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold 69px Arial, sans-serif';ctx.fillText(text,x+width/2,y+51,width-22);
-    labels.set(key,tex);return tex;
   }
   const atlas=new T.CanvasTexture(page);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
   // The first three tiles are traditional divided lights. Keep the last
@@ -110,7 +103,7 @@ export default function central(T,data,buildings) {
     emit([A,B,C,D],c);emit([E,A,D,J],c);emit([B,F,G,C],c);
     emit([D,C,G,J],c);emit([E,F,B,A],c);if(closed)emit([F,E,J,G],c);
   }
-  function start(id,h,color,bricks=false){
+  function start(id,h,color,bricks=false,openEnds=false){
     const rec=buildings.records.find(b=>b.id===ids[id]);
     if(!rec)throw Error('Central campus footprint missing '+ids[id]);
     base=rec.base;ring=rec.rings[0];H=h;
@@ -118,6 +111,7 @@ export default function central(T,data,buildings) {
     for(const [a,b,c] of T.ShapeUtils.triangulateShape(outline,[]))
       emit([a,c,b].map(i=>[ring[i][0],base+H,ring[i][1]]),0x656568);
     for(let i=0;i<ring.length;i++){
+      if((openEnds&&i%2)||(id===7&&(i===6||i===7)))continue;
       edge(i);
       const rows=bricks?Math.ceil(H/3.35):1,cols=bricks?Math.ceil(W/4):1;
       const h=(H+.35)/rows,w=W/cols;
@@ -128,10 +122,6 @@ export default function central(T,data,buildings) {
     }
   }
   function band(y,h,d,c,z=.025){box(W/2,y,z,W,h,d,c)}
-  function sign(text,x,y,z,w,h,bg='#1f3553',fg='#fcf8ed'){
-    const u=lettering(text,bg,fg,w/h);
-    box(x,y,z-.057,w+.07,h+.07,.096,ink);panel(x,y,z,w,h,0xffffff,u);
-  }
   function glazing(x,y,z,w,h,n,frame=steel,traditional=false){
     const d=w/n;
     for(let j=0;j<n;j++){
@@ -144,54 +134,11 @@ export default function central(T,data,buildings) {
       box(x,y+s*h/2,z,w+.13,.09,.143,frame);
     }
   }
-  function entry(text,x,width=5,z=.22,y=0,c=steel){
-    box(x,1.57+y,z,width,3.18,.21,ink);
-    glazing(x,1.52+y,z+.13,width-.36,2.95,4,c);
-    for(const s of [-1,1]){
-      box(x+s*width*.247,1.34+y,z+.221,.098,2.64,.09,c);
-      box(x+s*.126,1.32+y,z+.277,.057,.83,.096,white);
-    }
-    box(x,2.58+y,z+.24,width,.116,.124,c);
-    box(x,3.45+y,z+.49,width+.48,.22,1.64,c,0,0,true);
-    if(text)sign(text,x,3.42+y,z+1.399,width+.23,.57);
-  }
-  function stair(x,w,n,rise=.155){
-    for(let j=0;j<n;j++){
-      const h=rise*(n-j);
-      box(x,h/2,.4+j*.34,w,h,.71,0xc1b7a9);
-      box(x,h,.736+j*.34,w,.05,.08,white);
-    }
-    for(const s of [-1,1]){
-      const p=x+s*(w/2-.2);
-      for(let j=0;j<n;j+=2)box(p,.493+rise*(n-j),.45+j*.34,.07,1,.063,steel,0,0,true);
-      for(const h of [.48,.94])box(p,h+rise*(n+1)/2,.45+(n-1)*.34,.069,rise*(n-1),.085,steel,0,-.34*(n-1),true);
-    }
-  }
   group.add(guild(T,buildings));
 
-  // 502 faces the pedestrian spine. The windowless lecture theatres sit
-  // above the long, screened study room on the car park side.
-  start(3,10.65,0x69473d,true);
-  edge(0);
-  box(W/2,4.22,3.23,W-.65,8.44,6.8,0x514843,0,0,true);
-  box(W/2,8.51,3.23,W-.35,.24,6.95,0x444446,0,0,true);
-  edge(1);
-  band(5.24,.22,.49,steel);
-  for(let j=0;j<7;j++){
-    const x=1.64+j*3.37;
-    box(x,3.15,.143,3.35,4.09,.32,steel);
-    if(j===1){
-      for(let k=-11;k<=11;k++)box(x+k*.131,3.16,.36,.128,4,.13,k%2?0xb87746:0xc98c52);
-      for(const [name,y,w] of [['TEACHING',4.69,2.82],['HUB',4.07,1.43],['502',2.74,1.27]])
-        panel(x,y,.44,w,.573,white,lettering(name,'#ba804b','#ffffff',w/.573));
-    }else{
-      glazing(x,3.17,.34,2.99,3.45,2,ink);
-      box(x,4.14,.41,3,.12,.12,ink);
-      if(j===2||j===5)for(const s of [-1,1])box(x+s*.16,2.36,.52,.06,.82,.114,white);
-    }
-    box(x,5.55,.19,.36,.14,.4,steel);
-  }
-  glazing(W-1.91,7.72,.18,2.87,3.78,2,steel);
+  // Both entrance elevations, including their recesses, belong to hub502.
+  start(3,10.65,0x694e46,true,true);
+  group.add(hub502(T,buildings));
   edge(2);
   band(3.05,4.18,.25,steel);
   glazing(W/2,3.06,.16,W-.43,3.81,32,ink);
@@ -202,123 +149,33 @@ export default function central(T,data,buildings) {
     box(x,10.91,-11,1.64,.5,2.13,grey,0,0,true);
     box(x,11.18,-11,1.39,.08,1.86,steel,0,0,true);
   }
-  edge(3);
-  for(let i=0;i<5;i++)glazing(2.42+i*4.35,3.1,.12,3.35,3.15,2);
 
-  // The sports hall roof dips between the two white end frames.
-  start(6,12.4,0x898781);
-  edge(1);
-  band(7.2,10.73,.42,0x475260,.23);
-  for(let j=0;j<64;j++){
-    const y=1.65+j*.215;
-    band(y,.162,.32,0x929b9e,4.64-.276*y);
-  }
-  for(let j=0;j<=12;j++)box(.14+(W-.28)*j/12,8.33,4.41,.107,13.92,.17,steel,0,-3.84,true);
-  for(let j=0;j<3;j++)glazing((j+.5)*W/3,.86,.23,W/3-.16,1.61,9);
-  edge(2);
-  const hall=W-42,aluminium=0xd3d3cc;
-  // Plant and ducts on the lower Oxford Street block.
-  for(let j=0;j<5;j++){
-    box(13+j*4.3,13.29,-20,3.46,1.8,6.1,grey,0,0,true);
-    box(13+j*4.3,14.21,-20,3.27,.1,5.7,steel,0,0,true);
-  }
-  for(const z of [-10,-30]){
-    box(21,12.97,z,27,.93,1.43,aluminium,0,0,true);
-    for(const x of [8,34])box(x,12.97,z> -20?-14:-26,1.42,.93,8,aluminium,0,0,true);
-  }
-  for(let j=0;j<14;j++){
-    box(1.5+j*3,7,.18,2.97,10.78,.47,0xb7aa94);
-    glazing(1.5+j*3,1.5,.14,2.83,2.44,2);
-  }
-  for(const [x,title,col] of [[10,'ACTIVE LIVERPOOL','#193753'],[22,'SPORT','#275379'],[34,'FITNESS','#803d46']]){
-    box(x,7.16,.53,10.84,8.2,.2,ink);
-    panel(x,7.2,.65,10.6,7.97,white,lettering('',col,'#faf8ed',1.34));
-    panel(x,7.2,.66,9.46,1.45,white,lettering(title,col,'#faf8ed',6.52));
-  }
-  const height=t=>12.89+2.88*(2*t-1)**2;
-  for(let j=0;j<36;j++){
-    const x=42+hall*j/36,X=x+hall/36,y=height(j/36),Y=height((j+1)/36);
-    emit([pt(x,y,-46.6),pt(x,y,.82),pt(X,Y,.82),pt(X,Y,-46.6)],0xb9b6b2);
-    for(const z of [.82,-46.6])emit([pt(x,12.36,z),pt(X,12.36,z),pt(X,Y,z),pt(x,y,z)],steel);
-    emit([pt(x,y-.14,.89),pt(X,Y-.14,.89),pt(X,Y+.11,.89),pt(x,y+.11,.89)],white);
-  }
-  box(42,14.15,-23,1,3.61,47,grey,0,0,true);
-  for(let j=0;j<10;j++){
-    const x=42+(j+.5)*hall/10;
-    for(let k=0;k<5;k++)box(x,4.58+k*1.75,.19,hall/10-.039,1.72,.38,aluminium);
-    glazing(x,1.86,.19,hall/10-.075,3.46,3);
-  }
-  for(let i=0;i<6;i++)box(42+hall/2,3.69+i*1.75,.39,hall,.04,.028,0x909899);
-  entry('ENTRANCE',W-17,5.25,.352);
-  panel(W-8.92,7.69,.407,7.84,1.28,white,lettering('LIVERPOOL','#d3d3cc','#19314b',6));
-  panel(W-8.92,4.94,.41,8.65,.55,white,lettering('SPORTS & FITNESS CENTRE','#d3d3cc','#19314b',15));
-  edge(3);
-  for(let j=0;j<3;j++)glazing(W/2,4.92+j*3.01,.13,W-.62,2.88,10,steel);
-  for(let j=0;j<=8;j++)box(j*(W-.73)/8+.365,6.21,3.76,.654,12.42,.77,0xddd8c6,0,-3.28,true);
-  for(const y of [3.41,6.43,9.43,12.38])band(y,.34,.66,grey,3.91-y*.264);
-  band(12.52,1.32,1.8,grey,.81);
-  edge(0);
-  for(let j=0;j<36;j++)box((j+.5)*W/36,6.4,.18,W/36-.045,12.1,.41,j<18?0xaeb3b1:0xb2a68e);
-  finish('502 Teaching Hub and Sports Centre');
-  group.add(sportsGround(T,buildings),xjtlu(T,buildings));
 
+  finish('502 Teaching Hub');
+  group.add(sportsCentre(T,buildings),sportsGround(T,buildings),xjtlu(T,buildings));
 
   // School of Architecture. A Georgian terrace on Abercromby Square, the
   // white-framed strip windows of the Leverhulme building, and the new wing.
   start(7,13.85,0x915043,true);
-  for(let i=0;i<ring.length;i++){
+  for(const i of [1,3]){
     edge(i);
     if(W<3)continue;
-    if(i===2)continue; // the north return joins the new entrance link
-    if(i===1||i===3){
-      glazing(W/2,3.01,.084,W-1.1,3.34,Math.ceil(W/1.71),white);
-      for(const y of [1.27,1.93,2.64,3.35,4.06,4.68])band(y,.088,.147,white,.139);
-      for(let j=0;j<Math.floor(W/3.07);j++){
-        const x=(j+.5)*W/Math.floor(W/3.07);
-        glazing(x,10.89,.107,1.54,1.18,2,white,true);
-      }
-      band(13.61,.33,.61,steel);
-      if(i===1){
-        box(W-3.81,6.44,.588,5.17,10.96,1.42,steel);
-        glazing(W-3.81,6.56,1.31,4.89,10.13,5,ink);
-        for(const y of [3.93,6.25,8.57])box(W-3.81,y,1.436,4.97,.107,.15,steel);
-      }
-      continue;
+    glazing(W/2,3.01,.084,W-1.1,3.34,Math.ceil(W/1.71),white);
+    for(const y of [1.27,1.93,2.64,3.35,4.06,4.68])band(y,.088,.147,white,.139);
+    for(let j=0;j<Math.floor(W/3.07);j++){
+      const x=(j+.5)*W/Math.floor(W/3.07);
+      glazing(x,10.89,.107,1.54,1.18,2,white,true);
     }
-    const n=Math.max(1,Math.round(W/3.7));
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*W/n;
-      for(const y of [2.77,6.87,10.73]){
-        if(i===6 && y===2.77 && (Math.abs(x-11.94)<2||Math.abs(x-29.37)<2))continue;
-        glazing(x,y,.078,1.61,y===10.73?2.08:2.8,1,white,true);
-        box(x,y+(y===10.73?1.17:1.53),.126,1.99,.183,.223,chalk);
-        box(x,y-(y===10.73?1.17:1.51),.16,1.87,.16,.324,white);
-      }
-    }
-    band(.86,.171,.268,chalk);
-    band(12.7,.34,.53,white);
-    band(13,.112,.727,chalk);
-    if(i===6){
-      for(const x of [11.94,29.37]){
-        box(x,1.94,.137,1.95,3.38,.31,ink);
-        for(const s of [-1,1]){
-          box(x+s*1.21,1.99,.25,.319,3.29,.58,white);
-          box(x+s*1.21,3.54,.278,.543,.347,.71,chalk);
-          for(const y of [1.37,2.52])box(x+s*.466,y,.334,.693,.915,.094,0x334653);
-        }
-        box(x,3.877,.271,3.15,.313,.947,white);
-        stair(x,3.3,3);
-        sign(x<20?'25':'24',x,3.28,.448,.54,.39, '#18242b');
-      }
-      for(let j=0;j<5;j++){
-        box(1.24+j*9.97,14.61,-2.78,.87,1.88,1.44,brick,0,0,true);
-        box(1.24+j*9.97,15.62,-2.78,.997,.16,1.58,chalk,0,0,true);
-      }
-      sign('SCHOOL OF ARCHITECTURE',W/2,4.93,.29,10.23,.66);
+    band(13.61,.33,.61,steel);
+    if(i===1){
+      box(W-3.81,6.44,.588,5.17,10.96,1.42,steel);
+      glazing(W-3.81,6.56,1.31,4.89,10.13,5,ink);
+      for(const y of [3.93,6.25,8.57])box(W-3.81,y,1.436,4.97,.107,.15,steel);
     }
   }
-  finish('School of Architecture · Leverhulme and Abercromby Square');
-  group.add(architecture(T,data,buildings));
+  finish('School of Architecture · Leverhulme');
+  group.add(northTerrace(T,buildings));
+  group.add(architecture(T,data,buildings),oxfordCrossing(T,data,buildings));
 
   group.add(teachingHub(T,buildings));
   start(2,17.7,0xdbd8cc);
@@ -356,45 +213,7 @@ export default function central(T,data,buildings) {
     }
     band(17.64,.249,.836,white);
   }
-  // A copper rain screen and a glazed atrium with expressed stair flights.
-  start(4,18.24,0xb9b7ab);
-  for(let i=0;i<ring.length;i++){
-    edge(i);
-    if(W<1.25)continue;
-    if(i===7||i===8||i===6){
-      const n=Math.max(2,Math.round(W/1.61));
-      for(let j=0;j<4;j++)glazing(W*.5,2.32+j*4.45,.111,W-.22,4.32,n,0x28404d);
-      for(let j=1;j<13;j++)band(1.393*j,.085,.242,0x273847,.211);
-      for(let j=0;j<=n;j++)box(.11+j*(W-.22)/n,8.95,.24,.079,17.8,.23,0x1b303e);
-      if(i===7){
-        entry('Materials Innovation Factory',W*.423,7.14,.46);
-        box(W*.423,4.1,1.27,7.78,.52,2.42,0x854b38,0,0,true);
-        for(const side of [-1,1])box(W*.423+side*3.77,2,2.25,.23,4,.28,0x694235,0,0,true);
-      }
-      if(i===8)for(let j=0;j<3;j++)
-        box(j%2?W*.78:W*.22,5.32+j*4.48,.315,.459,4.39,.332,0x9eb9be,W*(j%2?-.56:.56));
-    }else{
-      band(10.73,14.63,.553,0x804735,.237);
-      const cols=Math.max(1,Math.round(W/1.545)),w=W/cols;
-      for(let j=0;j<cols;j++){
-        const x=(j+.5)*w;
-        for(let k=0;k<(j%2?5:4);k++){
-          const h=14.62/4;
-          const a=Math.max(0,(k-j%2*.5)*h),b=Math.min(14.62,(k+1-j%2*.5)*h);
-          const c=[0x834933,0x955941,0x814733,0x89533e,0x8a4c37][(j*3+k)%5];
-          box(x,3.42+(a+b)/2,.542,w-.032,b-a-.038,.192,c);
-        }
-        for(let k=0;k<6;k++)box(x-w/2+k*w/6,10.71,.646,.029,14.61,.083,k?0x754937:0x633927);
-      }
-      if(i===5||i===9){
-        band(1.74,3.38,.27,0xd4cfc2,.092);
-        for(let j=1;j<W/1.35;j++)box(j*1.35,1.74,.231,.016,3.38,.01,0xaea999);
-        const width=Math.min(W-.7,9.24);
-        panel(W/2,1.78,.256,width,.54,0xffffff,lettering('LIVERPOOL   |   Materials Innovation Factory','#d4cfc2','#394454',width/.54));
-      }else if(W>15)glazing(W/2,1.73,.079,W-1,2.97,Math.round(W/2.37),ink);
-    }
-    band(18.19,.24,1.24,steel,.192);
-  }
-  finish('Central Teaching Labs and Materials Innovation Factory');
+  finish('Central Teaching Labs');
+  group.add(materialsFactory(T,buildings));
   return group;
 }

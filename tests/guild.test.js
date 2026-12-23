@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {closest,inside,toPts} from '../src/geom.js';
 import {guildFootprint} from '../src/landmarks/guild.js';
 import {brewTables} from '../src/landmarks/brew.js';
-import {brewOutline,court,entrance,mainSteps,signWall,pub,ramp,reception,stop,streetLevel} from '../src/landmarks/mount-pleasant.js';
+import {approach502,hubWest,hubEast,hubDoors} from '../src/landmarks/hub-502.js';
+import {brewOutline,court,entrance,mainSteps,signWall,pub,terrace,ramp,reception,stop,streetLevel} from '../src/landmarks/mount-pleasant.js';
 
 const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,`${a} should be within ${eps} of ${b}`);
 const height=(x,z)=>streetLevel(...reception.xy(x,z))??0;
@@ -45,13 +46,36 @@ test('The backs of the café chairs stay clear of both wings',()=>{
 test('Three 17 cm steps descend to the Guild and rise to the pub',()=>{
   const profile=(x,samples)=>samples.map(z=>Math.round(height(x,z)*100)||0);
   assert.deepEqual(profile(8.7,[4.1,3.2,2.82,2.3]),[0,-17,-34,-51]);
-  assert.deepEqual(profile(pub.door,[4.92,4.09,3.68,3.05]),[-51,-34,-17,0]);
+  assert.deepEqual(profile(pub.door,[5.35,4.81,4.45,3.8]),[-47,-30,-13,4]);
   for(let i=0;i<=20;i++){
     const t=i/20;
     near(height(ramp.head+t*(ramp.foot-ramp.head),4.81),-.51*t);
-    near(height(pub.start+t*(pub.left-pub.start),2.43),-.51*(1-t));
-    near(height(pub.end+t*(pub.right-pub.end),2.43),-.51*(1-t));
+    near(height(terrace.north+t*(pub.left-terrace.north),2.43),terrace.base+.51*t);
+    near(height(terrace.south+t*(pub.right-terrace.south),2.43),terrace.landing);
   }
+});
+
+test('502 has level access from the Guild and a raised east entrance',()=>{
+  const east=(u,v)=>approach502(...hubEast.xy(u,v));
+  for(const offset of [-.55,0,.55]){
+    near(approach502(...hubWest.xy(hubDoors.main+offset,.5)),0);
+    near(east(hubDoors.rear+offset,1),1.53);
+    near(east(hubDoors.rear+offset,4.3),.68);
+    near(east(hubDoors.rear+offset,6.3),0);
+  }
+  // Each slope stays level across its width and joins the same half landing.
+  for(const v of [2.21,2.86,3.51]){
+    let last=0;
+    for(let i=0;i<=227;i++){
+      const u=i/10;
+      if(u>6.5&&u<10.4)continue;
+      const y=east(u,v);
+      assert.ok(y>=last-1e-6&&y-last<.015);
+      last=y;
+    }
+    near(last,1.53);
+  }
+  for(let u=5.6;u<=11;u+=.1)near(east(u,4.3),.68);
 });
 
 test('Mount Pleasant keeps a level cross-route past the closed doors and the sign',()=>{
@@ -73,6 +97,15 @@ test('Mount Pleasant keeps a level cross-route past the closed doors and the sig
   }
 });
 
-test('The lower path stays level past the closed storefronts',()=>{
-  for(let x=27;x<=60;x+=.25)near(height(x,5),-.51);
+test('No crest between the Guild Shop, Sphinx doors and 502',()=>{
+  near(height(27,3),-.51);
+  near(height(39.67,1.1),terrace.base);
+  near(height(52.35,1.1),terrace.landing);
+  near(height(62.1,3),terrace.landing);
+  for(let x=27;x<70;x+=.1){
+    const dh=height(x+.1,3)-height(x,3);
+    assert.ok(Math.abs(dh)<.0061);
+    assert.ok(dh>=-1e-6);
+    if(x>=pub.door)near(dh,0);
+  }
 });

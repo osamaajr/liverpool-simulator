@@ -1,6 +1,6 @@
 import {reflectPanes} from './glazing.js';
 import maths from './maths.js';
-import {chadwickEntrance} from './chadwick.js';
+import {chadwickCycleBay} from './chadwick.js';
 import alsop from './alsop.js';
 // Modernist campus blocks. Each completed building is one indexed mesh.
 import {rng} from '../geom.js';
@@ -174,12 +174,8 @@ export default function physics(T,data,buildings) {
 
   root.add(maths(T,buildings));
 
-  // Retain the existing north ramp, separate from the Chatham Street bridge.
-  start(3);edge(6);
-  root.add(chadwickEntrance(T,buildings,ring[7],ring[6]));
-  sign('CHADWICK BUILDING',5,4.18,.56,5,.41,'#859395','#102976');
-  sign('Chadwick Building',8.24,1.92,3.64,1.14,.21,'#bbc2c4','#162e58');
-  finish();
+  start(3);
+  root.add(chadwickCycleBay(T,buildings,ring.at(-1),ring.at(-2)));
 
   root.add(alsop(T,buildings));
   return root;

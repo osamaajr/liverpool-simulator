@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {closest} from '../src/geom.js';
 import {line} from '../src/landmarks/exterior.js';
 import {street,studio} from '../src/landmarks/mount-pleasant.js';
-import {roadPoint,busExtra,pleasantPath,start,end} from '../src/landmarks/pleasant-road.js';
+import {roadPoint,busExtra,pleasantPath,visitorAisle,start,end} from '../src/landmarks/pleasant-road.js';
 
 test('Mount Pleasant keeps its road width, bus bay and junctions',()=>{
   assert.deepEqual(roadPoint(start),street[0]);
@@ -40,4 +40,13 @@ test('Only the campus end of Mount Pleasant follows the new curve on the map',()
   assert.deepEqual(p.slice(0,14),changed[0].p.slice(0,14));
   assert.deepEqual(p.slice(-2),street[0]);
   assert.ok(p.includes(roadPoint(-10)[0]));
+});
+
+test('Mount Pleasant visitor parking keeps the full OSM aisle clear for vehicles',()=>{
+  const {paths}=JSON.parse(readFileSync(new URL('../data/liverpool.json',import.meta.url)));
+  const [aisle]=paths.filter(p=>visitorAisle(p)!==p);
+  const {p}=visitorAisle(aisle);
+  assert.deepEqual(p.slice(0,2),p.slice(-2));
+  assert.equal(p.length,12);
+  for(let i=2;i<p.length;i+=2)assert.ok(Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1])>4);
 });

@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {inside, closest, Grid, toPts} from '../src/geom.js';
 import {stops, more} from '../src/map.js';
+import {openPassages} from '../src/streets.js';
 
-const data = JSON.parse(readFileSync('data/liverpool.json', 'utf8'));
+// Use the same playable boundary as the simulator, including the mapped
+// extensions at Paddington Village and both ends of Myrtle Street.
+const data = openPassages(JSON.parse(readFileSync('data/liverpool.json', 'utf8')));
 
 test('map destinations are unique, finite and inside the playable area', () => {
   const names = new Set();

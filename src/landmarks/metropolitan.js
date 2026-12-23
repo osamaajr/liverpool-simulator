@@ -58,7 +58,32 @@ export function upperChurch(T,m,mat,y){
             profile([[28,y],[28,shoulder],[38,y+33.36],[42,y+33.36],[49,y]],-6.85,13.7,0xb8b7af);
           });
           obstacle(0,39.35,13.7,19.72,y+32,y);
-          for(const x of [-3.81,-1.27,1.27,3.81])box(x,y+30.42,42.64,1.66,2.09,.556,dark);
+          // The tapered belfry faces the broad staircase on Mount Pleasant.
+          const front=h=>49-h*7/33.36;
+          for(const x of [-3.81,-1.27,1.27,3.81]){
+            box(x,y+30.42,42.64,1.66,2.09,.556,dark);
+            solid(new T.CylinderGeometry(.27,.61,1.12,10),x,y+30.48,42.93,1,1,1,0x57554e);
+            post(x,y+29.96,42.93,.649,.097,0x423d35);
+          }
+          for(const s of [-1,1]){
+            box(s*3.24,y+1.89,48.86,6.46,3.78,.4,dark);
+            box(s*2.02,y+1.71,49.082,3.88,3.42,.12,0x4a7476);
+            for(let j=0;j<7;j++){
+              const angle=(j-3)*.22;
+              m.rod(6.22*s,y+.13,49.11,s*(6.22-3.15*Math.cos(angle)),y+1.81+2.51*Math.sin(angle),49.11,.042,metal);
+            }
+          }
+          box(0,y+2.61,49.16,7.81,.47,.15,0xb59048);
+          box(0,y+3.92,48.72,13.74,.23,1.41,metal);
+          for(let j=-5;j<=5;j++){
+            const u=j*.306,foot=6.15+Math.abs(j)*.53,head=22.7-Math.abs(j)*.94;
+            rib(u,front(foot)+.1,y+foot,front(head)+.1,y+head,.152,.31,stone);
+            for(const [a,h] of [[2.78,19.54],[4.66,15.39],[6.3,11.42]]){
+              if(Math.abs(j)>2)continue;
+              const height=h+j*.29;
+              box(0,y+height,front(height)+.177,a-Math.abs(j)*.311,.142,.317,stone);
+            }
+          }
         }else{
           const h=[12.11,11.54,10.22,13.75][i%4],w=i%3?9.45:10.55;
           const round=i===1||i===15||i===6||i===10;

@@ -1,6 +1,8 @@
 import {reflectPanes} from './glazing.js';
 // 311b, Sherrington. The two theatres have separate fan-shaped roofs.
 // The common foyer sits one level below the foot of the main stair tower.
+import {sherringtonEntry} from './sherrington-entry.js';
+import {frontage} from './sherrington-plan.js';
 import {line,exterior} from './exterior.js';
 import {surfaces} from './surfaces.js';
 import {campusArt} from './campus-art.js';
@@ -55,23 +57,51 @@ function theatreArt(T){
   const brand=base.canvas(464,122);
   brand.drawImage(campusArt(T).decals.map.image,0,0,1160,303,0,0,464,122);
   brand.globalCompositeOperation='source-in';brand.fillStyle='#fff';brand.fillRect(0,0,464,122);
-  art.flags=['#242854','#b32a57'].map((c,i)=>tile(604+i*144,0,140,496,(w,h)=>{
+  art.flags=['#232e5a','#a13159'].map((c,i)=>tile(604+i*144,0,140,496,(w,h)=>{
     a.fillStyle=c;a.fillRect(0,0,w,h);
-    a.translate(w,0);a.rotate(Math.PI/2);
     if(i){
-      a.drawImage(brand.canvas,24,13,182,48);
-      text('LIVERPOOL',252,92,449,48,'#f9dabf','Georgia');
-    }else a.drawImage(brand.canvas,16,10,464,122);
+      a.drawImage(brand.canvas,9,31,122,32);
+      a.strokeStyle='#f7c4d8';a.lineWidth=2.2;
+      for(let j=0;j<7;j++){
+        a.beginPath();a.ellipse(78,224+j*9,43+j*9,83+j*6,.51,0,Math.PI*2);a.stroke();
+      }
+      text('LIVERPOOL',70,417,124,19,'#ffe5d6','Georgia');
+    }else{
+      a.translate(w,0);a.rotate(Math.PI/2);
+      a.drawImage(brand.canvas,16,10,464,122);
+    }
   }));
   art.rear=tile(0,604,570,136,(w,h)=>{
     a.fillStyle='#23303a';a.fillRect(0,0,w,h);
     text('Sherrington Lecture Theatres 1 and 2',w/2,41,w-26,37);
     text('Seminar Rooms 1 – 4',w/2,99,w-26,34);
   });
-  art.sign=tile(0,744,570,184,(w,h)=>{
-    a.fillStyle='#172a4e';a.fillRect(0,0,w,h);
-    text('Sherrington',w/2,53,w-34,55);
-    text('Lecture Theatres 1 & 2',w/2,129,w-34,52);
+  art.access=[false,true].map((left,i)=>tile(284*i,748,280,178,(w,h)=>{
+    a.fillStyle='#142345';a.fillRect(0,0,w,h);
+    text(left?'←':'→',left?89:191,48,85,79);
+    a.save();a.translate(left?177:104,48);
+    a.strokeStyle='#fafafa';a.lineWidth=6;
+    a.beginPath();a.arc(-10,10,22,.18,4.34);a.stroke();
+    a.beginPath();a.arc(-15,-30,7,0,2*Math.PI);a.fill();
+    a.beginPath();a.moveTo(-16,-21);a.lineTo(-11,5);a.lineTo(13,5);
+    a.lineTo(26,26);a.lineTo(35,22);a.moveTo(-14,-8);a.lineTo(9,-8);a.stroke();a.restore();
+    text('Accessible entrance',w/2,111,w-20,23);
+    text('Lecture Theatres 1 & 2',w/2,143,w-18,22);
+  }));
+  art.staff=tile(895,190,120,179,(w,h)=>{
+    a.fillStyle='#e4e4db';a.fillRect(0,0,w,h);
+    a.fillStyle='#193763';a.beginPath();a.arc(60,52,43,0,7);a.fill();
+    text('!',60,56,50,67);
+    text('Fire exit',60,119,114,26,'#17335a');
+    text('Keep clear',60,149,116,21,'#17335a');
+  });
+  art.push=tile(895,378,117,112,(w,h)=>{
+    a.fillStyle='#174a7c';a.fillRect(0,0,w,h);
+    text('PUSH',58,35,111,35);text('TO OPEN',58,78,110,23);
+  });
+  art.pull=tile(0,936,106,79,(w,h)=>{
+    a.fillStyle='#17335a';a.fillRect(0,0,w,h);
+    text('PULL',w/2,h/2,w-14,33);
   });
   art.notice=tile(900,0,120,174,(w,h)=>{
     a.fillStyle='#ecece5';a.fillRect(0,0,w,h);
@@ -95,9 +125,10 @@ export default function theatres(T,data,buildings,heightAt){
   const record=buildings.records.find(b=>b.id===ids[0]);
   const ring=record.rings[0],front=line(ring[1],ring[0]),rear=line(ring[15],ring[14]);
   const materials=theatreArt(T),{art,brick}=materials;
-  const {root,box,post,rod,face,slab,profile,orient,obstacle,local,solid,matrix,finish}=exterior(T,buildings,materials);
+  const model=exterior(T,buildings,materials);
+  const {root,box,post,face,slab,orient,obstacle,matrix,finish}=model;
   const clay=0x9f614c,iron=0x233449,coping=0x303d51,stone=0xd9cdb9,metal=0xb8bbc0;
-  const base=heightAt(...ring[0]),floor=.065,bottom=Math.min(...ring.map(p=>heightAt(...p)))-base-.7;
+  const base=heightAt(...ring[0]),bottom=Math.min(...ring.map(p=>heightAt(...p)))-base-.7;
   const block=(x,z,w,d,h)=>obstacle(x,z,w,d,base+h,base+bottom);
   // All vertical dimensions are measured from the joint with 311a, so the
   // canopy remains level and the paving takes up the change in street grade.
@@ -114,65 +145,34 @@ export default function theatres(T,data,buildings,heightAt){
       if(i>=covered)box(w/2,hi-.033,0,w+.11,.157,.21,coping);
     }
   }
-  mass(ring,bottom,4.32,0x626469,3);
+  // Leave space for the vestibule and its inner doors behind the glass.
+  mass([frontage.xy(0,-2.16),frontage.xy(-9,-2.16),frontage.xy(-9,0),
+    ...ring.slice(1)],bottom,4.32,0x626469,5);
   // The stair tower to the south is in 311a. The roofline is low between
   // it and the two raked blocks. The curved backs step down to Pembroke Place.
-  const small=[front.xy(9.77,0),...ring.slice(1,9),[65.5,-186.7]];
+  const small=[frontage.xy(-13.8,.08),...ring.slice(1,9),[65.5,-186.7]];
   const large=[[67.8,-185.9],...ring.slice(9,16),[70.2,-178.9]];
   mass(small,4.27,7.18,0x585a59,3);
   mass(large,4.26,6.52,0x5f5b56);
-  const cove=[front.xy(9.77,.04),front.xy(-.02,.04),[56.87,-194.46],[55.86,-208.28],
+  const cove=[frontage.xy(-13.8,.38),frontage.xy(-31.5,.38),[55.86,-208.28],
     [60.68,-208.29],[65.93,-207.71],[71.17,-206.26],[75.79,-203.83],[64.62,-187.78]];
   const hall=[[67.53,-185.64],[83.76,-202.82],[88.89,-197.73],[92.61,-191.68],[94.54,-185.85],
     [94.95,-180.12],[71.06,-178.5]];
   mass(cove,3.45,8.74,0xddd8c8);
   mass(hall,6.40,10.43,0xe2ded1);
-  matrix.identity();
+  orient(frontage);
+  box(-4.494,3.649,-1.081,9.015,1.29,2.211,clay,brick);
+  box(-4.5,4.278,-1.084,9.023,.096,2.233,0x626469);
   orient(front);
-  box((9.77+front.len)/2,4.29,0,front.len-9.74,.157,.21,coping);
+  box(front.len-6.89,4.29,0,13.78,.157,.21,coping);
   // Raised seams and the parallel strip of flashing between the two fans.
   for(const [a,b,y] of [[[64.64,-187.76],[75.79,-203.83],8.75],[[67.55,-185.63],[83.76,-202.82],10.44],
     [[69.2,-182.31],[91.32,-193.81],10.44],[[57.3,-196.52],[68,-206.77],8.75]]){
     const edge=line(a,b);orient(edge);box(edge.len/2,y,0,edge.len,.045,.14,0xc5c0b4);
   }
-  // The relief sits on a pale, coursed panel in the red brick wall.
-  orient(front);
-  const shield=3.33;
-  box(shield,(8.74+bottom)/2,.13,6.28,8.74-bottom,.24,0xafa591);
-  for(let j=0;j<11;j++)for(let i=0;i<6;i++){
-    const x=shield+(i-2.5)*1.045;
-    box(x,8.19-j*.96,.24,1.036,.949,.071,[stone,0xd3c8b8,0xd8ccbb,0xddd1c1][(i+j*j)%4]);
-  }
-  box(shield,8.729,.155,6.42,.155,.46,coping);
-  block(shield,.17,6.27,.28,8.72);
-  local(shield,0,0,()=>{
-    profile([[-.93,6.96],[.94,6.96],[.85,5.53],[.62,5.02],[0,4.54],[-.62,5.02],[-.85,5.53]],.277,.19,0x9b907c);
-    face(.054,5.91,.29,4.02,3.99,art.arms,0x645640);
-    face(0,6,.475,4.02,3.99,art.arms);
-  });
-  // The pressed metal canopy returns around the corner at the tower. Its
-  // leading roll and both flagpoles are visible on the downhill approach.
-  const end=front.len,begin=6.27,span=end-begin,centre=(begin+end)/2;
-  box(centre,3.78,1.27,span,.56,2.71,0xb9b8b3);
-  solid(new T.CylinderGeometry(.30,.30,span+.02,16).rotateZ(Math.PI/2),centre,3.78,2.6,1,1,1,metal);
-  for(let j=0;j<17;j++)box(centre,3.49,.12+j*.145,span,.039,.053,0x94928c);
-  for(const x of [6.82,10.89,14.96,18.99]){
-    post(x,1.67,2.48,.075,3.68,iron);
-    post(x,3.38,2.48,.121,.22,metal);
-    box(x,3.463,1.15,.36,.021,.38,0xffefd6);
-    block(x,2.48,.16,.16,3.48);
-  }
-  for(const [j,x] of [15.36,17.54].entries()){
-    post(x,6.90,2.24,.054,5.74,iron);
-    local(x,2.24,-.32,()=>{
-      box(.647,7.757,0,1.287,3.907,.052,j===0?0x262953:0x9e2f55);
-      face(.647,7.757,.04,1.284,3.904,art.flags[j]);
-      for(const y of [5.8,9.71])rod(0,y,0,1.32,y,0,.033,iron);
-    });
-  }
-  // Foyer and rear entrance have different door clearances. Keep the
-  // aluminium frame, safety rails, key reader and high transom separate.
-  function entrance(x,level,w,h,opening,back){
+  finish('Sherrington · Lecture Theatres 1 and 2');
+  sherringtonEntry(T,model,materials,buildings,base,heightAt);
+  function rearEntrance(x,level,w,h,opening){
     box(x,level+h/2,.04,w,h,.08,0x202b32);
     const half=opening/2;
     for(const s of [-1,1]){
@@ -183,59 +183,17 @@ export default function theatres(T,data,buildings,heightAt){
       face(x+s*half/2,level+1.49,.119,.194,.267,art.notice);
       box(x+s*.109,level+1.12,.205,.026,.38,.037,metal);
       for(const y of [.94,1.31])box(x+s*.109,level+y,.163,.038,.041,.115,metal);
-      if(!back){
-        box(x+s*.935,level+.48,.587,.062,.845,.98,0x8e9092);
-        rod(x+s*.935,level+.942,.095,x+s*.935,level+.942,1.05,.033,metal);
-        rod(x+s*.935,level+.035,1.05,x+s*.935,level+.942,1.05,.033,metal);
-        block(x+s*.935,.584,.062,.98,.94);
-      }
     }
     face(x,level+(h+2.2)/2,.092,opening,h-2.2,art.window,0xc7c9c9);
     for(const u of [-w/2,-half,half,w/2,0])box(x+u,level+h/2,.111,.068,h,.068,metal);
     for(const y of [.061,.975,2.2,h])box(x,level+y,.121,w,.087,.067,metal);
     box(x-w/2-.19,level+1.1,.082,.112,.197,.1,iron);
     box(x-w/2-.19,level+1.14,.139,.071,.023,.02,0x85d8a5);
-    if(back)face(x,level+2.65,.164,w-.14,.69,art.rear);
-    else {
-      box(x-3.57,level+1.85,.048,1.68,.588,.086,iron);
-      face(x-3.57,level+1.85,.095,1.64,.538,art.sign);
-    }
+    face(x,level+2.65,.164,w-.14,.69,art.rear);
   }
-  entrance(14.13,floor,5.26,3.39,1.57,false);
-  box(8.75,1.17,.052,1.08,2.24,.106,iron);
-  box(8.44,1.21,.127,.045,.29,.08,metal);
-  box(8.75,2.55,.118,.37,.132,.17,0xefe0c4);
-  // The path under the canopy is reached from the north end of the rail.
-  // The top of the incline lines up with the first of 311a's seven risers.
-  const rampEnd=10.8,foot=heightAt(...front.xy(0,1.35))-base+.082;
-  const rise=x=>foot+(floor-foot)*Math.min(1,x/rampEnd);
-  profile([[0,bottom],[end,bottom],[end,floor],[rampEnd,floor],[0,foot]],.01,2.66,0xb79177);
-  for(let i=0;i<82;i++){
-    const x=end*i/82;
-    box(x,rise(x),1.31,.012,.005,2.57,0x876e61);
-  }
-  for(const [a,b] of [[0,rampEnd],[rampEnd,end]]){
-    for(let i=1;i<12;i++){
-      const z=i*.216;
-      rod(a,rise(a),z,b,rise(b),z,.006,0x91766a);
-    }
-    profile([[a,bottom],[b,bottom],[b,rise(b)+.13],[a,rise(a)+.13]],2.54,.24,0x874436);
-    for(const h of [.35,.61,.85,1.08])rod(a,rise(a)+h,2.67,b,rise(b)+h,2.67,.025,iron);
-  }
-  for(let i=0;i<=14;i++){
-    const x=i*end/14;
-    rod(x,rise(x),2.67,x,rise(x)+1.09,2.67,.034,iron);
-  }
-  block(end/2,2.67,end,.24,floor+1.08);
-  const inv=matrix.clone().invert(),p=new T.Vector3();
-  buildings.theatreFloor=(x,z)=>{
-    if(x<52||x>59||z< -195||z> -174)return;
-    p.set(x,0,z).applyMatrix4(inv);
-    if(p.z>0&&p.z<=2.67&&p.x>=-1e-7&&p.x<=end+1e-7)return base+rise(p.x);
-  };
   // Back of the two lecture halls and seminar rooms. Blue service doors and
   // a pair of steel bollards flank the entrance off Elizabeth Street.
-  for(const i of [4,6,7,9,11,12,13]){
+  for(const i of [6,7,9,11,12,13]){
     const frame=line(ring[i+1],ring[i]),n=Math.round(frame.len/2.6);
     orient(frame);
     for(let j=0;j<n;j++){
@@ -249,7 +207,7 @@ export default function theatres(T,data,buildings,heightAt){
   }
   orient(rear);
   const back=rear.len*.37,level=heightAt(...rear.xy(back,.1))-base+.023;
-  entrance(back,level,2.88,3.28,1.36,true);
+  rearEntrance(back,level,2.88,3.28,1.36);
   for(const s of [-1,1]){
     const x=back+s*.77;
     const y=heightAt(...rear.xy(x,1.57))-base;
@@ -258,6 +216,6 @@ export default function theatres(T,data,buildings,heightAt){
     box(back+2.76+s*.48,level+1.13,.09,.944,2.3,.18,0x2b7ba5);
     box(back+2.76+s*.13,level+1.13,.204,.06,.24,.051,metal);
   }
-  finish('Sherrington · Lecture Theatres 1 and 2');
+  finish('Sherrington · rear entrance',136);
   return root;
 }

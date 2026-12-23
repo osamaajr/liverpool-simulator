@@ -43,14 +43,23 @@ function recess(frame,points,height){
 // pavement. Interpolate the difference between the two local street datums.
 export const shopDepth=.51,wellDepth=1.26,walkRise=1.26;
 export const ramp={head:16.35,foot:25.35,inner:4.04,outer:6};
-export const pub={start:44.4,door:52.35,left:50.8,right:53.9,end:60.3,turn:62.12};
+export const pub={start:44.4,door:52.35,left:51.05,right:53.65,end:60.3};
+// The step-free routes run along the building. The level path between
+// the yellow seats and the hedge meets the *foot* of the front steps.
+export const terrace={
+  base:-.469, rise:.17, run:.36, stair:4.27, outer:4.42, inner:1.65, apron:7.14,
+  north:41.7, gate:53.86, merge:54.84, padEnd:70.6, gradeStart:28.12, gradeEnd:38.18,
+  // The last two of the five south tables sit beside the open paving.
+  get south(){return this.merge+(this.padEnd-this.merge)*3/5},
+  get landing(){return this.base+3*this.rise},
+  get toe(){return this.stair+2*this.run}
+};
 // Door leaves swing towards the street. Keep the landing clear of the
 // swing while allowing for the diagonal kerb at the north end.
 export const entrance={outer:-.45,inner:-3.75,leaf:1.02,clear:2.06};
 export const mainSteps={left:4.95,right:12.45,start:entrance.outer+entrance.leaf+entrance.clear,run:.39,
   get end(){return this.start+3*this.run}};
 export const signWall=[[12.45,.59],[15.55,1.4]];
-export const gardenGrade={foot:5.77,head:8.49};
 export const passage=[ // depth, north wall, south wall
   [-.47,4.95,12.45],[3,5.98,12.45],[9.5,7.36,12.58],
   [12,7.85,18.72],[22,8.78,19.47],[32.7,8.4,18.78],
@@ -58,7 +67,27 @@ export const passage=[ // depth, north wall, south wall
 ];
 const unit=t=>Math.max(0,Math.min(1,t));
 export const passageHeight=d=>-shopDepth+(walkRise+shopDepth)*unit((d-9.5)/33.5);
-export const bridgeHeight=x=>-shopDepth*Math.max(unit((pub.left-x)/(pub.left-pub.start)),unit((x-pub.right)/(pub.end-pub.right)));
+export const shopWalk=x=>-shopDepth+(terrace.base+shopDepth)*unit((x-terrace.gradeStart)/(terrace.gradeEnd-terrace.gradeStart));
+// The two walks climb at different stations. Keep the shop and garden
+// together at the cashpoint, the landing level into 502, and the lower
+// walk level through the gate. Both routes converge beyond the brickwork.
+function grade(x,a,b){
+  const {base,landing}=terrace;
+  return base+(landing-base)*unit((x-a)/(b-a));
+}
+export const bridgeHeight=x=>grade(x,terrace.north,pub.left);
+export const gardenHeight=x=>grade(x,terrace.merge,terrace.south);
+export const streetApproach=x=>terrace.base*unit((x-terrace.gradeStart)/(terrace.gradeEnd-terrace.gradeStart));
+function sphinxLevel(x,z){
+  const {base,landing,inner,outer,stair,run,rise}=terrace;
+  if(z>=terrace.toe)return gardenHeight(x);
+  if(x>=pub.left&&x<=pub.right){
+    if(z<stair)return landing;
+    return landing-rise*Math.min(3,1+Math.floor((z-stair)/run));
+  }
+  if(z<inner)return x>=pub.start&&x<=pub.end?-1.38:x<pub.start?base:landing;
+  return z<outer?bridgeHeight(x):gardenHeight(x);
+}
 const steps=(z,start,run=.38)=>Math.min(3,Math.max(0,Math.floor((z-start)/run)+1))*shopDepth/3;
 // One cut, including the below-ground part of the passage, prevents strips
 // of terrain coming through either the doors or the parallel access ramps.
@@ -70,23 +99,21 @@ export function retailHeight(x,d){
   return passageHeight(d);
 }
 export const shop=recess(reception,[[mainSteps.left,-.56],[mainSteps.right,-.56],[mainSteps.right,-.42],
-  [reception.len,-.42],[reception.len,1.46],[pub.turn,1.46],[pub.turn,gardenGrade.head],
-  [pub.start,gardenGrade.head],[pub.start,7.14],[mainSteps.right,7.14],
-  [mainSteps.right,mainSteps.end],[mainSteps.left,mainSteps.end]],(x,z)=>{
-  if(z<0&&x<pub.start)return -shopDepth;
+  [reception.len,-.42],[reception.len,terrace.inner],[terrace.south,terrace.inner],
+  [terrace.south,17.4],[49.98,17.4],[49.98,8.75],[terrace.gradeStart,8.75],
+  [terrace.gradeStart,terrace.apron],
+  [mainSteps.right,terrace.apron],[mainSteps.right,mainSteps.end],[mainSteps.left,mainSteps.end]],(x,z)=>{
   if(x<mainSteps.right)return -shopDepth+steps(z,mainSteps.start,mainSteps.run);
   if(x<ramp.head)return z<ramp.inner?-shopDepth:0;
   if(z>=ramp.inner && x<ramp.foot)return z>ramp.outer?0:-shopDepth*unit((x-ramp.head)/(ramp.foot-ramp.head));
-  if(x>=pub.start&&z>gardenGrade.foot)
-    return -shopDepth*unit((gardenGrade.head-z)/(gardenGrade.head-gardenGrade.foot));
-  if(x<pub.start&&z>6)return -shopDepth+steps(z,6);
-  if(x>=pub.start&&x<=pub.end){
-    if(z<1.46 && (x<pub.left||x>pub.right))return -1.38;
-    if(z<3.57)return bridgeHeight(x);
-    if(x>=pub.left&&x<=pub.right)return -steps(z,3.57);
-  }
-  return -shopDepth;
+  if(x>=terrace.north)return sphinxLevel(x,z);
+  if(z>=ramp.outer)return x<terrace.gradeStart?-shopDepth+steps(z,ramp.outer):streetApproach(x);
+  return shopWalk(x);
 });
+// Beyond the end of the split paving, one level path runs along 502.
+export const gardenPath=[[terrace.south,terrace.inner],[88.5,terrace.inner],
+  [82.23,4.98],[71.8,8.75],[terrace.south,8.75]];
+const gardenRing=gardenPath.map(p=>reception.xy(...p));
 export const well=recess(foundation,[[65,33.54],[76.35,33.54],[76.35,36.68],[65,36.68]],
   x=>-wellDepth*Math.min(8,1+Math.floor((x-65)/.34))/8);
 // Each nosing follows the bow until it intersects the straight approach.
@@ -103,16 +130,18 @@ export const studio=recess(foundation,doorstep,(x,z)=>{
   return treads[2][2];
 });
 export function guildLocation(x,z){
-  if(x<13||x>93||z<97||z>190)return;
+  if(x<9||x>93||z<97||z>195)return;
   const [a,b]=reception.xy(0,0),c=Math.cos(reception.angle),s=Math.sin(reception.angle);
   const u=(x-a)*c-(z-b)*s,v=(x-a)*s+(z-b)*c;
-  if(u>=pub.start&&u<pub.turn&&v>=0&&v<6.4)return 'The Sphinx';
-  if(u>47&&u<66.8&&v>=8.25&&v<19.54)return 'Sphinx Garden';
-  if(u>15.5&&u<38.22&&v>=0&&v<5.9)return 'Guild Shop';
+  if(u>=pub.start&&u<terrace.south&&v>=0&&v<terrace.toe+.65)return 'The Sphinx';
+  if(u>49.6&&u<71.5&&v>=6.9&&v<17.78)return 'Sphinx Garden';
+  if(u>15.5&&u<terrace.north&&v>=0&&v<5.9)return 'Guild Shop';
   if(x>47.6&&x<63.5&&z>98&&z<115)return 'Union Brew';
 }
 export const cuts=[shop,well,studio];
 export function streetLevel(x,z){
-  if(z<73||z>186||x<12||x>62)return;
+  if(z<73||z>212||x<12||x>62)return;
+  if(z>155&&x<40&&inside([gardenRing],x,z))return terrace.landing;
+  if(z>190)return;
   for(const cut of cuts)if(inside([cut.ring],x,z))return cut.at(x,z);
 }

@@ -1,13 +1,13 @@
-import {westWing,eastWing,supportLevel} from './chatham-plan.js';
-import {line} from './exterior.js';
+import {physicalSciences} from './physical-sciences.js';
+import {chadwickLabs,researchWings} from './chadwick-labs.js';
 import {bicycle} from './bicycle.js';
 import {rng} from '../geom.js';
 
 const chalk=0xe0dcd1,stone=0xb9b6ac,metal=0x989f9e,ink=0x253139,navy=0x142f61,
-  silver=0xd4d8d8,orange=0xf07719,blue=0x526b86,brick=0x98604a,pi=Math.PI;
+  silver=0xd4d8d8,orange=0xf07719,brick=0x98604a,pi=Math.PI;
 
 export function scienceBuildings(T,m,mat,art){
-  const {local,box,face,rod,post,obstacle,finish,glass,label,slab,solid,profile,contact,overhang}=m;
+  const {local,box,face,rod,post,obstacle,finish,glass,label,solid,profile,contact,overhang}=m;
   const {brick:masonry}=mat,r=rng(207),cycle=bicycle(T,m),plane=new T.PlaneGeometry();
   // The campus atlas holds the crest and lobby. New signs have their own sheet.
   function panel(x,y,z,w,h,tile,tint){
@@ -83,18 +83,24 @@ export function scienceBuildings(T,m,mat,art){
   });
   finish('Chatham Street · Bikiosk',160);
 
-  // Broad, largely blind auditorium walls above a recessed brick plinth.
-  box(-30.13,4.88,-21.23,41.16,10.24,20.86,stone);
-  box(-30.64,4.74,-34,9.38,9.66,4.78,metal);
-  for(const [x,z,a,w] of [[-30.12,-10.8,0,41.16],[-9.54,-21.23,pi/2,20.86],[-50.71,-21.23,-pi/2,20.86],
-    [-43.05,-31.66,pi,15.3],[-30.64,-36.39,pi,9.41]]){
+  // The raked auditorium overhangs the parking bays facing Peach Street.
+  box(-27.57,4.88,-21.23,36.06,10.24,20.86,stone);
+  profile([[-50.71,4.04],[-45.58,2.46],[-45.58,10],[-50.71,10]],-31.66,20.86,0xc4c3bc);
+  obstacle(-48.145,-21.23,5.13,20.86,10,2.46);
+  box(-45.65,1.12,-21.23,.19,2.78,20.86,0x584a43,masonry);
+  box(-50.71,9.98,-21.23,.27,.26,21.03,ink);
+  for(let i=0;i<9;i++)m.piece(-48.13,3.17,-31.56+i*2.578,5.32,.135,.115,0x484544,-.299);
+  // The end over the service aisle has no ground-floor ribbon windows.
+  box(-38,9.96,-31.72,25.64,.28,.22,ink);
+  box(-40.52,2.22,-31.691,10.21,4.56,.076,0x494645);
+  profile([[-50.71,4.04],[-37.38,-.05],[-35.38,-.05],[-35.38,10],[-50.71,10]],-31.81,.155,0xbdbdb7);
+  for(const [x,z,a,w] of [[-27.57,-10.8,0,36.06],[-9.54,-21.23,pi/2,20.86]]){
     local(x,z,a,()=>{
       box(0,1.37,.055,w,3.06,.121,brick,masonry);
       box(0,6.36,.153,w,7.06,.33,0xc6c1b6);
       for(let j=0;j<w/.31;j++)box(-w/2+.086+j*.31,6.37,.33,.036,7,.034,j%4?0xb3ad9f:0xaaa698);
       box(0,9.98,.18,w+.16,.236,.473,ink);
-      if(a===pi&&w<10){lights(0,5.84,.371,w-.4,6.88,7);entry(4.9,0,.41);canopy(2.8,3.1)}
-      else for(let j=0;j<Math.floor(w/5);j++)lights(-w/2+2.52+5*j,1.99,.154,3.94,1.19,4);
+      for(let j=0;j<Math.floor(w/5);j++)lights(-w/2+2.52+5*j,1.99,.154,3.94,1.19,4);
     });
   }
   // The court below the footbridge exposes the lower storey of the theatres.
@@ -149,14 +155,13 @@ export function scienceBuildings(T,m,mat,art){
   }
   finish('Chadwick · theatres and entrance bridge');
 
-  // Stephenson has short lab wings either side of the orange entrance,
-  // a recessed plant yard and a much taller block at the far end.
-  for(const [t,x,z] of [[11.39,-9.9,12.72],[34.28,-8.95,12.9]]){
+  // The two north wings project either side of the orange entrance.
+  for(const [t,x,z] of researchWings){
     const w=x+52;
     box(x-w/2,2.58,t,w,5.31,z,0xc9c5bc);
     for(const side of [-1,1])local(x-w/2,t+side*z/2,side<0?pi:0,()=>{
-      lights(0,2.54,.04,w-1,2.43,Math.round(w/1.45));
-      box(0,4.55,.097,w,1.36,.19,metal);
+      lights(side*5,2.54,.04,w-11,2.43,Math.round((w-11)/1.45));
+      box(side*5,4.55,.097,w-10,1.36,.19,metal);
     });
     local(x,t,pi/2,()=>{
       for(let j=0;j<13;j++){
@@ -205,154 +210,7 @@ export function scienceBuildings(T,m,mat,art){
     for(let j=0;j<27;j++)box(0,.19+j*.076,2.63,9.14,.04,.042,metal);
     obstacle(0,2.63,9.2,.12,2.37);
   });
-  // South office wing and the School of Physical Sciences.
-  box(-30,2.13,77.86,43.91,4.28,55.89,brick,masonry);
-  for(const [x,z,a,w] of [[-8.04,77.94,pi/2,55.61],[-30,105.88,0,43.92],[-51.96,78,-pi/2,55.7]]){
-    local(x,z,a,()=>{
-      const n=Math.round(w/5.63),span=w/n;
-      for(let i=0;i<n;i++){
-        const u=(i+.5)*span-w/2;
-        lights(u,2.04,.18,span-.18,1.93,4,blue);
-        box(u,1.45,.21,span,.07,.11,blue);
-        box(u,3.25,.153,span,.45,.26,blue);
-        box(u,3.542,.19,span,.132,.32,ink);
-        box(u-span/2,2.34,.38,.187,4.78,.91,chalk);
-        if(i%2===0)box(u,3.63,.39,.292,.118,.34,ink);
-      }
-    });
-  }
-  for(let i=0;i<8;i++)box(-30,4.44,53.5+i*6.73,43.4,.49,6.51,0x62666a);
-  local(-7.72,70,pi/2,()=>{
-    entry(3.91,.215,.04);
-    box(0,.108,.69,4,.214,1.76,stone);
-    profile([[-8,0],[-2,0],[-2,supportLevel(72)],[-8,supportLevel(78)]],-.19,1.76,stone);
-    for(const [a,b] of [[-8,-2],[-2,-1.42],[1.42,2]]){
-      const A=supportLevel(70-a),B=supportLevel(70-b);
-      for(const y of [.23,.49,.93,1.08])rod(a,A+y,1.54,b,B+y,1.54,.029,navy);
-      const n=Math.ceil((b-a)/1.34);
-      for(let j=0;j<=n;j++)post(a+(b-a)*j/n,.54+A+(B-A)*j/n,1.54,.033,1.09,navy);
-      obstacle((a+b)/2,1.54,b-a,.077,1.29);
-    }
-    for(const y of [.51,.81,1.29])rod(2,y,.05,2,y,1.54,.033,navy);
-    obstacle(2,.79,.079,1.55,1.29);
-    box(-3.94,.953,1.594,2.89,.63,.055,navy);
-    box(-3.94,1.189,1.63,2.89,.159,.022,0xbcaf86);
-    label('Student Support Office',-3.94,.955,1.648,2.38,.158,chalk,false);
-    label('School of Physical Sciences',-3.94,.773,1.648,2.01,.099,chalk,false);
-    face(1.86,1.54,.174,.59,.998,art.school);
-    label('School of Physical Sciences',0,3.22,.107,4.36,.252,0xffffff,false);
-  });
-  finish('Stephenson Institute · research wings and School of Physical Sciences');
-  // The two towers have different window rhythms. The Chadwick one sits
-  // over the Muspratt wing, with a translucent stair strip and roof plant.
-  function tower(cx,cz,w,d,floors,base,physics){
-    const h=floors*3.43,top=base+h;
-    box(cx,base+h/2,cz,w,h,d,physics?0x7f898f:0xa0a7a9);
-    for(const [x,z,a,width] of [[cx,cz+d/2,0,w],[cx+w/2,cz,pi/2,d],[cx,cz-d/2,pi,w],[cx-w/2,cz,-pi/2,d]]){
-      local(x,z,a,()=>{
-        const n=Math.round(width/1.68),pitch=width/n;
-        for(let j=0;j<floors;j++){
-          const y=base+2.39+j*3.43;
-          lights(0,y,.05,width,1.91,n);
-          box(0,y-1.65,.057,width,1.31,.171,physics?0xabaeaf:0xc3c4c1);
-          for(let k=0;k<n;k++){
-            const u=(k+.5)*pitch-width/2;
-            if(!physics&&(k+j*3)%5<2){
-              box(u,y+.12,.108,pitch*.88,1.18,.112,silver);
-              face(u,y+.12,.166,pitch*.831,1.06,art.windows[(k+j)%4],0x96a4ab);
-            }
-            box(u-pitch/2,y-1.64,.15,.016,1.31,.016,0x687273);
-          }
-        }
-        if(a!==0&&a!==pi){
-          const u=width*.28;
-          box(u,base+h/2,.17,4.58,h,.38,0x9ca6ad);
-          for(let j=0;j<floors;j++)for(const s of [-1,1])lights(u+2.94*s,base+1.72+3.43*j,.24,1.36,3.36,1);
-        }
-        for(let j=0;j<9;j++)box(0,top+.19+.198*j,-.74,width-1.34,.127,.243,0x7d776c);
-        for(let j=0;j<=6;j++)box((width-1.44)*(j/6-.5),top+.91,-.76,.104,1.91,.12,ink);
-        box(0,top,.02,width+.12,.165,.27,ink);
-      });
-    }
-    for(const s of [-1,1])for(const j of [-1,0,1])
-      box(cx+s*(w*.5-.87),base/2,cz+j*(d*.5-.84),.47,base,.46,0x8a4436);
-  }
-  tower(-20.3,87.1,19.5,26.3,8,5.12,false);
-  finish('Chadwick Tower');
-
-  // The physics wing spans Chatham Street. Collision stops at the jambs.
-  const rust=0x8a4436;
-  for(const wing of [westWing,eastWing]){
-    slab(wing,8.75,9.78,0x866555);
-    for(let i=0;i<wing.length;i++){
-      const a=wing[(i+1)%wing.length],b=wing[i],f=line(a,b),w=f.len;
-      if(wing===eastWing&&i===2)continue; // Oxford Street return below
-      local(...a,f.angle,()=>{
-        const bays=Math.max(1,Math.round(w/4.82)),span=w/bays;
-        for(let j=0;j<bays;j++){
-          const u=(j+.5)*span;
-          for(const y of [1.89,6.25]){
-            lights(u,y,.117,span-.24,2.77,3,metal);
-            box(u,y+.63,.18,span-.22,.083,.1,silver);
-          }
-          box(j*span,4,.1,.26,9.62,.42,rust);
-        }
-        for(const y of [3.82,8.68])box(w/2,y,.129,w+.16,.414,.468,rust);
-      });
-    }
-  }
-  box(0,6.24,140.51,9.16,5,15.09,0x775649);
-  for(const [z,a] of [[132.96,pi],[148.06,0]])local(0,z,a,()=>{
-    lights(0,6.25,.087,8.99,2.78,6,metal);
-    box(0,6.89,.131,9,.074,.08,silver);
-    for(const y of [3.82,8.68])box(0,y,.15,9.13,.416,.474,rust);
-    box(0,4.12,.419,7.99,.986,.182,navy);
-    label('OLIVER LODGE BUILDING',0,4.19,.539,6.48,.407,0xffffff,false);
-    label(a?'PHYSICS     •     OXFORD STREET   ↑':'PHYSICS     •     CHATHAM STREET   ↑',0,3.893,.536,5.36,.151,chalk,false);
-  });
-  for(let i=0;i<6;i++){
-    const z=133.61+i*2.76;
-    box(0,3.649,z,9.07,.196,.31,ink);
-    for(const s of [-1,1]){
-      box(s*2.62,3.53,z,1.47,.063,.183,0xfff4ce);
-      if(s>0||i!==3)box(s*4.14,1.37,z,.245,4.59,.292,rust);
-    }
-  }
-  obstacle(0,140.51,9.16,15.09,8.74,3.52);
-  for(const s of [-1,1])obstacle(s*4.22,140.51,.31,15.12,3.64,-1.15);
-  local(-4.02,142,pi/2,()=>{
-    box(0,1.035,-.072,5.41,3.82,.15,navy);
-    entry(4.08,-.85,.04);
-    label('Oliver Lodge Building',0,2.326,.102,3.97,.337,0xffffff,false);
-    label('Department of Physics',0,1.968,.101,3.14,.19,chalk,false);
-    box(2.51,.39,.074,.154,.323,.134,metal);
-  });
-  local(4.23,140.5,-pi/2,()=>{
-    for(let j=-2;j<=2;j++){
-      box(j*2.76,.84,.035,2.38,2.82,.158,navy);
-      face(j*2.76,.84,.129,2.28,2.7,art.physics[(j+2)%3]);
-    }
-  });
-  // The bridge meets the low brick return, with the upper laboratories
-  // set back behind it. Keep the entrance and lower passage intact.
-  tower(27.03,157.41,24.02,18.56,3,8.75,true);
-  const returnBrick=0x854b41;
-  box(22.9,10.796,183.26,34.2,4.12,13.48,returnBrick,masonry);
-  box(22.9,12.888,183.26,34.29,.098,13.59,ink);
-  box(22.9,4.34,190,34.2,8.8,.087,returnBrick,masonry);
-  for(let i=0;i<7;i++){
-    const x=24.45+i*1.87;
-    lights(x,3.15,190.099,1.19,3.77,1);
-    box(x,3.92,190.16,1.22,.065,.125,metal);
-  }
-  lights(30.12,7.175,190.087,12.74,1.91,14);
-  lights(31.59,11.32,190.113,16.59,2.13,12);
-  for(const y of [10.19,12.51])box(31.59,y,190.136,16.69,.18,.224,ink);
-  for(const x of [8.15,12.2])for(const y of [2.45,6.28,10.16]){
-    box(x,y,190.071,1.48,3.71,.091,0x523b3a);
-    lights(x,y,190.132,1.35,2.59,1);
-    box(x,y+.65,190.18,1.37,.06,.09,metal);
-  }
-  obstacle(22.9,183.26,34.2,13.48,12.93,8.75);
-  finish('Oliver Lodge · Chatham Street bridge and Oxford Street abutment');
+  finish('Stephenson Institute · research wings');
+  chadwickLabs(m,mat,art);
+  physicalSciences(T,m,mat,art);
 }

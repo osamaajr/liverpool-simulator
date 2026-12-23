@@ -1,3 +1,4 @@
+import {entranceFront} from './library-doors.js';
 import {plaza,deck} from './library-walk.js';
 import {surfaces} from './surfaces.js';
 
@@ -46,7 +47,7 @@ export function captureLibrary(T,renderer,scene,sky){
 }
 
 // The entrance has used weighted pavement displays. The artwork is an
-// in-game cue for Chapters, so the building and terrace glass stay clear.
+// in-game cue for Chapters beside the terrace tables.
 function chaptersBoard(T,{box,post,local,solid,full,obstacle,contact}){
   const {canvas,texture}=surfaces(T),g=canvas(384,544);
   const ivory='#fff5de',gold='#f6bd73';
@@ -85,7 +86,7 @@ function chaptersBoard(T,{box,post,local,solid,full,obstacle,contact}){
   });
 }
 
-export function libraryFront(T,m,glass){
+export function libraryFront(T,m,glass,aggregate){
   const {box,local,orient,obstacle,finish,post}=m;
   const white=0xeeeae2,stone=0xb9ae9c,alloy=0xcad1d2,black=0x25282a,slate=0x424c56;
   const west=1.92,south=-1.55,north=-68.96;
@@ -122,30 +123,11 @@ export function libraryFront(T,m,glass){
   local(west,north,-Math.PI/2,()=>curtain(south-north,47));
   local(8.37,north,Math.PI,()=>curtain(8.37-west,4));
   local(8.37,-70.53,-Math.PI/2,()=>curtain(1.57,1));
-  local(west,south,0,()=>curtain(11.52-west,7));
-  local(14.26,south,0,()=>curtain(25.43-14.26,8));
+  entranceFront(T,m,glass,aggregate);
   box(12.73,4.236,-35.23,25.46,.251,71.44,0x625f5a);
   for(let j=0;j<234;j++)box(.69,4.09,-.3*j,2.53,.05,.043,stone);
-  for(let j=0;j<81;j++)box(1.98+.29*j,4.09,-.55,.043,.05,2.04,stone);
   box(25.22,2.045,-9.99,.39,4.13,17.45,white);
 
-  // Closed sliding doors with transom, manifestation strips and sensor.
-  obstacle(12.89,south+.093,2.84,.295,5.75);
-  glass(12.89,3.5,south,2.74,1.22);
-  for(const s of [-1,1]){
-    const x=12.89+.685*s;
-    glass(x,1.415,south+.102,1.37,2.83,0xadcad0);
-    for(const t of [-1,1])box(x+t*.65,1.415,south+.163,.057,2.83,.062,alloy);
-    box(x,.061,south+.171,1.37,.115,.064,alloy);
-    for(const y of [1.027,1.42])for(let j=-4;j<=4;j++)
-      box(x+j*.135,y,south+.168,.078,.045,.022,white);
-    box(x-.571*s,1.19,south+.216,.036,.68,.049,black);
-    box(12.89+s*1.43,1.451,south+.176,.118,2.904,.262,alloy);
-    box(12.89+s*1.43,1.128,south+.317,.081,.122,.034,slate);
-  }
-  box(12.89,1.414,south+.165,.021,2.82,.044,black);
-  box(12.89,2.874,south+.08,5.53,.208,.36,alloy);
-  box(12.89,2.788,south+.29,.246,.068,.108,black);
   chaptersBoard(T,m);
   finish('Sydney Jones · reflective entrance and recessed colonnade');
 }

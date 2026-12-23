@@ -50,7 +50,8 @@ export function exterior(T,buildings,materials){
       n.fromBufferAttribute(a.normal,j).applyNormalMatrix(normal);
       const gain=n.y<-.7 ? .54 : 1;
       b.p.push(v.x,v.y,v.z);b.n.push(n.x,n.y,n.z);b.c.push(c.r*gain,c.g*gain,c.b*gain);
-      const u=a.uv.getX(j),t=a.uv.getY(j);
+      // Plain coloured geometry may have no texture coordinates.
+      const u=a.uv?.getX(j)??0,t=a.uv?.getY(j)??0;
       if(rect)b.u.push(rect[0]+u*rect[2],rect[1]+t*rect[3]);
       else if(mat===panes||mat.userData.uv)b.u.push(u,t);
       else if(mat===brick||mat===timber||mat.userData.tileSize){

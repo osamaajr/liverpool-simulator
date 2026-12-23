@@ -1,3 +1,4 @@
+import {lifeSciences} from './life-sciences.js';
 import {clearGlass,reflectPanes} from './glazing.js';
 import {seatFoundation} from './ashton-grade.js';
 // Northern district. The local x axis runs along each mapped elevation,
@@ -417,46 +418,20 @@ export default function north(T,data,buildings){
   }
 
   // Pembroke Place, the two buildings of the Foresight Centre.
-  main('w42737216',14.3,0x744036,true,{i:2,w:3.44,k:4.92});
+  // The two street elevations, turrets and pitched roofs share the
+  // Pembroke Place materials. Keep the rear court seated on this footprint.
+  main('w42737216',10.61,0x695149,true);
   sides(i=>{
-    const count=Math.max(1,Math.round(W/3.62)),step=W/count;
-    for(const y of [.61,4.91,9.62,14.19])groundBand(i,y,.24,.19,terra);
+    if(i===0||i===2)return;
+    const high=i>=3&&i<=6,count=Math.max(1,Math.round(W/3.62)),step=W/count;
+    if(high)wall(W/2,13.01,-.232,W,5.23,.482,0x695149);
+    for(const y of high?[.61,4.91,9.62,14.19]:[.61,4.91,9.89])groundBand(i,y,.24,.19,terra);
     for(let j=0;j<count;j++){
-      const x=(j+.5)*step;
-      for(let floor=0;floor<3;floor++){
-        if(!floor&&avoids(i,x,2.15))continue;
-        frame(x,2.72+floor*4.58,.074,Math.min(step*.62,1.91),2.83,floor===2);
-      }
-      if(j%2===0)box(j*step+.17,7.05,.12,.106,14.1,.13,0x373133);
+      for(let floor=0;floor<(high?3:2);floor++)
+        frame((j+.5)*step,2.72+floor*4.58,.074,Math.min(step*.62,1.91),2.83,floor===2);
+      if(j%2===0)box(j*step+.17,high?7.05:5.14,.12,.106,high?14.1:10.28,.13,0x373133);
     }
   });
-  edge(0);
-  box(W/2,14.1,-10,W,1,20,slate);
-  for(const x of [1.72,W-1.72]){
-    shaft(x,11.1,-.12,1.86,9.57,brick);
-    for(const y of [6.34,6.89,10.91,15.12,15.81])shaft(x,y,-.12,2.02,.24,terra);
-    for(const y of [8.92,12.92])frame(x,y,1.8,.9,1.99,true);
-    add(new T.ConeGeometry(2.1,4.96,8),x,18.28,-.12,1,1,1,slate);
-    shaft(x,20.94,-.12,.055,1.15,dark);
-  }
-  gable(W/2,14.3,.13,10.51,5.37,10,clay);
-  for(let j=-1;j<=1;j++)frame(W/2+2.13*j,14.95,.2,1.45,j===0?3.86:2.18,true);
-  sign('THE UNIVERSITY OF LIVERPOOL',W/2,4.98,.22,12.3,.49);
-  edge(2);
-  for(let j=0;j<6;j++){
-    const x=W*(j+.5)/6;
-    gable(x,14.3,.16,7,3.86,11,clay);
-    for(const s of [-1,1])frame(x+s*.86,15.22,.23,.79,1.47,false);
-    wall(x+2.31,16.02,-4.74,1.1,5.14,1.3,brick);
-    box(x+2.31,18.63,-4.74,1.37,.2,1.58,terra);
-  }
-  entrance('FORESIGHT CENTRE',terra,0x573627,3);
-  gable(entry.x,4.91,2.11,5.56,2.33,3,clay);
-  for(const s of [-1,1]){
-    shaft(entry.x+2.21*s,2.62,1.82,.34,5.22,brick);
-    add(new T.ConeGeometry(.44,1.59,8),entry.x+2.21*s,5.89,1.82,1,1,1,terra);
-    blocker(entry.x+2.21*s,1.82,.69,.69);
-  }
   finish('w42737216');
 
   // Brodie Tower. The long cross wing and the taller block form a T
@@ -599,58 +574,29 @@ export default function north(T,data,buildings){
   // widths of glass, aluminium and shadowed vertical reveals.
   function research(id,title,height,i,entranceX,theme){
     main(id,height,0xc0c4c1,false,{i,x:entranceX,w:5.4,k:4.12});
-    const bio=theme==='bio',life=theme==='life',levels=Math.round(height/4.29),pitch=height/levels;
+    const levels=Math.round(height/4.29),pitch=height/levels;
     sides(j=>{
-      const count=Math.max(1,Math.round(W/(life?4.25:bio?3.55:2.58))),step=W/count;
+      const count=Math.max(1,Math.round(W/2.58)),step=W/count;
       for(let r=0;r<levels;r++){
         const y=(r+.5)*pitch;
         if(r)band(r*pitch,.079,.28,steel);
         for(let k=0;k<count;k++){
           const x=step*(k+.5);
           if(!r&&avoids(j,x,step))continue;
-          if(life){
-            light(x,y+.22,.098,step-.13,2.1,4,0xd4e3e4);
-            line(x,y-1.28,.096,step-.13,.86,0x66767b);
-            if(r===0)box(x-step/2,pitch*.5,.19,.24,pitch,.47,cream);
-          }else if(bio){
-            const street=j>=5&&j<=18;
-            if(street&&(k===0||k===count-1)){
-              line(x,y,.13,step-.04,pitch-.04,k===0?0xad5336:0xabb6bf);
-              continue;
-            }
-            light(x,y+.24,.12,step-.07,street?pitch-.16:2.41,street?8:12);
-            if(street)line(x,y-pitch*.28,.17,step,.94,0xccd9e0);
-          }else{
-            const glazed=(r+k+j)%5!==0;
-            line(x,y,.068,step-.029,pitch-.05,[0xb1b7b7,0xdddcd6,0xe2e6e5,0xc0c5cb][(k+j)%4]);
-            if(glazed)light(x+.12,y,.107,step*.61,pitch-.14,8,0xddeff6);
-            if(k%3===0)box(x-step*.48,y,.14,.09,pitch,.21,0xe4e4df);
-          }
+          const glazed=(r+k+j)%5!==0;
+          line(x,y,.068,step-.029,pitch-.05,[0xb1b7b7,0xdddcd6,0xe2e6e5,0xc0c5cb][(k+j)%4]);
+          if(glazed)light(x+.12,y,.107,step*.61,pitch-.14,8,0xddeff6);
+          if(k%3===0)box(x-step*.48,y,.14,.09,pitch,.21,0xe4e4df);
         }
       }
-      if(bio){
-        for(let n=.4;n<height;n+=1.29)groundBand(j,n,.046,.23,steel);
-        if(W>10){
-          for(let n=0;n<4;n++)box(W*.5,H+.5+n*.61,-1.34,W-.6,.18,.29,0x687782);
-          for(let n=1.3;n<W;n+=2.8)box(n,H+1.33,-1.34,.11,2.77,.15,steel);
-        }
-      }else if(!life&&W>11){
+      if(W>11){
         box(W/2,H+1.29,-1.36,W-.2,2.55,1.59,0x999d9c);
         for(let n=0;n<8;n++)box(W/2,H+.14+n*.29,-.51,W-.2,.129,.14,0x686f74);
       }
       band(height,.21,.29,steel);
       groundBand(j,.23,.46,.25,0x555c60);
     });
-    entrance(title,bio?0x9b4e32:0xbabbb4,bio?0x87432e:blue,1);
-    if(bio){
-      edge(17);
-      box(W/2,9.76,.31,10.16,15.31,.69,0xcdd5d8);
-      for(let n=0;n<11;n++)line(W/2,2.89+n*1.38,.668,10.13,.067,steel);
-      sign('UNIVERSITY OF',W/2,15.14,.708,7,.79,'#273647');
-      sign('LIVERPOOL',W/2,13.85,.708,7.92,1.64,'#273647',null,'48px Georgia');
-      sign('BIOSCIENCES',W/2,5.12,.708,7.28,1.14,'#273647',null,'48px Georgia');
-      sign('BUILDING',W/2,3.78,.708,5.14,1.14,'#273647',null,'48px Georgia');
-    }
+    entrance(title,0xbabbb4,blue,1);
     if(theme==='duncan'){
       // The twin blades at the pedestrian approach from West Derby Street.
       basis.identity();
@@ -662,8 +608,7 @@ export default function north(T,data,buildings){
   }
   research('w420089761','William Henry Duncan Building',21,0,10,'duncan');
   research('w250004872','Ronald Ross Building',21,1,12,'ross');
-  research('w250004870','BIOSCIENCES BUILDING',21.4,3,9,'bio');
-  research('w236634927','LIFE SCIENCES BUILDING',21.7,6,15,'life');
+  group.add(lifeSciences(T,buildings));
 
   // Royal Liverpool University Hospital, West Derby Street. Pale stone at
   // pedestrian level and two banks of silver fins over the street front.

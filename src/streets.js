@@ -1,12 +1,26 @@
+import {cathedralDrive} from './landmarks/cathedral-drive.js';
+import {pleasantDrives} from './landmarks/pleasant-drives.js';
+import {pleasantFurniture,stopsAlongHill} from './landmarks/pleasant-furniture.js';
+import {lifeRings,roof,crownPaving} from './landmarks/life-plan.js';
+import {schoolGround,station as pembrokeStation,centre as pembrokeCentre,crossing as pembrokeCrossing} from './landmarks/pembroke-plan.js';
 import {paving as doverPaving} from './landmarks/dover-plan.js';
 import {ashtonPaths} from './landmarks/ashton-plan.js';
 import {seating} from './interactions.js';
+import {brownlowEast,peachPaving} from './landmarks/brownlow-east.js';
+import {ic2,ic2Id,artSchoolId,ic2Lower,ic2Height,precinctLevel} from './landmarks/precinct-plan.js';
+import {crownRoad} from './landmarks/crown-road.js';
+import {engineeringRoad} from './landmarks/brownlow-road.js';
+import {labPlan,walkerPlan,toStreet} from './landmarks/brownlow-plan.js';
 import {engineeringGround} from './landmarks/quad.js';
 import {gardenPaths} from './landmarks/square.js';
 import {oxfordLink} from './landmarks/library-bridges.js';
 import {plaza} from './landmarks/library-walk.js';
 import {libraryPaving} from './landmarks/sydney-jones.js';
-import {world,kiosk,westWing,eastWing,walkPaving,station,offset} from './landmarks/chatham-plan.js';
+import {fromBeach,inBeach,pathZ} from './landmarks/beach-plan.js';
+import {lodgeId,lodgeWings,passage} from './landmarks/lodge-plan.js';
+import {tower,towerCourt} from './landmarks/chadwick-tower-plan.js';
+import {world,kiosk,walkPaving,station,offset,mifFront,factoryOutline} from './landmarks/chatham-plan.js';
+import {theatreGround,streetExtent,streetAprons,onSouthPeach} from './landmarks/peach-plan.js';
 import {mathsGround,mathsPaving} from './landmarks/maths.js';
 import {placeBeds} from './landmarks/university-place.js';
 // Street-level outlines for walkable arches, arcades and projecting upper floors.
@@ -20,13 +34,15 @@ import {rng} from './geom.js';
 import {squareGreen} from './landmarks/university-square.js';
 import {guildId,guildFootprint} from './landmarks/guild.js';
 import {court,reception,guildLocation,shop,studio,well,foundation,foundationGround} from './landmarks/mount-pleasant.js';
-import {roadPoint,busExtra,pleasantPath,start,end} from './landmarks/pleasant-road.js';
+import {roadPoint,streetPoint,eastFlare,pleasantPath,visitorAisle,start,end,oxford,kerbRuns} from './landmarks/pleasant-road.js';
 import {pleasantArt} from './landmarks/pleasant-art.js';
 import {surface} from './garden.js';
 
 // Hardstanding under the clinical wings, in the service yards and around
 // both bends in Ashton Street. The road paint is drawn over these areas.
 const medicalPaving=[
+  [45,-284,76,-271,130,-256,155,-200,111,-207,82,-225,47,-229],
+  [-64,-238,-5,-230,39,-224,42,-208,-11,-218,-64,-223],
   [-67,-261,50,-250,58,-240,78,-231,101,-207,56,-195,33,-204,-64,-240],
   [28,-216,60,-201,71,-76,77,-59,49,-50,46,-68,17,-79,22,-129,27,-135],
   [65,-92,173,-101,171,-65,126,-60,66,-59],
@@ -41,11 +57,15 @@ const medicalPaving=[
 import {gardenBeds,gardenPaths as pavilionPaths} from './landmarks/xjtlu.js';
 import {architectureGround,schoolPaving} from './landmarks/architecture.js';
 import {sportsPaving} from './landmarks/sports-ground.js';
+import {paddingtonPlan,groveX} from './landmarks/paddington-plan.js';
+import {myrtlePlan,myrtleName} from './landmarks/myrtle-plan.js';
 export function openPassages(data){
+  data=myrtlePlan(paddingtonPlan(data));
+  const school=data.buildings.find(b=>b.id==='w84039668');
   const wings={
+    ...(school?{w84039668:schoolGround(school.rings[0])}:{}),
     w1491017251:[architectureGround(data.buildings.find(b=>b.id==='w1491017251').rings[0])],
     w264210365:[engineeringGround],
-    w42729055:[westWing,eastWing].map(r=>world(r).flat()),
     w1422149746:[world(kiosk).flat()],
     w193390738:[foundationGround],w42729397:alsopGround,w42729264:mathsGround,
     w42729162:[hubGround],
@@ -59,30 +79,91 @@ export function openPassages(data){
       [39.2,-23.2,38.85,-27.25,52.35,-28.55,52.6,-24.2]
     ]
   };
-  const heights={w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w193390737:8.27,w193390738:22.56};
-  return {...data,buildings:data.buildings.flatMap(b=>{
+  const heights={w250004870:roof.bio,w42733242:8.06,w44722593:7.42,w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w193390737:8.27,w193390738:22.56};
+  // Follow the far pavement at Anson, clear of the Wolfson corner.
+  const edge=data.edge.flatMap(([x,z])=>x===-209&&z===-266?[[-239,-260],[-238,-286]]:[[x,z]]);
+  return {...data,edge,buildings:data.buildings.flatMap(b=>{
+    if(b.id===lodgeId)return lodgeWings.map(({ring,h})=>({...b,h,rings:[world(ring).flat()]}));
+    if(b.id===ic2Id)return [{...b,h:ic2Height,rings:[ic2Lower.flatMap(p=>ic2.xy(...p))]}];
+    if(b.id===artSchoolId)return [{...b,h:14.96}];
+    if(b.id==='w236634927')return [{...b,rings:lifeRings,h:roof.lab}];
+    if(b.id==='w502458717')return [{...b,h:20.25,rings:[factoryOutline.flatMap(p=>mifFront.xy(...p))]}];
+    if(b.id==='w182089737')return [
+      {...b,rings:[toStreet(walkerPlan)],h:13.05},
+      {...b,rings:[toStreet(labPlan)],h:10.6,name:'Mechanical Engineering'}
+    ];
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
     // The enclosed link over Oxford Street clears the carriageway below.
     if(b.id==='w47123111'){
       const {outline,h,minHeight}=oxfordLink;
       return [{...model,h,minHeight,rings:[outline.flatMap(p=>plaza.xy(...p))]}];
     }
+    if(b.id===tower.id){
+      const {west,east,north,south,soffit,roof}=tower;
+      const ring=world([[west,north],[east,north],[east,south],[west,south]]);
+      return [{...b,name:'Chadwick Tower',rings:[ring.flat()],minHeight:soffit,h:roof}];
+    }
+    if(b.id==='w218755384')return [{...model,rings:[theatreGround(b.rings[0])]}];
     // Sydney Jones has a recessed ground floor and solid upper floors.
     if(b.id==='w44724259')return [{...model,minHeight:5.72}];
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[doverPaving,{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},...gardenBeds,...medicalPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
-    paths:[...data.paths.flatMap(ashtonPaths).map(pleasantPath),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
+    areas:[...crownPaving,...peachPaving.map(r=>({k:'paving',rings:[r]})),{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},{k:'paving',rings:[streetExtent.flat()]},...gardenBeds,...streetAprons,...medicalPaving,doverPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},{k:'paving',rings:[world(towerCourt).flat()]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    paths:[...data.paths.flatMap(ashtonPaths).map(pleasantPath).map(visitorAisle),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
+  const myrtle=myrtleName(x,z);
+  if(myrtle)return myrtle;
+  if(x>343&&z> -97&&z<180){
+    if(Math.abs(x-groveX(z))<11.75&&z<150)return 'Grove Street';
+    if(x>421&&x<502&&Math.abs(z-101.5-Math.max(0,440-x)*.47)<5.7)return 'Elm Grove';
+    if(z>26&&x>369&&Math.abs(x-(z<44?366.5+(z-28.6)*1.72:393.3+(z-44.5)*.5265))<9.95)return 'Smithdown Lane';
+    if(x>392&&z>21&&z<44&&x<448)return 'Kaplan Living · International College';
+    if(x>373&&x<446&&z> -40&&z<=21)return 'The Spine · Paddington Village';
+    if(x>388&&x<449&&z<=-40)return 'Novotel · Paddington Village';
+    if(x>365&&x<405&&z>76&&z<131)return 'Small Animal Practice';
+    if(x>433&&z>105)return 'Paddington Village Car Park';
+  }
+  if(x> -204&&x< -118&&z>81&&z<163){
+    if(z>87&&z<144&&Math.abs(x+198.18-(z-89.31)*.09)<4.8)return 'Duckinfield Street';
+    if(x> -193&&x< -165&&z>87&&z<151)return 'Liverpool Science Park';
+    if(z>84&&precinctLevel(x,z)<-.35)return 'Lutyens Crypt';
+  }
   const guild=guildLocation(x,z);
   if(guild)return guild;
+  if(x>129&&x<159&&z>78&&z<94)return 'The Augustus John';
+  if(x>147&&x<172&&z>80&&z<112)return 'Peach Street';
+  if(x>184&&x<196&&z>116&&z<129)return 'Chadwick Building';
+  if(x>221&&x<234&&z>=101&&z<112)return 'Crown Place · Reception';
+  if(x>220&&x<241&&z>=108&&z<123)return 'Crown Place';
+  if(x>=241&&x<294&&z>=109&&z<124)return 'Crown Place · Gardens';
+  if(onSouthPeach(x,z))return 'Peach Street';
+  if(x>144&&x<204&&z>262&&z<300){
+    const u=offset(x,z),t=station(x,z);
+    if(t>=105.5&&t<133&&u> -60&&u< -7.8){
+      if(u< -55)return 'Peach Street';
+      if(u>=tower.west&&u<=tower.east&&t<=tower.south)return 'Chadwick Tower';
+      if(t>=111.65&&t<115.91)return 'Chesnut Street';
+      return 'Car Park 13.5';
+    }
+  }
+  if(inBeach(x,z)){
+    const [u,v]=fromBeach(x,z);
+    if(v>.41)return 'Oxford Street';
+    if(u>=0&&u<20&&v>pathZ)return 'Beach Volleyball Court';
+    if(u>=0&&u<16&&v>=-58.15)return 'Oliver Lodge Garden';
+    if(u>=16||v< -58.15)return 'Materials Innovation Factory';
+  }
   if(x>180&&x<260&&z>111&&z<380){
     const t=station(x,z),u=offset(x,z);
     if(t>192&&t<205)return 'Oxford Street';
-    if(Math.abs(u)<5&&t>131&&t<151)return 'Oliver Lodge Building';
+    if(u>=passage.left&&u<=passage.right&&t>passage.north&&t<passage.south)return 'Oliver Lodge Building';
+    if(u< -1.7&&u> -9.8&&t>148&&t<158.5)return 'Surface Science Research Centre';
+    if(u> -9&&u<14&&t>=passage.south&&t<190)return 'Oliver Lodge · Oxford Street approach';
     if(u>-27&&u<-9&&Math.abs(t)<3)return 'Chadwick Lecture Theatres';
+    if(u<-4.35&&u>-9&&t>50&&t<80)return 'Chadwick · Physical Sciences';
+    if(u>=9&&u<49&&t>81&&t<117)return 'Materials Innovation Factory';
     if(u>-10&&u<9&&t>-41&&t<192)return 'Chatham Street';
   }
   const dx=x+76.6,dz=z-93.5,west=Math.abs(dx*.9414+dz*.3373),south=dz*.9414-dx*.3373;
@@ -91,7 +172,14 @@ export function streetName(x,z){
   if(x>109&&x<143&&Math.abs(z-139.37-(x-109)*.077)<5.4)return 'Mathematical Sciences Building';
   if (x>37 && x<54 && Math.abs(z+30)<4) return 'Ashton Arch';
   if (x>54 && x<61 && z>26 && z<38) return 'Victoria Gallery & Museum';
+  if(x>131&&x<162.6&&z>48.658-(x-132)*.076&&z<60.7)return 'Alsop Arcade';
+  if(z>44&&z<105&&Math.abs(x-168.8+(z-40.2)*.096)<5.89)return 'Peach Street';
+  if(x>=119&&x<352&&Math.abs(z-29.8+(x-267.2)*(x<267.2?.10305:.03733))<10.1)return 'Brownlow Hill';
   if (x>78 && x<124 && z>30 && z<44) return 'Brownlow Hill';
+  if(x>245&&x<265&&z> -73&&z< -55)return 'Life Sciences Building';
+  if(x>295&&x<315&&z> -85&&z< -62)return 'Biosciences Building';
+  if(x>231&&x<305&&z> -97&&z< -60)return 'Crown Street · Car Park 18';
+  if(z>=-86&&z<20&&Math.abs(x-225.4-(z+52.6)*(z< -52.6?.667:.571))<8)return 'Crown Street';
   if (z<-60){
     if (z<-238&&z>-251&&x>19&&x<47) return 'School of Dentistry';
     if (z<-242&&z>-255&&x>-32&&x<1) return 'Liverpool University Dental Hospital';
@@ -100,7 +188,28 @@ export function streetName(x,z){
     if (x>53&&x<60&&z<-155&&z>=-175) return 'Sherrington · Medical School';
     if (x>115&&x<135&&z>-78) return 'Nuffield Wing';
     if (x>146&&x<165&&z>-70) return 'Sherrington · Physiology';
-    if (x>-78&&x<100&&Math.abs(z+235.6-.117*x)<8) return 'Pembroke Place';
+    if(x>-239&&x<139&&z> -310&&z< -192){
+      const [u,d]=pembrokeStation(x,z),v=d-pembrokeCentre(u);
+      if(u< -62){
+        if(u< -219&&v>5.48)return 'Great Newton Street';
+        if(u< -222&&v< -5.48)return 'Anson Street';
+        if(u< -162&&v< -6&&v> -20)return 'Wolfson Building';
+        if(u> -140&&u< -129&&v< -6.2&&v> -20)return 'John E. Monk';
+        if(u< -170&&v>6.21&&v<14)return 'LSTM Reception';
+        if(u> -145.5&&u< -124&&v>7&&v<18)return 'LSTM Old School';
+        if(Math.abs(u+166.79)<3.1&&v>5.48)return 'Pembroke Street';
+        if(v< -6&&Math.abs(u+70.25)<5.1)return 'Daulby Street';
+        if(v< -8&&u> -91&&u< -75)return 'Pembroke House';
+        if(v>5.5&&Math.abs(u+99.88)<4.82)return 'Brownlow Street';
+        if(v>6.3&&v<20&&u> -95)return 'School of Veterinary Science';
+        if(v>7&&u< -105)return 'Liverpool School of Tropical Medicine';
+      }
+      if(v>8&&u> -39&&u< -21)return 'Brownlow Group Practice';
+      if(v>8&&u> -5&&u<41&&d<18)return 'Cedar House · School of Medicine';
+      if(v< -7&&u>70&&u<145)return 'Clatterbridge Cancer Centre';
+      if(Math.abs(u-pembrokeCrossing)<2.2&&Math.abs(v)<7.94)return 'Pembroke Place · crossing';
+      if(Math.abs(v)<8.15)return 'Pembroke Place';
+    }
     if (x>-113&&x<48&&Math.abs(z+83.36-.087*x)<4.4) return 'Dover Street';
     if (z>-225&&Math.abs(x-63.47-z*.084)<9.6) return 'Ashton Street';
   }
@@ -108,12 +217,16 @@ export function streetName(x,z){
   if (x>-14 && x<-4 && z>32 && z<49) return 'Victoria Building';
   if (z>45 && z<90 && Math.abs(z-57+x*.116)<13) return 'Brownlow Hill';
   if (x>57 && x<119 && z>49 && z<109) return 'University Square';
+  if(z>=147&&z<=338&&x>-111&&x<30){
+    const [u,v]=streetPoint(end+(z-148)*1.17);
+    if(Math.hypot(x-u,z-v)<13)return 'Mount Pleasant';
+  }
   if ((Math.abs(x-51)<13 && z>56 && z<102) || (Math.abs(x-48.7+.60*(z-94))<12 && z>=94 && z<150)) return 'Mount Pleasant';
   return '';
 }
 
 // Draw the asphalt, stone paving and painted lines from sections of the OSM street centrelines.
-export function streets(buildings){
+export function streets(buildings,data){
   const group=new T.Group(), parts=[], road=[], paving=[], random=rng(53);
   const stone=surface(false);
   const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
@@ -150,31 +263,33 @@ export function streets(buildings){
     buildings.grid.add({rings:[r],base:0,top:h},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
   }
   const line=(x,z,w,b,c=cream,y=.049)=>add(new T.PlaneGeometry(w,b).rotateX(-Math.PI/2),c,x,y,z);
-  const roadPath=[[-158.6,76.9],[-46.7,62.2],[-9.7,58.3],[30.4,52.8],[50.8,50.9],[112.9,45.7],[193,37.5]];
+  const roadPath=[[-158.6,76.9],[-46.7,62.2],[-9.7,58.3],[30.4,52.8],[50.8,50.9],[112.9,45.7]];
   function brownlow(path){
     for(let i=1;i<path.length;i++){
       const [x,z]=path[i-1],[ex,ez]=path[i],w=Math.hypot(ex-x,ez-z);
       orient(x,z,Math.atan2(z-ez,ex-x));
-      slab(w/2,0,w+2,22,.014+i*.0005);
-      slab(w/2,0,w+.8,8.25,.031+i*.00065,true);
-      // Three lanes past Foundation, narrowing to two beyond the crossing.
-      if(i===2||i===3){
-        for(let k=3;k<w-4;k+=6){
+      // Stop the level flags before the descending west steps.
+      if(i===1)slab(w/2,-1.62,w+2,18.76,.0145);
+      else slab(w/2,0,w+2,22,.014+i*.0005);
+      // The laboratory frontage joins this segment twenty metres past its start.
+      if(i<3)continue;
+      const start=i===3?20:0;
+      slab((w+start)/2,0,w-start+.8,8.25,.031+i*.00065,true);
+      if(i===3){
+        for(let k=start+3;k<w-4;k+=6){
           line(k,1.34,2,.105);
           line(k,-1.34,2,.105);
         }
-        if(i===3){
-          line(w-5,-1.81,.28,4.3);
-          for(const z of [-2.65,0]){
-            line(w-12,z,3.5,.144);
-            for(const sign of [-1,1])box(w-10.72,.05,z+sign*.22,1.18,.005,.155,cream,sign*.406);
-          }
-          line(w-12.7,.418,.147,.886);
-          for(const sign of [-1,1])box(w-12.7+sign*.16,.05,.63,.718,.005,.15,cream,sign*1.05);
+        line(w-5,-1.81,.28,4.3);
+        for(const z of [-2.65,0]){
+          line(w-12,z,3.5,.144);
+          for(const sign of [-1,1])box(w-10.72,.05,z+sign*.22,1.18,.005,.155,cream,sign*.406);
         }
+        line(w-12.7,.418,.147,.886);
+        for(const sign of [-1,1])box(w-12.7+sign*.16,.05,.63,.718,.005,.15,cream,sign*1.05);
       }else for(let k=3;k<w-2;k+=6)line(k,0,2,.105);
       for(const s of [-1,1]){
-        let left=0,right=w;
+        let left=start,right=w;
         if(s===1){if(i===4)right-=5;if(i===5)left+=10.68}
         const mid=(left+right)/2;
         box(mid,.037,s*4.18,right-left,.068,.2,0xb7b5b2);
@@ -187,7 +302,10 @@ export function streets(buildings){
       }
     }
   }
+  crownRoad(T,buildings,{road,paving,orient,add,box,line});
+  engineeringRoad(T,{road,orient,box,line,add});
   brownlow(roadPath);
+  group.add(brownlowEast(T,buildings,{road,orient,slab,line,box,add}));
   // Quarter circle where Brownlow Hill turns into Mount Pleasant. Both
   // kerbs share the same tangent frame at this junction.
   const corner=Math.atan2(5.2,62.1),pivot=10.68;
@@ -219,22 +337,27 @@ export function streets(buildings){
     for(let i=0;i<p.count;i++){
       const d=(a+b)/2+p.getX(i),r=offset+p.getZ(i);
       // Keep both edges of the centre dashes on the original centreline.
-      const [x,z]=roadPoint(d,r-(r< -1?busExtra(d):0));
+      const [x,z]=streetPoint(d,r-(r< -1?eastFlare(d):0));
       p.setXYZ(i,x,p.getY(i)+y,z);
     }
     if(height)geo.computeVertexNormals();
     return geo;
   }
   const strip=(a,b,r,w,y,color,h)=>add(ribbon(a,b,r,w,y,h),color,0,0,0);
-  const carriageway=ribbon(start-.4,end+.4,0,8.25,.027);
+  const carriageway=ribbon(start-.4,oxford+.1,0,8.25,.027);
   const {position:roadPos,uv:roadUV}=carriageway.attributes;
   for(let i=0;i<roadPos.count;i++)roadUV.setXY(i,roadPos.getX(i)*.22,-roadPos.getZ(i)*.22);
   road.push(carriageway);
-  for(let k=start+9;k<end-2;k+=6)strip(k-1,k+1,0,.105,.049,cream);
+  for(let k=start+9;k<oxford-7;k+=6)strip(k-1,k+1,0,.105,.049,cream);
   for(const side of [-1,1]){
-    const left=start+(side<0?10.68:4.32);
-    // Leave the west kerb open across the Hart driveway.
-    for(const [a,b] of side<0?[[left,end]]:[[left,42.4],[48.5,end]]){
+    // Pave both footways as one continuous ribbon through each bend.
+    const from=side<0?end-7:48.5;
+    const footway=ribbon(from,oxford-4.16,side*5.64,3.12,.032);
+    const {position:q,uv}=footway.attributes;
+    for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i),-q.getZ(i));
+    paving.push(footway);
+    for(const [a,b] of kerbRuns(side)){
+      strip(a,b,side*4.42,.28,.037,0x968e81);
       strip(a,b,side*4.18,.2,.064,0xb7b5b2,.12);
       for(const r of [3.71,3.92])strip(a,b,side*r,.084,.049,0xe4bf51);
       for(let k=a+1;k<b;k+=1.22)strip(k-.009,k+.009,side*4.18,.2,.127,0x757475);
@@ -244,19 +367,36 @@ export function streets(buildings){
       }
     }
   }
+  group.add(pleasantDrives(T,buildings,road,paving,data));
+  group.add(cathedralDrive(T,buildings,road,paving,data));
+  orient(0,0,0);
   // Painted bus cage outside the café. The offsets exclude the bay flare.
   const yellow=0xe8c770;
   strip(1.85,20.292,-2.731,2.58,.036,0x904c42);
   for(let i=0;i<11;i++)strip(2.156+1.65*i,3.126+1.65*i,-1.54,.112,.044,yellow);
   for(const x of [1.94,20.186])strip(x-.055,x+.055,-2.738,2.421,.044,yellow);
   const {art,decals}=pleasantArt(T);
-  const mark=ribbon(5.878,10.858,-2.635,1.587,.049);
-  const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
-  for(let j=0;j<uv.count;j++)uv.setXY(j,u+(1-uv.getY(j))*uw,v+uv.getX(j)*vh);
-  const inkColor=new T.Color(yellow),rgb=new Float32Array(uv.count*3);
-  for(let j=0;j<uv.count;j++)inkColor.toArray(rgb,j*3);
-  mark.setAttribute('color',new T.BufferAttribute(rgb,3));
-  group.add(new T.Mesh(mark,decals));
+  function busLettering(d,side){
+    const mark=ribbon(d-2.49,d+2.49,side*2.635,1.587,.054);
+    const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
+    const rgb=new Float32Array(uv.count*3),inkColor=new T.Color(yellow);
+    for(let j=0;j<uv.count;j++){
+      const x=uv.getX(j),y=uv.getY(j);
+      uv.setXY(j,u+(side<0?1-y:y)*uw,v+(side<0?x:1-x)*vh);
+      inkColor.toArray(rgb,j*3);
+    }
+    mark.setAttribute('color',new T.BufferAttribute(rgb,3));
+    group.add(new T.Mesh(mark,decals));
+  }
+  busLettering(8.368,-1);
+  for(const [d] of stopsAlongHill){
+    const a=d-6.1,b=d+11.8;
+    if(d>200)strip(a,b,2.738,2.58,.036,0x995a47);
+    for(let k=a+.3;k<b-1;k+=1.65)strip(k,k+.97,1.54,.112,.051,yellow);
+    for(const x of [a,b])strip(x-.055,x+.055,2.74,2.42,.052,yellow);
+    busLettering(d+2.85,1);
+  }
+  group.add(pleasantFurniture(T,buildings));
   orient(47.31,70.93,1.487);
   for(const z of [-1.12,-.49]){
     line(0,z,6.087,.613,0x625f5e,.035);
@@ -301,7 +441,7 @@ export function streets(buildings){
   // The west wing diverges from the road. Loop around the recessed path
   // and through-lobby cut, then follow the edge of the Sphinx Garden.
   apron([court.xy(-5,-16),[75,113],[68,151],[41,155],
-    reception.xy(67,-1),reception.xy(67,10.34),reception.xy(40,10.34),
+    reception.xy(67,-1),reception.xy(67,17.65),reception.xy(49.6,17.65),reception.xy(49.6,9.02),reception.xy(40,9.02),
     [12,155],court.xy(-5,10.8)],[shop]);
   apron([[29,60],[54,57],[58,79],[52,96],[33,123],[23,117],[17,92]],[well,studio]);
   apron([[21,114],[34,114],[15,148],[11,147],[13,125]],[]);
@@ -328,11 +468,6 @@ export function streets(buildings){
       for(let u=a+.57*(i%2);u<b;u+=1.14)box(u,y+.25,.405,.013,.31,.015,0x483c36);
     }
   }
-  for(const x of [.13,9.06]){
-    pole(x,3,1.83,.052,iron);
-    add(new T.CircleGeometry(.305,24),0xb81625,x,1.81,3.06);
-    box(x,1.81,3.075,.42,.09,.02,0xffffff);
-  }
   // Tactile paving and marked pedestrian crossing.
   orient(30.4,52.8,.11);
   for(const s of [-1,1]){
@@ -341,9 +476,9 @@ export function streets(buildings){
     for(let j=-10;j<=10;j++)for(let k=0;k<5;k++)line(j*.16,s*(4.43+k*.17),.06,.06,0xae7459,.052);
     for(let i=0;i<4;i++)box(s*(2.5+i*2),.058,(s<0?1.34:0)+(-1)**i*.32,2.14,.012,.09,cream,(-1)**i*s*.31);
   }
-  // Lanterns, traffic signals and bus stop.
-  for(const x of [-116,-88,-61,-33,-3,24,48,133]){
-    const side=x===48||x===-3||x===-61 ? 1:-1;
+  // Lanterns and traffic signals east of the arch.
+  for(const x of [24,48,133]){
+    const side=x===48 ? 1:-1;
     orient(x,57-.118*x+5*side,.118);
     pole(0,0,7.3,.109,metal);pole(0,0,1.14,.155,iron);
     box(0,7.25,-.4*side,.12,.09,.91,metal);
@@ -357,22 +492,6 @@ export function streets(buildings){
     for(let j=0;j<3;j++)add(new T.CircleGeometry(.173,14),j===((x===46)?0:2)?(j?0x22df92:0xff3025):0x13191c,0,3.74-j*.43,.11);
     box(0,1.1,.06,.19,.37,.18,gold);
   }
-  orient(-42.6,56.52,.11);
-  for(const x of [-2.24,0,2.24])pole(x,-.59,2.6,.052,metal);
-  box(0,2.64,0,4.86,.16,1.68,iron);box(0,2.53,.81,4.85,.12,.06,0xffce34);
-  box(0,.56,-.29,3.65,.14,.39,0xbf4735);box(0,.32,-.41,3.5,.55,.09,metal);
-  barrier(0,-.46,4.5,.39,2.6);
-  pole(2.77,.5,3.22,.048,metal);box(2.77,2.89,.5,.57,.7,.13,gold);
-  box(2.77,2.91,.58,.42,.22,.044,0x254467);
-  box(-1.1,1.57,-.59,1.57,1.44,.09,cream);
-  for(let j=0;j<13;j++)box(-1.1,2.17-j*.095,-.531,1.38,j?.03:.14,.02,j?metal:0x1c487e);
-  // Second shelter panel and the yellow bus cage on the approach.
-  box(1.14,1.58,-.59,1.41,1.94,.12,iron);
-  box(1.14,1.58,-.517,1.28,1.8,.034,0x00727d);
-  add(new T.CircleGeometry(.49,32),gold,1.14,1.45,-.487);
-  for(let j=0;j<3;j++)box(1.14,2.29-j*.088,-.485,.92-j*.12,.05,.014,cream);
-  for(let j=-4;j<=4;j++)line(j*1.54,3.59,.91,.1,gold);
-  for(const side of [-1,1])line(side*6.73,2.36,.11,2.56,gold);
   // Small-scale cues along both ends of the route.
   const labels=document.createElement('canvas');labels.width=1024;labels.height=512;
   const ink=labels.getContext('2d'),panels=[];
@@ -384,8 +503,6 @@ export function streets(buildings){
     for(let j=0;j<4;j++)uv.setY(j,(3.02-row+.96*uv.getY(j))/4);
     panels.push(geo);
   }
-  orient(-2.65,48.73,.114);
-  panel('BROWNLOW HILL   L3',0,0,1.68,0,2.66,.37);
   orient(-4.6,30.57,Math.PI+.124);
   box(0,1.25,0,1.88,2.5,.16,0x18304a);barrier(0,0,1.88,.16,2.5);
   box(0,2.4,.084,1.87,.057,.02,gold);
@@ -396,7 +513,7 @@ export function streets(buildings){
   group.add(new T.Mesh(mergeGeometries(panels),new T.MeshLambertMaterial({map:atlas})));
 
   // Litter bins, bench on Ashton Street and the Brownlow Hill bike stands.
-  for(const [x,z] of [foundation.xy(8.07,-4.62),foundation.xy(73.32,-4.11),[-29.5,55.5],[59.35,18.14]]){
+  for(const [x,z] of [foundation.xy(8.07,-4.62),foundation.xy(73.32,-4.11),[59.35,18.14]]){
     orient(x,z,.115);pole(0,0,1.06,.324,iron);
     add(new T.CylinderGeometry(.26,.34,.12,12),metal,0,1.11,0);
     for(const y of [.2,.73,1.02])add(new T.CylinderGeometry(.35-y*.08,.35-y*.08,.02,12),gold,0,y,0);

@@ -4,7 +4,7 @@ import {rng} from '../geom.js';
 
 export function gardenDetails(T,buildings,plant,angle,curve,gates){
   const materials=campusArt(T),m=exterior(T,buildings,materials);
-  const {sit,local,orient,box,post,rod,solid,profile,obstacle,contact,finish}=m;
+  const {sit,local,orient,box,post,rod,solid,obstacle,contact,finish}=m;
   const pi=Math.PI,r=rng(1824),leaf=new T.IcosahedronGeometry(1),flower=new T.OctahedronGeometry(1),
     iron=0x242d31,limestone=0xb6ad98,bronze=0x44504a;
   const name=materials.canvas(768,193);
@@ -149,18 +149,11 @@ export function gardenDetails(T,buildings,plant,angle,curve,gates){
   }
   finish('Abercromby Square · rose beds and borders',115);
 
-  // University sculpture trail, stops 12–14. Small-scale interpretations.
-  local(60.3,-27.1,-pi/2,()=>{
-    box(0,.119,0,2.76,.238,1.82,0x928d87);
-    box(0,.412,0,2.34,.36,1.37,limestone);
-    box(0,.634,0,1.54,.117,.89,iron);
-    profile([[-.62,.69],[.53,.69],[.53,1.32],[.89,1.32],[.89,3.79],[-.89,3.79],[-.89,1.32],[-.62,1.32]],
-      -.19,.38,0x374a47,[[.221,3.08,.324],[-.22,1.989,.306]]);
-    box(0,.409,.704,.49,.139,.043,bronze);obstacle(0,0,2.76,1.82,3.79);
-  });
+  // Sculpture trail stops 13–14. Stop 12 stands on the library terrace.
   box(44.24,.042,-29.56,.93,.078,.93,limestone);post(44.24,.087,-29.56,.328,.023,bronze);
   for(let j=0;j<12;j++)solid(flower,44.24+.197*Math.sin(j*pi/6),.118,-29.07+.197*Math.cos(j*pi/6),.071,.049,.067,0xbe2726);
-  local(-54.75,-35.23,-.83,()=>{
+  // Aligned with the pedestrian end of Bedford Street, between the tubs.
+  local(-57.97,-31.18,2.85,()=>{
     box(0,.168,0,3.39,.336,1.55,0x504944);
     box(0,.373,0,3.16,.091,1.37,bronze);
     const head=new T.SphereGeometry(1,10,7);

@@ -24,12 +24,23 @@ export default function power(T,data,buildings,heightAt){
   const roof=[[0,3.1],[L,3.1],[L,8.32]];
   for(let i=4;i>=0;i--)roof.push([(i+.5)*pitch,10.94],[i*pitch,8.32]);
   profile(roof,-D+.19,D-.38,iron);
-  for(let i=0;i<5;i++)for(const s of [-1,1]){
-    piece((i+.5+s*.25)*pitch,9.64,-D/2,Math.hypot(pitch/2,2.62)+.073,.119,D+.32,0x929ea1,-s*.655);
+  const slope=Math.atan2(2.62,pitch/2),span=Math.hypot(pitch/2,2.62);
+  for(let i=0;i<5;i++){
+    const mid=(i+.5)*pitch;
+    box(mid,10.99,-D/2,.168,.144,D+.42,steel);
+    for(const s of [-1,1]){
+      const x=mid+s*.25*pitch;
+      piece(x,9.64,-D/2,span+.073,.119,D+.32,0x899597,-s*slope);
+      for(let j=0;j<6;j++){
+        const u=(j+.5)/6;
+        box(mid+s*pitch*u/2,11.024-2.62*u,-D/2,.042,.066,D+.37,0xbac2bf);
+      }
+      for(const z of [.169,-D-.169])piece(x,9.62,z,span+.116,.193,.096,lead,-s*slope);
+    }
   }
-  // Fold the aluminium scales along their exposed central ridges. Open
+  // Fold the aluminium scales along their exposed central ridges. Dark
   // undersides and the glazed strips under each valley break up the screen.
-  const scales=new T.BufferGeometry(),P=[];
+  const bright=[],shade=[],underside=[];
   const a=pitch/8,b=.655;
   for(let i=0;i<=40;i++){
     const j=i%8;
@@ -41,16 +52,36 @@ export default function power(T,data,buildings,heightAt){
       }
       const top=[x,y+b,.129],mid=[x,y-b*.88,.567];
       const left=[x-a+.012,y,.13],right=[x+a-.012,y,.13];
-      P.push(...left,...mid,...top,...mid,...right,...top);
-      if(k===0)P.push(...left,...right,...mid);
+      bright.push(...left,...mid,...top);
+      shade.push(...mid,...right,...top);
+      underside.push(...left,...right,...mid);
     }
   }
-  scales.setAttribute('position',new T.Float32BufferAttribute(P,3));
-  scales.setAttribute('uv',new T.Float32BufferAttribute(P.length*2/3,2));
-  scales.computeVertexNormals();
+  // Two folds reflect the sky and the opposite brickwork differently.
+  const panels=[bright,shade,underside].map(points=>{
+    const mesh=new T.BufferGeometry();
+    mesh.setAttribute('position',new T.Float32BufferAttribute(points,3));
+    mesh.computeVertexNormals();
+    return mesh;
+  });
   for(const edge of [east,line(r[3],r[2])]){
     frame(edge,base);
-    solid(scales,0,0,0,1,1,1,0x6d6663);
+    for(const [i,mesh] of panels.entries())solid(mesh,0,0,0,1,1,1,[0x9d9386,0x625b54,0x211f21][i]);
+    // Deep reveals break the plinth around the glazed entrance.
+    if(edge===east){
+      const mid=L/2;
+      box(mid,1.393,.172,6.68,3.17,.362,iron);
+      for(let k=-2;k<=2;k++){
+        const x=mid+k*1.304;
+        glass(x,1.376,.361,1.252,2.949,0x7e9caa);
+        for(const s of [-1,1])box(x+s*.634,1.383,.39,.043,3.011,.081,lead);
+        box(x,2.83,.418,.264,.121,.067,0xf7efdc);
+        for(const y of [1.06,1.49])for(let i=-2;i<=2;i++)
+          box(x+i*.226,y,.418,.046,.046,.022,0xd4e3e9);
+      }
+      for(const s of [-1,1])box(mid+s*.56,1.33,.473,.051,.859,.089,steel);
+      box(mid,2.941,.362,6.81,.106,.534,iron);
+    }
     box(L/2,3.063,.23,L+.16,.155,.59,lead);
     for(let i=0;i<20;i++){
       const x=(i+.5)*L/20;
@@ -81,31 +112,59 @@ export default function power(T,data,buildings,heightAt){
     for(const y of [3.27,5.77,8.41])box(D/2,y,.292,D,.082,.083,lead);
     for(const y of [3.13,8.56])box(D/2,y,.315,D+.23,.19,.68,iron);
     for(const x of [0,D])box(x,5.84,.27,.127,5.56,.74,iron);
-    for(let j=0;j<10;j++)box((j+.5)*D/10,.829,.066,D/10-.021,4.27,.14,0x393133);
+    for(let j=0;j<10;j++){
+      const x=(j+.5)*D/10;
+      box(x,.829,.066,D/10-.021,4.27,.14,0x393133);
+      if(j===0||j===9)continue;
+      box(x,1.18,.153,D/10-.055,2.21,.074,iron);
+      for(let k=0;k<16;k++)box(x,.161+.135*k,.198,D/10-.092,.047,.082,0x484548);
+    }
   }
   frame(east,base);
-  // Twin flues are on the service side of the plant.
-  for(const x of [L/2-.68,L/2+.68]){
-    post(x,14.12,-D+1.1,.491,29.15,steel);
-    post(x,28.69,-D+1.1,.45,.031,iron);
-    for(let i=0;i<8;i++)post(x,11.15+i*2.42,-D+1.1,.513,.069,lead);
+  // Raised ventilation screens between the folds, set back from Ashton.
+  for(const i of [1,2,3]){
+    const x=(i+.5)*pitch;
+    box(x,10.69,-9.03,3.58,2.14,5.08,lead);
+    box(x,11.79,-9.03,3.71,.106,5.21,steel);
+    for(const s of [-1,1])for(let k=0;k<10;k++)
+      box(x+1.79*s,10.186+.148*k,-9.03,.12,.061,5.02,0x8d9491);
   }
-  for(let i=0;i<6;i++)box(L/2,11.1+i*3,-D+1.12,1.42,.12,.26,lead);
+  // Levitt Bernstein specifies 46 m to the top of the steel chimney.
+  for(const x of [L/2-.68,L/2+.68]){
+    post(x,22.75,-D+1.1,.491,46.5,steel);
+    post(x,46.006,-D+1.1,.45,.021,iron);
+    for(let i=0;i<15;i++)post(x,11.15+i*2.42,-D+1.1,.513,.069,lead);
+  }
+  for(let i=0;i<12;i++)box(L/2,11.1+i*3,-D+1.12,1.42,.12,.26,lead);
   finish('Ashton Street · Energy Centre');
 
   // The Victorian group steps down from the two-storey gabled engine
   // room into a much lower link and a broad transverse chapel by Cedar.
   const p=old.rings[0],facade=line(p[3],p[2]),datum=heightAt(40,-146);
   frame(facade,datum);old.top=datum+15.7;
-  function arch(x,y,w,h){
+  function arch(x,y,w,h,infill=false){
     const r=w/2;
-    box(x,y+h/2,.088,w,h,.166,0x25242b);
+    box(x,y+h/2,.088,w,h,.166,infill?0x5e6162:0x25242b);
     for(const s of [-1,1])brick(x+s*(r+.106),y+h/2,.108,.233,h,.23,terra);
-    solid(new T.CircleGeometry(1,14,0,pi),x,y+h,.19,r,r,1,iron);
+    solid(new T.CircleGeometry(1,14,0,pi),x,y+h,.19,r,r,1,infill?0x555556:iron);
     solid(new T.RingGeometry(r,r+.235,14,1,0,pi),x,y+h,.198,1,1,1,terra);
-    box(x,y,.135,w+.58,.144,.35,terra);
-    box(x,y+h,.193,w,.055,.056,lead);
-    if(h>1.6)for(const k of [-.245,.245])box(x+k*w,y+h*.5,.195,.051,h,.055,lead);
+    box(x,y,.135,w+.47,.144,.35,infill?terra:0xbca494);
+    if(infill){
+      for(let k=1;k<=6;k++)box(x,y+h*k/7,.186,w,.026,.039,lead);
+    }else if(h>1.6){
+      glass(x,y+h*.5,.18,w-.07,h-.08,0x677785);
+      for(const s of [-1,1])box(x+s*(r-.023),y+h*.5,.195,.044,h,.055,0xd5cec1);
+      for(const k of [.47,1])box(x,y+h*k,.193,w,.073,.061,0xddd5c7);
+      box(x,y+h+r*.5,.201,.052,r,.058,0xb0a99f);
+    }
+  }
+  function sash(x,y,w,h){
+    brick(x,y+h/2,.066,w+.4,h+.39,.175,terra);
+    box(x,y+h/2,.158,w+.067,h+.06,.062,iron);
+    glass(x,y+h/2,.197,w,h,0x69808a);
+    for(const s of [-1,1])box(x+s*(w-.04)/2,y+h/2,.211,.051,h,.057,0xe3dccf);
+    for(const k of [0,.46,1])box(x,y+h*k,.207,w,.063,.066,0xe3dccf);
+    box(x,y-.067,.182,w+.31,.119,.294,0xbeb6a9);
   }
   function hall(w,d,h,rise,bays){
     brick(w/2,(h-2)/2,-d/2,w,h+2,d,soot);
@@ -113,10 +172,10 @@ export default function power(T,data,buildings,heightAt){
       for(const y of [.18,h-.53,h-.11])brick(w/2,y,0,w+.19,.219,.33,terra);
       if(h>8)brick(w/2,4.72,0,w+.18,.242,.39,terra);
       for(let j=0;j<bays;j++){
-        if(h>8 && a===0 && j===0)continue; // brick chimney
+        if(h>8&&a===0&&(j===0||j>=3))continue; // chimney and projecting gable
         const u=(j+.5)*w/bays;
         arch(u,.61,1.09,h>8?2.96:1.79);
-        if(h>8)arch(u,5.05,1.04,2.89);
+        if(h>8)sash(u,5.31,1.04,2.89);
       }
     });
     for(const [x,z,a] of [[0,-d,-pi/2],[w,0,pi/2]])local(x,z,a,()=>{
@@ -136,7 +195,24 @@ export default function power(T,data,buildings,heightAt){
   }
   hall(14.68,11.72,9.92,5.21,6);
   local(14.61,-5.14,0,()=>hall(13.8,6.53,4.72,2.14,5));
-  local(28.32,-.17,0,()=>hall(8.71,11.69,4.75,2.64,3));
+  // Two short, unequal gable ends with three and two narrow infilled
+  // lancets rise above a shared stone plinth opposite Sherrington.
+  for(const [x,w,h,n] of [[28.32,4.69,4.1,3],[33.01,4.02,3.89,2]])local(x,-.17,0,()=>{
+    const rise=2.36,span=Math.hypot(w/2,rise);
+    brick(w/2,(h-2)/2,-5.85,w,h+2,11.7,soot);
+    brick(w/2,-.755,-5.85,w+.054,2.67,11.81,0x897363);
+    brick(w/2,.621,.04,w,.161,.245,terra);
+    profile([[0,h-.05],[w,h-.05],[w/2,h+rise]],-11.7,11.75,soot);
+    for(const s of [-1,1]){
+      const u=w/2+s*w/4,angle=-s*Math.atan2(rise,w/2);
+      piece(u,h+rise/2,-5.85,span+.097,.15,11.92,lead,angle);
+      piece(u,h+rise/2,.115,span+.19,.214,.275,terra,angle);
+      for(let j=1;j<11;j++)box(w/2+s*w*j/22,h+rise*(1-j/11)+.11,-5.84,.062,.052,11.77,0x676865);
+    }
+    for(let i=0;i<n;i++)arch((i+1)*w/(n+1),.77,.55,n===3&&i===1?3.72:3.02,true);
+    post(.046,1.376,.228,.063,5.49,iron);
+    for(const y of [.61,2.64,3.96])post(.046,y,.228,.085,.085,lead);
+  });
   // Only the low return immediately behind the Medicine welcome panel.
   // The small metal hip, patchy plinth and white casements face Cedar.
   local(40.93,-.17,pi/2,()=>{
@@ -189,19 +265,35 @@ export default function power(T,data,buildings,heightAt){
       piece(2.99+s*1.49,11.88,-2.85,4.81,.18,6,lead,-s*.868);
       piece(2.99+s*1.49,11.88,.208,4.92,.24,.23,terra,-s*.868);
     }
-    for(const x of [1.11,3,4.88]){arch(x,.53,1.08,2.82);arch(x,5.12,.88,2.85)}
+    for(const x of [1.11,3,4.88])arch(x,5.12,1.109,2.85);
+    sash(1.11,.79,.91,1.19);sash(1.11,2.86,.91,1.28);
+    sash(4.88,.79,1.047,3.33);
+    for(const y of [.31,4.72])brick(2.99,y,.181,6.12,.185,.29,terra);
+    for(const x of [.077,5.903]){
+      brick(x,5.01,.123,.28,10.45,.261,terra);
+      for(const y of [9.8,10.16,10.43])box(x,y,.168,.427,.133,.42,0xa95338);
+    }
+    post(2.99,13.66,.003,.164,.879,terra);
+    post(2.99,14.04,.003,.23,.138,terra);
   });
-  // Tapered brick stack, terracotta neck and short louvred roof vent.
+  // Tapered brick stack and terracotta neck. The steel flues sit on
+  // the recessed wing, separate from the ridge ventilator.
   const oct=(x,y,z,r,h,c)=>solid(new T.CylinderGeometry(1,1,1,8),x,y,z,r,h,r,c,mat.brick);
   solid(new T.CylinderGeometry(.77,1,1,8),1.26,11.52,-1.13,1.58,24.77,1.58,soot,mat.brick,[0,0,1.92,9.68]);
   for(const y of [4.71,9.95,10.43,20.74,21.71,23.76])oct(1.26,y,-1.13,y>20?1.39:1.602,.255,terra);
   oct(1.26,22.98,-1.13,1.27,1.71,terra);
   oct(1.26,24,-1.13,1.38,.29,lead);
   oct(1.26,24.17,-1.13,1.08,.11,iron);
-  oct(5.08,15.35,-5.81,.75,2.23,terra);
-  for(let i=0;i<4;i++)oct(5.08,15.53+i*.19,-5.81,.789,.091,iron);
-  solid(new T.CylinderGeometry(.39,.83,1.43,8),5.08,17.13,-5.81,1,1,1,terra);
-  for(let i=0;i<4;i++)post(23.94+i*.72,9.08,-8.03,.26,18.88,steel);
+  box(5.32,15.071,-5.86,6.14,2.39,2.12,0x323438);
+  box(5.32,16.32,-5.86,6.42,.161,2.4,lead);
+  for(let j=0;j<8;j++)box(5.32,15.02+j*.146,-4.76,5.96,.068,.108,0x525457);
+  for(let i=0;i<4;i++){
+    const x=23.94+i*.72,h=29.65+(i%2)*.46;
+    post(x,h/2-.52,-8.03,.244,h+1.04,i%2?0xa6afb5:0xc8cdcf);
+    post(x,h,-8.03,.216,.022,iron);
+    for(let y=8;y<h;y+=2.61)post(x,y,-8.03,.263,.079,lead);
+  }
+  for(let y=8;y<29;y+=5.22)box(25.02,y,-8.03,2.68,.159,.16,lead);
   // Recessed fenced yard in the break between gables.
   for(let i=0;i<=46;i++){
     const x=14.87+i*.286;

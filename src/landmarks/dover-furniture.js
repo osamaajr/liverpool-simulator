@@ -1,25 +1,11 @@
 import {line} from './exterior.js';
 import {inside,rng} from '../geom.js';
 import {campusArt} from './campus-art.js';
+import {bark} from './ashton-planting.js';
 import {along,garden,island,pocket,trees,serviceWall,bollards} from './dover-plan.js';
 
-function bark(T,{canvas,texture}){
-  const g=canvas(256,256),r=rng(503);
-  g.fillStyle='#4d392c';g.fillRect(0,0,256,256);
-  const chips=['#36271ed9','#75513bd6','#271c1780','#88694ba1','#493429'];
-  for(let i=0;i<6500;i++){
-    const a=r()*Math.PI,c=Math.cos(a),s=Math.sin(a);
-    g.setTransform(c,s,-s,c,256*r(),256*r());
-    g.fillStyle=chips[i%chips.length];
-    g.fillRect(-2,-1,1+r()*8,1+r()*2);
-  }
-  const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
-  mat.userData.uv=true;
-  return mat;
-}
-
 export function doverFurniture(T,m,mat,heightAt,{fill,mark,strip,setts}){
-  const {matrix,box,rod,post,solid,obstacle,finish}=m;
+  const {matrix,box,post,solid,obstacle,finish}=m;
   const r=rng(2506),iron=0x272a30,slate=0x58535a,stone=0xa6917c;
   function at(x,z,angle=0){
     matrix.makeRotationY(angle).setPosition(x,heightAt(x,z),z);

@@ -2,7 +2,7 @@ import {reflectPanes} from './glazing.js';
 // Chatham Street, Bedford Street South and Melville Grove. Each building uses
 // one batch. Its entrance positions follow mapped door nodes where available.
 import {rng} from '../geom.js';
-export const ids=['r1282618','r20449001','w162847091','w47122781','w85621318','w193386910','w193386912'];
+export const ids=['r1282618','r20449001','w162847091','w193386910','w193386912'];
 function finishAtlas(T,rand){
   const sheet=document.createElement('canvas');sheet.width=sheet.height=1024;
   const c=sheet.getContext('2d'),fill=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -43,10 +43,10 @@ function finishAtlas(T,rand){
     fill(4,5,120,13,'#13212c44');
     c.restore();
   }
-  const names=['ELEANOR RATHBONE BUILDING','RENDALL BUILDING','GORDON STEPHENSON','SOUTH CAMPUS TEACHING HUB','CHATHAM BUILDING','MELVILLE GROVE'];
+  const names=['ELEANOR RATHBONE BUILDING','RENDALL BUILDING','GORDON STEPHENSON','MELVILLE GROVE'];
   const plaques=names.map((name,j)=>{
     const x=(j%2)*512,y=768+Math.floor(j/2)*80;
-    fill(x,y,512,80,['#315e5d','#a16b56','#19374d','#153154','#5c493b','#1b3241'][j]);
+    fill(x,y,512,80,['#315e5d','#a16b56','#19374d','#1b3241'][j]);
     c.fillStyle='#f5efe1';c.textAlign='center';c.font='bold 36px Arial';c.fillText(name,x+256,y+54,482);
     return rect(x,y,512,80);
   });
@@ -95,11 +95,10 @@ export default function chatham(T,data,buildings){
     for(let j=0;j<a;j++)for(let k=0;k<b;k++)plane(left+w*(j+.5),bottom+h*(k+.5),z,w,h,tint,atlas.brick);
   }
   const glass=(x,y,w,h,j,z=.065)=>plane(x,y,z,w,h,0xffffff,atlas.sash[j+(rand()>.6?1:0)]);
-  const half=new T.CircleGeometry(1,16,0,Math.PI);
   const halo=new T.RingGeometry(.83,1,16,1,0,Math.PI);
   function band(y,h,d,c){box(L*.5,y,.02,L,h,d,c)}
   function entry(x,k){
-    const shade=[0x38625c,0x9b6957,0xc0c1ba,0x86573a][k],width=k===0?7.4:k===2?4.1:5.1;
+    const shade=[0x38625c,0x9b6957,0xc0c1ba][k],width=k===0?7.4:k===2?4.1:5.1;
     box(x,1.76,.056,width,3.52,.16,black);
     for(const s of [-1,1]){
       box(x+(width/2-.17)*s,1.68,.32,.36,3.36,.65,shade);
@@ -126,8 +125,8 @@ export default function chatham(T,data,buildings){
     }
   }
   function academic(k,i,H,front){
-    const tint=[0x5c5656,0x9d9a8f,0xb3674c,0x8c614e][k],frames=[0xccac65,black,0xcfd5d1,0x343f42][k];
-    const at=L*(k===2 ? .47 : k===3 ? .59 : .5);
+    const tint=[0x5c5656,0x9d9a8f,0xb3674c][k],frames=[0xccac65,black,0xcfd5d1][k];
+    const at=L*(k===2 ? .47 : .5);
     if(k===1){
       plane(L/2,H/2,0,L,H,0x323d42);
       const bays=Math.ceil(L/2.78),span=L/bays;
@@ -153,20 +152,14 @@ export default function chatham(T,data,buildings){
         for(let j=0;j<bays;j++){
           const x=(j+.5)*span;
           if(front&&f===0&&Math.abs(x-at)<(k===0?4.36:2.69))continue;
-          if(k===3&&j%4===3)continue;
-          glass(x,y,span-(k===3 ? .31 : k===0&&f===0 ? .23 : .037),h,k===0?0:k===2?4:2);
-          if(k===3)box(x,y-h/2-.1,.084,span-.145,.18,.27,0x8f9193);
+          glass(x,y,span-(k===0&&f===0 ? .23 : .037),h,k===0?0:k===2?4:2);
         }
-        if(k!==3){
-          for(const side of [-1,1]){
-            if(!front||f!==0)band(y+side*h*.5,.116,.32,frames);
-          }
-        }else band((f+1)*step-.06,.21,.45,frames);
+        if(!front||f!==0)for(const side of [-1,1])band(y+side*h*.5,.116,.32,frames);
       }
-      if(k===0||k===3)for(let j=0;j<bays;j+=4){
+      if(k===0)for(let j=0;j<bays;j+=4){
         const x=j*span+.03;
         if(front&&Math.abs(x-at)<4.62)continue;
-        box(x,H/2,.227,.185,H,.39,k===0?0x383a3d:frames);
+        box(x,H/2,.227,.185,H,.39,0x383a3d);
       }
       if(k===2&&front){
         box(L*.6,H+.215,.98,L*.77,.196,2.45,0xc1bfba);
@@ -178,82 +171,20 @@ export default function chatham(T,data,buildings){
     if(front)entry(at,k);
     band(H,.32,.48,k===1?black:plinth);band(.15,.31,.22,plinth);
   }
-  function arch(x,y,r,h,tint){
-    box(x,y+h*.5,.15,2*r,h,.29,tint);
-    piece(half,x,y+h,.296,r,r,1,tint);
-    piece(halo,x,y+h,.367,r+.2,r+.2,1,stone);
-    for(const s of [-1,1])box(x+s*(r+.087),y+h*.5,.24,.196,h,.36,stone);
-    box(x,y+h,.341,r*2,.115,.14,stone);
-    if(tint===0x651e22||tint===0x76212b){
-      for(const side of [-1,1]){
-        box(x+side*r*.5,y+h*.5,.346,r-.055,h-.152,.138,tint);
-        for(const j of [.25,.74]){
-          box(x+side*r*.5,y+h*j,.428,r-.147,h*.415,.041,0x8e2833);
-          box(x+side*r*.5,y+h*j,.454,r-.227,h*.415-.13,.021,tint);
-        }
-        box(x+side*.086,y+1.21,.495,.058,.32,.091,brass);
-      }
-    }else{
-      box(x,y+(h+r)*.5,.361,.059,h+r,.095,stone);
-      for(let j=1;j<4;j++)box(x,y+h*j/4,.35,2*r,.045,.068,stone);
-    }
-    box(x,y-.057,.21,2*r+.62,.185,.5,stone);
-  }
-  function chapel(i,H){
-    masonry(0,L,-.1,H,0x995746);
-    if(L<2)return;
-    band(.766,1.54,.57,0xc9b796);
-    band(H-.19,.58,.71,stone);band(H+.16,.16,1.13,trim);
-    if(i!==1){
-      const count=Math.round(L/4);
-      for(let j=0;j<count;j++)arch((j+.5)*L/count,3.5,.98,5.49,0x374655);
-      return;
-    }
-    const x=L*.5;
-    for(const y of [4.28,6.2,10.49])band(y,.22,.52,stone);
-    for(const s of [-1,1]){
-      for(const u of [1.93,4.51,8.02]){
-        const X=x+s*u;
-        box(X,6.66,.45,.726,10.28,.97,stone);
-        for(const [y,w,h,d] of [[1.69,1,.39,1.4],[11.49,1.02,.59,1.14],[11.99,1.18,.36,1.41]]){
-          box(X,y,.412,w,h,d,trim);
-        }
-      }
-      arch(x+s*6.35,1.96,.76,2.2,0x354454);
-      arch(x+s*6.35,7.48,.812,2.53,0x354454);
-      arch(x+s*3.18,6.98,.75,3.2,0x354454);
-      arch(x+s*3.18,1.62,.72,2.67,0x651e22);
-      box(x+s*2.46,H+1.18,.69,5.66,.38,1.41,trim,atlas.white,0,0,-s*.354);
-      box(x+s*4.92,H+.64,.21,.52,1.16,.76,stone);
-      piece(bush,x+s*4.92,H+1.31,.21,.349,.51,.36,trim);
-    }
-    arch(x,1.62,1.08,2.82,0x76212b);
-    arch(x,6.42,1.2,4.13,0x344657);
-    for(let j=0;j<8;j++)box(x,H+j*.231,.18,9-j*1.076,.243,.421,0xa76654);
-    for(const s of [-.596,.596])box(x+s,H+3,.23,.27,1.87,.73,stone);
-    box(x,H+3.95,.23,1.8,.34,.89,trim);
-    piece(new T.ConeGeometry(1,1,4),x,H+4.51,.23,1.4,.975,.87,stone,atlas.white,0,Math.PI*.25);
-    for(let j=0;j<9;j++){
-      const h=1.61-.176*j;
-      box(x,h/2,.85+j*.361,9.17,h,.37,0xc4b497);
-      box(x,h-.042,.85+j*.361,9.19,.084,.41,trim);
-      collide(x,.85+j*.361,9.17,.36,h);
-    }
-    for(const s of [-1,1])for(let j=0;j<9;j++)box(x+s*4.5,2.01-j*.176,.85+j*.361,.062,.97,.064,black);
-    for(const side of [-1,1])box(x+side*4.5,1.81,2.288,.072,.097,3.37,black,atlas.white,.456);
-    plane(x,5.97,.651,3.07,.433,0xffffff,atlas.plaques[4]);
-  }
   function halls(H,i){
-    const mid=L/2,door=L>3.65&&L<4.96,feature=L>6.82&&L<8.24;
+    const mid=L/2,acrossGate=Math.abs(basis.elements[14]-470.91)<5.2&&Math.abs(basis.elements[0])>.8;
+    const door=L>3.65&&L<4.96&&!acrossGate,feature=L>6.82&&L<8.24;
     masonry(0,L,-.05,H,0xb46b50);
     band(H-.14,.2,.28,0x464648);
     band(5.32,.145,.16,stone);
+    band(2.983,.106,.171,stone);
     if(L<2.42)return;
     const count=Math.max(1,Math.round(L/3.265));
     for(let f=0;f<3;f++)for(let j=0;j<count;j++){
       const x=(j+.5)*L/count,y=1.62+f*2.94;
       if(door&&f===0)continue;
-      glass(x,y,1.34,1.62,6);
+      glass(x,y,1.206,1.62,6);
+      box(x,y,.079,.052,1.62,.068,black);
       box(x,y+.89,.086,1.58,.155,.204,stone);
       box(x,y-.84,.114,1.59,.12,.26,plinth);
       if(f===1&&feature)piece(halo,x,y+.873,.083,.76,.76,1,stone);
@@ -263,13 +194,10 @@ export default function chatham(T,data,buildings){
       glass(mid,1.65,.93,.92,6,.21);
       box(mid,.645,.213,.93,.812,.069,0x51433a);
       box(mid+.512,1.05,.267,.057,.294,.119,brass);
-      box(mid,2.831,.64,3.65,.195,1.53,0xffffff,atlas.slate,.238);
-      box(mid,2.562,1.39,3.66,.17,.157,0x393438);
-      for(const s of [-1,1]){
-        box(mid+1.51*s,1.31,1.34,.163,2.62,.16,0x5d4032);
-        collide(mid+1.51*s,1.34,.16,.16,2.64);
-      }
-      plane(mid,2.612,.248,1.77,.27,0xffffff,atlas.plaques[5]);
+      box(mid,2.78,.476,L,.146,1.061,0xffffff,atlas.slate,.339);
+      box(mid,2.593,.983,L,.134,.116,0x393438);
+      for(const s of [-1,1])box(mid+s*L*.338,1.379,.119,1.069,2.766,.239,0x934e3b,atlas.brick);
+      plane(mid,2.518,.248,.627,.122,0xffffff,atlas.plaques[3]);
     }
     if(feature){
       for(let k=0;k<11;k++)box(mid,H+k*.15,-.13,L*(1-k/11),.16,.265,0x9c553c);
@@ -283,8 +211,8 @@ export default function chatham(T,data,buildings){
   const newCircle=new T.CircleGeometry(1,16);
   for(let k=0;k<ids.length;k++){
     rec=buildings.records.find(b=>b.id===ids[k]);
-    const H=[11.59,15.18,10.75,12.7,12.81,9.01,9.01][k];
-    const front=[1,0,13,1,1][k];
+    const H=[11.59,15.18,10.75,9.01,9.01][k];
+    const front=[1,0,13][k];
     const rings=rec.rings.map(r=>r.map(([x,z])=>new T.Vector2(x,z)));
     const flatRing=rec.rings.flat();
     for(const [a,b,c] of T.ShapeUtils.triangulateShape(rings[0],rings.slice(1))){
@@ -295,8 +223,7 @@ export default function chatham(T,data,buildings){
     }
     for(const [r,ring] of rec.rings.entries())for(let i=0;i<ring.length;i++){
       face(i,ring);
-      if(k===4)chapel(i,H);
-      else if(k>4)halls(H,i);
+      if(k>2)halls(H,i);
       else academic(k,i,H,r===0&&i===front);
     }
     const g=new T.BufferGeometry();

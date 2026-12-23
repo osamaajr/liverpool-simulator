@@ -1,11 +1,12 @@
 import {rng} from '../geom.js';
 import {surface} from '../garden.js';
+import {courtFurniture} from './court-furniture.js';
 import {line} from './exterior.js';
 
 // The entry walk is deliberately kept clear between the tapered lawn islands.
 export function hubGarden(T,model,{art,shrub}){
-  const {sit,local,solid,box,rod,profile,face,post,finish,obstacle,contact}=model;
-  const pi=Math.PI,rand=rng(221),steel=0x344041,coal=0x283334,stone=0xd5d1c8,ivory=0xf0ece1;
+  const {sit,local,solid,box,rod,profile,face,finish,obstacle,contact}=model;
+  const pi=Math.PI,rand=rng(221),steel=0x344041,stone=0xd5d1c8;
   const flag=surface(false),turf=surface(true);
   for(const mat of [flag,turf]){mat.vertexColors=true;mat.userData.uv=true}
   function patch(r,material,y,c){
@@ -30,26 +31,7 @@ export function hubGarden(T,model,{art,shrub}){
   island([[13.66,-4.87],[27.64,-4.87],[29.24,-2.81],[30.02,2.13],[27.44,2.28],[19.64,3.66],[13.05,4.424]]);
   island([[-2.88,3.15],[4.34,2.65],[8.51,4.72],[6.32,9.58],[-2.84,9.58]]);
   island([[14.55,6.257],[26.44,4.32],[28.04,6.93],[24.87,9.29],[16.44,9.53],[12.39,9.53]]);
-  // Stone seats have a recessed plinth, slatted back and tapered end cheeks.
-  function seat(x,z,yaw,w,back){
-    local(x,z,yaw,()=>{
-      box(0,.093,0,w-.31,.183,.544,0x615e58);
-      box(0,.279,0,w,.335,.757,stone);
-      box(0,.46,0,w+.026,.063,.775,ivory);
-      for(const s of [-1,1]){
-        box(s*(w*.5-.329),.3,.381,.012,.391,.016,0x9d9c98);
-        if(back){
-          const u=s*(w/2-.101);
-          local(u,0,pi/2,()=>profile([[-.213,.49],[.313,.49],[.313,.799],[.026,.799]],-.09,.18,stone));
-        }
-      }
-      if(back)for(let j=0;j<3;j++)box(0,.559+.116*j,-.155-j*.049,w-.229,.098,.083,0xe5e2dc);
-      obstacle(0,0,w,.762,.496);
-      sit(0,.492,.14,w-.32);
-      if(back)obstacle(0,-.213,w,.17,.847);
-      contact(0,.049,-.41,w+.12,1.34);
-    });
-  }
+  const {seat,lamp}=courtFurniture(T,model);
   seat(17.22,4.19,.119,3.933,true);
   seat(23.85,3.364,.182,3.521,false);
   seat(30.252,.178,1.412,2.785,false);
@@ -77,19 +59,7 @@ export function hubGarden(T,model,{art,shrub}){
     box(-.321,.531,.161,.372,.168,.016,0x363c35);
     obstacle(0,0,1.508,.417,3.52);obstacle(0,0,1.88,1.071,.382);
   });
-  const lantern=new T.CylinderGeometry(.239,.137,.369,12);
-  for(const [x,z,h] of [[2.68,2.742,5.43],[12.79,2.268,5.53],[22.944,1.5,5.73],[31.885,-.715,5.263],[-3.77,8.82,5.21]]){
-    post(x,.39,z,.103,.763,steel);post(x,h/2,z,.056,h,coal);
-    post(x,h-.04,z,.163,.213,steel);
-    solid(lantern,x,h+.209,z,1,1,1,0xe3e5d9);
-    post(x,h+.418,z,.263,.084,steel);
-    post(x,h+.479,z,.19,.073,0x495252);
-    for(let j=0;j<4;j++){
-      const c=Math.cos(j*pi/2),s=Math.sin(j*pi/2);
-      rod(x+.138*c,h+.008,z+.138*s,x+.239*c,h+.401,z+.239*s,.012,steel);
-    }
-    obstacle(x,z,.16,.16,h);
-  }
+  for(const [x,z,h] of [[2.68,2.742,5.43],[12.79,2.268,5.53],[22.944,1.5,5.73],[31.885,-.715,5.263],[-3.77,8.82,5.21]])lamp(x,z,h);
   local(12.918,-2.928,-.127,()=>{
     box(0,1.32,0,1.127,2.606,.171,0x46536b);
     face(0,1.335,.094,1.105,2.538,art.pylon);

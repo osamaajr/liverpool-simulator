@@ -132,6 +132,23 @@ export function mathsArt(T){
     rect(0,0,w,h,'#f9f8ec');dot(71,70,50,'#28639a');text('↔',71,69,76,97,'white');
     text('Automatic',71,149,22,128,'#224477');text('door',71,173,22,129,'#224477');
   });
+  // Split-face masonry on the stair tower, facing Peach Street.
+  art.core=tile(1197,1260,146,225,(w,h)=>{
+    rect(0,0,w,h,'#dad8d2');
+    for(let j=0;j<10;j++)for(let i=0;i<4;i++){
+      const v=191+rand()*21;
+      rect(i*w/4,j*h/10,w/4-1,h/10-1,'rgb('+[v,v-1,v-4]+')');
+    }
+    for(let j=0;j<5400;j++){
+      const x=rand()*w,y=rand()*h;
+      rect(x,y,1.6,2.4,'#faf9f33a');rect(x+1,y+1,1.5,2,'#554f4726');
+    }
+    for(let i=0;i<2000;i++){
+      const x=rand()*w,y=rand()*h,k=1+rand()*3;
+      rect(x,y,1,k,'#fffefa88');rect(x+1.2,y+.4,1.12,k,'#403b3959');
+    }
+    noise(w,h,87);
+  });
   // The joints line up across repeated strips of threshold paving.
   art.flags=tile(0,1730,2000,312,(w,h)=>{
     rect(0,0,w,h,'#776559');

@@ -1,19 +1,45 @@
+import {oxfordLevel,plazaTrees} from './landmarks/oxford-plan.js';
+import {lawnTrees,eastLawnHeight} from './landmarks/cathedral-drive.js';
+import {cathedralHouseTrees,cathedralHouseFloor} from './landmarks/cathedral-house.js';
+import {sportsPlanting,sportsLevel} from './landmarks/sports-plan.js';
+import {driveTrees} from './landmarks/pleasant-drives.js';
+import {inVillage,villageTrees,villageFloor} from './landmarks/paddington-plan.js';
+import {beachVolleyball} from './landmarks/beach.js';
+import {beachLevel,beachTrees,beachPaving,inBeach} from './landmarks/beach-plan.js';
+import {lennonPaving,lennonTrees,nearLennon,lennonLevel} from './landmarks/lennon-plan.js';
+import {grovePaving,groveTrees,inGrove} from './landmarks/grove-plan.js';
+import {southExtent,southPaving,southTrees} from './landmarks/south-plan.js';
+import {myrtleExtent,myrtleTrees,eastIds as myrtleEastIds} from './landmarks/myrtle-plan.js';
+import {myrtleStreet} from './landmarks/myrtle-street.js';
+import {myrtleWest,ids as myrtleWestIds} from './landmarks/myrtle-west.js';
+import {myrtleParade,ids as myrtleParadeIds} from './landmarks/myrtle-parade.js';
+import {myrtleEast} from './landmarks/myrtle-east.js';
+import {southWalk} from './landmarks/south-walk.js';
+import {approachPaving} from './landmarks/pleasant-steps.js';
 import {gardenFloor,inGarden} from './landmarks/xjtlu.js';
 import {inSchoolCourt} from './landmarks/architecture.js';
-import {libraryFloor,libraryTrees} from './landmarks/sydney-jones.js';
+import {libraryFloor,libraryTrees,libraryPaving} from './landmarks/sydney-jones.js';
 import {inWalk,walkCuts,walkLevel} from './landmarks/chatham-plan.js';
+import {trackTrees,towerTrees} from './landmarks/chatham-track.js';
 import {scienceWalk} from './landmarks/science-walk.js';
 import {placeTrees} from './landmarks/university-place.js';
 import {foundationBuilding} from './landmarks/foundation.js';
-import {hartBuilding} from './landmarks/hart.js';
+import {pleasantSouth} from './landmarks/pleasant-south.js';
+import {hartTrees,hartBuilding} from './landmarks/hart.js';
 import {avenueTrees} from './landmarks/university-square.js';
 import {sphinxTrees} from './landmarks/sphinx-garden.js';
 import {cuts,streetLevel} from './landmarks/mount-pleasant.js';
+import {crownTrees,lifeLevel,inCrown} from './landmarks/life-plan.js';
+import {peachCrossing} from './landmarks/peach-crossing.js';
+import {peachCuts,peachLevel,streetExtent,peachTrees,gardenTrees,gardenStreetExtent} from './landmarks/peach-plan.js';
 import {alsopCut} from './landmarks/alsop-passage.js';
 import {captureGlazing} from './landmarks/glazing.js';
 import {captureLibrary} from './landmarks/library-interior.js';
 import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
+import {clatterbridgeId} from './landmarks/clatterbridge.js';
+import pembrokeStreet from './landmarks/pembroke-street.js';
+import {pembrokeTrees,pembrokeWestIds,ansonIds,inPembrokeYards} from './landmarks/pembroke-plan.js';
 import ashtonNorth,{roadsideTrees} from './landmarks/north-ashton.js';
 import power,{ids as powerIds} from './landmarks/energy-centres.js';
 import medicine,{ids as medicalIds} from './landmarks/medicine.js';
@@ -45,9 +71,12 @@ import {createCharacterPicker} from './characters.js';
 import {createPlayer} from './player.js';
 import {installDebug} from './debug.js';
 import ashton from './landmarks/ashton.js';
+import {sciencePark} from './landmarks/science-park.js';
+import {bankHeight,bankCut,ic2Paving,precinct,precinctLevel,precinctTrees,ic2Id,artSchoolId} from './landmarks/precinct-plan.js';
 import {cathedral,cryptPaving,podium} from './landmarks/crypt.js';
 import {avenue} from './planting.js';
 import shops,{shopTrees} from './landmarks/shops.js';
+import {hillTrees} from './landmarks/brownlow-east.js';
 import {streets,openPassages,streetName} from './streets.js';
 import {garden} from './garden.js';
 import {inside,toPts} from './geom.js';
@@ -67,13 +96,13 @@ async function start(){
   };
   resize();addEventListener('resize',resize);
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
-  const ground=paintGround({...data,areas:[...data.areas,...parkingAreas,cryptPaving]},field,renderer);
-  const floor=campusFloor(ground.texture,field,[...cuts,alsopCut,...walkCuts]),grass=grassPatch(ground.texture,field);
-  const ids=['w1422149746','w249599302','w47123111',
+  const ground=paintGround({...data,areas:[...data.areas,...southPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
+  const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,field);
+  const ids=['w44722593','w1509755885','w1509755886','w1509755888','w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',
-    ...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
-    ...westIds,...villageIds,...northIds,...southIds,...centralIds
+    clatterbridgeId,...pembrokeWestIds,...ansonIds,...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
+    ic2Id,artSchoolId,...westIds,...villageIds,...northIds,...southIds,...centralIds,...myrtleEastIds,...myrtleWestIds,...myrtleParadeIds
   ];
   // The mapped footprint supports a walkable plaza beneath the cathedral.
   const plot=data.buildings.find(b=>b.id==='w44722328');
@@ -82,8 +111,9 @@ async function start(){
   const buildings=buildBuildings(data,heightAt,custom);
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
-  const decor=details(data,buildings,custom,[...cuts.map(c=>c.ring),alsopCut.ring,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,matureTrees:[...sphinxTrees,...sportsTrees,...grove,64,-217.2,83.6,-212.2,73.15,-215.31],trees:[...sphinxTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,...libraryTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside(outline,x,z)&&Math.hypot(x+64,z-59)>2).flat()]},heightAt,buildings,{blocked:(x,z)=>inside(outline,x,z)||ground.blocked(x,z)});
+  const libraryCourt=toPts(libraryPaving);
+  const decor=details(data,buildings,custom,[libraryCourt,precinct,southExtent,myrtleExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring)]);
+  const trees=buildTrees({...data,fixedTrees:[...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...groveTrees,...myrtleTrees,...crownTrees,...villageTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>cathedralHouseFloor(x,z)??(eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -94,15 +124,22 @@ async function start(){
   Object.assign(sun.shadow.camera,{left:-90,right:90,top:86,bottom:-86,near:1,far:210});sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.045;sun.shadow.bias=-.00018;scene.add(sun,sun.target);
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
-  const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees]),crypt=cathedral(plot,buildings);
+  const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings,data),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees,...hillTrees]),crypt=cathedral(plot,buildings);
+  features.add(sciencePark(T,data,buildings),beachVolleyball(T,buildings));
   const east=ashton(data,buildings);
-  const districts=[ashtonNorth,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central]
+  const districts=[ashtonNorth,pembrokeStreet,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central,myrtleStreet,myrtleWest,myrtleParade,myrtleEast]
     .map(build=>build(T,data,buildings,heightAt));
-  features.add(scienceWalk(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
+  features.add(southWalk(T,buildings),pleasantSouth(T,buildings,data),scienceWalk(T,buildings),peachCrossing(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   const vehicles=parking(T,data,buildings);
   features.add(vehicles);
-  features.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.isMeshBasicMaterial&&!o.material.transparent;o.receiveShadow=true}});
+  // The sun map lasts for an entire block. Moving scooters have contact
+  // shadows of their own and must not leave a silhouette at their old rack.
+  features.traverse(o=>{
+    if(!o.isMesh)return;
+    o.castShadow=!o.userData.mobile&&!o.material.isMeshBasicMaterial&&!o.material.transparent;
+    o.receiveShadow=true;
+  });
   scene.add(features);
   features.updateMatrixWorld(true);
   features.traverse(o=>{o.matrixAutoUpdate=false});
@@ -112,9 +149,9 @@ async function start(){
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z,feet)=>z<-60?
-    buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
-    walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(heightAt(x,z),libraryFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.chadwickFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet));
+  const walkingSurface=(x,z,feet)=>villageFloor(x,z)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??(z<-60?
+    buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
+    peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
   const avatar=createCharacterPicker(renderer);
   const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
@@ -135,18 +172,24 @@ async function start(){
     closeMap(false);
   });
   function reset(){
-    edgeUntil=0;player.go(5,-26);player.state.camDist=4.15;
-    player.state.yaw=player.state.camYaw=Math.PI+.185;
-    player.state.camPitch=.14;
+    const [,x,z,yaw,pitch]=stops[0];
+    edgeUntil=0;player.go(x,z);player.state.camDist=4.15;
+    player.state.yaw=player.state.camYaw=yaw;
+    player.state.camPitch=pitch;
   }
   reset();
+  // The unlock event from opening the map can arrive after a quick search
+  // has already resumed play. Only losing a new in-game lock should pause.
+  let lockedDuringPlay=false;
   function toggle(show){
+    if(show)lockedDuringPlay=false;
     menu=show;player.setActive(!show);document.querySelector('main').hidden=!show;document.querySelector('aside').hidden=show;
     if(show){document.exitPointerLock?.();$('status').textContent=started?'Resume':'Play'}
     else {started=true;document.activeElement?.blur();canvas.requestPointerLock?.()?.catch(()=>{});next=0}
   }
   function openMap(){
     reading=true;
+    lockedDuringPlay=false;
     player.setActive(false);
     document.exitPointerLock?.();
     document.querySelector('main').hidden=document.querySelector('aside').hidden=true;
@@ -183,7 +226,11 @@ async function start(){
       next=edgeUntil=0;
     }
   });
-  document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!menu&&!reading)toggle(true)});
+  document.addEventListener('pointerlockchange',()=>{
+    const lost=lockedDuringPlay&&!document.pointerLockElement;
+    lockedDuringPlay=!menu&&!reading&&document.pointerLockElement===canvas;
+    if(lost&&!menu&&!reading)toggle(true);
+  });
   const distant=[];
   for(const group of [...districts,east,buildings.group,crypt]){
     group.traverse(m=>{

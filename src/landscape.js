@@ -1,8 +1,15 @@
+import {crossing,westEnd,eastEnd} from './landmarks/oxford-plan.js';
+import {inBeach} from './landmarks/beach-plan.js';
+import {nearLennon} from './landmarks/lennon-plan.js';
+import {inGrove} from './landmarks/grove-plan.js';
+import {inCrown} from './landmarks/life-plan.js';
+import {inVillage} from './landmarks/paddington-plan.js';
 import {seating} from './interactions.js';
 import {inGarden} from './landmarks/xjtlu.js';
 import {inSchoolCourt} from './landmarks/architecture.js';
 import {inSport} from './landmarks/sports-ground.js';
 import {inWalk} from './landmarks/chatham-plan.js';
+import {recessTheatreWalk} from './landmarks/sherrington-plan.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inside,toPts,closest,rng} from './geom.js';
@@ -38,14 +45,17 @@ export function campusFloor(texture,field,cuts=[]) {
   };
   const {x0,z0,W,D}=field;
   const points=r=>r.map(([x,z])=>new T.Vector2(x,-z));
-  const sheet=new T.Shape(points([[x0,z0],[x0+W,z0],[x0+W,z0+D],[x0,z0+D]]));
   const hill=field.hill;
+  // Carry the western apron past the end of the downhill road profile.
+  const left=Math.min(x0,hill.x0-hill.step);
+  const sheet=new T.Shape(points([[left,z0],[x0+W,z0],[x0+W,z0+D],[left,z0+D]]));
   for(const {ring} of [...cuts,hill])sheet.holes.push(new T.Path(points(ring)));
   const plain=new T.ShapeGeometry(sheet).rotateX(-Math.PI/2);
   const {x1,z1,nx,nz,h}=hill;
   const slope=new T.PlaneGeometry(x1-hill.x0,z1-hill.z0,nx-1,nz-1)
     .rotateX(-Math.PI/2).translate((x1+hill.x0)/2,0,(z1+hill.z0)/2);
   for(let i=0;i<h.length;i++)slope.attributes.position.setY(i,h[i]);
+  recessTheatreWalk(slope,hill);
   slope.computeVertexNormals();
   const geometry=mergeGeometries([plain,slope]);
   const {position,uv}=geometry.attributes;
@@ -172,21 +182,36 @@ export function details(data,buildings,custom,lowerCourts=[]){
       if(len<8)continue;
       const a=Math.atan2(z-Z,X-x),dx=(X-x)/len,dz=(Z-z)/len;
       const main=p.k==='road'&&p.w>=7;
-      if(main&&outsideCore((x+X)/2,(z+Z)/2)){
+      const pleasant=p.name==='Mount Pleasant'&&x>=-99.9;
+      const customHill=(p.name==='Brownlow Hill'&&((x>=112&&x<350)||x===-176.5))||(p.name==='Crown Street'&&z>=-174.5&&Z<31);
+      const pembroke=(p.name==='Pembroke Place'&&x>=-256.2&&x<120.9)||(p.name==='Daulby Street'&&Z===-244.5)
+        ||(p.name==='Anson Street'&&z> -284.9)||(p.name==='Great Newton Street'&&z< -218);
+      if(main&&!pembroke&&!inVillage(x,z)&&!customHill&&!pleasant&&outsideCore((x+X)/2,(z+Z)/2)){
         // Short kerb sections follow the grade, even around the bend on Pembroke Place.
         set(x,z,a,0);
-        const graded=Math.min(z,Z)<-70 && Math.max(z,Z)>-545 && Math.max(x,X)>-275 && Math.min(x,X)<330;
+        const graded=Math.min(z,Z)<-70 && Math.max(z,Z)>-545 && Math.max(x,X)>-420 && Math.min(x,X)<330;
+        // Stop the generated yellow lines, kerbs and centre dashes exactly
+        // where the surveyed crossing takes over, including the short tapers.
+        const gap=p.name==='Oxford Street'&&x===-99.9?
+          [westEnd,eastEnd].map(t=>{
+            const [u,v]=crossing.xy(t,0);return (u-x)*dx+(v-z)*dz;
+          }):null;
         function stripe(start,end,offset,y,h,w,col){
+          if(gap&&start<gap[1]&&end>gap[0]){
+            if(start<gap[0])stripe(start,gap[0],offset,y,h,w,col);
+            if(end>gap[1])stripe(gap[1],end,offset,y,h,w,col);
+            return;
+          }
           const n=graded?Math.ceil((end-start)/2):1,span=(end-start)/n;
           for(let i=0;i<n;i++)box(start+(i+.5)*span,y,offset,span,h,w,col,false,graded);
         }
-        // The detailed Mount Pleasant kerbs take over at the Hart end.
-        // Stop the generic markings here so they don't cross the bus bay.
-        const reach=p.name==='Mount Pleasant'&&z>148&&Z<148?(148-z)/dz:len;
-        for(let k=4;k<reach-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
+        // Keep generic kerbs out of the detailed Brownlow Hill junction.
+        const end=p.name==='Great Newton Street'?len-4.42:
+          p.name==='Brownlow Hill'&&x===-273.2?len-35.27:len;
+        for(let k=4;k<end-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
         for(const s of [-1,1]){
-          stripe(.3,reach-.3,s*p.w/2,.025,.047,.16,0xaca697);
-          stripe(.3,reach-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
+          stripe(.3,end-.3,s*p.w/2,.025,.047,.16,0xaca697);
+          stripe(.3,end-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
         }
       }
       if(len<18)continue;
@@ -195,13 +220,16 @@ export function details(data,buildings,custom,lowerCourts=[]){
         const Xp=x+q*dx-dz*offset,Zp=z+q*dz+dx*offset;
         if((Xp>83&&Xp<192&&Zp>364&&Zp<446)||!outsideCore(Xp,Zp)||!inside([data.edge],Xp,Zp)||occupied(Xp,Zp,4.8)||roads.some(([u,v])=>(Xp-u)**2+(Zp-v)**2<9**2))continue;
         // Keep the Guild forecourt clear for the actual steps, shelter and planting.
-        const guildStreet=(Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<15)
+        const guildStreet=pleasant||(Zp>=149&&Zp<333&&Xp<32&&Xp>Math.max(-110,74-Zp*.68))
+          ||(Zp>92&&Zp<149&&Math.abs(Xp-48.7+.6*(Zp-94.2))<15)
           ||(Xp>13&&Xp<36&&Zp>=149&&Zp<192);
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
+        const peach=(Xp>112&&Xp<351&&Zp>19&&Zp<50)||(Xp>158&&Xp<174&&Zp>=50&&Zp<104)
+          ||(Xp>234&&Xp<251&&Zp>=50&&Zp<106);
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
         const dover=Xp> -104&&Xp<14&&Zp> -143&&Zp< -69;
-        const medical=dover||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
-        if((Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
+        const medical=dover||(Xp> -241&&Xp< -122&&Zp> -286&&Zp< -236)||(Xp> -126&&Xp< -58&&Zp< -231&&Zp> -313)||(Xp>-69&&Xp<113&&Zp<-201&&Zp>-259)||(Xp> -41&&Xp<14&&Zp> -93&&Zp< -61)||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
+        if(inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }

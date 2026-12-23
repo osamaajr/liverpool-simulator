@@ -1,14 +1,17 @@
+import {quadSeats} from './quad-seats.js';
 import {cycleGreen} from './bicycle.js';
 // Courtyard furniture follows the axes of the four surrounding façades.
 // Local +z points into the court. Keep the approaches to the two vaults free.
 import {exterior,line} from './exterior.js';
+import {holtGarden} from './holt-garden.js';
 import {campusArt} from './campus-art.js';
 import {broadleafTrees} from '../planting.js';
 import {rng} from '../geom.js';
 
-export function quadCourt(T,buildings){
+export function quadCourt(T,buildings,turf){
   const materials=campusArt(T),{shrub}=materials;
-  const {sit,root,local,orient,box,post,solid,arc,slab,obstacle,profile,rod,finish}=exterior(T,buildings,materials);
+  const model=exterior(T,buildings,materials);
+  const {sit,root,local,orient,box,post,solid,arc,obstacle,rod,finish}=model;
   const r=rng(1973),pi=Math.PI,iron=0x292930,silver=0x909490,stone=0xc5b399,earth=0x574236;
   const ball=new T.IcosahedronGeometry(1,1);
   function fence(x,z,w){
@@ -53,61 +56,24 @@ export function quadCourt(T,buildings){
     box(x,.017,z,.416,.03,.416,iron);
     for(let k=-3;k<=3;k++)box(x+.051*k,.034,z,.022,.008,.38,0x716961);
   }
-  function palm(x){
-    post(x,1.09,0,.067,1.78,earth);
-    const leaf=new T.ConeGeometry(1,1,4);
-    for(let i=0;i<48;i++){
-      const a=i*2.4,h=.78*r()-.26,b=.32+.29*r(),dx=b*Math.cos(a),dz=b*Math.sin(a);
-      const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx,h,dz).normalize());
-      solid(leaf,x+dx/2,1.971+h/2,dz/2,.048,Math.hypot(b,h),.035,[0x63782d,0x395431,0x284229][i%3],undefined,null,q);
-    }
-  }
-  function planter(x,z,w,a){
-    local(x,z,a,()=>{
-      box(0,.103,0,w,.182,1.19,stone);
-      box(0,.198,0,w-.187,.046,.99,earth);
-      for(let j=.23;j<w-.22;j+=.17){
-        const u=j-w/2;
-        if(Math.abs(u)>2.27)solid(ball,u,.229,(r()-.5)*.44,.14,.065+r()*.09,.254,0x99a267,shrub);
-      }
-      box(0,.376,0,4.41,.364,1.16,0x684638);
-      for(const s of [-1,1]){
-        box(0,.55,s*.574,4.59,.091,.095,stone);
-        palm(s*1.778);
-        for(const u of [-1.89,-.87,.87,1.89])box(u,.362,s*.602,.059,.689,.079,silver);
-      }
-      for(let j=0;j<13;j++)solid(ball,(j-6)*.336,.603,0,.398,.27,.461,0xb2bf90,shrub);
-      for(let j=0;j<144;j++){
-        const u=(r()-.5)*4.37,v=(r()-.5)*.851;
-        solid(ball,u,.867-.588*v*v+.083*r(),v,.064,.067,.062,[0xbb2037,0xfa4850,0x952139,0xffede1][j%4]);
-      }
-      obstacle(0,0,w,1.17,.47);
-      obstacle(0,0,4.46,1.19,1.06);
-      for(const s of [-1,1])obstacle(s*1.778,0,.19,.19,2.1);
-    });
-  }
   orient(line([-1.3,-31.8],[18.3,-33.8]));
   fence(6.91,1.18,12.84);fence(20.49,1.39,4.52);
   for(const x of [.49,13.33,18.23,22.75])local(x,.71,pi/2,()=>fence(0,0,.97));
   cycles(24.09,1.76,5,true);
-  // Red Between. Thin folded plates stand proud of the scarlet base.
-  local(16.67,2.74,-.54,()=>{
-    const red=0xdf1b27,light=0xff3334,deep=0x9f1421;
-    slab([[-1.57,-1.41],[1.56,-1.41],[1.56,1.54],[-1.57,1.54]],.057,.05,red);
-    for(const s of [-1,1])local(-.32*s,0,s*.38,()=>{
-      profile([[-1.21,.08],[-.37,2.92],[-.12,3.11],[.08,2.36],[-.64,.11]],s*.32,.076,s>0?red:deep);
-      profile([[-.64,.42],[-.15,2.66],[.13,2.31],[.03,1.17]],s*.31,.39,light);
-      rod(-.078,2.947,s*.34,.31,.081,s*1.69,.044,red);
-    });
-    local(.76,-.29,-.38,()=>{
-      profile([[-.49,1.03],[-.16,2.48],[.13,1.39],[.57,2.33],[.71,1.33],[.48,.94]],0,.153,deep);
-      solid(new T.CylinderGeometry(.724,.601,.16,15),0,1.084,0,1,1,1,red);
-      for(const x of [-.37,.4])rod(x,.083,0,x,1.939,.28,.066,red);
-    });
-    obstacle(0,0,2.88,2.89,2.93);
-  });
-  planter(8.78,4.37,10.7,.112);planter(24.88,4.57,10.87,-.103);
-  for(const x of [2.6,12.9,19.3,30.2])grate(x,7.44);
+  holtGarden(T,model,materials,turf);
+  // Rows of individual steel studs cross the approach to the gate,
+  // outside the diagonal footprint of Red Between.
+  const cap=new T.CylinderGeometry(.013,.019,.011,6,1,true);
+  const top=new T.CircleGeometry(.013,6).rotateX(-Math.PI/2);
+  function stud(x,z){
+    solid(cap,x,.0175,z,1,1,1,0x716d68);
+    solid(top,x,.023,z,1,1,1,0xd6d4cb);
+  }
+  for(const z of [.69,4.81])for(let i=0;i<5;i++)for(let j=-29;j<=29;j++)
+    stud(16.66+j*.089,z+i*.081);
+  for(const x of [14.16,18.83])for(let i=0;i<4;i++)for(let j=0;j<43;j++)
+    stud(x+i*.085,1.09+j*.085);
+  for(const x of [2.6,12.9,19.3,30.2])grate(x,9.85);
 
   // Low parapets curl back to meet the Ashton doorway.
   orient(line([29.4,-22.5],[31.7,8.5]));
@@ -130,27 +96,40 @@ export function quadCourt(T,buildings){
   // West court, beyond the entrance of Harrison Hughes.
   const west=line([-16.2,22.4],[-20.5,-5.7]);
   orient(west);
-  cycles(15.28,1.35,1,true);
-  cycles(24.19,1.56,4,true);
+  // A clear threshold in front of the glazed arch. The racks sit
+  // beside the projecting bay. The railings protect both window wells.
+  cycles(23.58,1.56,5,true);
   for(const x of [2.16,17.8,23.5])grate(x,3.93);
-  orient(line([-35.4,-22.8],[-.6,-25.9]));
-  cycles(22.4,1.93,4);fence(30.61,1.21,6.91);
+
   // Keep the arches clear. The young trees line the north return.
   const north=line([-35.4,-22.8],[-.6,-25.9]);
+  orient(north);
+  cycles(22.4,1.93,4);fence(30.61,1.21,6.91);
   for(const [axis,trees] of [
-    [west,[[31.05,1.9,.68],[35.26,1.92,.66]]],
-    [north,[15.55,19.42,23.31,27.19,31.07].map(x=>[x,3.32,.65])]
+    [west,[[28.41,2.32,.83],[34.87,2.26,.66]]],
+    [north,[12.24,15.62,19,22.38,25.76,29.14].map(x=>[x,3.03,.62])]
   ]){
     orient(axis);
     root.add(broadleafTrees(buildings,trees.map(([x,z,k])=>[...axis.xy(x,z),k,true,true])));
     for(const [x,z] of trees){
-      box(x,.031,z,1.45,.05,1.46,earth);
-      for(let i=-7;i<=7;i++)box(x+i*.1,.065,z,.055,.022,1.42,iron);
+      box(x,.012,z,1.45,.009,1.46,earth);
+      for(const s of [-1,1]){
+        box(x+s*.703,.022,z,.037,.017,1.44,iron);
+        box(x,.022,z+s*.703,1.39,.017,.037,iron);
+        box(x+s*.242,.022,z,.038,.017,.517,iron);
+        box(x,.022,z+s*.239,.447,.017,.038,iron);
+      }
+      for(let i=-8;i<=8;i++){
+        const u=x+i*.082;
+        if(Math.abs(i)>2)box(u,.021,z,.048,.014,1.38,iron);
+        else for(const s of [-1,1])box(u,.021,z+s*.474,.048,.014,.432,iron);
+      }
     }
   }
-  // Terminate the two diagonal bands at iron drain covers.
+  // Drainage channels end flush with the coursing beside the lawn.
   orient(line([0,0],[1,0]));
-  for(const [x,z] of [[-22,-19],[-4,-21],[-10,30],[12,24],[37,-29.8],[-37,-12]])grate(x,z);
+  quadSeats(model);
+  for(const [x,z] of [[-21.86,-12.73],[-5.59,-16.58],[-12.22,16],[-10,30],[12,24],[22.18,-19.52],[-37,-12]])grate(x,z);
   // Curved timber seat and two sweeps of box beside the Victoria Building.
   orient(line([34.1,26.7],[-6.19,31.64]));
   local(21.17,4.98,0,()=>{

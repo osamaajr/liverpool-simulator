@@ -1,7 +1,37 @@
+import {rampApproach,rampStop} from '../src/landmarks/library-entry.js';
+import {plazaApproach} from '../src/landmarks/library-plaza.js';
+import {checkOxford} from './oxford-browser.js';
+import {checkPembroke} from './pembroke-browser.js';
+import {checkDover} from './dover-browser.js';
+import {checkAshtonStreet} from './ashton-road-browser.js';
+import {checkQuadrangle} from './quad-browser.js';
+import {checkSports} from './sports-browser.js';
+import {checkPaddington} from './paddington-browser.js';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
-import {stops} from '../src/map.js';
+import {stops,more} from '../src/map.js';
+import {mifFront,axis as chatham,support} from '../src/landmarks/chatham-plan.js';
+import {track} from '../src/landmarks/chatham-track.js';
+import {approach as cathedralApproach} from '../src/landmarks/pleasant-steps.js';
+import {arcade} from '../src/landmarks/alsop-arcade.js';
+import {hill} from '../src/landmarks/brownlow-east.js';
+import {kerb,hillEnd,gates,crownPoint} from '../src/landmarks/crown-plan.js';
+import {lab,lifeDoor,bioDoor} from '../src/landmarks/life-plan.js';
+import {checkMyrtle} from './myrtle-browser.js';
+import {checkSouthWalk} from './south-browser.js';
+import {checkBeach} from './beach-browser.js';
+import {checkLennon} from './lennon-browser.js';
+import {checkGroveStreet} from './grove-browser.js';
+import {checkPeachStreet} from './peach-browser.js';
+import {line} from '../src/landmarks/exterior.js';
+import {busStops,hillFront} from '../src/landmarks/brownlow-plan.js';
+import {westFace,stairAxis,risers,lower,spur,gardenPath} from '../src/landmarks/precinct-plan.js';
+import {frontage} from '../src/landmarks/sherrington-plan.js';
+import {pub,reception,retail,terrace} from '../src/landmarks/mount-pleasant.js';
+import {hubWest,hubEast,hubDoors} from '../src/landmarks/hub-502.js';
+import {plaza as library,westRoute} from '../src/landmarks/library-walk.js';
+import {approach as librarySteps} from '../src/landmarks/library-steps.js';
 
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || undefined,
@@ -13,10 +43,19 @@ try {
   page.on('pageerror', error => { errors.push(error.message); console.error(error); });
   page.setDefaultTimeout(120000);
   await page.goto(pathToFileURL('Liverpool Simulator.html').href, {waitUntil: 'commit'});
-  await page.waitForFunction(() => window.toolkit && !document.querySelector('#play').disabled);
+  await page.waitForFunction(() => {
+    const status=document.querySelector('#status')?.textContent;
+    if(status?.startsWith('Unable to load'))throw new Error(status);
+    return window.toolkit && !document.querySelector('#play').disabled;
+  });
   await page.evaluate(() => window.toolkit.renderer.setAnimationLoop(null));
   await page.click('#play');
-  await page.keyboard.press('m');
+  async function openAtlas(){
+    await page.keyboard.press('m');
+    // Let Chrome finish unlocking the mouse before resuming play.
+    await page.waitForFunction(()=>!document.pointerLockElement);
+  }
+  await openAtlas();
   const [name, x, z] = stops.find(([label]) => label === 'School of Architecture');
   await page.fill('#search', name);
   await page.keyboard.press('Enter');
@@ -44,7 +83,7 @@ try {
   await page.keyboard.press('r');
   const [, startX, startZ] = stops.find(([label]) => label === 'The Quadrangle');
   await checkLocation(startX, startZ);
-  await page.keyboard.press('m');
+  await openAtlas();
   await page.fill('#search', 'calisthenics');
   await page.keyboard.press('Enter');
   await checkLocation(100.52,213.81,.5);
@@ -137,6 +176,285 @@ try {
   assert.ok(wall.ends.every(r=>r<36.9),JSON.stringify(wall));
   assert.equal(wall.seated,false);
   assert.ok(wall.pathClear && wall.ride,JSON.stringify(wall));
+  // Walk the two levels beside Sherrington using the actual player capsule.
+  // A collision with a column or lamp, or the road showing through a step,
+  // changes the distance travelled or the sequence of rises.
+  const routes=[
+    ['ramp',-26.8,1.82,24.7,0],['steps',-2,1.48,12,0],
+    ['descent',12.2,1.92,-39.6,0],['pavement',-26.75,3.38,39.1,0],
+    ['crossing',-12.4,9.1,0,-5.25],['311b',-5.29,2.24,0,-1.76],
+    ['311a',7.35,7.64,0,-7.18],['exit',7.35,.56,0,6.49]
+  ];
+  async function checkWalk(name,frame,points,expected=[],monotone=false){
+    const result=await page.evaluate(([[x,z],...path])=>{
+      const p=window.toolkit.player,steps=[];
+      p.go(x,z);
+      const startY=p.pos.y;
+      let airborne=false,error=0,vertical=0;
+      for(const [X,Z] of path){
+        const dx=p.pos.x-X,dz=p.pos.z-Z;
+        p.look(Math.atan2(dx,dz),-.14);
+        const frames=Math.round(60*Math.hypot(dx,dz)/3.45);
+        dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+        for(let i=0;i<frames;i++){
+          const y=p.pos.y;
+          p.update(1/60);
+          vertical+=Math.abs(p.pos.y-y);
+          if(!p.state.ground)airborne=true;
+          if(Math.abs(p.pos.y-y)>.05)steps.push(Math.round(100*(p.pos.y-y)));
+        }
+        dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+        error=Math.max(error,Math.hypot(X-p.pos.x,Z-p.pos.z));
+      }
+      return {steps,airborne,error,reversal:vertical-Math.abs(p.pos.y-startY)};
+    },points.map(([u,d])=>frame.xy(u,d)));
+    if(monotone)assert.ok(result.reversal<.001,name+' reverses grade '+result.reversal);
+    assert.deepEqual(result.steps,expected,name);
+    assert.ok(!result.airborne&&result.error<.06,name+' '+JSON.stringify(result));
+  }
+  await checkQuadrangle(page,openAtlas,checkLocation,checkWalk);
+  await checkSports(page,openAtlas,checkLocation,checkWalk);
+  await checkOxford(page,openAtlas,checkLocation,checkWalk);
+  await checkDover(page,openAtlas,checkLocation,checkWalk);
+  await checkAshtonStreet(page,openAtlas,checkLocation,checkWalk);
+  await checkPembroke(page,openAtlas,checkLocation,checkWalk);
+  await openAtlas();
+  await page.fill('#search','Barbara Hepworth');
+  await page.keyboard.press('Enter');
+  await checkLocation(...library.xy(...librarySteps[0]),.05);
+  await checkWalk('Sydney Jones ascent',library,librarySteps,Array(13).fill(12),true);
+  await checkWalk('Covered walk to the entrance',library,westRoute.slice(librarySteps.length-1));
+  await checkWalk('Entrance to the covered walk',library,westRoute.slice(librarySteps.length-1).reverse());
+  await checkWalk('Sydney Jones descent',library,librarySteps.slice().reverse(),Array(13).fill(-12),true);
+  for(const z of [-42.16,-40.34]){
+    await checkWalk('Sydney Jones bridge edge '+z,library,[[-5.28,z],[.6,z],[-5.28,z]]);
+  }
+  await openAtlas();
+  await page.fill('#search','Library Plaza');
+  await page.keyboard.press('Enter');
+  await checkLocation(...library.xy(-12.36,10.85),.05);
+  await checkWalk('Chatham to the library doors',library,plazaApproach,Array(8).fill(17),true);
+  await checkWalk('Library doors to Chatham',library,plazaApproach.slice().reverse(),Array(8).fill(-17),true);
+  await checkWalk('Library west lawn and corner',library,[[-11.6,-38],[-11.6,4.45],[.26,4.45]]);
+  await checkWalk('Pavement beside the plaza stair',library,[[-2,13],[-2,50]]);
+  await openAtlas();
+  await page.fill('#search','Sydney Jones · ramp');
+  await page.keyboard.press('Enter');
+  await checkLocation(...library.xy(...rampStop),.05);
+  await checkWalk('Library entrance ramp',library,rampApproach,[],true);
+  await checkWalk('Library ramp descent',library,rampApproach.slice().reverse(),[],true);
+  for(const x of [13.78,17.31]){
+    await checkWalk('Library ramp edge '+x,library,[[x,20.45],[x+1.97,8.32]],[],true);
+  }
+  for(const x of [10.25,13.34]){
+    const steps=[[x,13.7],[x,6.3]];
+    await checkWalk('Library entrance steps '+x,library,steps,Array(4).fill(17),true);
+    await checkWalk('Library entrance descent '+x,library,steps.slice().reverse(),Array(4).fill(-17),true);
+  }
+  await openAtlas();
+  await page.fill('#search','MIF');
+  await page.keyboard.press('Enter');
+  await checkLocation(...mifFront.xy(0,35),.05);
+  await checkWalk('MIF main doors',mifFront,[[0,35],[0,1.93],[0,35]]);
+  await checkWalk('MIF north path',mifFront,[[-14.04,7],[-14.04,-17]]);
+  await checkWalk('MIF south path',mifFront,[[24.7,10],[24.7,-43]]);
+  const {door,foot}=support;
+  const up=[[-6.47,foot+1],[-6.47,door],[-7.56,door]];
+  await checkWalk('Student Support ramp ascent',chatham,up,[],true);
+  await checkWalk('Student Support ramp descent',chatham,up.slice().reverse(),[],true);
+  for(const u of [-track.lane/2,track.lane/2]){
+    await checkWalk('Chatham lane '+u,chatham,[[u,track.start],[u,track.start+track.length],[u,track.start]]);
+  }
+  await checkWalk('Chadwick to MIF via Three Uprights',chatham,
+    [[-4.86,70.7],[36.86,79.52],[37.22,93.65],[0,93.65]]);
+  await checkWalk('East pavement',chatham,[[6.63,6],[6.63,109]]);
+  await checkWalk('West pavement',chatham,[[-6.15,6],[-6.15,59],[-4.89,69],[-4.89,80],[-6.15,89],[-6.15,109]]);
+  await checkWalk('Track to Peach Street under Chadwick Tower',chatham,[[0,113.49],[-57.23,113.49]]);
+  const steps=[[-29.93,113.3],[-29.93,106.93]];
+  await checkWalk('Chadwick Tower steps',chatham,steps,[12,12,12],true);
+  await checkWalk('Chadwick Tower steps down',chatham,steps.slice().reverse(),[-12,-12,-12],true);
+  const towerRamp=[[-16.87,113.3],[-16.87,107.16],[-18.98,107.16],[-18.98,111.25],[-20.84,111.25],
+    [-20.84,107.13],[-24.15,107.13],[-24.15,108.12],[-29.93,108.12],[-29.93,106.93]];
+  await checkWalk('Muspratt ramp',chatham,towerRamp,[],true);
+  await checkWalk('Muspratt ramp down',chatham,towerRamp.slice().reverse(),[],true);
+  await checkWalk('Past the service canopy to Oliver Lodge',chatham,
+    [[-57.38,113.95],[-57.38,125.34],[-40.2,125.34],[-40.2,130.36],[-5.84,130.36],[1.86,130.36],[1.86,139.22]]);
+  await checkWalk('Flat aisle inside the covered court',chatham,[[-53.12,126.82],[-20.64,126.82],[-20.64,130.85]]);
+  const lodgeRoute=[[0,106.76],[0,126],[1.92,131],[1.92,152],[.01,162],[.01,194]];
+  await checkWalk('Running track to Oxford Street and back',chatham,
+    [...lodgeRoute,...lodgeRoute.slice(0,-1).reverse()]);
+  await checkWalk('Oliver Lodge east landing and both approaches',chatham,
+    [[4.71,150.03],[4.71,140.36],[5.12,140.36],[4.71,140.36],[4.71,132.67]]);
+  await checkWalk('Surface Science glazed entrance',chatham,
+    [[-1.98,157.96],[-3.92,155.46],[-4.48,152.99]]);
+  await checkWalk('Surface Science to the west courtyard',chatham,
+    [[-2.07,160.64],[-14.26,160.64],[-14.26,166.59],[-23.06,166.59]]);
+  for(const [query,title] of [['Student Support','School of Physical Sciences'],['100m running track','Chatham Street'],['Three Uprights','Three Uprights'],
+    ['Muspratt','Chadwick Tower'],['Chesnut Street','Chadwick Tower Court'],['13.5','Car Park 13.5'],
+    ['208','Oliver Lodge Building'],['210','Surface Science Research Centre'],
+    ['Oliver Lodge Courtyard','Oliver Lodge Courtyard'],['Oliver Lodge Passage','Oliver Lodge Passage']]){
+    const [,x,z]=more.find(([name])=>name===title);
+    await openAtlas();
+    await page.fill('#search',query);
+    await page.keyboard.press('Enter');
+    await checkLocation(x,z,.07);
+  }
+  for(const [name,u,d,du,dd] of routes){
+    const expected=name==='steps'?Array(7).fill(14):name==='descent'?Array(7).fill(-14):[];
+    await checkWalk(name,frontage,[[u,d],[u+du,d+dd]],expected);
+  }
+  // Follow the building side of the bus shelter, then pass between the
+  // scooter row and the first stone seats on the Victoria side of the arch.
+  const hillPath=[[4,1.8],[144.3,1.8],[144.3,2.26],[158,2.26]];
+  await checkWalk('Brownlow east',hillFront,hillPath);
+  await checkWalk('Brownlow west',hillFront,hillPath.slice().reverse());
+  await checkWalk('Science Park to west steps',hillFront,[[-54,18.68],[28,18.68],[-54,18.68]]);
+  const stepCm=Math.round(lower*100/risers);
+  await checkWalk('Crypt west steps and both doors',westFace,
+    [[-9.72,stairAxis],[29.05,stairAxis],[-9.72,stairAxis]],
+    [...Array(risers).fill(stepCm),...Array(risers).fill(-stepCm)]);
+  for(const query of ['West Garden','IC2','John Lennon']){
+    const [,x,z]=more.find(([label])=>label.includes(query));
+    await openAtlas();
+    await page.fill('#search',query);
+    await page.keyboard.press('Enter');
+    await checkLocation(x,z,.07);
+  }
+  for(const name of ['Brownlow Hill · Peach Street','Alsop Arcade','Crown Place','Subway · Crown Place','Caffè Nero','Crown Place · Reception',
+    'Life Sciences','Biosciences Building','Crown Street']){
+    const [,x,z]=[...stops,...more].find(([label])=>label===name);
+    await openAtlas();
+    await page.fill('#search',name==='Alsop Arcade'?'Oven Door Bakery':name);
+    await page.keyboard.press('Enter');
+    await checkLocation(x,z,.07);
+  }
+  await checkWalk('Alsop shops',arcade,[[11.96,6],[11.96,-9.7],[11.96,6]]);
+  await checkWalk('Brownlow Hill to Crown Street',hill,[[19,0],[151,0],[19,0]]);
+  const peachRoad=line([168.8,40.2],[164.2,84.7]);
+  await checkWalk('Peach Street',peachRoad,[[0,0],[51.5,0],[0,0]]);
+  await checkSouthWalk(page,checkWalk,checkLocation,openAtlas);
+  await checkMyrtle(page,checkWalk,checkLocation,openAtlas);
+  await checkPeachStreet(page,checkWalk,checkLocation,openAtlas);
+  await checkGroveStreet(page,checkWalk,checkLocation,openAtlas);
+  await checkLennon(page,checkWalk,checkLocation,openAtlas);
+  await checkBeach(page,checkWalk,checkLocation,openAtlas);
+  await checkPaddington(page,checkWalk,checkLocation,openAtlas);
+  for(const offset of [-2.2,-1.5,-.75,0,.75,1.5,2.2]){
+    const x=139.55+offset;
+    await checkWalk('Victoria Arch '+offset,hillFront,[[x,8],[x,-18],[x,8]]);
+  }
+  await checkWalk('Crypt shelter',hillFront,[[35,18.45],[41.9,18.45]]);
+  const cafeWall=line([173.6,49.9],[170.8,85.6]);
+  await checkWalk('Caffè Nero pavement',cafeWall,[[.54,2.197],[30.7,2.197],[.54,2.197]]);
+  await checkWalk('Crown Place bus shelter',hill,[[100,7.486],[110,7.486]]);
+  const seatChecks=await page.evaluate(stops=>stops.map(([x,z,kind])=>{
+    const player=toolkit.player;
+    function use(){
+      for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'KeyE'}));
+      player.update(1/60);
+    }
+    player.go(x,z);
+    use();
+    const sat=player.state.activity===kind;
+    use();
+    return sat && !player.state.activity && Math.hypot(player.pos.x-x,player.pos.z-z)<.02;
+  }),[
+    ...busStops.map(({x,z,side})=>[...hillFront.xy(x,z-side*.7),'bench']),
+    [...hill.xy(105.23,5.13),'bench'],
+    [277.33,-90.27,'bench'],
+    [...arcade.xy(11.61,-4.79),'table'],
+    [...cafeWall.xy(20.55,2.114),'table']
+  ]);
+  assert.ok(seatChecks.every(Boolean),JSON.stringify(seatChecks));
+  const {main,rear}=hubDoors;
+  await checkWalk('502 main',hubWest,[[main,8],[main,.6]]);
+  await checkWalk('502 steps',hubEast,[[rear,8],[rear,.68]],Array(9).fill(17));
+  await checkWalk('502 descent',hubEast,[[rear,.7],[rear,8]],Array(9).fill(-17));
+  // Keep the same capsule through both turns around the stair rails.
+  const slopes=[[-.92,2.86],[5.97,2.86],[5.97,4.29],[10.89,4.29],
+    [10.89,2.86],[22.68,2.86],[22.68,1.1],[rear,1.1]];
+  await checkWalk('502 ramp ascent',hubEast,slopes);
+  await checkWalk('502 ramp descent',hubEast,slopes.slice().reverse());
+  await checkWalk('Guild Shop',reception,[[retail.front,3.19],[retail.front,.65]]);
+  await checkWalk('Sphinx bridge',reception,[[pub.door,7.58],[pub.door,1.1]],[17,17,17]);
+  await checkWalk('Sphinx descent',reception,[[pub.door,1.1],[pub.door,7.58]],[-17,-17,-17]);
+  const pubWalk=[[26.85,3.12],[39.67,3.12],[pub.door,3.12],[62.9,3.12],
+    [65.6,3.93],[71.5,3.93],[72.13,4.38],[74.28,4.38],[74.28,2.96]];
+  await checkWalk('Shop to 502 along Sphinx windows',reception,pubWalk,[],true);
+  await checkWalk('502 to shop',reception,pubWalk.slice().reverse(),[],true);
+  await checkWalk('Cashpoint to Sphinx',reception,[[39.67,1.07],[39.67,2.77],[pub.door,2.77],[pub.door,1.1]]);
+  const tableWalk=[[39.67,2.77],[39.67,7.58],[74,7.58]];
+  await checkWalk('Sphinx tables',reception,tableWalk,[],true);
+  await checkWalk('502 to cashpoint along the hedge',reception,tableWalk.slice().reverse(),[],true);
+  for(const name of ['The Sphinx','Sphinx Garden','502 service entrance','Mount Pleasant · Visitor parking','Cathedral car park','Cathedral House']){
+    const [,x,z]=[...stops,...more].find(([title])=>title===name);
+    await openAtlas();
+    await page.fill('#search',name);
+    await page.keyboard.press('Enter');
+    await checkLocation(x,z,.05);
+  }
+  await checkWalk('Garden gate',reception,[[terrace.gate,7.36],[terrace.gate,10.18]]);
+  const world={xy:(x,z)=>[x,z]};
+  const crownStations=[-14,-7,0,6,14,22,29,35,40,44,48,52,56,60,64,69,74,80,87,94,100,105,110,114,118,121,124,hillEnd];
+  for(const side of [-1,1]){
+    const footway=crownStations.map(s=>kerb(s,side,1.36));
+    await checkWalk('Crown Street pavement '+side,world,footway);
+    await checkWalk('Crown Street return '+side,world,footway.slice().reverse());
+  }
+  await checkWalk('Crown Street to Brownlow Hill',world,crownStations.map(s=>crownPoint(s)));
+  const southGate=line(gates[1].at,gates[1].to);
+  for(const [name,route] of [
+    ['South gate, theatre side',[[-4,4.04],[-1,3.97],[.25,3.79],[.69,3.5],[1.9,1.78],[5,0],[11,-1.5],[16,-.2]]],
+    ['South gate, street side',[[-2,-4.24],[1.4,-4.22],[4,-2.7],[10,-1.96],[16,-.2]]]
+  ]){
+    await checkWalk(name,southGate,route);
+    await checkWalk(name+' return',southGate,route.slice().reverse());
+  }
+  await checkWalk('West car park drive',world,[[204,-48.2],[213,-49.12],[221,-50.44],[225,-52]]);
+  await checkWalk('Life Sciences loading drive',world,[kerb(108,1,1.24),[279.77,-9.1],[314.32,-5.81],[317,-26.25]]);
+  await checkWalk('Life Sciences card door',lifeDoor,[[-1.36,8],[-1.36,.8],[-1.36,8]]);
+  await checkWalk('Laboratory footpath',lab,[[3,-1.9],[49,-1.9]]);
+  const fromCrown=[[212,-80.7],[220,-78.3],[236,-76],[247,-74],lifeDoor.xy(0,12.95),lifeDoor.xy(0,1.01)];
+  const betweenLabs=[lifeDoor.xy(0,.85),lifeDoor.xy(0,13.92),[277,-71.9],[294,-69.5],bioDoor.xy(0,9.25),bioDoor.xy(0,1.85)];
+  for(const [name,path] of [['Crown Street to Life Sciences',fromCrown],['Life Sciences to Biosciences',betweenLabs]]){
+    await checkWalk(name,world,path);
+    await checkWalk(name+' return',world,path.slice().reverse());
+  }
+  for(const offset of [-7.5,0,7.5]){
+    const climb=[[-2,offset],[25.7,offset]];
+    await checkWalk('Cathedral approach',cathedralApproach,climb,Array(56).fill(14));
+    await checkWalk('Cathedral return',cathedralApproach,climb.reverse(),Array(56).fill(-14));
+  }
+  await checkWalk('Garden to Sphinx',reception,[[terrace.gate,10.18],[terrace.gate,7.58],[pub.door,7.58],[pub.door,1.18]],[17,17,17]);
+  await checkWalk('Pavement beside Sphinx scooters',world,[[2.84,180.22],[-3.19,190.09]]);
+  await checkWalk('502 service gate',world,[[-9.9,191.3],[1.9,196.3]]);
+  await checkWalk('Car park gate',world,[[-30.6,221.5],[-20,226.8]]);
+  await checkWalk('Cathedral driveway into the garage',world,[[-51.7,257],[-63.25,250],[-69.53,246.24],[-82.34,241.26],[-86.4,239.92]]);
+  await checkWalk('Street steps to side doors',world,[[-29.09,219.18],[-56.4,211.14],[-63.95,208.91]],[17,17,17]);
+  const eastPath=[[-29.09,219.18],[-56.4,211.14],[-62.88,222.6],[-71.562,220.23]];
+  await checkWalk('Cathedral lawn and east stairs',world,eastPath,Array(46).fill(17));
+  await checkWalk('East stairs to Mount Pleasant',world,eastPath.slice().reverse(),Array(46).fill(-17));
+  await checkWalk('Cathedral House ramp',line([-41.6,212.3],[-31.8,182.7]),[[15.7,1.16],[25,1.16],[15.7,1.16]]);
+  await checkWalk('IC2 drive to lower court',world,[...spur,westFace.xy(28.66,2.83),...spur.slice().reverse()]);
+  await checkWalk('Upper garden walk',world,gardenPath.slice(0,-1));
+  await checkWalk('IC2 entrance',world,[[-179.62,86.9],[-178.21,91.07],[-177.54,94.71],[-170.2,95.31],[-165.9,94.52]]);
+  await checkWalk('Duckinfield Street',world,[[-195.97,87.5],[-195.98,93.5],[-192.32,136.8]]);
+  const serviceDrive=line([-9.9,191.3],[1.9,196.3]),visitorDrive=line([-30.6,221.5],[-20,226.8]);
+  await checkWalk('502 path past the barriers',serviceDrive,[[6,-4.18],[32,-4.18]]);
+  await checkWalk('Visitor path around the barriers',visitorDrive,[[7,4.23],[18,4.23]]);
+  await checkWalk('Map board to cycle store',world,[[-19.17,215.03],[-16.52,216.94],[-14.77,217.33],[.81,218.25],[1.1,213]]);
+  for(const [drive,x] of [[serviceDrive,26],[visitorDrive,14.94]])for(const s of [-1,1]){
+    const stop=await page.evaluate(([[x,z],[u,v]])=>{
+      const p=window.toolkit.player;
+      p.go(x,z);p.look(Math.atan2(x-u,z-v),-.14);
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+      for(let i=0;i<80;i++)p.update(1/60);
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+      return Math.hypot(p.pos.x-x,p.pos.z-z);
+    },[drive.xy(x+s*.44-2,s*1.8),drive.xy(x+s*.44,s*1.8)]);
+    assert.ok(stop>1.5&&stop<1.7,'Closed boom should stop the player before the arm, got '+stop);
+  }
+  await checkWalk('Cycle shelter aisle',world,[[1.32,207.5],[1.32,211.5]]);
   // Exercise the actual merged furniture and scooter instances in the offline build.
   const interactions=await page.evaluate(()=>{
     const p=window.toolkit.player;
@@ -175,7 +493,7 @@ try {
   assert.equal(interactions.remounted,'scooter');
   assert.equal(interactions.reset,null);
   assert.deepEqual(errors, []);
-  console.log('Startup, rendering, map travel, reset, seating and scooter controls passed.');
+  console.log('Startup, rendering, map travel, reset, Law, Chatham, beach volleyball, Vine Court, Myrtle Street, Peach Street, Chadwick, Sherrington, Guild Shop, Sphinx, 502, seating and scooters passed.');
 } finally {
   await browser.close();
 }

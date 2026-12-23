@@ -1,10 +1,10 @@
 import {rng} from '../geom.js';
 import {line} from './exterior.js';
 
-// Dover cuts across the five-metre height bands of Ashton Street. Split
-// each triangle at those bands so the slabs, road and paint never float
-// apart. Throughout this block the terrain depends on z alone.
-export function doverSurfaces(T,model,materials,heightAt){
+// One set of materials for both streets, including their shared bend.
+const palettes=new WeakMap();
+function palette(T,materials){
+  if(palettes.has(materials))return palettes.get(materials);
   const {canvas,texture,paint}=materials,rand=rng(1984);
   function finish(w,h,scale,col,noise,joint=0){
     const ctx=canvas(512,512);
@@ -31,6 +31,13 @@ export function doverSurfaces(T,model,materials,heightAt){
   const flags=finish(64,32,5.38,[166,26,17,10],19,1.25);
   const pavers=finish(64,32,1.85,[115,39,35,16],35,1.7);
   const setts=finish(64,32,1.58,[112,60,4,2],65,3.45);
+  const stone=finish(64,32,3.71,[137,27,16,10],28,1.9);
+  const result={tar,flags,pavers,setts,stone,paint};
+  palettes.set(materials,result);
+  return result;
+}
+export function doverSurfaces(T,model,materials,heightAt){
+  const {tar,flags,pavers,setts,stone,paint}=palette(T,materials);
   const mix=([x,z],[X,Z],t)=>[x+(X-x)*t,z+(Z-z)*t];
   function fill(ring,mat,y,tint=0xffffff,angle=-.0888){
     const pts=[],uv=[],idx=[];
@@ -42,19 +49,39 @@ export function doverSurfaces(T,model,materials,heightAt){
       }
       for(let i=2;i<poly.length;i++)idx.push(start,start+i,start+i-1);
     }
-    function cut(poly,Z){
-      if(poly.every(p=>p[1]<=Z))return draw(poly);
+    // Downhill of the Medical School the crossfall also changes. Clip
+    // to the same two triangles in each 5 m cell as the walking surface.
+    function clip(poly,dist){
       const lo=[],hi=[];
       for(const [i,a] of poly.entries()){
-        const b=poly[(i+1)%poly.length];
-        if(a[1]<=Z)lo.push(a);
-        if(a[1]>=Z)hi.push(a);
-        if((a[1]-Z)*(b[1]-Z)<0){
-          const p=mix(a,b,(Z-a[1])/(b[1]-a[1]));
-          lo.push(p);hi.push(p);
+        const b=poly[(i+1)%poly.length],p=dist(a),q=dist(b);
+        if(p<=0)lo.push(a);
+        if(p>=0)hi.push(a);
+        if(p*q<0){
+          const hit=mix(a,b,p/(p-q));
+          lo.push(hit);hi.push(hit);
         }
       }
-      if(lo.length>=3)draw(lo);
+      return [lo,hi];
+    }
+    function row(poly,Z){
+      if(poly.length<3)return;
+      if(Z> -160)return draw(poly);
+      for(let X=5*(1+Math.floor(Math.min(...poly.map(p=>p[0]))/5));poly.length>=3;X+=5){
+        const [cell,rest]=clip(poly,p=>p[0]-X);
+        if(cell.length>=3){
+          const [first,second]=clip(cell,p=>p[0]+p[1]-(X+Z-5));
+          if(first.length>=3)draw(first);
+          if(second.length>=3)draw(second);
+        }
+        if(!poly.some(p=>p[0]>X))break;
+        poly=rest;
+      }
+    }
+    function cut(poly,Z){
+      if(poly.every(p=>p[1]<=Z))return row(poly,Z);
+      const [lo,hi]=clip(poly,p=>p[1]-Z);
+      row(lo,Z);
       if(hi.length>=3)cut(hi,Z+5);
     }
     const triangles=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]);
@@ -83,5 +110,5 @@ export function doverSurfaces(T,model,materials,heightAt){
         [0xbcb4aa,0xc6c0b2,0xb3aea4,0xbcb5a8][(i+j)%4],y);
     }
   }
-  return {fill,strip,mark,edge,tar,flags,pavers,setts};
+  return {fill,strip,mark,edge,tar,flags,pavers,setts,stone};
 }

@@ -1,202 +1,233 @@
-import {reflectPanes} from './glazing.js';
-// Paddington Village and Crown Place. One atlas, one mesh per footprint.
-import {rng,toPts} from '../geom.js';
+import {exterior,line} from './exterior.js';
+import crownPlace,{crownIds} from './crown-place.js';
+import {villageIds,heights,garage,spineId,hotelId,parkingId,collegeId,nmrId,clinicId,hotelPlan} from './paddington-plan.js';
+import {villageArt,spineSkin,parkingScreen} from './paddington-art.js';
+import {kaplan} from './kaplan.js';
+import {paddingtonStreet} from './paddington-street.js';
+import {rng} from '../geom.js';
 
-export const ids=['w808953202','w808953198','w310720820','w310720821','w310720824','w310720829'];
-function facade(T) {
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=2048;
-  const g=canvas.getContext('2d'),r=rng(5025);
-  g.fillStyle='#fff';g.fillRect(0,0,2048,2048);
-  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-  const gradient=(a,b,c,y,h)=>{
-    const f=g.createLinearGradient(0,y,0,y+h);
-    f.addColorStop(0,a);f.addColorStop(.6,b);f.addColorStop(1,c);return f;
-  };
-  // Clip each Voronoi cell to the perpendicular bisectors of its neighbours.
-  // The glass frit has rounded corners and different opacity on the two faces.
-  rect(0,0,1536,1536,gradient('#63a1b7','#397682','#172f37',0,1536));
-  for(let x=0;x<1536;x+=48){
-    for(let y=0;y<1536;y+=128){
-      rect(x,y,48,128,r()>.45?'#fff1':'#1112');
-      rect(x,y,48,15,'#14344550');rect(x,y,47,2,'#203945');
-      if(r()>.6)rect(x+8,y+25,26,2,'#fbedc288');
-    }
-    rect(x,0,2,1536,'#21373f');
-  }
-  const points=[];
-  for(let j=-1;j<=16;j++)for(let i=-1;i<=16;i++)points.push([(i+r()*.68+.16)*96,(j+r()*.68+.16)*96]);
-  for(const [x,y] of points){
-    let p=[[-60,-60],[1600,-60],[1600,1600],[-60,1600]];
-    for(const [a,b] of points){
-      const u=a-x,v=b-y;if((!u&&!v)||u*u+v*v>320*320)continue;
-      const side=([s,t])=>(s-(x+a)/2)*u+(t-(y+b)/2)*v;
-      const q=[];
-      for(let j=0;j<p.length;j++){
-        const A=p[j],B=p[(j+1)%p.length],d=side(A),e=side(B);
-        if(d<=0)q.push(A);
-        if((d<0)!==(e<0))q.push([A[0]+(B[0]-A[0])*d/(d-e),A[1]+(B[1]-A[1])*d/(d-e)]);
-      }
-      p=q;
-    }
-    if(p.length<3)continue;
-    g.beginPath();
-    for(let j=0;j<=p.length;j++){
-      const [a,b]=p[j%p.length],[c,d]=p[(j+1)%p.length];
-      if(!j)g.moveTo((a+c)/2,(b+d)/2);
-      else g.quadraticCurveTo(a,b,(a+c)/2,(b+d)/2);
-    }
-    g.closePath();g.lineJoin='round';
-    for(const [w,c] of [[22,'#e3f3ec2a'],[14,'#d8efeb77'],[8,'#e7f2eabc']]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}
-  }
-  // Room reflections, powder-coated frames and ground-floor glazing.
-  for(let j=0;j<4;j++){
-    const left=1536+j*128;
-    rect(left,0,128,512,'#1a252e');
-    rect(left+7,7,114,498,gradient('#26333c','#668497','#2c4553',0,512));
-    if(j===1)rect(left+8,9,112,184,'#edd8bd94');
-    if(j===2)rect(left+8,9,38,494,'#d1c7b567');
-    if(j===3)rect(left+8,9,111,494,'#24283575');
-    rect(left,282,128,7,'#191f27');
-    rect(left+16,125,98,3,'#f7ebc272');
-    rect(left+55,284,3,220,'#132430');
-  }
-  for(let y=512;y<1536;y+=13)for(let x=1536;x<2048;x+=26){
-    rect(x,y,26,13,r()>.5?'#dbc399':'#e6d0af');
-    rect(x,y,26,1.2,'#968064');
-    rect(x+(y%2)*13,y,1.1,13,'#968064');
-  }
-  for(let i=0;i<16000;i++)rect(1536+r()*512,512+r()*1024,2,3,'#65432b20');
-  ['The Spine','K A P L A N','University of Liverpool','C R O W N   P L A C E','ENTRANCE','KAPLAN  LIVING'].forEach((s,i)=>{
-    const x=i%2*1024,y=1540+Math.floor(i/2)*156;
-    rect(x,y,1024,156,i===1||i===5?'#dcc39f':'#172a3a');
-    g.font=(i===0?'italic bold 106px Georgia':'bold 89px Arial');g.textAlign='center';g.textBaseline='middle';
-    g.fillStyle=i===1||i===5?'#293951':i===4?'#f5cb65':'#fff9ed';g.fillText(s,x+512,y+80,980);
-  });
-  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  return reflectPanes(new T.MeshLambertMaterial({map:tex,vertexColors:true}), [[0,0,1536,1536],[1536,0,512,512]], .22);
-}
+export const ids=[...villageIds,...crownIds];
+const world=line([0,0],[1,0]);
+const ink=0x22272d,steel=0x626e77,white=0xfffdfa,bronze=0x483835,rust=0xa24934;
+
 export default function east(T,data,buildings){
-  const root=new T.Group(),material=facade(T),rand=rng(377);
-  const ink=0x27323b,steel=0x526574,light=0xe4e2dc,bronze=0xe5a544,white=0xffffff;
-  const basis=new T.Matrix4(),p=new T.Vector3(),n=new T.Vector3(),c=new T.Color();
-  const block=new T.BoxGeometry(),plane=new T.PlaneGeometry();
-  let pos=[],norm=[],col=[],uv=[],indices=[];
-  function add(g,x,y,z,w,h,d,tile,paint){
-    const a=g.attributes,idx=pos.length/3;
-    const [l,t,b,k]=tile||[1940,2024,1,1];
-    c.set(paint);
-    for(let i=0;i<a.position.count;i++){
-      p.fromBufferAttribute(a.position,i);
-      p.set(x+p.x*w,y+p.y*h,z+p.z*d).applyMatrix4(basis);
-      n.fromBufferAttribute(a.normal,i).transformDirection(basis);
-      pos.push(p.x,p.y,p.z);norm.push(n.x,n.y,n.z);col.push(c.r,c.g,c.b);
-      uv.push((l+b*a.uv.getX(i))/2048,1-(t+k*(1-a.uv.getY(i)))/2048);
-    }
-    for(const j of g.index.array)indices.push(idx+j);
+  const materials=villageArt(T),{art}=materials,m=exterior(T,buildings,materials);
+  const {root,orient,slab,solid,finish,box,glass,face,label,overhang,contact}=m;
+  const sheet=new T.PlaneGeometry(),random=rng(819);
+  const ring=id=>data.buildings.find(b=>b.id===id).footprint;
+  function around(points,draw){
+    points.forEach((a,i)=>{
+      const f=line(points[(i+1)%points.length],a);
+      orient(f);draw(f.len,i);
+    });
   }
-  function box(x,y,z,w,h,d,paint){add(block,x,y,z,w,h,d,null,paint)}
-  function panel(x,y,z,w,h,tile,paint=white){add(plane,x,y,z,w,h,1,tile,paint)}
-  function label(i,x,y,z,w,h){panel(x,y,z,w,h,[i%2*1024+3,1544+Math.floor(i/2)*156,1018,148])}
-  function room(x,y,z,w,h,shade=white){panel(x,y,z,w,h,[1537+128*Math.floor(rand()*4),2,126,508],shade)}
-  function entrance(x,sign,w){
-    box(x,1.85,.14,w+.3,3.7,.32,ink);
+  function entrance(u,z,w){
+    box(u,1.56,z-.084,w+.25,3.13,.132,ink);
     for(const s of [-1,1]){
-      box(x+s*(w/2+.15),1.9,.53,.3,3.8,1.16,steel);
-      box(x+s*(w/2-.13),1.7,.34,.1,3.4,.27,0x9aa9ac);
-      room(x+s*1.65,1.55,.315,1.12,3);
-      room(x+s*.55,1.55,.39,1.07,3);
-      box(x+s*.123,1.19,.52,.053,.8,.066,light);
-      for(const y of [.8,1.59])box(x+s*.123,y,.46,.044,.046,.17,steel);
-      for(let i=0;i<6;i++)box(x+s*(.21+i*.33),1.42,.42,.064,.064,.028,light);
+      const x=u+s*w/4;
+      face(x,1.541,z,w*.5-.108,2.861,art.lobby,0x9baaaa);
+      glass(x,1.54,z+.014,w*.5-.12,2.85);
+      box(x,1.64,z+.053,w*.5-.1,.044,.064,steel);
+      box(u+s*.195,1.283,z+.148,.045,1.169,.076,0xbdbbb3);
+      for(const y of [.75,1.815])box(u+s*.195,y,z+.079,.05,.051,.157,steel);
+      for(let j=0;j<7;j++)box(u+s*(.147+w*j/15),1.451,z+.034,.043,.047,.037,white);
     }
-    for(const u of [-1.11,0,1.11])box(x+u,1.6,.39,.086,3.2,.09,ink);
-    box(x,3.68,.9,w+.96,.19,2.16,ink);
-    for(let j=-1;j<=1;j++)box(x+j*1.55,3.56,1.35,.94,.04,.115,0xffefd7);
-    label(sign,x,3.31,.45,w,.54);
-    box(x,.055,.58,w+.52,.11,1.18,0x928984);
+    box(u,.079,z+.056,w+.28,.086,.436,0x747675);
+    contact(u,.065,z+.152,w+.32,.74);
   }
-  for(const id of ids){
-    const b=data.buildings.find(b=>b.id===id),ring=toPts(b.rings[0]);
-    const spine=id===ids[0],college=id===ids[1],H=spine?52:college?32:26;
-    const rec=buildings.records.find(k=>k.id===id);
-    rec.top=H;
-    basis.identity();
-    const shape=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z)));
-    const roof=new T.ShapeGeometry(shape).rotateX(-Math.PI/2);
-    add(roof,0,H,0,1,1,1,null,0x515c65);
-    for(let i=0;i<ring.length;i++){
-      const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length],W=Math.hypot(X-x,Z-z);
-      basis.makeRotationY(Math.atan2(Z-z,x-X)).setPosition(X,0,Z);
-      const band=(y,h,d,t)=>box(W/2,y,d*.23,W+.06,h,d,t);
-      panel(W/2,H/2,0,W,H,null,spine?ink:college?0xcdb18c:0x898a89);
-      if(spine){
-        panel(W/2,29.54,.049,W,41.05,[4,4,W>32?1528:973,1528],i%2?0x9babb8:white);
-        band(50.97,2.08,.22,0x152735);band(52,.17,.72,ink);band(9,.31,.68,ink);
-        const bays=Math.round(W/1.56);
-        for(let j=0;j<bays;j++){
-          const u=(j+.5)*W/bays;
-          room(u,4.47,.056,W/bays-.067,8.92,0x98d8ce);
-          box(u-W/bays/2,4.5,.136,.084,9,.22,ink);
-        }
-        for(const y of [3.07,4.56,7.62])band(y,.148,.29,ink);
-        label(0,5.3,51,.169,8,1.82);
-        if(i>=2)entrance(W*.55,0,4.56);
+  kaplan(m,ring(collegeId),materials,entrance);
+
+  const spine=ring(spineId),cap=heights[spineId],skin=spineSkin(T);
+  orient(world);slab(spine,cap,.41,0x586067);
+  around(spine,(w,i)=>{
+    const n=i%2?19:30;
+    const band=(y,h,d,col)=>box(w/2,y,0,w+.06,h,d,col);
+    box(w/2,cap/2,-.21,w,cap,.38,ink);
+    solid(sheet,w/2,30.21,.01,w,42.43,1,i===2?0xf7f9ff:0xb8c8d5,skin,[0,0,n/30,1]);
+    for(let j=0;j<=n;j++)box(j*w/n,30.15,.088,j===0||j===n?.218:.066,42.33,.132,0x20313a);
+    for(let j=1;j<12;j++)box(w/2,9+3.535*j,.063,w,.086,.103,0x1c2b33);
+    band(51.92,1.86,.27,ink);band(cap-.55,1.23,.19,0x2a363e);
+    band(cap-.08,.16,1.42,0x222932);band(9,.36,.38,ink);
+    if(i!==0)label('The Spine',w-5.22,52.42,.257,7.47,1.86,white,true);
+    if(i===3)label('Royal College of Physicians',6.89,52.26,.252,11.66,1.11,white,false);
+    for(let j=0;j<n;j++){
+      const q=w/n,u=(j+.5)*q;
+      if((i===3&&j<5)||(i===0&&j<7)){
+        face(u,4.43,.04,q,8.88,art.fins);
+        for(let k=0;k<5;k++)face(u,k*1.76+.9,.058,q,1.752,art.fins);
+      }else{
+        face(u,4.49,.032,q,8.92,art.window[(j%3===0)?0:3],0x82c6b7);
+        glass(u,4.49,.075,q-.068,8.93,0x83cfcc);
+        box(u-q/2,4.5,.13,.064,9,.149,ink);
+      }
+    }
+    for(const y of [3.22,4.51,7.83])band(y,.125,.33,ink);
+    if(i===2||i===3){
+      const u=i===2?w*.543:w*.809;
+      box(u,4.72,.299,7.68,.264,1.87,ink);
+      box(u,3.774,.18,6.12,1.5,.287,ink);
+      label(i===2?'THE SPINE':'The Base café',u,3.746,.357,4.59,.71,white,false);
+      entrance(u,.36,5.67);
+      for(const s of [-1,1])box(u+s*2.96,2.32,.3,.214,4.65,.519,0x273a3c);
+      overhang(u,4.59,.39,7.64,1.09);
+    }
+    if(i===0){
+      // Glazed switchback stair above the lane to the hotel.
+      const x=w*.39;
+      box(x,26.36,.33,6.2,50.47,.74,ink);
+      for(let j=0;j<13;j++){
+        const y=j*3.78+1.92;
+        for(const s of [-1,1])m.piece(x,y+s*.94,.781,5.51,.247,.13,0xc6cacf,s*.36);
+        box(x,y+1.86,.86,5.99,.21,.19,steel);
+      }
+      for(let j=-2;j<=2;j++){
+        box(x+j*1.47,26.32,.97,.086,50.68,.181,ink);
+        if(j<2)glass(x+(j+.5)*1.47,26.32,.978,1.4,50.68);
+      }
+    }
+  });
+  orient(line(spine[3],spine[2]));
+  box(21.68,cap+1.221,-13.7,16.2,2.442,10.1,0xa2a19b);
+  box(21.68,cap+2.5,-13.7,16.42,.17,10.42,0xc9c7c0);
+  for(const x of [6.15,34.28])for(let i=0;i<6;i++){
+    box(x,cap+.794,-6-i*3.03,5.43,1.588,2.91,steel);
+    box(x,cap+1.621,-6-i*3.03,5.17,.081,2.72,ink);
+    for(let j=0;j<4;j++)box(x-1.98+j*1.32,cap+1.69,-6-i*3.03,.114,.081,2.72,steel);
+  }
+  finish('The Spine · fourteen floors, glass stair and café');
+
+  const {axis,tower,ground,l}=hotelPlan(ring(hotelId)),h=heights[hotelId],deck=11.06;
+  orient(world);slab(ground,deck,.34,0x727472);slab(tower,deck,.42,0x3a302f);slab(tower,h,.2,0x5b5451);
+  around(tower,(w,i)=>{
+    const narrow=i%2,columns=narrow?5:11;
+    const height=h-deck;
+    box(w*.5,deck+height/2,-.22,w,height,.42,0x672f24);
+    for(let k=0;k<2*columns+3;k++){
+      const d=w/(2*columns+3);
+      box(d*(k+.5),deck+height/2,.042,d-.015,height-.03,.121,
+        [rust,0x9b412d,0x95412d,0xa14832][Math.floor(random()*4)]);
+    }
+    const spacing=(w-3.81)/columns;
+    for(let j=0;j<columns;j++){
+      const x=1.905+(j+.5)*spacing-(narrow?0:.42);
+      const w1=narrow?1.21:1.486;
+      box(x,deck+height*.464,.124,w1+.21,height*.926,.064,0x3d201d);
+      for(let k=0;k<13;k++){
+        const y=deck+1.566+2.935*k;
+        const uv=art.window[Math.floor(random()*8)];
+        face(x,y,.166,w1,2.665,[uv[0],uv[1]+uv[3]/3,uv[2],uv[3]/3],0xdadddf);
+        if(j===0)box(w/2,y+1.468,.104,w,.028,.013,0x5e271d);
+      }
+      for(const s of [-1,1])box(x+s*(w1/2+.108),deck+height*.462,.184,.118,height*.927,.198,rust);
+    }
+    if(narrow)face(i===3?w-3.76:3.67,h-2,.235,2.64,3.66,art.stacked);
+    else label('N O V O T E L',w-7.98,h-1.67,.257,12.61,1.67,white,false);
+    box(w/2,h,.06,w+.28,.23,.67,0x5e3025);
+  });
+  around(ground,(w,i)=>{
+    box(w/2,deck/2,-.29,w,deck,.56,i===5?bronze:rust);
+    const n=Math.max(1,Math.round(w/1.63));
+    if(i!==4)for(let j=0;j<n;j++){
+      const u=(j+.5)*w/n;
+      if((i===5&&j<n*.45)||(i===0&&j>=n-5)){
+        box(u,5.43,.034,w/n-.015,10.78,.099,bronze);
         continue;
       }
-      if(college){
-        const bays=Math.max(1,Math.round(W/2.34)),d=W/bays;
-        const sign=i===28||i===25||i===32;
-        band(H-.31,.62,.65,ink);band(.22,.44,.42,steel);
-        for(let j=0;j<bays;j++){
-          const u=(j+.5)*d;
-          panel(u,H*.5,.031,d,H,[1542,519,Math.min(500,d*83),1004]);
-          if(W<2||sign)continue;
-          for(let k=0;k<4;k++){
-            const y=k?10.7+(k-1)*8:3.41,h=k?7.31:6.09;
-            room(u,y,.058,d*.52,h);
-            box(u,y,.093,.067,h,.091,ink);
-          }
-          for(const s of [-1,1])box(u+s*d*.316,15.77,.17,.118*d,31.54,.37,0xd5bc9e);
-          room(u,30.88,.054,d-.32,1.14);
-        }
-        for(const y of [6.58,14.7,22.7])band(y,.31,.42,0xd9bf9c);
-        if(sign&&W>4.3){
-          label(1,W/2,8,.11,Math.min(5,W*.93),1.35);
-          label(2,W/2,26.4,.117,Math.min(7,W*.94),1.13);
-        }
-        if(i===25||i===21||i===30)entrance(W*.5,5,4.5);
-        continue;
-      }
-      // Halls. A folded dark panel every few bays, patterned golden courts,
-      // individual bedroom windows and charcoal stair cores on the street.
-      const court=(id===ids[2]&&i>=14&&i<=18)||(id===ids[3]&&i>=5&&i<9)||id===ids[5];
-      const count=Math.max(1,Math.round(W/2.68)),d=W/count;
-      const door=(id===ids[2]&&i===3)||(id===ids[3]&&i===1)||(id===ids[4]&&i===0);
-      band(26.09,.27,.45,ink);band(.3,.6,.52,ink);
-      for(let j=0;j<count;j++){
-        const u=(j+.5)*d;
-        const core=!court&&(j%9===0||W<6||door&&Math.abs(u-W/2)<3);
-        const tone=core?0x403f42:court?[0xe3b347,0xe8a737,0xd28137][j%3]:[0xd3d5d4,0xf1ecd8,0xe1e4e0][j%3];
-        const face=core?.432:.17;
-        box(u,13,face/2,d-.034,26,face,tone);
-        if(W<1.8)continue;
-        for(let k=0;k<8;k++){
-          const y=k*3.19+1.86;
-          const w=d*(core?.78:.478),at=u+(core?0:.105*d);
-          if(door&&!k&&Math.abs(u-W/2)<2.46)continue;
-          room(at,y,face+.012,w,core?2.83:2.23);
-          box(at,y-(core?1.44:1.13),face+.054,w+.123,.088,.203,core?steel:ink);
-          if(!core)panel(u-.305*d,y,face+.014,d*.183,2.21,null,court?0xc6732e:(k+j)%4?0xb6b6ac:bronze);
-        }
-        if(core)box(u,26.32,.216,d,.65,.46,ink);
-      }
-      if(door)entrance(W/2,3,4.6);
+      face(u,deck*.5,.014,w/n-.075,deck-.22,art.window[j%7],0x9eb3bb);
+      box(u-w/n/2,deck/2,.11,i===2?.224:.088,deck,.187,i===2?rust:ink);
     }
-    const geo=new T.BufferGeometry();
-    for(const [name,values]of Object.entries({position:pos,normal:norm,color:col,uv}))geo.setAttribute(name,new T.Float32BufferAttribute(values,name==='uv'?2:3));
-    geo.setIndex(indices);
-    const mesh=new T.Mesh(geo,material);mesh.name=b.name;root.add(mesh);
-    pos=[];norm=[];uv=[];col=[];indices=[];
-  }
+    if(i===5||i===2){
+      const u=i===5?w*.687:w*.43;
+      box(u,3.58,.169,6.39,.97,.404,ink);
+      label(i===5?'NOVOTEL':'KENSINGTON',u,3.57,.409,5.23,.78,white,false);
+      entrance(u,.29,4.82);
+    }
+  });
+  orient(axis);
+  box(l/2,h+1.07,8.76,27.67,2.14,8.73,0x666663);
+  for(let i=0;i<8;i++)box(9+3.53*i,h+2.32,8.76,3.22,.43,8.05,0x96948d);
+  // The planted roof of the three-storey restaurant sits forward of the rooms.
+  box(22.37,deck+.097,23.98,40.53,.188,9.52,0x6a753e);
+  for(let j=0;j<3;j++)box(10.7+j*10.7,deck+.317,24.1,9.14,.46,8.22,0x385069);
+  finish('Novotel · projecting weathering steel tower and restaurant');
+
+  const mesh=parkingScreen(T),H=heights[parkingId];
+  orient(world);slab(garage,H,.32,0x999ea1);
+  around(garage,(w,i)=>{
+    const t=i===7?5.06:4.3;
+    box(w*.5,t/2,-.16,w,t,.294,ink);
+    box(w/2,H*.5,-.41,w,H,.33,steel);
+    solid(sheet,w/2,(H+t)*.5,0,w,H-t,1,0xffffff,mesh,[0,0,w/53.9,1]);
+    box(w/2,H-.13,.034,w,.253,.271,0xaca084);
+    if(i===0){
+      face(w*.5,H-3.63,.142,13.07,3.19,art.park);
+      face(3.53,14.58,.142,1.83,1.83,art.parking);
+    }
+    for(let j=0;j<Math.ceil(w/7);j++){
+      const a=w/Math.ceil(w/7);
+      face(a*(j+.5),t-.55,.04,a,.99,art.fins);
+    }
+    if(i===0||i===7||i===6){
+      const n=Math.ceil(w/1.33);
+      for(let j=0;j<n;j++){
+        const u=(j+.5)*w/n;
+        if(i===7&&u>13){
+          if(j%6===1){
+            box(u,1.5,.021,2.14,3,.082,0x3b434b);
+            box(u,1.5,.082,.036,3,.07,ink);
+            box(u,3.05,.109,2.343,.114,.223,ink);
+            box(u,3.47,.128,.511,.082,.197,0xf7f2db);
+            for(const s of [-1,1])box(u+s*.131,1.196,.12,.028,.29,.046,0xa5a6a5);
+            box(u+.36,1.733,.108,.179,.217,.026,0xe5c447);
+          }else if(j%7===0)face(u,1.637,.06,1.18,3.25,art.fins);
+          box(u-w/n*.5,2,.046,.037,4,.081,steel);
+          continue;
+        }
+        glass(u,1.621,.024,w/n-.045,3.19);
+        box(u-w/n*.5,1.62,.067,.057,3.25,.089,steel);
+      }
+    }
+    if(i===7){
+      box(w-4.47,2.47,.158,8.916,5.04,.361,0xb49770);
+      for(const x of [w-9.31,w-6.91])box(x,2.44,.377,.076,4.91,.047,0x403c35);
+      face(4.82,14.66,.151,2.02,2.02,art.parking);
+    }
+    if(i===5){
+      box(w*.49,1.74,.028,10,3.47,.22,0x15191e);
+      label('P    CAR PARK',w*.49,3.81,.211,6.5,.77,white,false);
+      for(const u of [w*.49-3,w*.49+3])box(u,1.1,.33,3.64,.153,.17,0xf3e9d1);
+    }
+  });
+  orient(line(garage[7],garage[6]));
+  for(let i=0;i<10;i++)box(4+i*4.4,H+.133,-22,4.19,.258,39.28,0xb3b9be);
+  finish('Paddington Village · screened car park and energy centre');
+
+  // The low green laboratory is tucked into the trees opposite the Spine.
+  const nmr=ring(nmrId),lab=heights[nmrId];
+  orient(world);slab(nmr,lab,.31,0x73aeae);
+  around(nmr,w=>{
+    box(w/2,lab/2,-.22,w,lab,.423,0xc2c5bd);
+    box(w/2,lab-.079,.087,w+.44,.24,.83,0x6caaaa);
+    const n=Math.ceil(w/1.59);
+    for(let j=0;j<n;j++){
+      const u=(j+.5)*w/n;
+      face(u,lab-1.47,.04,w/n-.088,1.863,art.window[0],0x81c4bc);
+      box(u+w/n*.5,lab/2,.03,.061,lab,.169,0x95a6a3);
+    }
+  });
+  finish('Magnetic Resonance Centre · clerestory and copper roof');
+  const health=ring(clinicId),height=heights[clinicId];
+  orient(world);slab(health,height,.14,steel);
+  around(health,(w,i)=>{
+    box(w/2,height/2,-.1,w,height,.18,i===13||i===12?0xd2c9b8:0xa3a59f);
+    box(w/2,height,.013,w,.312,.5,0x606564);
+    if(w>11){
+      const n=Math.round(w/2.63);
+      for(let j=0;j<n;j++)face((j+.5)*w/n,6.071,.02,w/n-.125,8.71,art.window[j%6],0x889699);
+      if(i===13||i===14)label('Diagnostic Centre',w/2,11.082,.105,11.68,1.21,ink,false);
+    }
+  });
+  finish('Paddington Community Diagnostic Centre');
+  root.add(paddingtonStreet(T,buildings,materials),crownPlace(T,data,buildings));
   return root;
 }

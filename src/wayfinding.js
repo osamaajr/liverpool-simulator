@@ -1,3 +1,4 @@
+import {directory} from './landmarks/dover-plan.js';
 import {more} from './map.js';
 import {inside} from './geom.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -5,21 +6,19 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Blue directory pylons with a local plan and directions from each side.
 // Positions are estimated in the broad pavements near street junctions.
 const sites=[
-  [52,-77,-.09,'Ashton Street',['School of Medicine',11,'School of Dentistry',8,6]],
+  [...directory,'Ashton Street',['School of Medicine',11,'School of Dentistry',8,6]],
   [-100,-95,1.45,'Dover Street',[8,'Brodie Tower',9,3,1]],
   [51,-219,.03,'Pembroke Place',['School of Dentistry','Liverpool Dental Hospital','School of Medicine',11,6]],
   [152,-191,-.37,'West Derby St',[11,'School of Medicine',12,'School of Dentistry',13]],
   [105.15,83.8,3.03,'University Square',[6,5,1,4,17]],
-  [168,49,3.07,'Peach Street',[16,6,17,14,21]],
+  [169.38,83.17,3.07,'Peach Street',[16,6,17,14,21]],
   [266,37,3.1,'Brownlow Hill',[13,14,16,17,5]],
-  [365,37,1.38,'Grove Street',[14,15,16,17,18]],
+  [381.06,9.92,1.38,'Grove Street',[14,15,16,17,18]],
   [161,178,-.1,'Peach Street',[17,18,19,21,22]],
   [31,246,-.13,'Mount Pleasant',[19,20,21,6,22]],
-  [78,354,3.06,'Oxford Street',[21,22,23,20,24]],
   [197,373,3.06,'Chatham Street',[23,22,24,25,21]],
-  [329,383,1.48,'Grove Street',[24,23,18,22,27]],
   [184,451,-.08,'Abercromby Sq',[22,23,25,26,27]],
-  [181,617,3.06,'Myrtle Street',[27,26,25,22,28]],
+  [186.2,618.55,-.08,'Myrtle Street',[29,27,'Chatham Building',25,28]],
   [72,453,-.09,'Bedford St South',[22,25,23,27,28]]
 ];
 export function wayfinding(T,data,buildings,stops){

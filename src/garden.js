@@ -1,4 +1,5 @@
-import {seating} from './interactions.js';
+import {court as plan} from './quad-plan.js';
+import {courtSurface} from './quad-stone.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,toPts} from './geom.js';
@@ -38,11 +39,12 @@ export function surface(grass){
   return new T.MeshLambertMaterial({map,side:T.DoubleSide});
 }
 export function garden(plaza,buildings){
-  const group=new T.Group(),stone=surface(false),turf=surface(true);
-  const cx=10.5,cz=-5.2;
+  const group=new T.Group(),stone=courtSurface('flags'),turf=surface(true);
+  const {cx,cz,paving}=plan;
+  turf.color.set(0xe4f1cc);
   const court=new T.Shape(toPts(plaza.rings[0]).map(([x,z])=>new T.Vector2(x,-z)));
-  group.add(new T.Mesh(new T.ShapeGeometry(court).rotateX(-Math.PI/2).translate(0,.012,0),stone));
-  const floor=quadLawn(group,plaza.rings.slice(1),cx,cz,stone,turf);
+  group.add(new T.Mesh(new T.ShapeGeometry(court).rotateX(-Math.PI/2).translate(0,paving,0),stone));
+  const floor=quadLawn(group,plaza.rings.slice(1),cx,cz,stone,turf,courtSurface('gravel'),courtSurface('setts'));
   buildings.quadFloor=floor;
   const parts=[];
   function part(g,color,x,y,z,a=0){
@@ -50,26 +52,12 @@ export function garden(plaza,buildings){
     for(let i=0;i<g.attributes.position.count;i++)col.push(c.r,c.g,c.b);
     g.setAttribute('color',new T.Float32BufferAttribute(col,3));parts.push(g.index ? g.toNonIndexed() : g);
   }
-  const box=(x,y,z,w,h,d,c,a)=>part(new T.BoxGeometry(w,h,d),c,x,y,z,a);
   function obstacle(x,z,w,d,a,h){
     const ring=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v])=>[x+(u*Math.cos(a)+v*Math.sin(a))/2,z+(v*Math.cos(a)-u*Math.sin(a))/2]);
     buildings.grid.add({rings:[ring],base:0,top:h+floor(x,z)},x-w-d,z-w-d,x+w+d,z+w+d);
   }
   planting(group,floor,part,obstacle);
-  group.add(quadCourt(T,buildings));
-  // Leave gaps in the seats where the two approaches reach the central disk.
-  for(const a of [-1.2,-.12,.96,2.47,3.65]){
-    const x=cx+3.6*Math.sin(a),z=cz+3.6*Math.cos(a);
-    const slat=(u,y,v,w,h,d,c)=>box(x+u*Math.cos(a)+v*Math.sin(a),y,z-u*Math.sin(a)+v*Math.cos(a),w,h,d,c,a);
-    for(const s of [-.84,.84]){slat(s,.25,0,.1,.48,.5,'#495458');slat(s,.68,.26,.07,.62,.075,'#394449')}
-    for(let j=0;j<6;j++)slat(0,.515,.1*j-.25,2.16,.06,.085,'#ab7040');
-    for(let j=0;j<4;j++)slat(0,.65+.095*j,.2,2.16,.082,.06,'#be8351');
-    obstacle(x,z,2.16,.6,a,1);
-    seating(buildings,new T.Matrix4().makeRotationY(a).setPosition(x,floor(x,z),z),0,.545,-.05,2.16,0);
-  }
-  part(new T.CylinderGeometry(.083,.12,5.42,12),'#c3bfaf',cx,2.71,cz);
-  part(new T.CylinderGeometry(.105,.105,1.3,12),'#fffae4',cx,6,cz);
-  obstacle(cx,cz,.22,.22,0,6.7);
+  group.add(quadCourt(T,buildings,turf));
   group.add(new T.Mesh(mergeGeometries(parts),new T.MeshLambertMaterial({vertexColors:true})));
   return group;
 }

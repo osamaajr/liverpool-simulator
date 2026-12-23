@@ -43,7 +43,51 @@ function treeAtlas() {
   return map;
 }
 
-function prototypes(kind,close){
+function matureBroadleaf(limb,patch,directions,r,close){
+  // Open-grown broadleaf. Several irregularly spaced leaders split low
+  // on the trunk. Independent seeds keep the branch ends fixed across LODs.
+  const fork=new V(.06,1.21,-.091);
+  limb(new V(0,-.16,0),fork,.156,.113);
+  limb(fork,new V(-.16,3.48,.15),.118,.064);
+  if(close)for(let i=0;i<7;i++){
+    const a=i*.898;
+    limb(new V(.32*Math.cos(a),.035,.32*Math.sin(a)),new V(0,.353,0),.037,.068);
+  }
+  for(let i=0;i<9;i++){
+    const a=i*2.4+directions()*.57,t=i/9;
+    const y=3.36+t*2.87+directions()*.37,span=(1.81+directions()*.54)*(1-t**3);
+    const center=new V(Math.cos(a)*span,y,Math.sin(a)*span);
+    const joint=new V(.49*center.x,1.95+1.42*t,.54*center.z);
+    const branch=new V(.061-.155*t,1.21+1.42*t,-.085+.14*t);
+    limb(branch,joint,.08-.031*t,.045);limb(joint,center,.052,.019);
+    for(let j=-1;j<2;j++){
+      const u=a+.49*j,reach=span*(j?.936:1.09);
+      const tip=new V(Math.cos(u)*reach,y+directions()*.99+(j===0?.41:-.27),Math.sin(u)*reach);
+      if(close&&j)limb(joint,tip,.041,.015);
+      const radius=.76+directions()*.418,tint=[0xd3dcaa,0xbacb9b,0xcdda91,0xe9e9a8][(i+j+1)%4];
+      const crown=new THREE.SphereGeometry(1,close?8:6,close?6:4),p=crown.attributes.position;
+      for(let k=0;k<p.count;k++){
+        const x=p.getX(k),b=p.getY(k),z=p.getZ(k);
+        const d=radius*(.92+.161*Math.sin(x*16+b*19+z*9+a));
+        p.setXYZ(k,tip.x+x*d,tip.y+b*d*1.17,tip.z+z*d);
+      }
+      patch(crown,0,tint,.76+.54*t);
+      if(close)for(let j=0;j<32;j++){
+        const phi=j*2.4+r()*.4,v=1-2*(j+.5)/32,k=Math.sqrt(1-v*v);
+        const dir=new V(k*Math.cos(phi),v,k*Math.sin(phi));
+        const spray=new THREE.PlaneGeometry(.632+r()*.49,.719+r()*.379);
+        spray.rotateZ(phi).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0,0,1),dir));
+        spray.translate(tip.x+dir.x*radius,tip.y+dir.y*radius*1.13,tip.z+dir.z*radius);
+        patch(spray,1,tint,1.02+.33*t+.25*v);
+      }
+    }
+  }
+}
+
+function prototypes(type,close){
+  // Street trees have open crowns, with smaller cores and more leaf sprays
+  // to let the sky and the buildings show between branches at walking height.
+  const kind=type===1?1:0,street=type===2,sprays=street?41:15;
   const parts=[],r=rng(151+kind),directions=rng(721+kind);
   function patch(geo,tile,tint,shade) {
     const p=geo.attributes.position,uv=geo.attributes.uv,c=new THREE.Color(tint);
@@ -63,6 +107,15 @@ function prototypes(kind,close){
     const geo=new THREE.CylinderGeometry(v,w,step.length(),close?7:4,1,true);
     geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up,step.normalize()));
     patch(geo.translate(center.x,center.y,center.z),2,0xffffff,1.14);
+  }
+  function finish(){
+    const geo=mergeGeometries(parts);
+    parts.forEach(p=>p.dispose());
+    return geo;
+  }
+  if(type===3){
+    matureBroadleaf(limb,patch,directions,r,close);
+    return finish();
   }
   const count=kind?13:11;
   limb(new V(0,0,0),new V(.08,kind?7.68:5.9,-.04),.215,.048);
@@ -93,13 +146,13 @@ function prototypes(kind,close){
     const crown=new THREE.SphereGeometry(1,close?8:5,close?6:4),p=crown.attributes.position;
     for(let k=0;k<p.count;k++){
       const u=p.getX(k),v=p.getY(k),w=p.getZ(k);
-      const d=(.96+.128*Math.sin(14*u+15*v-17*w+a))*(kind?1-v*.36:1);
+      const d=(.96+.128*Math.sin(14*u+15*v-17*w+a))*(kind?1-v*.36:street&&close?.77:1);
       p.setXYZ(k,x+u*d*width,y+v*d*h,z+w*d*width);
     }
     patch(crown,0,tint,light);
-    if(close)for(let j=0;j<15;j++){
+    if(close)for(let j=0;j<sprays;j++){
       // Leaf sprays tilted across the tangent, with holes against the sky.
-      const phi=2.4*j+r()*.35,vy=1-(j+.5)/7.5,horizontal=Math.sqrt(1-vy*vy);
+      const phi=2.4*j+r()*.35,vy=1-2*(j+.5)/sprays,horizontal=Math.sqrt(1-vy*vy);
       const dir=new V(horizontal*Math.cos(phi),vy,horizontal*Math.sin(phi));
       const size=.97+.47*r();
       const tuft=new THREE.PlaneGeometry(size,size*.89);
@@ -110,9 +163,7 @@ function prototypes(kind,close){
       patch(tuft,1,tint,light*(1.12+.21*vy));
     }
   }
-  const geo=mergeGeometries(parts);
-  parts.forEach(p=>p.dispose());
-  return geo;
+  return finish();
 }
 
 // A single translucent instanced plane batch supplies soft contact shade
@@ -158,15 +209,18 @@ export function buildTrees(data, heightAt, buildings, ground) {
     else if (a.k === 'park' || (a.k === 'grass' && data.trees.length === 0)) scatter(a.rings.map(toPts), 13, 0.25, 0.1);
   }
 
+  // Fixed street planting uses the same mesh batches and LOD switch.
+  pts.push(...(data.fixedTrees??[]));
+  const fixedRandom=rng(4071);
   // The surveyed garden has mature broadleaf trees planted around its perimeter.
   const mature=new Map(toPts(data.matureTrees??[]));
   // one InstancedMesh per prototype per cell
-  const protos = [0,1].map(k=>[prototypes(k,true),prototypes(k,false)]);
+  const protos = [0,1,2,3].map(k=>[prototypes(k,true),prototypes(k,false)]);
   const material=new THREE.MeshLambertMaterial({map:treeAtlas(),vertexColors:true,alphaTest:.43});
   const cells=new Map(),shadows=[],lod=[];
   for (const p of pts) {
     const k = `${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)}`;
-    if (!cells.has(k)) cells.set(k, [[], []]);
+    if (!cells.has(k)) cells.set(k, protos.map(()=>[]));
     cells.get(k)[mature.get(p[0])===p[1]?0:p[2]].push(p);
   }
   const group = new THREE.Group(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
@@ -175,17 +229,23 @@ export function buildTrees(data, heightAt, buildings, ground) {
   for (const lists of cells.values()) lists.forEach((list, kind) => {
     if (!list.length) return;
     const mesh = new THREE.InstancedMesh(protos[kind][0], material, list.length);
-    list.forEach(([x, z], i) => {
-      const s = mature.get(x)===z ? 1.46+r()*.63 : .75+r()*.55;
-      q.setFromAxisAngle(up, r() * Math.PI * 2);
-      m4.compose(new THREE.Vector3(x, heightAt(x, z) - 0.15, z), q, new THREE.Vector3(s, s * (0.9 + r() * 0.25), s));
+    list.forEach(([x,z,,width,height], i) => {
+      const rand=width?fixedRandom:r;
+      const s=width??(mature.get(x)===z ? 1.46+r()*.63 : .75+r()*.55);
+      q.setFromAxisAngle(up, rand() * Math.PI * 2);
+      m4.compose(new THREE.Vector3(x, heightAt(x, z) - 0.15, z), q, new THREE.Vector3(s, height??s * (0.9 + r() * 0.25), s));
       mesh.setMatrixAt(i,m4);
       const y=heightAt(x,z);
-      shadows.push(new THREE.Matrix4().makeScale(s,1,s).setPosition(x+.86*s,y+.032,z+.86*s));
+      // A horizontal shade patch cuts through a sloping path. Sample the
+      // grade across its footprint and anchor the offset in the same plane.
+      const X=x+.86*s,Z=z+.86*s,shadow=new THREE.Matrix4().makeScale(s,1,s);
+      shadow.elements[1]=(heightAt(X+3*s,Z)-heightAt(X-3*s,Z))/6;
+      shadow.elements[9]=(heightAt(X,Z+3*s)-heightAt(X,Z-3*s))/6;
+      shadows.push(shadow.setPosition(X,heightAt(X,Z)+.032,Z));
       const radius=.174*s;
       const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*radius,z+v*radius]);
       buildings.grid.add({base:y,top:y+3.3,rings:[ring]},x-radius,z-radius,x+radius,z+radius);
-      col.copy(kind ? conifer : crowns[Math.floor(r() * crowns.length)]).offsetHSL((r() - 0.5) * 0.04, (r() - 0.5) * 0.08, (r() - 0.5) * 0.06);
+      col.copy(kind===1 ? conifer : crowns[Math.floor(rand() * crowns.length)]).offsetHSL((rand() - 0.5) * 0.04, (rand() - 0.5) * 0.08, (rand() - 0.5) * 0.06);
       mesh.setColorAt(i, col);
     });
     mesh.computeBoundingSphere();

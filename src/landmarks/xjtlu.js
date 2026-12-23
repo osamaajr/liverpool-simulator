@@ -1,12 +1,14 @@
 import {exterior,line} from './exterior.js';
+import {crossingArt} from './crossing-art.js';
 import {rng} from '../geom.js';
 
 const pi=Math.PI, pitch=line([104.3,202.1],[145.1,205.4]),garden=line([132.32,232.74],[142.32,233.55]);
-const asphalt=[[91.8,219.2],[100.6,220],[102.6,220.1],[124,221.8],[130.9,222.3],[143.4,223.3],[154.1,224.2]];
-const stones=[[124,221.8],[125.4,226],[128.6,226.3],[130.1,229.4],[134.6,229.8],[137.2,232.7],[142.6,234.3]];
+export const gardenWalk=line([91.78,219.24],[146.06,223.51]);
+const stones=[[125.4,226],[128.6,226.3],[130.1,229.4]];
 const side=[[146.06,223.51],[144.31,246.07],[143.73,253.44],[151.89,254.05]];
-const approach=[[131.99,236.51],[131.27,245.15]];
-const edge=[[98.6,242.85],[143.37,246.01]];
+export const gardenSide=line(side[0],side[2]);
+const approach=[[131.99,236.51],[131.35,244.02]];
+const edge=[[98.6,242.85],[143.31,246.01]];
 const hex=radius=>Array.from({length:6},(_,i)=>[Math.cos(i*pi/3)*radius,Math.sin(i*pi/3)*radius]);
 const slate=0x414952,cap=0x303944,ox=0x54201b,red=0x712520,grey=0xb4b1ab,rail=0x4c5153;
 export const courtRise=.7;
@@ -155,7 +157,8 @@ const shadow=0x2f3638;
 
 export function xjtlu(T,buildings){
   const paint=new T.MeshLambertMaterial({vertexColors:true}),decals=lettering(T);
-  const m=exterior(T,buildings,{paint,decals}),rnd=rng(1125);
+  const {asphalt,shrub,soft,timber}=crossingArt(T);
+  const m=exterior(T,buildings,{paint,decals,soft,timber}),rnd=rng(1125);
   const {sit,root,box,rod,post,orient,local,obstacle,slab,solid,finish}=m;
   const rock=new T.IcosahedronGeometry(1,1),leaf=new T.IcosahedronGeometry();
   // Keep shared vertices together while breaking up the stone silhouettes.
@@ -187,26 +190,71 @@ export function xjtlu(T,buildings){
   pavilion(T,{...m,decals});
   finish('XJTLU Pavilion · Suzhou timberwork and slate garden',154);
 
-  function path(points,width,paved=false){
-    for(let j=1;j<points.length;j++){
-      const f=line(points[j-1],points[j]);orient(f);
-      box(f.len/2,.021,0,f.len+.19,.034,width,paved?0x817f79:0x666566);
-      if(paved){
-        const n=Math.ceil(f.len/.36);
-        for(let k=0;k<n;k++)for(const d of [-1,1])
-          box((k+.5)*f.len/n,.042,d*width/4,f.len/n-.012,.025,width*.5-.012,k%3?0xbab7b1:0xb2afa9);
-      }
-      for(const d of [-1,1])box(f.len/2,.042,d*width/2,f.len+.037,.039,.087,0xa6a49e);
+  // Keep both asphalt runs level. Break the edging at the court steps,
+  // the bench pads, the three stone paths and the return to the street.
+  const north=gardenWalk,east=gardenSide;
+  const panel=new T.PlaneGeometry(1,1).rotateX(-pi/2);
+  function tarmac(frame,start,end,half){
+    orient(frame);
+    solid(panel,(start+end)/2,.044,0,end-start,1,2*half,0xffffff,asphalt,[start,-half,end-start,2*half]);
+  }
+  function edging(z,...runs){
+    for(const [start,end] of runs){
+      const n=Math.ceil((end-start)/.92),step=(end-start)/n;
+      for(let i=0;i<n;i++)box(start+(i+.5)*step,.033,z,step-.007,.044,.09,i%3?0xaaa69c:0xb5b1a9);
     }
   }
-  path(asphalt,2.41);path(side,2);path(edge,2.3,true);
-  path([[124.38,222.94],...stones.slice(1,4)],1,true);path([...stones.slice(-2),[144.29,234.51]],1,true);
-  path([[131,219.8],[130.95,221.2]],2.15);
-  path(approach,1.18,true);
+  tarmac(north,0,north.len,1.205);
+  edging(-1.205,[0,7.62],[10.12,32.47],[34.93,38.15],[40.3,47.16],[49.62,north.len]);
+  edging(1.205,[0,32.29],[33.29,north.len-1]);
+  tarmac(line(north.xy(39.225,-2.555),north.xy(39.225,0)),0,1.35,1.075);
+  edging(-1.075,[0,1.35]);edging(1.075,[0,1.35]);
+  tarmac(east,1.205,east.len+1,1);
+  edging(-1,[1.205,east.len-1]);
+  edging(1,[1.205,5.09],[7.55,10.53],[11.53,17.73],[20.19,21.49],[23.79,east.len+1]);
+  local(east.len+1,0,pi/2,()=>edging(0,[-1,1]));
+
+  // Cut the flags to a common mitre at each bend. The paths meet the
+  // slate apron at the three openings rather than crossing the pavilion.
+  function flags(points,width,rows=2,startJoint,endJoint){
+    m.matrix.identity();
+    const frames=points.slice(1).map((p,i)=>line(points[i],p));
+    const joints=points.map(([x,z],i)=>{
+      const a=(frames[i-1]??frames[i]).angle,b=(frames[i]??frames[i-1]).angle;
+      const mid=(a+b)/2,k=1/Math.cos((a-b)/2);
+      return t=>[x+t*k*Math.sin(mid),z+t*k*Math.cos(mid)];
+    });
+    if(startJoint)joints[0]=startJoint;
+    if(endJoint)joints[joints.length-1]=endJoint;
+    for(const [i,frame] of frames.entries()){
+      const n=Math.round(frame.len/(rows===2?.4:.57));
+      const point=(u,v)=>{
+        const [x,z]=joints[i](v),[X,Z]=joints[i+1](v);
+        return [x+(X-x)*u,z+(Z-z)*u];
+      };
+      const quad=(a,b,c,d)=>[point(a,c),point(b,c),point(b,d),point(a,d)];
+      slab(quad(0,1,-width/2,width/2),.042,.035,0x88847c);
+      for(let k=0;k<n;k++)for(let j=0;j<rows;j++){
+        const a=width*(j/rows-.5);
+        slab(quad((k+.013)/n,(k+.987)/n,a+.005,a+width/rows-.005),.054,.012,
+          [0xbab7b1,0xc2bfb9,0xb9b6af,0xc6c2b7][(k*3+j)%4]);
+      }
+    }
+  }
+  flags(edge,2.3,4,null,t=>east.xy(22.64+t,1));
+  flags([north.xy(32.79,1.205),...stones],1,2,t=>north.xy(32.79-t,1.205));
+  flags([[136.38,232.46],[142.6,234.3],east.xy(11.03,1)],1,2,null,t=>east.xy(11.03+t,1));
+  const south=line(...edge);
+  flags(approach,1.18,2,null,t=>south.xy(32.75-t,-1.15));
   // Backed slatted benches at the mapped seats. Local +z faces the lawn.
-  for(const [x,z,angle] of [[125.5,220,-.081],[140.2,220.3,-.081],[144.2,229.7,-1.65],[142.8,242.3,-1.65]]){
-    orient(line([x,z],[x+Math.cos(angle),z-Math.sin(angle)]));
-    box(0,.042,0,2.46,.048,1.33,0xa8a59d);
+  for(const [frame,u,v] of [[north,33.7,-1.85],[north,48.39,-2.71],[east,6.32,1.394],[east,18.96,1.77]]){
+    orient(line(frame.xy(u,v),frame.xy(u+1,v)));
+    const from=frame===north?-.71:1-v,to=frame===north?-1.205-v:.71;
+    const rows=Math.ceil((to-from)/.77),depth=(to-from)/rows;
+    box(0,.028,(to+from)/2,2.46,.043,to-from,0x8e8a81);
+    for(let j=0;j<4;j++)for(let k=0;k<rows;k++)
+      box((j-1.5)*.615,.052,from+(k+.5)*depth,.605,.012,depth-.01,j%2?0xbcb7ab:0xb0aca3);
+    local(0,-.28,0,()=>m.contact(0,.06,0,1.64,.67));
     for(const d of [-1,1]){
       const p=d*.69;
       box(p,.247,0,.071,.42,.54,rail);
@@ -216,9 +264,9 @@ export function xjtlu(T,buildings){
     }
     box(0,.86,-.318,1.64,.048,.06,rail);
     for(let j=0;j<19;j++){
-      const p=(j-9)*.088,col=j%3?0xaa663b:0xc38650;
-      box(p,.486,0,.078,.071,.498,col);
-      rod(p,.49,-.218,p,.966,-.334,.039,col);
+      const p=(j-9)*.088,col=j%3?0xb27a4a:0xc88d57;
+      box(p,.486,0,.078,.071,.498,j%3?0xf8d6ad:0xfff1cd,timber);
+      local(p,-.218,pi/2,()=>m.piece(.058,.728,0,.072,.494,.078,col,-.239));
     }
     obstacle(0,0,1.69,.64,1);
     sit(0,.522,.02,1.6);
@@ -262,27 +310,38 @@ export function xjtlu(T,buildings){
   }
   box(20.5,.42,.04,41.1,.87,.13,grey);obstacle(20.5,.04,41.1,.13,.87);
   finish('Garden paths, benches and court approaches',172);
-  // Planted edges leave the western lawn clear for views of the gallery.
+  // Low drifts around the young staked pines. Keep the sight line
+  // across the open western lawn, and the gaps at the stone paths.
   m.matrix.identity();
+  const crown=new T.SphereGeometry(1,7,5);
+  const greens=[0xb3bf86,0x8ea581,0xd4d280,0x96b075,0xccac67,0xa9c88c];
   function border(x,z,w,d,angle){
     local(x,z,angle,()=>{
-      box(0,.045,0,w,.083,d,0x6b5742);
-      for(let j=0;j<w*d*6;j++){
-        const a=(rnd()-.5)*(w-.12),b=(rnd()-.5)*(d-.12),h=.16+rnd()*.31;
-        solid(leaf,a,.15,b,.19+rnd()*.17,h,.29,[0x69783a,0x456331,0x43532b,0x87904e,0x793d31][j%5]);
-        if(j%5===0)solid(leaf,a,h+.1,b,.099,.095,.103,0xb67a58);
+      box(0,.028,0,w,.052,d,0x493c2c);
+      const nx=Math.ceil(w/.55),nz=Math.ceil(d/.55);
+      for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+        const a=((i+.32+rnd()*.36)/nx-.5)*w,b=((j+.32+rnd()*.36)/nz-.5)*d;
+        const group=(Math.floor(i/3)+Math.floor(j/3)*2)%greens.length;
+        const r=.34+rnd()*.132,h=.149+rnd()*.149+(group%2)*.09;
+        solid(crown,a,.072+h*.61,b,r,h,r*.87,greens[group],shrub);
+        if(group===2||group===4){
+          for(let n=0;n<3;n++)solid(leaf,a+rnd()*.36-.18,.084+h*1.45+rnd()*.08,b+rnd()*.34-.17,
+            .069,.08,.061,group===2?0xdacaab:0xae6048);
+        }
       }
     });
   }
-  for(const b of [[136.43,225.75,10.7,1.8,-.08],[140.35,229.08,2.12,4.85,-.08],[140,240.44,1.92,8,-.08],[134.92,243.24,6.66,1.64,-.08],[119.8,241.7,17.3,1.47,-.073],[112.85,222.95,17.43,1.35,-.081],[95.42,232.28,3.8,15.82,-.081]])border(...b);
+  for(const b of [[136.43,225.75,10.7,1.8,-.08],[140.35,229.56,2.12,5.13,-.08],[140,240.18,1.92,8.3,-.08],[135.65,243.24,6.9,1.64,-.08],[119.8,241.7,17.3,1.47,-.073],[112.85,222.95,17.43,1.35,-.081],[95.42,232.28,3.8,15.82,-.081]])border(...b);
   for(const [x,z,h] of [[138,226,3.5],[133.6,225.4,2.64],[140,237.52,3.21],[120.52,223.56,2.46],[105.32,222.4,2.94]]){
     post(x,h/2,z,.062,h,0x785c40);obstacle(x,z,.31,.31,h);
     for(const s of [-1,1])post(x+.33*s,.68,z,.036,1.36,0xaa865f);
     box(x,1.19,z,.84,.073,.08,0xb79563);
-    for(let k=0;k<15;k++){
-      const a=k*2.4,r=.96-k*.053,y=h*(.45+k*.037);
-      rod(x,y,z,x+r*Math.cos(a),y+.21,z+r*Math.sin(a),.024,0x544632);
-      solid(leaf,x+r*Math.cos(a),y+.31,z+r*Math.sin(a),.52,.37,.49,k%2?0x395831:0x304d2b);
+    for(let k=0;k<17;k++){
+      const a=k*2.4,r=(1-k*.052)*(.83+rnd()*.24),y=h*(.36+k*.039);
+      const u=x+r*Math.cos(a),v=z+r*Math.sin(a);
+      rod(x,y,z,u,y+.19,v,.024,0x544632);
+      solid(crown,u,y+.27,v,.49,.225,.45,k%2?0x789473:0x6c886a,shrub);
+      solid(crown,u-.16*Math.sin(a),y+.417,v+.16*Math.cos(a),.31,.193,.28,0x8ca77b,shrub);
     }
   }
   finish('Garden pine and shrub borders',119);

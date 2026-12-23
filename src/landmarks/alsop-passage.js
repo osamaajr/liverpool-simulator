@@ -18,12 +18,12 @@ export const alsopPaving=[[left,0],[side,0],[side,end],[left,end]].flatMap(p=>xy
 function pavement(T,root){
   const {heightAt,band}=walkableSurface(),p=[],uv=[],colors=[];
   const point=(x,d,h)=>{const [a,b]=xy(x,d);return [a,h,b]};
-  const cool=0xc6cbd3,edge=0x999da5;
+  const cool=0xc6cbd3,edge=0x999da5,setts=0xb3c0d2;
   function panel(a,b,c,d,tint=cool){
     band(p,...[a,b,c,d].map(v=>point(...v)));
-    const color=new T.Color(tint);
+    const color=new T.Color(tint),scale=tint===setts?2.27:1.52;
     for(const [x,z,h] of [a,b,c,a,c,d]){
-      uv.push(1.52*x,1.52*(z+h));colors.push(color.r,color.g,color.b);
+      uv.push(scale*x,scale*(z+h));colors.push(color.r,color.g,color.b);
     }
   }
   function floor(x,X,d,D,y=0,Y=y,color){
@@ -65,10 +65,10 @@ function pavement(T,root){
   // Keep the tables level and taper the landing into the longer rise
   // along the diagonal public footway to Peach Street.
   panel([ramp,36.3,low],[43.95,36.3,low],[41.35,42,low],[ramp,42,low]);
-  floor(ramp,41.35,42,end,low,0);
-  panel([43.95,36.3,low],[turn,36.3,low],[turn,end,0],[43.95,end,0]);
-  panel([41.35,42,low],[43.95,36.3,low],[43.95,end,0],[41.35,end,0]);
-  panel([turn,36.3,low],[side,36.3,0],[side,end,0],[turn,end,0]);
+  floor(ramp,41.35,42,end,low,0,setts);
+  panel([43.95,36.3,low],[turn,36.3,low],[turn,end,0],[43.95,end,0],setts);
+  panel([41.35,42,low],[43.95,36.3,low],[43.95,end,0],[41.35,end,0],setts);
+  panel([turn,36.3,low],[side,36.3,0],[side,end,0],[turn,end,0],setts);
   const material=surface(false),geo=new T.BufferGeometry();
   material.vertexColors=true;
   for(const [key,list,n] of [['position',p,3],['color',colors,3],['uv',uv,2]])
@@ -232,18 +232,25 @@ function pub(model,materials){
   local(31.12,-36.3,line([31.12,-36.3],[32.45,-45.28]).angle,()=>{
     for(let i=0;i<3;i++){
       const x=1.5+3.03*i;
-      box(x,1.05,.067,3.03,3.3,.21,cream);
-      box(x,-.261,.15,3.029,.56,.193,0x919596);
-      box(x,1.62,.182,2.889,1.873,.035,black);
+      // The pub return stands above the lower terrace. The white plinth
+      // continues around the bow, with a glazed fanlight in each arch.
+      box(x,1.313,.067,3.03,3.886,.21,cream);
+      box(x,-.079,.15,3.029,.97,.193,0x634737,materials.brick);
+      box(x,.444,.187,3.038,.091,.17,0x51443a);
+      box(x,1.396,.211,3.031,.085,.197,cream);
+      box(x,2.007,.183,2.792,1.127,.064,black);
+      box(x,3.191,.091,3.04,.198,.21,0x605958);
       for(const t of [-1,0,1]){
-        pane(x+.956*t,1.62,.209,.897,1.818,t+1,3);
-        box(x+.956*t,2.167,.232,.959,.07,.072,cream);
+        pane(x+.924*t,2.003,.227,.863,1.065,t+1,3);
+        box(x+.924*t,2.553,.246,.933,.082,.095,cream);
       }
-      for(let j=0;j<12;j++){
-        const y=k=>2.615+.26*Math.sin(k*Math.PI/12);
-        const u=x-1.515+j*3.03/12;
-        rod(u,y(j),.203,u+3.03/12,y(j+1),.203,.099,cream);
+      const y=k=>2.561+.452*Math.sin(k*Math.PI/18);
+      for(let j=0;j<18;j++){
+        const u=x-1.371+j*2.742/18,h=(y(j)+y(j+1))*.5-2.549;
+        box(u+.076,2.548+h/2,.198,.153,h,.046,0x42474a);
+        rod(u,y(j),.229,u+2.742/18,y(j+1),.229,.066,cream);
       }
+      for(const u of [-.463,.463])box(x+u,2.767,.24,.061,.446,.059,cream);
     }
   });
 }

@@ -107,7 +107,7 @@ function makeDirectory(T){
 
 export function architecture(T,data,buildings){
   const mats=surfaces(T),{brick,stone}=mats;
-  const {root,orient,local,box,piece,glass,face,full,post,rod,solid,slab,obstacle,finish,matrix}=exterior(T,buildings,mats);
+  const {root,orient,local,box,piece,glass,face,full,post,rod,solid,slab,profile,obstacle,finish,matrix}=exterior(T,buildings,mats);
   const directory=new T.MeshLambertMaterial({map:makeDirectory(T),vertexColors:true});
   const board=new T.PlaneGeometry();
   const plan=toPts(data.buildings.find(b=>b.id==='w1491017251').rings[0]);
@@ -152,6 +152,17 @@ export function architecture(T,data,buildings){
     }
   }
   const high=16.48,base=7.12;
+  // The precast plinth continues around the angled returns. Stop the
+  // joints at each reveal and leave a recessed line below the brickwork.
+  function plinth(from,to){
+    const span=to-from,x=(from+to)/2;
+    box(x,.145,.014,span,.29,.056,0x85817b);
+    const bays=Math.max(1,Math.round(span/1.44));
+    for(let i=1;i<bays;i++)box(from+i*span/bays,3.61,.005,.019,6.64,.014,0x797572);
+    box(x,base-.132,.019,span,.136,.082,0xbab4ad);
+    box(x,base-.046,.017,span,.041,.049,0x57534f);
+    box(x,base-.005,.046,span,.042,.126,0x96938e);
+  }
   for(const [a,b] of [[E,D],[C,B],[G,F],[I,H],[J,I],[K,J]]){
     const w=wall(a,b,base,high-base,brick);
     coping(w,high);
@@ -276,7 +287,7 @@ export function architecture(T,data,buildings){
   // North exhibition wall and double-height terrace looking over the lawn.
   for(const [a,b] of [[F,p],[p,q],[q,r]]){
     const span=wall(a,b,0,base,stone);
-    if(a===p)lights(2.25,2.07,.11,2.67,2);
+    plinth(0,span);
     wall(a,b,base,high-base,brick);
     coping(span,high);
   }
@@ -286,17 +297,48 @@ export function architecture(T,data,buildings){
   box(north/2,6.18,-.11,north,1.46,.25,white,stone);
   lights(.24,north-.48,6.89,1.59,20,4);
   lights(.24,north-.48,8.48,1.9,20,4);
-  // The gallery is behind a deep precast parapet on the first-floor slab.
-  box(north/2,5.58,1.61,north+.26,.42,3.71,white,stone);
-  box(north/2,6.42,3.26,north+.26,1.68,.41,white,stone);
-  for(const x of [.03,north-.03])box(x,6.42,1.64,.3,1.68,3.38,white,stone);
-  for(let i=0;i<=16;i++)box(north*i/16,7.14,3.48,.033,.13,.06,metal);
+  // The north elevation steps out past both corners. Its concrete band
+  // rises towards the east over the folds of the service wall.
+  const gallery=line(r,E),wing=18.56,tip=gallery.xy(-wing,3.46);
+  box((north+1.18)/2,5.58,1.61,north+1.18,.42,3.71,white,stone);
+  box((north+1.18)/2,6.52,3.26,north+1.18,1.47,.41,white,stone);
+  box(north+1.03,6.52,1.64,.3,1.47,3.38,white,stone);
+  box((north+1.18)/2,7.26,3.26,north+1.18,.06,.46,0x99928a);
+  for(let i=0;i<=16;i++)box((north+1.18)*i/16,6.33,3.464,.018,1.84,.012,0x7a756e);
+  function band(length,sections,start,end){
+    profile([[0,5.38],[length,5.38],[length,end],[0,start]],-.41,.41,0xb9b7b2);
+    piece(length/2,(start+end)/2,-.205,Math.hypot(length,end-start),.06,.46,0x99928a,Math.atan2(end-start,length));
+    for(let i=1;i<sections;i++){
+      const h=start+(end-start)*i/sections-5.37;
+      box(length*i/sections,5.37+h/2,.002,.018,h,.012,0x797572);
+    }
+  }
+  local(-wing,3.46,0,()=>band(wing,14,10.24,7.26));
+  matrix.identity();
+  slab([gallery.xy(0,3.45),gallery.xy(-wing+.01,3.45),F,p,q,r],5.79,.42,0xafa99e);
+  // Close the return from the free corner back into the brickwork.
+  const cheek=line(F,tip);
+  orient(cheek);
+  band(cheek.len,4,7.26,10.24);
+  orient(gallery);
   // Keep the exhibition floor open behind the north wall. The ribbed slab
   // bears on flared capitals set back from the timber-framed glazing.
   lights(.04,north-.08,.09,2.9,16,0,true);
   lights(.04,north-.08,2.99,2.38,16,0,true);
+  // Glazed doors at the east end of the screen, set in the same module
+  // as the panes on either side.
+  const leaf=(north-.08)/16;
+  for(const sign of [-1,1]){
+    const x=.04+(2+sign*.5)*leaf;
+    for(const y of [.17,2.51])box(x,y,.117,leaf,.14,.13,ash);
+    box(x-sign*(leaf/2-.067),1.32,.107,.106,2.36,.135,ash);
+    for(const y of [1.12,1.48])for(let j=-5;j<=5;j++)
+      box(x+j*.102,y,.057,.038,.04,.009,0xe7e8dd);
+    const pull=x-sign*(leaf/2-.21);
+    post(pull,1.22,.213,.023,.78,metal);
+    for(const y of [.91,1.53])box(pull,y,.131,.04,.048,.17,metal);
+  }
   // The west return is oblique. Trim the gallery at that line.
-  const gallery=line(r,E);
   matrix.identity();
   slab([E,r,gallery.xy(0,-8.1),west.xy(8.1,0)],.076,.081,0x77716b);
   orient(gallery);
@@ -338,11 +380,32 @@ export function architecture(T,data,buildings){
   slab([r,q,p,F,[134,259],[114,260]],high-.04,.28,0x5a5a59);
   slab([r,q,p,F,[134,259],[114,260]],base,.23,0x888481);
   // East service side, with a tall studio bay in the fold.
-  wall(G,F,0,base,stone);
+  plinth(0,wall(G,F,0,base,stone));
   const east=wall(H,G,0,base,stone);
-  lights(0,east,base,4.19,9,3);lights(0,east,base+4.19,5.17,9,3);
+  plinth(0,east);
+  // A second studio faces the labs. Recess the glazing between the
+  // brick cheeks so the framing and upper timber screen cast shadows.
+  local(0,-.17,0,()=>{
+    lights(0,east,base,3.26,9,3,true);
+    lights(0,east,10.38,3.46,9,3,true);
+    screen(0,east,13.84,high-13.84,54);
+    for(const level of [7.12,10.08,13.85])box(east/2,level,-4.04,east,.21,8.08,oak);
+    box(east/2,10.54,-8.04,east,7.06,.19,0x73655a);
+    for(const x of [.08,east-.08])box(x,10.52,-4.03,.16,6.86,8.1,0x938370);
+    for(const [y,ceiling] of [[7.23,9.97],[10.19,13.74]]){
+      for(const x of [1.81,5.16,8.55]){
+        box(x,y+.76,-1.86,2.24,.08,1.24,0xe2d9c7);
+        for(const d of [-1,1])box(x+d*.91,y+.38,-1.86,.08,.76,1.05,metal);
+        box(x,y+1.02,-1.62,.58,.48,.068,shadow);
+        box(x,y+1.36,-4.8,2.14,2.72,.14,0xc0ab8e);
+      }
+      downlights(1.15,ceiling-.103,-1.12,4,2,2.53);
+    }
+  });
   coping(east,high);
-  wall(I,H,0,base,stone);lights(1.35,8.04,.26,4.69,7,4);
+  const rear=wall(I,H,0,base,stone);
+  plinth(0,1.35);plinth(9.39,rear);
+  lights(1.35,8.04,.26,4.69,7,4);
   wall(J,I,0,base,stone);wall(K,J,0,base,stone);wall(A,K,0,base,stone);
   // Three bow-tie trusses converge at the ridge. The outer roof sheets
   // fold back into a triangular valley on either side of the middle one.

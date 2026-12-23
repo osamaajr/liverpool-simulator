@@ -23,12 +23,20 @@ function level(x,n){
   // Pembroke Place falls west by about 1.6 m per 100 m. Reduce
   // this crossfall towards the top of Ashton and the hospital corner.
   const cross=.016*Math.max(-120,Math.min(70,x-46))*blend(160,225,n);
-  // Blend the modelled streets into the level campus beyond this block.
-  return (h-levels[0][1]+cross)*blend(-270,-75,x)*blend(325,130,x)*blend(540,315,n);
+  const campus=(h-levels[0][1]+cross)*blend(-270,-75,x)*blend(325,130,x)*blend(540,315,n);
+  // Across Daulby the former blend turned the downhill view into a hill.
+  // Centreline samples at 70, 100, 150 and 210 m west are 43.67, 43.20,
+  // 42.50 and 41.71 m ODN. Fade outside the block and the western map edge.
+  // Blend out beyond the backdrop. An early return to zero made an
+  // artificial uphill ramp directly behind the Anson Street lights.
+  const north=blend(-155,-214,x);
+  const weight=blend(-44,-77,x)*blend(-655,-420,x)*blend(156,231,n)*blend(383+90*north,297+34*north,n);
+  const west=43.67+.01425*(Math.max(x,-325)+69.7)-levels[0][1];
+  return campus+(west-campus)*weight;
 }
 
 export function ashtonGrade(){
-  const x0=-270,z0=-540,step=5,nx=120,nz=94;
+  const x0=-655,z0=-540,step=5,nx=197,nz=94;
   const h=new Float32Array(nx*nz);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)h[j*nx+i]=level(x0+i*step,-z0-j*step);
   const x1=x0+(nx-1)*step,z1=z0+(nz-1)*step;

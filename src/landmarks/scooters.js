@@ -1,4 +1,8 @@
+import {crossing,flagsY,scooters as oxfordScooters} from './oxford-plan.js';
+import {streetPoint} from './pleasant-road.js';
+import {engineeringScooters,hillFront} from './brownlow-plan.js';
 import {squareScooters} from './square-bay.js';
+import {scooterRow} from './pembroke-plan.js';
 import {cycleGreen} from './bicycle.js';
 import {exterior,line} from './exterior.js';
 
@@ -76,11 +80,14 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
     [20.26,5.46,1.51],[22.8,5.17,1.37],[23.58,5.18,1.13]
   ];
   const west=Array.from({length:9},(_,i)=>[-47.89-.12*Math.sin(i),73.52+i*.711,.28*Math.sin(i*3.6)]);
-  const victoria=[11,11.86,12.68,15.78,16.56,17.41,18.15,19.07,20.02,33.4].map((x,i)=>[x,1.44+.13*Math.sin(i),1.14+.32*Math.cos(i*3)]);
+  const victoria=[11,11.86,12.68,15.78,16.56,17.41,18.15,19.07,20.02,33.4].map((x,i)=>[x,1.18+.052*Math.sin(i),.927+.235*Math.cos(i*3)]);
+  // Along the Sphinx hedge, keep the outer half of the pavement clear.
+  const sphinx=[99.1,99.91,100.73,101.56,103.28,104.21,105.13].map((d,i)=>
+    [...streetPoint(d,-6.41),-.39+.115*Math.cos(3*i)]);
   // Each parking position drives the rendered instance, soft shadow and
   // player collision. The wheel and cable geometry is uploaded only once.
-  const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,fan.length+squareScooters.length+west.length+victoria.length);
-  bikes.name='Brownlow Hill · green scooters';
+  const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,fan.length+squareScooters.length+west.length+victoria.length+engineeringScooters.length+sphinx.length+oxfordScooters.length+scooterRow.length);
+  bikes.name='Campus · green scooters';
   const shadows=new T.InstancedMesh(plane,shadow,bikes.count);
   const offset=new T.Matrix4().compose(new T.Vector3(0,.032,0),tilt,new T.Vector3(1.789,.638,1));
   const frame=new T.Matrix4(),shadeFrame=new T.Matrix4();
@@ -132,6 +139,13 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   const parking=model.matrix.clone();
   model.matrix.identity();row(west);
   orient(line([-12.9,49],[54.1,41.3]));row(victoria);
+  orient(hillFront);row(engineeringScooters);
+  model.matrix.identity();row(sphinx);
+  orient(crossing);model.matrix.elements[13]=flagsY;row(oxfordScooters);
+  for(const [x,z,yaw] of scooterRow){
+    model.matrix.makeRotationY(yaw).setPosition(x,buildings.heightAt(x,z)+.035,z);
+    scooter(slot++,model.matrix);
+  }
   model.root.add(bikes,shadows);model.matrix.copy(parking);
   // Parking marker, solar panel and two service cabinets.
   local(-10.206,3.197,-.312,()=>{

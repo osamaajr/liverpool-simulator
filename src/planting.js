@@ -1,3 +1,5 @@
+import {treeRing} from './quad-plan.js';
+import {hillFront,planeTree} from './landmarks/brownlow-plan.js';
 // Canvas foliage gives each clipped crown several thousand shaded leaves.
 // Use geometry only for the contour, sprouts and ground-level blades.
 import * as T from 'three';
@@ -56,18 +58,27 @@ export function planting(group,floor,part,obstacle) {
       for(let k=0;k<3;k++)tints.push(c.r,c.g,c.b);
     }
   }
-  for(let i=0;i<20;i++){
-    const a=(i+.5)*Math.PI/10+.036,x=10.5+11.3*Math.sin(a),z=-5.2+11.3*Math.cos(a);
-    const trunk=new T.CylinderGeometry(.065,.106,2.56,8,4);
-    part(trunk,0x67533a,x,1.3,z);
-    for(let k=0;k<3;k++){
-      const s=k%2===0?1:-1;
-      part(new T.CylinderGeometry(.018,.045,.66,6).rotateZ(-s*.64),0x68533b,x+s*.18*Math.sin(a),2.35+r()*.12,z+s*.18*Math.cos(a),a-Math.PI/2);
+  // Each side begins at the edge of its path. The west and east
+  // entrances to the circle are offset, so the two rows differ in length.
+  for(const {angle,point:[x,z]} of treeRing){
+    const a=Math.PI/2-angle,base=2.06+r()*.11;
+    const bark=new T.CylinderGeometry(.061,.102,2.68,10,9);
+    const pos=bark.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const u=pos.getX(i),v=pos.getY(i),q=pos.getZ(i);
+      const scale=1+.037*Math.sin(36*u+4*v+21*q)+.27*Math.exp(-10*(v+1.34));
+      pos.setXYZ(i,u*scale+.017*Math.sin(3*v+angle),v,q*scale);
     }
-    part(new T.CylinderGeometry(.43,.46,.026,20),0x524430,x,.025,z);
-    part(new T.TorusGeometry(.462,.025,4,20).rotateX(-Math.PI/2),0x958678,x,.021,z);
-    obstacle(x,z,.2,.2,0,4.42);
-    hedge(x,3.33,z,2.15+r()*.14,2.02+r()*.14,.65+r()*.16,a-Math.PI/2);
+    bark.computeVertexNormals();
+    part(bark,0x716452,x,1.345,z,angle);
+    for(const s of [-1,1]){
+      part(new T.CylinderGeometry(.026,.051,.775,7).rotateZ(-s*.804),0x68533b,
+        x+s*.275*Math.sin(a),2.176+r()*.1,z+s*.275*Math.cos(a),a-Math.PI/2);
+    }
+    part(new T.CylinderGeometry(.159,.186,.021,16),0x726047,x,.013,z);
+    obstacle(x,z,.196,.196,0,4.47);
+    const height=2.04+r()*.297;
+    hedge(x,base+height/2,z,1.986+r()*.19,height,1.07+r()*.187,a-Math.PI/2);
   }
   group.add(new T.Mesh(mergeGeometries(bushes),new T.MeshLambertMaterial({map,vertexColors:true})));
   function detail(pos,colors){
@@ -79,7 +90,7 @@ export function planting(group,floor,part,obstacle) {
   detail(sprouts,tints);
   const blades=[],colors=[];
   for(let j=0;j<12500;j++){
-    const x=-10.3+r()*35,z=-19.8+r()*40,y=floor(x,z,true);
+    const x=-10.6+r()*35.6,z=-20.3+r()*41,y=floor(x,z,true);
     if(y===null)continue;
     const base=y+.011;
     const height=.032+.042*r();
@@ -96,8 +107,7 @@ export function planting(group,floor,part,obstacle) {
 
 // Broadleaf trees along the museum fence, pavement and Ashton Street.
 export function avenue(buildings,extra=[]){
-  return broadleafTrees(buildings,[[-64,59,.81],
-    [-95,78,.99],
+  return broadleafTrees(buildings,[[...hillFront.xy(...planeTree),1.48],
     [62,12,.97],[67.82,6.55,.92],...extra]);
 }
 

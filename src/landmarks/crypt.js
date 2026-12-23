@@ -1,40 +1,90 @@
 // Lutyens' north elevation. +x is west along the wall, +z faces Brownlow
 // Hill. Station zero is where the mapped upper flight meets the piazza.
 import * as T from 'three';
-import {inside,toPts} from '../geom.js';
+import {inside,toPts,rng} from '../geom.js';
 import {exterior,line} from './exterior.js';
 import {cathedralArt} from './cathedral-art.js';
+import {terraceGarden} from './cathedral-garden.js';
+import {cathedralApproach} from './pleasant-steps.js';
 import {steps} from './cathedral-steps.js';
+import {garagePlan,eastPodium} from './cathedral-east.js';
 import {upperChurch} from './metropolitan.js';
+import {lower} from './precinct-plan.js';
 
 export const podium=7.81;
 const north=line([-76.6,93.5],[-76.6-Math.cos(.344),93.5-Math.sin(.344)]);
 // Trace the diagonal kerb and the two pavements beside the crypt. Use
 // this outline for the flags and for the ground cover underneath them.
-const forecourt=[[-47.7,-55],[-41,-55],[-41,-1],[40,-1],[40,-56],[46,-56],
+const forecourt=[[-47.7,-55],[-41,-55],[-41,-1],[40,-1],[40,-10.1],[41.12,-10.1],[41.12,-1.8],[46,-1.8],
   [46,1.9],[-14,32.7],[-23.5,16.5],[-32,8],[-47.7,5]];
 export const cryptPaving={k:'paving',rings:[forecourt.flatMap(([x,z])=>north.xy(x,z))]};
 const pi=Math.PI,ivory=0xe2ded4,stone=0xc1bdb4,grey=0x928e87,iron=0x24262b;
+
+// The west elevation is exposed to runoff from the cornice. Vary the
+// traces over the full elevation, keeping them behind the stone surrounds.
+function weatheredWest(m,mat,w,base){
+  const a=mat.canvas(2048,512),r=rng(1933);
+  for(let i=0;i<8;i++)for(let j=0;j<2;j++)
+    a.drawImage(mat.granite.map.image,i*280,j*280,280,280);
+  function shade(x,y,width,height,alpha){
+    const g=a.createLinearGradient(0,y,0,y+height);
+    g.addColorStop(0,'rgba(40,36,31,'+alpha+')');
+    g.addColorStop(1,'rgba(48,45,39,0)');
+    a.fillStyle=g;a.fillRect(x,y,width,height);
+  }
+  for(const y of [0,75,87,118]){
+    shade(0,y,2048,53,.29);
+    for(let i=0;i<42;i++){
+      const u=r()*2048,len=r()**2*158;
+      for(let j=0;j<13;j++)shade(u+r()*12-6,y,3+r()*14,len*r(),.084);
+    }
+  }
+  shade(0,512,2048,-103,.41);
+  const surface=new T.MeshLambertMaterial({map:mat.texture(a),vertexColors:true});
+  surface.userData.uv=true;
+  m.solid(new T.PlaneGeometry(),w/2,(8.62+base)/2,.203,w,8.62-base,1,0xddd9d2,surface);
+}
+
 export function cathedral(plot,buildings){
   const mat=cathedralArt(T),m=exterior(T,buildings,mat),stairs=steps(T,m,mat);
   const {root,box,slab,obstacle,finish}=m;
   const ring=toPts(plot.rings[0]);
-  slab(ring,podium,podium+.12,0xebe8e2);
-  // Retain the footprint as a solid undercroft. On top, follow the actual
-  // perimeter and leave the head of the exterior staircase open.
+  // OSM w371020464 is the upper podium. The south-east segment of
+  // the outer footprint belongs to the lower terrace, w15435548.
+  const outline=[...ring.slice(0,24),[-111.09,239.62],ring[30]];
+  const record=buildings.records.find(b=>b.id===plot.id);
+  const garage=garagePlan(outline);
+  record.rings[0]=garage.recess;
+  slab(garage.recess,podium,podium-lower+.12,0xebe8e2);
+  eastPodium(T,m,mat,stairs,ring,garage,podium);
+  finish('Metropolitan Cathedral · car park and east staircase');
+  // Follow the uninterrupted deck edge over the car park and leave
+  // openings for the three approaches in the parapet.
   for(let j=0;j<ring.length;j++){
-    const side=line(ring[j],ring[(j+1)%ring.length]);
+    if(j>24&&j<30)continue;
+    const side=j===30?line(ring[30],ring[0]):line(outline[j],outline[j+1]);
     m.orient(side);
     function edge(a,b){
       const x=(a+b)/2,w=b-a;
-      box(x,podium+.504,0,w,1.01,.445,0xf8f7f5,mat.granite);
-      box(x,podium+1.059,0,w+.1,.13,.555,grey);
-      box(x,podium+1.132,0,w+.095,.063,.55,iron);
+      if(j>=18&&j<=22){
+        box(x,podium+.504,0,w,1.01,.445,0xc9c7c3,mat.aggregate);
+        // Chamfered concrete cap to the return above the east stair.
+        m.local(a-.04,0,-pi/2,()=>m.profile([[-.29,podium+1],[-.29,podium+1.08],
+          [-.218,podium+1.15],[.218,podium+1.15],[.29,podium+1.08],[.29,podium+1]],-w-.08,w+.08,grey));
+      }else{
+        box(x,podium+.504,0,w,1.01,.445,0xf8f7f5,mat.granite);
+        box(x,podium+1.059,0,w+.1,.13,.555,grey);
+        box(x,podium+1.132,0,w+.095,.063,.55,iron);
+      }
       obstacle(x,0,w,.45,podium+1.15,podium-.2);
     }
-    if(j===13){edge(0,24.52);edge(34.32,side.len)}
+    if(j===30){edge(0,1.05);edge(21.87,side.len)}
+    else if(j===20){edge(0,24.34);edge(27.12,side.len)}
+    else if(j===13){edge(0,24.52);edge(34.32,side.len)}
     else edge(0,side.len);
   }
+  cathedralApproach(m,mat,stairs,podium);
+  const gardenFloor=terraceGarden(T,m,mat,buildings,ring,outline[24],podium);
   m.orient(north);
   northFace(m,mat,stairs);
   approach(m,mat,stairs);
@@ -48,7 +98,8 @@ export function cathedral(plot,buildings){
     const h=stairs.heightAt(x,z);
     // The outer flights bridge a usable space at pavement level.
     if(h)return h<=feet+.62?h:0;
-    return feet>=podium-.62&&inside([ring],x,z)?podium:0;
+    if(feet>=podium-.62&&inside([outline],x,z))return podium;
+    return gardenFloor(x,z,feet);
   };
   return root;
 }
@@ -126,35 +177,54 @@ function northFace(m,mat,stairs){
   // The mapped returns diverge slightly. Keep the glazing and doorways
   // outside the undercroft on both sides, even at the far corners.
   local(-42.31,-55.09,-pi/2,()=>side(43.58));
-  local(42.01,-12.45,pi/2+.0287,()=>side(43.9));
-  function side(w){
-    wall(w/2,4.31,-.134,w,8.62,.66);
+  local(42.01,-12.45,pi/2+.0287,()=>side(43.9,lower));
+  function side(w,base=0){
+    wall(w/2,4.31+base/2,-.134,w,8.62-base,.66,base?0xd5d2cc:0xffffff);
+    if(base){
+      weatheredWest(m,mat,w,base);
+      wall(-.385,base/2,-.616,.82,-base,2.13,0xb4aca1);
+      wall(-5.77,base/2,-1.224,10.41,-base,.354,0xcac2b7);
+      obstacle(-5.77,-1.224,10.41,.36,podium,base);
+      for(const y of [6.72,7.034,7.594,8.45])box(w/2,y,.265,w,.087,.364,grey);
+      overhang(w/2,7.13,.209,w,1.32);
+    }
     for(const y of [7.2,8.73])box(w/2,y,.18,w,.32,.71,stone);
-    for(const s of [-1,1])box(w/2+s*14.76,.55,.18,w-29.52,.26,.71,stone);
+    for(const s of [-1,1])box(w/2+s*14.76,.55+base,.18,w-29.52,.26,.71,stone);
     for(const x of [4.2,11.24,32.56,39.6]){
-      opening(x,1.435,3.355,.955);
+      opening(x,1.435,3.355+base*.41,.955+base);
       box(x,6.078,.228,1.152,.96,.142,iron);
       face(x,6.08,.315,1.05,.863,art.glass);
     }
-    opening(w/2,3.79,2.927,.771);
+    opening(w/2,3.79,2.927,.771+base);
     for(const s of [-1,1]){
       const x=w/2+s*6.289;
-      box(x,1.731,.33,2.19,3.46,.163,0x6f2020);
-      box(x,1.731,.42,.027,3.46,.04,iron);
-      for(const k of [-1,1]){
-        box(x+1.292*k,1.962,.48,.453,3.924,.52,stone);
-        for(const y of [3.43,3.71])box(x+1.292*k,y,.53,.604,.145,.61,ivory);
+      const h=3.46-base*.48;
+      box(x,base+h/2,.33,2.19,h,.163,base?0x332424:0x6f2020);
+      box(x,base+h/2,.42,.027,h,.04,iron);
+      if(base){
+        for(const k of [-1,1]){
+          for(let j=0;j<6;j++)box(x+k*(j+.5)*.177,base+h/2,.423,.17,h,.019,j%3?0x482e25:0x422a23);
+          box(x+.135*k,base+1.04,.457,.041,.292,.064,0xafa07e);
+          for(let j=1;j<=5;j++)box(x+1.292*k,base+.876*j,.744,.442,.023,.015,grey);
+        }
+        box(x,base+h-.611,.442,2.19,.129,.055,iron);
+        box(x,base+.064,.61,2.23,.128,.72,stone);
       }
-      box(x,4,.482,3.43,.36,.66,ivory);
-      m.profile([[x-1.93,4.18],[x,5.134],[x+1.93,4.18]],.21,.6,stone);
-      m.profile([[x-1.55,4.24],[x,4.99],[x+1.55,4.24]],.804,.02,grey);
-      obstacle(x,.55,3.04,.47,4.17);
-      box(w/2+1.53*s,2.68,.508,.31,4.2,.42,ivory);
+      for(const k of [-1,1]){
+        box(x+1.292*k,base+(h+.464)/2,.48,.453,h+.464,.52,stone);
+        for(const y of [3.43,3.71])box(x+1.292*k,y+base*.52,.53,.604,.145,.61,ivory);
+      }
+      const y=4+base*.52;
+      box(x,y,.482,3.43,.36,.66,ivory);
+      m.profile([[x-1.93,y+.18],[x,y+1.134],[x+1.93,y+.18]],.21,.6,stone);
+      m.profile([[x-1.55,y+.24],[x,y+.99],[x+1.55,y+.24]],.804,.02,grey);
+      obstacle(x,.55,3.04,.47,y+.17,base);
+      box(w/2+1.53*s,2.68+base/2,.508,.31,4.2-base,.42,ivory);
     }
     box(w/2,5.63,.55,.318,3.13,.52,ivory);
     box(w/2,4.219,.55,3.17,.31,.52,ivory);
     for(const dir of [-1,1])box(w/2+dir*2.701,2.745,.54,2.108,.254,.4,ivory);
-    obstacle(w/2,.106,w,.458,podium);
+    obstacle(w/2,.106,w,.458,podium,base);
   }
 }
 

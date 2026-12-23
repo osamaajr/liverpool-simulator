@@ -1,23 +1,25 @@
 import {line,exterior} from './exterior.js';
 import {campusArt} from './campus-art.js';
-import {bicycle} from './bicycle.js';
 import {surface} from '../garden.js';
 import {rng} from '../geom.js';
 
-import {plaza,deck,lower,stairs,steps,head,foot,ramp,tread,libraryWalk} from './library-walk.js';
+import {plaza,libraryWalk} from './library-walk.js';
+import {libraryPlaza,plazaFloor,lower} from './library-plaza.js';
+import {finishMaterial} from './library-steps.js';
+import {planting,libraryGarden} from './library-garden.js';
 import {oxfordBridge,glazedLink} from './library-bridges.js';
 import {libraryFront,libraryGlass} from './library-interior.js';
 export {libraryFloor} from './library-walk.js';
 
 export const libraryPaving=[[0,0],[24,0],[24,17],[19,17],[18,64],[-9,64],[-9,15],[-14.7,15],
-  [-14.7,-72.2],[-9.6,-72.2],[-9.6,-52.1],[-6,-52.1],[-6,-42.3],[0,-42.3]].flatMap(p=>plaza.xy(...p));
-export const libraryTrees=[-66,-58,-36,-27,-15,-3,14,21,28,35,42,49,56].flatMap(z=>plaza.xy(z<0?-6.3:-5.4,z));
+  [-14.7,-72.2],[-9.6,-72.2],[-9.6,-5.15],[0,-5.15]].flatMap(p=>plaza.xy(...p));
+export const libraryTrees=planting.map(([x,z,...type])=>[...plaza.xy(x,z),...type]);
 
 export function sydneyJones(T,buildings,ring){
   const artSet=campusArt(T),{brick}=artSet,model=exterior(T,buildings,artSet);
-  const {box,rod,post,slab,local,profile,solid,orient,finish,obstacle,overhang}=model;
+  const {box,rod,post,slab,solid,orient,finish,obstacle,overhang}=model;
   const pi=Math.PI,r=rng(423),brown=0x716364,grey=0xaaa395,iron=0x303841,stone=0xc1b8a7,
-    chalk=0xe6e1d7,metal=0xaab3b6,shade=0x252d34;
+    metal=0xaab3b6,shade=0x252d34;
   const board=artSet.canvas(1024,512);
   board.drawImage(artSet.decals.map.image,0,0,1160,303,0,0,1024,264);
   board.globalCompositeOperation='source-in';board.fillStyle='#f7f3e9';board.fillRect(0,0,1024,264);
@@ -59,7 +61,7 @@ export function sydneyJones(T,buildings,ring){
     orient(f);
     if(i<=3){
       const n=i===0?5:Math.round(w/3.08);
-      const pitch=i===0?2.88:(w-1.54)/n;
+      const pitch=i===0?2.59:(w-1.54)/n;
       if(i===2){
         box((w-8.37)/2,2.84,-.17,w-8.37,5.69,.32,grey);
       }
@@ -70,21 +72,33 @@ export function sydneyJones(T,buildings,ring){
       }
       box(m,10.21,.305,w,8.44,.65,brown,brick);
       box(m,5.96,.39,w+.04,.23,.87,stone);
-      box(m,14.65,.19,w,.69,.51,stone);
-      box(m,14.99,.19,w+.06,.085,.62,metal);
-      for(let j=0;j<n;j++){
-        const x=i===0?9.4+j*pitch:.77+(j+.5)*pitch;
-        if(i===2&&x>9.1&&x<16.35)continue; // Oxford Street bridge bearings
-        for(const y of [8.24,12.23]){
-          pane(x,y,.696,1.91,3.18,j%5?0xd6dfeb:0xadc1d6);
-          for(const s of [-1,1]){
-            box(x,y+s*1.057,.76,1.87,.057,.061,metal);
-            box(x+s*.953,y,.772,.066,3.22,.13,metal);
-          }
-          box(x,y-1.63,.744,1.99,.095,.244,stone);
+      if(i===0){
+        // Four narrow slots in the precast coping align with the brick piers.
+        const cuts=[0,8.795,11.385,13.975,16.565,w];
+        for(let k=1;k<cuts.length;k++){
+          const a=cuts[k-1],b=cuts[k];
+          box((a+b)/2,14.65,.244,b-a-.156,.719,.598,stone);
+          box((a+b)/2,15.009,.248,b-a-.156,.042,.615,grey);
         }
-        box(x,14.23,.624,1.965,.745,.084,grey);
-        box(x-pitch/2,10.21,.704,.19,8.46,.178,brown,brick);
+      }else{
+        box(m,14.65,.19,w,.69,.51,stone);
+        box(m,14.99,.19,w+.06,.085,.62,metal);
+      }
+      for(let j=0;j<n;j++){
+        const x=i===0?7.5+j*pitch:.77+(j+.5)*pitch;
+        if(i===2&&x>9.1&&x<16.35)continue; // Oxford Street bridge bearings
+        const width=i===0?1.57:1.91;
+        for(const y of [8.24,12.23]){
+          pane(x,y,.696,width,3.18,j%5?0xd6dfeb:0xadc1d6);
+          for(const s of [-1,1]){
+            box(x,y+s*(i===0?.889:1.057),.76,width-.04,.057,.061,metal);
+            box(x+s*(width/2-.002),y,.772,.066,3.22,.13,metal);
+          }
+          box(x,y-1.63,.744,width+.08,.095,.244,i===0?0x786f63:stone);
+          if(i===0)box(x,y+1.628,.732,width+.06,.087,.203,grey);
+        }
+        box(x,14.23,.624,width+.055,.745,.084,grey);
+        if(i!==0)box(x-pitch/2,10.21,.704,.19,8.46,.178,brown,brick);
       }
       const count=i<2?0:Math.round(w/3);
       for(let j=0;j<count;j++){
@@ -100,18 +114,51 @@ export function sydneyJones(T,buildings,ring){
       }
       overhang(m,5.88,.334,w,1.39);
       if(i===0){
-        // Projecting corner lettering, five upper bays and blind inset panel.
-        for(const [y,width,h,uv] of [[12.56,6.42,1.65,[0,.485,1,.515]],[8.76,4.76,1.48,[0,.094,1,.365]]])
-          for(const s of [0,1])solid(plane,1.01+width/2+s*.034,y-s*.043,s?.661:.688,width,h,1,s?0x433834:0xffffff,lettering,uv);
-        for(const s of [-1,1]){
-          box(23.17+s*1.79,10.16,.687,.076,7.2,.047,stone);
-          box(23.17,10.16+s*3.6,.689,3.66,.079,.048,stone);
+        // Corner lettering and two roof lights above the entrance elevation.
+        for(const [x,y,width,h,uv] of [[.48,12.69,5.91,1.52,[0,.485,1,.515]],[.86,8.36,4.93,1.24,[0,.094,1,.365]]])
+          for(const s of [0,1])solid(plane,x+width/2+s*.034,y-s*.043,s?.661:.688,width,h,1,s?0x433834:0xffffff,lettering,uv);
+        for(const x of [8.31,16.99]){
+          post(x,15.104,.159,.032,.259,iron);
+          box(x,15.325,.225,.399,.321,.18,iron);
+          box(x,15.325,.322,.326,.247,.031,grey);
         }
-        for(let j=0;j<5;j++)box(2.6+j*5.05,14.99,.74,.29,.19,.58,iron);
       }
     }else if(i===4||i===5||i===11||i===10){
       glazedLink(model,i,w,backedGlass);
       obstacle(m,0,w,.38,5.72);
+    }else if(i===6||i===7){
+      // Grove Wing, facing the Brett garden and the car park. The brick
+      // boxes stand out beyond the ribbon of glass, with daylight above
+      // and below each box and deep precast rails at the floor lines.
+      const n=i===6?12:14,pitch=w/n;
+      box(m,7,-.19,w,14,.38,0x72483b,brick);
+      box(m,.348,.065,w,.763,.21,grey);
+      obstacle(m,0,w,.35,4.01);
+      for(let j=0;j<n;j++){
+        const x=(j+.5)*pitch;
+        for(const s of [-1,1])lowerWindow(x+s*pitch/4,pitch/2,.72,3.56);
+        if(j%2===0)box(j*pitch+.162,1.993,.419,.34,3.994,.811,stone);
+        for(const y of [6.03,9.98]){
+          for(const s of [-1,1])pane(x+s*pitch/4,y,.081,pitch/2-.033,3.073,0xbecad3);
+          for(const s of [-1,1]){
+            box(x+s*pitch*.307,y,.631,.101,2.41,1.156,iron);
+            box(x+s*pitch*.331,y,.521,.044,3.07,.88,0x9b958b);
+          }
+          box(x,y,1.124,pitch*.734,2.224,.448,0x866055,brick);
+          box(x,y+1.122,1.136,pitch*.745,.059,.465,0xafa89f);
+          box(x,y-.006,1.353,.025,2.177,.021,0x543c32);
+          for(const v of [y-1.18,y+1.517])overhang(x,v,.19,pitch-.063,.334);
+        }
+        for(const y of [4.03,7.955,11.92]){
+          box(x,y,.713,pitch-.017,.846,1.579,stone);
+          box(x,y+.426,.733,pitch,.069,1.64,0xd6c8ae);
+          box(x,y-.409,1.435,pitch,.046,.146,0x8e7d6a);
+        }
+        box(x,13.073,.817,pitch-.014,1.505,1.669,0xb9a388);
+      }
+      box(m,13.971,.784,w+.135,.195,1.832,grey);
+      box(m,13.817,1.634,w,.055,.139,iron);
+      overhang(m,3.592,.183,w,1.09);
     }else{
       // Grove Wing — recessed glazing, projecting brick spandrels and roof fascia.
       box(m,8.65,-.12,w,10.6,.24,0x784b3c,brick);
@@ -172,96 +219,35 @@ export function sydneyJones(T,buildings,ring){
     solid(g.rotateX(-pi/2),x,y+.003,z,1,1,1,0xfff9ef,flag);
   }
   oxfordBridge(model,brick,pane);
-  libraryFront(T,model,backedGlass);
+  const aggregate=finishMaterial(T,artSet);
+  libraryFront(T,model,backedGlass,aggregate);
   orient(plaza);
-  libraryWalk(T,model,artSet,paving);
-  paving(12.77,(head-1.55)/2,19.66,head+1.55,deck);
-  paving(5.77,9.35,5.66,1.7,deck);
-  paving(24.02,.325,2.84,3.75,deck);
-  paving(9.525,(52+head)/2,19.05,52-head,lower);
-  for(let i=0;i<steps;i++){
-    const z=head+(i+.5)*tread,y=stairs(z);
-    if(i<steps-1)paving(12.55,z,7.9,tread,y);
-    box(12.55,y+.011,z+tread/2-.034,7.9,.015,.062,chalk);
-  }
-  for(let i=0;i<4;i++)paving(-.165-i*.33,30.25,.33,43.5,lower-i*.12);
-  local(16.5,24.5,pi/2,()=>profile([[0,lower+.007],[16,lower+.007],[16,deck]],0,2.55,stone));
-  local(0,60,pi/2,()=>profile([[0,.006],[8,.006],[8,lower]],0,19.05,stone));
-  for(const x of [8.72,12.55,16.38]){
-    for(const z of [head-.19,foot+.19])post(x,stairs(z)+.46,z,.031,.92,metal);
-    for(const h of [.64,.93]){
-      rod(x,deck+h,head-.5,x,deck+h,head,.035,iron);
-      rod(x,deck+h,head,x,lower+h,foot,.035,iron);
-      rod(x,lower+h,foot,x,lower+h,foot+.46,.035,iron);
+  libraryWalk(T,model,artSet,paving,aggregate);
+  const turf=surface(true);
+  turf.vertexColors=turf.userData.uv=true;
+  libraryGarden(T,model,artSet,turf);
+  libraryPlaza(T,model,artSet,clear,turf,aggregate);
+  const leaf=new T.IcosahedronGeometry(.22,0);
+  for(const z of [14.46,32.2,53.2]){
+    const x=z===14.46?8.98:4.27,y=plazaFloor(x,z);
+    post(x,y+2.75,z,.062,5.5,metal);
+    post(x,y+5.56,z,.124,.38,grey);
+    for(let i=0;i<3;i++){
+      const a=i*2*pi/3;
+      rod(x,y+5.26,z,x+.51*Math.cos(a),y+6.42,z+.51*Math.sin(a),.017,metal);
     }
-    obstacle(x,(head+foot)/2,.083,foot-head+.84,deck+.94);
+    post(x,y+6.45,z,.64,.086,grey);
+    post(x,y+6.38,z,.38,.06,0xfff2cd);
+    obstacle(x,z,.16,.16,y+6.5);
   }
-  for(const x of [16.532,19.02]){
-    for(let j=0;j<=8;j++)post(x,ramp(head+j*2)+.48,head+j*2,.026,.96,metal);
-    for(const h of [.15,.95])rod(x,deck+h,head,x,lower+h,24.5,.029,metal);
-    obstacle(x,16.5,.061,16,deck+.96);
-  }
-  // Black retaining panels with a glazed balustrade and the low flower trough.
-  const leaf=new T.IcosahedronGeometry(0.22,0);
-  function parapet(x,z,length,angle){
-    local(x,z,angle,()=>{
-      box(0,.91,0,length,1.82,.27,0x505052);
-      box(0,1.84,0,length,.08,.3,metal);
-      const n=Math.ceil(length/1.52);
-      for(let i=0;i<=n;i++){
-        const u=(i/n-.5)*length;
-        box(u,.98,.137,.019,1.63,.015,iron);
-        post(u,2.24,0,.025,.8,metal);
-        if(i<n)solid(plane,u+.5*length/n,2.24,.016,length/n-.02,.75,1,0xcce6ed,clear);
-      }
-      box(0,2.64,0,length,.047,.054,metal);
-      obstacle(0,0,length,.27,2.65);
-    });
-  }
-  parapet(5.77,10.2,5.66,0);parapet(2.94,5.36,9.68,pi/2);
-  parapet(8.53,9.35,1.7,pi/2);
-  parapet(20.84,head,3.52,0);parapet(22.57,5.35,6.3,pi/2);
-  parapet(24.02,2.2,2.84,0);
-  box(5.74,.713,10.78,5.35,.47,.87,stone);
-  obstacle(5.74,10.78,5.35,.87,.95);
-  for(let i=0;i<32;i++){
-    solid(leaf,3.25+i*.16,.94,10.79,1,.9,1.4,0x547443,artSet.shrub);
-    solid(leaf,3.25+i*.16,1.09+r()*.06,10.81,.39,.35,.47,i%3?0xd75a4a:0xf5d5ae);
-  }
-  for(let i=0;i<6;i++){
-    const z=13.8+6.45*i;
-    post(.66,1,z,.124,1.06,iron);post(.66,1.46,z,.132,.137,chalk);
-    obstacle(.66,z,.26,.26,1.45);
-  }
-  for(const z of [11.9,32.2,53.2]){
-    post(3.45,3.53,z,.069,6.45,metal);post(3.45,6.8,z,.64,.086,grey);
-    post(3.45,6.713,z,.38,.093,0xfff2cd);obstacle(3.45,z,.16,.16,6.9);
-  }
-  for(const x of [19.62,20.49,21.36]){
-    post(x,.46,10.09,.084,.92,metal);
-    obstacle(x,10.09,.18,.18,.92);
-  }
-  const cycle=bicycle(T,model);
-  for(let j=0;j<8;j++){
-    const z=16.35+j*1.225;
-    for(const x of [9.2,10.13])post(x,.91,z,.031,.87,metal);
-    rod(9.2,1.338,z,10.13,1.338,z,.032,metal);
-    if(j%3!==1)local(9.65,z+.18,.14,()=>{
-      const save=model.matrix.clone();model.matrix.multiply(new T.Matrix4().makeTranslation(0,lower,0));cycle();model.matrix.copy(save);
-    });
-  }
-  obstacle(9.65,20.79,1.76,9.59,1.45);
-  // Outline of the planted island follows the west stair tower.
+  // The islands sit beside the ramp, leaving the approach clear.
   for(const [z,depth] of [[32.3,4.24],[48.62,6.47]]){
-    box(14.14,.602,z,9.15,.26,depth,grey);
-    box(14.14,.74,z,8.91,.063,depth-.24,0x806d54);
-    obstacle(14.14,z,9.15,depth,.65);
-    for(let i=0;i<depth*15;i++)solid(leaf,10+r()*8.3,.8,z+(r()-.5)*(depth-.52),1.4,r()*1.3,1.8,i%2?0x72834a:0xa09656);
+    const x=12.42,w=3.86;
+    box(x,lower+.122,z,w,.26,depth,grey);
+    box(x,lower+.26,z,w-.24,.063,depth-.24,0x806d54);
+    obstacle(x,z,w,depth,lower+.26);
+    for(let i=0;i<depth*12;i++)solid(leaf,x+(r()-.5)*(w-.64),lower+.32,z+(r()-.5)*(depth-.64),1.4,r()*1.3,1.8,i%2?0x72834a:0xa09656,artSet.shrub);
   }
-  // A continuous low kerb separates the grass from the sloping access route.
-  for(const x of [16.52,19.02])local(x-.055,24.5,pi/2,()=>{
-    profile([[0,lower],[16,deck],[16,deck+.096],[0,lower+.096]],0,.11,grey);
-  });
   finish('Sydney Jones · Chatham Street plaza',165);
   return model.root;
 }

@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {court,polar,seatArcs} from '../src/quad-plan.js';
+import {portal} from '../src/landmarks/harrison-entrance.js';
+import {line} from '../src/landmarks/exterior.js';
+import {stops,more} from '../src/map.js';
+
+export async function checkQuadrangle(page,openAtlas,checkLocation,checkWalk){
+  const [,x,z]=[...stops,...more].find(s=>s[0]==='Harrison Hughes');
+  await openAtlas();
+  await page.fill('#search','Harrison Hughes');
+  await page.keyboard.press('Enter');
+  await checkLocation(x,z,.05);
+  const wall=line([-16.2,22.4],[-20.5,-5.7]);
+  await checkWalk('Harrison Hughes arch',wall,[[portal.x,6.11],[portal.x,.54],[portal.x,6.11]]);
+
+  const world=line([0,0],[1,0]);
+  const center=[court.cx,court.cz];
+  for(const [side,a,r] of [['west',court.west,19],['east',court.east,16.34]]){
+    const edge=polar(a,r);
+    await checkWalk('Quadrangle '+side+' entry',world,[edge,center],[],true);
+    await checkWalk('Quadrangle '+side+' exit',world,[center,edge],[],true);
+  }
+  for(const [side,a,r] of [['north',-Math.PI/2,17],['south',Math.PI/2,27]]){
+    const high=polar(a,12),low=polar(a,r);
+    await checkWalk('Quadrangle '+side+' descent',world,[high,low],[-12,-12,-12],true);
+    await checkWalk('Quadrangle '+side+' ascent',world,[low,high],[12,12,12],true);
+  }
+  const seats=await page.evaluate(approaches=>{
+    const player=window.toolkit.player;
+    function interact(){
+      for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'KeyE'}));
+      player.update(1/60);
+    }
+    return approaches.map(([x,z])=>{
+      player.go(x,z);
+      const start=player.pos.clone();
+      interact();
+      const seated=player.state.activity==='bench';
+      interact();
+      return seated&&!player.state.activity&&player.pos.distanceTo(start)<.01;
+    });
+  },seatArcs.map(({from,to})=>polar((from+to)/2,2.54)));
+  assert.deepEqual(seats,[true,true,true],'Sit and stand at the three curved benches');
+}

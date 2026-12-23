@@ -10,7 +10,7 @@ export const ids=['r6878404','w465709332'];
 function finishes(T,{canvas,texture},random){
   const c=canvas(256,256),im=c.createImageData(256,256);
   for(let x=0;x<256;x++){
-    const grain=(x%8===0?-43:x%8===1?-19:x%8===2?6:0)+random()*12;
+    const grain=(x%8===0?-82:x%8===1?-39:x%8===2?14:0)+random()*18;
     for(let y=0;y<256;y++){
       const k=(y*256+x)*4,g=211+grain+random()*56;
       im.data[k]=im.data[k+1]=im.data[k+2]=g;im.data[k+3]=255;
@@ -32,9 +32,9 @@ function finishes(T,{canvas,texture},random){
 export default function dentistry(T,data,buildings,heightAt){
   const [hospital,care]=ids.map(id=>buildings.records.find(b=>b.id===id));
   const r=hospital.rings[0],frame=line(r[17],r[16]);
-  const materials=campusArt(T),{art,brick}=materials,random=rng(1969);
+  const materials=campusArt(T),{art,brick,shrub}=materials,random=rng(1969);
   const {concrete,signs}=finishes(T,materials,random);
-  const {root,orient,local,box,face,solid,piece,rod,obstacle,profile,finish}=exterior(T,buildings,materials);
+  const {root,orient,local,box,face,solid,piece,rod,obstacle,profile,finish,overhang}=exterior(T,buildings,materials);
   const tau=Math.PI*2,plane=new T.PlaneGeometry();
   const stone=0xe0d3ba,pale=0xf3ebda,sand=0xc9bba3,shadow=0x998e80,coal=0x29292a,
     roof=0x615f59,green=0x147463,jade=0x37998a,navy=0x18275a,red=0x895648;
@@ -55,6 +55,7 @@ export default function dentistry(T,data,buildings,heightAt){
   }
   function windows(x,y,z,w,h,n){
     box(x,y,z,w,h,.14,coal);
+    overhang(x,y+h/2,z+.114,w,.295);
     const step=w/n;
     for(let j=0;j<n;j++){
       const f=random(),u=x+(j+.5)*step-w/2;
@@ -78,8 +79,12 @@ export default function dentistry(T,data,buildings,heightAt){
   for(const [a,b] of [[-46.12,-11.84],[-1.16,37.9]]){
     const w=b-a;
     wall((a+b)/2,2.29,-3.445,w,4.37,.18);
+    for(let u=a+.05;u<b;u+=2.34)box(u,5.029,-3.427,.018,.69,.241,shadow);
+    box((a+b)/2,4.69,-3.27,w,.127,.311,sand);
+    overhang((a+b)/2,3.76,-3.311,w,1.326);
     windows((a+b)/2,4.2,-3.32,w-.36,.83,Math.ceil(w/3.36));
-    box((a+b)/2,.02,-3.37,w,2.33,.21,red,brick);
+    const end=Math.min(b,18.22);
+    box((a+end)/2,.02,-3.37,end-a,2.33,.21,red,brick);
   }
 
   // High-level strip windows at the end walls. The six white ducts on
@@ -117,9 +122,15 @@ export default function dentistry(T,data,buildings,heightAt){
       for(let k=0;k<4;k++){
         const y=5.38+3.81*k;
         wall(0,y+.78,.17,w-.06,1.53,.37);
+        box(0,y+.046,.298,w-.097,.11,.327,0xa59987);
+        box(0,y-.015,.329,w-.11,.054,.234,0x786d62);
+        box(0,y+1.51,.21,w-.18,.09,.383,sand);
         wall(0,y+3.49,.13,w-.06,.61,.34);
         box(0,y+.033,.161,w-.02,.089,.438,shadow);
-        windows(0,y+2.34,.033,w-.34,1.65,Math.round(w/1.41));
+        const panes=Math.round(w/1.49);
+        windows(0,y+2.34,.033,w-.71,1.59,panes);
+        for(let k=0;k<=panes;k++)box((k/panes-.5)*(w-.71),y+2.34,.148,.087,1.58,.129,coal);
+        for(const s of [-1,1])box(s*(w/2-.22),y+2.34,.215,.38,1.626,.332,stone);
         for(const s of [-1,1])wall(s*(w/2-.13),y+2.29,.12,.235,1.98,.34);
       }
     });
@@ -132,8 +143,15 @@ export default function dentistry(T,data,buildings,heightAt){
       ribbons(side,-6.045,rot,12.47);
       ribbons(side,-27.39,rot,12.1);
       wall(side,12.65,-16.84,.56,15.86,3.9);
-      box(side+s*.21,13.18,-16.84,.48,14.67,3.16,0x365351);
-      for(let j=1;j<4;j++)box(side,5.38+j*3.81,-16.84,1.12,.19,3.64,sand);
+      local(side,-16.84,rot,()=>{
+        for(let j=0;j<4;j++){
+          const y=7.401+j*3.81;
+          box(0,y,.392,3.18,3.45,.737,0x537b74);
+          for(let k=-9;k<=9;k++)box(k*.161,y,.784,.054,3.34,.072,0x71918a);
+          for(let k=-1;k<=1;k+=2)box(0,y+1.761*k,.409,3.3,.119,.962,sand);
+          for(const t of [-1,1])wall(t*2.061,y,.064,.94,3.838,.72,stone);
+        }
+      });
     }
     endWall(x,front,0,true);
     endWall(x,back,Math.PI,false);
@@ -166,6 +184,31 @@ export default function dentistry(T,data,buildings,heightAt){
     wall(x,2.51,-2.89,.52,3.77,1.36,pale);
     block(x,-2.89,.52,1.36,4.3);
   }
+  // The blank frontage turns into two storeys of tall mullioned glass
+  // on the west, visible above the lower service link and pavement.
+  local(36.8,-8.7,-tau/4,()=>{
+    for(const y of [6.529,9.537])windows(0,y,.047,13.923,2.93,9);
+    for(let j=0;j<10;j++)wall((j-4.5)*1.547,8.016,.266,.191,6.092,.336,stone);
+    box(0,8.032,.163,14.07,.174,.18,coal);
+    box(0,11.365,.047,14.82,.348,.15,0xcfbfaa);
+  });
+  // Ribbed soffit, shadow line, CCTV over the doors and blue wayfinding.
+  overhang(48.47,4.22,-3.283,20.81,2.42);
+  for(let i=0;i<11;i++)box(38.12+1.92*i,4.219,-2.29,.041,.132,1.99,0x736b64);
+  box(37.517,4.89,-1.152,.082,.137,.282,coal);
+  piece(37.609,4.86,-1.019,.262,.131,.206,stone,-.28);
+  box(37.736,4.821,-.939,.066,.083,.084,coal);
+  // No-smoking plate to the right of the entrance.
+  local(45.082,-3.259,0,()=>{
+    box(0,2.239,0,.82,.568,.147,0xaf3936);
+    solid(new T.CircleGeometry(.223,24),0,2.239,.081,1,1,1,0xf5f0ea);
+    box(-.026,2.206,.088,.259,.038,.01,coal);
+    for(const x of [.121,.15])rod(x,2.196,.09,x,2.288,.09,.008,coal);
+    piece(0,2.239,.106,.489,.043,.014,0xaf3936,-.793);
+  });
+  box(36.535,2.178,-3.247,.741,.172,.133,navy);
+  piece(36.229,2.254,-3.245,.296,.111,.151,navy,.68);
+  piece(36.229,2.105,-3.245,.296,.111,.151,navy,-.68);
   wall(48.61,7.9,-21.38,23.85,5.06,9.63,pale);
   local(60.55,-21.38,tau/4,()=>{
     box(0,5.24,0,9.42,9.76,.11,0x444749);
@@ -198,12 +241,23 @@ export default function dentistry(T,data,buildings,heightAt){
     }
     for(const x of [-3.45,3.45])windows(x,4.21,.037,3.78,.78,1);
     windows(0,2.53,.36,2.49,5.72,3);
-    box(0,2.58,.46,.072,5.83,.066,green);
+    for(const x of [-1.199,-.599,0,.599,1.199])box(x,2.58,.492,.067,5.83,.069,jade);
+    for(const h of [1.343,3.118,5.217])box(0,h,.492,2.43,.065,.082,jade);
+    for(const s of [-1,1]){
+      box(s*3.454,.094,.182,3.812,3.083,.111,0x824736,brick);
+      box(s*3.454,1.63,.223,3.911,.071,.204,shadow);
+      box(s*3.454,4.19,.145,3.821,.077,.096,sand);
+    }
   });
   local(-46.24,-18.52,-tau/4,()=>{
     for(let j=0;j<8;j++){
-      windows((j-3.5)*3.62,4.09,.044,3.02,.86,1);
-      windows((j-3.5)*3.62,.48,.064,3.1,.87,2);
+      const x=(j-3.5)*3.62;
+      box(x,.019,.07,3.63,3.054,.142,0x854838,brick);
+      wall(x-1.81,2.292,.073,.29,6.181,.415,pale);
+      windows(x,4.09,.083,3.182,.863,2);
+      windows(x,.697,.151,3.171,.844,2);
+      for(const h of [1.52,3.62,4.582])wall(x,h,.156,3.322,.097,.166,sand);
+      for(const h of [.714,4.131])box(x,h,.259,3.21,.047,.063,0x7a8c8b);
     }
   });
   // Special Care Dentistry stands above the adjacent gallery.
@@ -231,6 +285,9 @@ export default function dentistry(T,data,buildings,heightAt){
 
   // The two green glazed barrels have different radii. Narrow hoops run
   // over the roof, with a second concentric fanlight at the hospital.
+  const canopy=new T.MeshLambertMaterial({
+    vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.64,depthWrite:false
+  });
   function barrel(x,h,r,z,depth,main){
     const turn=Math.PI/18;
     function arc(radius,v,length,w,col){
@@ -240,12 +297,16 @@ export default function dentistry(T,data,buildings,heightAt){
           2*radius*Math.tan(turn/2)+.014,w,length,col,a+tau/4);
       }
     }
-    arc(r,z,depth,.066,0x3b5853);
+    const glass=new T.CylinderGeometry(r,r,depth,36,1,true,-Math.PI/2,Math.PI).rotateX(-Math.PI/2);
+    solid(glass,x,h,z-depth/2,1,1,1,0x41746b,canopy);
     const n=main?11:12;
-    for(let i=0;i<=n;i++)arc(r+.053,z+.03-depth*i/n,i===0?.161:.062,.093,i===0?jade:0x577f72);
+    for(let i=0;i<=n;i++)arc(r+.053,z+.03-depth*i/n,i===0?.161:.062,.093,i===0?jade:0x689684);
     arc(r-.052,z+.039,.166,.058,jade);
-    const half=Array.from({length:19},(_,j)=>[x+Math.cos(j*turn)*r,h+Math.sin(j*turn)*r]);
-    profile(half,z-.183,.051,0x2e4541);
+    solid(new T.CircleGeometry(r,36,0,Math.PI),x,h,z-.147,1,1,1,0x26524d,canopy);
+    for(let j=0;j<=6;j++){
+      const a=j*Math.PI/6;
+      box(x+r*Math.cos(a),h+r*Math.sin(a),z-depth/2,.063,.064,depth,jade);
+    }
     for(const s of [-1,1]){
       box(x+s*r,h*.47,z,r*.058,h*1.078,.213,jade);
       block(x+s*r,z,r*.058,.21,h);
@@ -262,7 +323,9 @@ export default function dentistry(T,data,buildings,heightAt){
       for(const s of [-1,1]){
         box(x+s*r*.998,h-.25,z-1.79,.117,.134,3.62,green);
         box(x+s*r*.998,h-1.13,z-1.79,.117,.128,3.62,green);
-        box(x+s*r*.995,3.14,z-.21,.059,6.17,.069,green);
+        box(x+s*r*.995,3.14,z-.263,.112,6.21,.124,green);
+        for(const y of [1.408,4.893,6.052])box(x+s*r,y,z-.126,.221,.093,.518,0xc59c57);
+        for(const y of [2.716,3.904,5.594])box(x+s*r,y,z-.124,.091,.067,.347,jade);
       }
     }else box(x,h,z,2*r,.119,.126,green);
   }
@@ -318,11 +381,11 @@ export default function dentistry(T,data,buildings,heightAt){
     Object.assign(a,{foot,y,inner,outer,slope});
     const hand=nhs?0xeed7ab:navy;
     doors(x,y,nhs?5.02:3.43,nhs?green:navy,nhs);
-    box(x,y/2-.589,(deck+start)/2,2*edge,y+.982,start-deck,shadow);
+    box(x,y/2-.589,(deck+start)/2,2*edge,y+.982,start-deck,nhs?shadow:0x53565b);
     box(x,y-.049,(deck+start)/2,2*edge,.098,start-deck,0xcabda6);
     for(let i=0;i<count;i++){
       const h=y-i*rise,z=start+(i+.5)*step;
-      box(x,(h-1.07)/2,z,2*half,h+.93,step,nhs?0x957d65:shadow);
+      box(x,(h-1.07)/2,z,2*half,h+.93,step,nhs?0x957d65:0x44474a);
       box(x,h-.035,z,2*half+.041,.07,step-.005,nhs?0xd1c5ae:0xb6ada0);
       if(nhs)box(x,h-.076,z+step/2+.013,2*half-.032,.115,.017,0xf4c733);
     }
@@ -361,7 +424,19 @@ export default function dentistry(T,data,buildings,heightAt){
     }
 
     const width=end-rt,low=y+width*slope;
-    profile([[rt,-1],[end,-1],[end,low-.085],[rt,y-.085]],inner,outer-inner,shadow);
+    profile([[rt,-1],[end,-1],[end,low-.085],[rt,y-.085]],inner,outer-inner,nhs?shadow:0x55585b);
+    if(nhs){
+      // Follow the ramp line in short brick courses under its front coping.
+      const n=Math.ceil(width/.36);
+      for(let j=0;j<n;j++){
+        const u=rt+width*(j+.5)/n,h=y+(u-rt)*slope-.113;
+        box(u,(h-1.071)/2,outer+.049,width/n+.002,h+1.071,.124,0x884d3b,brick);
+      }
+    }
+    if(!nhs)for(let j=0;j<8;j++){
+      const u=rt+width*j/8,h=y+(u-rt)*slope;
+      box(u,h-.537,outer+.013,.065,1.051,.103,0x42454a);
+    }
     const rot=Math.atan(slope),length=Math.hypot(width,low-y);
     piece((rt+end)/2,(y+low)/2-.05,(inner+outer)/2,length,.102,outer-inner,0xc1b5a3,rot);
     const runs=Math.ceil(width/1.83);
@@ -400,11 +475,34 @@ export default function dentistry(T,data,buildings,heightAt){
     box(u,1.052,1.11,4.26,.036,1.79,0x514735);
     block(u,1.11,4.8,2.21,1.07);
   }
+  const leaf=new T.IcosahedronGeometry(1,0);
+  for(const s of [-1,1])for(let j=0;j<26;j++){
+    const u=clinic+s*3.87+(j%9-4)*.455,v=.571+Math.floor(j/9)*.54,h=.097+random()*.157;
+    solid(leaf,u,1.101,v,.223+random()*.155,h,.258,j%3?0x9aa575:0x778967,shrub,[random(),random(),.56,.479]);
+  }
+  // The white rail and brick retaining wall continue in front of the
+  // western tower. Stop just short of the side stair at the landing.
+  const west=-45.79,east=left-sideRun-.09;
+  for(let j=0;j<18;j++){
+    const a=west+(east-west)*j/18,b=west+(east-west)*(j+1)/18;
+    const u=(a+b)/2,v=.974,h=grade(u,v)+.618;
+    box(u,h-.538,v,b-a+.018,1.029,.352,0x804535,brick);
+    box(u,h,v,b-a+.019,.097,.427,0xa08068);
+    lettering(3,u,h+.503,v,b-a,.928,pale);
+    for(const y of [.118,.918])rod(a,h+y,v,b,h+y,v,.035,pale);
+    box(a,h+.509,v,.063,1.028,.062,pale);
+    block(u,v,b-a,.39,h+1.014,h-1.1);
+  }
+  box(.72,2.357,-3.097,1.915,1.371,.095,0x6c7476);
+  for(let j=0;j<3;j++){
+    box(.126+j*.589,2.364,-3.041,.534,1.18,.051,0xe4e1d6);
+    box(.126+j*.589,2.811,-3.008,.503,.141,.019,navy);
+  }
   // Low concrete bollards on the School side, west of the staircase.
   for(let i=0;i<8;i++){
     const x=23.96+1.75*i,y=grade(x,.42);
-    wall(x,y+.312,.42,.506,.76,.57,sand);
-    box(x,y+.71,.42,.515,.049,.59,0x595c5e);
+    wall(x,y+.312,.42,.426,.749,.465,0x918b7c);
+    box(x,y+.687,.42,.425,.038,.466,0x716f66);
     block(x,.42,.508,.59,y+.73);
   }
 

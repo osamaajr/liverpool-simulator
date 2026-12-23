@@ -6,6 +6,7 @@ import {exterior,line} from './exterior.js';
 import {atlas,surfaces} from './surfaces.js';
 import {campusArt} from './campus-art.js';
 import {cedarEntrance} from './cedar-entrance.js';
+import {railDepth} from './pembroke-plan.js';
 import {cedarArt} from './cedar-art.js';
 
 export const ids=['w42737371','w68096446'];
@@ -68,22 +69,6 @@ function artwork(T){
     word('School of',16,226,32,259);word('Medical',16,260,32,259);word('Education',16,294,32,259);
     word('360',16,372,24,95);
   });
-  art.banners=pick(2,i=>tile(1150+i*144,1092,137,401,(w,h)=>{
-    rect(0,0,w,h,i?'#b52968':'#192956');
-    if(!i){
-      // Recolour the mark only, keeping its transparent outlines.
-      const brand=surfaces(T).canvas(390,106);
-      brand.drawImage(base.decals.map.image,0,0,1160,303,0,0,390,106);
-      brand.globalCompositeOperation='source-in';brand.fillStyle='white';brand.fillRect(0,0,390,106);
-      a.translate(w,0);a.rotate(pi/2);a.drawImage(brand.canvas,12,19,378,99);
-    }else{
-      a.strokeStyle='#f4c0cf';a.lineWidth=2;
-      for(let k=0;k<12;k++){
-        a.beginPath();a.arc(50+k*6,102+k*11,50+k*6,0,2*pi);a.stroke();
-      }
-      rect(0,260,137,94,'#eeeeea');logo(8,292,122);
-    }
-  }));
   art.arch=tile(1446,1092,164,405,(w,h)=>{
     const arch=(x,y,r,c)=>{
       a.fillStyle=c;a.beginPath();a.arc(x,y,r,pi,2*pi);
@@ -93,10 +78,6 @@ function artwork(T){
     rect(38,136,88,252,'#43515c');
     for(const x of [39,81,125])rect(x,138,4,252,'#c6bbb2');
     for(let y=139;y<h;y+=55)rect(39,y,88,5,'#d5c7bd');
-  });
-  art.fence=tile(1620,1092,423,399,(w,h)=>{
-    for(let i=0;i<16;i++)rect(i*w/16+11,0,5,h,'#192229');
-    for(const y of [41,363])rect(0,y,w,8,'#212328');
   });
   reflectPanes(decals, [[0,0,2048,1084]]);
   return {...surfaces(T),decals,art};
@@ -168,7 +149,7 @@ export default function medicine(T,data,buildings,heightAt){
 function cedarHouse(T,district,rec){
   const {m,mat,tile,wall,at,ground,apron}=district;
   const signs=cedarArt(T);
-  const {box,face,post,solid,obstacle,slab,matrix,label}=m;
+  const {box,face,post,solid,obstacle,slab,matrix,rod,overhang}=m;
   const {art}=mat,r=rec.rings[0];
   // Two short returns face Pembroke Place. A lower, saw-toothed infill
   // occupies the courtyard behind them. The new glass stair faces Ashton.
@@ -180,7 +161,10 @@ function cedarHouse(T,district,rec){
   slab(outer,base+H,H+3.6,0x765046);
   slab(outer,base+H+.017,.045,lead);
   function sash(x,y,w,h,trim=false){
+    box(x,y,.114,w+.114,h+.121,.041,0x4a3531);
     face(x,y,.146,w,h,tile(art.sash));
+    overhang(x,y+h/2,.151,w,.23);
+    if(!trim)box(x,y+h/2+.128,.143,w+.291,.227,.107,0x985744);
     if(trim){
       for(const s of [-1,1])box(x+s*(w/2+.078),y,.15,.162,h+.12,.12,ivory);
       box(x,y+h/2+.071,.152,w+.372,.19,.16,ivory);
@@ -191,10 +175,10 @@ function cedarHouse(T,district,rec){
   for(let i=0;i<outer.length;i++){
     const frame=line(outer[(i+1)%outer.length],outer[i]),w=frame.len,x=w/2;
     at(frame,base);
-    wall(x,(H-3.5)/2,.049,w+.035,H+3.5,.105);
+    wall(x,(H-3.5)/2,.049,w+.035,H+3.5,.105,0x945c4b);
     if(w<5)continue;
     const front=i===3,side=i===6||i===0,corner=i===1||i===5;
-    const n=front?8:corner?2:Math.max(2,Math.round(w/3.21));
+    const n=front?9:corner?2:Math.max(2,Math.round(w/3.21));
     const sill=4.24;
     for(const y of [-.17,sill,7.48,10.72,13.96,17.19,17.42,20.61]){
       const stoneBand=y<=sill||y>=17.19;
@@ -202,6 +186,16 @@ function cedarHouse(T,district,rec){
     }
     box(x,17.24,.233,w+.26,.106,.298,ivory);
     if(i<=6)for(let j=.33;j<w;j+=.84)box(j,16.997,.187,.248,.441,.29,stone);
+    if(front||corner||side){
+      for(const u of (front?[.36,w*.329,w*.66,w-.34]:side?[.51,Math.min(w-1.1,11.68),w-.59]:[.22,w-.22])){
+        rod(u,-1.2,.298,u,17.041,.298,.058,iron);
+        for(let j=0;j<6;j++)box(u,1.04+j*3.1,.293,.152,.079,.152,0x323232);
+        box(u,16.746,.309,.272,.393,.292,iron);
+      }
+      box(x,17.568,.157,w+.34,.087,.363,0x61594d);
+      overhang(x,16.96,.202,w,.59);
+      box(x,-.62,.11,w,.174,.21,stone);
+    }
     if(corner||side)for(const u of [.38,w-.38]){
       for(let j=0;j<6;j++)box(u,.23+j*.716,.18,j%2?.91:.72,.345,.166,ivory);
       box(u,10.71,.12,.188,12.73,.103,terra);
@@ -209,58 +203,103 @@ function cedarHouse(T,district,rec){
     for(let j=0;j<n;j++){
       const x=corner?w/2+(j-.5)*2.35:(j+.5)*w/n;
       if(side&&Math.abs(x-(i===6?6.61:21))<2.52)continue;
-      if(!front||j<2||j>5)sash(x,1.981,Math.min(1.438,w/n*.63),2.89,corner||side||front);
+      if(!front)sash(x,1.981,Math.min(1.438,w/n*.63),2.89,corner||side||front);
+      if(corner||side){
+        face(x,-1.114,.12,1.2,.761,tile(art.sash),0x968d81);
+        box(x,-.707,.144,1.397,.13,.174,ivory);
+      }
       for(let k=0;k<5;k++)sash(x,k===4?18.925:5.934+3.24*k,corner?1.487:1.224,k===4?1.767:2.19);
     }
     if(corner){
       for(const s of [-1,1])box(x+2.21*s,10.72,.12,.238,12.88,.133,terra);
-      box(x,10.73,.121,.409,12.88,.14,terra);
+      for(let j=0;j<4;j++){
+        for(const k of [-1,0,1]){
+          const u=x+k*2.151;
+          for(let q=0;q<7;q++)box(u,4.64+j*3.24+q*.424,.155,q%2?.28:.398,.389,.132,0xae6950);
+        }
+      }
+      for(const k of [-1,1]){
+        const u=x+k*1.175;
+        box(u,3.74,.237,1.89,.24,.19,stone);
+        for(const d of [-1,1]){
+          m.piece(u+d*.457,3.838,.262,.972,.141,.186,ivory,-d*.217);
+          for(let j=0;j<4;j++)box(u+.836*d,1.05+j*.71,.168,.32,.36,.231,stone);
+        }
+        box(u,3.74,.323,.284,.41,.216,ivory);
+      }
     }
     if(!front)continue;
-    // The old arched portico and iron front railings are still visible
-    // from the dental hospital across Pembroke Place.
-    wall(x,1.48,1.654,w,6.64,3.222);
-    for(const [y,h] of [[-.09,.26],[3.96,.188],[4.72,.22]])box(x,y,3.274,w+.2,h,.438,stone);
-    const street=ground(frame,x,6.58)-base;
+    // Former nurses' entrance. The porch is only one storey high and
+    // the doorway sits below the datum of the modern Ashton Street lobby.
+    const street=ground(frame,x,railDepth)-base,level=street+7*.166;
+    wall(x,1.48,1.624,w,6.64,3.221,0x8d5748);
+    for(const [y,h] of [[-.18,.235],[3.84,.187],[4.62,.206]]){
+      const gap=y<0?2.49:0;
+      for(const s of [-1,1]){
+        const u=x+s*(w+gap)/4;
+        box(u,y,3.237,(w-gap)/2+.027,h,.421,stone);
+        overhang(u,y-h*.5,3.239,(w-gap)/2,.264);
+      }
+    }
     for(const s of [-1,1]){
       for(let j=0;j<2;j++){
-        const u=x+s*(3.69+2*j);
-        face(u,1.931,3.293,1.29,2.89,tile(art.sash));
-        for(const k of [-1,1])box(u+k*.717,1.93,3.34,.111,3.044,.242,stone);
-        box(u,3.424,3.36,1.67,.207,.237,ivory);
+        const u=x+s*(3.95+2.781*j);
+        face(u,1.653,3.252,1.5,2.824,tile(art.sash));
+        for(const k of [-1,1])box(u+k*.826,1.62,3.29,.172,3.066,.216,stone);
+        box(u,3.115,3.29,1.939,.186,.269,ivory);
+        box(u,3.164,3.391,.274,.326,.177,ivory);
+        box(u,.189,3.318,1.921,.182,.32,stone);
+        face(u,-1.04,3.249,1.275,.815,tile(art.sash),0x786a65);
       }
-      post(x+1.344*s,1.931,3.658,.252,3.984,ivory);
-      for(const y of [.1,3.63,3.85])box(x+1.344*s,y,3.625,.686,.185,.683,stone);
-    }
-    box(x,1.33,3.307,2.238,2.661,.077,navy);
-    solid(new T.CircleGeometry(1,12,0,pi),x,2.554,3.354,1.115,1.169,1,iron);
-    box(x,2.518,3.433,2.46,.129,.188,ivory);
-    box(x,4.296,3.645,3.886,.768,1.25,stone);
-    box(x,4.755,3.65,4.112,.181,1.444,ivory);
-    label('CEDAR HOUSE',x,4.322,4.298,2.968,.379,0x665548);
-    const count=Math.max(2,Math.round(-street/.16));
-    const lip=4.318+count*.31;
-    apron(frame,base,x-1.5,x+1.5,3.204,4.318,.013);
-    for(let j=0;j<count;j++){
-      const z=4.318+.31*j;
-      apron(frame,base,x-1.5,x+1.5,z,z+.31,street*j/count+.008);
-    }
-    for(const s of [-1,1]){
-      const len=21.36;
-      for(let j=0;j<10;j++){
-        const u=x+s*(1.54+(j+.5)*len/10),l=ground(frame,u,lip)-base;
-        face(u,l+.933,lip,len/10+.01,1.34,art.fence);
-        box(u,l-.123,lip-.02,len/10+.025,.812,.33,0x888279);
-        box(u+len/20,l+.918,lip,.055,1.488,.055,iron);
+      for(let j=0;j<6;j++)box(x+s*(w/2-.28),-.045+j*.703,3.27,.643,.341,.205,stone);
+      const u=x+1.589*s;
+      post(u,level+2.215,3.623,.204,4.43,ivory);
+      for(let j=0;j<14;j++){
+        const a=j*pi/7;
+        rod(u+.195*Math.sin(a),level+.219,3.623+.195*Math.cos(a),
+          u+.195*Math.sin(a),level+4.14,3.623+.195*Math.cos(a),.013,stone);
       }
-      obstacle(x+s*(1.54+len/2),lip,len,.33,base+street+1.71,base-3.6);
+      for(const y of [.108,4.154,4.318])box(u,y+level,3.612,.587,.154,.61,stone);
+      box(x+s*.574,level+1.42,3.267,1.121,2.842,.085,0x1e2027);
+      box(x+s*1.161,level+1.415,3.328,.143,2.841,.131,ivory);
+      for(const y of [.741,1.956])for(const q of [-1,1]){
+        box(x+s*.564+q*.249,level+y,3.318,.45,1.081,.038,0x303030);
+        box(x+s*.564+q*.249,level+y,3.348,.359,.987,.024,0x222529);
+      }
+      post(x+s*.124,level+1.197,3.418,.024,.3,0xc29a59);
+      box(x+s*.876,level+2.108,3.369,.268,.401,.015,navy);
     }
-    // The arrow on the north railings points back towards Ashton Street.
-    const railX=x-16.48;
-    const railY=ground(frame,railX,lip)-base+1.014;
-    box(railX,railY,lip+.031,2.53,1.341,.05,0x1e3479);
-    solid(new T.PlaneGeometry(),railX,railY,lip+.063,2.51,1.327,1,0xeeeeff,signs.print,signs.art.direction);
-    obstacle(x,1.73,w,3.44,base+4.85,base-3.6);
+    const spring=level+2.938;
+    solid(new T.CircleGeometry(1,24,0,pi),x,spring,3.283,1.131,1.134,1,0x213136);
+    solid(new T.TorusGeometry(1.146,.085,7,32,pi),x,spring,3.316,1,1,1,ivory);
+    for(let j=1;j<10;j++)rod(x,spring,3.31,x+1.091*Math.cos(j*pi/10),spring+1.091*Math.sin(j*pi/10),3.31,.018,0x625e51);
+    box(x,spring-.058,3.372,2.423,.209,.146,ivory);
+    box(x,spring+1.111,3.406,.312,.325,.166,stone);
+    box(x,level+4.74,3.487,4.252,.659,1.043,stone);
+    box(x,level+5.118,3.473,4.415,.164,1.271,ivory);
+    box(x,level+5.338,3.465,4.342,.268,1.162,0x888175);
+    overhang(x,level+4.411,3.422,3.989,.531);
+    const tread=.29,first=railDepth-7*tread;
+    apron(frame,base,x-1.463,x+1.463,3.201,first,level,level,level,level,0x958c7d);
+    for(let j=0;j<7;j++){
+      const z=first+tread*j,y=level-.166*j;
+      apron(frame,base,x-1.463,x+1.463,z,z+tread,y,y,y,y,0x938977);
+      box(x,y-.018,z+tread-.023,2.967,.042,.062,0xb1aa9c);
+    }
+    // Directions on the front railings and around the curved return.
+    function direction(){
+      box(0,1.15,.072,2.24,1.134,.045,navy);
+      solid(new T.PlaneGeometry(),0,1.15,.1,2.218,1.122,1,0xffffff,signs.print,signs.art.direction);
+    }
+    m.local(x-6.87,railDepth,0,()=>{
+      matrix.elements[13]=ground(frame,x-6.87,railDepth);
+      direction();
+    });
+    m.local(x-24.19,railDepth-2.89,-pi/2,()=>{
+      matrix.elements[13]=ground(frame,x-24.19,railDepth-2.89);
+      direction();
+    });
+    obstacle(x,1.58,w,3.229,base+4.84,base-3.6);
     box(x,H+1.43,-5.342,7.317,2.86,5.74,0x795e50);
     box(x,H+2.879,-5.342,7.49,.145,5.913,0x989593);
   }
@@ -317,18 +356,58 @@ function laboratory({m,mat,wall,tile},a,b,H,rows,wide,sill=0,colour=0xb36951){
   }
 }
 
+// The long west face has paired lights within deep concrete frames.
+// Shadows under the projecting floor edges stay visible from the street.
+function sherringtonFront({m,mat,wall,tile},a,b,H){
+  const {box,face,overhang,rod}=m;
+  const n=18,pitch=(b-a)/n,mid=(a+b)/2,sill=3.51,top=H-.97,dy=(top-sill)/4;
+  wall(mid,(H-1.7)/2,.025,b-a,H+1.7,.081,0x995341);
+  box(mid,H,.128,b-a+.2,.195,.36,ivory);
+  for(let i=0;i<=4;i++){
+    const level=sill+i*dy;
+    box(mid,level,.174,b-a+.08,.353,.392,ivory);
+    box(mid,level-.173,.214,b-a,.037,.293,0x948e82);
+    if(i)overhang(mid,level-.165,.133,b-a,.41);
+  }
+  for(let j=0;j<=n;j++){
+    const x=a+j*pitch;
+    box(x,(top+sill)/2,.183,j%2?.24:.347,top-sill,.331,j%2?stone:ivory);
+    if(j===n)break;
+    const u=x+pitch/2;
+    box(u,H-.475,.071,pitch-.47,.437,.034,0x69493d);
+    box(u,H-.475,.101,pitch-.68,.312,.034,lead);
+    for(let k=1;k<=3;k++)box(x+k*pitch/4,H-.475,.148,.056,.333,.083,stone);
+    for(let i=0;i<4;i++){
+      const lintel=sill+(i+1)*dy-.184,h=2.25,y=lintel-h/2;
+      box(u,y,.078,pitch-.32,h+.081,.054,0x373936);
+      for(const s of [-1,1])face(u+s*(pitch-.377)/4,y,.115,(pitch-.514)/2,h-.056,tile(mat.art.casement));
+      box(u,y,.176,.112,h,.163,steel);
+      box(u,lintel-h,.183,pitch-.33,.098,.258,0xc6bdb0);
+      box(u,lintel-h-.076,.114,pitch-.42,.055,.114,0x613d36);
+    }
+  }
+  for(const j of [2,8,14]){
+    const x=a+j*pitch-.272;
+    rod(x,.35,.369,x,top,.369,.058,0x686762);
+    for(let k=0;k<5;k++)box(x,sill+k*dy-.39,.366,.152,.089,.147,lead);
+  }
+}
+
 function medicalSchool(T,d,rec){
-  const {m,mat,ground,at,wall,doorway,apron}=d;
-  const {box,face,post,rod,matrix,slab,obstacle,local}=m;
+  const {m,mat,ground,at}=d;
+  const {box,face,matrix,slab,overhang}=m;
   const {art}=mat,r=rec.rings[0],front=line(r[26],r[25]),base=ground(front,0,0);
-  const H=19.47,L=front.len,landing=.98;
+  const H=19.47,L=front.len;
   const shell=[...r.slice(0,5),...r.slice(23)];
-  matrix.identity();slab(shell,base+H,H+1.25,0x875646);
+  matrix.identity();slab(shell,base+H,H-3.04,0x875646);
+  // Cut the lower storey back behind the shared entrance glazing.
+  slab([...shell.slice(0,-2),front.xy(12.92,0),front.xy(12.92,-2.16),
+    front.xy(0,-2.16),r[27]],base+3.05,4.3,0x875646);
   slab(shell,base+H+.015,.049,lead);
   for(const i of [2,3,23,24,26,27]){
     const side=line(r[(i+1)%r.length],r[i]);
     at(side,base);
-    laboratory(d,0,side.len,H,4,i===3,3.51);
+    laboratory(d,0,i===26?side.len-14.9:side.len,H,4,i===3,3.51);
   }
   at(front,base);
   // North end of the spine. The tall stair glazing wraps the stone
@@ -345,69 +424,49 @@ function medicalSchool(T,d,rec){
     for(let j=0;j<=divisions;j++)box(x+w/2,4.06+j*dy,.189,w,.114,.115,bronze);
     for(let i=0;i<=n;i++)box(x+dx*i,(h+4.06)/2,.188,.094,h-4.06,.124,bronze);
   }
-  box(tower/2,11.83,.063,tower,15.94,.164,stone);
-  stairGlass(.456,tower-.93,7,19.211,5);
+  box(tower/2,11.43,.063,tower,16.74,.164,stone);
+  stairGlass(.26,tower-.52,7,19.211,5);
   const end=line(r[27],r[26]);
   at(end,base);
   box(end.len-7.452,11.88,.054,14.9,16.03,.172,0xbeb9ad);
   stairGlass(end.len-11.52,6.01,4,18.83,5);
+  // Landings visible through the tall return, behind the bronze uprights.
+  for(let j=0;j<4;j++){
+    const x=end.len-8.515,y=4.06+j*2.954;
+    box(x,y+.65,.166,6.01,.12,.012,0x404247);
+    for(let k=0;k<2;k++){
+      const s=k?-1:1;
+      m.piece(x,y+1.46+k*1.48,.168,4.53,.135,.012,0x495257,s*.33);
+      m.piece(x,y+2.07+k*1.48,.166,4.53,.036,.01,0x394c55,s*.33);
+    }
+  }
   at(front,base);
   const breakAt=81.92;
-  laboratory(d,tower,breakAt,H,4,true,3.51);
+  sherringtonFront(d,tower,breakAt,H);
   laboratory(d,breakAt,L,H-.41,4,false,3.51,0x964f3c);
   box(breakAt,11.326,.246,.462,15.93,.358,0x864639);
   for(let i=0;i<19;i++){
     const x=tower+1.747+3.547*i;
     if(ground(front,x,0)-base<2.11)face(x,2.835,.119,1.07,.486,art.casement[i%8],0x82909b);
   }
-  box(10.06,3.783,1.197,20.164,.584,2.792,stone);
-  rod(-.063,3.78,2.6,20.179,3.78,2.6,.299,0xbfc3c1);
-  for(let j=0;j<12;j++)box(10.047,3.477,.129+j*.217,20.094,.057,.085,0xd7d6d1);
-  for(const x of [2.98,7.91,12.52,17.62]){
-    box(x,3.419,1.442,.36,.041,.354,0xffefb3);
-  }
-  // Banner pair seen from the approach past Cedar House.
-  for(const [j,x] of [1.28,4.18].entries()){
-    rod(x,4.04,2.234,x,9.776,2.234,.048,lead);
-    local(x,2.234,-.32,()=>face(.647,7.757,.01,1.287,3.907,art.banners[j]));
-  }
-  box(6.504,1.684,.04,12.95,3.51,.113,0xc7c5bb);
-  doorway(8.773,landing,.149,6.253,2.422,1.3,steel);
-  box(12.44,2.26,.152,.671,.463,.036,navy);
-  face(12.44,2.311,.178,.565,.091,art.text('Sherrington'));
-  face(12.44,2.175,.178,.58,.082,art.text('Medical School'));
-  for(let j=0;j<2;j++)face(3.411+j*1.399,2.209,.134,1.318,2.395,art.pane[4+j]);
-  for(let j=0;j<7;j++){
-    const x=.35*j;
-    apron(front,base,x,x+.35,0,2.69,.14*(j+1));
-    box(x+.023,.14*(j+1)+.011,1.35,.044,.019,2.54,0xaba18f);
-  }
-  const rampEnd=20.22;
-  apron(front,base,2.45,11.843,0,2.69,landing);
-  apron(front,base,11.843,rampEnd,0,2.69,landing,ground(front,rampEnd,0)-base+.034);
-  rod(.11,1.065,.209,2.422,1.979,.209,.041,navy);
-  for(const x of [.2,1.938])rod(x,1.029+x*.4,.091,x,1.029+x*.4,.246,.032,navy);
-  wall(5.977,.487,2.606,11.947,1.211,.239);
-  box(5.977,1.116,2.606,12.002,.074,.302,0x9d715e);
-  for(const y of [1.465,1.924])rod(0,y,2.67,11.927,y,2.67,.039,navy);
-  for(let j=0;j<=6;j++)box(j*1.982,1.492,2.67,.061,.92,.061,navy);
-  obstacle(5.973,2.627,11.948,.261,base+1.972,base-.2);
-  for(const x of [2.91,5.98,9.12,12.28,16.02,19.81]){
-    post(x,1.871,2.59,.085,3.623,navy);
-    obstacle(x,2.59,.174,.174,base+3.38,base-.117);
-  }
-  for(let j=0;j<8;j++){
-    const x=21.05+j*1.164,y=ground(front,x,1.369)-base;
-    rod(x,y+.132,.388,x,y+.773,.388,.039,steel);
-    rod(x,y+.773,.388,x,y+.773,2.06,.039,steel);
-    rod(x,y+.773,2.06,x,y-.08,2.06,.039,steel);
-    obstacle(x,1.155,.079,1.697,base+y+.823,base+y-.201);
-  }
+  overhang(6.46,4.045,.20,12.92,.56);
   // Long skylights on the Ashton spine are interrupted by the roof plant.
   for(const [a,b] of [[20,59],[65,80]]){
-    box((a+b)/2,H+.257,-6.527,b-a,.5,9.165,0x7b9195);
-    for(let j=a;j<b;j+=3)box(j,H+.551,-6.527,.169,.205,9.267,steel);
+    box((a+b)/2,H+.195,-6.527,b-a+.26,.367,9.448,0x414649);
+    for(let j=a;j<b;j+=3){
+      for(const s of [-1,1])box(j+1.5,H+.44,-6.527+s*2.29,3,.146,4.58,
+        (j+s)%4===0?0x789296:0x8ba0a4);
+    }
+    for(let j=a;j<=b;j+=3)box(j,H+.551,-6.527,.169,.205,9.267,steel);
     for(const z of [-11.12,-6.527,-1.94])box((a+b)/2,H+.594,z,b-a,.141,.139,steel);
+  }
+  for(const z of [-1.33,-11.71])box(49.72,H+.13,z,62.68,.235,.153,0xa8a8a1);
+  for(const z of [-4.25,-8.81]){
+    box(62,H+.31,z,4.3,.596,2.51,lead);
+    box(62,H+.965,z,3.67,.971,2.12,0x8c9089);
+    box(62,H+1.483,z,3.89,.097,2.31,steel);
+    for(let k=0;k<5;k++)box(62,H+.669+k*.152,z+1.06,3.45,.072,.084,lead);
+    box(62,H+.43,z+1.74,1.17,.64,1.39,steel);
   }
   // The narrower southern end sits beside the Harold Cohen car-park steps.
   at(line(r[25],r[24]),base);

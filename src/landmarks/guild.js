@@ -642,31 +642,55 @@ export default function guild(T,buildings){
     box(29.96,3.45,-7.96,28.9,.21,16.06,0x51565a);
     for(let j=0;j<21;j++)box(15.56+j*1.44,4,-.44,.051,.89,.057,iron);
     for(const y of [3.85,4.4])box(29.95,y,-.44,28.87,.047,.066,iron);
-    // A strip of glazing at the high edge of the Courtyard clerestory.
-    box(30.85,10.17,-14.94,18.03,7.47,.32,0x344552);
-    for(let j=0;j<28;j++){
-      const x=22.17+j*.644;
-      face(x,10.38,-14.76,.58,6.91,art.glass,0xacbcc4);
-      box(x-.322,10.38,-14.7,.061,7.12,.18,iron);
+    // A setback clerestory and the pale horizontal bands of the office
+    // return sit behind the shop parapet. Keep the low roof in front clear.
+    box(30.85,11.91,-15.69,18.03,3.54,.78,0x344552);
+    for(let j=0;j<18;j++){
+      const x=22.35+j;
+      face(x,11.86,-15.27,.969,3.22,art.glass,0xadc3d0);
+      box(x-.5,11.86,-15.22,.055,3.48,.167,iron);
     }
-    for(const y of [6.9,9.24,11.58,13.92])box(30.85,y,-14.68,18.11,.072,.2,iron);
-    box(30.85,13.93,-15.46,18.12,.13,1.69,steel);
-    // The Sphinx has a dark brick gable rising towards 502.
-    const w=west.len-pub.start;
+    for(const y of [10.18,12.99,13.57])box(30.85,y,-15.19,18.11,.072,.169,steel);
+    box(30.85,13.68,-15.73,18.12,.13,1.56,steel);
+    for(const y of [7.91,11.52]){
+      box(10.83,y,-15.37,21.52,2.28,.57,0xd6cbbb);
+      for(let i=0;i<17;i++){
+        const x=.82+i*1.247;
+        face(x,y,-15.06,1.073,1.898,art.glass,0xc8d5d9);
+        box(x+.54,y,-15.04,.039,1.92,.051,steel);
+        if(i%3===2)box(x,y+.551,-15.03,1.1,.037,.053,steel);
+      }
+    }
+    // The return above the shop roof reflects the sky through the
+    // first-floor windows. The flag logo is on the edge of the brick.
+    local(pub.start-.086,-1.32,-pi/2,()=>{
+      for(let j=0;j<8;j++){
+        const u=-.75-1.51*j;
+        face(u,5.766,.018,1.491,3.51,art.glass,0xbacada);
+        box(u+.754,5.77,.062,.052,3.54,.122,iron);
+      }
+      for(const y of [4.04,6.41,7.53])box(-6.036,y,.068,12.18,.068,.131,steel);
+    });
+    // Dark mottled brick with folded silver flashing on the rising edge.
+    const w=west.len-pub.start,pubBrick=0x634d48;
     profile([[pub.start,3.5],[west.len,3.5],[west.len,12.02],[pub.start,8.6]],-22,20.91,0x4c4140);
     for(const [x,h] of [[pub.start,8.59],[west.len,12.01]]){
-      box(x,(3.5+h)/2,-11.53,.117,h-3.5,20.96,soot,brick);
+      box(x,(3.5+h)/2,-11.53,.117,h-3.5,20.96,pubBrick,brick);
       box(x,h,-11.53,.177,.157,21.16,steel);
     }
     for(let j=0;j<16;j++){
       const x=pub.start+(j+.5)*w/16,top=8.6+3.42*(j+.5)/16;
-      box(x,(top+3.52)/2,-1.05,w/16+.01,top-3.52,.21,soot,brick);
+      box(x,(top+3.52)/2,-1.05,w/16+.01,top-3.52,.21,pubBrick,brick);
     }
-    piece(pub.start+w/2,10.229,-.975,Math.hypot(w,3.42)+.12,.217,.165,soot,Math.atan2(3.42,w));
+    piece(pub.start+w/2,10.229,-.975,Math.hypot(w,3.42)+.12,.217,.165,pubBrick,Math.atan2(3.42,w));
     piece(pub.start+w/2,10.32,-11.52,Math.hypot(w,3.42)+.12,.149,21.38,0x7d7b79,Math.atan2(3.42,w));
+    for(const [x,h] of [[pub.start,8.59],[west.len,12.01]])
+      box(x,(h+3.57)/2,-.92,.174,h-3.54,.238,0xc6c5bf);
+    box(pub.start+w/2,3.711,-.905,w,.18,.23,0xc6c5bf);
+    box(44.713,7.24,-.875,.092,2.035,.172,ivory);
     for(const [j,s] of ['Liverpool','Guild of','Students'].entries()){
-      const width=[1.65,1.39,1.5][j],x=45.17+width/2,y=8.06-j*.396;
-      box(x,y,-.902,width,.375,.12,cream);
+      const width=[1.65,1.39,1.5][j],x=44.72+width/2,y=8.06-j*.396;
+      box(x,y,-.902,width,.375,.12,ivory);
       face(x,y,-.827,width-.1,.336,art.text(s),iron);
     }
     span(west.xy(pub.start,-22),Q,13.53,8.55);

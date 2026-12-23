@@ -4,8 +4,7 @@ export function bicycle(T,{solid,rod,box}){
   const pi=Math.PI,steel=0x616f78,black=0x21282c,silver=0xbcc2bf;
   const tyre=new T.TorusGeometry(.319,.024,5,24);
   const rim=new T.TorusGeometry(.292,.012,4,24);
-  return function cycle(){
-    const paint=cycleGreen;
+  return function cycle(paint=cycleGreen){
     for(const s of [-1,1]){
       const x=s*.533;
       solid(tyre,x,.365,0,1,1,1,black);

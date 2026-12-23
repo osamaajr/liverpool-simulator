@@ -6,7 +6,7 @@ const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
 export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar }) {
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
-  const st = { flying:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
+  const st = { flying:false, firstPerson:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
@@ -131,6 +131,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   },{passive:false});
   addEventListener('keydown', e => {
     if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(e.code==='KeyC' && !st.flying && !current && !e.repeat){
+      st.firstPerson=!st.firstPerson;
+      if(st.firstPerson)st.camPitch=0;
+      return;
+    }
     if(e.code==='KeyE' && !st.flying && (e.repeat || interact()))return;
     if (e.code === 'Space') {
       e.preventDefault();
@@ -157,7 +162,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
 
   // ---- collision: push the circle out of nearby footprint edges (only below the roof)
   // Leave room for projecting sills beyond the OSM wall footprint.
-  const margins = {w182089737:.66,w193390738:.055,w264210365:.54,w264213451:.45,w264212444:.4};
+  const margins = {w182089737:.255,w193390738:.055,w264210365:.54,w264213451:.45,w264212444:.4};
   const neighbours = new Set();
   const offsets=[[1.1,1.1],[-1.1,1.1],[1.1,-1.1],[-1.1,-1.1]];
   function near(x,z){
@@ -290,6 +295,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   }
 
   function follow(dt,moved){
+    const fov = (camera.aspect < 1 ? 75 : 62) + (st.sprint && moved > 0 ? 4 : 0);
+    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
+    if(st.firstPerson && !current){
+      camera.position.set(pos.x,pos.y+1.65,pos.z);
+      camera.rotation.set(st.camPitch,st.camYaw,0,'YXZ');
+      rig.visible=false;
+      return;
+    }
     // camera: orbit the pivot, pull in when blocked
     // Cap the shoulder drop on elevated plazas so the lens stays above the paving.
     const pivotY = current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(pos.y,0)*.32);
@@ -312,8 +325,6 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
       camera.position.y=Math.max(camera.position.y,pivotY+.48,heightAt(camera.position.x,camera.position.z,pos.y)+.22);
       camera.lookAt(camera.position.clone().sub(dir));
     }else camera.lookAt(pivot);
-    const fov = (camera.aspect < 1 ? 75 : 62) + (st.sprint && moved > 0 ? 4 : 0);
-    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   }
 
   return {

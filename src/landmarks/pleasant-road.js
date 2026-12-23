@@ -19,6 +19,9 @@ const knots=[
 export function roadPoint(d,offset=0){
   if(d<=knots[0].d)return north.xy(d-start,offset);
   if(d>=knots.at(-1).d)return south.xy(d,offset);
+  return interpolate(knots,d,offset);
+}
+function interpolate(knots,d,offset){
   const i=knots.findIndex(k=>k.d>=d),a=knots[i-1],b=knots[i];
   const span=b.d-a.d,t=(d-a.d)/span,s=1-t;
   const blend=t*t*(3-2*t),rate=6*t*s/span;
@@ -46,4 +49,50 @@ export function pleasantPath(path){
   const points=path.p.slice(0,split);
   for(let d=knots.at(-1).d;d>=knots[0].d;d-=2)points.push(...roadPoint(d));
   return {...path,p:[...points,...street[0]]};
+}
+
+// OSM way 4088224 continues from Hart to the Oxford Street junction.
+// Keep service entrances on their surveyed chainages. Bisect each turn
+// so the kerbs, slabs and gutters use a common normal at every join.
+const lower=[[16,148],[-9.9,191.3],[-30.6,221.5],[-51.7,257],[-68.3,280.2],
+  [-78.87,291.83],[-92.6,306.5],[-97.2,317.6],[-99.9,336.6]];
+const angles=lower.slice(1).map((p,i)=>line(lower[i],p).angle);
+const chain=[end];
+for(let i=1;i<lower.length;i++)chain.push(chain[i-1]+line(lower[i-1],lower[i]).len);
+export const oxford=chain.at(-1);
+export const entrances=[
+  {d:chain[1],side:-1,width:11.8,drive:'service',to:[1.9,196.3]},
+  {d:chain[2],side:-1,width:11.8,drive:'visitor',to:[-20,226.8]},
+  {d:119.7,side:1,width:3.5,site:'house'},
+  {d:chain[3],side:1,width:9.6,site:'cathedral',to:[-56.76,253.56]}
+];
+const lowerKnots=lower.map((p,i)=>tangent(chain[i],p,i===0?south.angle:
+  i===lower.length-1?angles.at(-1):(angles[i-1]+angles[i])/2));
+export function streetPoint(d,r=0){
+  if(d<=end)return roadPoint(d,r);
+  const last=lowerKnots.at(-1);
+  if(d>=oxford)return [last.x+(d-oxford)*last.u-r*last.v,last.z+(d-oxford)*last.v+r*last.u];
+  return interpolate(lowerKnots,d,r);
+}
+export const eastFlare=d=>busExtra(d)*Math.min(1,Math.max(0,(end+9-d)/9));
+
+export function kerbRuns(side){
+  let a=side<0?start+10.68:start+4.32;
+  const runs=[];
+  if(side>0){runs.push([a,42.4]);a=48.5}
+  for(const entry of entrances)if(entry.side===side){
+    runs.push([a,entry.d-entry.width/2]);
+    a=entry.d+entry.width/2;
+  }
+  runs.push([a,oxford-4.16]);
+  return runs;
+}
+
+export function visitorAisle(path){
+  // OSM w42730894. Simplification collapsed the closed parking aisle
+  // to its repeated start point. Keep the loop clear of generated bays.
+  const [x,z,u,v]=path.p;
+  if(path.k==='road'&&x===-11.9&&z===229.6&&u===x&&v===z)
+    return {...path,p:[x,z,-10.93,225.05,18.69,226.9,17.72,242.4,-11.92,240.56,x,z]};
+  return path;
 }
