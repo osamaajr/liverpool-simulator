@@ -49,6 +49,10 @@ try {
     return window.toolkit && !document.querySelector('#play').disabled;
   });
   await page.evaluate(() => window.toolkit.renderer.setAnimationLoop(null));
+  // Keep the full UI viewport and route coverage on software-rendered CI runners.
+  if (process.env.CI) {
+    await page.evaluate(() => window.toolkit.renderer.setPixelRatio(0.25));
+  }
   await page.click('#play');
   async function openAtlas(){
     await page.keyboard.press('m');
@@ -61,6 +65,7 @@ try {
   await page.keyboard.press('Enter');
 
   async function checkLocation(x, z, radius = 0) {
+    if (process.env.CI) console.log('Checking map arrival', x, z);
     const state = await page.evaluate(() => {
       const {player, renderer, step} = window.toolkit;
       const arrival = player.pos.toArray();
