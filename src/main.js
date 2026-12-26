@@ -1,3 +1,4 @@
+import {hartPaving} from './landmarks/hart-plan.js';
 import {brownlowTrees} from './landmarks/brownlow-street-plan.js';
 import {courtPlanting} from './landmarks/engineering-plan.js';
 import {oxfordLevel,plazaTrees} from './landmarks/oxford-plan.js';
@@ -100,7 +101,7 @@ async function start(){
   };
   resize();addEventListener('resize',resize);
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
-  const ground=paintGround({...data,areas:[...data.areas,...southPaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
+  const ground=paintGround({...data,areas:[...data.areas,...southPaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,...hartPaving,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
   const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,field);
   const ids=['w44722593','w1509755885','w1509755886','w1509755888','w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264212452','w264213449','w264213450',

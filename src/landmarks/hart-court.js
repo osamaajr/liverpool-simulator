@@ -3,54 +3,90 @@ import {line} from './exterior.js';
 import {hart} from './mount-pleasant.js';
 import {vehicle} from '../parking.js';
 import {streetPoint as roadPoint} from './pleasant-road.js';
-import {surface} from '../garden.js';
+import {hartGarden} from './hart-garden.js';
+import {bays,bayWidth,bayDepth,rowFront,rowBack,hatches,transfer,gate} from './hart-plan.js';
 
-// Front row stations face the building across the service lane. The
-// accessible bays are 2.50 × 4.50 m, with the transfer strips shared.
-const bays=[5.08,7.62,10.16,14.11,17.71,21.31];
-const gate=[13.62,126.05];
 export const hartTrees=[-18,135.2,-24.2,132.1,-28.8,127.7,-19.8,148.7,
   -13.5,153.3,-10.2,158.9,-6.4,154.23,-3.1,156.11,-32.2,167.4,-52.4,181.8,-57.3,194.2];
 
+// Flush ground markings, including the diagonal accessible-bay hatches.
+export function stripe(m,x,z,u,v,width,colour){
+  const len=Math.hypot(u-x,v-z);
+  if(len<.001)return;
+  m.local((x+u)/2,(z+v)/2,Math.atan2(z-v,u-x),()=>{
+    m.box(0,.053,0,len,.007,width,colour);
+  });
+}
+
 export function hartCourt(T,m,materials){
-  const {orient,local,box,post,rod,obstacle,finish,solid,slab}=m;
-  const {paint,brick}=materials;
+  const {orient,local,box,post,rod,obstacle,finish}=m;
+  const {paint}=materials;
   const ivory=0xe7e4ce,gold=0xe9bf44,charcoal=0x323639,steel=0xadb5b5,pi=Math.PI;
+  hartGarden(T,m,materials);
   orient(hart);
-  slab([[3.26,5.44],[25.85,5.44],[27.6,10],[24.12,16.72],[3.26,16.72]],.043,.07,0x676862);
+  const middle=(rowFront+rowBack)/2;
   const cars=[];
   for(const [i,x] of bays.entries()){
-    const disabled=i>=3,w=disabled?2.5:2.54,colour=disabled?gold:ivory;
+    const disabled=i>=3,w=bayWidth,colour=disabled?gold:ivory;
     for(const s of [-1,1]){
       if(i>0&&!disabled&&s<0)continue;
-      box(x+s*w/2,.05,14.01,.068,.009,4.5,colour);
+      box(x+s*w/2,.05,middle,.068,.009,bayDepth,colour);
     }
-    box(x,.05,16.26,w,.009,.068,colour);
-    if(disabled)local(x,13.14,0,()=>{
+    box(x,.05,rowBack,w,.009,.068,colour);
+    if(disabled)local(x,rowFront+1.61,0,()=>{
       // Painted wheelchair stencil on the lane side.
       for(let k=0;k<12;k++){
         const a=k*.39,b=a+.39;
-        rod(.19+.41*Math.cos(a),.062,.17+.41*Math.sin(a),
-          .19+.41*Math.cos(b),.062,.17+.41*Math.sin(b),.032,gold);
+        stripe(m,.19+.41*Math.cos(a),.17+.41*Math.sin(a),
+          .19+.41*Math.cos(b),.17+.41*Math.sin(b),.065,gold);
       }
       post(.01,.056,-.49,.112,.009,gold);
       for(const [a,b,c,d] of [[.01,-.34,.12,.1],[.12,.1,-.3,.1],[-.3,.1,-.51,.53],[-.51,.53,-.63,.48],[.05,-.1,-.21,-.1]])
-        rod(a,.062,b,c,.062,d,.034,gold);
+        stripe(m,a,b,c,d,.071,gold);
     });
-    if(i===0||i===2||i===3)local(x,14.01,i===2?-pi/2:pi/2,()=>{
+    if(i<3)local(x,middle,i===2?-pi/2:pi/2,()=>{
       const car=vehicle(T,paint,[0x455465,0xe5e6dd,0x9b9ca3][cars.length],i%3);
       cars.push(car.translate(0,.044,0).applyMatrix4(m.matrix));
-      obstacle(0,0,i===2?4.47:3.95,1.84,1.68);
+      obstacle(0,0,i===0?3.95:4.47,1.84,1.68);
     });
   }
   const parked=new T.Mesh(mergeGeometries(cars),paint);
   parked.name='Hart · staff parking';
   parked.userData.limit=140;
   m.root.add(parked);
-  for(const x of [12.31,15.91,19.51,23.11]){
-    for(let j=0;j<7;j++)rod(x-.5,.058,11.81+j*.58,x+.5,.058,12.56+j*.58,.031,gold);
-    for(const s of [-1,1])box(x+s*.55,.05,14.01,.068,.009,4.5,gold);
+  for(const start of hatches){
+    for(let j=0;j<6;j++){
+      const z=rowFront+.077+j*.61;
+      stripe(m,start+.063,z,start+transfer-.063,z+1.27,.064,gold);
+    }
+    for(const z of [rowFront,rowBack])box(start+transfer/2,.053,z,transfer,.01,.071,gold);
   }
+  box(hatches[0],.054,middle,.067,.01,bayDepth,gold);
+  box(hatches.at(-1)+transfer,.054,middle,.067,.01,bayDepth,gold);
+  // Parking signs face drivers entering the staff court.
+  for(const x of bays.slice(3))local(x,rowBack+.65,pi,()=>{
+    post(0,.856,0,.034,1.61,steel);
+    box(0,1.504,0,.51,.642,.054,ivory);
+    box(0,1.538,.032,.46,.509,.029,0x205088);
+    // Draw the parking glyph in the same batch as the wheelchair.
+    box(-.15,1.554,.056,.029,.226,.014,ivory);
+    for(const y of [1.538,1.656])box(-.112,y,.056,.092,.026,.014,ivory);
+    for(let i=0;i<8;i++){
+      const a=(i-4)*pi/8,b=a+pi/8;
+      rod(-.071+.059*Math.cos(a),1.597+.059*Math.sin(a),.056,
+        -.071+.059*Math.cos(b),1.597+.059*Math.sin(b),.056,.014,ivory);
+    }
+    m.solid(new T.CircleGeometry(.024,10),.077,1.624,.057,1,1,1,ivory);
+    rod(.077,1.601,.059,.082,1.49,.059,.011,ivory);
+    rod(.082,1.49,.059,.147,1.49,.059,.011,ivory);
+    rod(.147,1.49,.059,.18,1.417,.059,.011,ivory);
+    for(let j=0;j<10;j++){
+      const a=j*.5+.81,b=a+.5;
+      rod(.073+.066*Math.cos(a),1.457+.066*Math.sin(a),.059,
+        .073+.066*Math.cos(b),1.457+.066*Math.sin(b),.059,.009,ivory);
+    }
+    obstacle(0,0,.095,.095,1.84);
+  });
   // The mapped gate spans the 6.10 m driveway in streets.js. Align
   // its arm with the street and continue the two kerbs up to the pivot.
   orient(line(gate,roadPoint(45.45,0)));
@@ -74,45 +110,4 @@ export function hartCourt(T,m,materials){
     obstacle(x,z,.14,.14,1.1);
   }
   finish('Hart · permit bays, lift gate and return lane',165);
-
-  // Lawn and walk share their edges with the mapped drive and the
-  // diagonal route between the cathedral precinct and the bus stop.
-  const lawn=surface(true);
-  lawn.userData.uv=true;lawn.vertexColors=true;
-  function grass(points){
-    const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));
-    solid(new T.ShapeGeometry(shape).rotateX(-pi/2),0,.036,0,1,1,1,0xcad7ab,lawn);
-  }
-  m.matrix.identity();
-  grass([hart.xy(3.26,16.72),hart.xy(24.12,16.72),roadPoint(51.1,7.2),
-    roadPoint(72,7.2),[-12.42,142.54],[-10.59,136.25]]);
-  grass([[-36,111],[-31.3,104.6],[-12.43,134.22],[-15.51,144.3],
-    roadPoint(75.2,7.2),roadPoint(110,7.2),[-18.56,186.9],[-12.95,164.26],
-    [-23.78,160.23],[-28.31,173.46],[-40.35,169.72],[-52,165.4]]);
-  const walks=[roadPoint(72.65,7.8),[-13.9,143.4],[-11.1,133.6],[-30.2,103.2],[-39,100]];
-  for(let i=1;i<walks.length;i++){
-    const way=line(walks[i-1],walks[i]);
-    orient(way);
-    box(way.len/2,.016,0,way.len+1.7,.05+i*.001,2.56,0xb9ab93);
-    for(const s of [-1,1])box(way.len/2,.04,s*1.24,way.len,.038,.083,0xb8b1a1);
-  }
-  orient(hart);
-  box(13.69,.092,16.79,20.85,.122,.157,0xb1aba0);
-  for(let i=0;i<17;i++)box(3.65+i*1.22,.155,16.79,.016,.007,.159,0x736d66);
-  // Low capped boundary of the cathedral gardens, with a break for
-  // the path. The first bay folds back along the footpath.
-  for(const [a,b] of [[[-14.77,145.26],[-2.4,149.69]],[[-2.4,149.69],roadPoint(76.1,7.62)],
-      [roadPoint(76.1,7.62),roadPoint(108,7.62)],[[-14.77,145.26],[-32.6,139.32]]]){
-    const f=line(a,b);
-    orient(f);
-    box(f.len/2,.253,0,f.len+.08,.5,.326,0x966f59,brick);
-    box(f.len/2,.552,0,f.len+.11,.097,.401,0xc5baa7);
-    obstacle(f.len/2,0,f.len,.39,1.36);
-    const n=Math.ceil(f.len/2.4);
-    for(let i=0;i<n;i++)post(f.len*i/n,.96,0,.038,.82,charcoal);
-    for(const h of [.759,1.33])box(f.len/2,h,0,f.len,.041,.039,charcoal);
-    const pickets=Math.round(f.len/.154);
-    for(let i=0;i<pickets;i++)box((i+.5)*f.len/pickets,1.04,0,.018,.64,.018,charcoal);
-  }
-  finish('Hart · cathedral verge and precinct walk',173);
 }

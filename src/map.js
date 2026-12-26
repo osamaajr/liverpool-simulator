@@ -1,3 +1,4 @@
+import {hartMap,route as cryptWalk} from './landmarks/hart-plan.js';
 import {at as brownlow,brownlowMap} from './landmarks/brownlow-street-plan.js';
 import {boilerMap} from './landmarks/boiler-plan.js';
 import {approach as engineeringLane,yard as brodieYard} from './landmarks/engineering-plan.js';
@@ -143,7 +144,9 @@ export const more=[
  ['Mount Pleasant',51,71,2.964,.12,'Mt Pleasant Brownlow Hill'],
  ['Foundation Building',51.55,87.45,1.161,.329,'Career Studio Sir Peter Rigby Centre for Enterprise'],
  ['Union Brew',...court.xy(8.1,5.22),court.angle-1.014,.14,'Cafe Liverpool Guild of Students'],
- ['Hart Building',16,130,.414,.153],['Electrical Engineering · East',158,41,-.13,.24,'236 Electronics Block B'],
+ ['Hart Building',16,130,.414,.153,'Mount Pleasant accessible parking'],
+ ['Hart · Crypt walk',...cryptWalk[0],1.23,.114,'Metropolitan Cathedral Foundation Building footpath'],
+ ['Electrical Engineering · East',158,41,-.13,.24,'236 Electronics Block B'],
  ['University Veterinary Practice',355,96,-1.62,.04],
  ['Cancer Research Centre',-49,-391,1.61,.28],['Liverpool Dental Hospital',-21,-235.26,-.116,.217,'Liverpool University Dental Hospital NHS Pembroke Place'],
  ['Jane Herdman Building',...brownlow(-162.4,1),1.54,.31,'Earth Ocean Ecological Sciences'],
@@ -294,7 +297,7 @@ function plan(data){
   polygon({rings:[villageSquare.flat()]},'#fffdf1');
   polygon({rings:[smithLawn.flat()]},'#88ad83');
   polygon({rings:[refuge.flat()]},'#aaa59a');
-  for(const [ring,col] of [...brownlowMap,...groveMap,...lennonMap,...beachMap,...pembrokeMap,...londonMap,...doverMap,...courtMap,...boilerMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
+  for(const [ring,col] of [...brownlowMap,...groveMap,...lennonMap,...beachMap,...pembrokeMap,...londonMap,...doverMap,...courtMap,...boilerMap,...hartMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
   for(const [ring,col] of yardMap)polygon({rings:[ring.flat()]},col);
   for(const p of [engineeringLane,brodieYard])polygon({rings:[p.flat()]},'#b9b8b4');
   polygon({rings:[towerCourt.flatMap(p=>at(...p))]},'#b6b5b2');

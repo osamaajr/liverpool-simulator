@@ -20,9 +20,9 @@ const forecourt=[[-47.7,-55],[-41,-55],[-41,-1],[40,-1],[40,-10.1],[41.12,-10.1]
 export const cryptPaving={k:'paving',rings:[forecourt.flatMap(([x,z])=>north.xy(x,z))]};
 const pi=Math.PI,ivory=0xe2ded4,stone=0xc1bdb4,grey=0x928e87,iron=0x24262b;
 
-// The west elevation is exposed to runoff from the cornice. Vary the
+// Both elevations are exposed to runoff from the cornice. Vary the
 // traces over the full elevation, keeping them behind the stone surrounds.
-function weatheredWest(m,mat,w,base){
+function weatheredStone(m,mat,w,base){
   const a=mat.canvas(2048,512),r=rng(1933);
   for(let i=0;i<8;i++)for(let j=0;j<2;j++)
     a.drawImage(mat.granite.map.image,i*280,j*280,280,280);
@@ -176,12 +176,22 @@ function northFace(m,mat,stairs){
   }
   // The mapped returns diverge slightly. Keep the glazing and doorways
   // outside the undercroft on both sides, even at the far corners.
+  // Continue the rusticated plinth and cornice around the east stair
+  // turret. The edge of the podium projects beyond the stair enclosure.
+  local(-41.3,-11.55,-pi/2,()=>{
+    wall(5.78,4.33,-.08,11.68,8.66,.48);
+    for(const [y,h,d,c] of [[.44,.87,.46,grey],[.93,.118,.54,stone],
+      [6.94,.21,.53,stone],[7.24,.4,.73,ivory],[8.7,.15,.51,stone]]){
+      box(5.78,y,.066,11.74,h,d,c);
+      overhang(5.78,y-h/2,.169,11.71,h*1.44);
+    }
+  });
   local(-42.31,-55.09,-pi/2,()=>side(43.58));
   local(42.01,-12.45,pi/2+.0287,()=>side(43.9,lower));
   function side(w,base=0){
     wall(w/2,4.31+base/2,-.134,w,8.62-base,.66,base?0xd5d2cc:0xffffff);
+    weatheredStone(m,mat,w,base);
     if(base){
-      weatheredWest(m,mat,w,base);
       wall(-.385,base/2,-.616,.82,-base,2.13,0xb4aca1);
       wall(-5.77,base/2,-1.224,10.41,-base,.354,0xcac2b7);
       obstacle(-5.77,-1.224,10.41,.36,podium,base);
@@ -201,15 +211,13 @@ function northFace(m,mat,stairs){
       const h=3.46-base*.48;
       box(x,base+h/2,.33,2.19,h,.163,base?0x332424:0x6f2020);
       box(x,base+h/2,.42,.027,h,.04,iron);
-      if(base){
-        for(const k of [-1,1]){
-          for(let j=0;j<6;j++)box(x+k*(j+.5)*.177,base+h/2,.423,.17,h,.019,j%3?0x482e25:0x422a23);
-          box(x+.135*k,base+1.04,.457,.041,.292,.064,0xafa07e);
-          for(let j=1;j<=5;j++)box(x+1.292*k,base+.876*j,.744,.442,.023,.015,grey);
-        }
-        box(x,base+h-.611,.442,2.19,.129,.055,iron);
-        box(x,base+.064,.61,2.23,.128,.72,stone);
+      for(const k of [-1,1]){
+        for(let j=0;j<6;j++)box(x+k*(j+.5)*.177,base+h/2,.423,.17,h,.019,base?(j%3?0x482e25:0x422a23):(j%3?0x772d26:0x65251e));
+        box(x+.135*k,base+1.04,.457,.041,.292,.064,0xafa07e);
+        for(let j=1;j<=(base?5:4);j++)box(x+1.292*k,base+.876*j,.744,.442,.023,.015,grey);
       }
+      box(x,base+h-.611,.442,2.19,.129,.055,iron);
+      box(x,base+.064,.61,2.23,.128,.72,stone);
       for(const k of [-1,1]){
         box(x+1.292*k,base+(h+.464)/2,.48,.453,h+.464,.52,stone);
         for(const y of [3.43,3.71])box(x+1.292*k,y+base*.52,.53,.604,.145,.61,ivory);

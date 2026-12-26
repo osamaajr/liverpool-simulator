@@ -1,3 +1,4 @@
+import {inHartCourt} from './landmarks/hart-plan.js';
 import {inLondonStreet} from './landmarks/london-plan.js';
 import {crossing,westEnd,eastEnd} from './landmarks/oxford-plan.js';
 import {inBeach} from './landmarks/beach-plan.js';
@@ -232,7 +233,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
         const dover=Xp> -104&&Xp<14&&Zp> -143&&Zp< -69;
         const brownlow=p.name==='Brownlow Street'||(Xp> -178&&Xp< -104&&Zp> -190&&Zp< -81);
         const medical=dover||brownlow||inLondonStreet(Xp,Zp)||(Xp> -241&&Xp< -122&&Zp> -286&&Zp< -236)||(Xp> -126&&Xp< -58&&Zp< -231&&Zp> -313)||(Xp>-69&&Xp<113&&Zp<-201&&Zp>-259)||(Xp> -41&&Xp<14&&Zp> -93&&Zp< -61)||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
-        if(inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
+        if(inHartCourt(Xp,Zp)||inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }

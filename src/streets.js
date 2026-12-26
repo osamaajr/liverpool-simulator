@@ -428,7 +428,7 @@ export function streets(buildings,data){
   for(let j=0;j<15;j++)line(23.54+j*1.672,-2.015,.98,.094);
   for(const x of [23,48.174])for(let j=0;j<3;j++)line(x,-2.217-j*.553,.095,.344);
   // Short spurs, oval lanterns and tapered posts beyond the crossing.
-  for(const [x,z,angle] of [[45.72,65.09,1.5],[...roadPoint(-17,4.33),1.43],[...roadPoint(11,4.33),1.15],[32.598,110.69,.976],[21.44,127.69,.989],[29.23,136.56,-2.164]]){
+  for(const [x,z,angle] of [[45.72,65.09,1.5],[...roadPoint(-17,4.33),1.43],[...roadPoint(11,4.33),1.15],[32.598,110.69,.976],[...roadPoint(40.66,4.82),.989],[29.23,136.56,-2.164]]){
     orient(x,z,angle);
     pole(0,0,7.711,.092,metal);
     pole(0,0,1.273,.125,metal);

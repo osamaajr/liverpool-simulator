@@ -1,7 +1,8 @@
+import {hartRoof} from './hart-roof.js';
 import {cathedralHouse} from './cathedral-house.js';
 import {exterior,line} from './exterior.js';
 import {bicycle} from './bicycle.js';
-import {hartCourt} from './hart-court.js';
+import {hartCourt,stripe} from './hart-court.js';
 export {hartTrees} from './hart-court.js';
 import {hart} from './mount-pleasant.js';
 import {pleasantArt} from './pleasant-art.js';
@@ -54,6 +55,16 @@ export function hartBuilding(T,buildings){
   }
   box(20.764,1.641,.087,.764,1.087,.183,cream);
   box(20.764,1.454,.194,.723,.469,.077,navy);
+  label('HART BUILDING',20.764,1.465,.219,.613,.116,cream);
+  // The automatic opening is 1.54 m between fixed glazed sidelights.
+  for(const s of [-1,1]){
+    box(door+s*.798,1.504,.225,.056,2.853,.061,silver);
+    box(door+s*.386,1.279,.223,.713,.046,.02,cream);
+    box(door+s*.386,1.525,.223,.713,.046,.02,cream);
+  }
+  box(door+1.421,1.32,.132,.167,.28,.087,iron);
+  box(door+1.421,1.32,.182,.113,.178,.033,silver);
+  box(door,2.964,.244,.394,.109,.104,ink);
   const arch=[[door-2.267,4.321],[door-2.267,3.061]];
   for(let j=0;j<=24;j++){
     const t=j*pi/24;arch.push([door-1.544*Math.cos(t),3.061+.742*Math.sin(t)]);
@@ -100,21 +111,19 @@ export function hartBuilding(T,buildings){
     cap(edge.len);
   }
   orient(line([0,0],[1,0]));
-  slab([A,B,C,D],8.153,.226,0x85837c);
+  slab([A,B,C,D],8.153,.226,0xb7b6ad);
+  hartRoof(m);
   finish('Hart Building · porthole, sheltered entrance and bike racks');
-  // Access lane and yellow keep-clear box.
+  // Keep-clear box in front of the dropped kerb.
   orient(hart);
-  box(17.15,.019,2.696,34.53,.026,5.433,0xbab3a3);
-  for(let j=0;j<49;j++)box(.716*j,.034,2.739,.012,.005,5.344,0x988f81);
-  for(let j=0;j<10;j++)box(17.261,.034,.412+j*.543,34.5,.005,.012,0x988f81);
   const yellow=0xdeae43;
-  for(const x of [13.081,24.181])box(x,.063,4.438,.088,.011,2.72,yellow);
-  for(const z of [3.079,5.787])box(18.631,.063,z,11.19,.011,.079,yellow);
+  for(const x of [13.081,24.181])box(x,.063,4.134,.088,.011,2.286,yellow);
+  for(const z of [3.0,5.271])box(18.631,.063,z,11.19,.011,.079,yellow);
   for(let i=0;i<=10;i++){
     const x=13.168+i*1.095;
     for(const side of [-1,1]){
-      const d=Math.min(2.673,side<0?x-13.118:24.175-x);
-      rod(x,.06,3.094,x+side*d,.06,3.094+d,.044,yellow);
+      const d=Math.min(2.247,side<0?x-13.118:24.175-x);
+      stripe(m,x,3.018,x+side*d,3.018+d,.088,yellow);
     }
   }
   hartCourt(T,m,materials);
