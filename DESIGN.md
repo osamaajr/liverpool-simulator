@@ -285,6 +285,12 @@ The [study garden](Harold%20Cohen%20Study%20Garden.jpg) sits between the library
 
 The [university’s 2026 plan](https://www.liverpool.ac.uk/media/livacuk/maps/campus-map.pdf) distinguishes Cedar House (360) from Dentistry (322). The two lecture theatres in Sherrington (311b) face Cedar House. The [satellite view of the junction](https://www.google.com/maps/@53.4089,-2.9671,20z/data=!3m1!1e3) and [Esri World Imagery](https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=-2.9663,53.40784&level=19) helped locate the fan-shaped roofs, courtyards, parking and tree groups within the mapped outlines. Aerial coverage and street photographs vary in age.
 
+### The boiler house and its two yards
+
+Press **M** and search for **Boiler House · service yard**. Walk in from Ashton Street between the [brick engine house and the folded metal roof](Boiler%20House%20Overhead.jpg). The lane turns towards Dover Street. The [low slate-roofed passage](Boiler%20House%20Yard.jpg) connects the old plant to Waterhouse Block A. To see the other side, approach from Cedar House or search for [Boiler House · rear court](Boiler%20House%20Rear%20Court.jpg).
+
+The [University’s refurbishment photographs](https://news.liverpool.ac.uk/2014/04/29/old-mortuary-houses-state-of-the-art-engines/) guided the gables, windows and braced steel flues. [Levitt Bernstein’s project photographs](https://www.levittbernstein.co.uk/project-stories/liverpool-hip/) show the newer plant across the lane. The yard layout and roof heights draw on [aerial imagery](https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=-2.96665,53.40780&level=19) and [Environment Agency lidar](https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc). The placement of individual fans, shutters, rear windows and parked cars is approximate.
+
 ### Ashton Street from Dover Street to the gates
 
 The [aerial view](https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=-2.96630,53.40786&level=19) guided the angle of the parking row and the position of the service drives. The [November 2020 street panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.4083122%2C-2.9663025&heading=188&pitch=0&fov=90) shows the island, gates, kerb lines and brick paving at Cedar House. The [view towards Pembroke Place](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.4083122%2C-2.9663025&heading=350&pitch=0&fov=90) shows the short parallel parking area. One gate stays raised so you can ride the whole route.
