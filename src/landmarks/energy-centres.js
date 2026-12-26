@@ -1,6 +1,8 @@
 // Levitt Bernstein's sawtooth plant at Dover Street and the former
 // infirmary boiler house further north. Both stand west of Ashton Street.
 import {exterior,line} from './exterior.js';
+import {boilerYards} from './boiler-yard.js';
+import {foldedRoof,engineStacks,loadingBay} from './boiler-details.js';
 import {surfaces} from './surfaces.js';
 
 export const ids=['w78388402','w42737358'];
@@ -8,7 +10,7 @@ const steel=0xb8bfc0,iron=0x24262c,lead=0x48505b,terra=0xb45336,soot=0x714437;
 
 export default function power(T,data,buildings,heightAt){
   const mat=surfaces(T),m=exterior(T,buildings,mat);
-  const {root,box,orient,local,profile,piece,glass,rod,post,solid,finish,matrix}=m;
+  const {root,box,orient,local,piece,glass,rod,post,solid,finish,matrix}=m;
   const [plant,old]=ids.map(id=>buildings.records.find(b=>b.id===id));
   const brick=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,mat.brick);
   const pi=Math.PI;
@@ -17,27 +19,11 @@ export default function power(T,data,buildings,heightAt){
   }
   const r=plant.rings[0],east=line(r[1],r[0]),south=line(r[2],r[1]);
   const L=east.len,D=south.len,pitch=L/5,base=heightAt(36,-95);
-  plant.top=base+11.1;
+  plant.top=base+12.31;
   frame(east,base);
   box(L/2,.77,-D/2,L,4.86,D,0x343034);
   box(L/2,5.97,-D/2,L-1.6,5.56,D-.3,0x202432);
-  const roof=[[0,3.1],[L,3.1],[L,8.32]];
-  for(let i=4;i>=0;i--)roof.push([(i+.5)*pitch,10.94],[i*pitch,8.32]);
-  profile(roof,-D+.19,D-.38,iron);
-  const slope=Math.atan2(2.62,pitch/2),span=Math.hypot(pitch/2,2.62);
-  for(let i=0;i<5;i++){
-    const mid=(i+.5)*pitch;
-    box(mid,10.99,-D/2,.168,.144,D+.42,steel);
-    for(const s of [-1,1]){
-      const x=mid+s*.25*pitch;
-      piece(x,9.64,-D/2,span+.073,.119,D+.32,0x899597,-s*slope);
-      for(let j=0;j<6;j++){
-        const u=(j+.5)/6;
-        box(mid+s*pitch*u/2,11.024-2.62*u,-D/2,.042,.066,D+.37,0xbac2bf);
-      }
-      for(const z of [.169,-D-.169])piece(x,9.62,z,span+.116,.193,.096,lead,-s*slope);
-    }
-  }
+  foldedRoof(m,L,D);
   // Fold the aluminium scales along their exposed central ridges. Dark
   // undersides and the glazed strips under each valley break up the screen.
   const bright=[],shade=[],underside=[];
@@ -121,14 +107,6 @@ export default function power(T,data,buildings,heightAt){
     }
   }
   frame(east,base);
-  // Raised ventilation screens between the folds, set back from Ashton.
-  for(const i of [1,2,3]){
-    const x=(i+.5)*pitch;
-    box(x,10.69,-9.03,3.58,2.14,5.08,lead);
-    box(x,11.79,-9.03,3.71,.106,5.21,steel);
-    for(const s of [-1,1])for(let k=0;k<10;k++)
-      box(x+1.79*s,10.186+.148*k,-9.03,.12,.061,5.02,0x8d9491);
-  }
   // Levitt Bernstein specifies 46 m to the top of the steel chimney.
   for(const x of [L/2-.68,L/2+.68]){
     post(x,22.75,-D+1.1,.491,46.5,steel);
@@ -163,8 +141,14 @@ export default function power(T,data,buildings,heightAt){
     box(x,y+h/2,.158,w+.067,h+.06,.062,iron);
     glass(x,y+h/2,.197,w,h,0x69808a);
     for(const s of [-1,1])box(x+s*(w-.04)/2,y+h/2,.211,.051,h,.057,0xe3dccf);
-    for(const k of [0,.46,1])box(x,y+h*k,.207,w,.063,.066,0xe3dccf);
+    for(const k of [0,.46,.82,1])box(x,y+h*k,.207,w,.063,.066,0xe3dccf);
+    for(const s of [-1,1])box(x+s*w/6,y+h*.91,.215,.028,h*.18,.047,0xe0dacc);
     box(x,y-.067,.182,w+.31,.119,.294,0xbeb6a9);
+  }
+  function gable(points,z,depth,color){
+    const outline=new T.Shape(points.map(p=>new T.Vector2(...p)));
+    const g=new T.ExtrudeGeometry(outline,{depth,bevelEnabled:false});
+    solid(g,0,0,z,1,1,1,color,mat.brick,[0,0,1/4.72,1/2.56]);
   }
   function hall(w,d,h,rise,bays){
     brick(w/2,(h-2)/2,-d/2,w,h+2,d,soot);
@@ -172,21 +156,38 @@ export default function power(T,data,buildings,heightAt){
       for(const y of [.18,h-.53,h-.11])brick(w/2,y,0,w+.19,.219,.33,terra);
       if(h>8)brick(w/2,4.72,0,w+.18,.242,.39,terra);
       for(let j=0;j<bays;j++){
-        if(h>8&&a===0&&(j===0||j>=3))continue; // chimney and projecting gable
+        if(h>8&&a===0){
+          if(j===0||j>3)continue;
+          const u=3.21+(j-1)*1.924;
+          arch(u,.68,1.21,2.91);
+          sash(u,5.3,1.13,3.17);
+          continue;
+        }
         const u=(j+.5)*w/bays;
         arch(u,.61,1.09,h>8?2.96:1.79);
         if(h>8)sash(u,5.31,1.04,2.89);
       }
     });
     for(const [x,z,a] of [[0,-d,-pi/2],[w,0,pi/2]])local(x,z,a,()=>{
-      profile([[0,h-.029],[d,h-.029],[d/2,h+rise]],-w/2,.5*w+.03,soot);
+      gable([[0,h-.029],[d,h-.029],[d/2,h+rise]],-w/2,.5*w+.03,soot);
       for(const s of [-1,1]){
         const length=Math.hypot(d/2,rise),angle=-s*Math.atan2(rise,d/2),q=d*(.5+.25*s);
         piece(q,h+rise/2,-w*.25,length+.31,.19,w*.5+.025,lead,angle);
         piece(q,h+rise/2,.068,length+.49,.22,.28,terra,angle);
         const u=d/2+s*1.12;
-        arch(u,.64,1.33,h>8?2.93:1.95);
-        if(h>8)arch(u,4.87,1.45,3.7);
+        if(h>8){
+          if(x!==0)sash(d/2+s*2.66,.74,1.24,3.37);
+          sash(d/2+s*3.03,5.37,1.29,3.37);
+          for(let k=1;k<22;k++){
+            const t=k/22;
+            box(d/2+s*d*t/2,h+rise*(1-t)+.127,-w/4,.071,.041,w/2,0x626873);
+          }
+        }else arch(u,.64,1.33,1.95);
+      }
+      if(h>8){
+        sash(d/2,5.37,1.29,3.37);
+        arch(d/2,10.33,1.09,1.77,true);
+        for(let i=0;i<22;i++)brick((i+.5)*d/22,h-.36,.124,.232,.289,.268,terra);
       }
       brick(d/2,h-.11,.02,d+.29,.204,.35,terra);
       if(h>8)brick(d/2,4.67,.03,d+.25,.158,.21,terra);
@@ -202,7 +203,7 @@ export default function power(T,data,buildings,heightAt){
     brick(w/2,(h-2)/2,-5.85,w,h+2,11.7,soot);
     brick(w/2,-.755,-5.85,w+.054,2.67,11.81,0x897363);
     brick(w/2,.621,.04,w,.161,.245,terra);
-    profile([[0,h-.05],[w,h-.05],[w/2,h+rise]],-11.7,11.75,soot);
+    gable([[0,h-.05],[w,h-.05],[w/2,h+rise]],-11.7,11.75,soot);
     for(const s of [-1,1]){
       const u=w/2+s*w/4,angle=-s*Math.atan2(rise,w/2);
       piece(u,h+rise/2,-5.85,span+.097,.15,11.92,lead,angle);
@@ -259,7 +260,7 @@ export default function power(T,data,buildings,heightAt){
   });
   local(8.4,.15,0,()=>{
     brick(2.99,5.02,-.34,5.98,10.34,.96,soot);
-    profile([[0,10.12],[5.98,10.12],[2.99,13.65]],-5.79,5.93,soot);
+    gable([[0,10.12],[5.98,10.12],[2.99,13.65]],-5.79,5.93,soot);
     arch(2.99,10.39,1.02,1.41);
     for(const s of [-1,1]){
       piece(2.99+s*1.49,11.88,-2.85,4.81,.18,6,lead,-s*.868);
@@ -273,27 +274,15 @@ export default function power(T,data,buildings,heightAt){
       brick(x,5.01,.123,.28,10.45,.261,terra);
       for(const y of [9.8,10.16,10.43])box(x,y,.168,.427,.133,.42,0xa95338);
     }
+    for(const x of [0,5.98]){
+      post(x,10.85,.121,.178,1.42,terra);
+      post(x,11.42,.121,.242,.147,terra);
+    }
     post(2.99,13.66,.003,.164,.879,terra);
     post(2.99,14.04,.003,.23,.138,terra);
   });
-  // Tapered brick stack and terracotta neck. The steel flues sit on
-  // the recessed wing, separate from the ridge ventilator.
-  const oct=(x,y,z,r,h,c)=>solid(new T.CylinderGeometry(1,1,1,8),x,y,z,r,h,r,c,mat.brick);
-  solid(new T.CylinderGeometry(.77,1,1,8),1.26,11.52,-1.13,1.58,24.77,1.58,soot,mat.brick,[0,0,1.92,9.68]);
-  for(const y of [4.71,9.95,10.43,20.74,21.71,23.76])oct(1.26,y,-1.13,y>20?1.39:1.602,.255,terra);
-  oct(1.26,22.98,-1.13,1.27,1.71,terra);
-  oct(1.26,24,-1.13,1.38,.29,lead);
-  oct(1.26,24.17,-1.13,1.08,.11,iron);
-  box(5.32,15.071,-5.86,6.14,2.39,2.12,0x323438);
-  box(5.32,16.32,-5.86,6.42,.161,2.4,lead);
-  for(let j=0;j<8;j++)box(5.32,15.02+j*.146,-4.76,5.96,.068,.108,0x525457);
-  for(let i=0;i<4;i++){
-    const x=23.94+i*.72,h=29.65+(i%2)*.46;
-    post(x,h/2-.52,-8.03,.244,h+1.04,i%2?0xa6afb5:0xc8cdcf);
-    post(x,h,-8.03,.216,.022,iron);
-    for(let y=8;y<h;y+=2.61)post(x,y,-8.03,.263,.079,lead);
-  }
-  for(let y=8;y<29;y+=5.22)box(25.02,y,-8.03,2.68,.159,.16,lead);
+  loadingBay(m,mat,datum);
+  engineStacks(T,m,mat,datum);
   // Recessed fenced yard in the break between gables.
   for(let i=0;i<=46;i++){
     const x=14.87+i*.286;
@@ -305,5 +294,6 @@ export default function power(T,data,buildings,heightAt){
     box(x,2.16,.037,.526,.153,.55,terra);
   }
   finish('Ashton Street · Victorian boiler house');
+  boilerYards(T,m,mat,heightAt);
   return root;
 }

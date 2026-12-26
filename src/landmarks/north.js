@@ -1,5 +1,6 @@
 import {lifeSciences} from './life-sciences.js';
 import {clearGlass,reflectPanes} from './glazing.js';
+import {wardBody} from './boiler-plan.js';
 import {seatFoundation} from './ashton-grade.js';
 // Northern district. The local x axis runs along each mapped elevation,
 // positive z faces the street. All bays and roof details are generated here.
@@ -149,7 +150,12 @@ export default function north(T,data,buildings){
     record=buildings.records.find(r=>r.id===id);
     pad=record.pad;
     const s=new T.Shape();
+    // Keep the OSM edge numbers used for the pavilion and the door.
+    // The low corridor has its own mesh and collision height.
+    const body=id===wards[2]?wardBody(ring):ring;
+    if(body!==ring)record.rings[0]=body;
     ring.forEach(([x,z],i)=>{
+      if(body!==ring&&!body.includes(ring[i]))return;
       s[i?'lineTo':'moveTo'](x,-z);
       if(door&&i===door.i){
         edge(i);
@@ -343,6 +349,14 @@ export default function north(T,data,buildings){
     main(id,14.4,soot,true,{i:front,w:10.66,k:14.38});
     sides(i=>{
       if(i===front||W<2.95)return;
+      if(n===2&&i>=22&&i<=24){
+        if(i!==22)return;
+        orient(ring[25],ring[22]);
+        for(const y of [4.25,8.37,13.52,14.36])band(y,.22,.18,terra);
+        frame(W/2,6.46,.074,1.31,1.87);
+        frame(W/2,10.78,.074,1.48,3.36,false);
+        return;
+      }
       if(i===(front+1)%ring.length||i===(front+ring.length-1)%ring.length){
         pavilionWall(W/2,W,base);
         return;
@@ -367,6 +381,22 @@ export default function north(T,data,buildings){
     chimney(W-6.7,17.73,-5.86);
     // The return towers and round-ended ward blocks behind the loggias.
     basis.identity();
+    if(n===2){
+      // Return wing between the Dover pavilion and the round ward.
+      orient([-6.26,-162.38],[-8.88,-131.17]);
+      const slope=Math.atan2(3.14,8.39);
+      for(const side of [-1,1]){
+        const z=-8.16+side*4.195;
+        box(W/2,15.92,z,W+.42,.18,8.98,0x53565f,'roof',side*slope);
+        box(W/2,14.42,-8.16+side*8.39,W+.46,.17,.27,dark);
+      }
+      box(W/2,17.55,-8.16,W+.55,.18,.28,terra);
+      chimney(4.8,17.24,-8.16);
+      // Gable closes the exposed shoulder above the narrower ward.
+      const end=new T.Shape([[-16.55,14.32],[.2,14.32],[-8.16,17.49]].map(([z,y])=>new T.Vector2(-z,y)));
+      add(new T.ExtrudeGeometry(end,{depth:.22,bevelEnabled:false}),W-.14,0,0,1,1,1,soot,'masonry',0,pi/2);
+      basis.identity();
+    }
     const [tx,tz]=[[-78,-144],[-40,-140],[0,-144]][n];
     wall(tx,15.15,tz,7.8,4.2,7.8,brick);
     hip(tx,17.18,tz,8.13,8.13,5.6);
@@ -382,7 +412,19 @@ export default function north(T,data,buildings){
     basis.identity();
     if(n!==1){
       const [x,z]=n===0?[-84.8,-179.35]:[2.83,-171.3];
-      add(new T.ConeGeometry(10.43,5.8,14),x,16.55,z,1,1,1,slate);
+      add(new T.ConeGeometry(10.43,5.8,14),x,16.55,z,1,1,1,slate,n===2?'roof':'color');
+      if(n===2){
+        shaft(x,14.39,z,10.16,.18,redClay,14);
+        shaft(x,14.58,z,10.08,.2,dark,14);
+        for(let i=0;i<14;i++){
+          const a=i*pi/7;
+          basis.makeRotationY(a).setPosition(x,0,z);
+          box(0,16.49,5.43,.075,.106,10.19,steel,'color',.507);
+          box(0,19.87,1.136,.296,.847,.064,dark);
+        }
+        basis.identity();
+        for(const y of [19.12,20.48])shaft(x,y,z,1.28,.17,terra,14);
+      }
       shaft(x,19.7,z,1.14,1.84,brick);
       add(new T.ConeGeometry(1.4,2,8),x,21.6,z,1,1,1,slate);
     }else{

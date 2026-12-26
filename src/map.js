@@ -1,3 +1,4 @@
+import {boilerMap} from './landmarks/boiler-plan.js';
 import {court as quad,treeRing,seatArcs} from './quad-plan.js';
 import {courtMap} from './landmarks/waterhouse-plan.js';
 import {school as northRow,doors as terraceDoors} from './landmarks/terrace-plan.js';
@@ -82,6 +83,8 @@ export const more=[
  ['Oxford Street basketball',...sportsFront.xy(26.07,14.94),sportsFront.angle+.966,.074,'south hoop second half court'],
  ['Energy Centre',53.66,-84.72,1.01,.174,'415 Energy Centre 1 CHP Combined Heat and Power Plant Dover Street'],
  ['Victorian Boiler House',53.78,-127.15,.896,.205,'357 Energy Centre 2 former Royal Infirmary chapel'],
+ ['Boiler House · service yard',16.06,-127.21,-1.008,.18,'Ashton Street Energy Centre engine house Waterhouse link'],
+ ['Boiler House · rear court',20.96,-179.45,3.073,.13,'Cedar House former Royal Infirmary Block A'],
  ['Dover Street',46.52,-86.19,1.269,.055,'Ashton Street Waterhouse Energy Centre junction'],
  ['Dover Street · crossing',53.12,-74.23,.55,.042,'George Holt Ashton Street zebra crossing'],
  ['George Holt · Dover Street',43.2,-66.71,1.911,.172,'service lane Johnston Building rear'],
@@ -276,7 +279,7 @@ function plan(data){
   polygon({rings:[villageSquare.flat()]},'#fffdf1');
   polygon({rings:[smithLawn.flat()]},'#88ad83');
   polygon({rings:[refuge.flat()]},'#aaa59a');
-  for(const [ring,col] of [...groveMap,...lennonMap,...beachMap,...pembrokeMap,...doverMap,...courtMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
+  for(const [ring,col] of [...groveMap,...lennonMap,...beachMap,...pembrokeMap,...doverMap,...courtMap,...boilerMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
   polygon({rings:[towerCourt.flatMap(p=>at(...p))]},'#b6b5b2');
   for(const {u,t,width,depth,badge} of towerBays){
     const w=width/2-.19,d=depth/2;

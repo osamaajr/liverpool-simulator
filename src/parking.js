@@ -1,3 +1,4 @@
+import {courtCars as boilerCars,courtId} from './landmarks/boiler-plan.js';
 import {inPembrokeYards} from './landmarks/pembroke-plan.js';
 import {streetLots,doverFleet} from './landmarks/waterhouse-plan.js';
 import {towerCars} from './landmarks/chadwick-tower-plan.js';
@@ -79,6 +80,10 @@ export function parking(T,data,buildings){
     if(id===264210358||id===264210360||id===444307477)continue;
     if(id===264341905)continue; // Myrtle Parade uses the dedicated 16-space layout.
     // The two ward courts and Dover Street share explicit bay centres.
+    if(id===courtId){
+      stats.push([id,boilerCars.length]);
+      continue;
+    }
     if(streetLots.has(id)){
       stats.push([id,streetLots.get(id).length]);
       continue;
@@ -191,7 +196,7 @@ export function parking(T,data,buildings){
     obstacle(0,0,i%3===0?3.9:4.43,1.82,1.51);
   });
   draw.matrix.identity();
-  for(const [row,offset] of [[courtCars,null],[doverFleet,.024]])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
+  for(const [row,offset] of [[courtCars,null],[doverFleet,.024],[boilerCars,.033]])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
     const y=buildings.heightAt(x,z);
     draw.matrix.elements[13]=y+(offset??(z<-90?.042:.045));
     // Match both axles to the local slope.

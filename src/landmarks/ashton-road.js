@@ -1,5 +1,6 @@
 import {ashtonRoad as axis,westKerb,cedarBend,cedarTangent} from './ashton-plan.js';
 import {street,path,band,mouth,crossingU,bay,depth,count,accessStart,accessEnd,apron,layby} from './ashton-street-plan.js';
+import {entrance} from './boiler-plan.js';
 import {tangent} from './dover-plan.js';
 import {doverSurfaces} from './dover-surfaces.js';
 import {energyFrontage} from './ashton-planting.js';
@@ -38,15 +39,14 @@ export function ashtonSurface(T,m,mat,heightAt){
   matrix.identity();
   // Drives between the two plants and beside Cedar. Cobbled channels
   // meet the pavement without a raised kerb across either entrance.
-  const drive=(points,colour)=>{
+  const drive=(points,colour,back)=>{
     fill(points,tar,.026,colour,axis.angle);
     edge([points[1],points[2]],.143,.047);
-    edge([points[4],points[5]],.143,.047);
+    edge([points[back],points[back+1]],.143,.047);
   };
-  drive([street(46.2,-3.54),street(44.23,-6.4),[25.41,-127.52],[19.35,-126.21],
-    [18.88,-133.04],[25.38,-132.25],street(51.96,-7.51),street(52.3,-3.54)],0xd6d4d2);
+  drive(entrance,0xd6d4d2,3);
   drive([street(96.6,-3.53),street(97.57,-6.18),[34.03,-180.42],[21.16,-181.84],
-    [21.23,-184.63],[34.22,-183.32],...cedarBend(3.53)],0xe4e1df);
+    [21.23,-184.63],[34.22,-183.32],...cedarBend(3.53)],0xe4e1df,4);
   strip(street(44.92,-5.37),street(52.19,-5.37),.37,setts,.033);
   strip(street(97.39,-5.91),street(100.01,-5.91),.38,setts,.034);
 

@@ -1,3 +1,4 @@
+import {cornerTree} from './boiler-plan.js';
 import {courtTrees} from './waterhouse-plan.js';
 // Follows the two mapped bends in Ashton Street from the top of the
 // pedestrian precinct to Pembroke Place. Distances are in world metres.
@@ -12,7 +13,7 @@ import {surfaces} from './surfaces.js';
 
 export const roadsideTrees=[
   ...trees.flat(),...courtTrees.flat(),
-  ...energyTrees,41.24,-127.14,
+  ...energyTrees,...cornerTree,
   42.81,-154.36,41.96,-170.93,54.3,-215.72
 ];
 
