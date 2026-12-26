@@ -3,7 +3,8 @@ import {ashtonRoad} from '../src/landmarks/ashton-plan.js';
 import {more} from '../src/map.js';
 
 export async function checkAshtonStreet(page,openAtlas,checkLocation,checkWalk){
-  for(const name of ['Ashton Street · parking','Ashton Street · gates','Victorian Boiler House']){
+  for(const name of ['Ashton Street · parking','Ashton Street · gates','Victorian Boiler House',
+    'Boiler House · service yard','Boiler House · rear court']){
     const [,x,z]=more.find(([key])=>key===name);
     await openAtlas();
     await page.fill('#search',name);
@@ -24,5 +25,17 @@ export async function checkAshtonStreet(page,openAtlas,checkLocation,checkWalk){
   for(const [name,points] of routes){
     await checkWalk('Ashton Street · '+name,frame,points);
     await checkWalk('Ashton Street · '+name+' return',frame,[...points].reverse());
+  }
+  const world={xy:(x,z)=>[x,z]};
+  const yards=[
+    ['Dover turn',[[11.5,-83.3],[14.5,-123.4],[22.15,-129.73],[48,-131.48]]],
+    ['Cedar court',[[33.55,-182],[21.1,-182.9],[18.68,-150.57]]],
+    ['Link walk',[[10.1,-142.6],[25,-141.4]]],
+    ['Ward approach',[[16,-126],[11,-138]]],
+    ['Plant pavement',[[45.9,-129],[44,-155]]]
+  ];
+  for(const [name,points] of yards){
+    await checkWalk(name,world,points);
+    await checkWalk(name+' return',world,[...points].reverse());
   }
 }
