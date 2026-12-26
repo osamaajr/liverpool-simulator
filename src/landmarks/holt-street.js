@@ -165,13 +165,4 @@ export function holtStreet(T,{align,add,box,band,lights,glazed,blocker,gable,roo
   for(const x of [.096,13.982])box(x,15.086,-10.37,.22,.439,20.74,grit);
   box(7.04,15.108,0,14.14,.481,.267,grit);
   for(let j=1;j<14;j++)box(j,15.015,-10.08,.033,.024,19.635,0x959596);
-
-  // Connect the lower roof at Thompson Yates to the laboratory return.
-  align([-28,-62.7],[-30.4,-62.9]);
-  box(-4.02,12.222,-11.57,14.28,.148,23.31,0x777776);
-  for(const x of [-10.82,2.72])box(x,12.392,-11.59,.21,.31,23.35,grit);
-  for(let j=0;j<3;j++)box(-4.03,12.328,-5.34-j*5.22,13.18,.068,.167,steel);
-  align([-5.7,-68.7],[-16.8,-69.4]);
-  gable(8.44,12.188,5.644,2.256,0x706660,7.426,-.31);
-  box(8.44,14.474,-4.022,.176,.174,7.485,grit);
 }

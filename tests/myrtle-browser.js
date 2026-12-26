@@ -32,9 +32,10 @@ export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
       return render.call(this,scene,camera);
     };
     try{step()}finally{renderer.render=render}
-    return [player.state.firstPerson,player.rig.visible,eye];
+    return [player.state.firstPerson,player.rig.visible,eye,player.eyeHeight];
   });
-  assert.deepEqual(view,[true,false,1.65]);
+  assert.deepEqual(view.slice(0,2),[true,false]);
+  assert.ok(Math.abs(view[2]-view[3])<1e-6, 'First-person camera must match the avatar eye height');
   await checkWalk('Hope Street to Crown Street',world,promenade);
   await checkWalk('Vine Court pharmacy',world,[[281.4,627.46],[283.3,625.1]]);
   await checkWalk('Vine Court forecourt',world,[[248,627.36],[248,620.6]]);

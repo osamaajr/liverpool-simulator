@@ -106,14 +106,14 @@ export function wardCourts(T,m,mat,heightAt,paving){
     obstacle(0,0,2.48,2.65,y+2.32,y);
   }
   matrix.identity();
-  // Alongside the Energy Centre there is only one row. The eastern
-  // walk and the access lane stay open to the turning head.
+  // Head-in spaces against the ward. The two vehicles beside the plant
+  // sit parallel to the drive, leaving its eastern walkway open.
   const e=plantDrive;
   fill(patch(e,-2.47,10.4,2.47,41.37),tar,.025);
   fill(patch(e,-7.53,14.7,-2.42,14.7+plantCount*2.55),tar,.023,0xe5e2e1);
   fill(patch(e,2.47,8,8.81,41.37),pavers,.019);
   edge([e(-2.49,10.58),e(-2.49,14.7),e(-7.58,14.7),e(-7.58,14.7+plantCount*2.55)]);
-  edge([e(2.49,10.62),e(2.49,41.37)]);
+  edge([e(2.49,10.62),e(2.49,13.78)]);edge([e(2.49,32.18),e(2.49,41.37)]);
   for(let j=0;j<=plantCount;j++){
     const v=14.7+j*2.55;
     mark(e(-7.49,v),e(-2.53,v),.078,cream);
@@ -121,7 +121,34 @@ export function wardCourts(T,m,mat,heightAt,paving){
     mark(e(-6.94,v+.52),e(-6.94,v+2.03),.159,iron);
     for(let k=0;k<3;k++)mark(e(-6.94,v+.57+k*.58),e(-6.94,v+.78+k*.58),.09,cream,.043);
   }
-  planting(e,-8.99,15.05,31);
+  fill(patch(e,-11.26,10.58,-7.54,42.4),pavers,.02);
+  fill(patch(e,-11.26,10.58,-2.47,14.69),pavers,.02);
+  strip(e(-8.02,14.88),e(-8.02,40.32),.26,setts,.031);
+  for(const v of [16.43,28.22,39.45]){
+    mark(e(-7.89,v),e(-8.16,v),.42,iron);
+    for(let j=-2;j<=2;j++)mark(e(-7.9,v+j*.075),e(-8.15,v+j*.075),.027,stone,.043);
+  }
+  // Turn the double yellows round the corner below the south gable.
+  for(const offset of [.16,.35]){
+    const a=along(14.93-offset,-3.02+offset),b=e(2.36-offset,10.56);
+    mark(along(21.05,-3.02+offset),a,.084,ochre);
+    mark(a,b,.084,ochre);
+    mark(b,e(2.36-offset,13.77),.084,ochre);
+    mark(e(2.36-offset,32.19),e(2.36-offset,39.62),.084,ochre);
+    mark(along(8.08+offset,-3.02+offset),e(-2.36+offset,10.56),.084,ochre);
+    mark(along(8.08+offset,-3.02+offset),along(-14,-3.02+offset),.084,ochre);
+  }
+  fill(patch(e,2.32,13.78,5.01,32.18),tar,.028,0xe4e1dd);
+  edge([e(2.39,13.78),e(5.01,13.78),e(5.01,32.18),e(2.39,32.18)]);
+  for(const v of [19.91,26.04])mark(e(2.59,v),e(4.95,v),.073,cream);
+  for(const v of [10.94,13.29,32.64,38.21]){
+    const y=at(e(2.89,v));
+    post(0,.468,0,.107,.943,iron);
+    post(0,.876,0,.113,.094,cream);
+    post(0,.971,0,.122,.073,iron);
+    obstacle(0,0,.233,.233,y+1,y-.1);
+  }
+  matrix.identity();
   finish('Waterhouse · ward courtyards',151);
 
   // Taper into the old street beyond C. The surfaced strip at the
@@ -170,13 +197,9 @@ export function wardCourts(T,m,mat,heightAt,paving){
   }
   for(let j=0;j<17;j++)mark(p(-53.83+j*.648,7.11),p(-53.23+j*.648,8.27),.07,ochre);
   edge([p(-53.9,3),p(-53.9,8.36),p(-42.6,8.36),p(-42.6,3)]);
-  // The low wall turns down the west return of the laboratory. Keep the
-  // walk from the crossing to the Quadrangle open all the way along it.
+  // Join the accessible bays and the west path to the zebra.
   strip([-39.13,-80.45],[-40.08,-76.77],3.52,flags,.028);
-  strip([-40.08,-76.92],[-37.14,-45.7],3.61,flags,.024);
-  border([-28.35,-75.92],[-29.39,-63.33],true,true);
-  border([-29.39,-63.33],[-31.78,-63.58],true,true);
-  fill([[-26.9,-75.88],[-28.38,-75.98],[-29.41,-63.29],[-27.74,-63.1]],flags,.018);
+  strip([-40.08,-76.92],[-39.08,-64.42],3.61,flags,.024);
   // Granite traffic table west of the entrance and its painted teeth.
   strip(along(-90.2,-2.92),along(-90.72,2.93),2.54,setts,.031);
   for(const s of [-1,1])for(const v of [-1.34,1.34]){

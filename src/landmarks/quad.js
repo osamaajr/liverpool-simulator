@@ -1,3 +1,6 @@
+import {thompsonGround} from './engineering-plan.js';
+import {engineeringCourt} from './engineering-court.js';
+import {doverLabs} from './dover-labs.js';
 import {holtStreet} from './holt-street.js';
 import {harrisonEntrance,portal,bays} from './harrison-entrance.js';
 import {hillFront,walkerPlan,toStreet} from './brownlow-plan.js';
@@ -508,46 +511,10 @@ export default function quad(T,buildings) {
     for(let j=0;j<18;j++)box(centre+s*(.5+j*.68),22.2-j*.23,1.07,.3,.34,.35,stone,0,-s*a);
   }
 
-  // Thompson Yates: tall paired lights and projecting gabled bays.
-  mass([-41.3,-35.6,-36.9,-36,-35.8,-40.2,-32.1,-41.4,-30.4,-62.9,-28,-62.7,-26.9,-75.9,-5.2,-74.2,-5.7,-68.7,-16.8,-69.4,-17.3,-61.9,-15.1,-61.7,-16.6,-39.7,-6.4,-40.6,-6.8,-43.7,-2.7,-44.1,-.6,-25.9,-35.4,-22.8,-35.8,-26.3,-40.4,-26],
-    12.15,0x844032,[-35.4,-22.8],[-.6,-25.9],[5,6,7]);
-  // Behind the older laboratories, the infill on Dover Street has flush
-  // brick panels, narrow white sashes, concrete bands and roof services.
-  function labReturn(a,b,positions){
-    align(a,b);
-    box(W/2,5.87,.016,W,12.59,.064,0x965840,0,0,true);
-    for(const y of [.82,4.47,8.21,11.97])band(y,.244,.158,0xb6a697);
-    band(12.195,.108,.205,0x544c48);
-    band(.17,.68,.089,0x61544f);
-    for(const u of positions){
-      for(let j=0;j<3;j++){
-        const h=j===2?2.12:2.36,y=2.78+j*3.73;
-        box(u,y,.072,1.47,h+.29,.098,0x553d35);
-        lights(u,y,1.28,h,.129,7,0xb8c6cb);
-        for(const s of [-1,1]){
-          box(u+s*.661,y,.143,.074,h+.16,.081,ivory);
-          box(u,y+s*h/2,.144,1.373,.072,.084,ivory);
-        }
-        box(u,y+h*.232,.144,1.37,.079,.098,ivory);
-        box(u,y-h*.5-.085,.166,1.51,.113,.18,0xa69989);
-      }
-    }
-    for(const x of [1.08,W-.716]){
-      box(x,6.11,.184,.114,12.21,.123,ink);
-      for(const y of [1.4,5.46,9.46])box(x,y,.169,.191,.081,.235,0x615656);
-    }
-  }
-  labReturn([-5.2,-74.2],[-26.9,-75.9],[3.61,6.53,11.26,15.92,18.83]);
-  box(W/2,12.16,-2.69,W,.081,5.32,0x655b56);
-  box(W-5.36,12.175,-8.99,10.48,.073,7.8,0x605754);
-  box(14.6,12.96,-4.05,5.25,1.6,2.98,0x907e73);
-  for(let i=0;i<10;i++)box(14.6,12.31+i*.142,-2.51,4.86,.088,.127,0x474649);
-  for(const x of [4.18,6.39,8.54]){
-    box(x,12.58,-3.24,1.84,.84,1.93,0xb4b3ac);
-    add(new T.CylinderGeometry(.65,.65,.138,16).translate(x,13.05,-3.24),0x454448);
-  }
-  labReturn([-26.9,-75.9],[-28,-62.7],[2.82,7.29,10.24]);
-  labReturn([-5.7,-68.7],[-5.2,-74.2],[2.32]);
+  // The low museum and the tall rear laboratories meet at the west court.
+  doverLabs(T,{align,box,add,lights,glazed,blocker,mass,band,nameplate});
+  group.add(engineeringCourt(T,buildings));
+  mass(thompsonGround,12.15,0x844032,[-35.4,-22.8],[-.6,-25.9],[2,3,4,5,6,12]);
   align([-35.4,-22.8],[-.6,-25.9]);
 
   roof(4.4,14);
@@ -588,7 +555,7 @@ export default function quad(T,buildings) {
 
   // Recessed northern wings
   mass([-4.6,-61.9,9.4,-63.5,11.9,-39,17.8,-39.5,12.29,-33.19,-1.3,-31.8],
-    14.9,red,[-1.3,-31.8],[12.29,-33.19]);
+    14.9,red,[-1.3,-31.8],[12.29,-33.19],[0,1,5]);
   for(const y of [4.4,9.5,14.9])band(y,.23,.26,stone);
   roof(4.3,10.4);
   for(let j=0;j<4;j++){
@@ -630,7 +597,7 @@ export default function quad(T,buildings) {
   lamp(gx,7.16,.31);lamp(.32,3.64,.35);
   // George Holt: leave the mapped footway open below Ashton Street arch.
   mass([38.5,-32.15,37.9,-37.6,29.3,-36.8,29.5,-34.9,18.3,-33.8,15.6,-61.1,36.5,-63.1,36.6,-60.7,49.8,-61.9,52,-33.45],
-    16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[1,5,7,8,9]);
+    16.3,0x994934,[18.3,-33.8],[29.5,-34.9],[1,4,5,7,8,9]);
   roof(4.46,14);
   function oculus(x,y,r,z){
     glazed(new T.CircleGeometry(r,24).translate(x,y,z+.03));

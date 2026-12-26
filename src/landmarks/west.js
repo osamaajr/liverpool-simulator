@@ -132,6 +132,7 @@ export default function west(T,data,buildings){
     for(const [i,j,k] of T.ShapeUtils.triangulateShape(points,[]))face([i,k,j].map(n=>[ring[n][0],H,ring[n][1]]),coal);
     for(let i=0;i<ring.length;i++){
       align(ring[(i+1)%ring.length],ring[i]);
+      if(id===2&&i===5)continue; // Brownlow Street, including the tower and steps
       const n=Math.ceil(L/4.48),m=Math.ceil(H/4.4);
       const pale=id===3&&[0,3,7].includes(i);
       for(let j=0;j<n;j++)for(let k=0;k<m;k++){
@@ -200,36 +201,19 @@ export default function west(T,data,buildings){
       }else if(id===2){
         trim(1.16,.33,.21,stone);trim(5.43,.36,.29,stone);trim(14.69,.37,.24,stone);
         trim(17.59,.44,.41,plum);
-        if(i===4)continue;
-        const N=i===5?11:Math.round(L/4),d=L/N;
+        if(i===4||i===0)continue;
+        const N=Math.round(L/4),d=L/N;
         for(let j=0;j<N;j++){
-          const x=d*(j+.5),portico=i===5&&Math.abs(j-5)<2;
-          box(x-d*.48,9.44,portico?.65:.24,.57,16.57,portico?.72:.27,tone);
-          for(const y of [1.36,5.43,14.74,17.5])box(x-d*.48,y,portico?.76:.31,.86,.34,.82,stone);
-          if(i===5&&j===5){entry(2,x,3.88,stone,true)}
-          else light(x,3.33,.04,2.18,3.12);
+          const x=d*(j+.5);
+          box(x-d*.48,9.44,.24,.57,16.57,.27,tone);
+          for(const y of [1.36,5.43,14.74,17.5])box(x-d*.48,y,.31,.86,.34,.82,stone);
+          light(x,3.33,.04,2.18,3.12);
           light(x,7.81,.04,2.35,3.2);
           light(x,11.43,.04,2.35,3.02);
           arch(x,12.94,.124,1.19,.196,terra);
           box(x,13.49,.163,.076,1.15,.06,sash);
           box(x,13.04,.157,2.42,.077,.06,sash);
           light(x,16.2,.03,2.35,1.74);
-        }
-        if(i===5){
-          const x=L/2;
-          for(const s of [-1,1]){
-            box(x+s*d*1.5,8.19,.84,1.05,15.09,.95,terra);
-            for(const y of [1.15,5.48,14.78])box(x+s*d*1.5,y,.99,1.35,.59,1.06,stone);
-            obstacle(x+s*d*1.5,1.05,.84,15);
-          }
-          box(x,15.14,1.08,d*3.58,.71,1.16,stone);
-          for(const [r,h,color] of [[7.72,3.93,stone],[6.89,3.45,terra],[5.84,2.95,stone]]){
-            const z=1.12+(8-r)*.024;
-            face([pt(x-r,15.49,z),pt(x+r,15.49,z),pt(x,15.49+h,z)],color);
-          }
-          box(x,19.6,-2.26,8.81,4.6,7.86,tone,brick,true);
-          box(x,21.9,-2.01,9.4,.53,8.36,plum,white,true);
-          for(let j=-2;j<=2;j++)light(x+j*1.49,20.1,-2.24,1.04,2.04);
         }
       }else{
         const dover=id===3;

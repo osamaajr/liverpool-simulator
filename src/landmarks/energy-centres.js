@@ -106,6 +106,20 @@ export default function power(T,data,buildings,heightAt){
       for(let k=0;k<16;k++)box(x,.161+.135*k,.198,D/10-.092,.047,.082,0x484548);
     }
   }
+  // Three sections of silver mesh around the south-west plant intake.
+  // Keep the screen tight to the wall and off the parallel parking strip.
+  frame(line(r[3],r[2]),base);
+  for(let i=0;i<3;i++){
+    const x=L-.79-i*1.53;
+    for(const s of [-1,1]){
+      post(x+s*.748,.591,.542,.034,1.812,steel);
+      box(x+s*.748,-.126,.542,.117,.311,.154,lead);
+    }
+    for(const y of [-.21,.567,1.451])box(x,y,.542,1.524,.049,.052,steel);
+    for(let j=-7;j<=7;j++)box(x+j*.094,.589,.542,.014,1.716,.015,steel);
+    for(let j=1;j<17;j++)box(x,-.21+j*.097,.542,1.487,.014,.015,steel);
+  }
+  m.obstacle(L-2.32,.54,4.62,.103,base+1.46,base-.36);
   frame(east,base);
   // Levitt Bernstein specifies 46 m to the top of the steel chimney.
   for(const x of [L/2-.68,L/2+.68]){

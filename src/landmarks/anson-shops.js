@@ -21,9 +21,10 @@ export function ansonShops(T,m,{art,brick},buildings,heightAt){
   }
   // The north row turns twice, first across the corner and then north.
   const r=prams.rings[0],row=pad(prams,r[1],10.13);
+  prams.top=heightAt(...r[1])+12.05;
   // Mitre the roof slopes by intersecting neighbouring offsets. This
   // keeps a single hip at each end of the splayed shopfront.
-  const edge=[r[2],r[1],r[0],r[10]],ridge=edge.map(([x,z],i)=>{
+  const edge=[r[2],r[1],r[0],r[11]],ridge=edge.map(([x,z],i)=>{
     const before=line(edge[Math.max(i-1,0)],edge[Math.max(i,1)]);
     const after=line(edge[Math.min(i,2)],edge[Math.min(i+1,3)]);
     const t=(before.angle+after.angle)/2,d=5.43/Math.cos((before.angle-after.angle)/2);
@@ -37,14 +38,18 @@ export function ansonShops(T,m,{art,brick},buildings,heightAt){
   const hip=new T.BufferGeometry();
   hip.setAttribute('position',new T.Float32BufferAttribute(faces,3));hip.computeVertexNormals();
   solid(hip,0,0,0,1,1,1,slate);
-  slab([...ridge,...r.slice(3,10).reverse()],12.046,1.984,slate);
-  for(const [a,b,n] of [[2,1,19],[1,0,2],[0,10,12]]){
+  slab([...ridge,...r.slice(4,11).reverse()],12.046,1.984,slate);
+  for(const [a,b,n] of [[2,1,19],[1,0,2],[0,11,12]]){
     const w=row(line(r[a],r[b])),bay=w/n;
-    box(w/2,4.772,-.044,w+.097,10.654,.274,0xa65c44,brick);
-    box(w/2,9.977,.164,w+.12,.169,.37,stone);
-    box(w/2,4.341,.163,w+.073,1.134,.451,0xe6dbc5);
+    const start=a===2?10*bay:0;
+    box((w+start)/2,4.772,-.044,w-start+.097,10.654,.274,0xa65c44,brick);
+    box((w+start)/2,9.977,.164,w-start+.12,.169,.37,stone);
+    box((w+start)/2,4.341,.163,w-start+.073,1.134,.451,0xe6dbc5);
     for(let i=0;i<n;i++){
       const x=bay*(i+.5);
+      // The shuttered Monument Place end has its own bays, entrance
+      // and roof return. The blue awnings only run up to that seam.
+      if(a===2&&i<10)continue;
       sash(x,6.41,1.105,1.794,0x9b7756);
       sash(x,9.027,1.047,1.065,0xa88160);
       if(!(i%3))post(x-bay/2,7.41,.187,.061,5.35,frame);
@@ -52,15 +57,12 @@ export function ansonShops(T,m,{art,brick},buildings,heightAt){
       glass(x,1.824,.201,bay-.81,3.524);
       for(const [y,h,c] of [[.181,1.431,navy],[1.884,2.051,0xa3c2bd],[3.334,.935,0xe9dfc7]])
         box(x-bay/2,y,.301,.866,h,.508,c);
-      if(a===2&&i<8)continue;
       box(x,3.612,.633,bay-.612,.247,.95,navy);
       box(x,3.412,1.063,bay-.612,.318,.133,navy);
       for(const k of [-1,1])m.rod(x+k*(bay/2-.41),3.01,.269,x+k*(bay/2-.41),3.42,1.05,.023,stone);
     }
     if(a===2){
       face(w-19.28,4.33,.401,7.815,.74,art.text('PRIME PRAMS'),navy);
-      box(w-38.76,7.286,.066,6.432,6.612,.099,stone);
-      for(const x of [w-40.75,w-38.76,w-36.77])sash(x,7.52,.876,3.264,frame);
     }
   }
   finish('Anson Street · Prime Prams and awnings');

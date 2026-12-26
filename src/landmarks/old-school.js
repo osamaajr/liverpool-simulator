@@ -50,8 +50,8 @@ export function oldSchool(T,m,mat,buildings,record,heightAt){
     box(f.len/2,12.03,0,f.len+.04,.13,.4,iron);
     for(let i=0;i<n;i++){
       const x=(i+.5)*step,w=step-.53;
-      box(x,5.9,.065,w,12.09,.121,main?0xa84635:0x873d2e);
-      for(const y of main?[8.62]:[3.61,8.62]){
+      box(x,5.9,.065,w,12.09,.121,main?0xa84635:0xcc705a);
+      for(const y of main?[8.62]:[1.97,5.86,9.75]){
         box(x,y,.134,w-.34,2.91,.108,ivory);
         box(x,y,.191,w-.54,2.72,.004,0x52616a);
         glass(x,y,.194,w-.54,2.72,0xbdcfdb);

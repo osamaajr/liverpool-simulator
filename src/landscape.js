@@ -1,3 +1,4 @@
+import {inLondonStreet} from './landmarks/london-plan.js';
 import {crossing,westEnd,eastEnd} from './landmarks/oxford-plan.js';
 import {inBeach} from './landmarks/beach-plan.js';
 import {nearLennon} from './landmarks/lennon-plan.js';
@@ -184,12 +185,13 @@ export function details(data,buildings,custom,lowerCourts=[]){
       const main=p.k==='road'&&p.w>=7;
       const pleasant=p.name==='Mount Pleasant'&&x>=-99.9;
       const customHill=(p.name==='Brownlow Hill'&&((x>=112&&x<350)||x===-176.5))||(p.name==='Crown Street'&&z>=-174.5&&Z<31);
-      const pembroke=(p.name==='Pembroke Place'&&x>=-256.2&&x<120.9)||(p.name==='Daulby Street'&&Z===-244.5)
+      const pembroke=(p.name==='Pembroke Place'&&x>=-317.6&&x<120.9)
+        ||(p.name==='London Road'&&x===-443.3)||p.name==='Moor Place'||p.name==='Lower Gill Street'||(p.name==='Daulby Street'&&Z===-244.5)
         ||(p.name==='Anson Street'&&z> -284.9)||(p.name==='Great Newton Street'&&z< -218);
       if(main&&!pembroke&&!inVillage(x,z)&&!customHill&&!pleasant&&outsideCore((x+X)/2,(z+Z)/2)){
         // Short kerb sections follow the grade, even around the bend on Pembroke Place.
         set(x,z,a,0);
-        const graded=Math.min(z,Z)<-70 && Math.max(z,Z)>-545 && Math.max(x,X)>-420 && Math.min(x,X)<330;
+        const graded=Math.min(z,Z)<-70 && Math.max(z,Z)>-545 && Math.max(x,X)>-655 && Math.min(x,X)<330;
         // Stop the generated yellow lines, kerbs and centre dashes exactly
         // where the surveyed crossing takes over, including the short tapers.
         const gap=p.name==='Oxford Street'&&x===-99.9?
@@ -228,7 +230,8 @@ export function details(data,buildings,custom,lowerCourts=[]){
           ||(Xp>234&&Xp<251&&Zp>=50&&Zp<106);
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
         const dover=Xp> -104&&Xp<14&&Zp> -143&&Zp< -69;
-        const medical=dover||(Xp> -241&&Xp< -122&&Zp> -286&&Zp< -236)||(Xp> -126&&Xp< -58&&Zp< -231&&Zp> -313)||(Xp>-69&&Xp<113&&Zp<-201&&Zp>-259)||(Xp> -41&&Xp<14&&Zp> -93&&Zp< -61)||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
+        const brownlow=p.name==='Brownlow Street'||(Xp> -178&&Xp< -104&&Zp> -190&&Zp< -81);
+        const medical=dover||brownlow||inLondonStreet(Xp,Zp)||(Xp> -241&&Xp< -122&&Zp> -286&&Zp< -236)||(Xp> -126&&Xp< -58&&Zp< -231&&Zp> -313)||(Xp>-69&&Xp<113&&Zp<-201&&Zp>-259)||(Xp> -41&&Xp<14&&Zp> -93&&Zp< -61)||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
         if(inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;

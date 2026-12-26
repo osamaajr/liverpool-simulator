@@ -7,6 +7,8 @@ import {road,bearing,stops,crossing as C} from './pembroke-plan.js';
 import {clatterbridge} from './clatterbridge.js';
 import {veterinarySchool} from './pembroke-veterinary.js';
 import {westFrontages} from './pembroke-west.js';
+import {londonFrontages} from './london-frontages.js';
+import {londonStops} from './london-plan.js';
 import {daulbyJunction} from './daulby.js';
 import {infirmary} from './pembroke-infirmary.js';
 
@@ -28,7 +30,7 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
   roadSurface(T,m,mat,heightAt);
   // Yellow-edged shelters. The north shelter has an advertising case at
   // its east end. Cedar's open-ended one fits between the gate and bin.
-  for(const {u,side:s,width,back} of stops){
+  for(const {u,side:s,width,back,stand} of [...stops,...londonStops]){
     const r=width/2;
     place(u,s*back,s<0?0:pi);
     for(const x of [-r,0,r]){
@@ -45,7 +47,11 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
     box(0,2.517,.488,width+.26,.048,1.39,0x93928b);
     for(const z of [-.27,1.21])box(0,2.451,z,width+.48,.171,.119,yellow);
     for(const k of [-1,1])box(k*(r+.19),2.45,.47,.099,.17,1.51,yellow);
-    const seat=s<0?1.63:2.36;
+    const seat=stand?width-1.19:s<0?1.63:2.36;
+    if(stand){
+      box(0,.851,.106,seat,.179,.074,yellow);
+      for(const k of [-1,1])box(k*(seat/2-.24),.669,.096,.05,.472,.084,metal);
+    }
     box(0,.524,.337,seat,.088,.374,yellow);
     box(0,.569,.334,seat-.087,.021,.286,0xa98c5c);
     for(const k of [-1,1])box(k*(seat/2-.064),.254,.347,.106,.542,.27,ink);
@@ -56,13 +62,13 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
     face(x,1.66,.129,.61,1.059,art.timetable);
     box(x,2.745,.97,.53,.678,.06,ink);
     face(x,2.745,1.004,.519,.662,art.flag);
-    if(s<0){
+    if(s<0||stand){
       box(r+.016,1.192,.658,.222,2.423,1.351,ink);
       block(r+.016,.658,.232,1.37,2.42);
       for(const k of [-1,1])local(r+.147*k,.658,k*pi/2,()=>face(0,1.285,0,1.155,1.96,art.poster));
     }
   }
-  finish('Pembroke Place · Ashton Street bus shelters',163);
+  finish('Pembroke Place and London Road · bus shelters',182);
 
   // All four signal heads face the carriageway. Pedestrian buttons face
   // back towards the corresponding waiting space.
@@ -200,6 +206,10 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
   finish('Dental Hospital · service apron',126);
   const cars=[];
   const forecourt=[
+    ...[0x282a2b,0xe7e5e1,0x6f737c,0x393d47,0xaaaaa4].map((c,i)=>{
+      const d=16.74+Math.floor(i/2)*5.6;
+      return [-282.86+.264*d+(i%2?2.37:-2.37),d,(i%2?1.837:-1.318),i%3,c];
+    }),
     [-115.72,-13.566,-pi/2,1,0xf3f2eb],
     ...[0x303946,0xa7a6a3,0x414044,0xf6f6f4,0x224578,0x4b5354,0x96352a,0xd8dbde].map(
       (c,i)=>[-107.975+2.41*i,-13.49+.15*Math.cos(i),i%3?-pi/2:pi/2,i%3,c]),
@@ -218,6 +228,7 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
   const vehicles=new T.Mesh(mergeGeometries(cars),mat.paint);
   vehicles.name='Pembroke Place · drop-off and practice parking';vehicles.userData.limit=147;root.add(vehicles);
   westFrontages(T,m,mat,buildings,heightAt);
+  root.add(londonFrontages(T,mat,buildings,heightAt));
   veterinarySchool(T,m,mat,buildings,heightAt);
   infirmary(T,m,mat,heightAt);
   clatterbridge(T,m,mat,buildings,heightAt);

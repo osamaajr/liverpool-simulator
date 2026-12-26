@@ -7,8 +7,9 @@ const cs=Math.cos(pembroke.angle),sn=Math.sin(pembroke.angle);
 export function station(x,z){
   return [cs*x-sn*(z+235.65116),sn*x+cs*(z+235.65116)];
 }
-const axis=[[-223,-261.7],[-123.1,-251.3],[-69.7,-244.5],[7.7,-234.8],[46.6,-230.5],[72.5,-226.4],[88.8,-222],[120.9,-210.7]].map(p=>station(...p));
-export const start=axis[0][0],carPark=axis[1][0],daulby=axis[2][0],end=axis.at(-1)[0];
+const axis=[[-462.6,-302.8],[-443.3,-296.1],[-317.6,-273.1],[-256.2,-265.4],
+  [-223,-261.7],[-123.1,-251.3],[-69.7,-244.5],[7.7,-234.8],[46.6,-230.5],[72.5,-226.4],[88.8,-222],[120.9,-210.7]].map(p=>station(...p));
+export const start=axis[4][0],carPark=axis[5][0],daulby=axis[6][0],end=axis.at(-1)[0];
 export function centre(u){
   let i=1;
   while(i<axis.length-1&&u>axis[i][0])i++;
@@ -57,10 +58,15 @@ export const pembrokeTrees=[
   [...pembroke.xy(-57.02,12.38),0,1.81,1.65],
   [...road(-240.08,-24.45),0,1.53,1.57],
   [...road(-243.84,-31.27),2,1.32,1.39],
-  [...road(-285.72,-9.59),0,1.47,1.56],
-  [...road(-292.83,-9.68),0,1.65,1.67],
-  [...road(-300.27,-9.74),0,1.42,1.49],
-  [...road(-308.17,-9.94),2,1.53,1.72],
+  // The mature plane trees flank the market and its bus stops. The
+  // pavement immediately in front of Monument Buildings is clear.
+  [...road(-336.74,-8.91),0,1.29,1.45],
+  [...road(-345.18,-8.46),0,2.07,2.03],
+  [...road(-354.32,-8.28),2,1.41,1.64],
+  [...road(-364.74,-8.67),0,1.96,1.98],
+  [...road(-383.82,-9.01),0,1.95,2.02],
+  [...road(-391.45,-26.41),2,1.42,1.63],
+  [...road(-316.1,-54.68),0,1.42,1.56],
   [...road(-148.09,9.08),2,1.16,1.27],
   [...road(-154.48,9.17),2,1.34,1.45],
   [...road(-160.53,9.21),2,1.18,1.31],
@@ -109,6 +115,16 @@ export const pembrokeStops=[
   ['Pembroke Street',...road(-166.72,2.15),3.046,.119,'LSTM glazed footbridge'],
   ['LSTM Reception',...road(-195.74,-.73),-2.508,.186,'Centre for Tropical and Infectious Diseases CTID Pembroke Place'],
   ['Wolfson Building',...road(-188.56,1.51),.302,.137,'LSTM Pembroke Place Well Travelled Clinics'],
+  ['The Bullring Bar',...road(-260.38,-2.91),-2.861,.157,'Great Newton Street pub'],
+  ['Lower Gill Street',...road(-276.13,-2.24),3.017,.124,'double steps Georgian house'],
+  ['Pembroke Studios',...road(-284.42,-4.37),2.258,.269,'Our Barber Charcoal Grill'],
+  ['Moor Place',...road(-323.24,-3.18),-2.47,.183,'cycle lane'],
+  ['Monument Buildings',...road(-320.47,2.15),-.76,.131,'bathrooms shutters'],
+  ['London Road',...road(-326.22,.31),1.365,.074,'bus stops towards Greek Street'],
+  ['Bêkas Cafê',...road(-329.11,-3.61),2.544,.146,'Bekas Cafe Bon Bon Reeds Happy Brother Canteen Subway'],
+  ['Monument Place',...road(-341.81,-17.75),-.713,.096,'market square'],
+  ['Windsor Court',...road(-354.45,-3.26),2.145,.227,'Student Castle'],
+  ['George III Monument',...road(-387.36,-11.48),.961,.179,'equestrian statue'],
   ['Anson Street',...road(-232.28,.89),-1.628,.124,'Wolfson Building Great Newton Street'],
   ['Clatterbridge Cancer Centre',...road(62.54,4.11),-1.087,.287,'NHS Pembroke Place glass terraces']
 ];

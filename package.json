@@ -5,8 +5,9 @@
   "scripts": {
     "build:offline": "python3 tools/offline.py",
     "test": "node --import ./tests/import-map.js --test tests/*.test.js",
+    "test:characters": "node tests/character-browser.js",
     "test:browser": "node --import ./tests/import-map.js tests/browser.js",
-    "check": "npm test && npm run build:offline && git diff --exit-code --stat HEAD -- 'Liverpool Simulator.html' && npm run test:browser"
+    "check": "npm test && npm run build:offline && git diff --exit-code --stat HEAD -- 'Liverpool Simulator.html' && npm run test:browser && npm run test:characters"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

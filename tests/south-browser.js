@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import {stops,more} from '../src/map.js';
 import {chathamWalk as walk} from '../src/landmarks/south-plan.js';
+import {rendall,lane} from '../src/landmarks/rendall-plan.js';
 import {vineFront,bertieDoor} from '../src/landmarks/vine-court.js';
 import {line} from '../src/landmarks/exterior.js';
 
 export async function checkSouthWalk(page,checkWalk,checkLocation,openAtlas){
-  for(const name of ['Law and Social Justice','Chatham Building','Vine Court','Vine Court East','Vine Court West',
+  for(const name of ['Garstang Museum','Behind Abercromby Square','Rendall Building','Rendall · east entrance',
+      'Rendall Courtyard','Law and Social Justice','Chatham Building','Vine Court','Vine Court East','Vine Court West',
       'Justice Garden','South Campus Teaching Hub','Management School','Bertie & Bella’s']){
     const [,x,z]=[...stops,...more].find(([label])=>label===name);
     await openAtlas();
@@ -30,6 +32,15 @@ export async function checkSouthWalk(page,checkWalk,checkLocation,openAtlas){
   }
   await checkWalk('Bertie & Bella’s pavement',vineFront,[[bertieDoor,6.5],[bertieDoor,1.6],[bertieDoor,6.5]]);
   await checkWalk('Chatham Street past Law to Vine Court',walk,[[0,-32],[0,73.7],[0,-32]]);
+  for(const [name,route] of [
+    ['Behind Abercromby Square',[[109.5,lane],[42,lane],[-2.57,lane],[-2.57,22.74]]],
+    ['Garstang Museum',[[85,lane],[78.14,lane],[78.14,-11.05]]],
+    ['Rendall passage',[[42,lane],[42,29.35],[13.64,29.35]]],
+    ['Sculpture and east plaza',[[22.96,22.81],[22.96,29.34],[62.2,29.34],[62.2,40.51]]]
+  ]){
+    await checkWalk(name,rendall,route);
+    await checkWalk(name+' return',rendall,route.slice().reverse());
+  }
   await checkWalk('Law entrance',walk,[[1.28,3.12],[-10.11,3.12]]);
   await checkWalk('Justice Garden to the teaching hub',walk,[[-1,34.42],[-25.7,34.42],[-25.7,40.27]]);
   await checkWalk('Vine Court West gate',walk,[[.1,31.95],[30.07,31.95],[30.07,52.13],[23.19,52.13],[23.19,64.4]]);

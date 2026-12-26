@@ -1,3 +1,4 @@
+import {brownlowStreet} from './brownlow-street.js';
 import {cornerTree} from './boiler-plan.js';
 import {courtTrees} from './waterhouse-plan.js';
 // Follows the two mapped bends in Ashton Street from the top of the
@@ -44,6 +45,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   }
   const main=ashtonRoad;
   root.add(doverStreet(T,buildings,heightAt));
+  root.add(brownlowStreet(T,buildings,heightAt));
   ashtonSurface(T,m,mat,heightAt);
   // A few occupied bays, with the wheels on the same plane as the
   // markings. Roof length distinguishes the saloons from the hatchbacks.
@@ -116,10 +118,15 @@ export default function ashtonNorth(T,data,buildings,heightAt){
       rod(0,-.1,0,0,h,0,.084,black);
       post(0,.643,0,.127,1.36,black);
       if(swan){
-        const pt=j=>[.65-.65*Math.cos(pi*j/10),h+.65*Math.sin(pi*j/10),0];
-        for(let j=0;j<10;j++)rod(...pt(j),...pt(j+1),.034,black);
-        solid(new T.CylinderGeometry(.134,.393,.22,12),1.3,h-.056,0,1,1,1,black);
-        solid(sphere,1.3,h-.18,0,.22,.23,.22,0xfff6d7);
+        for(const side of [-1,1]){
+          const y=h+(side>0?-.851:0);
+          const pt=j=>[side*.54*(1-Math.cos(pi*j/10)),y+.621*Math.sin(pi*j/10),0];
+          for(let j=0;j<10;j++)rod(...pt(j),...pt(j+1),.034,black);
+          rod(0,y-.342,0,side*.318,y+.56,0,.022,black);
+          solid(new T.CylinderGeometry(.134,.377,.22,12),1.08*side,y-.056,0,1,1,1,black);
+          post(1.08*side,y-.171,0,.391,.044,black);
+          solid(sphere,1.08*side,y-.194,0,.22,.166,.22,0xfff6d7);
+        }
       }else{
         rod(0,h-.16,0,.8,h,0,.056,black);
         box(1.05,h,0,.67,.125,.37,black);
@@ -131,8 +138,8 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   for(const u of [26.8,54.58,81.7,118.5])lamp(...main.xy(u,-3.99),angle);
   for(const z of [-113,-144,-162])lamp(121.72+.067*z,z,pi);
   lamp(...main.xy(117.16,4.1),pi);lamp(61.03,-86.91,pi);
-  // Heads reach over the carriageway from the back of the north kerb.
-  for(const x of [-87.3,-69.6,-54.8,-28,-2,19,36.72])lamp(x,-87.22+.089*x,-pi/2-.089,true);
+  // Paired swan necks run along Dover at two different heights.
+  for(const x of [-87.3,-69.6,-54.8,-28,1.2,19,36.72])lamp(x,-87.22+.089*x,-.089,true);
   // Mesh panels either side of the clear approach to the glazed doors.
   for(const u of [19.14,22.31,27.23]){
     model(...main.xy(u,-13.25),main.angle,y=>{

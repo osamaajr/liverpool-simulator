@@ -1,3 +1,5 @@
+import {brownlowTrees} from './landmarks/brownlow-street-plan.js';
+import {courtPlanting} from './landmarks/engineering-plan.js';
 import {oxfordLevel,plazaTrees} from './landmarks/oxford-plan.js';
 import {lawnTrees,eastLawnHeight} from './landmarks/cathedral-drive.js';
 import {cathedralHouseTrees,cathedralHouseFloor} from './landmarks/cathedral-house.js';
@@ -8,6 +10,7 @@ import {beachVolleyball} from './landmarks/beach.js';
 import {beachLevel,beachTrees,beachPaving,inBeach} from './landmarks/beach-plan.js';
 import {lennonPaving,lennonTrees,nearLennon,lennonLevel} from './landmarks/lennon-plan.js';
 import {grovePaving,groveTrees,inGrove} from './landmarks/grove-plan.js';
+import {yardPaving,yardExtent,yardTrees} from './landmarks/rendall-plan.js';
 import {southExtent,southPaving,southTrees} from './landmarks/south-plan.js';
 import {myrtleExtent,myrtleTrees,eastIds as myrtleEastIds} from './landmarks/myrtle-plan.js';
 import {myrtleStreet} from './landmarks/myrtle-street.js';
@@ -39,6 +42,7 @@ import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
 import {clatterbridgeId} from './landmarks/clatterbridge.js';
 import pembrokeStreet from './landmarks/pembroke-street.js';
+import {londonIds,inLondonStreet} from './landmarks/london-plan.js';
 import {pembrokeTrees,pembrokeWestIds,ansonIds,inPembrokeYards} from './landmarks/pembroke-plan.js';
 import ashtonNorth,{roadsideTrees} from './landmarks/north-ashton.js';
 import power,{ids as powerIds} from './landmarks/energy-centres.js';
@@ -96,12 +100,12 @@ async function start(){
   };
   resize();addEventListener('resize',resize);
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
-  const ground=paintGround({...data,areas:[...data.areas,...southPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
+  const ground=paintGround({...data,areas:[...data.areas,...southPaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
   const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,field);
   const ids=['w44722593','w1509755885','w1509755886','w1509755888','w1422149746','w249599302','w47123111',
-    'w264213447','w264213451','w264210365','w264212444','w264213449','w264213450',
+    'w264213447','w264213451','w264210365','w264212444','w264212452','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',
-    clatterbridgeId,...pembrokeWestIds,...ansonIds,...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
+    clatterbridgeId,...pembrokeWestIds,...ansonIds,...londonIds,...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
     ic2Id,artSchoolId,...westIds,...villageIds,...northIds,...southIds,...centralIds,...myrtleEastIds,...myrtleWestIds,...myrtleParadeIds
   ];
   // The mapped footprint supports a walkable plaza beneath the cathedral.
@@ -112,8 +116,8 @@ async function start(){
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const libraryCourt=toPts(libraryPaving);
-  const decor=details(data,buildings,custom,[libraryCourt,precinct,southExtent,myrtleExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,fixedTrees:[...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...groveTrees,...myrtleTrees,...crownTrees,...villageTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>cathedralHouseFloor(x,z)??(eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
+  const decor=details(data,buildings,custom,[libraryCourt,precinct,southExtent,yardExtent,myrtleExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring)]);
+  const trees=buildTrees({...data,fixedTrees:[...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...yardTrees,...groveTrees,...myrtleTrees,...crownTrees,...villageTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees,...courtPlanting,...brownlowTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inLondonStreet(x,z)&&!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([yardExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>cathedralHouseFloor(x,z)??(eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inside([yardExtent],x,z)||inLondonStreet(x,z)||inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -149,8 +153,8 @@ async function start(){
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z,feet)=>villageFloor(x,z)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??(z<-60?
-    buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
+  const walkingSurface=(x,z,feet)=>villageFloor(x,z)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??buildings.brownlowFloor?.(x,z)??(z<-60?
+    buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
     peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
   const avatar=createCharacterPicker(renderer);
   const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
@@ -200,11 +204,22 @@ async function start(){
     document.activeElement?.blur();
     reading=false;toggle(toMenu);
   }
+  function customize(){
+    const wasMenu=menu;
+    lockedDuringPlay=false;
+    player.setActive(false);
+    document.exitPointerLock?.();
+    avatar.edit(saved=>{
+      if(wasMenu)$(saved?'play':'customize').focus();
+      else toggle(false);
+    });
+  }
+  $('customize').onclick=customize;
   $('play').onclick=()=>toggle(false);
   $('open-map').onclick=openMap;
   $('close-map').onclick=()=>closeMap(menu);
   addEventListener('keydown',e=>{
-    if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(avatar.editing||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
     if(reading){
       if(e.code==='Escape'||(e.code==='KeyM'&&e.target!==$('search'))){
         e.preventDefault();closeMap(menu);
@@ -217,7 +232,8 @@ async function start(){
       return;
     }
     if(e.code==='KeyM'){e.preventDefault();openMap()}
-    else if(menu&&e.code==='Enter'&&e.target!==$('open-map'))toggle(false);
+    else if(e.code==='KeyU'){e.preventDefault();customize()}
+    else if(menu&&e.code==='Enter'&&e.target.tagName!=='BUTTON')toggle(false);
     else if(!menu&&e.code==='Escape')toggle(true);
     else if(!menu&&e.code==='KeyR')reset();
     else if(!menu&&!player.state.flying&&e.code==='KeyV')avatar.cycle();
@@ -228,8 +244,8 @@ async function start(){
   });
   document.addEventListener('pointerlockchange',()=>{
     const lost=lockedDuringPlay&&!document.pointerLockElement;
-    lockedDuringPlay=!menu&&!reading&&document.pointerLockElement===canvas;
-    if(lost&&!menu&&!reading)toggle(true);
+    lockedDuringPlay=!menu&&!reading&&!avatar.editing&&document.pointerLockElement===canvas;
+    if(lost&&!menu&&!reading&&!avatar.editing)toggle(true);
   });
   const distant=[];
   for(const group of [...districts,east,buildings.group,crypt]){
@@ -242,7 +258,7 @@ async function start(){
   }
   const forward=new T.Vector3();
   const frame=dt=>{
-    if(reading)return;
+    if(reading||avatar.editing)return;
     const now=performance.now();
     if(menu){
       player.rig.visible=false;camera.fov=62;camera.updateProjectionMatrix();
@@ -312,10 +328,10 @@ async function start(){
   };
   installDebug({renderer,frame,player,heightAt:walkingSurface,info:{parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);
-  $('status').textContent='Play';$('play').disabled=$('open-map').disabled=false;
+  $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
   let last=performance.now();
   renderer.setAnimationLoop(t=>{
-    if(reading || document.hidden || (menu && t-last<1000/30-1))return;
+    if(avatar.editing || reading || document.hidden || (menu && t-last<1000/30-1))return;
     const delta=Math.max(0,t-last);
     if(!menu && delta>0 && delta<95){
       elapsed+=delta;samples++;

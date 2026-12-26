@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inside} from '../src/geom.js';
-import {along,carriageway,outer,inner,crossing,stripes,bollards,tangent,pocket,island,garden,trees,bay,bays,cars,directory} from '../src/landmarks/dover-plan.js';
+import {annexe,museum,museumSign,museumLawn,labLawn,along,carriageway,outer,inner,crossing,stripes,bollards,tangent,pocket,island,garden,trees,bay,bays,cars,directory} from '../src/landmarks/dover-plan.js';
 import {ashtonRoad,westKerb} from '../src/landmarks/ashton-plan.js';
 
 test('Dover Street kerbs meet both straights and the crossing stays within the bend',()=>{
@@ -25,5 +25,19 @@ test('Parked cars fit the marked Dover bays, clear of the carriageway and rear f
     for(const u of [-half,half])for(const v of [-.91,.91]){
       assert.ok(inside([row],x+u*c+v*s,z-u*s+v*c));
     }
+  }
+});
+
+test('The museum follows its L-shaped footprint and leaves both paths and the service court clear',()=>{
+  const wings=[museum,annexe];
+  assert.ok(inside(wings,-24,-70));
+  assert.ok(inside(wings,-8,-71));
+  assert.ok(inside(wings,-15,-65));
+  for(const point of [[-10,-65],[-30,-64],[-26,-77],[-7,-76],[-38,-64]]){
+    assert.ok(!inside(wings, ...point),'blocked at '+point);
+  }
+  assert.ok(inside([museumLawn],...museumSign));
+  for(const [x,z] of [...museumLawn,...labLawn]){
+    assert.ok(!inside(wings,x,z)&&!inside([carriageway],x,z));
   }
 });

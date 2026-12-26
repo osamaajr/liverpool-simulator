@@ -46,16 +46,59 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
 <h1>Liverpool<span>Simulator</span></h1>
 <fieldset class="characters">
   <legend>Choose character</legend>
-  <label><input type="radio" name="character" value="female" checked disabled><canvas width="160" height="160" aria-hidden="true"></canvas>Female</label>
-  <label><input type="radio" name="character" value="male" disabled><canvas width="160" height="160" aria-hidden="true"></canvas>Male</label>
+  <label><input type="radio" name="character" value="female" checked disabled><canvas width="160" height="160" aria-hidden="true"></canvas>Frankie</label>
+  <label><input type="radio" name="character" value="male" disabled><canvas width="160" height="160" aria-hidden="true"></canvas>Alex</label>
+  <label hidden><input type="radio" name="character" value="custom" disabled><canvas width="160" height="160" aria-hidden="true"></canvas>Custom</label>
+  <button id="customize" disabled aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>Customize character</button>
 </fieldset>
+<p id="storage-note" role="status" hidden>Browser storage unavailable. This look lasts for this session.</p>
 <div class="actions"><button id="play" disabled><svg width="16" height="18" viewBox="0 0 16 18"><path fill="currentColor" d="M1 1L15 9L1 17Z"/></svg><span id="status">Loading campus…</span></button>
 <button id="open-map" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21Z M9 3V19 M15 5V21"/></svg>Campus map</button></div>
 </section>
 <div class="fan">Unofficial campus simulator</div>
 <footer><span><kbd>WASD</kbd> Walk</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>Mouse</kbd> Look</span><span><kbd>C</kbd> View</span><span><kbd>M</kbd> Map</span></footer>
 </main>
-<aside hidden><canvas id="map" width="340" height="340"></canvas><div id="place"></div><div id="help">WASD &nbsp; Walk　 Shift &nbsp; Run　 Space &nbsp; Jump　 Mouse &nbsp; Look　 C &nbsp; View　 M &nbsp; Map　 V &nbsp; Character　 Esc &nbsp; Menu</div><div id="action" hidden><kbd>E</kbd> <span id="verb"></span></div><div id="limit" hidden>Campus boundary</div></aside>
+<aside hidden><canvas id="map" width="340" height="340"></canvas><div id="place"></div><div id="help">WASD &nbsp; Walk　 Shift &nbsp; Run　 Space &nbsp; Jump　 Mouse &nbsp; Look　 C &nbsp; View　 M &nbsp; Map　 V &nbsp; Switch　 U &nbsp; Customize　 Esc &nbsp; Menu</div><div id="action" hidden><kbd>E</kbd> <span id="verb"></span></div><div id="limit" hidden>Campus boundary</div></aside>
+<dialog id="studio" aria-labelledby="studio-title">
+  <div class="studio-top">
+    <button type="button" id="discard" aria-label="Cancel and go back" title="Cancel and go back (Esc)" data-icon="back" autofocus></button>
+    <h2 id="studio-title">Character <em>studio</em></h2>
+    <div class="history">
+      <button id="undo-look" aria-label="Undo" title="Undo" data-icon="undo"></button>
+      <button id="redo-look" aria-label="Redo" title="Redo" data-icon="redo"></button>
+    </div>
+    <button id="shuffle" aria-label="Randomise" data-icon="dice">Randomise</button>
+  </div>
+  <div id="stage">
+    <canvas tabindex="0" aria-label="3D character preview. Drag or use left and right arrows to rotate. Scroll or use up and down arrows to zoom. Home resets rotation."></canvas>
+    <div class="camera-mode">
+      <button data-icon="body" data-view="full" aria-pressed="true">Full body</button>
+      <button data-icon="face" data-view="face" aria-pressed="false">Face</button>
+    </div>
+    <div class="stage-tools">
+      <div class="turn">
+        <button data-view="left" data-icon="previous" aria-label="Rotate left" title="Rotate left"></button>
+        <button data-view="front" data-icon="orbit" aria-label="Face forward" title="Face forward"></button>
+        <button data-view="right" data-icon="next" aria-label="Rotate right" title="Rotate right"></button>
+      </div>
+      <span>Drag to rotate</span>
+      <div class="zoom">
+        <button data-view="out" data-icon="minus" aria-label="Zoom out"></button>
+        <input type="range" min="0" max="100" step="0.1" value="0" aria-label="Preview zoom">
+        <button data-view="in" data-icon="plus" aria-label="Zoom in"></button>
+      </div>
+    </div>
+  </div>
+  <div class="wardrobe">
+    <div id="categories" role="tablist" aria-label="Character options"></div>
+    <div id="settings" role="tabpanel" tabindex="0"></div>
+    <div class="commit">
+      <button id="reset-look" data-icon="reset">Reset</button>
+      <button id="save-look" data-icon="tick">Save character</button>
+    </div>
+  </div>
+  <div id="studio-message" role="status" class="sr-only"></div>
+</dialog>
 <div id="atlas" hidden role="dialog" aria-modal="true" aria-label="Campus map">
  <div class="atlas-content">
   <div class="directory">

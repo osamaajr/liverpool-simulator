@@ -298,7 +298,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     const fov = (camera.aspect < 1 ? 75 : 62) + (st.sprint && moved > 0 ? 4 : 0);
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
     if(st.firstPerson && !current){
-      camera.position.set(pos.x,pos.y+1.65,pos.z);
+      camera.position.set(pos.x,pos.y+(avatar.eyeHeight??1.65),pos.z);
       camera.rotation.set(st.camPitch,st.camYaw,0,'YXZ');
       rig.visible=false;
       return;
@@ -336,6 +336,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     },
     get flightSpeed(){return flightSpeed()},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly,
+    get eyeHeight(){return avatar.eyeHeight},
     setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
     go(x, z) { leave(true); parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },

@@ -5,6 +5,7 @@ import {surface} from '../garden.js';
 import {rng} from '../geom.js';
 import {chathamWalk,promenades,lawns,rectangle,treeSeats,hubRow} from './south-plan.js';
 import {justiceGarden,residenceGardens} from './south-gardens.js';
+import {rendallWalk} from './rendall-walk.js';
 
 const ash=0xb7b0a4,cream=0xe5dac7,steel=0x929ca0,rail=0x383f42,black=0x242833;
 const pi=Math.PI;
@@ -142,7 +143,7 @@ export function southWalk(T,buildings){
   }
   for(const z of [58.9,65.88,72.86,79.84])hedge(3.42,z,1.24,2.24);
   for(const [x,z] of [[-4.29,-14],[-3.72,18.61],[2.57,19.61],[-27.75,32.52],[-13.29,33.2],
-    [-40.2,24.73],[-46.14,2],[-4.45,56.77],[-3.33,71.73],[17.61,-2.83],[44.63,-3.74],
+    [-40.2,24.73],[-4.45,56.77],[-3.33,71.73],[17.61,-2.83],[44.63,-3.74],
     [80.86,-4.34],[111.6,-4.02],[23.64,29.6],[85,50.46],[118.93,38.88],[52,103.47],[85,101.67],[114,100.67]])
     lamp(x,z,x>22||z>47);
   for(const [x,z] of [[-5.09,-12.48],[2.53,20.44],[-28.36,32.65],[4.89,56.21],[28.44,29.42],[71,89.73],[91.35,101.46]])bin(x,z);
@@ -171,5 +172,6 @@ export function southWalk(T,buildings){
   finish('Chatham Street · tree seats, cycle stands and approaches',185);
   justiceGarden(T,m,art,r);
   residenceGardens(T,m,art,r,{hedge,lamp,bin});
+  m.root.add(rendallWalk(T,buildings));
   return m.root;
 }

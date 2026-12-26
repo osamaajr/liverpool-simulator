@@ -3,10 +3,9 @@ import {seatFoundation} from './ashton-grade.js';
 // Pembroke Place, Daulby Street and the university science buildings.
 // One textured draw per outline. Distances run along each wall, towards the street.
 import {rng} from '../geom.js';
-export const ids=['w596647470','w196564031','w393253539','w393253540','w393253538','w264212452'];
+export const ids=['w596647470','w196564031','w393253539','w393253540','w393253538'];
 export default function pembroke(T,data,buildings){
-  const group=new T.Group(),random=rng(1929),steel=0x46545c,coal=0x23303a,cream=0xe3dac3,white=0xf6f4ee,
-    terra=0xb76950;
+  const group=new T.Group(),random=rng(1929),steel=0x46545c,coal=0x23303a,cream=0xe3dac3,white=0xf6f4ee;
   const sheet=document.createElement('canvas');sheet.width=sheet.height=1024;
   const ctx=sheet.getContext('2d'),rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
   const tile=(x,y,w,h)=>[(x+2)/1024,1-(y+h-2)/1024,(x+w-2)/1024,1-(y+2)/1024];
@@ -31,7 +30,7 @@ export default function pembroke(T,data,buildings){
       for(let l=1;l<3;l++)rect(x+l*42.7,y+6,3,244,'#dacfbf');
     }
   }
-  const labels=['Liverpool Bio Innovation Hub','North West Cancer Research Centre','JANE HERDMAN BUILDING','EARTH, OCEAN AND ECOLOGICAL SCIENCES','National Oceanography Centre','WHELAN BUILDING'].map((name,k)=>{
+  const labels=['Liverpool Bio Innovation Hub','North West Cancer Research Centre','JANE HERDMAN BUILDING','EARTH, OCEAN AND ECOLOGICAL SCIENCES','National Oceanography Centre'].map((name,k)=>{
     const y=514+64*k;
     rect(0,y,1024,64,k===0?'#ebe9e4':k===2?'#795b46':'#203553');
     ctx.fillStyle=k===0?'#af4934':'#fff8e7';ctx.font='bold 51px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -56,12 +55,6 @@ export default function pembroke(T,data,buildings){
     const E=xyz(a,o,z-d),F=xyz(b,o,z-d),G=xyz(b,p,z-d),H=xyz(a,p,z-d);
     face([E,A,D,H],t);face([B,F,G,C],t);face([D,C,G,H],t);face([E,F,B,A],t);
   }
-  function arch(x,y,z,r,w,t){
-    for(let i=0;i<16;i++){
-      const p=(a,r,d=0)=>xyz(x+Math.cos(a*Math.PI/16)*r,y+Math.sin(a*Math.PI/16)*r,z-d);
-      face([p(i,r),p(i,r+w),p(i+1,r+w),p(i+1,r)],t);
-    }
-  }
   function glass(x,y,z,w,h,n=1,old=false,t=white){
     for(let j=0;j<n;j++){
       const q=old?6+(random()<.17?1:0):Math.floor(random()*6);
@@ -69,7 +62,7 @@ export default function pembroke(T,data,buildings){
     }
   }
   function lobby(k,x,w=5.1){
-    const edge=k===2||k===5?cream:steel;
+    const edge=k===2?cream:steel;
     block(x,1.73,.116,w,3.46,.164,coal);
     glass(x,1.64,.16,w-.26,3.16,4);
     for(const side of [-1,1]){
@@ -86,7 +79,7 @@ export default function pembroke(T,data,buildings){
     block(x,3.49,1.325,w+.52,.45,0,0xffffff,labels[k]);
     block(x,.078,1.14,w,.156,1.2,cream);block(x,.04,1.56,w+.24,.08,.45,cream);
   }
-  const heights=[20.4,15.6,14.86,17.42,15.18,13.95];
+  const heights=[20.4,15.6,14.86,17.42,15.18];
   for(let k=0;k<ids.length;k++){
     const b=buildings.records.find(r=>r.id===ids[k]),H=heights[k];pad=b.pad;b.top=pad+H;
     P=[];N=[];I=[];U=[];
@@ -97,9 +90,12 @@ export default function pembroke(T,data,buildings){
       L=Math.hypot(X-x0,Z-z0);if(!L)continue;
       dx=(X-x0)/L;dz=(Z-z0)/L;
       const band=(y,h,z,t)=>block(L/2,y,z,L+.093,h,z+.05,t);
-      const front=ring===b.rings[0]&&i===[7,6,11,7,1,1][k];
-      const wall=[0x4c5058,0xb8a28b,0xb76749,0xab724f,0xbc623d,0x934939][k];
-      const old=k===2||k===5;
+      const front=ring===b.rings[0]&&i===[7,6,11,7,1][k];
+      // Bespoke Jane Herdman and Proudman elevations, including the
+      // south return at Dover Street, live with the Brownlow entrance steps.
+      if((front&&(k===2||k===4))||(k===4&&i===2))continue;
+      const wall=[0x4c5058,0xb8a28b,0xb76749,0xab724f,0xbc623d][k];
+      const old=k===2;
       if(old||k===3||k===1){
         const m=Math.ceil(L/4.35),n=Math.ceil(H/4.3);
         for(let q=0;q<m;q++)for(let j=0;j<n;j++)
@@ -126,57 +122,35 @@ export default function pembroke(T,data,buildings){
         if(i===0||i===7)lobby(k,i===7?L*.73:L*.5,6.1);
         if(i===7)block(L*.53,H+1.4,-2.15,22,3.1,7,0x51545a);
       }else if(old){
-        // Jane Herdman's classical geology laboratories and Whelan's Waterhouse brickwork.
-        const n=front&&k===2?9:Math.max(1,Math.round(L/3.04)),w=L/n;
-        band(1.02,.19,.15,cream);band(4.44,.38,.32,k===2?cream:terra);
-        band(H-1.01,.41,.39,k===2?cream:terra);band(H-.72,.16,.49,cream);
+        // Jane Herdman's classical geology laboratories.
+        const n=Math.max(1,Math.round(L/3.04)),w=L/n;
+        band(1.02,.19,.15,cream);band(4.44,.38,.32,cream);
+        band(H-1.01,.41,.39,cream);band(H-.72,.16,.49,cream);
         for(let j=0;j<n;j++){
           const x=(j+.5)*w;
           for(let l=0;l<3;l++){
-            if(!l&&front&&Math.abs(x-L/2)<3.66)continue;
             const y=[2.59,6.96,11.41][l],h=l===1?3.1:2.39;
             block(x,y,.09,w*.64,h+.182,.13,0x713e31);
             glass(x,y,.11,w*.58,h,1,true);
             block(x,y-h/2-.115,.255,w*.71,.21,.279,cream);
-            if(k===5||l===1&&front&&Math.abs(x-L/2)<4.85)
-              arch(x,y+h/2,.134,w*.26,.14,k===5?terra:cream);
-            else block(x,y+h/2+.11,.19,w*.7,.23,.245,cream);
-          }
-          if(k===5){
-            const lintel=front&&Math.abs(j*w+.09-L/2)<3?3.85:0;
-            block(j*w+.09,(H+lintel)/2,.25,.24,H-lintel,.29,terra);
-          }
-        }
-        if(front){
-          lobby(k,L/2,4.9);
-          if(k===2){
-            block(L/2,H+.83,.24,10.07,2.06,2.51,wall,brick);
-            block(L/2,H+1.89,.37,10.64,.31,2.77,cream);
-            for(let n=-1;n<=1;n++)glass(L/2+n*2.87,H+.84,.29,1.47,1.13,1,true);
-            for(let j=1;j<41;j++)block(j*L/41,H-1.39,.328,.284,.36,.35,cream);
+            block(x,y+h/2+.11,.19,w*.7,.23,.245,cream);
           }
         }
       }else if(k===4){
         const n=Math.max(1,Math.round(L/2.91)),w=L/n;
         for(let j=0;j<n;j++){
           const x=(j+.5)*w;
-          const atrium=front&&x>L*.54;
           for(let l=0;l<4;l++){
             const y=l*3.72+2.67;
-            if(atrium&&l<2){
-              glass(x,1.87+l*3.72,.132,w,3.72,2,false,0x94c6bc);
-            }else if(L>20||j>=n-2){
+            if(L>20||j>=n-2){
               glass(x,y,.087,w-.16,1.65,2);
               block(x,y+.94,.44,w,.139,.47,white);
               for(let a=-1;a<=1;a++)block(x,y-.94+a*.39,.077,w,.021,.11,0x8e4729);
             }
           }
-          const lintel=front&&Math.abs(x-w/2-L*.74)<3.4?3.78:0;
-          block(x-w/2,(H+lintel)/2,.278,.17,H-lintel,.33,white);
-          if(front)block(x-w/2,(H+lintel)/2+1.16,.58,.106,H-2.32-lintel,.4,cream);
+          block(x-w/2,H/2,.278,.17,H,.33,white);
         }
         for(const y of [3.74,7.46,11.18,14.92])band(y,.117,.16,white);
-        if(front)lobby(k,L*.74,6.17);
       }else{
         const n=Math.max(1,Math.round(L/3.52)),w=L/n;
         for(let j=0;j<n;j++){

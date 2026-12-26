@@ -1,3 +1,4 @@
+import {checkBrownlow} from './brownlow-browser.js';
 import {rampApproach,rampStop} from '../src/landmarks/library-entry.js';
 import {plazaApproach} from '../src/landmarks/library-plaza.js';
 import {checkOxford} from './oxford-browser.js';
@@ -221,6 +222,7 @@ try {
   await checkSports(page,openAtlas,checkLocation,checkWalk);
   await checkOxford(page,openAtlas,checkLocation,checkWalk);
   await checkDover(page,openAtlas,checkLocation,checkWalk);
+  await checkBrownlow(page,openAtlas,checkLocation,checkWalk);
   await checkAshtonStreet(page,openAtlas,checkLocation,checkWalk);
   await checkPembroke(page,openAtlas,checkLocation,checkWalk);
   await openAtlas();

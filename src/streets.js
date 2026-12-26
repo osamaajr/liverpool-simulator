@@ -1,9 +1,13 @@
+import {at as brownlow,brownlowMap} from './landmarks/brownlow-street-plan.js';
+import {thompsonGround,whelan} from './landmarks/engineering-plan.js';
 import {cathedralDrive} from './landmarks/cathedral-drive.js';
+import {rendallFoot,rendallId,yardName} from './landmarks/rendall-plan.js';
 import {pleasantDrives} from './landmarks/pleasant-drives.js';
 import {pleasantFurniture,stopsAlongHill} from './landmarks/pleasant-furniture.js';
 import {lifeRings,roof,crownPaving} from './landmarks/life-plan.js';
+import {londonPlan,londonName} from './landmarks/london-plan.js';
 import {schoolGround,station as pembrokeStation,centre as pembrokeCentre,crossing as pembrokeCrossing} from './landmarks/pembroke-plan.js';
-import {paving as doverPaving} from './landmarks/dover-plan.js';
+import {paving as doverPaving,museum,annexe} from './landmarks/dover-plan.js';
 import {ashtonPaths} from './landmarks/ashton-plan.js';
 import {seating} from './interactions.js';
 import {brownlowEast,peachPaving} from './landmarks/brownlow-east.js';
@@ -60,12 +64,12 @@ import {sportsPaving} from './landmarks/sports-ground.js';
 import {paddingtonPlan,groveX} from './landmarks/paddington-plan.js';
 import {myrtlePlan,myrtleName} from './landmarks/myrtle-plan.js';
 export function openPassages(data){
-  data=myrtlePlan(paddingtonPlan(data));
+  data=londonPlan(myrtlePlan(paddingtonPlan(data)));
   const school=data.buildings.find(b=>b.id==='w84039668');
   const wings={
     ...(school?{w84039668:schoolGround(school.rings[0])}:{}),
     w1491017251:[architectureGround(data.buildings.find(b=>b.id==='w1491017251').rings[0])],
-    w264210365:[engineeringGround],
+    w264210365:[engineeringGround],w264212452:[whelan.flat()],
     w1422149746:[world(kiosk).flat()],
     w193390738:[foundationGround],w42729397:alsopGround,w42729264:mathsGround,
     w42729162:[hubGround],
@@ -80,9 +84,13 @@ export function openPassages(data){
     ]
   };
   const heights={w250004870:roof.bio,w42733242:8.06,w44722593:7.42,w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w193390737:8.27,w193390738:22.56};
-  // Follow the far pavement at Anson, clear of the Wolfson corner.
-  const edge=data.edge.flatMap(([x,z])=>x===-209&&z===-266?[[-239,-260],[-238,-286]]:[[x,z]]);
-  return {...data,edge,buildings:data.buildings.flatMap(b=>{
+  return {...data,buildings:data.buildings.flatMap(b=>{
+    if(b.id==='w264212444')return [
+      {...b,rings:[thompsonGround]},
+      {...b,h:9.48,rings:[museum.flat()]},
+      {...b,h:4.46,rings:[annexe.flat()]}
+    ];
+    if(b.id===rendallId)return [{...b,h:9.38,rings:[rendallFoot]}];
     if(b.id===lodgeId)return lodgeWings.map(({ring,h})=>({...b,h,rings:[world(ring).flat()]}));
     if(b.id===ic2Id)return [{...b,h:ic2Height,rings:[ic2Lower.flatMap(p=>ic2.xy(...p))]}];
     if(b.id===artSchoolId)return [{...b,h:14.96}];
@@ -109,10 +117,12 @@ export function openPassages(data){
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
   }),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...crownPaving,...peachPaving.map(r=>({k:'paving',rings:[r]})),{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},{k:'paving',rings:[streetExtent.flat()]},...gardenBeds,...streetAprons,...medicalPaving,doverPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},{k:'paving',rings:[world(towerCourt).flat()]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    areas:[...brownlowMap.map(([ring])=>({k:'paving',rings:[ring.flat()]})),...crownPaving,...peachPaving.map(r=>({k:'paving',rings:[r]})),{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},{k:'paving',rings:[streetExtent.flat()]},...gardenBeds,...streetAprons,...medicalPaving,doverPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},{k:'paving',rings:[world(towerCourt).flat()]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths.flatMap(ashtonPaths).map(pleasantPath).map(visitorAisle),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
+  const yard=yardName(x,z);
+  if(yard)return yard;
   const myrtle=myrtleName(x,z);
   if(myrtle)return myrtle;
   if(x>343&&z> -97&&z<180){
@@ -180,6 +190,7 @@ export function streetName(x,z){
   if(x>295&&x<315&&z> -85&&z< -62)return 'Biosciences Building';
   if(x>231&&x<305&&z> -97&&z< -60)return 'Crown Street · Car Park 18';
   if(z>=-86&&z<20&&Math.abs(x-225.4-(z+52.6)*(z< -52.6?.667:.571))<8)return 'Crown Street';
+  if(z< -14&&z> -239.7&&Math.abs(x-brownlow(z)[0])<8.48)return 'Brownlow Street';
   if (z<-60){
     if (z<-238&&z>-251&&x>19&&x<47) return 'School of Dentistry';
     if (z<-242&&z>-255&&x>-32&&x<1) return 'Liverpool University Dental Hospital';
@@ -188,8 +199,9 @@ export function streetName(x,z){
     if (x>53&&x<60&&z<-155&&z>=-175) return 'Sherrington · Medical School';
     if (x>115&&x<135&&z>-78) return 'Nuffield Wing';
     if (x>146&&x<165&&z>-70) return 'Sherrington · Physiology';
-    if(x>-239&&x<139&&z> -310&&z< -192){
+    if(x>-426&&x<139&&z> -344&&z< -192){
       const [u,d]=pembrokeStation(x,z),v=d-pembrokeCentre(u);
+      if(u< -240&&v<42&&v>(u< -310?-60:-23))return londonName(u,v);
       if(u< -62){
         if(u< -219&&v>5.48)return 'Great Newton Street';
         if(u< -222&&v< -5.48)return 'Anson Street';

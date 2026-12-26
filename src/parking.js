@@ -1,4 +1,6 @@
+import {brownlowLots} from './landmarks/brownlow-street-plan.js';
 import {courtCars as boilerCars,courtId} from './landmarks/boiler-plan.js';
+import {engineeringCars} from './landmarks/engineering-plan.js';
 import {inPembrokeYards} from './landmarks/pembroke-plan.js';
 import {streetLots,doverFleet} from './landmarks/waterhouse-plan.js';
 import {towerCars} from './landmarks/chadwick-tower-plan.js';
@@ -9,6 +11,7 @@ import {hill} from './landmarks/brownlow-east.js';
 import {courtCars} from './landmarks/life-plan.js';
 import {peach,peachCars} from './landmarks/peach-plan.js';
 import {worksCars} from './landmarks/beach-plan.js';
+import {bedfordCars} from './landmarks/rendall-plan.js';
 import {groveCars,streetCars} from './landmarks/grove-plan.js';
 import {lots} from './parking-sites.js';
 import {exterior,line} from './landmarks/exterior.js';
@@ -82,6 +85,10 @@ export function parking(T,data,buildings){
     // The two ward courts and Dover Street share explicit bay centres.
     if(id===courtId){
       stats.push([id,boilerCars.length]);
+      continue;
+    }
+    if(brownlowLots.has(id)){
+      stats.push([id,brownlowLots.get(id).length]);
       continue;
     }
     if(streetLots.has(id)){
@@ -175,11 +182,12 @@ export function parking(T,data,buildings){
   }
   smithBays.forEach((u,j)=>parked(u,-4.29,0,[4,1,0,5,3,1,2][j]));
   draw.orient(line([0,0],[1,0]));
+  for(const car of engineeringCars)parked(...car);
   for(const car of myrtleCars)parked(...car);
   for(const [x,z,a,i] of [[477.03,78.02,-.19,4],[476.4,83.02,.03,2],[476.4,88.18,.03,1],
     [484.7,67.46,-1.24,0],[487.11,68.47,-1.22,3],[489.54,69.36,-1.21,5],
     [491.14,94.8,-1.42,1],[496.18,95.8,-1.32,4],[395.36,124.14,1.61,3]])parked(x,z,a,i);
-  for(const bay of [...groveCars,...streetCars,...worksCars])parked(...bay);
+  for(const bay of [...groveCars,...streetCars,...worksCars,...bedfordCars])parked(...bay);
   stats.push([85620207,groveCars.length]);
   // Parallel parking outside Alsop. Leave the recessed entrances in view.
   draw.orient(hill);
@@ -196,7 +204,7 @@ export function parking(T,data,buildings){
     obstacle(0,0,i%3===0?3.9:4.43,1.82,1.51);
   });
   draw.matrix.identity();
-  for(const [row,offset] of [[courtCars,null],[doverFleet,.024],[boilerCars,.033]])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
+  for(const [row,offset] of [[courtCars,null],[doverFleet,.024],[boilerCars,.033],...Array.from(brownlowLots.values(),row=>[row,.038])])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
     const y=buildings.heightAt(x,z);
     draw.matrix.elements[13]=y+(offset??(z<-90?.042:.045));
     // Match both axles to the local slope.

@@ -36,7 +36,7 @@ function palette(T,materials){
   palettes.set(materials,result);
   return result;
 }
-export function doverSurfaces(T,model,materials,heightAt){
+export function doverSurfaces(T,model,materials,heightAt,exact=false){
   const {tar,flags,pavers,setts,stone,paint}=palette(T,materials);
   const mix=([x,z],[X,Z],t)=>[x+(X-x)*t,z+(Z-z)*t];
   function fill(ring,mat,y,tint=0xffffff,angle=-.0888){
@@ -66,7 +66,7 @@ export function doverSurfaces(T,model,materials,heightAt){
     }
     function row(poly,Z){
       if(poly.length<3)return;
-      if(Z> -160)return draw(poly);
+      if(Z> (exact?-75:-160))return draw(poly);
       for(let X=5*(1+Math.floor(Math.min(...poly.map(p=>p[0]))/5));poly.length>=3;X+=5){
         const [cell,rest]=clip(poly,p=>p[0]-X);
         if(cell.length>=3){

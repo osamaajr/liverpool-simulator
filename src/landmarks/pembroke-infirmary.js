@@ -83,8 +83,8 @@ export function infirmary(T,m,mat,heightAt){
     const turn=j=>road(-93.53-1.766*Math.sin(j*pi/12),9.578-1.766*Math.cos(j*pi/12));
     fence(turn(i),turn(i+1));
   }
-  fence(road(-95.296,9.578),road(-94.86,28.65));
-  fence(road(-94.86,28.65),road(-94.36,44.29));
+  fence(road(-95.296,9.578),road(-95.08,17.42));
+  fence(road(-94.59,40.22),road(-94.36,44.29));
   for(const u of [-9.57,-6.063]){
     const y=heightAt(...road(u,7.89));
     along(road(u,7.89),road(u+1,7.89));

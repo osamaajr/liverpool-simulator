@@ -30,8 +30,12 @@ function level(x,n){
   // Blend out beyond the backdrop. An early return to zero made an
   // artificial uphill ramp directly behind the Anson Street lights.
   const north=blend(-155,-214,x);
-  const weight=blend(-44,-77,x)*blend(-655,-420,x)*blend(156,231,n)*blend(383+90*north,297+34*north,n);
-  const west=43.67+.01425*(Math.max(x,-325)+69.7)-levels[0][1];
+  const weight=blend(-44,-77,x)*blend(-655,-590,x)*blend(156,231,n)*blend(383+90*north,297+34*north,n);
+  // The fall steepens at Moor Place. Median DSM heights in the road
+  // are 40.30 m at the box, 39.20 at Windsor Court and 37.80 at the statue.
+  const dx=Math.max(-148,x+317.6);
+  const london=40.3+Math.max(dx,0)*.012+Math.min(dx,0)*.0275+Math.min(dx+40,0)*.008;
+  const west=(x< -237?london:43.67+.01425*(x+69.7))-levels[0][1];
   return campus+(west-campus)*weight;
 }
 

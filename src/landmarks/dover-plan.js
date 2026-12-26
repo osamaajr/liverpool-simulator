@@ -26,6 +26,14 @@ export const island=[
   [34.49,-72.65]
 ];
 export const pocket=[along(27.79,3.28),along(31.27,3.28),[31.16,-72.45],[27.63,-72.37]];
+// The main laboratory outline ends at the shared wall. The museum
+// and the low eastern annexe project north from that wall.
+export const museum=[[-28,-62.7],[-26.9,-75.9],[-16.34,-75.07],[-17.3,-61.9]];
+export const annexe=[museum[3],museum[2],[-5.2,-74.2],[-5.7,-68.7],[-13.18,-69.17],[-13.71,-61.58],[-15.1,-61.7]];
+// From the hedge on Dover to the flagged path to Veterinary Science.
+export const museumLawn=[[-36.78,-75.93],[-27.35,-75.16],[-28.05,-66.21],[-37.11,-66.98]];
+export const labLawn=[[-39.62,-62.11],[-33.47,-61.65],[-34.84,-44.36],[-37.41,-43.31]];
+export const museumSign=[-35.91,-67.72];
 export const garden=[
   [23.22,-89.98],[37.85,-88.59],[38.34,-92.53],[40.38,-92.31],
   [40.35,-95.6],[47.53,-95.01],[47.59,-92.38],[46.7,-89.84],
@@ -41,7 +49,7 @@ export const bay=(i,d)=>along(27.56+(i-bays)*pitch-.089*d,3.04+d);
 export const cars=[0,1,3,4,5,6,7,8,10,11,12,13,14,15,17,18,19].map((i,j)=>
   [...bay(i+.5,2.49),Math.PI/2-.0888+(i%4?0:Math.PI),[1,7,3,0,6,2,5,8,2,1,5,6,0,3,1,4,0][j]]);
 export const paving={k:'paving',rings:[[-39.5,-93.2,17,-89,20.6,-94.4,40,-97.9,63,-88,69,-63,
-  51,-58.7,35,-59,12,-55,7,-55,-9,-59,-14,-66,-30,-74,-39.3,-80]]};
+  51,-58.7,35,-59,12,-55,7,-55,-9,-45,-17,-45,-18,-65,-27,-65,-31,-43,-38.3,-44,-41,-78]]};
 
 const road=ashtonRoad.xy;
 export const carriageway=[along(-41.3,-3.02),...outer,road(tangent,3.53),road(-18.65,3.53),
@@ -50,4 +58,4 @@ export const serviceLane=[[10.41,-59.31],[10.38,-68.41],[27.46,-69.52],road(-12.
   [36.86,-65.31],[14.62,-63.46],[15.36,-57.39],[11.04,-57.12]];
 export const parking=[bay(0,0),bay(bays,0),bay(bays,5.01),bay(0,5.01)];
 export const doverMap=[[carriageway,'#fffffb'],[serviceLane,'#fffdf1'],[parking,'#c0bcb5'],
-  [garden,'#88ad83'],[island,'#88ad83'],[pocket,'#88ad83']];
+  [museumLawn,'#89aa70'],[labLawn,'#89aa70'],[garden,'#88ad83'],[island,'#88ad83'],[pocket,'#88ad83']];

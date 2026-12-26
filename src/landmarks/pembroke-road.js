@@ -1,3 +1,4 @@
+import {londonRoad} from './london-road.js';
 import {line} from './exterior.js';
 import {approach as ashton,join} from './ashton-street-plan.js';
 import {road,start,end,stops,daulby,carPark,brownlowStreet,refuges,crossing as C,half,station,centre} from './pembroke-plan.js';
@@ -151,9 +152,10 @@ export function roadSurface(T,m,mat,heightAt){
       if(u>x1+2&&u<x2-2.24&&(u<(x1+x2)/2)===(s>0))run(u,u+.576,s*5.88,.149,white,.061);
     }
   }
+  londonRoad(m,mat,{patch,pave,stripe,run,mouth,ribbon},westEnd);
   // Daulby runs north, Brownlow joins from the south almost 30 m
   // further west. Follow their separate centre lines and curb returns.
-  const north=(x,d)=>road(daulby+x-.015*d,d),south=(x,d)=>road(brownlowStreet+x+.03*d,d);
+  const north=(x,d)=>road(daulby+x-.015*d,d);
   mouth(-1,carPark-3.881,carPark+3.881,carPark-3.11,carPark+3.11,7.45,7.45);
   // Barrier island and two separately marked yards on the north side.
   patch(road,carPark-3.11,carPark+3.11,-7.42,-10.63,.047,0xd9dcde,mat.asphalt);
@@ -266,15 +268,10 @@ export function roadSurface(T,m,mat,heightAt){
   mouth(-1,-78.43,-62.9,daulby-3.86,daulby+4.14,9.32,9.32,true);
   mouth(1,-105.11,-94.54,brownlowStreet-2.61,brownlowStreet+3.11,8.52,8.52);
   patch(north,-4,4,-9.29,-68.91,.05,0xe1e0e2,mat.asphalt);
-  patch(south,-2.86,2.86,8.46,42,.05,0xaba8a4,mat.flags);
   for(const s of [-1,1]){
     patch(north,s*4,s*(s<0?5.82:9.72),-9.3,-64.1,.04,0xe7e4df,mat.flags);
-    patch(south,s*2.86,s*6.99,8.52,42,.04,0xe3ddd6,mat.flags);
-    for(const [axis,w,lo,hi] of [[north,4,-9.32,-68.91],[south,2.86,8.52,42]]){
-      stripe(axis(s*w,lo),axis(s*w,hi),.237,granite,.061);
-      if(axis===north&&s===1)continue;
-      for(const off of [.295,.473])stripe(axis(s*(w-off),lo),axis(s*(w-off),hi),.083,yellow,.061);
-    }
+    stripe(north(s*4,-9.32),north(s*4,-68.91),.237,granite,.061);
+    if(s===-1)for(const off of [.295,.473])stripe(north(-4+off,-9.32),north(-4+off,-68.91),.083,yellow,.061);
     patch(north,s*3.89,s*4.97,-9.52,-12.11,.067,0xd2a799,mat.crossDecals,mat.crossArt.tactile);
     for(let k=0;k<15;k++){
       const x=-3.72+k*.52,v=-10.83+s*1.27;

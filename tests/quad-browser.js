@@ -1,3 +1,4 @@
+import {entryCentre,brodieEast} from '../src/landmarks/engineering-plan.js';
 import assert from 'node:assert/strict';
 import {court,polar,seatArcs} from '../src/quad-plan.js';
 import {portal} from '../src/landmarks/harrison-entrance.js';
@@ -14,6 +15,17 @@ export async function checkQuadrangle(page,openAtlas,checkLocation,checkWalk){
   await checkWalk('Harrison Hughes arch',wall,[[portal.x,6.11],[portal.x,.54],[portal.x,6.11]]);
 
   const world=line([0,0],[1,0]);
+  await checkWalk('Quadrangle to Brodie',world,[[-30,-13],[-47,-13],[-67,-13],[-71.5,-17]]);
+  await checkWalk('Brodie recessed entrance',brodieEast,[[entryCentre,2.83],[entryCentre,-2.51],[entryCentre,2.83]]);
+  await checkWalk('Whelan passage north',world,[[-37.55,-17],[-38.01,-25],[-38.97,-35.74],[-39.65,-44.6]]);
+  await checkWalk('Whelan passage south',world,[[-39.65,-44.6],[-38.97,-35.74],[-38.01,-25],[-37.55,-17]]);
+  for(const name of ['Whelan Building','Brodie Tower']){
+    const [,x,z]=[...stops,...more].find(row=>row[0]===name);
+    await openAtlas();
+    await page.fill('#search',name);
+    await page.keyboard.press('Enter');
+    await checkLocation(x,z,.07);
+  }
   const center=[court.cx,court.cz];
   for(const [side,a,r] of [['west',court.west,19],['east',court.east,16.34]]){
     const edge=polar(a,r);

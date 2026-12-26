@@ -1,8 +1,11 @@
+import {at as brownlow,brownlowMap} from './landmarks/brownlow-street-plan.js';
 import {boilerMap} from './landmarks/boiler-plan.js';
+import {approach as engineeringLane,yard as brodieYard} from './landmarks/engineering-plan.js';
 import {court as quad,treeRing,seatArcs} from './quad-plan.js';
 import {courtMap} from './landmarks/waterhouse-plan.js';
 import {school as northRow,doors as terraceDoors} from './landmarks/terrace-plan.js';
 import {crossing,oxfordMap} from './landmarks/oxford-plan.js';
+import {londonMap} from './landmarks/london-plan.js';
 import {pembrokeMap,pembrokeStops} from './landmarks/pembroke-plan.js';
 import {doverMap} from './landmarks/dover-plan.js';
 import {ashtonStreetMap,street as ashtonPoint} from './landmarks/ashton-street-plan.js';
@@ -17,6 +20,7 @@ import {beach,beachMap} from './landmarks/beach-plan.js';
 import {lennon,lennonMap} from './landmarks/lennon-plan.js';
 import {groveMap} from './landmarks/grove-plan.js';
 import {chathamWalk,promenades,lawns,rectangle} from './landmarks/south-plan.js';
+import {rendall,yardMap,lane} from './landmarks/rendall-plan.js';
 import {vineFront,bertieDoor,cafeName} from './landmarks/vine-court.js';
 import {passage,serviceLane,labYard} from './landmarks/lodge-plan.js';
 import {towerCourt,towerBays,storeRoof,towerEntry,courtTrees} from './landmarks/chadwick-tower-plan.js';
@@ -42,7 +46,7 @@ export const stops=[
  ['Waterhouse Buildings',-45.34,-85.07,-.21,.32,'Waterhouse Buildings Dover Street Royal Infirmary block B'],
  ['Waterhouse · Block A',-7.08,-82.26,-.248,.29,'Waterhouse Building A Dover Street'],
  ['Waterhouse · Block C',-83.08,-88.86,-.247,.36,'Waterhouse Building C Dover Street'],
- ['Foresight Centre',-41,-239,3.35,.16],
+ ['Foresight Centre',...brownlow(-215.09,-1.39),-.634,.259,'Waterhouse Block J ramp'],
  ['Sherrington Lecture Theatres',43,-188.7,-2.02,.08,'Sherrington Building 311b Lecture Theatre 1 and 2 SLT Ashton Street'],
  ['Royal Liverpool Hospital',233,-169,-.7,.26,'clinical'],
  ['Liverpool Bio Innovation Hub',-6,-346,.48,.17,'Bio Hub'],
@@ -67,6 +71,10 @@ export const stops=[
 ];
 // Additional landmarks use small points on the map and full directory entries.
 export const more=[
+ ['Brownlow Street',...brownlow(-232.8,.42),3.061,.065,'Pembroke Place visitor car park 28'],
+ ['Waterhouse · Circular Ward',...brownlow(-186,.56),-2.01,.31,'Royal Infirmary Brownlow Street round ward'],
+ ['Waterhouse · Block D',...brownlow(-143,.17),-1.04,.19,'Waterhouse entrance Blocks A B C D E F Brownlow Street'],
+ ['Brownlow Street · Dover junction',...brownlow(-95.1),3.061,.08,'Derby Hartley Brodie'],
  ['Cathedral · West Garden',-143.47,81.62,2.892,.171,'Brownlow Hill Lutyens Crypt west steps garden'],
  ['Liverpool Science Park · IC2',-163.35,83.82,2.58,.294,'Astrophysics Research Institute Innovation Centre 2 Brownlow Hill'],
  ['John Lennon Art and Design Building',-195.74,88.42,2.84,.346,'Liverpool School of Art and Design LJMU Duckinfield Street'],
@@ -87,6 +95,8 @@ export const more=[
  ['Boiler House · rear court',20.96,-179.45,3.073,.13,'Cedar House former Royal Infirmary Block A'],
  ['Dover Street',46.52,-86.19,1.269,.055,'Ashton Street Waterhouse Energy Centre junction'],
  ['Dover Street · crossing',53.12,-74.23,.55,.042,'George Holt Ashton Street zebra crossing'],
+ ['Thompson Yates · Veterinary Science',-38.14,-64.237,-1.28,.136,'Former medical museum Dover Street School of Veterinary Science rear courtyard'],
+ ['Johnston · Dover Street',4.621,-68.311,2.725,.249,'Johnston Building service court laboratories rear'],
  ['George Holt · Dover Street',43.2,-66.71,1.911,.172,'service lane Johnston Building rear'],
  ['School of Medicine',45.26,-186.94,1.328,.158,'Cedar House 360 Ashton Street MBChB Liverpool School of Medicine Medical Pioneers'],
  ['Sherrington · Medical School',44.8,-160.2,-1.125,.176,'311a Ashton Street Sherrington reception'],
@@ -136,10 +146,15 @@ export const more=[
  ['Hart Building',16,130,.414,.153],['Electrical Engineering · East',158,41,-.13,.24,'236 Electronics Block B'],
  ['University Veterinary Practice',355,96,-1.62,.04],
  ['Cancer Research Centre',-49,-391,1.61,.28],['Liverpool Dental Hospital',-21,-235.26,-.116,.217,'Liverpool University Dental Hospital NHS Pembroke Place'],
- ['Jane Herdman Building',-105,-161,1.93,.23,'Earth Ocean Ecological Sciences'],
- ['Earth Sciences',-167,-89,0,.22],['National Oceanography Centre',-104,-130,1.33,.14],
- ['Whelan Building',-52,-12,-.34,.19],
- ['Eleanor Rathbone Building',75,545,3.215,.16],['Rendall Building',68,507,-1.483,.18],
+ ['Jane Herdman Building',...brownlow(-162.4,1),1.54,.31,'Earth Ocean Ecological Sciences'],
+ ['Earth Sciences',-167,-89,0,.22],['National Oceanography Centre',...brownlow(-129.8,.52),1.81,.27,'Joseph Proudman Building NOC'],
+ ['Whelan Building',-49.7,-12.93,-.12,.28,'School of Health Sciences Whelan arch Thompson Yates'],
+ ['Eleanor Rathbone Building',75,545,3.215,.16],
+ ['Rendall Building',...rendall.xy(-12.18,23.05),rendall.angle-pi/2,.185,'432 Bedford Street South entrance'],
+ ['Garstang Museum',...rendall.xy(85.83,lane),rendall.angle+.56,.19,'archaeology 14 Abercromby Square Chatham Street'],
+ ['Behind Abercromby Square',...rendall.xy(102.84,lane),rendall.angle+pi/2,.097,'Rendall walk behind Law and Social Justice Garstang'],
+ ['Rendall · east entrance',...rendall.xy(55.83,29.35),rendall.angle+pi/2,.14,'Roxby Law passage'],
+ ['Rendall Courtyard',...rendall.xy(31.37,29.63),rendall.angle+1.16,.052,'sculpture lecture theatres 432'],
  ['Gordon Stephenson Building',75,466,1.66,.2,'Geography Planning'],
  ['South Campus Teaching Hub',...chathamWalk.xy(-25.78,31.1),chathamWalk.angle+pi,.155,'SCTH'],
  ['Justice Garden',...chathamWalk.xy(-24.6,37.9),chathamWalk.angle-pi/2,.015,'garden law trellises'],
@@ -193,11 +208,11 @@ export const more=[
  ['Teaching Hub · Living Wall',222.5,165.58,-1.657,.18,'Central Teaching Hub side entrance planted wall'],
  ['Chadwick Lecture Theatres',207.15,165.24,1.481,.077,'east entrance bridge Rotblat Barkla'],['Oliver Lodge Building',...at(2.55,passage.door),axis.angle-pi/2,.046,'Department of Physics 208 Oliver Lodge Laboratory'],
  ['Roxby Building',132,516,3.13,.2,'Geography'],
- ['Veterinary School',-179,-16,.16,.17],['Derby Building',-116,-51,1.86,.26],
+ ['Veterinary School',-179,-16,.16,.17],['Derby Building',...brownlow(-51,1.3),1.86,.26],
  ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-188,-87,.23,.26],
  ['School of the Arts',185,363,1.09,.18],['Bedford Street South',83,401,1.55,.21],
  ['South terrace',191,448,1.94,.14,'Archive Studies Abercromby Square'],
- ['Central Teaching Labs',220,173,-1.28,.11],['Brodie Tower',-68.98,-11.15,.549,.327,'233 Brodie Building School of Engineering engineers'],
+ ['Central Teaching Labs',220,173,-1.28,.11],['Brodie Tower',-65.35,-13.7,.63,.28,'233 Brodie Building School of Engineering engineers'],
  ['Ronald Ross Building',219,-118,-1.67,.17],['Biosciences Building',...bioApproach,'Bio Sciences 216 Crown Street'],
  ['Crown Street',213.96,-81.24,-1.99,.145,'Life Sciences lecture theatres Car Park 18'],
  ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',20.06,-5.63,4.57,.25],
@@ -235,7 +250,7 @@ export const more=[
 ];
 const headings={0:'Quadrangle & Brownlow Hill',6:'North campus',13:'Central campus & Paddington',21:'South campus'};
 const $=id=>document.getElementById(id);
-const left=-322,top=-535,W=964,H=1320;
+const left=-475,top=-535,W=1117,H=1320;
 function plan(data){
   const chart=document.createElement('canvas');chart.width=W*2;chart.height=H*2;
   const g=chart.getContext('2d');g.scale(2,2);g.translate(-left,-top);
@@ -279,7 +294,9 @@ function plan(data){
   polygon({rings:[villageSquare.flat()]},'#fffdf1');
   polygon({rings:[smithLawn.flat()]},'#88ad83');
   polygon({rings:[refuge.flat()]},'#aaa59a');
-  for(const [ring,col] of [...groveMap,...lennonMap,...beachMap,...pembrokeMap,...doverMap,...courtMap,...boilerMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
+  for(const [ring,col] of [...brownlowMap,...groveMap,...lennonMap,...beachMap,...pembrokeMap,...londonMap,...doverMap,...courtMap,...boilerMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
+  for(const [ring,col] of yardMap)polygon({rings:[ring.flat()]},col);
+  for(const p of [engineeringLane,brodieYard])polygon({rings:[p.flat()]},'#b9b8b4');
   polygon({rings:[towerCourt.flatMap(p=>at(...p))]},'#b6b5b2');
   for(const {u,t,width,depth,badge} of towerBays){
     const w=width/2-.19,d=depth/2;

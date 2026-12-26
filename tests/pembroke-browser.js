@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {gill,moor,londonStops} from '../src/landmarks/london-plan.js';
 import {line} from '../src/landmarks/exterior.js';
 import {pembrokeStops,road,cedar,crossing,practice,stops} from '../src/landmarks/pembroke-plan.js';
 
@@ -10,7 +11,19 @@ export async function checkPembroke(page,openAtlas,checkLocation,checkWalk){
     await checkLocation(x,z,.055);
   }
   const street={xy:road},dental=line([-12.9,-248.7],[5.1,-246.6]);
+  const steps=line([-259.3,-254.3],[-270.2,-255.1]),mid=steps.len/2;
   const routes=[
+    ['Lower Gill east stair',steps,[[mid-4.36,1.11],[mid,1.11]],[12,...Array(8).fill(16)]],
+    ['Lower Gill west stair',steps,[[mid+4.36,1.11],[mid,1.11]],[21,...Array(8).fill(16)]],
+    ['Bullring to Pembroke Studios',street,[[-233.5,7.328],[-260,7.328],[-281.2,7.317],[-300,7.317],[-319.1,7.312]]],
+    ['Shuttered shops',street,[[-241.2,-8.15],[-285,-8.15],[-305.8,-8.15],[-315,-8.15]]],
+    ['Moor Place east crossing',street,[[-305.8,-9.44],[-305.8,7.614]]],
+    ['Moor Place west crossing',street,[[-330.4,-9.21],[-330.4,8.07]]],
+    ['Lower Gill Street', {xy:gill},[[0,6.33],[0,34.7]]],
+    ['Moor Place contraflow', {xy:moor},[[2.69,6.33],[2.69,34.7]]],
+    ['London Road shopfronts',street,[[-319.1,7.312],[-329,7.47],[-345.4,7.47],[-358.24,8.91],[-379.3,8.9],[-396.44,8.86]]],
+    ['Monument Place to the statue',street,[[-330.4,-7.64],[-330.4,-11.21],[-350,-11.21],[-381,-11.21],[-398.37,-11.21]]],
+    ['Market square',street,[[-350,-11.21],[-350,-35.63],[-336,-36.1]]],
     ['Old School entrance',line([-124.4,-236.4],[-164.3,-239.6]),[[11.63,6.781],[11.63,.988]],[17,16,16,16,16,16,16]],
     ['Pembroke Street beneath the link',street,[[-166.65,4.6],[-166.25,35.21]]],
     ['Old School pavement',street,[[-94,7.13],[-124,7.13],[-166,7.13],[-214.3,7.13]]],
@@ -50,4 +63,20 @@ export async function checkPembroke(page,openAtlas,checkLocation,checkWalk){
   },[...stops.map(({u,side,back})=>road(u,side*(back-.87))),road(1.52,7.27)]);
   assert.match(activity[0],/sit/i);assert.match(activity[1],/sit/i);
   assert.equal(activity[2],'Ride scooter');
+  const benches=await page.evaluate(points=>points.map(([x,z])=>{
+    const p=window.toolkit.player;
+    function interact(){
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}));
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyE'}));
+      p.update(1/60);
+    }
+    p.go(x,z);p.update(1/60);
+    const start=p.pos.clone(),prompt=p.prompt;
+    interact();
+    const seated=p.state.activity;
+    interact();
+    return [prompt,seated,p.state.activity,p.pos.distanceTo(start)<.01,p.state.ground];
+  }),londonStops.map(({u,side,back})=>road(u,side*(back-.87))));
+  benches.forEach((result,i)=>assert.deepEqual(result,['Sit down','bench',null,true,true],
+    'London Road stop '+londonStops[i].stand));
 }

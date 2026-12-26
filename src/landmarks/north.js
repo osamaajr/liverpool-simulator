@@ -1,3 +1,4 @@
+import {brodieTower} from './brodie.js';
 import {lifeSciences} from './life-sciences.js';
 import {clearGlass,reflectPanes} from './glazing.js';
 import {wardBody} from './boiler-plan.js';
@@ -114,6 +115,15 @@ export default function north(T,data,buildings){
         if(v.length)g.setAttribute(a,new T.Float32BufferAttribute(v,n));
       g.setIndex(q.idx);
       seatFoundation(g,record,pad);
+      if(id===wards[0]){
+        // The circular ward is on the lower hospital terrace. Step down
+        // only across its short neck, leaving Dover and Block C level.
+        const p=g.attributes.position;
+        for(let i=0;i<p.count;i++){
+          const u=Math.min(1,Math.max(0,(-167.62-p.getZ(i))/2.22));
+          p.setY(i,p.getY(i)-2.84*u);
+        }
+      }
       const mesh=new T.Mesh(g,mats[k]);mesh.name=id+' / '+k;group.add(mesh);
     }
     cache={};
@@ -133,12 +143,12 @@ export default function north(T,data,buildings){
     pen.fillText(str,0,0);pen.restore();
     add(flat,x,y,z,w,h,1,0xffffff,'signs',0,0,0,row++);
   }
-  function blocker(x,z,w,d,top=3){
+  function blocker(x,z,w,d,top=3,base=0){
     const r=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{
       point.set(x+i*w/2,0,z+j*d/2).applyMatrix4(basis);return [point.x,point.z];
     });
     const X=r.map(p=>p[0]),Z=r.map(p=>p[1]);
-    buildings.grid.add({rings:[r],base:pad,top:pad+top},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
+    buildings.grid.add({rings:[r],base:pad+base,top:pad+top},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
   }
   function orient(a,b){
     const dx=b[0]-a[0],dz=b[1]-a[1];W=Math.hypot(dx,dz);
@@ -174,6 +184,7 @@ export default function north(T,data,buildings){
     basis.identity();
     const g=new T.ExtrudeGeometry(s,{depth:H,bevelEnabled:false}).rotateX(-pi/2);
     add(g,0,0,0,1,1,1,t,masonry?'masonry':'color');
+    return ring;
   }
   function sides(f){
     for(let i=0;i<ring.length;i++){
@@ -303,7 +314,52 @@ export default function north(T,data,buildings){
     box(x,h,.126,w+.07,.174,.52,redClay);
     if(h>1.65)for(let j=0;j<w/2.41;j++)line(x-w/2+1.24+j*2.41,h-.66,.319,.118,.84,0x342b27);
   }
-  function pavilionWall(x,w,h){
+  function pavilionWall(x,w,h,a=false,flank=false){
+    if(a){
+      // Block A sits almost at street level. Each return has two pierced
+      // panels below the string course, the Dover faces just one.
+      plinth(x,w,h);
+      for(const [y,k,d] of [[1.18,.19,.217],[1.41,.142,.181],[6.92,.159,.148],[7.86,.284,.242],
+        [8.09,.106,.193],[11.76,.169,.181],[13.41,.184,.21],[14.32,.193,.219]])
+        box(x,y,.12,w+.08,k,d*2,moulding);
+      for(const s of [-1,1]){
+        const u=x+s*w*.176;
+        for(const [y,height] of [[3.02,2.634],[9.94,3.121]]){
+          const spring=y+height/2;
+          box(u,y,.103,1.174,height+.128,.209,redClay);
+          if(y<5){
+            add(halfDisc,u,spring,.211,.587,.587,1,moulding);
+            add(halfDisc,u,spring,.218,.336,.336,1,0x303b41);
+            arch(u,spring,.372,.238,moulding);
+          }
+          light(u,y,.229,.667,height,0,0xe5e3db);
+          for(const j of [-1,1]){
+            box(u+j*.472,y,.218,.197,height+.092,.164,moulding);
+            box(u+j*.324,y,.25,.049,height,.061,chalk);
+          }
+          for(const v of [y-height/2,y+.17,spring])box(u,v,.251,.689,.047,.066,chalk);
+          box(u,y-height/2-.081,.243,1.11,.105,.235,moulding);
+        }
+      }
+      for(const u of flank?[x-w*.176,x+w*.176]:[x]){
+        box(u,6.337,.122,.946,.91,.21,redClay);
+        box(u,6.337,.238,.667,.672,.042,dark);
+        for(const j of [-1,1])for(const k of [-1,1])
+          add(new T.RingGeometry(.072,.15,8),u+j*.158,6.337+k*.155,.274,1,1,1,moulding);
+      }
+      const count=Math.round(w/.908),unit=w/count;
+      box(x,12.562,.089,w+.057,1.484,.207,redClay);
+      for(let j=0;j<count;j++){
+        const u=x-w/2+(j+.5)*unit;
+        add(halfDisc,u,12.641,.197,.343,.343,1,0x763725);
+        add(hood,u,12.641,.26,.427,.441,1,moulding);
+        box(u-unit/2,12.439,.231,.159,.554,.178,moulding);
+        box(u-unit/2,12.121,.252,.257,.123,.224,moulding);
+      }
+      for(let j=0;j<Math.floor(w/.298);j++)
+        box(x-w/2+.18+j*.298,13.988,.108,.126,.555,.18,redClay);
+      return;
+    }
     plinth(x,w,h);
     for(const [y,d] of [[h+.39,.23],[8.01,.15],[8.43,.21],[12.1,.17],[13.62,.23],[14.36,.16]])
       box(x,y,.165,w+.04,d,.36,moulding);
@@ -345,10 +401,58 @@ export default function north(T,data,buildings){
   }
   for(let n=0;n<3;n++){
     const id=wards[n],front=[1,23,30][n],back=[4,2,2][n];
-    const base=[3.36,2.12,1.21][n];
+    const base=[3.36,2.12,.386][n];
     main(id,14.4,soot,true,{i:front,w:10.66,k:14.38});
     sides(i=>{
-      if(i===front||W<2.95)return;
+      if(i===front)return;
+      if(n===0&&i>=11&&i<=25){
+        // Narrow white sashes, paired on the long facets, with round
+        // heads on the middle storey only. Keep the north stair square.
+        const count=W>5.95?3:W>3.78?2:1,d=W/count;
+        for(const [h,w] of [[.16,.22],[3.38,.31],[3.73,.11],[7.96,.14],[8.41,.29],[13.34,.15],[14.22,.31]])
+          band(h,w,.173,h===.16?clay:moulding);
+        for(let j=0;j<count;j++){
+          const x=d*(j+.5),w=Math.min(1.35,d*.597);
+          for(const [y,h] of [[1.84,2.04],[5.57,2.93],[10.87,3.84]]){
+            frame(x,y,.103,w,h,y===5.57,redClay);
+            for(const side of [-1,1]){
+              box(x+side*(w/2+.091),y,.179,.117,h+.18,.184,moulding);
+              box(x+side*(w/2-.027),y,.167,.054,h,.041,chalk);
+            }
+            box(x,y,.171,.052,h,.043,chalk);
+            for(const v of [-.25,0,.25])box(x,y+h*v,.173,w,.041,.044,chalk);
+          }
+        }
+        box(.043,7.22,.121,.232,14.29,.245,redClay);
+        if(i%3===0)box(.072,7.13,.271,.092,14.24,.105,0x312e2b);
+        for(let x=.23;x<W;x+=.408)box(x,13.795,.071,.173,.51,.475,terra);
+        return;
+      }
+      if(W<2.95)return;
+      if(n===0&&(i===7||i===8||i===6)){
+        for(const y of [.33,3.38,3.79,8.21,8.55,13.57,14.3])band(y,.198,.175,moulding);
+        const count=i===8?6:4,d=W/count;
+        for(let j=0;j<count;j++){
+          const x=d*(j+.5),w=Math.min(1.47,d*.61);
+          for(const [y,h] of [[1.83,2.26],[5.68,2.93],[10.98,3.91]]){
+            if(i===7&&y<4&&j>0&&j<3)continue;
+            frame(x,y,.125,w,h,y===5.68,moulding);
+            for(const side of [-1,1])box(x+side*(w/2+.088),y,.17,.159,h+.31,.181,redClay);
+            box(x,y,.186,.054,h,.057,chalk);box(x,y,.184,w,.069,.06,chalk);
+          }
+          if(j===0||j===count-1)box(x+(j===0?-1:1)*d*.434,7.1,.083,.33,14.15,.32,redClay);
+        }
+        if(i!==6){
+          for(const x of i===8?[d*1.13,W-d*1.13]:[W/2]){
+            gable(x,14.24,.311,5.98,3.24,6.25,soot);
+            frame(x,15.03,.359,1.13,1.04,true);
+            for(const k of [-1,1])box(x+k*1.5,15.896,.463,4.58,.22,.26,terra,'color',0,-k*.826);
+            shaft(x,17.62,.33,.109,.74,terra);
+          }
+        }
+        for(let x=.25;x<W;x+=.426)box(x,13.99,.155,.156,.415,.262,terra);
+        return;
+      }
       if(n===2&&i>=22&&i<=24){
         if(i!==22)return;
         orient(ring[25],ring[22]);
@@ -358,7 +462,33 @@ export default function north(T,data,buildings){
         return;
       }
       if(i===(front+1)%ring.length||i===(front+ring.length-1)%ring.length){
-        pavilionWall(W/2,W,base);
+        pavilionWall(W/2,W,base,n===2,true);
+        if(n===2&&i===29){
+          box(W/2,2.547,.093,.781,.459,.146,0x873743);
+          sign('NO PARKING',W/2,2.56,.179,.667,.132);
+          box(W-.479,1.951,.091,.814,.65,.17,blue);
+          sign('Waterhouse',W-.479,1.989,.189,.679,.134);
+        }
+        return;
+      }
+      if(n===2&&i===27){
+        // Arched and square-headed lights along the Energy Centre drive.
+        const count=12,step=W/count;
+        for(const y of [.48,1.25,6.96,7.86,12.99,14.32])band(y,.182,.165,moulding);
+        for(let j=0;j<count;j++){
+          const x=(j+.5)*step;
+          for(const [y,h] of [[3.43,3.74],[10.651,4.619]]){
+            frame(x,y,.098,1.822,h,y<6,moulding);
+            for(const s of [-1,1]){
+              box(x+s*1.063,y,.148,.192,h+.27,.187,redClay);
+              box(x+s*.879,y,.147,.053,h,.056,chalk);
+            }
+            for(const v of [-.25,0,.25])box(x,y+v*h,.158,1.795,.045,.063,chalk);
+            box(x,y,.156,.05,h,.064,chalk);
+          }
+          if(j%4===0)box(x-step*.45,7.14,.224,.118,14.28,.122,0x312f33);
+        }
+        for(let u=.27;u<W;u+=.438)box(u,13.681,.129,.199,.857,.272,terra);
         return;
       }
       const count=Math.max(1,Math.round(W/2.93)),step=W/count;
@@ -381,6 +511,27 @@ export default function north(T,data,buildings){
     chimney(W-6.7,17.73,-5.86);
     // The return towers and round-ended ward blocks behind the loggias.
     basis.identity();
+    if(n===0){
+      // Pitched returns above the west wing and the short transverse
+      // corridor, without bridging across the garden between wards.
+      for(const [a,b,half,rise] of [[[-86.45,-102.19],[-83.65,-139.8],5.81,3.21],
+          [[-95.4,-150.9],[-94.3,-168],7.95,3.31],[[-87.81,-139.21],[-86.92,-150.26],7.97,3.12],
+          [[-79.39,-155.34],[-55.24,-153.31],2.64,1.61]]){
+        orient(a,b);
+        const angle=Math.atan2(rise,half);
+        for(const k of [-1,1]){
+          const z=half*(1+k*.5);
+          box(W/2,14.34+rise/2,z,W+.29,.185,Math.hypot(half,rise)+.18,0x53585c,'roof',k*angle);
+          box(W/2,14.43,half*(1+k),W+.34,.18,.28,dark);
+        }
+        box(W/2,14.34+rise,half,W+.38,.214,.281,terra);
+        const end=new T.Shape([[.06,14.31],[-2*half-.079,14.31],[-half,14.33+rise]].map(p=>new T.Vector2(...p)));
+        const cheek=new T.ExtrudeGeometry(end,{depth:.179,bevelEnabled:false});
+        for(const u of [0,W-.15])add(cheek,u,0,0,1,1,1,soot,'masonry',0,pi/2);
+        if(half>4)chimney(W*.63,14.19+rise,half);
+      }
+      basis.identity();
+    }
     if(n===2){
       // Return wing between the Dover pavilion and the round ward.
       orient([-6.26,-162.38],[-8.88,-131.17]);
@@ -412,8 +563,8 @@ export default function north(T,data,buildings){
     basis.identity();
     if(n!==1){
       const [x,z]=n===0?[-84.8,-179.35]:[2.83,-171.3];
-      add(new T.ConeGeometry(10.43,5.8,14),x,16.55,z,1,1,1,slate,n===2?'roof':'color');
-      if(n===2){
+      add(new T.ConeGeometry(10.43,5.8,14),x,16.55,z,1,1,1,slate,'roof');
+      {
         shaft(x,14.39,z,10.16,.18,redClay,14);
         shaft(x,14.58,z,10.08,.2,dark,14);
         for(let i=0;i<14;i++){
@@ -426,7 +577,11 @@ export default function north(T,data,buildings){
         for(const y of [19.12,20.48])shaft(x,y,z,1.28,.17,terra,14);
       }
       shaft(x,19.7,z,1.14,1.84,brick);
-      add(new T.ConeGeometry(1.4,2,8),x,21.6,z,1,1,1,slate);
+      add(new T.ConeGeometry(1.4,2,8),x,21.6,z,1,1,1,slate,'roof');
+      if(n===0){
+        shaft(x,22.65,z,.064,.78,tin);
+        shaft(x,20.69,z,1.346,.16,dark,14);
+      }
     }else{
       box(-45,15.24,-168,16.7,3.1,40,slate);
       hip(-45,16.79,-184,13,13,4.36);
@@ -449,10 +604,20 @@ export default function north(T,data,buildings){
       line(cx+s*.236,16.95,.117,.278,.822,redClay);
       line(cx+s*.236,16.94,.125,.147,.699,dark);
       const x=cx+s*(5.33+wing/2);
-      pavilionWall(x,wing,base);
+      pavilionWall(x,wing,base,n===2);
       pavilion(x,wing);
     }
-    sign('BLOCK '+['C','B','A'][n],wing/2,base+.844,.348,wing*.66,.57,'#f6efdf',null,'47px Georgia');
+    if(n===2){
+      const x=W-wing/2;
+      sign('BLOCK',x,5.403,.34,2.691,.729,'#f6efdf',null,'48px Georgia');
+      sign('A',x,4.729,.34,.485,.74,'#f6efdf',null,'48px Georgia');
+      box(W-.58,1.957,.117,.812,.632,.162,blue);
+      sign('Block A',W-.58,1.963,.211,.645,.156);
+      for(const u of [wing-.009,W-wing+.009]){
+        box(u,4.243,.389,.108,8.478,.107,0x313038);
+        for(const v of [.9,3.5,6.4])box(u,v,.396,.169,.083,.179,dark);
+      }
+    }else sign('BLOCK '+['C','B'][n],wing/2,base+.844,.348,wing*.66,.57,'#f6efdf',null,'47px Georgia');
     box(cx,18.45,.051,.174,1.32,.22,terra);
     shaft(cx,19.04,.051,.165,.22,redClay);
     if(n===0)sign('DOVER STREET',.85,base-.32,.35,1.38,.29,'#262524','#eeeae1');
@@ -464,7 +629,7 @@ export default function north(T,data,buildings){
   // Pembroke Place materials. Keep the rear court seated on this footprint.
   main('w42737216',10.61,0x695149,true);
   sides(i=>{
-    if(i===0||i===2)return;
+    if(i===0||i===2||i===9)return;
     const high=i>=3&&i<=6,count=Math.max(1,Math.round(W/3.62)),step=W/count;
     if(high)wall(W/2,13.01,-.232,W,5.23,.482,0x695149);
     for(const y of high?[.61,4.91,9.62,14.19]:[.61,4.91,9.89])groundBand(i,y,.24,.19,terra);
@@ -476,71 +641,8 @@ export default function north(T,data,buildings){
   });
   finish('w42737216');
 
-  // Brodie Tower. The long cross wing and the taller block form a T
-  // above a low teaching podium. The lettering faces east into the court.
-  const centre=22.48,span=10.12,depth=22.77;
-  main('w42733258',5.24,0x63443d,true,{i:7,w:5.32,k:3.69,x:centre});
-  sides(i=>{
-    band(5.14,.29,.37,chalk);
-    groundBand(i,1.03,.18,.17,tin);
-    const n=Math.max(1,Math.round(W/3.83));
-    for(let j=0;j<n;j++){
-      const x=W*(j+.5)/n;
-      if(avoids(i,x,W/n))continue;
-      light(x,2.94,.11,W/n-.19,3.17,4);
-      box(x-W/(2*n),2.94,.15,.17,3.69,.31,chalk);
-    }
-  });
-  edge(7);
-  box(9.21,5.05,.413,18.55,.59,.21,blue);
-  sign('BRODIE TOWER',8.91,5.05,.537,7.14,.51);
-  lobby(box,pane,centre,.033,-.39,5.16,3.48,steel);
-  box(centre,3.68,1.23,14.73,.31,3.89,chalk);
-  box(centre,3.49,1.23,14.69,.09,3.81,dark);
-  for(const s of [-1,1])box(centre+s*2.8,1.84,.14,.36,3.69,.61,steel);
-  const grid=(length,n,storeys,spacing)=>{
-    const bay=length/n,h=spacing*storeys;
-    for(let i=0;i<storeys;i++){
-      const y=5.32+spacing*i;
-      box(length/2,y+spacing/2,0,length,spacing,.21,steel);
-      box(length/2,y+.16,.14,length,.25,.29,slate);
-      for(let j=0;j<n;j++){
-        const x=(j+.5)*bay;
-        light(x,y+.6*spacing,.124,bay-.14,spacing*.721,4,0xe8edf0);
-        box(x,y+.233*spacing,.169,bay-.04,.069,.13,tin);
-      }
-    }
-    for(let j=0;j<=n;j++)box(j*bay,5.31+h/2,.174,.167,h,.402,0x42484b);
-    box(length/2,5.32+h,.094,length+.34,.185,.56,tin);
-  };
-  const tower=basis.clone();
-  function elevation(x,z,a,len,n,levels,pitch){
-    basis.copy(tower).multiply(new T.Matrix4().makeTranslation(x,0,z)).multiply(new T.Matrix4().makeRotationY(a));
-    grid(len,n,levels,pitch);basis.copy(tower);
-  }
-  wall(centre,15.17,-depth/2,span,19.97,depth,0x784634);
-  for(const s of [-1,1]){
-    box(centre+s*5.01,15.19,-.094,.34,20.04,.72,0x685f54);
-    elevation(centre+s*span/2,s>0?0:-depth,s*pi/2,depth,10,6,3.3);
-  }
-  box(centre,25.21,-depth/2,span+.45,.25,depth+.56,tin);
-  // The join in RENNIE is part of the inscription.
-  const names=['ARCHIMEDES','LEONARDO DA','VINCI   VAUBAN','JAMES WATT','TELFORD   REN','NIE    SMEATON','MᶜADAM','G STEPHENSON','BESSEMER','COULOMB','I K BRUNEL','W M RANKINE','PARSONS'];
-  names.forEach((name,i)=>{
-    const y=22.95-i*1.174,w=8.62-Math.max(0,10-name.length)*.51;
-    sign(name,centre+.058,y-.127,.039,w,1.37,'#382624');
-    sign(name,centre,y,.132,w,1.37,'#cabea2');
-  });
-  for(const dx of [-2.7,-.9,.9,2.7])shaft(centre+dx,26.47,-2.06,.046,3.61,steel);
-  for(const y of [26.1,27.28])box(centre,y,-2.06,5.58,.11,.11,steel);
-  wall(25.41,13.44,-25.27,30.48,16.43,11.8,clay);
-  elevation(10.17,-19.37,0,30.48,15,5,3.26);
-  elevation(40.65,-31.17,pi,30.48,15,5,3.26);
-  box(25.41,21.69,-25.27,30.81,.23,12.22,tin);
-  box(14.71,14.69,-19.81,2.83,18.96,4.32,chalk);
-  for(let i=0;i<6;i++)light(14.71,6.76+i*2.99,-17.612,2.52,2.6,4);
-  box(38.47,11.08,-26.19,4.61,22.41,4.94,steel);
-  finish('w42733258');
+  brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,light,pane,sign,
+    blocker,finish,basis,width:()=>W,building:()=>record});
 
   // Dover frontage runs east to west. A full-height glazed slot separates
   // the two brick screens. The deep return facing the crossing is blind.

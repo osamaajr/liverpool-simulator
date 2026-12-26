@@ -127,49 +127,33 @@ export default function chatham(T,data,buildings){
   function academic(k,i,H,front){
     const tint=[0x5c5656,0x9d9a8f,0xb3674c][k],frames=[0xccac65,black,0xcfd5d1][k];
     const at=L*(k===2 ? .47 : .5);
-    if(k===1){
-      plane(L/2,H/2,0,L,H,0x323d42);
-      const bays=Math.ceil(L/2.78),span=L/bays;
+    masonry(0,L,-.05,H,tint);
+    if(L<1.85)return;
+    const levels=3,step=H/levels,bays=Math.max(1,Math.round(L/(k===2?2.35:1.63)));
+    const span=L/bays;
+    for(let f=0;f<levels;f++){
+      const h=k===0?(f===0?2.93:1.67):k===2?(f===0?1.05:1.94):2.23;
+      const y=f*step+step/2+(k===2&&f===0 ? .34 : 0);
       for(let j=0;j<bays;j++){
-        for(let f=0;f<4;f++){
-          const y=1.87+f*3.75;
-          glass((j+.5)*span,y,span-.07,3.61,2);
-          if(f===0&&front||i===0)box((j+.5)*span,y+.53,.136,span,.11,.17,black);
-        }
-        const rib=i!==0&&(j%3===0||j%3===1);
-        box(j*span+.065,H/2,.18,rib ? .62 : .123,H,rib ? .39 : .24,rib?0xa69e90:black);
-        if(rib)for(const s of [-1,1])box(j*span+.065+s*.143,H/2,.393,.067,H,.051,0x76726a);
+        const x=(j+.5)*span;
+        if(front&&f===0&&Math.abs(x-at)<(k===0?4.36:2.69))continue;
+        glass(x,y,span-(k===0&&f===0 ? .23 : .037),h,k===0?0:k===2?4:2);
       }
-      for(let f=0;f<=4;f++)band(f*3.75,.22,.45,black);
-    }else{
-      masonry(0,L,-.05,H,tint);
-      if(L<1.85)return;
-      const levels=3,step=H/levels,bays=Math.max(1,Math.round(L/(k===2?2.35:1.63)));
-      const span=L/bays;
-      for(let f=0;f<levels;f++){
-        const h=k===0?(f===0?2.93:1.67):k===2?(f===0?1.05:1.94):2.23;
-        const y=f*step+step/2+(k===2&&f===0 ? .34 : 0);
-        for(let j=0;j<bays;j++){
-          const x=(j+.5)*span;
-          if(front&&f===0&&Math.abs(x-at)<(k===0?4.36:2.69))continue;
-          glass(x,y,span-(k===0&&f===0 ? .23 : .037),h,k===0?0:k===2?4:2);
-        }
-        if(!front||f!==0)for(const side of [-1,1])band(y+side*h*.5,.116,.32,frames);
-      }
-      if(k===0)for(let j=0;j<bays;j+=4){
-        const x=j*span+.03;
-        if(front&&Math.abs(x-at)<4.62)continue;
-        box(x,H/2,.227,.185,H,.39,0x383a3d);
-      }
-      if(k===2&&front){
-        box(L*.6,H+.215,.98,L*.77,.196,2.45,0xc1bfba);
-        box(L*.6,H-3.42,1.06,L*.77,.19,2.36,0x9a948b);
-        for(let j=0;j<=8;j++)box(L*(.218+j*.095),H-1.53,2.12,.062,3.69,.062,trim);
-        box(L*.6,H-2.46,2.12,L*.77,.081,.075,trim);
-      }
+      if(!front||f!==0)for(const side of [-1,1])band(y+side*h*.5,.116,.32,frames);
+    }
+    if(k===0)for(let j=0;j<bays;j+=4){
+      const x=j*span+.03;
+      if(front&&Math.abs(x-at)<4.62)continue;
+      box(x,H/2,.227,.185,H,.39,0x383a3d);
+    }
+    if(k===2&&front){
+      box(L*.6,H+.215,.98,L*.77,.196,2.45,0xc1bfba);
+      box(L*.6,H-3.42,1.06,L*.77,.19,2.36,0x9a948b);
+      for(let j=0;j<=8;j++)box(L*(.218+j*.095),H-1.53,2.12,.062,3.69,.062,trim);
+      box(L*.6,H-2.46,2.12,L*.77,.081,.075,trim);
     }
     if(front)entry(at,k);
-    band(H,.32,.48,k===1?black:plinth);band(.15,.31,.22,plinth);
+    band(H,.32,.48,plinth);band(.15,.31,.22,plinth);
   }
   function halls(H,i){
     const mid=L/2,acrossGate=Math.abs(basis.elements[14]-470.91)<5.2&&Math.abs(basis.elements[0])>.8;
@@ -210,6 +194,7 @@ export default function chatham(T,data,buildings){
   }
   const newCircle=new T.CircleGeometry(1,16);
   for(let k=0;k<ids.length;k++){
+    if(k===1)continue; // The two-storey Rendall Building has a walk-through east bridge.
     rec=buildings.records.find(b=>b.id===ids[k]);
     const H=[11.59,15.18,10.75,9.01,9.01][k];
     const front=[1,0,13][k];

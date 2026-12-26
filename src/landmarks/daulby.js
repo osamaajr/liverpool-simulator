@@ -38,6 +38,15 @@ export function daulbyJunction(T,m,mat,{place,block,guard,heightAt}){
     }
     if(ped!==undefined)crossingButton(ped-(a??0));
   }
+  // Moor Place has an advanced stop for each carriageway. The outer
+  // pair gives the drivers a second head beyond the yellow box.
+  for(const u of [-330.4,-305.8])for(const k of [-1,1]){
+    signal(u+2.04*k,-5.97,k===-1?-pi/2:null,pi,k===-1);
+    signal(u+2.04*k,5.97,k===1?pi/2:null,0,k===1);
+  }
+  signal(-322.98,16.14,0);
+  signal(-324.84,-15.35,pi);
+  finish('Moor Place · traffic signals',177);
   // Each island is a shallow capsule, with a dark gutter, granite lip and
   // a level walking strip through both halves of the offset crossing.
   for(const {a,b,d,r,north,south} of refuges){

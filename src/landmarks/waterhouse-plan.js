@@ -24,6 +24,7 @@ function car(row,pos,angle,index){
 for(const j of [0,1,2,4,5,8,9]){
   car(plantCars,plantDrive(-5.01,14.7+(j+.5)*2.55),-.0888,j+1);
 }
+for(const v of [16.84,22.97])car(plantCars,plantDrive(3.71,v),Math.PI/2-.082,v<20?1:6);
 for(const j of [0,2,3,5,6]){
   const x=difBays.start+(j+.5)*difBays.pitch;
   car(difCars,bayPoint(x,5.22),Math.PI/2-.0888,j+3);
@@ -49,6 +50,7 @@ function area(frame,u,v,U,V){
   return [frame(u,v),frame(U,v),frame(U,V),frame(u,V)];
 }
 export const courtMap=[
+  [area(plantDrive,2.32,13.78,5.01,32.18),'#c0bcb5'],
   [area(plantDrive,-7.53,14.7,-2.47,14.7+plantCount*2.55),'#c0bcb5'],
   [area(along,-105,-3.02,-41.3,3.04),'#fffffb'],
   [area(eastCourt,-8.72,12.9,8.72,12.95+eastCount*2.57),'#c0bcb5'],
