@@ -393,7 +393,7 @@ try {
   const tableWalk=[[39.67,2.77],[39.67,7.58],[74,7.58]];
   await checkWalk('Sphinx tables',reception,tableWalk,[],true);
   await checkWalk('502 to cashpoint along the hedge',reception,tableWalk.slice().reverse(),[],true);
-  for(const name of ['The Sphinx','Sphinx Garden','502 service entrance','Mount Pleasant · Visitor parking','Cathedral car park','Cathedral House']){
+  for(const name of ['The Sphinx','Sphinx Garden','502 service entrance','Mount Pleasant · Visitor parking','Cathedral car park','Cathedral House','Hart Building','Hart · Crypt walk']){
     const [,x,z]=[...stops,...more].find(([title])=>title===name);
     await openAtlas();
     await page.fill('#search',name);
@@ -431,6 +431,15 @@ try {
     const climb=[[-2,offset],[25.7,offset]];
     await checkWalk('Cathedral approach',cathedralApproach,climb,Array(56).fill(14));
     await checkWalk('Cathedral return',cathedralApproach,climb.reverse(),Array(56).fill(-14));
+  }
+  for(const [name,points] of [
+    ['Hart entrance forecourt',[[-9,124],[19,120.09]]],
+    ['Hart parking lane',[[-6,129.24],[11,126.65]]],
+    ['Mount Pleasant to crypt',[[6,150.5],[-13.9,143.4],[-11.1,133.6],[-30.2,103.2],[-39,100]]],
+    ['Hart pavement',[[21.8,126.3],[9.25,147.25]]]
+  ]){
+    await checkWalk(name,world,points);
+    await checkWalk(name+' return',world,[...points].reverse());
   }
   await checkWalk('Garden to Sphinx',reception,[[terrace.gate,10.18],[terrace.gate,7.58],[pub.door,7.58],[pub.door,1.18]],[17,17,17]);
   await checkWalk('Pavement beside Sphinx scooters',world,[[2.84,180.22],[-3.19,190.09]]);
