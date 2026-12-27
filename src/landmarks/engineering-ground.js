@@ -1,16 +1,13 @@
 import {difTerrace} from './dif-terrace.js';
-import {campusArt} from './campus-art.js';
 import {doverSurfaces} from './dover-surfaces.js';
 import {yard,approach} from './engineering-plan.js';
 import {line} from './exterior.js';
-import {rng} from '../geom.js';
 
 export function engineeringGroundworks(T,buildings,m,materials){
   const paving=doverSurfaces(T,m,materials,buildings.heightAt);
   const {fill,strip,edge,mark,tar,flags,pavers,setts,stone}=paving;
   const {box,post,rod,obstacle,solid,finish,local}=m;
   const yellow=0xd7b450,white=0xdfdbca,ink=0x272b2e,steel=0x585c5f,silver=0x9c9fa2;
-  const rand=rng(1931);
   // The former map roadway was a narrow stripe between two grass verges.
   // Continue the carriageway around the lecture theatre into the service court.
   fill(approach,tar,.028);
@@ -32,15 +29,6 @@ export function engineeringGroundworks(T,buildings,m,materials){
   fill([[-42.36,-17.5],[-42.46,-24.73],[-34,-25.21],[-34.21,-17.83]],flags,.052);
   // Stone approach through the vaulted passage, into the garden.
   fill([[-41.49,-21.46],[-34.29,-21.94],[-35.77,-36.45],[-42.48,-36.18]],flags,.061,0xb8afa5);
-  const walk=[[-39.57,-21.27],[-41.12,-39.1],[-43.16,-57.9],[-44.28,-69.21],[-40.42,-69.74],
-    [-39.46,-58.23],[-37.15,-39.4],[-35.89,-21.57]];
-  fill(walk,stone,.064,0xf1e7d3,.095);
-  for(const path of [walk.slice(0,4),walk.slice(4)])edge(path,.123,.076);
-  fill([[-54.5,-38.11],[-41,-37.54],[-39.34,-41.67],[-52.28,-42.52],[-52.98,-55.77],[-55.91,-57.32]],flags,.041);
-  strip([-54.33,-55.57],[-40.65,-56.52],3.14,pavers,.058);
-  strip([-42.39,-67.61],[-53.74,-69.17],3.63,stone,.056);
-  strip([-41.98,-68.28],[-40.21,-79.07],3.82,pavers,.055);
-  strip([-39.21,-41.03],[-33.2,-43.69],2.43,flags,.06);
   // Painted parking rectangles, shared access strips and the yellow grid
   // by the loading doors. Empty spaces keep the kerb and entrance legible.
   function bay(p,w,h,col){
@@ -128,7 +116,7 @@ export function engineeringGroundworks(T,buildings,m,materials){
     for(const s of [-1,1])box(x+s*.51,.14,z,.127,.28,.87,ink);
     obstacle(x,z,1.41,1,1.37);
   }
-  for(const [x,z] of [[-74.14,-40.1],[-76.22,-57.87],[-93.46,-61.67]]){
+  for(const [x,z] of [[-72.74,-40.1],[-76.22,-57.87],[-93.46,-61.67]]){
     post(x,2.47,z,.072,4.94,steel);box(x+.29,4.98,z,.76,.11,.28,ink);
     box(x+.4,4.906,z,.49,.046,.225,white);obstacle(x,z,.18,.18,4.99);
   }
@@ -137,7 +125,7 @@ export function engineeringGroundworks(T,buildings,m,materials){
   // Garden visible through the Whelan passage. The figure is an original
   // low-poly running pose on the square stone pad, facing the arch.
   const bronze=0x443d35,patina=0x635e48;
-  const sphere=new T.SphereGeometry(1,10,8),leaf=new T.IcosahedronGeometry(1,1);
+  const sphere=new T.SphereGeometry(1,10,8);
   local(-46.13,-59.6,-.11,()=>{
     box(0,.084,0,2.49,.145,2.49,steel);
     box(0,.163,0,2.4,.047,2.4,0x797774);
@@ -163,32 +151,5 @@ export function engineeringGroundworks(T,buildings,m,materials){
       solid(sphere,...hand,.074,.086,.114,patina);
     }
   });
-  const shrub=campusArt(T).shrub;
-  // Keep the middle of the lawn open and enclose the long metal
-  // housing along its western edge, as seen from Thompson Yates.
-  const gardenRail=line([-51.47,-42.45],[-52.34,-52.73]);
-  local(-51.47,-42.45,gardenRail.angle,()=>{
-    const w=gardenRail.len;
-    box(w/2,.625,0,w-.39,1.13,1.13,0x949da0);
-    box(w/2,1.199,0,w-.27,.107,1.25,0xb1b4b1);
-    for(const s of [-1,1]){
-      for(let j=.31;j<w-.2;j+=.18)box(j,.636,s*.582,.045,1.11,.07,0x737c7c);
-      for(let j=0;j<=66;j++)box(j*w/66,.703,s*.735,j%11?.027:.061,1.36,.046,ink);
-      for(const y of [.17,1.31])box(w/2,y,s*.735,w,.052,.075,ink);
-    }
-    obstacle(w/2,0,w,1.5,1.36);
-  });
-  for(const [a,b] of [[[-51.76,-41.48],[-41.54,-42.31]],[[-37.18,-41.25],[-33.19,-41.48]]]){
-    const e=line(a,b);
-    for(let j=0;j<e.len;j+=.41){
-      const [x,z]=e.xy(j,rand()*.19);
-      solid(leaf,x,.38,z,.462,.337+rand()*.247,.471,j%1>.44?0x527235:0x77934b,shrub);
-    }
-    local(...a,e.angle,()=>obstacle(e.len/2,0,e.len,.57,.71));
-  }
-  for(const [x,z] of [[-36.16,-44.92],[-45.32,-58.87]]){
-    post(x,1.91,z,.055,3.82,steel);
-    post(x,3.87,z,.336,.12,white);post(x,3.956,z,.38,.078,steel);obstacle(x,z,.12,.12,4);
-  }
   finish('Whelan · garden and bronze runner',144);
 }

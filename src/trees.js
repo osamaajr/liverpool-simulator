@@ -209,6 +209,12 @@ export function buildTrees(data, heightAt, buildings, ground) {
     else if (a.k === 'park' || (a.k === 'grass' && data.trees.length === 0)) scatter(a.rings.map(toPts), 13, 0.25, 0.1);
   }
 
+  // The old garden tree position is now part of the resurfaced apron.
+  // Replace legacy scatter before adding the surveyed Whelan group.
+  for(let i=pts.length-1;i>=0;i--){
+    const [x,z]=pts[i];
+    if(x> -53&&x< -37&&z> -77&&z< -54)pts.splice(i,1);
+  }
   // Fixed street planting uses the same mesh batches and LOD switch.
   pts.push(...(data.fixedTrees??[]));
   const fixedRandom=rng(4071);

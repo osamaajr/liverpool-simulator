@@ -232,7 +232,10 @@ export function details(data,buildings,custom,lowerCourts=[]){
           ||(Xp>234&&Xp<251&&Zp>=50&&Zp<106);
         const doverLink=Xp> -212&&Xp< -162&&Zp> -200&&Zp< -32;
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
-        const dover=Xp> -104&&Xp<14&&Zp> -143&&Zp< -69;
+        // The sculpture court has its own seating and planting. Keep
+        // the path scatter out of the stone pad and its two approaches.
+        const dover=(Xp> -104&&Xp<14&&Zp> -143&&Zp< -69)
+          ||(Xp> -54&&Xp< -34&&Zp>= -69&&Zp< -56);
         const brownlow=p.name==='Brownlow Street'||(Xp> -178&&Xp< -104&&Zp> -190&&Zp< -81);
         const medical=dover||brownlow||inLondonStreet(Xp,Zp)||(Xp> -241&&Xp< -122&&Zp> -286&&Zp< -236)||(Xp> -126&&Xp< -58&&Zp< -231&&Zp> -313)||(Xp>-69&&Xp<113&&Zp<-201&&Zp>-259)||(Xp> -41&&Xp<14&&Zp> -93&&Zp< -61)||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
         if(doverLink||inHartCourt(Xp,Zp)||inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){

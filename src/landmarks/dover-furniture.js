@@ -1,10 +1,12 @@
+import {whelanGarden} from './whelan-garden.js';
 import {line} from './exterior.js';
 import {inside,rng} from '../geom.js';
 import {campusArt} from './campus-art.js';
 import {bark} from './ashton-planting.js';
 import {along,museumLawn,labLawn,museumSign,garden,island,pocket,trees,serviceWall,bollards} from './dover-plan.js';
 
-export function doverFurniture(T,m,mat,heightAt,{fill,mark,strip,setts,edge}){
+export function doverFurniture(T,m,mat,heightAt,paving){
+  const {fill,mark,strip,setts,edge}=paving;
   const {matrix,box,post,solid,obstacle,finish}=m;
   const r=rng(2506),iron=0x272a30,slate=0x58535a,stone=0xa6917c;
   function at(x,z,angle=0){
@@ -58,9 +60,7 @@ export function doverFurniture(T,m,mat,heightAt,{fill,mark,strip,setts,edge}){
     fill(lawn,turf,.032);
     edge([...lawn,lawn[0]],.091,.047);
   }
-  // A transverse path meets the second window bay, at the laboratory door.
-  strip([-39.64,-55.49],[-31.41,-54.92],1.864,setts,.051,0xcdcdd1);
-  for(const z of [-.95,.95])mark([-39.64,-55.49+z],[-31.41,-54.92+z],.082,stone,.056);
+  whelanGarden(T,m,mat,paving,turf,soil);
   at(-34.84,-53.31);
   post(0,1.938,0,.059,3.924,0x85898b);
   post(0,3.927,0,.344,.095,0xe8e3d4);

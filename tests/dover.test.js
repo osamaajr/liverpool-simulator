@@ -1,8 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inside} from '../src/geom.js';
-import {annexe,museum,museumSign,museumLawn,labLawn,along,carriageway,outer,inner,crossing,stripes,bollards,tangent,pocket,island,garden,trees,bay,bays,cars,directory} from '../src/landmarks/dover-plan.js';
+import {annexe,museum,museumSign,museumLawn,labLawn,along,carriageway,outer,inner,crossing,stripes,bollards,
+  tangent,pocket,island,garden,trees,bay,bays,cars,directory,treeCourt,gravelCourt,runner,passageWalk,westLawn,museumApron,drifts,crossWalk} from '../src/landmarks/dover-plan.js';
 import {ashtonRoad,westKerb} from '../src/landmarks/ashton-plan.js';
+import {courtPlanting} from '../src/landmarks/engineering-plan.js';
+
+test('The Whelan garden keeps the sculpture and tree trunks off the through walk',()=>{
+  for(const tree of courtPlanting){
+    assert.ok(inside([treeCourt],...tree));
+    assert.ok(!inside([passageWalk,gravelCourt,westLawn],...tree));
+  }
+  for(const u of [-1.3,1.3])for(const v of [-1.3,1.3]){
+    const p=[runner[0]+u,runner[1]+v];
+    assert.ok(inside([gravelCourt],...p)&&!inside([passageWalk],...p));
+  }
+  for(const p of [[-39.28,-83.78],[-39.92,-76],[-39.74,-66.9],[-40.43,-61.72],[-38.84,-37.2],[-37.91,-24]]){
+    assert.ok(inside([passageWalk],...p),'paving missing at '+p);
+  }
+});
 
 test('Dover Street kerbs meet both straights and the crossing stays within the bend',()=>{
   assert.deepEqual(outer[0],along(35,-3.02));
@@ -39,5 +55,21 @@ test('The museum follows its L-shaped footprint and leaves both paths and the se
   assert.ok(inside([museumLawn],...museumSign));
   for(const [x,z] of [...museumLawn,...labLawn]){
     assert.ok(!inside(wings,x,z)&&!inside([carriageway],x,z));
+  }
+});
+
+test('Pale through walk and grey laboratory route stay clear of the gravel beds',()=>{
+  for(let x=-52;x< -29;x+=.25){
+    const z=-66.04+(x+40)*.079;
+    for(const offset of [-.53,.53]){
+      assert.ok(inside([crossWalk],x,z+offset));
+      assert.ok(!drifts.some(ring=>inside([ring],x,z+offset)));
+    }
+  }
+  assert.ok(inside([museumApron],-33,-71));
+  assert.ok(!inside([museumApron],-29,-71));
+  for(let z=-75;z< -54;z+=.25){
+    const x=-39.96+(z+76)*.035;
+    for(const offset of [-1.72,1.72])assert.ok(inside([passageWalk],x+offset,z));
   }
 });
