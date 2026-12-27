@@ -1,7 +1,9 @@
+import {crownGraphics} from './crown-verges.js';
 import {line,exterior} from './exterior.js';
 import {lifeArt} from './life-art.js';
-import {lab,lifeDoor,roof,northHall,southHall,westLink,landing} from './life-plan.js';
+import {lab,lifeDoor,roof,northHall,southHall,westLink,landing,theatreBases,spine,southWing as returns,plinth} from './life-plan.js';
 import {biosciences} from './biosciences.js';
+import {researchCourt} from './research-court.js';
 import {crownCourt} from './crown-court.js';
 
 const pi=Math.PI,stone=0xd7d2c5,brick=0x654b48,brown=0x513d39,roofing=0x555658,
@@ -42,42 +44,62 @@ export function lifeSciences(T,buildings){
     obstacle(0,.14,width+.15,.28,2.45);
   }
   const kit={...m,mat,walls,cooler,door};
+  kit.graphic=crownGraphics(T,kit);
   // The two theatres share a low connector with the main laboratories.
   // The split and the narrow western recess are visible from Crown Street.
   m.orient(lab);
   for(const [index,p] of [northHall,southHall,westLink].entries()){
     const h=index===2?9.61:roof.theatre;
-    slab(p,h-.1,.29,roofing);
-    walls(p,(w,i)=>{
-      const link=index===2;
-      if(link&&(i===0||i===4||i===6))return;
-      box(w/2,1.895,-.14,w+.03,4.03,.29,brick,mat.brick);
-      box(w/2,(h+3.41)/2,-.154,w+.12,h-3.41,.34,brown,mat.brick);
-      box(w/2,3.76,.032,w+.19,.64,.31,stone);
-      m.overhang(w/2,3.44,.027,w,1.16);
-      m.overhang(w/2,h-.36,.061,w,.86);
-      box(w/2,h-.18,0,w+.09,.35,.27,stone);
-      box(w/2,h+.016,.008,w+.1,.083,.34,slate);
-      const n=Math.ceil(w/4.81);
-      for(let j=0;j<n;j++)box(j*w/n,(h+3.7)/2,.08,.144,h-3.72,.231,stone);
-      if(!link&&(i===3||i===4||i===5)){
-        const len=Math.min(5.15,w*.63);
-        box(w*.46,2.34,.031,len+.16,1.05,.09,frame);
-        face(w*.46,2.34,.085,len,.88,art.light[0],0x848486);
-        contact(w/2,.028,0,w,1.51);
+    const link=index===2;
+    if(link){
+      slab(p,h-.1,.29,roofing);
+      walls(p,(w,i)=>{
+        if(i===0||i===4||i===6)return;
+        box(w/2,h/2,-.127,w,h,.245,brick,mat.brick);
+        for(const y of [1.47,4.69,7.79]){
+          box(w/2,y,.008,w,2.87,.178,stone);
+          face(w/2,y,.107,w-.28,2.45,art.light[4]);
+        }
+      });
+      continue;
+    }
+    // The faceted auditorium boxes bear on narrower brick plinths. The
+    // underside, projected concrete bands and roof rails turn each corner.
+    const base=theatreBases[index];
+    slab(base,3.21,3.47,0x392e2b);
+    walls(base,(w,i)=>{
+      box(w/2,1.521,-.087,w+.041,3.38,.196,0x514745,mat.brick);
+      m.overhang(w/2,3.26,.057,w,1.351);
+      if(i===1||index===0&&i===4){
+        box(w/2,1.179,.06,2.45,2.4,.12,iron);
+        for(const s of [-1,1])box(w/2+s*.59,1.171,.134,1.151,2.271,.073,slate);
       }
-      if(!index&&i===1){
-        box(w/2,1.47,.08,2.78,2.9,.16,iron);
-        for(const s of [-1,1])box(w/2+s*.65,1.42,.174,1.278,2.75,.055,slate);
+      if(index&&i===4){
+        box(.98,1.89,.086,1.81,.688,.072,0x223961);
+        kit.graphic('School of Biosciences  →',.98,1.92,.141,1.717,.246);
+      }
+    });
+    slab(p,3.57,.391,0x6b6660);slab(p,h-.071,.288,roofing);
+    walls(p,(w,i)=>{
+      const n=Math.ceil(w/4.9);
+      box(w/2,(h+3.31)/2,-.15,w+.11,h-3.31,.326,0x574b4a,mat.brick);
+      for(const y of [3.608,h-.422])box(w/2,y,.038,w+.166,.857,.248,0xd1c6b0);
+      box(w/2,h-.014,.044,w+.12,.074,.284,0xb6b2a7);
+      for(let j=0;j<n;j++)box(j*w/n,(h+3.2)/2,.094,.184,h-3.24,.237,0xd9cdb6);
+      for(let j=0;j<=2*n;j++)m.post(j*w/(2*n),h+.395,-.111,.026,.866,iron);
+      for(const y of [h+.405,h+.813])box(w/2,y,-.11,w+.036,.043,.045,iron);
+      if(index===1&&i===4){
+        m.solid(new T.PlaneGeometry(),w*.5,8.37,.106,w*.756,w*.181,1,0xe7edf2,mat.campus.decals,mat.campus.art.brand);
+        kit.graphic('life',w*.5,4.57,.111,w*.836,.589);
+      }
+      if(index===1&&i===3){
+        box(w*.87,6.811,.034,1.417,5.653,.104,frame);
+        for(let j=0;j<2;j++)face(w*.87,5.43+2.77*j,.116,1.263,2.682,art.light[14]);
       }
     });
   }
   // Tall laboratory spine and lower return around the open lightwell.
   const W=lab.len,H=roof.lab,J=roof.south;
-  const spine=[[0,0],[W,0],[W,17.76],[0,17.76]];
-  const returns=[[4.54,17.76],[20,17.76],[20,31.1],[39.16,31.1],[39.16,17.76],
-    [56.82,17.76],[56.82,41.54],[4.54,41.54]];
-  const plinth=[[6.42,17.76],...returns.slice(1,5),[55.44,17.76],[55.44,39.52],[6.42,39.52]];
   slab(spine,H-.12,.32,0x838583);
   slab(returns,J-.12,.26,roofing);
   slab(returns,4.12,.37,0x998e81);
@@ -131,6 +153,15 @@ export function lifeSciences(T,buildings){
       box(w-2.32,H/2,-.14,4.64,H,.28,slate);
       w-=4.64;
     }
+    if(i===3){
+      box(w/2,H/2,-.184,w,H,.372,0x574948,mat.brick);
+      for(const y of [4.11,8.14,12.26,16.12,H-.448]){
+        box(w/2,y,.039,w+.22,.843,.243,stone);
+        if(y<H-2)face(w/2,y+.92,.096,w-.41,.936,art.light[5]);
+      }
+      for(let j=0;j<=3;j++)box(w*j/3,H/2,.113,.193,H,.244,stone);
+      return;
+    }
     ribbons(w,3.89,H,3,4.39,4);
     m.overhang(w/2,3.83,.27,w,1.38);
     box(w/2,1.87,-.11,w,4,.235,0x644b47,mat.brick);
@@ -151,6 +182,21 @@ export function lifeSciences(T,buildings){
   for(let j=0;j<3;j++)face(-6.26+j*2.52,6.21,.878,2.43,5.66,art.light[4+j]);
   // Above the flat roof, the two lift overruns are taller than the
   // intermediate plant. The lower roof has four groups of small exhausts.
+  // The western plant room screens the first section of the glass spine.
+  local(7.28,8.84,0,()=>{
+    box(0,H+1.39,0,12.37,2.87,14.19,0x604f4b,mat.brick);
+    box(0,H+2.744,0,12.57,.691,14.51,stone);
+    for(const z of [-7.11,7.11])for(let j=-2;j<=2;j++)box(j*2.408,H+1.48,z,.139,2.704,.192,stone);
+    for(let i=0;i<2;i++)local(0,3.17*i-1.59,0,()=>{
+      for(const z of [-1.5,1.5])box(0,H+4.113,z,8.38,.072,.119,silver);
+      for(let j=-4;j<=4;j++){
+        for(const s of [-1,1]){
+          m.rod(j,H+3.09,1.5*s,j,H+4.119,1.5*s,.043,silver);
+          m.rod(j,H+4.119,1.5*s,j,H+5.03,0,.044,silver);
+        }
+      }
+    });
+  });
   for(const x of [13.8,45.52]){
     box(x,H+1.83,9.3,5.33,3.91,14.12,0xbfc0b9);
     box(x,H+3.864,9.3,5.594,.22,14.33,0xe1dfd7);
@@ -214,6 +260,7 @@ export function lifeSciences(T,buildings){
   contact(0,y+.013,0,4.63,2.24);
   finish('Life Sciences · Crown Street entrance');
   biosciences(T,buildings,kit);
+  researchCourt(T,buildings,kit);
   crownCourt(T,buildings,kit);
   return root;
 }

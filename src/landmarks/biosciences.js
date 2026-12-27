@@ -37,7 +37,7 @@ export function biosciences(T,buildings,m){
         for(let j=0;j<11;j++)box(x,21.84+j*.35,-5.39,.088,.122,10.44,0x784236);
         for(const y of [21.88,25.84])box(x,y,-5.39,.11,.145,10.62,steel);
       }
-      for(let j=0;j<11;j++)box(w/2,21.84+j*.35,-.16,w-.22,.134,.143,0x82402d);
+      for(let j=0;j<11;j++)box(w/2,21.84+j*.35,-.16,w-.22,.134,.143,0x989ea1);
       for(const y of [21.8,23.28,24.8,25.83])box(w/2,y,-.15,w,.121,.162,steel);
       for(const z of [-5.8,-9.92]){
         for(const x of [w*.31,w*.69])box(x,25.2,z,.17,7.49,.16,steel);
@@ -75,8 +75,9 @@ export function biosciences(T,buildings,m){
         for(let k=0;k<4;k++){
           const y=1.06+4.17*k;
           if(k===0&&i===1&&Math.abs(x-12.85)<2.75)continue;
-          face(x,y+.118,.061,span-.088,1.44,art.light[8+(j+k)%4],0xb5c4ce);
-          face(x,y+1.66,.064,span-.088,.523,art.light[8+(j+k+1)%4]);
+          face(x,y+.108,.061,span-.086,.831,art.light[8+(j+k)%4],0xabb8b9);
+          box(x,y+1.117,.064,span-.037,.855,.077,0xc3c7c8);
+          if(j%3!==1)face(x,y+1.721,.067,span-.167,.488,art.light[8+(j+k+1)%4]);
           box(x,y+.879,.074,span-.04,.086,.13,edge);
         }
       }

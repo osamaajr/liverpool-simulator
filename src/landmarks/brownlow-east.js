@@ -1,3 +1,4 @@
+import {crownTurn} from './crown-turn.js';
 import {line,exterior} from './exterior.js';
 import {crownArt} from './crown-art.js';
 import {campusArt} from './campus-art.js';
@@ -92,11 +93,15 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
   for(let x=91.591;x<116.111;x+=1.32)mark(x,1.463,.729,.094,yellow);
   for(const x of [91.28,116.11])for(const z of [1.84,3.496])mark(x,z,.101,.792,yellow);
   mark(103.695,3.861,24.831,.153,yellow);
-  lattice(hill.len,-1.981,11.367,3.701);
+  // The yellow box spans the entire turn, but just the eastbound lane.
+  lattice(hill.len-1.42,-2.02,20.12,3.76);
   set(grove);
   // End the flags short of the adjoining carriageways at both ends.
-  slab(40.64,6.22,81.38,27.46,.0185);slab(41.54,0,83.76,8.285,.0367,true);
-  kerb(0,73.81,4.18);kerb(6.54,47.62,-4.18);
+  slab(40.64,5.55,81.38,28.8,.0185);slab(41.54,0,83.76,8.285,.0367,true);
+  kerb(0,73.81,4.18);kerb(6.54,22.52,-4.18);kerb(22.52,45.18,-4.18,false);kerb(45.18,47.62,-4.18);
+  for(let x=22.93;x<45;x+=1.32)mark(x,-1.463,.729,.094,yellow);
+  for(const x of [22.52,45.18])for(const z of [-1.84,-3.496])mark(x,z,.101,.792,yellow);
+  mark(33.85,-3.861,22.66,.153,yellow);
   for(let x=3;x<68;x+=6)mark(x,0,2,.108);
 
   // Project the two kerb ends onto the side street. A quadratic curve
@@ -179,50 +184,53 @@ function streetDetails(T,buildings){
   local(102.61,2.727,0,()=>{
     solid(sheet,0,.054,0,6.69,1.362,1,yellow,mats.decals,art.stop,flat);
   });
-  local(105.23,5.698,0,()=>{
-    const ribs=[-2.66,-1.33,0,1.33,2.66];
-    for(const x of ribs){
-      post(x,1.232,.611,.054,2.428,steel);post(x,.178,.611,.09,.337,iron);
-      rod(x,1.965,.611,x,2.389,-.607,.027,steel);
-      box(x,2.351,0,.081,.076,1.717,steel);
-    }
-    for(let j=0;j<10;j++){
-      const a=-.892+j*.1784,b=a+.1784,h=2.587-.279*a*a,k=2.587-.279*b*b;
-      const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-pi/2+Math.atan2(k-h,b-a));
-      solid(sheet,0,(h+k)/2,(a+b)/2,5.458,Math.hypot(b-a,k-h),1,0x95b3bd,mats.panes,m.full,q);
-      for(const x of ribs)rod(x,h,a,x,k,b,.027,steel);
-    }
-    for(const s of [-1,1]){
-      box(0,2.378,s*.883,5.529,.095,.083,steel);
-      box(0,2.311,s*.887,5.542,.041,.09,yellow);
-      local(2.644*s,0,s*pi/2,()=>{
-        glass(0,1.216,0,1.217,2.16);
-        for(const y of [.138,.758,.845,2.286])box(0,y,0,1.23,.054,.063,y<.4||y>1?steel:yellow);
-        post(s*.611,1.213,0,.053,2.415,steel);
-        obstacle(0,0,1.32,.115,2.36);
+  function shelter(x,z,angle,flag){
+    local(x,z,angle,()=>{
+      const ribs=[-2.66,-1.33,0,1.33,2.66];
+      for(const x of ribs){
+        post(x,1.232,.611,.054,2.428,steel);post(x,.178,.611,.09,.337,iron);
+        rod(x,1.965,.611,x,2.389,-.607,.027,steel);
+        box(x,2.351,0,.081,.076,1.717,steel);
+      }
+      for(let j=0;j<10;j++){
+        const a=-.892+j*.1784,b=a+.1784,h=2.587-.279*a*a,k=2.587-.279*b*b;
+        const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-pi/2+Math.atan2(k-h,b-a));
+        solid(sheet,0,(h+k)/2,(a+b)/2,5.458,Math.hypot(b-a,k-h),1,0x95b3bd,mats.panes,m.full,q);
+        for(const x of ribs)rod(x,h,a,x,k,b,.027,steel);
+      }
+      for(const s of [-1,1]){
+        box(0,2.378,s*.883,5.529,.095,.083,steel);
+        box(0,2.311,s*.887,5.542,.041,.09,yellow);
+        local(2.644*s,0,s*pi/2,()=>{
+          glass(0,1.216,0,1.217,2.16);
+          for(const y of [.138,.758,.845,2.286])box(0,y,0,1.23,.054,.063,y<.4||y>1?steel:yellow);
+          post(s*.611,1.213,0,.053,2.415,steel);
+          obstacle(0,0,1.32,.115,2.36);
+        });
+      }
+      glass(0,1.249,.608,5.296,2.191);
+      obstacle(0,.608,5.423,.106,2.39);
+      for(const y of [.166,.83,.93,2.21])box(0,y,.615,5.32,.039,.061,y<.4||y>1?steel:yellow);
+      for(const x of [-1.982,1.982]){
+        box(x,1.179,.605,1.221,1.951,.112,iron);
+        for(const a of [0,pi])local(x,.605,a,()=>{
+          box(0,1.195,.062,1.115,1.794,.04,ivory);
+          flag(1.565,.093,.97,.387);
+          for(let j=0;j<12;j++)box(0,1.283-.067*j,.095,.835,.021,.009,j%3?steel:iron);
+        });
+      }
+      for(const x of [-.92,.92])box(x,.283,.251,.094,.563,.42,steel);
+      for(let j=0;j<4;j++)box(0,.507,.053+j*.115,2.389,.069,.099,yellow);
+      obstacle(0,.228,2.395,.487,.544);sit(0,.545,.226,2.363,0);
+      local(2.384,0,pi/2,()=>{
+        post(0,2.695,0,.057,.68,steel);
+        box(0,3.003,0,1.538,.384,.107,iron);
+        for(const a of [0,pi])local(0,0,a,()=>flag(3.003,.059,1.489,.344));
       });
-    }
-    glass(0,1.249,.608,5.296,2.191);
-    obstacle(0,.608,5.423,.106,2.39);
-    for(const y of [.166,.83,.93,2.21])box(0,y,.615,5.32,.039,.061,y<.4||y>1?steel:yellow);
-    for(const x of [-1.982,1.982]){
-      box(x,1.179,.605,1.221,1.951,.112,iron);
-      for(const a of [0,pi])local(x,.605,a,()=>{
-        box(0,1.195,.062,1.115,1.794,.04,ivory);
-        face(0,1.565,.093,.97,.387,art.bus);
-        for(let j=0;j<12;j++)box(0,1.283-.067*j,.095,.835,.021,.009,j%3?steel:iron);
-      });
-    }
-    for(const x of [-.92,.92])box(x,.283,.251,.094,.563,.42,steel);
-    for(let j=0;j<4;j++)box(0,.507,.053+j*.115,2.389,.069,.099,yellow);
-    obstacle(0,.228,2.395,.487,.544);sit(0,.545,.226,2.363,0);
-    local(2.384,0,pi/2,()=>{
-      post(0,2.695,0,.057,.68,steel);
-      box(0,3.003,0,1.538,.384,.107,iron);
-      for(const a of [0,pi])local(0,0,a,()=>face(0,3.003,.059,1.489,.344,art.bus));
+      contact(0,.048,-.415,5.456,1.535);
     });
-    contact(0,.048,-.415,5.456,1.535);
-  });
+  }
+  shelter(105.23,5.698,0,(y,z,w,h)=>face(0,y,z,w,h,art.bus));
   // Campus hoarding along the gap before IT Services. The open end
   // aligns with the entrance and the path across the north pavement.
   local(94.521,-7.276,0,()=>{
@@ -252,7 +260,13 @@ function streetDetails(T,buildings){
   for(const station of [10.3,37.15,63.08])lamp(station,-3.09,-1,6.52);
   orient(grove);
   for(const station of [16.7,48.7,72.92])lamp(station,4.963);
-  finish('Peach Street · lamps, bollards and Brownlow Hill bus shelter',221);
+  // The Crown Street stop on the north side faces back towards the city.
+  lamp(12.26,-4.881,-1);bin(34.31,-4.878);
+  local(33.79,-2.673,pi,()=>{
+    solid(sheet,0,.054,0,6.69,1.362,1,yellow,mats.decals,art.stop,flat);
+  });
+  crownTurn(T,m,mats,shelter);
+  finish('Peach Street · lamps, bollards and Brownlow Hill bus shelters',221);
 
   orient(world);
   function patch(r,mat,h,color){
@@ -285,14 +299,31 @@ function streetDetails(T,buildings){
       contact(f.len/2,.06,.327,f.len,.489);
     });
   }
+  // IT Services has a small triangular mowing strip. The paving carries
+  // on behind the directory and the Sheffield stands at the splayed end.
+  patch([[238.2,7.64],[245.21,5.54],[248.7,6.19],[252.97,7.68],[259.93,19.63],
+    [261.94,24.86],[240.58,27.12],[239.31,20.56]],tile,.025,0xd1cbc1);
+  lawn([[240.44,8.23],[247.98,7.11],[250.36,10.75],[254.24,17.92],[240.98,19.19]]);
+  // The opposite verge is open as far as the Life Sciences forecourt.
+  patch([[265.41,8.47],[279.96,-2.72],[284.05,1.88],[289.92,-1.66],[288.47,-5.51],
+    [305.7,-3.86],[307.9,18.95],[284.77,20.17],[273.06,20.77],[271.38,17.84]],grass,.014,0xf7e5b1);
   // Narrow grass verges between the tiled bays and the paving.
   lawn([[132.71,30.71],[155.119,28.205],[155.376,31.192],[133.092,33.421]]);
   lawn([[166.87,26.957],[188.81,24.48],[189.101,27.776],[167.13,29.967]]);
-  hedge([255.3,40.67],[272.82,41.899]);hedge([276.363,42.23],[286.38,43.02]);
-  hedge([305.31,42.58],[324.13,43.6]);
-  lawn([[248.835,37.596],[264.817,36.06],[264.738,40.342],[250.654,39.247]]);
-  lawn([[269.59,36.04],[286.88,35.34],[287.28,41.29],[269.72,39.84]]);
-  lawn([[302.01,34.999],[343.78,33.47],[344.19,43.79],[326.87,42.87],[305.84,41.1]]);
+  // The pedestrian route opposite Crown Street runs between two
+  // irregular foundation beds. Follow the returns into the recess.
+  lawn([[290.35,56.36],[291.61,54.78],[292.78,44.52],[290.97,42.77],[287.15,40.03],
+    [251.51,41.49],[250.8,42.92],[255.03,42.88],[255.26,42.24],[286.33,44.69],[286.27,45.74],[288.95,45.98]]);
+  lawn([[340.57,38.57],[304.53,39.01],[301.94,39.55],[301.64,43.88],
+    [313.52,44.4],[313.61,42.64],[322.69,40.34],[335.79,39.71]]);
+  hedge([255.3,41.93],[272.82,42.99]);hedge([276.363,43.21],[286.38,43.97]);
+  hedge([287.14,40.85],[291.86,44.73],.695);
+  hedge([291.86,44.73],[291.29,53.94],.695);
+  hedge([302.58,40.08],[302.33,43.23],.715);
+  hedge([305.31,43.36],[313.11,43.78]);hedge([313.94,42.04],[322.58,39.82],.646);
+  lawn([[248.835,37.596],[264.817,36.06],[264.738,39.52],[250.654,40.247]]);
+  lawn([[269.59,36.04],[286.88,35.34],[287.01,39.02],[269.72,39.38]]);
+  lawn([[302.01,34.999],[343.78,33.47],[344.04,37.86],[302.01,38.37]]);
   for(const [x,z] of hillTrees.slice(0,2)){
     box(x,.035,z,1.703,.024,1.563,0x645647);
     for(const s of [-1,1])for(let j=0;j<4;j++)box(x+s*(.34+.138*j),.053,z,.083,.022,1.441,iron);

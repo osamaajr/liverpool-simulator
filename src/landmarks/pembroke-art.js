@@ -30,6 +30,10 @@ export function pembrokeArt(T){
     }
     for(let j=0;j<2412;j++)a.clearRect(random()*w,random()*h,random()*4,random()*5);
   });
+  art.ambulance=tile(1230,402,302,151,(w,h)=>{
+    word('AMBULANCE',w/2,41,57,w-6,paper,'bold @px Arial','center');
+    word('ONLY',w/2,112,58,w*.47,paper,'bold @px Arial','center');
+  });
   art.flag=tile(1230,0,302,392,(w,h)=>{
     rect(0,0,w,h,gold);rect(10,60,w-20,106,ink);
     word('BUS STOP',w/2,35,41,w-40,ink,'bold @px Arial','center');
@@ -138,6 +142,7 @@ export function pembrokeArt(T){
   art.pembrokeName=[art.house[0],art.house[1]+.58*art.house[3],art.house[2],.42*art.house[3]];
   art.iicon=[art.house[0]+.21*art.house[2],art.house[1],.79*art.house[2],.58*art.house[3]];
   art.roadNumber=art.text('A5047');
+  art.taxis=art.text('TAXIS');
   art.in=art.text('IN');art.out=art.text('OUT');
   const {flags,chip,asphalt,art:crossArt,decals:crossDecals}=crossingArt(T);
   return {...surfaces(T),flags,chip,asphalt,crossArt,crossDecals,art,decals};

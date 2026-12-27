@@ -1,3 +1,5 @@
+import {hospitalSurface} from './dental-surface.js';
+import {derbySurface} from './west-derby-road.js';
 import {londonRoad} from './london-road.js';
 import {line} from './exterior.js';
 import {approach as ashton,join} from './ashton-street-plan.js';
@@ -79,7 +81,7 @@ export function roadSurface(T,m,mat,heightAt){
   }
   // Kerbs end at the two open driveways, the side streets and the lights.
   for(const [s,ranges] of [[-1,[[westEnd,-253.14],[-218.24,-209.16],[-204.84,carPark-3.881],[carPark+3.881,-93.18],[-90.12,-78.43],[-62.9,44.65],[58.8,C-2.16],[C+2.16,end]]],
-    [1,[[westEnd,-231.11],[-217.81,-209.16],[-204.84,-171.98],[-161.48,-105.11],[-94.54,-87.63],[-84.51,-70.72],[-67.64,-62.46],[-58.47,-10.13],[-5.24,40.24],[54.56,C-2.16],[C+2.16,101.74],[108.15,end]]]]){
+    [1,[[westEnd,-231.11],[-217.81,-209.16],[-204.84,-171.98],[-161.48,-105.11],[-94.54,-87.63],[-84.51,-70.72],[-67.64,-62.46],[-58.47,-10.13],[-5.24,40.24],[54.56,C-2.16],[C+2.16,101.74],[111.19,end]]]]){
     for(const [a,b] of ranges){
       run(a,b,s*half,.41,0x5a5551,.049);
       run(a,b,s*(half+.058),.264,granite,.056);
@@ -93,6 +95,10 @@ export function roadSurface(T,m,mat,heightAt){
       }
     }
   }
+  // The short north parking strip continues around the bend, stopping
+  // just short of the service apron beyond Elizabeth Street.
+  for(let x=C+20.2;x<end-.12;x+=1.23)run(x,Math.min(end,x+.62),-3.32,.08,white,.053);
+  stripe(road(C+20.2,-5.37),road(C+20.2,-3.32),.09);
   for(const [a,b] of [[-117.61,-95.48],[-7.43,42.24],[45.13,C-20.1],[C+20.2,end-1]])
     for(let i=a;i<b-1;i+=5.98)run(i,Math.min(i+2.96,b),0,.111,white,.041);
   for(const [u,s] of [[-42.59,-1],[-25.4,1],[-2.19,1],[7.26,-1],[14.44,-1],[32.6,1],[42,-1],[59,1],[73.5,-1],[95,1]]){
@@ -312,21 +318,13 @@ export function roadSurface(T,m,mat,heightAt){
   patch(road,71.52,98,-10.34,-24.42,.038,0xdedddc,mat.flags);
   patch(road,98,155.61,-7.99,-24.42,.038,0xdedddc,mat.flags);
   patch(road,58.1,71.52,-19.64,-40.6,.022,0xd3d5d9,mat.asphalt);
-  for(let i=0;i<=3;i++)stripe(road(63.66+i*2.81,-11.58),road(65.09+i*2.81,-16.84),.074,white,.054);
   patch(road,-10.13,-5.24,5.36,15.9,.047,0xe1dbd4,mat.flags);
   patch(road,-25.54,-17.14,5.5,15.87,.045,0xcfcac1,mat.flags);
   for(let i=0;i<4;i++){
     const u=13.38-1.51*i;
     stripe(ashton.xy(u-.515,0),ashton.xy(u+.515,0),.129,white,.06);
   }
-  // The red keep-clear box, with clipped hatching, at the ambulance gate.
-  const apron=(u,d)=>road(u-.268*(d+9.5),d),pink=0xc47167;
-  for(const x of [48.8,57.02])stripe(apron(x,-9.68),apron(x,-13.33),.089,pink);
-  for(const d of [-9.68,-13.33])stripe(apron(48.8,d),apron(57.02,d),.089,pink);
-  for(const k of [-1,1])for(let i=45.2;i<57.02;i+=2.39){
-    const p=t=>apron(i+t,-11.505+k*(t-1.825));
-    stripe(p(Math.max(0,48.8-i)),p(Math.min(3.65,57.02-i)),.073,pink);
-  }
+  hospitalSurface(mat,{patch,stripe});
   // Crossing outside Sherrington. Leave the tactile landing free between
   // each pair of posts, with a stop line for the approaching lane only.
   for(const s of [-1,1]){
@@ -345,4 +343,5 @@ export function roadSurface(T,m,mat,heightAt){
     for(let j=0;j<6;j++)run(u-.265+j*.105,u-.251+j*.105,d,.45,0x464649,.061);
   }
   finish('Pembroke Place · bus clearways and Sherrington crossing',194);
+  derbySurface(m,mat,{patch,ribbon,stripe});
 }

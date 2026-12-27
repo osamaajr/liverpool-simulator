@@ -163,7 +163,7 @@ export function clatterbridge(T,m,mat,buildings,heightAt){
     box(2.71+3.86*j,deck-.025,-3.067,3.78,.073,5.93,0x3b4648);
     for(const v of [-1,-4.45])box(2.58+3.86*j,deck-.07,v,.649,.043,.257,0xffffef);
   }
-  const [x,z]=road(62.66,-11.97);
+  const [x,z]=road(69.53,-10.61);
   matrix.makeRotationY(.24).setPosition(x,heightAt(x,z),z);
   box(0,1.926,0,2.331,3.92,.352,0x515c62);
   solid(new T.TorusGeometry(.552,.055,6,32,1.69*pi).rotateZ(.171*pi),0,2.633,.19,1,1,1,pale);

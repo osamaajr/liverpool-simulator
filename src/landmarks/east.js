@@ -4,14 +4,16 @@ import {villageIds,heights,garage,spineId,hotelId,parkingId,collegeId,nmrId,clin
 import {villageArt,spineSkin,parkingScreen} from './paddington-art.js';
 import {kaplan} from './kaplan.js';
 import {paddingtonStreet} from './paddington-street.js';
+import {mountGrounds,mountIds} from './paddington-mount.js';
+import {fitStreet,fitBlock} from './fit-street.js';
 import {rng} from '../geom.js';
 
-export const ids=[...villageIds,...crownIds];
+export const ids=[...villageIds,...crownIds,...mountIds];
 const world=line([0,0],[1,0]);
-const ink=0x22272d,steel=0x626e77,white=0xfffdfa,bronze=0x483835,rust=0xa24934;
+const ink=0x22272d,steel=0x626e77,white=0xfffdfa,bronze=0x483835,rust=0xc77a42;
 
-export default function east(T,data,buildings){
-  const materials=villageArt(T),{art}=materials,m=exterior(T,buildings,materials);
+export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>0)){
+  const materials=villageArt(T),{art}=materials,m=exterior(T,buildings,materials,heightAt);
   const {root,orient,slab,solid,finish,box,glass,face,label,overhang,contact}=m;
   const sheet=new T.PlaneGeometry(),random=rng(819);
   const ring=id=>data.buildings.find(b=>b.id===id).footprint;
@@ -35,7 +37,7 @@ export default function east(T,data,buildings){
     box(u,.079,z+.056,w+.28,.086,.436,0x747675);
     contact(u,.065,z+.152,w+.32,.74);
   }
-  kaplan(m,ring(collegeId),materials,entrance);
+  kaplan(m,ring(collegeId),materials,entrance,T);
 
   const spine=ring(spineId),cap=heights[spineId],skin=spineSkin(T);
   orient(world);slab(spine,cap,.41,0x586067);
@@ -43,13 +45,16 @@ export default function east(T,data,buildings){
     const n=i%2?19:30;
     const band=(y,h,d,col)=>box(w/2,y,0,w+.06,h,d,col);
     box(w/2,cap/2,-.21,w,cap,.38,ink);
-    solid(sheet,w/2,30.21,.01,w,42.43,1,i===2?0xf7f9ff:0xb8c8d5,skin,[0,0,n/30,1]);
+    solid(sheet,w/2,30.21,.01,w,42.43,1,i===0?0xe0edf5:0xf3f9ff,skin,[0,0,n/30,1]);
     for(let j=0;j<=n;j++)box(j*w/n,30.15,.088,j===0||j===n?.218:.066,42.33,.132,0x20313a);
     for(let j=1;j<12;j++)box(w/2,9+3.535*j,.063,w,.086,.103,0x1c2b33);
     band(51.92,1.86,.27,ink);band(cap-.55,1.23,.19,0x2a363e);
     band(cap-.08,.16,1.42,0x222932);band(9,.36,.38,ink);
-    if(i!==0)label('The Spine',w-5.22,52.42,.257,7.47,1.86,white,true);
-    if(i===3)label('Royal College of Physicians',6.89,52.26,.252,11.66,1.11,white,false);
+    if(i!==0)label('Spine',w-4.85,52.39,.257,6.01,1.94,white,false);
+    if(i%2===1){
+      label('Royal College',5.82,52.78,.252,7.62,.92,white,true);
+      label('of Physicians',5.82,51.81,.252,7.62,.92,white,true);
+    }
     for(let j=0;j<n;j++){
       const q=w/n,u=(j+.5)*q;
       if((i===3&&j<5)||(i===0&&j<7)){
@@ -62,11 +67,32 @@ export default function east(T,data,buildings){
       }
     }
     for(const y of [3.22,4.51,7.83])band(y,.125,.33,ink);
-    if(i===2||i===3){
-      const u=i===2?w*.543:w*.809;
+    if(i===2){
+      // Revolving entrance to the square, with a stainless threshold,
+      // green inner screen and dot manifestations along the side lights.
+      const u=w*.543;
+      for(const s of [-1,1])entrance(u+s*2.47,.287,1.72);
+      box(u,3.91,.18,4.83,1.25,.135,0x184333);
+      label('Spine',u,3.89,.28,2.28,.69,white,false);
+      m.post(u,3.083,.117,1.438,.263,ink);
+      m.post(u,2.94,.117,1.423,.047,steel);
+      m.post(u,.071,.117,1.462,.092,steel);
+      for(let j=-6;j<6;j++){
+        const a=(j+.5)*Math.PI/12;
+        m.local(u+1.37*Math.sin(a),.117+1.37*Math.cos(a),a,()=>{
+          glass(0,1.528,0,.367,2.807,Math.abs(j+.5)<2?0x516b75:0x78999b);
+          box(-.18,1.527,0,.034,2.795,.039,steel);
+          for(let k=-1;k<=1;k++)box(k*.113,1.37,.017,.046,.046,.01,white);
+        });
+      }
+      m.obstacle(u,.731,2.61,1.473,3.23);
+      contact(u,.078,.51,5.56,2.86);
+    }
+    if(i===3){
+      const u=w*.809;
       box(u,4.72,.299,7.68,.264,1.87,ink);
       box(u,3.774,.18,6.12,1.5,.287,ink);
-      label(i===2?'THE SPINE':'The Base café',u,3.746,.357,4.59,.71,white,false);
+      label('The Base café',u,3.746,.357,4.59,.71,white,false);
       entrance(u,.36,5.67);
       for(const s of [-1,1])box(u+s*2.96,2.32,.3,.214,4.65,.519,0x273a3c);
       overhang(u,4.59,.39,7.64,1.09);
@@ -77,12 +103,15 @@ export default function east(T,data,buildings){
       box(x,26.36,.33,6.2,50.47,.74,ink);
       for(let j=0;j<13;j++){
         const y=j*3.78+1.92;
-        for(const s of [-1,1])m.piece(x,y+s*.94,.781,5.51,.247,.13,0xc6cacf,s*.36);
+        for(const s of [-1,1]){
+          m.piece(x,y+s*.94,.792,5.51,.247,.084,0xb7c6ca,s*.36);
+          m.piece(x,y+s*.94+.83,.792,5.51,.054,.064,0x9eacb5,s*.36);
+        }
         box(x,y+1.86,.86,5.99,.21,.19,steel);
       }
       for(let j=-2;j<=2;j++){
         box(x+j*1.47,26.32,.97,.086,50.68,.181,ink);
-        if(j<2)glass(x+(j+.5)*1.47,26.32,.978,1.4,50.68);
+        if(j<2)glass(x+(j+.5)*1.47,26.32,.735,1.45,50.68,0x558194);
       }
     }
   });
@@ -99,53 +128,127 @@ export default function east(T,data,buildings){
   const {axis,tower,ground,l}=hotelPlan(ring(hotelId)),h=heights[hotelId],deck=11.06;
   orient(world);slab(ground,deck,.34,0x727472);slab(tower,deck,.42,0x3a302f);slab(tower,h,.2,0x5b5451);
   around(tower,(w,i)=>{
-    const narrow=i%2,columns=narrow?5:11;
-    const height=h-deck;
-    box(w*.5,deck+height/2,-.22,w,height,.42,0x672f24);
-    for(let k=0;k<2*columns+3;k++){
-      const d=w/(2*columns+3);
-      box(d*(k+.5),deck+height/2,.042,d-.015,height-.03,.121,
-        [rust,0x9b412d,0x95412d,0xa14832][Math.floor(random()*4)]);
+    // The two broad elevations differ. From Mount Vernon Road the nine
+    // vertical reveals end in an offset, isolated window above the canopy.
+    const narrow=i%2,height=h-deck;
+    const centres=i===0?[.111,.198,.287,.371,.458,.545,.632,.739,.894]:
+      narrow?[.152,.304,.5,.692,.845]:Array.from({length:11},(_,j)=>.078+.0834*j);
+    box(w*.5,deck+height/2,-.22,w,height,.42,0x763a23);
+    const count=narrow?10:26,step=w/count;
+    for(let k=0;k<count;k++){
+      box(step*(k+.5),deck+height/2,.037,step-.022,height-.03,.117,
+        [rust,0xbf703f,0xb56b3e,0xc47643][Math.floor(random()*4)]);
     }
-    const spacing=(w-3.81)/columns;
-    for(let j=0;j<columns;j++){
-      const x=1.905+(j+.5)*spacing-(narrow?0:.42);
-      const w1=narrow?1.21:1.486;
-      box(x,deck+height*.464,.124,w1+.21,height*.926,.064,0x3d201d);
-      for(let k=0;k<13;k++){
-        const y=deck+1.566+2.935*k;
-        const uv=art.window[Math.floor(random()*8)];
-        face(x,y,.166,w1,2.665,[uv[0],uv[1]+uv[3]/3,uv[2],uv[3]/3],0xdadddf);
-        if(j===0)box(w/2,y+1.468,.104,w,.028,.013,0x5e271d);
+    for(let k=0;k<=13;k++)box(w/2,deck+k*2.935,.101,w,.029,.017,0x643c2c);
+    centres.forEach((centre,j)=>{
+      const x=w*centre,w1=narrow?1.362:1.437,lower=i===0&&j===8?3:0;
+      const tall=(13-lower)*2.935,mid=deck+2.935*lower+tall/2;
+      box(x,mid,.125,w1+.123,tall,.051,0x302625);
+      for(let k=lower;k<13;k++){
+        const y=deck+1.464+2.935*k,uv=art.window[Math.floor(random()*8)];
+        face(x,y,.163,w1,2.878,[uv[0],uv[1]+uv[3]/3,uv[2],uv[3]/3],0xe9f3fc);
+        box(x,y-1.365,.192,w1,.137,.09,0x483631);
       }
-      for(const s of [-1,1])box(x+s*(w1/2+.108),deck+height*.462,.184,.118,height*.927,.198,rust);
-    }
+      for(const side of [-1,1])box(x+side*(w1/2+.061),mid,.183,.098,tall,.224,rust);
+    });
     if(narrow)face(i===3?w-3.76:3.67,h-2,.235,2.64,3.66,art.stacked);
     else label('N O V O T E L',w-7.98,h-1.67,.257,12.61,1.67,white,false);
     box(w/2,h,.06,w+.28,.23,.67,0x5e3025);
   });
   around(ground,(w,i)=>{
     box(w/2,deck/2,-.29,w,deck,.56,i===5?bronze:rust);
+    if(i===0){
+      const pitch=w/23;
+      for(let j=0;j<23;j++)box((j+.5)*pitch,deck/2,.048,pitch-.026,deck-.051,.121,
+        j%3?rust:0xbc7040);
+      for(let j=0;j<3;j++)box(w/2,deck*(j+1)/4,.117,w,.031,.026,bronze);
+      for(const [j,x] of [.111,.198,.287,.371,.458,.545,.632,.739].entries()){
+        const q=(w+5.1)*x,side=j===0||j===7;
+        box(q,5.52,.139,1.535,11,.049,ink);
+        if(side)face(q,5.52,.181,1.411,10.98,art.window[(j+3)%8]);
+        else{
+          glass(q,3.203,.171,1.424,6.233,0x92afbd);
+          glass(q,8.691,.171,1.424,4.437,0x9cadaf);
+          for(const y of [3.03,6.41])box(q,y,.205,1.54,.102,.096,bronze);
+        }
+      }
+      return;
+    }
+    if(i===3){
+      const pitch=w/7;
+      for(let j=0;j<7;j++)box((j+.5)*pitch,deck/2,.064,pitch-.026,deck,.143,j%3?rust:0xb96c39);
+      for(let j=0;j<3;j++){
+        const x=(1.5+j*2)*pitch;
+        for(const [y,h] of [[2.688,5.096],[7.774,3.51]]){
+          box(x,y,.17,pitch-.03,h,.114,ink);
+          glass(x,y,.241,pitch-.179,h-.119,0x7b94a9);
+        }
+        box(x,5.635,.211,.092,.244,.108,ink);
+      }
+      for(const y of [5.267,6.02,9.574])box(w/2,y,.146,w,.029,.031,bronze);
+      return;
+    }
+    // Beneath the overhanging hotel rooms, a three-panel aluminium
+    // return meets the tall glazed bay and its freestanding entrance box.
+    if(i===5){
+      const u=w*.687;
+      for(let j=0;j<6;j++)box((j+.5)*1.38,deck/2,.045,1.358,deck,.113,j%2?0x513f3b:0x534440);
+      for(let j=1;j<5;j++)box(4.14,2.211*j,.109,8.23,.027,.023,0x302423);
+      box(5.51,1.361,.129,2.758,2.654,.037,ink);
+      for(const side of [-1,1]){
+        box(5.51+side*.686,1.362,.171,1.341,2.593,.067,0x503e3c);
+        box(5.51+side*.134,1.213,.224,.035,.318,.064,steel);
+      }
+      for(let j=0;j<5;j++){
+        const x=8.28+(j+.5)*(w-8.28)/5;
+        face(x,deck/2,.025,(w-8.28)/5-.04,deck-.016,art.window[j],0x879ea9);
+        glass(x,deck/2,.054,(w-8.28)/5-.096,deck-.12,0x829dae);
+        box(8.28+j*(w-8.28)/5,deck/2,.106,.071,deck,.116,ink);
+      }
+      for(const y of [3.14,4.96,7.13,9.08])box((8.28+w)/2,y,.129,w-8.28,.068,.102,ink);
+      label('NOVOTEL',u,4.061,.274,4.887,.674,white,false);
+      box(u,3.187,.51,4.76,.106,1.044,ink);
+      for(const s of [-1,1]){
+        m.local(u+s*2.357,.59,s*Math.PI/2,()=>glass(0,1.548,0,1,3.096,0xa1b8be));
+        box(u+s*2.317,1.567,.995,.089,3.128,.079,ink);
+        const d=u+s*1.9;
+        m.post(d,.521,1.921,.087,1.026,0xb2b5b1);
+        m.obstacle(d,1.921,.161,.161,1.05);
+      }
+      entrance(u,.81,4.52);
+      m.obstacle(u,.465,4.75,.93,3.2);
+      box(u+3.87,.912,1.914,1.219,1.86,.192,white);
+      face(u+3.847,1.38,2.016,.57,.74,art.stacked,0x252c63);
+      m.obstacle(u+3.87,1.914,1.219,.192,1.86);
+      return;
+    }
     const n=Math.max(1,Math.round(w/1.63));
     if(i!==4)for(let j=0;j<n;j++){
       const u=(j+.5)*w/n;
-      if((i===5&&j<n*.45)||(i===0&&j>=n-5)){
-        box(u,5.43,.034,w/n-.015,10.78,.099,bronze);
-        continue;
-      }
       face(u,deck*.5,.014,w/n-.075,deck-.22,art.window[j%7],0x9eb3bb);
       box(u-w/n/2,deck/2,.11,i===2?.224:.088,deck,.187,i===2?rust:ink);
     }
-    if(i===5||i===2){
-      const u=i===5?w*.687:w*.43;
+    if(i===2){
+      const u=w*.43;
       box(u,3.58,.169,6.39,.97,.404,ink);
-      label(i===5?'NOVOTEL':'KENSINGTON',u,3.57,.409,5.23,.78,white,false);
+      label('KENSINGTON',u,3.57,.409,5.23,.78,white,false);
       entrance(u,.29,4.82);
     }
   });
   orient(axis);
-  box(l/2,h+1.07,8.76,27.67,2.14,8.73,0x666663);
-  for(let i=0;i<8;i++)box(9+3.53*i,h+2.32,8.76,3.22,.43,8.05,0x96948d);
+  for(let i=0;i<15;i++)box(2.52,deck-.435,.611+1.14*i,5.04,.063,1.111,0x5c3b30);
+  for(const x of [1.22,3.87])for(const z of [2,5.5,9,12.5,16])
+    box(x,deck-.479,z,.214,.042,.214,0xe8dcbc);
+  // Gravel border, screened plant bays and exposed duct runs.
+  for(const z of [.23,17.07])box(l/2,h+.311,z,l,.632,.225,0x9b5637);
+  for(const x of [.154,l-.154])box(x,h+.311,8.65,.221,.632,17.3,0x9b5637);
+  for(const [x,z,w,d] of [[6.08,4.86,5.03,4.1],[20.29,4.14,15.1,3.97],[36.7,4.5,8.76,4.42],[12.47,12.6,17.5,3.39],[31.53,12.3,14.19,4.15]]){
+    box(x,h+1.17,z,w,2.34,d,0x838480);
+    box(x,h+2.33,z,w+.129,.208,d+.129,0xb6b7b4);
+    for(let k=0;k<w-1;k+=1.64)box(x+k-w/2+.62,h+2.484,z,.982,.096,d-.461,0xa4a7a6);
+  }
+  box(22.83,h+.77,8.28,33.8,1.168,1.72,0xcac8be);
+  for(const x of [6.24,10.49,27.19,31.28,38.1])box(x,h+.742,8.98,1.44,1.116,6.82,0xb5b8b9);
   // The planted roof of the three-storey restaurant sits forward of the rooms.
   box(22.37,deck+.097,23.98,40.53,.188,9.52,0x6a753e);
   for(let j=0;j<3;j++)box(10.7+j*10.7,deck+.317,24.1,9.14,.46,8.22,0x385069);
@@ -228,6 +331,20 @@ export default function east(T,data,buildings){
     }
   });
   finish('Paddington Community Diagnostic Centre');
-  root.add(paddingtonStreet(T,buildings,materials),crownPlace(T,data,buildings));
+  mountGrounds(T,m,data,materials);
+  for(const mesh of root.children){
+    const {name,geometry}=mesh;
+    if(name.startsWith('Novotel'))fitBlock(geometry,heightAt,1.87);
+    else if(name.startsWith('The Spine'))fitBlock(geometry,heightAt,.68);
+    else if(name.startsWith('Hall Lane East · retaining'))fitStreet(T,geometry,heightAt);
+    else if(name.startsWith('Hall Lane East · parking'))fitStreet(T,geometry,schoolGround);
+    else if(name.startsWith('Hall Lane East'))fitBlock(geometry,schoolGround,
+      name.includes('Sacred Heart')?schoolGround(453,-235):schoolGround(513,-163));
+    else if(name.startsWith('Paddington Village · college forecourt'))fitStreet(T,geometry,heightAt);
+  }
+  function schoolGround(x,z){return heightAt(x,z)+4}
+  const streets=paddingtonStreet(T,buildings,materials,heightAt);
+  for(const {geometry} of streets.children)fitStreet(T,geometry,heightAt);
+  root.add(streets,crownPlace(T,data,buildings));
   return root;
 }

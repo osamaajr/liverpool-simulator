@@ -1,11 +1,12 @@
 import {line} from './exterior.js';
 import {surface} from '../garden.js';
 import {drape,registerPaving} from './crown-road.js';
-import {kerb,gates,edge,parkingEntry} from './crown-plan.js';
+import {crownVerges} from './crown-verges.js';
+import {kerb,edge,parkingEntry} from './crown-plan.js';
 import {rng} from '../geom.js';
-import {lab,lifeDoor,bioDoor,approachHeight,court,courtBays,lawn,service,itDrive,delivery,entranceLane,loadingLane,itLane,parkingLane,westPath} from './life-plan.js';
+import {lab,lifeDoor,bioDoor,rossDoor,duncanDoor,formA,rossBays,approachHeight,court,courtBays,lawn,service,itDrive,delivery,entranceLane,gateSetts,innerDrive,loadingLane,itLane,parkingLane,westPath} from './life-plan.js';
 
-const pi=Math.PI,black=0x303238,iron=0x535a61,pale=0xccc7ba,paint=0xf1eddb,
+const pi=Math.PI,coal=0x353d47,black=0x303238,iron=0x535a61,pale=0xccc7ba,paint=0xf1eddb,
   yellow=0xf1ce55,blue=0x1b3155;
 const rect=(x,X,z,Z)=>[[x,z],[X,z],[X,Z],[x,Z]];
 
@@ -56,7 +57,7 @@ export function crownCourt(T,buildings,m){
     const frame=matrix.clone();
     g.applyMatrix4(frame);
     const inverse=typeof lift==='function'?frame.clone().invert():null;
-    const geom=drape(T,g,(x,z)=>typeof lift==='function'?lift(origin.set(x,0,z).applyMatrix4(inverse).z):lift);
+    const geom=drape(T,g,(x,z)=>typeof lift==='function'?lift(origin.set(x,0,z).applyMatrix4(inverse).z,origin.x):lift);
     matrix.identity();
     solid(geom,0,0,0,1,1,1,tint,repeat?paving:grass);
     matrix.copy(frame);
@@ -101,24 +102,6 @@ export function crownCourt(T,buildings,m){
     post(x,5.494,z,.377,.114,iron);
     obstacle(x,z,.192,.192,5.55);
   }
-  function gate(a,b){
-    local(...a,line(a,b).angle,()=>{
-      for(const s of [-1,1]){
-        box(0,.599,s*2.91,.51,1.184,.411,blue);
-        box(0,1.174,s*2.91,.529,.087,.422,0x26385d);
-        box(-.161,.97,s*2.91,.277,.072,.436,paint);
-        box(-.79,.618,s*3.26,.135,1.18,.138,iron);
-        box(-.812,1.057,s*3.26,.178,.339,.211,black);
-        for(const h of [.93,1.1])box(-.906,h,s*3.26,.016,.084,.108,silver);
-        box(0,1.03,s*1.563,.113,.124,2.68,paint);
-        for(let j=0;j<5;j++)box(0,1.03,s*(.425+j*.546),.122,.132,.236,blue);
-        obstacle(0,s*1.565,.46,2.999,1.21);
-        obstacle(-.79,s*3.26,.21,.22,1.26);
-      }
-      box(0,.62,0,.512,1.19,.432,blue);
-      obstacle(0,0,.512,.432,1.23);
-    });
-  }
   matrix.identity();
   // A continuous apron replaces the two dead ends on the generic road
   // surface. Keep the northern edge tied to the gently sloping plaza.
@@ -150,25 +133,82 @@ export function crownCourt(T,buildings,m){
     for(const z of [-1.33,1.33,3.99])box(0,.052,z,4.86,.009,.067,paint);
     box(-2.43,.052,1.33,.065,.009,5.34,paint);
   });
+  // Paved arcades behind the cantilevered bays and the recessed
+  // theatre plinths continue through to the adjoining stone aprons.
+  patch([...edge(-93,-3,1,2.7),[213.35,-95.55],[170.39,-155.59],[162,-168]],.029,0xe2ddd3,.182);
+  patch([...edge(32,72,1,2.7),[257,-29],[257,-47],[248,-59],[234,-66]],.032,0xc7c2ba,.195);
   // A narrow, dark bed against the two lecture theatre walls.
-  patch([[232.46,-67.87],[235.09,-72.15],[249.9,-70.49],[249.88,-67.56],
-    [237.34,-67.77],[234.78,-63.46],[236.39,-56.82],[233.9,-57.26]],.048,0xc4d1aa,0);
+  const bed=[[232.56,-66.69],[235.09,-72.15],[249.9,-70.49],[249.88,-67.56],
+    [237.34,-67.77],[234.78,-63.46],[236.39,-56.82],[234.59,-57.51],[232.48,-64.36]];
+  patch(bed,.048,0x9bad86,0);
+  for(const i of [0,1,6,7,8])mark(bed[i],bed[(i+1)%bed.length],.111,0xbfb6a5,.081);
   local(235.04,-71.39,-.111,()=>{
     box(7.2,.404,0,14.33,.74,1.19,0x65804a,mat.campus.shrub);
     for(let i=0;i<14;i++)box(.42+i*1.01,.77,0,1.037,.09+r()*.11,1.152,0x8aab61,mat.campus.shrub);
     obstacle(7.2,0,14.35,1.19,.86);
   });
-  patch(entranceLane,.039,0xd8bdb1);
-  for(const {at,to} of gates)gate(at,to);
-  local(216.39,-89.85,-1.84,()=>{
-    box(0,1.276,0,1.08,2.57,.147,blue);
-    face(0,1.39,.081,1.055,2.315,art.sign);
-    obstacle(0,0,1.08,.154,2.6);
+  // Pale granite setts by the card readers, warm blocks further inside.
+  patch(gateSetts,.045,0xd3d3d1,.435);
+  patch(innerDrive,.039,0xcac5bd);
+  mark(innerDrive.at(-1),innerDrive[0],.137,0xb6b1a7,.052);
+  crownVerges(T,m,{obstacle,patch,segment,mark,height});
+  // Raised terrace and short flight to the south service door. Both the
+  // steel balustrade and the treads follow the datum of the service wing.
+  const terrace=line([213.2,-94.4],[222.1,-107.5]);
+  local(...terrace.xy(0,0),terrace.angle,()=>{
+    const w=terrace.len,h=1.147;
+    patch(rect(-.16,w,.04,3.31),h,0xd6d3c8,.182);
+    box(w/2,h*.46,1.635,w,h*.92,3.32,0x666768);
+    function rail(len){
+      box(len/2,.586,0,len,1.116,.182,0x606364);
+      for(let i=0;i<4;i++)for(let j=0;j<Math.ceil(len/.591);j++){
+        const pitch=len/Math.ceil(len/.591);
+        box((j+.5)*pitch,.165+.263*i,.097,pitch-.013,.249,.032,[0x787c7b,0x777877,0x818280][(i*5+j)%3]);
+      }
+      box(len/2,1.126,0,len+.046,.091,.251,0xaca99e);
+      const n=Math.ceil(len/1.61);
+      for(let j=0;j<=n;j++)post(j*len/n,1.683,0,.033,1.14,silver);
+      for(let j=0;j<n;j++)m.glass((j+.5)*len/n,1.68,0,len/n-.052,.862,0xabb8b7);
+      for(const y of [1.232,2.219])rod(0,y,0,len,y,0,.038,silver);
+      obstacle(len/2,0,len,.18,2.221);
+    }
+    for(const [x,X] of [[0,6.54],[9.56,w]])local(x,3.31,0,()=>rail(X-x));
+    for(const x of [0,w])local(x,.03,-pi/2,()=>rail(3.28));
+    for(let i=0;i<6;i++){
+      const y=h-(i+1)*.159,z=3.32+i*.342;
+      box(8.05,y/2,z+.171,3.02,y,.343,0x787b7b);
+      box(8.05,y,z+.321,3.02,.021,.051,0xd4d0c4);
+      patch(rect(6.55,9.55,z,z+.343),y+.007,0xd3d2cc,.16);
+    }
+    for(const x of [6.57,9.53]){
+      rod(x,2.152,3.2,x,1.018,5.54,.039,silver);
+      for(let j=0;j<3;j++)post(x,1.495-j*.408,3.485+j*.896,.029,1.065,silver);
+    }
+    local(14.22,4.94,.275,()=>{
+      for(const x of [-1,1])box(x,.087,0,.156,.092,.603,black);
+      for(let i=-8;i<=8;i++)post(i*.127,.581,0,.016,.842,0xe4522e);
+      for(const y of [.193,.998])box(0,y,0,2.106,.049,.047,0xe4522e);
+      obstacle(0,0,2.091,.112,1);
+    });
   });
-  for(const [x,z] of [[229,-89.73],[234.19,-72.61],[256.93,-81.65],[268.51,-96.3],[287.4,-79.91],
+  // The temporary pale screens in the September street imagery stop
+  // short of the pedestrian passage to the two research entrances.
+  for(const [a,b,n] of [[[235.78,-100.89],[240.42,-89.51],5],[[240.42,-89.51],[243.46,-87.96],2]]){
+    segment(a,b,len=>{
+      for(let j=0;j<n;j++){
+        const x=len*((j+.5)/n-.5);
+        box(x,1.38,0,len/n-.046,2.73,.16,0xddddda);
+        for(let k=0;k<20;k++)box(x,.117+k*.131,.085,len/n-.067,.015,.017,0xa9afae);
+        box(x-len/n/2,1.39,.095,.091,2.764,.213,0xb1b4b4);
+        if(j===2||j===3)m.graphic('notice',x,1.713,.129,.491,.386);
+      }
+      obstacle(0,0,len,.213,2.74);
+    });
+  }
+  for(const [x,z] of [[229,-89.73],[226.71,-66.54],[256.93,-81.65],[268.51,-96.3],[287.4,-79.91],
     [308.35,-57.35],[259.51,-10.28],[271,3.28],[338.16,-14.4]])lamp(x,z);
   // Place street columns along the verge, away from the dropped crossings.
-  for(const [s,side] of [[-6,1],[21,-1],[30,1],[53,-1],[66,1],[84,-1],[94,1],[115,-1]]){
+  for(const [s,side] of [[-86,-1],[-53,1],[-15.89,-1],[30,1],[54,-1],[78,1],[95,-1],[115,1]]){
     const [x,z]=kerb(s,side,.42),[X,Z]=kerb(s,side,-.45);
     post(x,3.41,z,.073,6.83,iron);
     post(x,.58,z,.106,1.16,black);
@@ -181,15 +221,82 @@ export function crownCourt(T,buildings,m){
   }
   for(let i=0;i<8;i++)bollard(233.86+i*2.27,-73.16+i*.245);
   for(const [x,z] of [[234.38,-60.71],[235.12,-58.56],[234.72,-55.82]])bollard(x,z);
-  // Narrower row under Ronald Ross. The trees line the opposite edge.
-  local(241.11,-97.14,-.1145,()=>{
-    patch(rect(-1,21,0,5.09),.042,0x93877f);
-    for(let i=0;i<8;i++)box(i*2.68,.055,2.42,.06,.008,4.81,paint);
+  // Continue the silver-grey flags through to West Derby Street.
+  function drain(points){
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i];
+      mark(a,b,.322,0xb6b4ae,.049);
+      mark(a,b,.084,iron,.057);
+      segment(a,b,w=>{
+        for(let x=.36;x<w;x+=1.47)box(x-w/2,.066,0,.034,.009,.287,silver);
+      });
+    }
+  }
+  drain([[214.31,-95.17],[223.36,-108.04],[231.74,-113.7],[219.49,-134.12],[217.91,-159.64]]);
+  drain([[235.65,-100.45],[234.71,-103.1],[236.35,-122.4],[236,-130.7],[235.08,-139.8],[236.12,-150.2]]);
+  // Pointed steel columns with a low, off-centre oval luminaire.
+  for(const [x,z] of [[224.2,-107.62],[226.12,-125.35],[220.91,-138],[235.75,-118.15],[234.69,-142.45]]){
+    post(x,2.75,z,.064,5.54,coal);
+    post(x,.394,z,.091,.772,black);
+    solid(new T.CylinderGeometry(.005,.061,.57,8),x,5.78,z,1,1,1,iron);
+    rod(x,5.02,z,x+.37,5.02,z,.05,iron);
+    post(x+.4,5.008,z,.251,.109,0xf8f3dc);
+    post(x+.4,5.112,z,.296,.101,iron);
+    obstacle(x,z,.184,.184,5.93);
+  }
+  // Form A. Two leaning blades, each made of eight 20 mm steel plates.
+  // Short alternating returns catch light from opposite sides of the plaza.
+  local(...formA,-.39,()=>{
+    for(const s of [-1,1])local(.804*s,.26*s,-s*.15,()=>{
+      const corner=(k,i)=>{
+        const t=k/8,w=.076+.228*t;
+        return [-s*1.53*t+i*w, .04+9.96*t+(k&&k<8?i*s*.113:0)];
+      };
+      for(let j=0;j<8;j++){
+        const p=[corner(j,-1),corner(j,1),corner(j+1,1),corner(j+1,-1)];
+        if(j===7)p[2+(s===1?1:0)][1]-=.86;
+        m.profile(p,(j%2)*.02,.02,(s>0?[0x858b93,0x9da6b0]:[0xd6dbdb,0xc5cdd3])[j%2]);
+      }
+      box(0,.064,0,.318,.066,.214,silver);
+      obstacle(-.16*s,0,.528,.174,2.3);
+    });
   });
+  // Freestanding signs beside the two revolving doors.
+  for(const [door,x,name] of [[rossDoor,-4.66,'Ronald Ross'],[duncanDoor,-5.16,'William Henry']])
+    local(...door.xy(x,1.52),door.angle,()=>{
+      box(0,1.284,0,1.09,2.501,.138,blue);
+      box(0,2.028,.071,1.067,.983,.032,0xf1f1ee);
+      m.label('University of Liverpool',0,2.32,.117,.94,.121,blue);
+      m.label(name,0,1.978,.121,.942,.174,blue,false);
+      m.label(door===rossDoor?'Building':'Duncan Building',0,1.767,.121,door===rossDoor?.603:.959,.155,blue,false);
+      m.label('Main entrance',0,1.282,.104,.752,.146,paint,false);
+      box(0,1.049,.086,.465,.039,.019,paint);
+      for(const d of [-1,1])m.piece(.186,1.049+d*.053,.096,.165,.037,.021,paint,-d*.71);
+      obstacle(0,0,1.093,.147,2.52);
+    });
+  // Ross parking row behind the secure cycle store.
+  for(const [row,n,width,side] of [[rossBays,7,2.68,1]]){
+    local(...row.xy(0,0),row.angle,()=>{
+      patch(rect(-.18,n*width+.18,0,side*5.13),.044,0xb1a59a,.32);
+      for(let i=0;i<=n;i++)box(i*width,.055,side*2.54,.065,.009,5.03,paint);
+      box(width*n/2,.056,0,n*width,.009,.076,paint);
+    });
+  }
   // The cycle shelter in front of the Ross parking row has separate
   // hoops under a barrel roof. Leave both ends of the footway open.
   local(250.84,-86.64,-.115,()=>{
     const len=17.85;
+    for(const z of [-1.23,1.23]){
+      for(const y of [.11,1.05,1.81])box(0,y,z,len,.047,.061,coal);
+      for(let i=-68;i<=68;i++)box(i*.13,1.029,z,.014,1.922,.014,iron);
+      m.glass(0,1.006,z,len,1.9,0xa8b2b7);
+    }
+    for(const s of [-1,1])local(s*len/2,0,s*pi/2,()=>{
+      m.glass(0,1,0,2.44,1.96,0x90999a);
+      for(let j=-10;j<=10;j++)box(j*.116,1,0,.018,1.937,.023,coal);
+      for(const y of [.116,1.138,1.976])box(0,y,0,2.48,.059,.055,coal);
+      m.graphic('cycles',.342,1.426,.049,.673,.877);
+    });
     for(let j=0;j<=6;j++){
       const x=len*(j/6-.5);
       for(const z of [-1.23,1.23])box(x,.99,z,.072,1.98,.065,iron);
@@ -205,6 +312,24 @@ export function crownCourt(T,buildings,m){
       const x=j*.99;
       for(const z of [-.36,.36])box(x,.463,z,.05,.87,.051,iron);
       box(x,.913,0,.053,.053,.766,iron);
+    }
+    const wheel=new T.TorusGeometry(.314,.026,5,20);
+    for(const [j,colour] of [[-7,coal],[-5,0x8a392a],[-4,iron],[-1,0x307269],[2,blue],[5,0x945634],[6,coal]]){
+      local(.99*j+.14,0,pi/2+(j%2)*.074,()=>{
+        for(const x of [-.54,.54]){
+          solid(wheel,x,.389,0,1,1,1,black);
+          for(let k=0;k<5;k++){
+            const a=k*pi/5,u=.302*Math.cos(a),v=.302*Math.sin(a);
+            rod(x-u,.389-v,0,x+u,.389+v,0,.0055,silver);
+          }
+        }
+        for(const [x,y,X,Y] of [[-.54,.39,-.16,.87],[-.54,.39,0,.333],[0,.333,-.18,.94],
+          [-.153,.84,.414,.842],[0,.333,.414,.842],[.54,.39,.36,1.05]])
+          rod(x,y,0,X,Y,0,.024,colour);
+        box(-.185,.965,0,.242,.067,.145,black);
+        box(.36,1.038,0,.046,.043,.497,iron);
+        for(const d of [-1,1])box(.334,1.036,d*.22,.115,.045,.054,black);
+      });
     }
     obstacle(0,0,len,2.5,2.51);
     m.contact(0,.053,-1.24,len,3.3);

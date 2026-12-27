@@ -8,7 +8,7 @@ export function line(a,b) {
   return {len,angle:Math.atan2(-dz,dx),xy:(x,z)=>[a[0]+x*dx-z*dz,a[1]+x*dz+z*dx]};
 }
 
-export function exterior(T,buildings,materials){
+export function exterior(T,buildings,materials,ground){
   const {paint,panes,brick,timber,art,decals,soft}=materials;
   const root=new T.Group(),pi=Math.PI;
   const matrix=new T.Matrix4(),m=new T.Matrix4(),normal=new T.Matrix3(),v=new T.Vector3(),n=new T.Vector3(),c=new T.Color();
@@ -113,7 +113,8 @@ export function exterior(T,buildings,materials){
       v.set(x+w*s/2,0,z+d*t/2).applyMatrix4(matrix);return [v.x,v.z];
     });
     const X=outline.map(a=>a[0]),Z=outline.map(a=>a[1]);
-    buildings.grid.add({base,top:h,rings:[outline]},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
+    const y=ground?.((X[0]+X[2])/2,(Z[0]+Z[2])/2)??0;
+    buildings.grid.add({base:base+y,top:h+y,rings:[outline]},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
   }
   // Sections in elevation (x,y) extrude towards the viewer.
   function profile(points,z,depth,col,holes=[]){
@@ -130,7 +131,14 @@ export function exterior(T,buildings,materials){
     const g=new T.ExtrudeGeometry(path,{depth,bevelEnabled:false}).rotateX(-pi/2);
     solid(g,0,y-depth,0,1,1,1,col);
   }
-  const sit=(...args)=>seating(buildings,matrix,...args);
+  function sit(...args){
+    const start=buildings.interactions?.length??0;
+    seating(buildings,matrix,...args);
+    if(ground)for(let i=start;i<buildings.interactions.length;i++){
+      const p=buildings.interactions[i].point;
+      p.y+=ground(p.x,p.z);
+    }
+  }
   return {root,matrix,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
     glass,label,rod,post,ellipse,arc,obstacle,profile,slab};
 }

@@ -1,5 +1,7 @@
 // Pembroke Place, north side. The school and hospital occupy one mapped
 // outline. Four elevated clinical wings meet the taller east-west spine.
+import {clinicalWing} from './dental-east.js';
+import {dentalDetail} from './dental-detail.js';
 import {rng} from '../geom.js';
 import {exterior,line} from './exterior.js';
 import {campusArt} from './campus-art.js';
@@ -22,7 +24,7 @@ function finishes(T,{canvas,texture},random){
   const a=canvas(1024,256);
   a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';
   a.font='bold 62px Arial';a.fillText('Liverpool University Dental Hospital',512,38,1004);
-  a.font='bold 73px Arial';a.fillText('School of Dentistry',512,123,994);
+  a.font='bold 73px Arial';a.fillText('SCHOOL OF DENTISTRY',512,123,994);
   a.font='bold 47px Arial';a.fillText('Special Care Dentistry',265,210,509);
   for(let x=548;x<1024;x+=16)a.fillRect(x,180,3,75);
   const signs=new T.MeshLambertMaterial({map:texture(a),vertexColors:true,alphaTest:.37,side:T.DoubleSide});
@@ -34,7 +36,8 @@ export default function dentistry(T,data,buildings,heightAt){
   const r=hospital.rings[0],frame=line(r[17],r[16]);
   const materials=campusArt(T),{art,brick,shrub}=materials,random=rng(1969);
   const {concrete,signs}=finishes(T,materials,random);
-  const {root,orient,local,box,face,solid,piece,rod,obstacle,profile,finish,overhang}=exterior(T,buildings,materials);
+  const model=exterior(T,buildings,materials);
+  const {root,orient,local,box,face,solid,piece,rod,obstacle,profile,finish,overhang}=model;
   const tau=Math.PI*2,plane=new T.PlaneGeometry();
   const stone=0xe0d3ba,pale=0xf3ebda,sand=0xc9bba3,shadow=0x998e80,coal=0x29292a,
     roof=0x615f59,green=0x147463,jade=0x37998a,navy=0x18275a,red=0x895648;
@@ -178,8 +181,14 @@ export default function dentistry(T,data,buildings,heightAt){
   box(47.85,11.5,-8.71,21.81,.12,14.45,roof);
   for(let j=1;j<=6;j++)box(47.85,4.25+j*1.04,-1.296,22.05,.017,.022,0xcfc6b8);
   box(47.85,4.33,-2.39,22.1,.19,2.24,shadow);
-  face(53.8,9.71,-1.246,7.26,1.9,art.brand);
-  lettering(1,54.49,8.6,-1.222,5.89,.524,navy);
+  // Projecting university letters high on the right of the fascia.
+  for(let i=0;i<2;i++){
+    const z=-1.27+i*.052;
+    face(53.33,10.318+i*.024,z,5.965,1.54,art.brand,i?0xffffff:0x706759);
+    lettering(1,54.067,9.253+i*.023,z,4.371,.377,i?0xcca668:0x4d443d);
+  }
+  box(55.974,7.992,-1.277,.032,3.076,.061,0x837970);
+  box(55.974,6.443,-1.213,.131,.085,.194,0x7c7064);
   for(const x of [37.25,58.39]){
     wall(x,2.51,-2.89,.52,3.77,1.36,pale);
     block(x,-2.89,.52,1.36,4.3);
@@ -199,7 +208,7 @@ export default function dentistry(T,data,buildings,heightAt){
   piece(37.609,4.86,-1.019,.262,.131,.206,stone,-.28);
   box(37.736,4.821,-.939,.066,.083,.084,coal);
   // No-smoking plate to the right of the entrance.
-  local(45.082,-3.259,0,()=>{
+  for(const x of [45.082,57.566])local(x,-3.259,0,()=>{
     box(0,2.239,0,.82,.568,.147,0xaf3936);
     solid(new T.CircleGeometry(.223,24),0,2.239,.081,1,1,1,0xf5f0ea);
     box(-.026,2.206,.088,.259,.038,.01,coal);
@@ -209,28 +218,7 @@ export default function dentistry(T,data,buildings,heightAt){
   box(36.535,2.178,-3.247,.741,.172,.133,navy);
   piece(36.229,2.254,-3.245,.296,.111,.151,navy,.68);
   piece(36.229,2.105,-3.245,.296,.111,.151,navy,-.68);
-  wall(48.61,7.9,-21.38,23.85,5.06,9.63,pale);
-  local(60.55,-21.38,tau/4,()=>{
-    box(0,5.24,0,9.42,9.76,.11,0x444749);
-    for(let j=0;j<4;j++){
-      windows(0,2.08+j*2.31,.12,9.2,2.16,4);
-      box(0,3.16+j*2.31,.21,9.4,.11,.27,0xa3afb4);
-    }
-    for(const x of [-4.66,-2.34,0,2.34,4.66])box(x,5.3,.24,.091,9.51,.19,0xc5cdcd);
-  });
-  wall(57.26,11.91,-37.91,10.43,13.13,18.88,0xc8c7bf);
-  wall(45.02,11.9,-41.37,14.1,13.12,12.03,0xc8c7bf);
-  for(const [x,z,w,a] of [[62.5,-37.94,18.7,tau/4],[50.18,-47.4,24.29,Math.PI],[45,-35.32,13.92,0]]){
-    local(x,z,a,()=>{
-      for(let j=0;j<4;j++)windows(0,j*4.16+3.18,.12,w-.69,2.08,Math.round(w/1.53));
-    });
-  }
-  box(55.6,19.93,-40.84,9.5,3.08,5.06,0x858b8c);
-  for(let i=0;i<6;i++)box(55.6,18.91+i*.33,-38.24,9.58,.138,.28,0x494f4e);
-  for(const x of [22,27,32]){
-    box(x,5.6,-22,1.42,.62,1.78,0xb1b3a9);
-    box(x,5.93,-22,1.24,.09,1.35,0x637e86);
-  }
+  clinicalWing(T,model,wall,block,materials);
 
   // The long, low Daulby Street gallery has a continuous barrel rooflight.
   local(-40.32,-3.5,0,()=>{
@@ -266,19 +254,15 @@ export default function dentistry(T,data,buildings,heightAt){
   local(...toLocal(c[1]),side.angle-frame.angle,()=>{
     const w=side.len;
     box(w/2,7.77,-4.59,w,17.64,9.18,0xc99171,brick);
-    for(const [x,z,angle,len] of [[w/2,0,0,w],[0,-4.59,-tau/4,9.18],
-      [w/2,-9.18,Math.PI,w],[w,-4.59,tau/4,9.18]]){
-      local(x,z,angle,()=>{
-        for(let i=0;i<4;i++){
-          const u=len/2-3.73;
-          box(u,i*3.83+2.09,.043,4.78,3.81,.16,0x393d3f);
-          windows(u,i*3.83+2.26,.153,4.7,2.01,3);
+    for(const [x,z,a,len] of [[0,-4.59,-tau/4,9.18],[w/2,-9.18,Math.PI,w],[w,-4.59,tau/4,9.18]]){
+      local(x,z,a,()=>{
+        const count=Math.floor(len/3.27);
+        for(let j=0;j<count;j++)for(let i=0;i<4;i++){
+          const u=len*(.5-(j+.5)/count);
+          windows(u,2.18+3.863*i,.117,len/count-.726,2.261,3);
         }
-        box(0,16.53,.06,len+.27,.227,.27,0xbab8ab);
       });
     }
-    box(w*.41,2.12,.08,4.85,.62,.24,navy);
-    lettering(2,w*.41,2.12,.218,4.49,.47,0xffffff);
     box(w/2,17.52,-4.53,14.38,2.12,5.56,0x9eaba9);
     for(let k=0;k<5;k++)box(w/2,16.83+k*.312,-1.63,14.38,.108,.27,0x616466);
   });
@@ -506,6 +490,8 @@ export default function dentistry(T,data,buildings,heightAt){
     block(x,.42,.508,.59,y+.73);
   }
 
+  finish('Pembroke Place · hospital wings and entrances');
+  dentalDetail(T,model,materials,{wall,block,windows,grade,concrete,frame,base});
   buildings.dentalFloor=(x,z)=>{
     if(x< -29||x>47||z< -257||z> -238)return;
     const [u,v]=toLocal([x,z]);

@@ -11,8 +11,8 @@ const smithWest=[[380.14,40.64],[382.12,41.61],[384.96,43.49],[387.86,46.27],smi
 const smithEast=[[370.94,21.45],[371.5,23.34],[372.84,24.28],[383.42,28.73],[387.83,31.1],[391,33.86],[393.82,37.7],smith.xy(0,-3.27)];
 const elmNorth=[[426.25,97.8],[434.06,95.09],[442,94.56],[492.67,94.09],[498,95.8],[501.2,99.88],[512.63,124]];
 const elmSouth=[[432.25,108.59],[437.91,105.61],[444.27,104.13],[491.29,103.2],[493.45,104.56],[505.13,127.61]];
-export function paddingtonStreet(T,buildings,mat){
-  const m=exterior(T,buildings,mat),{root,box,solid,orient,local,finish}=m;
+export function paddingtonStreet(T,buildings,mat,heightAt){
+  const m=exterior(T,buildings,mat,heightAt),{root,box,solid,orient,local,finish}=m;
   const {art}=mat,{flags,asphalt:tar,art:tiles,decals,shrub}=crossingArt(T);
   const turf=surface(true);
   turf.vertexColors=true;turf.userData.uv=true;
@@ -63,7 +63,7 @@ export function paddingtonStreet(T,buildings,mat){
   const westN=[at(-94,-10),at(-42,-9.95),[350.45,13.66],[349.74,17.42],[348.72,19.74],[347.14,20.94],[344.46,20.69],[340.7,20.68],[314.64,23.84]];
   const westS=[[340.98,31.264],[344.42,31.38],[346.88,32.37],[348.94,34.23],[350.04,36.26],[350.3,39.94],at(59,-9.28),at(104,-8.6),[350.76,149.8]];
   const eastS=[at(149.8,10.1),at(111,9.27),at(57,9.72),[369.62,47.1],[370.16,44.62],[371.14,42.89],[372.98,41.08],[375.3,40.23],[377.83,40.01],smithWest[0]];
-  const eastN=[at(-95,10.2),at(-51,10.18),at(-38,10.2),at(-27,10.5),[371.51,8.12],smithEast[0]];
+  const eastN=[at(-72,10.34),at(-51,10.18),at(-38,10.2),at(-27,10.5),[371.51,8.12],smithEast[0]];
   patch([[345.48,32.48],[373.07,27.31],[368.98,154.96],[346.21,151.56]],.017,flags,0xc5c5c1);
   patch([[337.13,-88.86],[396,-86.68],[441.74,-83.5],[443.32,3.55],[371.07,37.44],[339.26,29.32]],.0174,flags);
   patch([[439,-82],[532,-70],[531,61.64],[433,25.17]],.021,tar,0xc6a880);
@@ -73,7 +73,8 @@ export function paddingtonStreet(T,buildings,mat){
   patch([[383,30],[402,31],[432,103],[477,184],[450,183],[384.8,66]],.0218,tar,0xefedeb);
   patch(smithFootway,.0274,tar,0xebe8e2);
   patch(green,.036,turf,0xd1dfb3);
-  patch(northLawn,.032,turf,0xc9e3ad);
+  patch(northLawn,.032,turf,0xbcd299);
+  patch([...westN.slice(0,6),[345.72,18.88],[347.21,13.39],[351.18,-42.09],[356.36,-94]],.0345,tar,0xd1cfcc);
   patch([[374.1,79.76],[392.87,80.18],[400.9,115.82],[397.14,140.99],[369,132],[367.7,123.59]],.0411,flags,0xe6e1d3);
   path([[390.64,109.85],[396.35,108.5],[398.62,114.62],[398.35,142.46],[393.23,140.8],[394.2,118.74],[391.07,117.29]],.0432);
   path([...westN,[315.1,32.2],...westS,...eastS,...smithWest.slice(1),...smithEast.slice(1).reverse(),...eastN.slice().reverse()],.0394);
@@ -155,10 +156,10 @@ export function paddingtonStreet(T,buildings,mat){
     [[402.51,1.68],[417.04,30.97]],[[410.34,3.35],[427.61,39.13]],[[418.59,4.13],[437.74,44.33]],
     [[426.38,5.78],[445.43,46.56]],[[434.26,5.12],[454.95,51.9]],[[454.64,30.73],[466.64,55.38]]])
     strip(a,b,1.29,.031,0x919297);
-  strip([314.1,22.47],[349.47,-10.74],2.2,.0461,0xf3f3ed,flags);
+  strip([315.05,21.46],[351.29,-12.4],2.07,.0461,0xe2d0b6,flags);
   strip([371.96,132.75],[423.66,117.94],1.89,.0457,0xd5d2c6,flags);
   // Tactile strip and a continuous border at the paving joints.
-  kerb(green);kerb(northLawn);
+  kerb(green);
   // Beyond the southern turn the carriageway narrows between the
   // car park and the service entrance. The tree belt hides the city edge.
   patch([[366.4,121.74],[401,126.14],[424,116.21],[457,181],[449.18,210.03],[403.66,201.17],[363.9,164]],.0184,turf,0xc4d4aa);
@@ -167,23 +168,22 @@ export function paddingtonStreet(T,buildings,mat){
   strip([398,149],[448.4,159.27],2.33,.037,0xc3c3ba,flags);
   strip([411,136.57],[407.13,201.78],2.03,.041,0xbabbb7,flags);
   patch([[367.75,54.54],[369.6,45.61],[373.35,39.77],[388,42.91],[389.33,55.8]],.029,tar,0xe4dfd8);
-  patch([[347.04,16.69],[350.59,7.6],[353.49,12.35],[350.1,22.9],[336.13,20.91],[336.38,17.84]],.0351,flags,0xf2f1e8);
+  patch([[347.04,16.69],[349.59,7.6],[350.49,12.35],[348.1,20.9],[339.13,20.91],[340.38,19.64]],.0351,tar,0xd1cfcc);
   patch([[345.6,-92.4],[395.32,-101.77],[448.56,-88.44],[440.31,-76.15],[357,-83.02]],.0156,flags,0xd5d1c7);
   // Mount Vernon Road and the foot of Low Hill continue past the hotel.
   const mount=line([375.9,-106.3],[538.4,-80.8]);
   orient(mount);
-  path([[-13,-22.32],[178,-19.89],[178,5.93],[-13,5.95]],.0361);
+  path([[44,-20.5],[178,-19.89],[178,5.93],[44,5.89]],.0361);
   patch([[15.5,-8.73],[137,-8.95],[143,-6.19],[22,-6.19]],.048,turf,0xe2e6da);
   kerb([[16,-8.61],[136.7,-8.9],[142.58,-6.31],[21.77,-6.23],[16,-8.61]]);
   for(const v of [-15.77,-12.38,-2.52,1.84])broken([13,v],[174,v],3.23,3.89,.131);
-  kerb([[9.89,5.89],[174,5.89]],-1);
-  kerb([[9.89,-20.66],[174,-19.84]],1);
+  kerb([[44,5.89],[174,5.89]],-1);
+  kerb([[44,-20.5],[174,-19.84]],1);
   for(let j=0;j<4;j++){
     const u=27.05+j*34.5;
     arrow(u,-15.83,-pi*.5);arrow(u,1.66,pi*.5);
   }
   orient(world);
-  path([[359.22,-122.72],[380.8,-119.36],[377.75,-91.03],[358.83,-90.51]],.038);
   // Continue the southern kerb towards the main campus with a gentle taper.
   path([[345.87,149.79],[365.1,149.8],[360.31,174.23],[350.9,174.22]],.0393);
   kerb([[345.87,149.79],[350.9,174.22]],-1);kerb([[365.1,149.8],[360.31,174.23]],1);

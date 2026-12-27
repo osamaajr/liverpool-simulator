@@ -3,7 +3,7 @@ import {cornerTree} from './boiler-plan.js';
 import {courtTrees} from './waterhouse-plan.js';
 // Follows the two mapped bends in Ashton Street from the top of the
 // pedestrian precinct to Pembroke Place. Distances are in world metres.
-import {line,exterior} from './exterior.js';
+import {exterior} from './exterior.js';
 import {ashtonRoad} from './ashton-plan.js';
 import {energyTrees} from './ashton-planting.js';
 import {ashtonSurface} from './ashton-road.js';
@@ -28,21 +28,6 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     fn(heightAt(x,z));
   };
   const block=(x,z,w,d,h,y)=>obstacle(x,z,w,d,h+y,y-.18);
-  // Paint at the height of each corner. Sampling through the centre of a
-  // long marking would leave its ends sticking up at a grade change.
-  const paint=[],colours=[],indices=[],colour=new T.Color();
-  function stripe(A,B,w,tint,h=.022){
-    const segment=line(A,B),n=Math.ceil(segment.len/1.25);
-    colour.set(tint);
-    for(let i=0;i<=n;i++){
-      const k=paint.length/3;
-      for(const s of [-1,1]){
-        const [x,z]=segment.xy(i*segment.len/n,s*w/2);
-        paint.push(x,heightAt(x,z)+h,z);colours.push(...colour.toArray());
-      }
-      if(i)indices.push(k-2,k-1,k,k,k-1,k+1);
-    }
-  }
   const main=ashtonRoad;
   root.add(doverStreet(T,buildings,heightAt));
   root.add(brownlowStreet(T,buildings,heightAt));
@@ -92,25 +77,6 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   for(const [x,z,yaw,i,hatch] of fleet)parked(x,z,yaw,cars[i],hatch);
   parked(...street(123.29,4.58),main.angle-Math.PI,cars[0],true);
   finish('Ashton Street · parked cars',108);
-  // Sherrington's inner court. Leave the eastern access road and the
-  // turning heads at the end of the four mapped aisles unobstructed.
-  const aisles=[[[81.3,-104.5],[110.2,-106.1]],[[80.6,-120.2],[109.2,-121.4]],
-    [[78.5,-135.1],[108.2,-136.8]],[[77.8,-151.9],[107.1,-153.4]]];
-  for(const [row,ends] of aisles.entries()){
-    const lane=line(...ends);
-    for(const s of [-1,1]){
-      const bay=(i,d)=>lane.xy(i*2.56,s*d);
-      stripe(bay(0,7.29),bay(10,7.29),.105,white);
-      for(let j=0;j<=10;j++){
-        stripe(bay(j,2.59),bay(j,7.29),.079,white);
-        if(j===10||(j*7+s+row*11+2)%9>2)continue;
-        const facing=(row+j)%2?1:-1;
-        parked(...bay(j+.5,4.98),lane.angle+facing*pi/2,cars[(row*11+j+s+2)%cars.length],j%2===1,0);
-      }
-    }
-  }
-  finish('Sherrington · inner court',87);
-
   // Swan-neck lamps on Dover, flat projecting heads on Ashton Street.
   function lamp(x,z,a,swan=false){
     model(x,z,a,y=>{
@@ -199,11 +165,5 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     });
   }
   finish('Ashton Street · crossings and street furniture',164);
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',new T.Float32BufferAttribute(paint,3));
-  geometry.setAttribute('color',new T.Float32BufferAttribute(colours,3));
-  geometry.setIndex(indices);geometry.computeVertexNormals();
-  const surface=new T.Mesh(geometry,mat.paint);
-  surface.name='Sherrington · inner parking bays';surface.userData.limit=154;root.add(surface);
   return root;
 }

@@ -158,17 +158,34 @@ export default function labs(T,data,buildings){
           }
         }
       }else if(id===3){
-        // Two storeys facing Crown Street. The lower ribbon steps up
-        // above the service rooms towards the Brownlow Hill corner.
-        const n=Math.round(W/6.32),s=W/n;
-        for(let j=0;j<n;j++){
-          const x=(j+.5)*s;
-          run(x,5.64,.079,s-.39,2.06,4,0);
-          if(e===3&&j===1)entry(x,4.68,1.43,steel);
-          else run(x,2.35,.077,s-.42,e===2&&j<3?1.66:.9,4,0);
-          box(j*s,H/2,.092,.198,H,.25,chalk);
+        // IT Services. The porcelain grid continues round the windowless
+        // car park gable. Slim pipes and shoes stand proud of the tiles.
+        if(e===1){
+          for(const x of [.74,W*.39,W*.77,W-.61]){
+            box(x,4,.137,.099,7.91,.127,0x3c4246);
+            for(const y of [.54,2.57,4.55,6.6])box(x,y,.152,.18,.056,.154,steel);
+            box(x,.218,.195,.15,.21,.281,ink);
+          }
+          box(W-1.47,2.21,.046,.441,.54,.08,ink);
+          panel(W-1.47,2.21,.091,.39,.48,blank,0xf0ca51);
+          box(W-1.47,2.23,.101,.058,.20,.012,ink);
+          box(W-1.47,2.07,.101,.062,.051,.012,ink);
+        }else{
+          const n=Math.round(W/6.32),s=W/n;
+          for(let j=0;j<n;j++){
+            const x=(j+.5)*s;
+            for(const top of [true,false]){
+              if(!top&&e===3&&j===1){entry(x,4.68,1.43,steel);continue}
+              const w=s-(e===2?1.29:.78),y=top?5.68:2.28,h=top?1.62:e===2&&j<3?1.32:.81;
+              box(x,y,.029,w+.19,h+.19,.056,ink);
+              run(x,y,.061,w,h,4,0);
+              for(const k of [-1,1])box(x+k*(w/2+.096),y,.122,.153,h+.22,.253,0xe6e4db);
+              box(x,y-h/2-.088,.172,w+.36,.163,.344,0xc6c5bf);
+              box(x,y+h/2+.112,.138,w+.37,.192,.302,0xeeeae3);
+            }
+          }
         }
-        band(3.87,.221,.32,steel);band(H-.23,.507,.28,chalk);
+        band(H-.23,.507,.28,chalk);
         if(e===0||e===2)for(let j=0;j<6;j++){
           const x=3.36+j*5.76;
           box(x,H+.206,-3.34,1.51,.418,1.31,steel,true);

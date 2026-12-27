@@ -155,7 +155,7 @@ export function spineSkin(T){
   const {canvas,texture}=surfaces(T),g=canvas(1536,1536),r=rng(5025);
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   const gradient=g.createLinearGradient(0,0,0,1536);
-  gradient.addColorStop(0,'#81a4bd');gradient.addColorStop(.7,'#506f7c');gradient.addColorStop(1,'#203639');
+  gradient.addColorStop(0,'#82aec8');gradient.addColorStop(.7,'#395f72');gradient.addColorStop(1,'#203e42');
   // Clip each Voronoi cell to the perpendicular bisectors of its neighbours.
   // The glass frit has rounded corners and different opacity on the two faces.
   rect(0,0,1536,1536,gradient);
@@ -168,7 +168,7 @@ export function spineSkin(T){
     rect(x,0,2,1536,'#21373f');
   }
   const points=[];
-  for(let j=-1;j<=14;j++)for(let i=-1;i<=14;i++)points.push([(i+r()*.9+.05)*119,(j+r()*.9+.05)*119]);
+  for(let j=-1;j<=16;j++)for(let i=-1;i<=16;i++)points.push([(i+r()*.9+.05)*106,(j+r()*.9+.05)*106]);
   for(const [x,y] of points){
     let p=[[-60,-60],[1600,-60],[1600,1600],[-60,1600]];
     for(const [a,b] of points){
@@ -184,18 +184,21 @@ export function spineSkin(T){
     }
     if(p.length<3)continue;
     g.beginPath();
-    for(let j=0;j<=p.length;j++){
-      const [a,b]=p[j%p.length],[c,d]=p[(j+1)%p.length];
-      if(!j)g.moveTo((a+c)/2,(b+d)/2);
-      else g.quadraticCurveTo(a,b,(a+c)/2,(b+d)/2);
+    // Most of each printed edge is straight. Round only the junctions,
+    // leaving the fine branching silhouette visible from street level.
+    for(let j=0;j<p.length;j++){
+      const [a,b]=p[(j+p.length-1)%p.length],[x,y]=p[j],[c,d]=p[(j+1)%p.length];
+      if(!j)g.moveTo(.85*x+.15*a,.85*y+.15*b);
+      else g.lineTo(.85*x+.15*a,.85*y+.15*b);
+      g.quadraticCurveTo(x,y,.85*x+.15*c,.85*y+.15*d);
     }
     g.closePath();g.lineJoin='round';
-    for(const [w,c] of [[26,'#d6f0f349'],[18,'#ddeaeabc'],[12,'#ecf4f3cf']]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+    for(const [w,c] of [[25,'#c7dfea31'],[17,'#e5f4ff89'],[10,'#f6fdfff2']]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}
   }
 
   // The black aluminium mullions run in front of the printed frit.
   for(let i=0;i<=30;i++)rect(i*51.2-1,0,2.5,1536,'#1d2a32');
   for(let i=0;i<=12;i++)rect(0,i*128-1,1536,3.2,'#1d2a32');
   const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
-  mat.userData.uv=true;return reflectPanes(mat,[],.32,2.3);
+  mat.userData.uv=true;return reflectPanes(mat,[],.2,2.3);
 }

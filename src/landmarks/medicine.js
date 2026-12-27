@@ -131,7 +131,7 @@ export default function medicine(T,data,buildings,heightAt){
     box(x+w/2+.095,y+1.16,z+.065,.14,.215,.113,iron);
     box(x+w/2+.095,y+1.19,z+.127,.086,.029,.009,0x8cd8a3);
   }
-  const district={m,mat,tile,wall,at,ground,apron,patch,doorway};
+  const district={buildings,m,mat,tile,wall,at,ground,apron,patch,doorway};
   for(const rec of buildings.records){
     if(rec.id===ids[0]){
       cedarHouse(T,district,rec);
@@ -480,10 +480,68 @@ function nuffield(T,d,rec){
   const apronFront=line([122.86,-77.136],[127.093,-77.455]);
   const base=ground(apronFront,2.223,.312)+.058;
   rec.top=base+H;
-  const wing=[r[4],...r.slice(5,23),r[23]];
+  // Two hipped roofs, separated by a short link, are visible behind
+  // the Crown Street stop. Their eaves sit well below the laboratory.
+  const seam=[144.99,-75.39],wing=[...r.slice(4,8),seam,...r.slice(16,24)];
+  const annexe=[...r.slice(7,16),seam];
+  const low=ground(line(r[14],r[13]),12,0),eaves=low+6.97;
+  rec.rings[0]=[...r.slice(0,8),seam,...r.slice(16)];
+  d.buildings.grid.add({rings:[annexe],base:low-2,top:eaves+3.38},142,-124,173,-68);
+  matrix.identity();slab(annexe,eaves,9.8,0x85463b);
+  for(const i of [8,9,10,11,12,13,14]){
+    const f=line(r[i+1],r[i]),w=f.len;
+    at(f,low);
+    wall(w/2,2.39,-.072,w+.091,9.16,.193,0x99584a);
+    wall(w/2,.14,.037,w,.94,.126,0x67483e);
+    for(const y of [2.67,3.31])box(w/2,y,.045,w,.068,.119,0x784739);
+    box(w/2,6.895,.219,w+.264,.19,.493,0x2c6074);
+    if(w<6)continue;
+    const count=Math.round(w/2.62);
+    for(let j=0;j<count;j++){
+      const x=(j+.5)*w/count;
+      box(x,1.761,.082,.995,1.61,.142,0x437a6b);
+      face(x,1.769,.162,.826,1.405,art.pane[j%4]);
+      box(x,2.095,.185,.949,.062,.068,0x569884);
+      box(x,.928,.161,1.024,.069,.235,0x848784);
+      if(j%3===0)face(x,5.264,.071,.765,1.03,art.pane[(j+2)%4]);
+    }
+    for(const x of [1.29,w*.52,w-1.14])rod(x,-.21,.195,x,6.92,.195,.058,0x2e5c6f);
+    if(i===9||i===13){
+      const x=i===9?3.06:w-3.4;
+      box(x,1.47,.139,2.16,2.87,.216,0x31474a);
+      for(const side of [-1,1])face(x+side*.493,1.435,.258,.95,2.69,art.pane[0]);
+      box(x,5.01,.51,5.53,3.49,1.121,0x457e75);
+      for(let j=-2;j<=2;j++){
+        face(x+j*1.048,5.684,1.093,.944,1.85,art.pane[1]);
+        box(x+j*1.048,4.171,1.096,1.014,.419,.081,0x728b9b);
+      }
+      box(x,6.881,.841,6.82,.209,2.11,0x376074);
+    }
+  }
+  for(const i of [9,13]){
+    const f=line(r[i+1],r[i]),L=f.len;
+    at(f,eaves);
+    const corners=[[-.48,0,.46],[L+.48,0,.46],[L+.48,0,-24.76],[-.48,0,-24.76]];
+    const ridge=[L/2,3.39,-12.27];
+    for(let j=0;j<4;j++){
+      const a=corners[j],b=corners[(j+1)%4],geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...ridge],3));
+      geo.computeVertexNormals();m.solid(geo,0,0,0,1,1,1,[0x626368,0x636670,0x555962,0x60636a][j]);
+      rod(...a,...b,.092,0x36586a);rod(...a,...ridge,.071,0x50545a);
+      for(let k=1;k<20;k++){
+        const p=k/20,u=a.map((v,l)=>v+(ridge[l]-v)*p),v=b.map((n,l)=>n+(ridge[l]-n)*p);
+        rod(...u,...v,.016,0x494d53);
+      }
+    }
+    m.profile([[L/2-1.49,3.13],[L/2,3.991],[L/2+1.49,3.13]],-13.36,2.46,0x387767);
+  }
+  at(line(r[7],seam),base);
+  for(let j=0;j<42;j++)box((j+.5)*.87,12.66,.019,.849,14.41,.104,0x959591);
+  for(const y of [10.51,13.67,16.83,19.88])box(18.39,y,.091,36.83,.144,.27,0xd3d1c9);
   matrix.identity();slab(wing,base+H,H+4.589,0x915643);
   slab(wing,base+H+.018,.048,lead);
   for(let i=4;i<23;i++){
+    if(i>=7&&i<=15)continue;
     const side=line(r[i+1],r[i]),w=side.len;
     if(w<2.85)continue;
     at(side,base);
@@ -495,14 +553,9 @@ function nuffield(T,d,rec){
       laboratory(d,0,w,H,5,i===4||i<8,.018,i===17||i===16?0xebd49e:0xac6049);
       if(i===17)wall(w/2,1.857,.163,w,3.75,.175,0xf6deb8);
     }
-    if(i===4||i===18||i===14){
+    if(i===4||i===18){
       box(w/2,H+1.314,-3.14,w*.673,2.594,4.532,0xa5a69f);
       for(let j=0;j<7;j++)box(w/2,H+.291+j*.348,-.867,w*.669,.118,.131,0x656e70);
-    }
-    if(i===14){
-      doorway(6.283,.036,.359,4.923,2.776,1.763,steel);
-      box(6.281,3.193,1.142,6.123,.563,2.387,stone);
-      label('PHYSIOLOGY',6.285,3.208,2.39,3.615,.284,navy,false);
     }
   }
   // The low entrance porch occupies the corner of a recess. Three

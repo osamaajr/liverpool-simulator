@@ -1,3 +1,5 @@
+import {collegeRoofs} from './kaplan-roof.js';
+import {collegeApproach} from './kaplan-approach.js';
 import {line} from './exterior.js';
 import {collegePlan,heights,collegeId} from './paddington-plan.js';
 import {rng} from '../geom.js';
@@ -7,7 +9,7 @@ const pi=Math.PI,top=heights[collegeId],base=10.37,attic=38.67,world=line([0,0],
 
 // Three narrow lights share a single reveal. The sill, dark return and
 // projecting course over the teaching floors give the tower its depth.
-export function kaplan(m,p,materials,entrance){
+export function kaplan(m,p,materials,entrance,T){
   const {brick,art}=materials,{orient,local,box,slab,overhang,contact,face,finish,arc,obstacle,glass}=m;
   const {high,low,inset,join,end}=collegePlan(p),rand=rng(7933);
   const masonry=(x,y,z,w,h,d,col=sand)=>box(x,y,z,w,h,d,col,brick);
@@ -24,6 +26,14 @@ export function kaplan(m,p,materials,entrance){
   function reveal(u,y,h,w,flip){
     box(u,y,.031,w+.114,h+.1,.07,edge);
     panes(u,y,.077,w,h);
+    // A three-storey reveal contains three independent lights. Project the
+    // two transoms, opaque spandrels and vents ahead of the glass.
+    for(const side of [-1,1]){
+      const v=y+side*h/6;
+      box(u,v-.187,.087,w,.428,.036,0x463e35);
+      box(u,v+.051,.139,w,.075,.129,bronze);
+      box(u,v-.409,.116,w,.043,.079,aluminium);
+    }
     box(u+(flip?1:-1)*(w*.5-.1),y,.117,.19,h,.104,bronze);
     for(const sign of [-1,1])box(u+sign*(w/2+.025),y,.155,.056,h+.05,.318,0x9d835f,brick);
     box(u,y-h/2,.132,w+.12,.065,.31,0xb29a7d);
@@ -37,7 +47,11 @@ export function kaplan(m,p,materials,entrance){
       panes(x,h/2,z+.01,w/cols-.12,h-.22,0xabaea2);
       box(x-w/cols*.5,h/2,z+.044,.115,h,.135,edge);
     }
-    for(const y of [3.37,6.8])box(u,y,z+.046,w,.089,.127,edge);
+    for(const y of [3.37,6.8]){
+      box(u,y-.16,z+.05,w,.316,.044,bronze);
+      box(u,y,z+.079,w,.089,.127,edge);
+    }
+    for(const y of [.224,1.64,2.89,4.5,7.97])box(u,y,z+.035,w,.047,.083,edge);
   }
   function tower(w,count,from,to,strip=0){
     const h=attic-base;
@@ -60,13 +74,18 @@ export function kaplan(m,p,materials,entrance){
     const n=Math.round((to-from)/1.26);
     for(let j=0;j<n;j++){
       const x=from+(j+.5)*(to-from)/n;
-      face(x,attic+.81,.19,(to-from)/n-.082,1.48,art.window[j%7]);
+      // One studio level beneath the projecting cap.
+      const [u,v,du,dv]=art.window[j%7];
+      face(x,attic+.87,.19,(to-from)/n-.082,1.497,[u,v,du,dv/3]);
+      box(x-(to-from)/n*.5,attic+.875,.234,.073,1.589,.106,edge);
     }
     if(strip){
       box(strip,top/2,.327,1.33,top,.117,edge);
       for(let j=0;j<13;j++){
         const h=(top-.18)/13;
-        panes(strip,(j+.5)*h,.392,1.16,h-.054,0xe0f0ff);
+        const [u,v,du,dv]=art.window[j%7];
+        face(strip,(j+.5)*h,.392,1.16,h-.054,[u,v,du,dv/3],0xd8e1fa);
+        box(strip,j*h,.412,1.308,.082,.095,edge);
       }
     }
     box(w/2,top-.08,.087,w+.31,.206,1.02,edge);
@@ -105,7 +124,12 @@ export function kaplan(m,p,materials,entrance){
       if(north){
         emblem(art.college,3.65,35.46,.416,5.74,2.42);
         emblem(art.kaplan,3.504,13.61,.42,4.92,2.52);
-        face(strip,1.64,.436,1.29,3.17,art.welcome);
+        face(strip,1.64,.477,1.29,3.17,art.welcome);
+        for(const x of [8.83,9.58,10.33,11.08]){
+          m.post(x,.542,.532,.06,1.038,aluminium);
+          m.post(x,1.039,.532,.064,.047,0xd4d1c6);
+          obstacle(x,.532,.111,.111,1.071);
+        }
       }
     });
   }
@@ -202,37 +226,36 @@ export function kaplan(m,p,materials,entrance){
     for(const u of [w*.346,w*.83]){
       box(u,5.46,.29,.73,10.92,.67,aluminium);obstacle(u,.31,.76,.67,10.92);
     }
-    // Width narrows as the soffit drops towards the tower.
-    const depth=2.94;
-    m.piece(w*.5,10.41,1.26,w+.97,.529,depth,edge,-.046);
-    m.piece(w*.5,10.73,1.26,w+1,.125,depth+.077,0x857565,-.046);
+    for(const k of [.17,.66]){
+      const u=w*k;
+      box(u,3.074,.292,4.28,.153,.17,0x787575);
+      box(u,3.091,.384,.256,.085,.059,edge);
+      for(const s of [-1,1]){
+        box(u+s*2.134,1.554,.177,.171,3.031,.288,0x34393a);
+        box(u+s*2.136,1.102,.341,.083,.194,.045,0x252b30);
+        box(u+s*2.136,1.152,.366,.053,.027,.019,0x9fbb78);
+        for(const y of [1.036,1.526]){
+          for(let j=0;j<10;j++)box(u+s*(.208+.18*j),y,.286,.037,.035,.028,0xbcb9b6);
+        }
+      }
+    }
+    // The aerial shows a pale metal upper surface above a dark bronze
+    // soffit dropping towards the tower, with two rows of recessed lights.
+    const depth=4.59;
+    m.piece(w*.5,10.41,2.19,w+.97,.529,depth,edge,-.046);
+    m.piece(w*.5,10.73,2.19,w+1,.125,depth+.077,0xb0aba5,-.046);
+    for(let j=0;j<=15;j++){
+      const u=w*j/15;
+      box(u,10.804+(w*.5-u)*.046,2.19,.033,.052,depth,0x999281);
+    }
     for(let i=0;i<14;i++){
       const u=(i+.48)*w/14;
-      box(u,10.11+(w*.5-u)*.046,1.76,.259,.05,.286,0xfff2c4);
+      for(const d of [1.29,3.626])box(u,10.11+(w*.5-u)*.046,d,.259,.05,.286,0xfff2c4);
     }
     overhang(w/2,10.13,.19,w,2.57);
     contact(w/2,.059,.01,w,2.52);
   });
   finish('International College · shared entrance and curved staircores');
-  // The three photovoltaic arrays follow the bend in the roof.
-  for(const [a,b,n,from] of [[p[28],p[24],11,8],[p[24],p[20],12,3.33],[p[20],p[15],6,2.1]]){
-    across(a,b,w=>{
-      const pitch=(w-from-1.18)/n;
-      for(let i=0;i<n;i++)for(const z of [-3.04,-8.96]){
-        const x=from+(i+.5)*pitch;
-        box(x,top+.14,z,pitch-.025,.18,4.84,0xe1e4da);
-        for(let j=0;j<3;j++)box(x,top+.256,z+(j-1)*1.59,pitch-.104,.068,1.534,0x334d6a);
-      }
-      box(1.83,top+.68,-5.17,3.04,1.4,4.12,0x74685c);
-    });
-  }
-  orient(world);
-  local(457,68,-.366,()=>{
-    box(0,roof+.19,0,6.77,.377,16.63,0x756658);
-    for(let i=-4;i<=4;i++)box(0,roof+.44,1.804*i,6.54,.24,1.696,0x63808a);
-    for(const x of [-4.92,-6.3])box(x,roof+.76,0,1.18,1.46,24.54,0xbcc1c0);
-    for(const z of [-11,11])box(-1,roof+.76,z,10,1.37,1.18,0xb4b9b7);
-  });
-  slab([[432,63],[435.1,74],[441.61,68.62]],roof+.31,.36,0x7393a0);
-  finish('Kaplan Living · solar roofs and college rooflights');
+  collegeRoofs(m,p,high,low,top,roof);
+  collegeApproach(T,m,p);
 }

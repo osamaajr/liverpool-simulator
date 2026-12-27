@@ -71,6 +71,18 @@ export function daulbyJunction(T,m,mat,{place,block,guard,heightAt}){
     }
     for(const s of [-1,1]){
       place(s===1?b-.583:a+.583,d,s*pi/2);
+      if(!north){
+        // Thin rebound bollards on the second, narrower refuge.
+        box(0,.164,0,.431,.095,.36,black);
+        box(0,.658,0,.372,.939,.103,black);
+        box(0,.655,.062,.305,.865,.028,0xf1a721);
+        round(0,.919,.087,.141,0x14438a);
+        piece(0,.919,.1,.183,.032,.012,white,.802);
+        box(-.047,.862,.103,.091,.031,.014,white);
+        box(-.081,.902,.103,.028,.094,.014,white);
+        block(0,0,.381,.141,1.12);
+        continue;
+      }
       box(0,.214,0,.444,.271,.365,black);
       box(0,.663,0,.358,.772,.288,white);
       box(0,.684,.146,.306,.701,.016,yellow);

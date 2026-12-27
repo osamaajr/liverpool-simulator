@@ -1,3 +1,5 @@
+import {groveLevel} from './grove-grade.js';
+
 // Street-centre medians from the Environment Agency 1 m LiDAR composite
 // DTM (2022), in metres above ODN. Dover Street is the local datum.
 // Keep kerbs and interpolation under roofs out of the walking profile.
@@ -36,15 +38,26 @@ function level(x,n){
   const dx=Math.max(-148,x+317.6);
   const london=40.3+Math.max(dx,0)*.012+Math.min(dx,0)*.0275+Math.min(dx+40,0)*.008;
   const west=(x< -237?london:43.67+.01425*(x+69.7))-levels[0][1];
-  return campus+(west-campus)*weight;
+  const grade=campus+(west-campus)*weight;
+  // Distribute the descent to Pembroke Place over the full street. The
+  // southern campus pad stays level. The previous blend concentrated all
+  // the fall at the door of Dover Court. Match the existing ends exactly.
+  const newton=blend(-154,-185,x)*blend(-308,-261,x)*blend(75,102,n)*blend(227,207,n);
+  return grade+newton*(-.0613*(n-75)-grade);
 }
 
 export function ashtonGrade(){
-  const x0=-655,z0=-540,step=5,nx=197,nz=94;
+  const x0=-655,z0=-540,step=5,nx=265,nz=115;
   const h=new Float32Array(nx*nz);
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)h[j*nx+i]=level(x0+i*step,-z0-j*step);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+    const x=x0+i*step,z=z0+j*step;
+    h[j*nx+i]=groveLevel(x,z,z> -75?0:level(x,-z));
+  }
   const x1=x0+(nx-1)*step,z1=z0+(nz-1)*step;
-  const ring=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+  // Only extend the eastern end beyond the north campus. The rest
+  // of this row contains other cut-outs, including sunken entrances.
+  const bendX=280,bendZ=-75;
+  const ring=[[x0,z0],[x1,z0],[x1,z1],[bendX,z1],[bendX,bendZ],[x0,bendZ]];
   // Match PlaneGeometry's diagonal. One surface for physics, trees,
   // kerbs and the mesh inset into the campus floor.
   function heightAt(x,z){
@@ -54,7 +67,7 @@ export function ashtonGrade(){
     return u+v<=1?h[k]*(1-u-v)+h[k+1]*u+h[k+nx]*v:
       h[k+nx+1]*(u+v-1)+h[k+nx]*(1-u)+h[k+1]*(1-v);
   }
-  return {x0,z0,x1,z1,step,nx,nz,h,ring,heightAt};
+  return {x0,z0,x1,z1,step,nx,nz,h,ring,bendX,bendZ,heightAt};
 }
 
 // Retain level rooflines and floors in the neighbouring older models.
