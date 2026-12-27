@@ -1,3 +1,4 @@
+import {difMap} from './landmarks/dif-plan.js';
 import {hartMap,route as cryptWalk} from './landmarks/hart-plan.js';
 import {at as brownlow,brownlowMap} from './landmarks/brownlow-street-plan.js';
 import {boilerMap} from './landmarks/boiler-plan.js';
@@ -298,7 +299,7 @@ function plan(data){
   polygon({rings:[villageSquare.flat()]},'#fffdf1');
   polygon({rings:[smithLawn.flat()]},'#88ad83');
   polygon({rings:[refuge.flat()]},'#aaa59a');
-  for(const [ring,col] of [...brownlowMap,...groveMap,...lennonMap,...beachMap,...pembrokeMap,...londonMap,...doverMap,...courtMap,...boilerMap,...hartMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
+  for(const [ring,col] of [...brownlowMap,...groveMap,...lennonMap,...beachMap,...pembrokeMap,...londonMap,...doverMap,...courtMap,...difMap,...boilerMap,...hartMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
   for(const [ring,col] of yardMap)polygon({rings:[ring.flat()]},col);
   for(const p of [engineeringLane,brodieYard])polygon({rings:[p.flat()]},'#b9b8b4');
   polygon({rings:[towerCourt.flatMap(p=>at(...p))]},'#b6b5b2');

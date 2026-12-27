@@ -1,3 +1,4 @@
+import {digitalFacility} from './dif-building.js';
 import {brodieTower} from './brodie.js';
 import {lifeSciences} from './life-sciences.js';
 import {clearGlass,reflectPanes} from './glazing.js';
@@ -644,74 +645,7 @@ export default function north(T,data,buildings){
   brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,light,pane,sign,
     blocker,finish,basis,width:()=>W,building:()=>record});
 
-  // Dover frontage runs east to west. A full-height glazed slot separates
-  // the two brick screens. The deep return facing the crossing is blind.
-  const claret=0x754639,copper=0xa06950,portal=25.47,opening=4.82;
-  main('w1037383969',16.45,0x74483d,true,{i:5,x:portal,w:opening,k:16.42});
-  function screen(a,b,count,projection){
-    const step=(b-a)/count;
-    for(let j=0;j<count;j++){
-      const x=a+(j+.5)*step;
-      for(const [y,h,tint] of [[1.84,3.56,0x878b8c],[6.53,5.28,0xbac2ca],[12.95,6.53,0xdfdee3]]){
-        light(x,y,.074,step-.73,h,8,tint);
-        box(x,y,.177,.092,h,.24,copper);
-      }
-      for(const y of [3.72,7.81,9.49,14.98])box(x,y,.107,step-.72,.094,.109,0x292a32);
-      line(x,9.99,.092,step-.75,.88,0x464954);
-    }
-    for(let j=0;j<=count;j++){
-      const x=a+j*step;
-      wall(x,8.246,projection/2-.044,.996,16.48,projection,claret);
-      box(x,16.471,projection/2-.026,1.03,.14,projection+.06,copper);
-    }
-    for(const y of [3.78,16.476])box((a+b)/2,y,projection-.027,b-a+1.02,.185,.16,copper);
-  }
-  sides(i=>{
-    if(i===0){
-      for(let j=0;j<6;j++){
-        const x=(j+.5)*W/6;
-        wall(x,8.24,.147,W/6-.143,16.51,.437,claret);
-        box(x-W/12,8.22,.029,.162,16.41,.072,0x372b2b);
-        box(x-W/12+.064,8.22,.19,.041,16.41,.346,copper);
-        box(x,16.49,.071,W/6,.149,.74,copper);
-      }
-      band(3.78,.186,.391,copper);
-    }else if(i===5){
-      screen(0,portal-opening/2-.5,6,.71);
-      screen(portal+opening/2+.5,W,7,.88);
-    }else screen(0,W,Math.max(1,Math.round(W/3.65)),.47);
-  });
-  edge(5);
-  const x=portal;
-  box(x,8.26,-2.38,opening,16.55,.18,0x29292d);
-  for(let j=-1;j<=1;j++){
-    const u=x+j*1.57;
-    for(const [y,h] of [[2,3.89],[6.77,5.5],[12.96,6.78]])light(u,y,-2.26,1.54,h,8,0xb8c4ca);
-    box(u-.781,8.25,-2.19,.094,16.5,.2,copper);
-  }
-  for(const s of [-1,1]){
-    wall(x+s*2.33,8.22,-.92,.24,16.43,3.12,claret);
-    box(x+s*1.394,1.676,-.829,.14,3.37,2.86,dark);
-    light(x+s*.68,1.55,.409,1.313,3,8,0x808891);
-    box(x+s*.127,1.22,.526,.044,.79,.08,0xc6c6c1);
-    for(let j=0;j<8;j++)line(x+s*(.116+j*.154),1.44,.467,.061,.047,chalk);
-  }
-  box(x,3.166,.33,3.02,.169,.49,dark);
-  box(x,3.474,-.385,3.37,.175,3.886,0x37363a);
-  box(x,3.322,-.318,2.87,.121,3.52,0x67594d);
-  sign('Digital Innovation',x+2.869,1.91,.929,.925,.138,'#ffffff','#233e70');
-  sign('Facility',x+2.869,1.795,.929,.925,.104,'#ffffff','#233e70');
-  blocker(x,-.29,opening,1.45);
-  // Parapet returns and the long recessed louvred plant enclosure.
-  for(const v of [-.42,-8.01])box(W/2,16.7,v,W,.49,.219,0x633d33);
-  box(W/2,16.47,-4.189,W-.19,.052,7.63,0x575452);
-  box(34.65,17.42,-5.76,17.68,1.88,4.18,0x615854);
-  for(let j=0;j<54;j++)box(26+j*.328,17.42,-3.62,.094,1.87,.145,copper);
-  for(let j=0;j<4;j++){
-    box(28.32+j*3.92,18.48,-5.64,2.86,.248,2.2,0x8c8982);
-    shaft(28.32+j*3.92,18.621,-5.64,.853,.067,dark,16);
-  }
-  finish('w1037383969');
+  digitalFacility(T,{main,sides,edge,basis,box,wall,light,pane,sign,shaft,blocker,finish,width:()=>W,pad:()=>pad});
 
 
   // Modern research buildings. Their pale curtain walls use alternating

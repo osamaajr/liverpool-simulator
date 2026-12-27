@@ -1,3 +1,4 @@
+import {difTerrace} from './dif-terrace.js';
 import {campusArt} from './campus-art.js';
 import {doverSurfaces} from './dover-surfaces.js';
 import {yard,approach} from './engineering-plan.js';
@@ -5,7 +6,8 @@ import {line} from './exterior.js';
 import {rng} from '../geom.js';
 
 export function engineeringGroundworks(T,buildings,m,materials){
-  const {fill,strip,edge,mark,tar,flags,pavers,setts,stone}=doverSurfaces(T,m,materials,buildings.heightAt);
+  const paving=doverSurfaces(T,m,materials,buildings.heightAt);
+  const {fill,strip,edge,mark,tar,flags,pavers,setts,stone}=paving;
   const {box,post,rod,obstacle,solid,finish,local}=m;
   const yellow=0xd7b450,white=0xdfdbca,ink=0x272b2e,steel=0x585c5f,silver=0x9c9fa2;
   const rand=rng(1931);
@@ -71,7 +73,7 @@ export function engineeringGroundworks(T,buildings,m,materials){
   hatch(line([-45.14,-10.21],[-44,-10.23]),1.21,5.21);
   hatch(line([-52.08,-10.11],[-51,-10.12]),.77,5.21);
   bay(line([-67.2,-8.86],[-61.1,-8.97]),5.9,2.98,white);
-  for(let i=0;i<3;i++){
+  for(let i=0;i<2;i++){
     const a=[-78.38+.263*i,-15.89-3.05*i];
     bay(line(a,[a[0]+5,a[1]+.434]),5.02,3.06,i===1?yellow:white);
   }
@@ -103,47 +105,35 @@ export function engineeringGroundworks(T,buildings,m,materials){
   // Rear service enclosures sit below the sill of the first tower floor.
   // Leave a continuous lane between the fence and the Whelan return.
   fill([[-95.03,-49.72],[-78.59,-48.34],[-77.97,-57.06],[-94.32,-58.37]],setts,.051,0xc4c2bd);
-  local(-86.05,-54.24,-.084,()=>{
-    box(0,1.53,0,9.97,3.06,4.64,0x775043,materials.brick);
-    obstacle(0,0,9.97,4.64,3.14);
-    box(0,3.123,0,10.22,.221,4.9,steel);
-    box(0,3.254,0,9.82,.061,4.56,0x85817c);
-    for(const s of [-1,1]){
-      box(2.43*s,1.365,2.353,4.36,2.69,.152,0x52595b);
-      for(let i=0;i<15;i++)box(2.43*s,.25+i*.149,2.447,4.25,.047,.077,0x363e40);
-      for(let j=0;j<4;j++)box(2.43*s,3.38,-1.42+j*.892,1.67,.175,.712,silver);
+  // The low store returns on the east side, leaving a recessed loading
+  // apron to the south. The fence stops before the lane to the lab.
+  local(-85.18,-55.15,-.084,()=>{
+    for(const [x,z,w,d] of [[0,-.72,11.48,2.52],[3.56,2.11,4.36,3.14]]){
+      box(x,1.53,z,w,3.06,d,0x775043,materials.brick);
+      obstacle(x,z,w,d,3.14);
+      box(x,3.123,z,w+.1,.221,d+.06,steel);
+      box(x,3.254,z,w-.18,.061,d-.17,0x85817c);
     }
-    for(let i=0;i<2;i++){
-      box(5.042,1.31,-1.08+i*2.03,.11,2.49,1.84,0x3e4849);
-      box(5.121,1.37,-1.08+i*2.03,.064,.29,.32,0xd09e45);
+    for(const [x,z] of [[-2.15,.59],[3.56,3.73]]){
+      box(x,1.365,z,3.93,2.69,.152,0x52595b);
+      for(let i=0;i<15;i++)box(x,.25+i*.149,z+.091,3.84,.047,.077,0x363e40);
     }
   });
   rail([-94.19,-58.34],[-78.62,-57.03],2.04);
   rail([-78.62,-57.03],[-79.14,-50.11],2.04);
   rail([-94.19,-58.34],[-94.84,-50.89],2.04);
-  for(const [x,z] of [[-93.31,-56.19],[-93.48,-54.83],[-93.6,-53.51],[-80.34,-55.49],[-80.49,-54.08]]){
+  for(const [x,z] of [[-93.31,-56.19],[-93.48,-54.83],[-93.6,-53.51]]){
     box(x,.68,z,1.43,1.11,1.01,0x344942);
     box(x,1.26,z,1.51,.113,1.13,0x273c32);
     for(const s of [-1,1])box(x+s*.51,.14,z,.127,.28,.87,ink);
     obstacle(x,z,1.41,1,1.37);
-  }
-  for(const [x,z] of [[-92.34,-68.02],[-79.65,-66.97]]){
-    local(x,z,-.085,()=>{
-      for(let j=0;j<4;j++)box(0,.086+j*.153,-j*.33,3.82,.17,2.75-j*.33,0xb3aca0);
-      for(const s of [-1,1]){
-        rod(s*1.83,.05,1.2,s*1.83,1.08,1.2,.046,steel);
-        rod(s*1.83,1.08,1.2,s*1.83,1.56,-.38,.047,steel);
-        rod(s*1.83,1.56,-.38,s*1.83,1.56,-1.63,.047,steel);
-        rod(s*1.83,.11,-.38,s*1.83,1.56,-.38,.046,steel);
-      }
-      obstacle(0,-.26,3.79,3.02,.66);
-    });
   }
   for(const [x,z] of [[-74.14,-40.1],[-76.22,-57.87],[-93.46,-61.67]]){
     post(x,2.47,z,.072,4.94,steel);box(x+.29,4.98,z,.76,.11,.28,ink);
     box(x+.4,4.906,z,.49,.046,.225,white);obstacle(x,z,.18,.18,4.99);
   }
   finish('Brodie · service court and stores',155);
+  difTerrace(T,m,paving);
   // Garden visible through the Whelan passage. The figure is an original
   // low-poly running pose on the square stone pad, facing the arch.
   const bronze=0x443d35,patina=0x635e48;
