@@ -1,0 +1,67 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {pavements,offsetLine} from '../src/pavements.js';
+import {campusFootways,mappedStreets} from '../src/footways.js';
+import {crossing} from '../src/landmarks/oxford-plan.js';
+import {streetPoint,eastFlare} from '../src/landmarks/pleasant-road.js';
+import {at} from '../src/landmarks/brownlow-street-plan.js';
+
+const edge=[[-50,-50],[50,-50],[50,50],[-50,50]];
+const road={name:'Test Road',k:'road',w:8,p:[-28,0,-12,0,27,0]};
+
+test('Kerb profile follows the terrain on both sides and eases into dropped ends',()=>{
+  const grade=(x,z)=>.04*x-.03*z-3;
+  const walks=pavements(grade);
+  for(const side of [-1,1]){
+    walks.add([[0,0],[10,0],[14,0]],side,{road:0,rise:.11,width:2.5});
+    const height=(x,z)=>walks.level(x,z,grade(x,z))-grade(x,z);
+    assert.ok(height(6,side*.52)>.105&&height(6,side*.52)<.13);
+    assert.ok(height(6,side*2.41)<.04);
+    assert.equal(height(6,side*3),0);
+    assert.ok(height(.5,side*.5)<height(1.1,side*.5));
+    assert.equal(height(0,side*.5),0);
+    assert.equal(walks.level(6,side*.5,1.2),1.2);
+  }
+});
+
+test('A turn shares a mitre and a continuous pavement through the road node',()=>{
+  const pts=[[-20,0],[0,0],[18,6]];
+  const walks=pavements(()=>0);
+  mappedStreets({edge,paths:[{...road,p:pts.flat()}]},walks);
+  for(const side of [-1,1]){
+    const [x,z]=offsetLine(pts,side*4.8)[1];
+    for(let i=-5;i<=5;i++)assert.ok(walks.level(x+i*.1,z,0)>.085);
+  }
+});
+
+test('Side streets interrupt the kerb and paint, footpaths drop only the kerb',()=>{
+  const paths=[road,{name:'Side',k:'road',w:6,p:[0,0,0,24]},
+    {k:'path',w:2.4,p:[16,-4,16,-20]}];
+  const walks=pavements(()=>0),paint=[];
+  mappedStreets({edge,paths},{...walks,stripe:(points,width)=>paint.push({points,width})});
+  assert.ok(walks.level(-12,4.7,0)>.1);
+  assert.equal(walks.level(0,4.7,0),0);
+  assert.equal(walks.level(16,-4.7,0),0);
+  assert.ok(walks.level(0,-4.7,0)>.1);
+  const edgeLines=paint.filter(({width})=>width<.09).flatMap(({points})=>points);
+  assert.ok(edgeLines.some(([x,z])=>Math.abs(x-16)<.5&&z<0));
+  assert.ok(edgeLines.every(([x,z])=>Math.abs(x)>3||z<0));
+  const dashes=paint.filter(({width})=>width===.1).map(({points})=>[points[0][0],points.at(-1)[0]]);
+  assert.deepEqual(dashes.slice(0,4),[[-25,-23],[-19,-17],[-13,-12],[-12,-11]]);
+  assert.ok(dashes.every(([a,b])=>a>=3||b<=-3));
+});
+
+test('Oxford crossing, Guild bus flare and Jane Herdman stair approach keep their clearances',()=>{
+  const walks=pavements(()=>0);
+  campusFootways({paths:[],edge},walks);
+  const h=pt=>walks.level(...pt,0);
+  for(const s of [-1,1]){
+    assert.ok(h(crossing.xy(-12,s*5.65))>.1);
+    assert.equal(h(crossing.xy(0,s*5.65)),0);
+    assert.equal(h(crossing.xy(12,s*3.8)),0);
+  }
+  assert.ok(h(streetPoint(12,-4.7-eastFlare(12)))>.12);
+  assert.equal(h(streetPoint(12,-4.36)),0);
+  assert.equal(h(at(-162.5,-8.1)),0);
+  assert.ok(h(at(-168,-8.1))>.1);
+});
