@@ -1,3 +1,5 @@
+import {derby} from './west-derby-plan.js';
+
 // West Derby Street. All plan positions are world metres. The west branch
 // serves the taxi rank, the east branch passes the accessible bays.
 export const id='r16220757';
@@ -5,8 +7,6 @@ export const stops=[
   ['Royal Liverpool · main entrance',248,-179.15,-.36,.201,'Royal Liverpool University Hospital entrance NHS West Derby Street'],
   ['Royal Liverpool · taxi rank',224,-180.97,-1.17,.11,'hospital taxis and drop off']
 ];
-import {derby} from './west-derby-plan.js';
-
 export const streetTrees=[157.6,172.34,182.47,189.13].map(u=>derby(u,-6.06));
 export const trees=[...streetTrees.map(([x,z],i)=>[x,z,2,.48+.046*(i%3),.72+.039*i]),[204.1,-187.39,0,.43,.56],[265.1,-167.34,0,.53,.67]];
 export const northKerb=[[213.984,-183.688],[214.62,-184.54],[217.55,-186.83],[221.4,-188.14],
@@ -26,4 +26,8 @@ export const beds=[
   [[261.5,-170.38],[267.81,-168.18],[262.35,-167.37]],
   [[269.48,-167.48],[275.26,-165.05],[269.76,-164.4]]
 ];
-export const mapAreas=[[verge,'#e7e3d9'],[drive,'#bbbaba'],[island,'#eeebe5'],...beds.map(r=>[r,'#83a273'])];
+export const cabins=[38.02,44.28];
+export const cabinDepth=-13.64;
+export const cabinFootprints=cabins.map(u=>[[u-2.96,-1.65],[u+2.96,-1.65],[u+2.96,1.65],[u-2.96,1.65]]
+  .map(([s,v])=>derby(s,cabinDepth+v)));
+export const mapAreas=[[verge,'#e7e3d9'],[drive,'#bbbaba'],[island,'#eeebe5'],...beds.map(r=>[r,'#83a273']),...cabinFootprints.map(r=>[r,'#abb6bb'])];

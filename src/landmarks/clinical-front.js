@@ -36,6 +36,7 @@ function clinicalArt(T){
   tile('faculty',0,602,697,88,'#00000000',['Faculty of Medicine']);
   tile('sherrington',0,696,697,88,'#00000000',['The Sherrington Buildings']);
   tile('cycles',0,791,178,221,'#24477b',['P','CYCLE &','SCOOTER','PARKING']);
+  tile('patients',618,804,116,127,'#193462',['P','MRI','patients','only']);
   tile('speed',190,793,204,204,'#00000000',[]);
   tile('arrow',400,793,204,204,'#00000000',[]);
   const disk=(x,y,r,col)=>{
@@ -82,8 +83,11 @@ export default function clinicalFront(T,data,buildings,heightAt){
     const g=drape(T,a,typeof lift==='function'?lift:(x,z)=>heightAt(x,z)+lift);
     if(material===art.flags||material===art.asphalt){
       const {uv,position}=g.attributes;
-      const scale=material===art.flags?.41:.53;
-      for(let j=0;j<position.count;j++)uv.setXY(j,position.getX(j)*scale,position.getZ(j)*scale);
+      // Same UV frame as Pembroke Place, including its oblique kerbs.
+      for(let j=0;j<position.count;j++){
+        const x=position.getX(j),z=position.getZ(j);
+        uv.setXY(j,x*.463+z*.051,z*.316-x*.035);
+      }
     }
     solid(g,0,0,0,1,1,1,col,material);
     patches.push(g);
@@ -118,7 +122,7 @@ export default function clinicalFront(T,data,buildings,heightAt){
   matrix.identity();
   m.finish('Elizabeth Street · Sherrington bays and cycle island',203);
   researchTechnology(T,m,mat,buildings,heightAt,sign);
-  clinicalLabs(m,mat,buildings,heightAt,patch,bollard,sign);
+  clinicalLabs(m,mat,buildings,heightAt,patch,bollard,sign,art.flags);
   registerPaving(buildings,patches);
   return m.root;
 }
@@ -167,7 +171,7 @@ function researchTechnology(T,m,mat,buildings,ground,sign){
     // The scanner is entered from the staff court. Keep the level
     // opening clear between the two round piers and the bollards.
     if(i===0){
-      const x=8.15,y=ground(...f.xy(x,.41));
+      const x=8.15,y=ground(...f.xy(x,.41))+.034;
       box(x,y+1.56,.079,7.58,3.18,.26,0x2e3b46);
       for(let j=-3;j<=3;j++){
         const u=x+j*1.04;
@@ -175,18 +179,26 @@ function researchTechnology(T,m,mat,buildings,ground,sign){
         box(u-.506,y+1.5,.249,.044,3.041,.083,steel);
         for(const h of [.116,1.006,2.245])box(u,y+h,.247,1.045,.074,.061,steel);
       }
+      // 1.68 m pair of outward-opening doors with a 1.46 m intercom.
+      box(x,y+1.179,.295,1.84,2.358,.085,0x203854);
       for(const d of [-1,1]){
+        glass(x+.42*d,y+1.176,.341,.775,2.183,0x93a4ae);
+        box(x+.42*d,y+.925,.352,.813,.077,.029,steel);
+        box(x+.42*d,y+.137,.353,.808,.165,.032,steel);
         const b=x+d*3.54;
         post(b,y+1.51,2.436,.26,3.32,0x985744);
         post(b,y+.107,2.436,.284,.338,0xafa799);
         post(b,y+3.021,2.436,.279,.149,steel);
-        box(x+d*.119,y+1.117,.32,.037,.417,.067,white);
+        box(x+d*.119,y+1.117,.407,.037,.417,.067,white);
         const u=x+d*1.656,lo=ground(...f.xy(u,3.36));
         post(u,lo+.502,3.36,.078,.94,blue);
         post(u,lo+.921,3.36,.081,.064,white);
         obstacle(u,3.36,.163,.163,lo+1,lo);
         obstacle(b,2.436,.55,.55,y+3.24,y-.32);
       }
+      box(x+1.176,y+1.46,.337,.181,.31,.104,steel);
+      box(x+1.176,y+1.496,.396,.122,.104,.032,iron);
+      box(x+1.176,y+1.396,.396,.049,.041,.034,white);
       box(x,y+3.212,1.574,8.65,.289,3.171,0xa6aaac);
       box(x,y+3.369,1.574,8.79,.075,3.259,0xdedbd1);
       box(x,y+3.02,3.158,5.319,.551,.104,blue);

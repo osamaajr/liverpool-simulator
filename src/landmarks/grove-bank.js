@@ -57,7 +57,7 @@ function streetArt(T){
     rect(-27,-4,54,8,'#bd302c');g.restore();
   }
   rect(0,712,1024,185,white);rect(5,717,1014,175,ink);rect(11,723,1002,163,white);
-  label('GROVE STREET',32,813,121,844,ink);label('L7',903,782,73,92,'#a2272a');
+  label('MINSHULL STREET',32,813,121,844,ink);label('L7',903,782,73,92,'#a2272a');
   const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
   return {mat,board:[.002,326/1024,.996,696/1024],plate:[.002,129/1024,.996,181/1024]};
 }

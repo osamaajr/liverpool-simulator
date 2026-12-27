@@ -60,7 +60,7 @@ export function streetFurniture(T,m,mat,markings){
     [[386.86,-91.51],[383.76,-87.34],[381.68,-82.66]],
     [[361.93,-158.55],[363.3,-172.7]]
   ])for(let i=1;i<p.length;i++)rail(p[i-1],p[i]);
-  for(const [x,z,a] of [[338.28,-123.01,-1.89],[373.44,-130.03,.066],[399.85,-123.06,1.41],[371.22,-90.47,.08]]){
+  for(const [x,z,a] of [[338.28,-123.01,-1.89],[359.82,-117.29,1.286],[373.44,-130.03,.066],[399.85,-123.06,1.41],[371.22,-90.47,.08]]){
     local(x,z,a,()=>{
       box(0,.603,0,.396,1.12,.258,ink);box(0,.625,.148,.342,.969,.112,0xf4c644);
       solid(disc,0,.79,.212,.152,.152,1,0x184fac);
@@ -69,12 +69,34 @@ export function streetFurniture(T,m,mat,markings){
       obstacle(0,0,.414,.335,1.2);
     });
   }
+  local(358.39,-117.69,1.285,()=>{
+    post(0,1.59,0,.047,3.18,edge);
+    box(0,2.834,0,.698,.946,.071,metal);
+    solid(square,0,2.834,.043,.663,.911,1,white,markings.paint,markings.tiles.zoneEnd);
+    obstacle(0,0,.113,.113,3.18);
+  });
+  // The board stands on the hotel side of Minshull Street. Its stiffeners
+  // and post clips are visible on the return leg from Kaplan.
+  local(380.09,-61.42,pi-.082,()=>{
+    box(0,3.79,0,4.55,3.307,.106,0x939995);
+    solid(square,0,3.79,.061,4.52,3.277,1,white,markings.paint,markings.tiles.brownlow);
+    for(const y of [2.38,3.31,4.27,5.17]){
+      box(0,y,-.085,4.411,.078,.074,0xbbbdb8);
+      for(const x of [-1.474,1.474])box(x,y,-.204,.208,.094,.183,metal);
+    }
+    for(const x of [-1.474,1.474]){
+      post(x,2.667,-.179,.087,5.318,edge);
+      obstacle(x,-.179,.181,.181,5.32);
+    }
+    obstacle(0,0,4.54,.14,5.431,2.14);
+  });
   // Single lamps on the approaches, two heads on the central reservations.
   for(const [x,z,a,twin] of [
     [299.38,-148.16,.36],[318.34,-142.1,.34],[326.24,-122.09,-2.76],
     [350.86,-143.02,1.2],[363.21,-163.87,1.54],[374.67,-168.43,1.57,true],
     [389.25,-132.13,-1.52,true],[371.34,-92.84,-1.52,true],[398.14,-138.64,-1.24],
-    [410.64,-96.77,-2.86],[426.52,-106.01,.21,true],[452.51,-101.86,.21,true]
+    [410.64,-96.77,-2.86],[426.52,-106.01,-.156,true],[452.51,-101.86,-.156,true],
+    [482.05,-97.19,-.156,true],[512.11,-92.47,-.156,true],[542.32,-87.72,-.156,true]
   ])local(x,z,a,()=>{
     const h=twin?11.86:9.71;
     rod(0,0,0,0,h,0,.083,metal);post(0,.9,0,.128,1.87,metal);

@@ -34,7 +34,9 @@ export const gate=line(Elizabeth[0],Elizabeth[1]);
 export const gateIsland=pill(gate,9.13,13.84,.51);
 export const cycleScooters=Array.from({length:5},(_,i)=>[118.85+.103*i,-197.02+i*.88,-.06+.09*(i%3)]);
 // Four wider bays next to the Sherrington link, with shared transfer strips.
-export const badgePitch=3.63;
+export const badge={width:2.35,length:4.9,access:1.3,count:4};
+export const badgePitch=badge.width+badge.access;
+export const badgeSlots=Math.ceil((badgePitch*badge.count+badge.access)/pitch);
 export const courtLawn=[[114.43,-189.24],[124.49,-190.24],[134.99,-171.68],
   [139.14,-165.02],[128.67,-164.33],[124.44,-162.58],[116.34,-161.89]];
 export const verge=[...Array.from({length:50},(_,i)=>kerb(northEnd+i*1.05,-1,3.09)),
@@ -42,7 +44,7 @@ export const verge=[...Array.from({length:50},(_,i)=>kerb(northEnd+i*1.05,-1,3.0
 export const cars=[];
 for(const [i,{f,sides}] of rows.entries()){
   for(const side of sides)for(let j=0;j<11;j++){
-    if((j*7+i*31+side*3+7)%13<3 || (i===0&&side<0&&j<6))continue;
+    if((j*7+i*31+side*3+7)%13<3 || (i===0&&side<0&&j<badgeSlots))continue;
     const heading=f.angle+((i+j*3)%5<2?1:-1)*Math.PI/2;
     const paint=[0,4,1,3,2,7,8,5,2,6,5][(i*7+j*3+side+11)%11];
     cars.push([...f.xy((j+.5)*pitch,side*5.25),heading+.016*Math.sin(3*j+i),paint]);
@@ -82,7 +84,7 @@ export const mapAreas=[
 ];
 export const stops=[
   ['Elizabeth Street',106.32,-201.21,-3.035,.052,'Sherrington staff car park'],
-  ['Crown Street · refuges',138.7,-211.79,2.79,.03,'West Derby Street traffic islands'],
+  ['Crown Street · refuges',146.68,-190.29,1.22,.03,'West Derby Street traffic islands'],
   ['Elizabeth Street · cycle stands',113.81,-199.12,-2.22,.035,'scooter hire campus directory'],
   ['Magnetic Resonance Research Centre',109.44,-159.93,-2.41,.095,'MRI entrance Elizabeth Street'],
   ['Research Technology Building',149.34,-153.24,1.76,.11,'MARIARC MRI Crown Street'],

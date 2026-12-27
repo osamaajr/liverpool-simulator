@@ -1,3 +1,4 @@
+import {lowHillNorthAreas,lowHillNorthGround,lowHillNorthStops,lowHillNorthStreet,lowHillNorthTrees} from './lowhill-north.js';
 import {groveTrees} from './grove-bank.js';
 import {line} from './exterior.js';
 import {groveX} from './paddington-plan.js';
@@ -45,25 +46,38 @@ export const crossings=[
   [[388.92,-124.18],[386.73,-104.79]],[[386.56,-101.79],[387.57,-91.99]]
 ];
 export const ids=[];
-export const trees=[...groveTrees,[344.8,-145.73,2,.63,.84],[358.17,-163.53,2,.71,.92],
-  [399.47,-151.09,2,.59,.77],[402.54,-144.8,2,.71,.96]];
+const vernonRoad=[[44,-20.5],[178,-19.89],[178,5.93],[44,5.89]].map(p=>mount.xy(...p));
+const divider=[[16,-8.61],[178,-9],[178,-6.31],[21.77,-6.23]].map(p=>mount.xy(...p));
+export const trees=[...groveTrees,...lowHillNorthTrees.map(([x,z,s])=>[x,z,2,s,s*1.19]),[344.8,-145.73,2,.63,.84],[358.17,-163.53,2,.71,.92],
+  ...[[395.66,-174.81],[395.27,-168.43],[395.32,-162.02],[395.94,-155.8],
+    [397.81,-149.04],[400.59,-143.41],[404.11,-138.32],[408.19,-133.81],
+    [413.16,-130.27],[418.26,-127.36],[424.04,-124.93]].map(([x,z],i)=>[x,z,2,.76+.05*Math.cos(i),.97]),
+  ...[55,61.7,68,74.1,80.3,86.4,92.9,99.4,106.1,112.7,119.1,125.3,132,138.6,145,151.1,157.42,164.01,170.58]
+    .map((u,i)=>[...mount.xy(u,-23.76-.41*Math.sin(i)),2,.68+.06*Math.cos(i*1.34),.88+.1*Math.cos(i)])];
 export const stops=[
   ['Low Hill',329.53,-131.16,-1.836,.11,'road fork hospital junction Mount Vernon Road'],
-  ['Grove Street · north crossing',356.28,-100.72,-1.614,.215,'traffic signals north pedestrian refuge'],
+  ['Minshull Street · north crossing',356.28,-100.72,-1.614,.215,'Grove Street traffic signals north pedestrian refuge'],
   ['Novotel · north corner',390.55,-91.26,-2.236,.374,'Novotel hotel street corner Mount Vernon Road'],
+  ...lowHillNorthStops,
+  ['Mount Vernon Road',...mount.xy(64,-16.5),-1.72,.08,'A5047 sandstone retaining wall Hall Lane'],
+  ['Minshull Street · laboratory bank',356.84,-47.74,1.55,.12,'Grove Street A5048 NMR Biosciences trees'],
   ['West Derby Street · Biosciences',347.91,-110.27,2.206,.116,'terracotta laboratories road frontage']
 ];
-export const mapAreas=[[reserve,'#f1efe8'],[verge,'#86a678'],[lawn,'#86a678'],[carriageway,'#d1cfc6'],
-  ...islands.map(p=>[p,'#a1acb3']),...crossings.map(([a,b])=>{
+export const mapAreas=[...lowHillNorthAreas,[vernonRoad,'#d1cfc6'],[reserve,'#f1efe8'],[verge,'#86a678'],[lawn,'#86a678'],[carriageway,'#d1cfc6'],
+  [divider,'#a1acb3'],...islands.map(p=>[p,'#a1acb3']),...crossings.map(([a,b])=>{
     const f=line(a,b);return [[[0,-1.4],[f.len,-1.4],[f.len,1.4],[0,1.4]].map(v=>f.xy(...v)),'#e5e2dc'];
   })];
-export const lowhillPaving=[reserve,carriageway,[...west,[357.79,-77.3],[341,-92],[302,-124.56],notch(9)],
+export const lowhillPaving=lowHillNorthGround.concat([vernonRoad,[[397,-172],[440,-180],[552,-182],[552,-70],[420,-82],[386,-131]],reserve,carriageway,[...west,[357.79,-77.3],[341,-92],[302,-124.56],notch(9)],
   [...hotel,[445,-77],[380.49,-70.94]],[[381,-172],[400,-169],[432,-120],[422,-88],[371,-95]]]
-  .map(p=>({k:'paving',rings:[p.flat()]}));
+  .map(p=>({k:'paving',rings:[p.flat()]})));
 export function streetName(x,z){
-  if(x<293.25||x>469||z< -178||z> -96.8)return;
+  // The A5048 becomes Grove Street at Brownlow Hill.
+  if(z>=-106&&z<20&&Math.abs(x-groveX(z))<11.75)return 'Minshull Street';
+  if(z< -177.2)return lowHillNorthStreet(x,z);
+  if(x<293.25||x>557||z> -65)return;
   if(x>387&&z> -129+(x-387)*.15&&z< -94+(x-387)*.15)return 'Mount Vernon Road';
+  if(z> -96.8)return;
   if(x>355&&x<401&&z< -106)return 'Low Hill';
-  if(x>353&&x<390&&z>=-106)return 'Grove Street';
+  if(x>353&&x<390&&z>=-106)return 'Minshull Street';
   if(x<=357&&Math.abs(z+143.8-.405*(x-293.3))<14.51)return 'West Derby Street';
 }

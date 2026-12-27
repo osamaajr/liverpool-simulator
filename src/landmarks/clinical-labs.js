@@ -6,12 +6,12 @@ import {rossDoor,duncanDoor} from './life-plan.js';
 // returns, the public pavement and the strip between the bays on Crown.
 export const laboratoryIds=['w420089761','w250004872'];
 const steel=0x9caaad,coal=0x393d42;
-export function clinicalLabs(m,mat,buildings,heightAt,patch,bollard,sign){
+export function clinicalLabs(m,mat,buildings,heightAt,patch,bollard,sign,flags){
   const {box,rod,post,matrix,obstacle,orient}=m;
   const patchStrip=[[144.48,-190.6],[151.33,-188.41],[154.61,-187.43],[154.57,-179.43],
     [170.13,-156.5],[180.28,-138.94],[201.21,-109.21],[212.73,-94.6],
     [209.33,-91.63],...Array.from({length:104},(_,i)=>kerb(northEnd+103-i,1,2.74)),[144.81,-181.87]];
-  patch(patchStrip,.022,0xc1bfb4);
+  patch(patchStrip,.022,0xfaf6ee,flags);
   patch([[153.91,-187.49],[193.77,-171.81],[204.63,-167.65],[215.44,-163.78],
     [240.18,-154.89],[264.08,-145.87],[268.85,-143.86],[268.55,-139.12],
     [240.12,-149.63],[237.77,-147.36],[218.15,-151.36],[214.73,-159.92]],.023,0xc3c1b7);

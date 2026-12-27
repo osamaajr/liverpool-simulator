@@ -55,7 +55,7 @@ export const derbyStops=[
   ['West Derby Street',...derby(34,1.53),yaw(34)-Math.PI/2,.041,'A5047 towards the Royal hospital'],
   ['West Derby Street · crossing',...derby(signal,7.13),yaw(signal),.076,'pedestrian crossing hospital drop off'],
   ['West Derby Street · bus stops',...derby(160,-.77),yaw(160)+Math.PI/2,.025,'A5047 westbound towards Dentistry'],
-  ['Crown Street · north junction',...derby(crown,-1.34),yaw(crown)+Math.PI-.19,.035,'junction with Pembroke Place and West Derby Street'],
+  ['Crown Street · north junction',...derby(crown-1.8,1.18),yaw(crown)+Math.PI-.06,.035,'junction with Pembroke Place and West Derby Street'],
   ['West Derby Street · westbound',...derby(128,.1),yaw(128)+Math.PI/2,.042,'towards Dentistry and Pembroke Place']
 ];
 // The break between the two north bays is the service entrance. The

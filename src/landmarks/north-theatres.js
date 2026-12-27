@@ -219,7 +219,7 @@ export default function theatres(T,data,buildings,heightAt){
       const u=(j+.5)*w/n,lo=heightAt(...f.xy(u,.25))-base+.194,h=head-lo;
       const door=i===13&&j===2;
       box(u,lo+h/2,.075,w/n,h,.101,0x1f3036);
-      face(u,lo+h/2,.136,w/n-.054,h-.08,art.window,j%3===1?0x8c9d9c:0x9fb2b4);
+      face(u,lo+h/2,.136,w/n-.054,h-.08,art.window,j%3===1?0x747785:0x859099);
       for(const a of [0,.29,.59,.831])box(u,lo+a*h,.166,w/n,.053,.07,metal);
       for(const s of [-1,1])box(u+s*w/n/2,lo+h/2,.17,.062,h+.18,.079,metal);
       if(door)for(const s of [-1,1]){

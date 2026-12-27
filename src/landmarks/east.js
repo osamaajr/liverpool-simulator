@@ -4,7 +4,7 @@ import {villageIds,heights,garage,spineId,hotelId,parkingId,collegeId,nmrId,clin
 import {villageArt,spineSkin,parkingScreen} from './paddington-art.js';
 import {kaplan} from './kaplan.js';
 import {paddingtonStreet} from './paddington-street.js';
-import {mountGrounds,mountIds} from './paddington-mount.js';
+import {mountGrounds,mountIds,terraceLift} from './paddington-mount.js';
 import {fitStreet,fitBlock} from './fit-street.js';
 import {rng} from '../geom.js';
 
@@ -342,7 +342,7 @@ export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>
       name.includes('Sacred Heart')?schoolGround(453,-235):schoolGround(513,-163));
     else if(name.startsWith('Paddington Village · college forecourt'))fitStreet(T,geometry,heightAt);
   }
-  function schoolGround(x,z){return heightAt(x,z)+4}
+  function schoolGround(x,z){return heightAt(x,z)+terraceLift(z)}
   const streets=paddingtonStreet(T,buildings,materials,heightAt);
   for(const {geometry} of streets.children)fitStreet(T,geometry,heightAt);
   root.add(streets,crownPlace(T,data,buildings));

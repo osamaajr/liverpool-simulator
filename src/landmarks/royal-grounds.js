@@ -1,6 +1,7 @@
 import {line} from './exterior.js';
 import {vehicle} from '../parking.js';
-import {drive,verge,island,northKerb,inner,beds} from './royal-plan.js';
+import {derby,yaw} from './west-derby-plan.js';
+import {drive,verge,island,northKerb,inner,beds,streetTrees,cabins,cabinDepth} from './royal-plan.js';
 import {rng} from '../geom.js';
 
 const blue=0x0964a7,yellow=0xe0b850,white=0xe9e8df,black=0x2e343d,kerb=0xb4ada0;
@@ -72,6 +73,43 @@ export function forecourt(T,m,mat,heightAt){
   }
   box(6.74,3.34,-2.03,13.46,.41,4.12,0x858984);
   obstacle(6.74,-.61,13.55,.13,matrix.elements[13]+1.62,matrix.elements[13]-.37);
+  // September 2026. The open apron has two low prefabricated units
+  // in front of the canopy and a separate silver-railed access ramp.
+  patch([[32.52,-9.15],[53.12,-9.15],[53.12,-17.83],[32.52,-17.83]].map(p=>derby(...p)),.094,0x88888b);
+  for(const [i,u] of cabins.entries()){
+    const y=at(...derby(u,cabinDepth),yaw(u));
+    box(0,.231,0,5.91,.62,3.24,0x707579);
+    box(0,1.677,0,5.9,2.397,3.26,0xe3e6e2);
+    box(0,2.937,0,6.01,.148,3.354,0xb8bbbc);
+    for(const k of [-1,1]){
+      box(2.914*k,1.64,0,.105,2.653,3.343,0xc8cccb);
+      box(0,1.62,1.638*k,.046,2.26,.035,0xc4c7c7);
+    }
+    const w=i?-1.34:1.32;
+    box(w,1.765,1.671,1.981,1.123,.106,0x61676d);
+    box(w,1.765,1.735,1.862,1.009,.038,0x3c535b);
+    box(w,1.596,1.765,1.862,.661,.033,0xb0c1c4);
+    for(const x of [-.912,0,.912])box(w+x,1.765,1.788,.054,1.052,.052,white);
+    box(w,1.955,1.79,1.877,.043,.056,white);
+    box(-w,1.528,1.66,1.098,2.179,.072,0x969da0);
+    box(-w,1.52,1.71,.971,2.083,.058,white);
+    box(-w+.363,1.43,1.78,.179,.063,.104,black);
+    box(-w,1.923,1.762,.342,.324,.04,0xa92820);
+    for(let k=0;k<3;k++)box(-w,1.976-.046*k,1.786,.28,.021,.014,white);
+    obstacle(0,0,5.94,3.32,y+3.02,y-.21);
+  }
+  const landing=at(...derby(41.15,-11.03),yaw(41));
+  box(0,.256,0,12.28,.383,1.86,0xa6a5a0);
+  obstacle(0,0,12.28,1.86,landing+.447,landing-.16);
+  for(let j=0;j<13;j++){
+    const dy=Math.min(0,(j-12)*.104+.947);
+    post((j-6)*1.006,dy+.972,.897,.034,1.115,0xb7babd);
+  }
+  for(const h of [.993,1.502]){
+    rod(-6.036,h-.301,.897,-3.018,h,.897,.038,0xb6b9bb);
+    rod(-3.018,h,.897,6.036,h,.897,.038,0xb6b9bb);
+  }
+  obstacle(0,.89,12.138,.095,landing+1.53,landing-.14);
   const link=line([169.42,-231.64],[184.76,-231.72]);orient(link);
   matrix.elements[13]=heightAt(176,-231);
   box(7.67,8.88,0,15.65,4.47,5.89,0x46535a);
@@ -103,24 +141,30 @@ export function forecourt(T,m,mat,heightAt){
   // Shared front edge for accessible parking. Two spaces, painted gables,
   // a centre island and a line of standing taxis approaching from the west.
   for(let j=0;j<3;j++)patch(strip([246.51,-179.04+j*2.51],[250.83,-177.53+j*2.51],.094),.094,white);
-  function car(x,z,a,col,taxi=false){
+  function car(x,z,a,col,taxi=false,offset=.095){
     const y=at(x,z,a);
+    const e=matrix.elements;
+    const rise=(dx,dz)=>(heightAt(x+dx,z+dz)-heightAt(x-dx,z-dz))*.5;
+    e[1]=rise(e[0],e[2]);e[9]=rise(e[8],e[10]);
     const geom=vehicle(T,mat.paint,col,taxi?2:1);
     // The vehicle has vertex colours. Apply the transform to a fresh
     // mesh and preserve its own paint as well as its glazing.
-    geom.applyMatrix4(matrix);geom.translate(0,.095,0);
+    geom.applyMatrix4(matrix);geom.translate(0,offset,0);
     const mesh=new T.Mesh(geom,mat.paint);mesh.name='Royal Liverpool · '+(taxi?'taxi':'parked car');
     mesh.userData.limit=172;m.root.add(mesh);
     if(taxi){
-      box(-.04,1.819,0,.83,.157,.26,black);
-      box(-.04,1.836,0,.758,.121,.293,0xf4bf3c);
+      box(-.04,1.724+offset,0,.83,.157,.26,black);
+      box(-.04,1.741+offset,0,.758,.121,.293,0xf4bf3c);
+      for(const s of [-1,1])box(.06,.718+offset,s*.881,1.21,.377,.022,col===0x322b45?0x78549f:0xe3d7b3);
     }
     obstacle(0,0,4.51,1.87,y+1.8,y-.16);
   }
   car(216.8,-185.06,.55,0x36383c,true);
   car(221.9,-187.02,.27,0x252c33,true);
   car(227.08,-188.16,.127,0x36507b,true);
-  car(235.17,-187.98,-.18,0x303841,true);
+  car(235.17,-187.98,-.18,0xe0ac32,true);
+  car(...derby(119.51,4.281),Math.PI+yaw(119.51),0x322b45,true,.024);
+  car(...derby(130.11,4.252),Math.PI+yaw(130.11),0x24272b,true,.024);
   car(248.06,-177.08,-.347,0x3d5779);
   car(248.09,-174.52,-.347,0xb7b6b2);
   at(229.02,-186.55,.093);
@@ -129,6 +173,14 @@ export function forecourt(T,m,mat,heightAt){
   for(let i=1;i<5;i++)patch(strip(northKerb[i],northKerb[i+1],.097),.106,yellow);
   for(const x of [240.8,241.03])patch(strip([x,-176.2],[x+1.1,-174.2],.108),.12,white);
   patch(strip([240.8,-176.2],[241.03,-176.2],.101),.122,white);
+  for(const [x,z] of streetTrees){
+    at(x,z,-.38);
+    box(0,.054,0,1.21,.051,.91,0x54534d);
+    for(const k of [-1,1]){
+      box(0,.086,k*.424,1.205,.033,.077,0x909187);
+      box(k*.568,.086,0,.078,.033,.81,0x909187);
+    }
+  }
   // Dark cylindrical bollards, steel planters, NHS signs and cycle stands.
   for(const [x,z] of [[225.86,-182.12],[242.84,-183.98],[204.1,-187.39],[265.1,-167.34]]){
     const y=at(x,z,-.36);

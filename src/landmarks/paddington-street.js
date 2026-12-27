@@ -94,9 +94,16 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
     for(const s of [-1,1])strip(at(a,s*1.24),at(b,s*1.24),.114,.053,cream);
     for(let z=a+1;z<b;z+=3.12)strip(at(z,-1.18),at(z+.92,1.18),.115,.052,cream);
   }
-  patch(refuge,.078,flags,0xbcbab6);kerb([...refuge,refuge[0]]);
-  patch([[360,20],[360.33,9],[362.32,8.9],[361.59,20.14]],.074,flags);
-  kerb([[360,20],[360.33,9],[362.32,8.9],[361.59,20.14],[360,20]]);
+  // Both islands have dark asphalt infill. The two flush tactile strips
+  // across each refuge sit above the road studs and below the kerb lips.
+  const nose=[[359.66,20],[360.53,5.72],[360.79,5.36],[362.17,5.44],
+    [362.44,5.87],[361.59,20.14]];
+  for(const [ring,x,z] of [[refuge,359.63,48.88],[nose,361.37,7.74]]){
+    patch(ring,.078,tar,0xbdbab6);kerb([...ring,ring[0]]);
+    for(const s of [-1,1])local(x+s*.476,z+s*.031,-.062,()=>{
+      solid(flat,0,.089,0,.747,1,3.17,0xc77964,decals,tiles.tactile);
+    });
+  }
   local(355.05,28.25,-1.608,()=>{
     const w=29.33,d=6.21;
     for(const s of [-1,1]){
@@ -174,14 +181,19 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
   const mount=line([375.9,-106.3],[538.4,-80.8]);
   orient(mount);
   path([[44,-20.5],[178,-19.89],[178,5.93],[44,5.89]],.0361);
-  patch([[15.5,-8.73],[137,-8.95],[143,-6.19],[22,-6.19]],.048,turf,0xe2e6da);
-  kerb([[16,-8.61],[136.7,-8.9],[142.58,-6.31],[21.77,-6.23],[16,-8.61]]);
-  for(const v of [-15.77,-12.38,-2.52,1.84])broken([13,v],[174,v],3.23,3.89,.131);
+  patch([[16,-8.61],[178,-9],[178,-6.31],[21.77,-6.23]],.073,tar,0xc3b6ad);
+  patch([[44,-25],[178,-25],[178,-19.87],[44,-20.48]],.029,flags,0xe0ded8);
+  patch([[44,-26.31],[178,-26.3],[178,-23.13],[44,-22.9]],.033,turf,0xbed394);
+  patch([[44,5.86],[178,5.9],[178,10.45],[44,10.61]],.03,flags,0xe6e0d4);
+  kerb([[178,-9],[16,-8.61],[21.77,-6.23],[178,-6.31]]);
+  // Set the kerbed opening back from the service apron south of the road.
+  patch([[97,9.75],[102.4,6.12],[121,6.09],[125,10.33],[126,13.3],[103,13]],.043,flags,0xd6cec3);
+  for(const v of [-16.69,-12.76,-2.31,1.68])broken([23,v],[176,v],3.23,3.89,.131);
   kerb([[44,5.89],[174,5.89]],-1);
   kerb([[44,-20.5],[174,-19.84]],1);
   for(let j=0;j<4;j++){
     const u=27.05+j*34.5;
-    arrow(u,-15.83,-pi*.5);arrow(u,1.66,pi*.5);
+    arrow(u,-14.69,-pi*.5);arrow(u,-.32,pi*.5);
   }
   orient(world);
   // Continue the southern kerb towards the main campus with a gentle taper.

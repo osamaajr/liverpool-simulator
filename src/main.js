@@ -10,6 +10,7 @@ import {lawnTrees,eastLawnHeight} from './landmarks/cathedral-drive.js';
 import {cathedralHouseTrees,cathedralHouseFloor} from './landmarks/cathedral-house.js';
 import {sportsPlanting,sportsLevel} from './landmarks/sports-plan.js';
 import {driveTrees} from './landmarks/pleasant-drives.js';
+import {mountFloor} from './landmarks/paddington-mount.js';
 import {inVillage,villageTrees,villageFloor} from './landmarks/paddington-plan.js';
 import {beachVolleyball} from './landmarks/beach.js';
 import {beachLevel,beachTrees,beachPaving,inBeach} from './landmarks/beach-plan.js';
@@ -179,7 +180,7 @@ async function start(){
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z,feet)=>villageFloor(x,z)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
+  const walkingSurface=(x,z,feet)=>mountFloor(x,z,heightAt)??villageFloor(x,z)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
     cambridgeLevel(x,z)??bedfordLevel(x,z)??peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
   const avatar=createCharacterPicker(renderer,quadrangleView);
@@ -371,6 +372,11 @@ async function start(){
   function renderCampus(camera){
     // Refresh the daylight shadow map only as the player enters another block.
     const {x,z}=camera.position;
+    // Keep millimetre differences between surfacing, paint and tactile
+    // paving visible at flying height. Preserve the close walking camera.
+    const clearance=camera.position.y-heightAt(x,z);
+    const near=(fc||player.state.flying)&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
+    if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
       sun.position.set(x-47,84,z-43);sun.target.position.set(x,0,z);
       renderer.shadowMap.needsUpdate=true;
@@ -379,7 +385,7 @@ async function start(){
     // The shops can be seen from deep in the Quadrangle through the wider vault.
     retail.visible=true;
     const outside=renderer.shadowMap.needsUpdate||z>15||x<-20||x>28||camera.position.y>8;
-    grass.visible=camera.position.y<7&&!(x>-155&&x<112&&z>-64&&z<90)&&!(x>0&&x<83&&z>75&&z<163);
+    grass.visible=clearance<7&&!(x>-155&&x<112&&z>-64&&z<90)&&!(x>0&&x<83&&z>75&&z<163);
     road.visible=true;
     east.visible=outside||z<-16;
     streetTrees.visible=outside;

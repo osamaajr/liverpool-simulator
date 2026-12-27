@@ -1,6 +1,8 @@
 import {line} from './exterior.js';
 import {crossingArt} from './crossing-art.js';
 import {surface} from '../garden.js';
+import {inside} from '../geom.js';
+import {lowHillNorthWall} from './lowhill-north.js';
 import {rng} from '../geom.js';
 
 // OpenStreetMap outlines. Only the wings facing Mount Vernon Road can
@@ -13,6 +15,21 @@ export const mountWall=[[398,-197],[397.26,-178],[396.5,-164.4],[397.35,-156.14]
   [402.76,-142.16],[409.31,-134.47],[415.93,-129.92],[425,-126.3],[436.1,-122.46],[455,-119.04],
   [511.31,-111.25],[548,-116]];
 
+// The car park is on a raised terrace above both roads. On Low Hill
+// the sandstone wall gets shorter as the pavement catches the plateau.
+const grounds=[...lowHillNorthWall.slice(1).reverse().map(([x,z])=>[x,z]),...mountWall,
+  [553,-116],[553,-210],[502,-284],[430,-284],[408,-335]];
+export function terraceLift(z){
+  if(z>=-220)return 4;
+  for(let i=2;i<lowHillNorthWall.length;i++){
+    const [,a,h]=lowHillNorthWall[i-1],[,b,H]=lowHillNorthWall[i];
+    if(z>=b)return h+(H-h)*(z-a)/(b-a)-.11;
+  }
+  return 1.65;
+}
+export function mountFloor(x,z,ground){
+  if(x>396&&x<=553&&z<=-111&&z>=-335&&inside([grounds],x,z))return ground(x,z)+terraceLift(z)+.04;
+}
 function retainingWall(T,m,{canvas,texture}){
   const {box,obstacle,orient,solid}=m,rand=rng(2834);
   // Split red sandstone in uneven horizontal courses, with fine pale
@@ -96,7 +113,7 @@ export function mountGrounds(T,m,data,mat){
   const park=[mountWall[8],[436,-162.13],[436,-168.2],[469.7,-171.15],[477,-151.1],
     [516.1,-156.12],[544,-152.6],...mountWall.slice(9).reverse()];
   retainingWall(T,m,mat);
-  patch([...mountWall,[548,-198],[518,-203],[451,-199]],turf,.039,0xc5d4a4);
+  patch(grounds,turf,.022,0xc5d4a4);
   patch(park,asphalt,.047,0xdfdddb);
   // The white lines turn through three bearings around the grass wedge,
   // and a pair of long concrete islands separates the central rows.
@@ -121,9 +138,9 @@ export function mountGrounds(T,m,data,mat){
   row([502.27,-147],[507.41,-113.53],13,4.88);
   row([502.27,-147],[507.41,-113.53],13,-4.89);
   row([511.44,-111.92],[543.92,-116.55],13,-4.76);
-  edge([[396.64,-195.24],[470.87,-196.66],[538.63,-200]],1.95,0x3a6c5a);
-  edge([[396.64,-195.24],[397.5,-225.62],[430.51,-229.07],[431.09,-196.01]],3.41,0x346254);
-  patch([[400.2,-196.76],[400.9,-220.03],[429.28,-221.66],[430.09,-197.38]],flags,.051,0x74aa6a);
+  edge([[398.39,-195.24],[470.87,-196.66],[538.63,-200]],1.95,0x3a6c5a);
+  edge([[398.39,-195.24],[401.22,-225.62],[430.51,-229.07],[431.09,-196.01]],3.41,0x346254);
+  patch([[400.2,-196.76],[401.71,-220.03],[429.28,-221.66],[430.09,-197.38]],flags,.051,0x74aa6a);
   lineMark([400.7,-208.21],[429.46,-209.89],.085);
   for(const x of [403,427.58]){
     orient(world);

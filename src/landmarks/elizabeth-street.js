@@ -1,15 +1,15 @@
 import {line} from './exterior.js';
 import {bicycle,cycleGreen} from './bicycle.js';
 import {road,end} from './pembroke-plan.js';
-import {rows,pitch,parking,serviceRoad,courtLawn,verge,gate,gateIsland,badgePitch} from './clinical-plan.js';
+import {rows,pitch,parking,serviceRoad,courtLawn,verge,gate,gateIsland,badge as bay,badgePitch,badgeSlots} from './clinical-plan.js';
 
 const pi=Math.PI,navy=0x172f61,iron=0x2f353b,silver=0xa6acae,white=0xeeeae2,yellow=0xe2b653;
-function court(T,m,{patch,mark,place,art}){
+function court(T,m,{patch,mark,place,art,sign}){
   patch([[71,-164.12],[114.28,-167.57],[119.14,-119.24],[128.89,-117.62],
     [129.56,-97.6],[76.24,-93.86]],.029,0xfff6ea,art.flags);
   patch(parking,.038,0xeeeef0,art.asphalt);
   for(const [i,{f,sides}] of rows.entries())for(const s of sides){
-    const j0=i===0&&s<0?6:0;
+    const j0=i===0&&s<0?badgeSlots:0;
     mark(f.xy(j0*pitch,s*7.48),f.xy(11*pitch,s*7.48));
     for(let j=j0;j<=11;j++)mark(f.xy(j*pitch,s*2.93),f.xy(j*pitch,s*7.48));
   }
@@ -24,22 +24,38 @@ function court(T,m,{patch,mark,place,art}){
     m.box(.246,.071,.166,.087,.009,.369,yellow);
     m.box(.326,.071,.329,.208,.01,.083,yellow);
   });
-  function blueBay(f,x,a,b){
-    const at=(u,d)=>f.xy(x+u,d);
-    patch([at(.04,a),at(pitch,a),at(pitch,b),at(.04,b)],.047,0x536782);
-    for(const u of [0,pitch,badgePitch])mark(at(u,a),at(u,b),.082,yellow,.061);
-    mark(at(0,a),at(badgePitch,a),.082,yellow,.061);
-    for(let d=a;d<b-.41;d+=.605)mark(at(pitch,d),at(badgePitch,Math.min(d+.72,b)),.072,yellow,.059);
-    badge(f,x+pitch/2,(a+b)/2,f.angle);
+  // AccessAble measurements for Car Park 20. Include the transfer strip
+  // on both sides of each space and the full run behind all four.
+  const first=rows[0].f,back=-3.02,near=back-bay.access,front=near-bay.length;
+  const span=bay.count*badgePitch+bay.access;
+  function hatch(x,z,w,d){
+    for(let t=.15;t<w+d;t+=.618)
+      mark(first.xy(x+Math.max(0,t-d),z+Math.min(d,t)),
+        first.xy(x+Math.min(w,t),z+Math.max(0,t-w)),.072,yellow,.058);
   }
-  for(let i=0;i<4;i++)blueBay(rows[0].f,i*badgePitch,-7.49,-2.93);
+  for(let i=0;i<=bay.count;i++){
+    const x=i*badgePitch;
+    hatch(x,front,bay.access,bay.length);
+    for(const u of [x,x+bay.access])mark(first.xy(u,front),first.xy(u,near),.081,yellow,.063);
+    if(i===bay.count)break;
+    const a=x+bay.access,b=a+bay.width;
+    patch([first.xy(a,front),first.xy(b,front),first.xy(b,near),first.xy(a,near)],.047,0x546781);
+    badge(first,(a+b)/2,(front+near)/2,first.angle);
+  }
+  hatch(0,near,span,bay.access);
+  for(const d of [front,near,back])mark(first.xy(0,d),first.xy(span,d),.081,yellow,.063);
 
   // A separate patient lay-by at the scanner wing, outside the staff rows.
   const f=line([117.53,-144.71],[119.12,-127.02]);
   patch([f.xy(0,0),f.xy(0,5.6),f.xy(14,5.6),f.xy(14,0)],.041,0xe7e8ed,art.asphalt);
-  blueBay(f,0,.72,5.48);
-  for(let j=0;j<=4;j++)mark(f.xy(badgePitch+j*pitch,.72),f.xy(badgePitch+j*pitch,5.48));
-  mark(f.xy(badgePitch,.72),f.xy(badgePitch+4*pitch,.72));
+  for(let j=0;j<=5;j++)mark(f.xy(.52+j*2.6,.72),f.xy(.52+j*2.6,5.48));
+  mark(f.xy(.52,.72),f.xy(13.52,.72));
+  place(...f.xy(.65,.29),f.angle,y=>{
+    m.post(0,1.064,0,.04,2.097,silver);
+    m.box(0,1.823,0,.775,.571,.065,navy);
+    sign('patients',0,1.825,.037,.757,.557);
+    m.obstacle(0,0,.112,.112,y+2.16,y);
+  });
 }
 
 function barrier(T,m,{patch,mark,place,curb,art,sign}){
@@ -139,6 +155,10 @@ function cycleStand(T,m,mat,{place,sign,mark}){
       box(0,1.138,0,2.02,.74,.092,white);
       m.face(-.238,1.299,.055,1.387,.362,mat.art.brand);
       sign('tech3',0,.94,.054,1.998,.318);
+      local(0,0,pi,()=>{
+        m.face(-.238,1.299,.055,1.387,.362,mat.art.brand);
+        sign('tech3',0,.94,.054,1.998,.318);
+      });
       obstacle(0,0,2.012,.138,y+1.54,y);
     });
   }
