@@ -13,7 +13,7 @@ export function nose(d){
 export const ramp=line([239.90,-150.70],[269,-139.8]);
 export const rampWidth=1.47, rampEnd=20.6, wall=-(rampWidth+.42);
 export const formA=[227.74,-141.65];
-export const plazaStop=['West Derby Street · research plaza',...front.xy(8.58,-4.02),
+export const plazaStop=['West Derby Street · research plaza',...front.xy(8.58,-1.56),
   front.angle+Math.PI,.085,'Form A sculpture steps laboratory ramp'];
 export const plazaOutline=[...nose(run),ramp.xy(0,wall),[241,-137.2],[236,-102.6],
   [220.23,-104.9],[231,-113.83],[217.75,-133.61]];
