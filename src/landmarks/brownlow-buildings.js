@@ -1,4 +1,5 @@
 import {line} from './exterior.js';
+import {herdmanAnnexe} from './dover-science.js';
 
 const pi=Math.PI,iron=0x27282a,terra=0xad543b,umber=0x754a3a;
 const chalk=0xefe9da,stone=0xb4a58e,ashlar=0xd2c5ab,silver=0xbfc3c1,navy=0x173a5e;
@@ -16,7 +17,7 @@ export function brownlowBuildings(T,m,mat,buildings,railing){
     floors.push((u,v)=>fn((u-X)*c-(v-Z)*s,(u-X)*s+(v-Z)*c));
   }
   buildings.brownlowFloor=(x,z)=>{
-    if(x< -131||x> -86||z< -231||z> -19)return;
+    if(x< -178||x> -86||z< -231||z> -19)return;
     for(const test of floors){const y=test(x,z);if(y!=null)return y}
   };
   // Use the same tread boundaries for rendering and walking. The
@@ -172,42 +173,40 @@ export function brownlowBuildings(T,m,mat,buildings,railing){
   for(let i=-1;i<=1;i++)box(i*1.16,18.2,0,.914,.454,2.81,0x909da2);
   finish('Brownlow Street · Jane Herdman Building');
 
-  // The service wing behind the laboratory fronts steps down to
-  // the delivery court. Break the single flat roof into plant areas.
-  const lab=record('w393253540'),l=line(lab.rings[0][0],lab.rings[0][1]);
-  locate(l,lab.pad);
-  box(l.len/2,17.436,7.47,l.len-.32,.143,14.74,0x878787);
-  for(const [x,z,w,d,h] of [[11.4,7.29,17,9.16,1.18],[27.29,9.04,8.82,6,1.94],[41.23,5.4,4.6,8.74,1.32],
-    [31.75,22.76,7.623,12.91,.612]]){
-    box(x,17.47+h/2,z,w,h,d,0x979791);
-    box(x,17.47+h,z,w+.174,.132,d+.114,0xb6b5af);
-    for(let j=-2;j<=2;j++)box(x+w*j/5,17.575+h,z,.088,.115,d,0x767a7a);
-  }
-  for(let i=0;i<4;i++){
-    const x=23.519+2.74*i;
-    box(x,17.913,3.481,2.27,.882,1.63,0xa4a8ac);
-    for(const u of [-.56,.56])post(x+u,18.41,3.48,.441,.141,0x545b5d);
-  }
-  finish('Earth sciences · rear laboratory roofs');
+  herdmanAnnexe(m,mat,buildings,record('w393253540'),floor);
 
   // The Joseph Proudman Building has orange infill panels, a projecting
   // silver screen and a curved two-storey glazed bay at the north end.
   const noc=record('w393253538'),r=noc.rings[0],front=line(r[2],r[1]),end=line(r[3],r[2]);
+  const west=line(r[0],r[3]),north=line(r[1],r[0]);
   const N=front.len,pitch=N/15;
-  for(const f of [front,end]){
+  noc.top=noc.pad+15.18;
+  matrix.identity();
+  slab(r,noc.top,.17,0x8d9293);
+  for(const f of [front,end,west,north]){
     locate(f,noc.pad);
-    const L=f.len,n=f===front?15:5,d=L/n;
+    const L=f.len,n=f===front||f===west?15:5,d=L/n;
     box(L/2,7.17,-.078,L,16.03,.197,0x8c4d2a);
     for(let i=0;i<n;i++){
       const x=d*(i+.5);
-      const lobby=f===front&&i>=11;
+      const lobby=f===front&&i>=11,service=f===west&&i===10;
       box(x,7.53,.071,d-.063,15.13,.122,[0xcf743b,0xd27836,0xcd7034][i%3]);
       box(x,.038,.143,d-.019,1.313,.105,0x524a43);
       if(i===0)box(x,1.066,.13,d,2.682,.123,0xb95f32);
       for(const level of [0,1,2]){
         const Y=3.37+level*4.31;
         if(lobby&&level<2)continue;
-        if(f===front||(i>=2&&level>0)){
+        if(service&&level===0){
+          const base=heightAt(...f.xy(x,.26))-noc.pad+.04;
+          box(x,base+1.19,.216,2.03,2.412,.143,iron);
+          for(const s of [-1,1]){
+            box(x+s*.468,base+1.16,.291,.909,2.266,.071,0x596368);
+            for(let t=0;t<6;t++)box(x+s*.468,base+.43+t*.107,.341,.72,.043,.042,iron);
+            box(x+s*.148,base+1.23,.361,.045,.395,.088,silver);
+          }
+          continue;
+        }
+        if(f===front||f===west||(i>=2&&level>0)){
           box(x,Y,.139,d,1.845,.127,0x413d39);
           for(const s of [-1,1])glass(x+s*d*.246,Y,.211,d*.464,1.667,0x93a3b2);
           for(const u of [0,-d*.493])box(x+u,Y,.237,.068,1.821,.102,silver);
@@ -220,7 +219,7 @@ export function brownlowBuildings(T,m,mat,buildings,railing){
           }
         }
       }
-      for(const y of [1.53,5.91,10.29,13.86,15.17])box(x,y,.155,d,.079,.127,silver);
+      for(const y of [1.53,5.91,10.29,13.86,15.17])if(!service||y>1.53)box(x,y,.155,d,.079,.127,silver);
     }
     for(let i=0;i<=n;i++){
       box(i*d,7.51,.174,.106,15.307,.118,silver);
@@ -256,15 +255,17 @@ export function brownlowBuildings(T,m,mat,buildings,railing){
   box(x,2.89,1.963,4.66,.205,1.152,iron);
   box(x,2.621,2.49,4.55,.368,.131,navy);
   label('JOSEPH PROUDMAN BUILDING',x,2.621,2.578,4.116,.206,chalk,false);
-  for(const [u,z,w,d,h] of [[N*.5,-8.38,N-.4,16.24,.218],[N*.49,-6.14,N*.81,3.24,.897],[13.48,-11.13,9.14,5.66,.491]]){
+  for(const [u,z,w,d,h] of [[N*.5,-8.38,N-.4,16.24,.218],[N*.71,-5.52,N*.43,3.24,.897],[13.48,-11.91,23.14,6.62,.491],[33.48,-10.85,16.14,4.26,1.11]]){
+    obstacle(u,z,w,d,noc.pad+15.23+h,noc.top);
     box(u,15.17+h/2,z,w,h,d,0xb4b5b0);
     box(u,15.17+h,z,w+.069,.113,d+.062,0xd1d1c9);
   }
-  for(let i=0;i<9;i++){
-    const u=4.42+i*4.31;
-    box(u,16.41,-6.32,2.716,.691,1.83,0x999d9e);
-    for(const s of [-1,1])post(u+s*.615,16.81,-6.32,.544,.139,0x555c5e);
-    for(let k=-2;k<=2;k++)box(u,16.42+k*.111,-5.39,2.535,.042,.04,0x414c54);
+  for(let i=0;i<4;i++){
+    const u=25.18+i*3.65;
+    box(u,16.41,-5.52,2.716,.691,1.83,0x999d9e);
+    obstacle(u,-5.52,2.716,1.83,noc.pad+16.88,noc.pad+16.02);
+    for(const s of [-1,1])post(u+s*.615,16.81,-5.52,.544,.139,0x555c5e);
+    for(let k=-2;k<=2;k++)box(u,16.42+k*.111,-4.59,2.535,.042,.04,0x414c54);
   }
   railing(front.xy(.08,1.68),front.xy(x-6.06,1.68),.49);
   railing(end.xy(.14,1),end.xy(end.len+1.69,1),.36);

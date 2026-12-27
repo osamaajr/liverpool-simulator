@@ -3,6 +3,7 @@ import {surfaces,atlas} from './surfaces.js';
 import {campusArt} from './campus-art.js';
 import {doverSurfaces} from './dover-surfaces.js';
 import {bearing,at} from './brownlow-street-plan.js';
+import {doverLink} from './dover-link.js';
 import {brownlowPaving} from './brownlow-paving.js';
 import {brownlowBuildings} from './brownlow-buildings.js';
 
@@ -15,6 +16,7 @@ export function brownlowStreet(T,buildings,heightAt){
   const bush=new T.IcosahedronGeometry(1,1),globe=new T.SphereGeometry(1,10,6);
   const paving=doverSurfaces(T,m,mat,heightAt,true);
   brownlowPaving(paving);
+  doverLink(m,paving,{place,span,hedge,railing});
   finish('Brownlow Street · setts, courts and visitor bays');
   function place([x,z],a=0){
     const y=heightAt(x,z);

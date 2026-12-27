@@ -30,7 +30,7 @@ export default function pembroke(T,data,buildings){
       for(let l=1;l<3;l++)rect(x+l*42.7,y+6,3,244,'#dacfbf');
     }
   }
-  const labels=['Liverpool Bio Innovation Hub','North West Cancer Research Centre','JANE HERDMAN BUILDING','EARTH, OCEAN AND ECOLOGICAL SCIENCES','National Oceanography Centre'].map((name,k)=>{
+  const labels=['Liverpool Bio Innovation Hub','North West Cancer Research Centre','JANE HERDMAN BUILDING'].map((name,k)=>{
     const y=514+64*k;
     rect(0,y,1024,64,k===0?'#ebe9e4':k===2?'#795b46':'#203553');
     ctx.fillStyle=k===0?'#af4934':'#fff8e7';ctx.font='bold 51px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -79,8 +79,9 @@ export default function pembroke(T,data,buildings){
     block(x,3.49,1.325,w+.52,.45,0,0xffffff,labels[k]);
     block(x,.078,1.14,w,.156,1.2,cream);block(x,.04,1.56,w+.24,.08,.45,cream);
   }
-  const heights=[20.4,15.6,14.86,17.42,15.18];
-  for(let k=0;k<ids.length;k++){
+  // The Herdman Annexe and Joseph Proudman Building share their models with Brownlow Street.
+  const heights=[20.4,15.6,14.86];
+  for(let k=0;k<heights.length;k++){
     const b=buildings.records.find(r=>r.id===ids[k]),H=heights[k];pad=b.pad;b.top=pad+H;
     P=[];N=[];I=[];U=[];
     const contours=b.rings.map(r=>r.map(([x,z])=>new T.Vector2(x,z))),all=b.rings.flat();
@@ -90,13 +91,11 @@ export default function pembroke(T,data,buildings){
       L=Math.hypot(X-x0,Z-z0);if(!L)continue;
       dx=(X-x0)/L;dz=(Z-z0)/L;
       const band=(y,h,z,t)=>block(L/2,y,z,L+.093,h,z+.05,t);
-      const front=ring===b.rings[0]&&i===[7,6,11,7,1][k];
-      // Bespoke Jane Herdman and Proudman elevations, including the
-      // south return at Dover Street, live with the Brownlow entrance steps.
-      if((front&&(k===2||k===4))||(k===4&&i===2))continue;
-      const wall=[0x4c5058,0xb8a28b,0xb76749,0xab724f,0xbc623d][k];
+      const front=ring===b.rings[0]&&i===[7,6,11][k];
+      if(front&&k===2)continue; // Brownlow Street steps and classical portico
+      const wall=[0x4c5058,0xb8a28b,0xb76749][k];
       const old=k===2;
-      if(old||k===3||k===1){
+      if(old||k===1){
         const m=Math.ceil(L/4.35),n=Math.ceil(H/4.3);
         for(let q=0;q<m;q++)for(let j=0;j<n;j++)
           block(L*(q+.5)/m,H*(j+.5)/n,0,L/m,H/n,0,wall,brick);
@@ -136,21 +135,6 @@ export default function pembroke(T,data,buildings){
             block(x,y+h/2+.11,.19,w*.7,.23,.245,cream);
           }
         }
-      }else if(k===4){
-        const n=Math.max(1,Math.round(L/2.91)),w=L/n;
-        for(let j=0;j<n;j++){
-          const x=(j+.5)*w;
-          for(let l=0;l<4;l++){
-            const y=l*3.72+2.67;
-            if(L>20||j>=n-2){
-              glass(x,y,.087,w-.16,1.65,2);
-              block(x,y+.94,.44,w,.139,.47,white);
-              for(let a=-1;a<=1;a++)block(x,y-.94+a*.39,.077,w,.021,.11,0x8e4729);
-            }
-          }
-          block(x-w/2,H/2,.278,.17,H,.33,white);
-        }
-        for(const y of [3.74,7.46,11.18,14.92])band(y,.117,.16,white);
       }else{
         const n=Math.max(1,Math.round(L/3.52)),w=L/n;
         for(let j=0;j<n;j++){
@@ -159,12 +143,12 @@ export default function pembroke(T,data,buildings){
             if(front&&l===0&&Math.abs(x-L/2)<3.25)continue;
             const y=2.31+l*H/4;
             glass(x,y,.082,w*.81,2.33,2);
-            block(x,y-1.22,.298,w*.93,.179,.33,k===1?cream:steel);
+            block(x,y-1.22,.298,w*.93,.179,.33,cream);
             block(x,y,.162,.075,2.36,.096,steel);
           }
-          if(k===1&&j%3===0)block(j*w+.1,H/2,.221,.25,H,.24,0xa5957b);
+          if(j%3===0)block(j*w+.1,H/2,.221,.25,H,.24,0xa5957b);
         }
-        if(front)lobby(k,L/2,k===3?6.24:5.64);
+        if(front)lobby(k,L/2,5.64);
       }
     }
     const geo=new T.BufferGeometry();

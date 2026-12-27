@@ -69,6 +69,7 @@ import {campusFloor,details,grassPatch} from './landscape.js';
 import {ashtonGrade} from './landmarks/ashton-grade.js';
 import {makeHeightField} from './terrain.js';
 import {paintGround} from './ground.js';
+import {doverAnnex} from './landmarks/dover-annex.js';
 import {buildBuildings} from './buildings.js';
 import {buildTrees} from './trees.js';
 import {buildSky} from './sky.js';
@@ -130,6 +131,7 @@ async function start(){
   sun.shadow.normalBias=.045;sun.shadow.bias=-.00018;scene.add(sun,sun.target);
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
   const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings,data),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees,...hillTrees]),crypt=cathedral(plot,buildings);
+  features.add(doverAnnex(T,buildings));
   features.add(sciencePark(T,data,buildings),beachVolleyball(T,buildings));
   const east=ashton(data,buildings);
   const districts=[ashtonNorth,pembrokeStreet,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central,myrtleStreet,myrtleWest,myrtleParade,myrtleEast]

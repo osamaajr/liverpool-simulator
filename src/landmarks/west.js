@@ -1,3 +1,4 @@
+import {doverResidence} from './dover-residence.js';
 import {reflectPanes} from './glazing.js';
 import {seatFoundation} from './ashton-grade.js';
 // Brownlow Street, the veterinary school and residences. Dimensions are
@@ -35,7 +36,7 @@ export default function west(T,data,buildings){
       rect(x+62,y+8,4,240,'#e3dfd5');
     }else rect(x+8,y+163,112,8,'#26313d');
   }
-  const labels=['SCHOOL OF VETERINARY SCIENCE','HARTLEY BUILDING','DERBY BUILDING','DOVER COURT','PHILHARMONIC COURT','UNIVERSITY OF LIVERPOOL'].map((name,i)=>{
+  const labels=['SCHOOL OF VETERINARY SCIENCE','HARTLEY BUILDING','DERBY BUILDING','','PHILHARMONIC COURT'].map((name,i)=>{
     const y=514+i*67;
     rect(0,y,1024,67,['#61453a','#1a3452','#8b6343','#1a3452','#96392b','#ded6c8'][i]);
     c.font=(i>2?'bold 57px sans-serif':'bold 54px Georgia');c.textAlign='center';c.textBaseline='middle';
@@ -125,6 +126,7 @@ export default function west(T,data,buildings){
   const Hs=[9.52,16.9,17.85,18.9,16.12];
   for(let id=0;id<ids.length;id++){
     const record=buildings.records.find(b=>b.id===ids[id]),ring=record.rings[0];
+    if(id===3){root.add(doverResidence(T,buildings,record));continue}
     const H=Hs[id],tone=[0x93574a,0xc76d50,0xc97855,0xc37552,0xb35941][id];
     pad=record.pad;record.top=pad+H;
     P=[];A=[];C=[];I=[];
@@ -134,14 +136,9 @@ export default function west(T,data,buildings){
       align(ring[(i+1)%ring.length],ring[i]);
       if(id===2&&i===5)continue; // Brownlow Street, including the tower and steps
       const n=Math.ceil(L/4.48),m=Math.ceil(H/4.4);
-      const pale=id===3&&[0,3,7].includes(i);
       for(let j=0;j<n;j++)for(let k=0;k<m;k++){
         const a=(L/n)*(j+.5),y=(H/m)*(k+.5);
-        panel(a,y,0,L/n+.002,H/m+.002,pale?0xe4d9c3:id===4&&k===m-1&&i>3?0xeeab7f:tone,pale?white:brick);
-        if(pale){
-          for(let l=1;l<=7;l++)panel(a,y+H/m*(l/7-.5),.008,L/n,.032,0x97887c);
-          panel(a-L/n/2,y,.009,.033,H/m,0x97887c);
-        }
+        panel(a,y,0,L/n+.002,H/m+.002,id===4&&k===m-1&&i>3?0xeeab7f:tone,brick);
       }
       const trim=(y,h,d,t)=>box(L/2,y,d,L+.12,h,d+.08,t);
       trim(.27,.55,.097,id===0?stone:coal);
@@ -216,13 +213,12 @@ export default function west(T,data,buildings){
           light(x,16.2,.03,2.35,1.74);
         }
       }else{
-        const dover=id===3;
-        const count=Math.max(1,Math.round(L/(dover?3.55:3.21))),step=L/count;
-        const levels=dover?6:5,fh=H/levels;
-        const door=dover?(i===0?Math.floor(count*.75):-1):(i===2?Math.floor(count*.346):-1);
+        const count=Math.max(1,Math.round(L/3.21)),step=L/count;
+        const levels=5,fh=H/levels;
+        const door=(i===2?Math.floor(count*.346):-1);
         for(let j=0;j<count;j++){
           const x=(j+.5)*step;
-          const glass=dover?(i===0?j<2:(j%8===4&&L>24)):(i===2&&Math.abs(j-door)===1||i>3&&j===1&&L>22);
+          const glass=(i===2&&Math.abs(j-door)===1||i>3&&j===1&&L>22);
           if(glass){
             box(x,H/2,.46,step+.01,H-.18,.51,coal);
             obstacle(x,step,.46,H);
@@ -232,19 +228,15 @@ export default function west(T,data,buildings){
             if(door===j&&k===0)continue;
             if(glass){
               for(let a=-1;a<=1;a++)panel(x+a*step/3,y,.51,step/3,fh,0xffffff,panes[4+(j+k)%3]);
-              box(x,y+fh/2-.34,.553,step,.67,.096,dover&&k<4?(k===0?0xcf4822:0xe6b528):0x414550);
-            }else if(dover&&i===0&&k>3)continue;
-            else if(!dover&&i===2&&k===0){
+              box(x,y+fh/2-.34,.553,step,.67,.096,0x414550);
+            }else if(i===2&&k===0){
               for(let a=-1;a<=1;a++)panel(x+a*step*.3,1.65,.05,step*.3,2.39,0xffffff,panes[4]);
             }else{
-              light(x,y+.11,0,Math.min(step*.56,dover?1.41:1.58),2.06,false);
-              if(dover&&k>0&&j%4===0)box(x,y-1.35,.064,1.46,.62,.09,k===1?0xc74e32:0xe5b82b);
+              light(x,y+.11,0,Math.min(step*.56,1.58),2.06,false);
             }
           }
         }
-        if(door>=0)entry(id,(door+.5)*step,dover?3.28:3.39,dover?coal:plum);
-        if(dover&&i===0)panel(L*.5,H-1.8,.6,L*.78,.96,0xffffff,labels[5]);
-        if(dover&&i===1)for(let j=0;j<3;j++)box((j+.5)*L/3,H-.37,-1.47,19,3.68,8.91,0xe8dbc3,white,true);
+        if(door>=0)entry(id,(door+.5)*step,3.39,plum);
       }
     }
     const g=new T.BufferGeometry();

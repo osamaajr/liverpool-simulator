@@ -1,4 +1,4 @@
-import {at,span,rows,link,service,westExit,lowerLane,southTurn,wardDrive,labs,bearing} from './brownlow-street-plan.js';
+import {at,span,rows,link,service,lowerLane,southTurn,wardDrive,labs,bearing} from './brownlow-street-plan.js';
 import {along} from './dover-plan.js';
 
 const white=0xe8e4d6,yellow=0xefc347;
@@ -64,15 +64,10 @@ export function brownlowPaving(p){
   // The route behind the two laboratory facades. The adjoining drive
   // crosses on the diagonal and the rear loading bay is a dead end.
   fill(service,setts,.024,0xb3a79a);
-  fill(westExit,pavers,.025,0xd8cdbf);
   strip([-150.12,-126.97],[-152.41,-102.41],10.82,tar,.029,0xc9bfba);
-  strip([-152.58,-96.7],[-176.93,-98.89],6.21,tar,.033,0xeeebe5);
   strip([-141.63,-129.01],[-143.78,-104.32],3.21,setts,.037,0xada7a4);
-  strip([-155.02,-97.12],[-168.73,-98.36],4.97,tar,.045);
-  strip([-156.44,-104.5],[-176.22,-101],2.11,stone,.04);
-  edge([[-139.68,-103.21],[-158.93,-105.13],[-172.55,-103.24]]);
+  edge([[-139.68,-103.21],[-158.93,-105.13]]);
   edge([[-157.35,-130.52],[-159.65,-105.62]]);
-  edge([[-164.82,-77.43],[-161.95,-87.44],[-161.55,-90.88]]);
   for(let i=0;i<5;i++)paint([-144.46-i*.479,-126.22+i*5.56],[-141.41-i*.479,-125.95+i*5.56],0xcdc1ac);
   fill([[-174.84,-186.31],[-155.53,-181.63],[-168.91,-166.06],[-176.1,-153.4]],stone,.021,0xafa897);
   strip([-166.67,-185.44],[-174.48,-185.98],2.11,flags,.052);

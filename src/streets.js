@@ -63,6 +63,7 @@ import {architectureGround,schoolPaving} from './landmarks/architecture.js';
 import {sportsPaving} from './landmarks/sports-ground.js';
 import {paddingtonPlan,groveX} from './landmarks/paddington-plan.js';
 import {myrtlePlan,myrtleName} from './landmarks/myrtle-plan.js';
+import {clearedBuildings,linkName} from './landmarks/dover-link-plan.js';
 export function openPassages(data){
   data=londonPlan(myrtlePlan(paddingtonPlan(data)));
   const school=data.buildings.find(b=>b.id==='w84039668');
@@ -85,6 +86,7 @@ export function openPassages(data){
   };
   const heights={w250004870:roof.bio,w42733242:8.06,w44722593:7.42,w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w193390737:8.27,w193390738:22.56};
   return {...data,buildings:data.buildings.flatMap(b=>{
+    if(clearedBuildings.has(b.id))return [];
     if(b.id==='w264212444')return [
       {...b,rings:[thompsonGround]},
       {...b,h:9.48,rings:[museum.flat()]},
@@ -121,6 +123,8 @@ export function openPassages(data){
     paths:[...data.paths.flatMap(ashtonPaths).map(pleasantPath).map(visitorAisle),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
+  const westLink=linkName(x,z);
+  if(westLink)return westLink;
   const yard=yardName(x,z);
   if(yard)return yard;
   const myrtle=myrtleName(x,z);

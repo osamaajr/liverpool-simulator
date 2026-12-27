@@ -211,10 +211,11 @@ export function details(data,buildings,custom,lowerCourts=[]){
         // Keep generic kerbs out of the detailed Brownlow Hill junction.
         const end=p.name==='Great Newton Street'?len-4.42:
           p.name==='Brownlow Hill'&&x===-273.2?len-35.27:len;
-        for(let k=4;k<end-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
+        const start=p.name==='Dansie Street'?6.79:0;
+        for(let k=start+4;k<end-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
         for(const s of [-1,1]){
-          stripe(.3,end-.3,s*p.w/2,.025,.047,.16,0xaca697);
-          stripe(.3,end-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
+          stripe(start+.3,end-.3,s*p.w/2,.025,.047,.16,0xaca697);
+          stripe(start+.3,end-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
         }
       }
       if(len<18)continue;
@@ -229,11 +230,12 @@ export function details(data,buildings,custom,lowerCourts=[]){
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const peach=(Xp>112&&Xp<351&&Zp>19&&Zp<50)||(Xp>158&&Xp<174&&Zp>=50&&Zp<104)
           ||(Xp>234&&Xp<251&&Zp>=50&&Zp<106);
+        const doverLink=Xp> -212&&Xp< -162&&Zp> -200&&Zp< -32;
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
         const dover=Xp> -104&&Xp<14&&Zp> -143&&Zp< -69;
         const brownlow=p.name==='Brownlow Street'||(Xp> -178&&Xp< -104&&Zp> -190&&Zp< -81);
         const medical=dover||brownlow||inLondonStreet(Xp,Zp)||(Xp> -241&&Xp< -122&&Zp> -286&&Zp< -236)||(Xp> -126&&Xp< -58&&Zp< -231&&Zp> -313)||(Xp>-69&&Xp<113&&Zp<-201&&Zp>-259)||(Xp> -41&&Xp<14&&Zp> -93&&Zp< -61)||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
-        if(inHartCourt(Xp,Zp)||inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
+        if(doverLink||inHartCourt(Xp,Zp)||inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }
