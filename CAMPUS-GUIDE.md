@@ -98,6 +98,8 @@ For the longer loop, follow [the tree-lined fork](Grove%20Street%20Lawn.jpg) alo
 
 ## Life Sciences and Biosciences on Crown Street
 
+Search **Research plaza** to face the [steps on West Derby Street](West%20Derby%20Research%20Plaza.jpg). Go up the steps or turn left towards the bus stop and double back along the ramp beside the glass. The blue canopy on your right marks **William Henry Duncan Building**. Walk past the two steel blades of *Form A* to reach the striped entrance of **Ronald Ross Building** on your left.
+
 Press **M**, search **Crown Street** and press **Enter**. Walk round the [blue and white barriers](Crown%20Street%20Gates.jpg) with the two brick lecture theatres on your right. In [Car Park 18](Life%20Sciences%20Court.jpg), the cycle shelter is on the left and the [tree-lined laboratories](Life%20Sciences%20Labs.jpg) are on the right. Look for the [Life Sciences canopy](Life%20Sciences%20Entrance.jpg) just past the first theatre. Search **215** to go straight there.
 
 Continue past the parked cars to the [terracotta sign](Biosciences%20Sign.jpg) on the curved silver building. The [Biosciences doors](Biosciences%20Entrance.jpg) are just around the sign. Search **216** for this entrance. Both buildings are exterior models. On the lawn opposite the labs, press **E** by a picnic bench to sit and **E** again to stand.
