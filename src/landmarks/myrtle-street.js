@@ -3,6 +3,7 @@ import {exterior,line} from './exterior.js';
 import {crossingArt} from './crossing-art.js';
 import {rng} from '../geom.js';
 import {west,main,walk,section,receptionPaving,paradeZ,kerbRow,myrtleTrees,crown,spur} from './myrtle-plan.js';
+import {coffeeFront} from './myrtle-coffee.js';
 import {streetFurniture} from './myrtle-furniture.js';
 
 const white=0xece8da,kerb=0xb3afa6,yellow=0xeabe46,tar=0xe1e0df,pi=Math.PI;
@@ -68,7 +69,7 @@ export function myrtleStreet(T,data,buildings){
           box(0,.033,s*.07,w+.005,.04,.146,kerb);
           box(0,.023,-s*.117,w,.006,.224,0x555353);
           if(w>6&&!path)print(-w*.35,-s*.254,.315,.44,mat.art.drain,.029);
-          if(path||x>351||x> -55&&x< -32||s<0&&(x>194&&x<210||x>257&&x<290)||s>0&&(x>21&&x<48||x>71.27&&x<165.03))return;
+          if(path||x>351||x> -55&&x< -32||s<0&&(x>194&&x<216.52||x>257&&x<290)||s>0&&(x>21&&x<48||x>71.27&&x<165.03))return;
           for(const off of [.28,.46])box(0,.03,-s*off,w+.015,.004,.091,yellow);
         });
       }
@@ -86,7 +87,7 @@ export function myrtleStreet(T,data,buildings){
       dashed(kerbRow[0]-2.93,kerbRow.at(-1)+2.93,.57,1.21,1.53,.086);
       for(const x of [kerbRow[0]-2.93,kerbRow.at(-1)+2.93])
         for(const v of [1.53,2.64])stripe([x,section(x)[1]+v],[x-.052,section(x)[1]+v+.64],.093);
-      for(const [a,b,s] of [[21,48,3.28],[194.2,210,-3.52],[257.3,289.7,-3.52]])dashed(a,b,.56,1.18,s,.084);
+      for(const [a,b,s] of [[21,48,3.28],[194.2,216.51,-3.52],[257.3,289.7,-3.52]])dashed(a,b,.56,1.18,s,.084);
       for(const [a,b] of [[185.8,243.8],[253.7,301],[328.5,349.4]])dashed(a,b,1.05,2.97,2.33,.085);
       for(const x of [203,238,272,297,341])local(x,section(x)[1]+3.01,-.068,cycle);
     }else if(path){
@@ -190,12 +191,13 @@ export function myrtleStreet(T,data,buildings){
     const [a,b,n]=section(x);
     strip([a+.51,b-11],[a,b-n-.23],.37,.046,red,0xf3dfda);
   }
-  for(const [x,z] of myrtleTrees)if(x>186&&x<251||x< -32){
+  for(const [x,z] of myrtleTrees)if(x>186&&x<201||x< -32){
     local(x,z,-.073,()=>{
       box(0,.046,0,1.66,.006,1.66,0x433d31);
       for(const s of [-1,1])for(let i=0;i<15;i++)box((i-7)*.104,.052,s*.54,.066,.009,.46,0x605c54);
     });
   }
+  coffeeFront(T,m,mat,{patch,run,strip,stripe});
   finish('Myrtle Street · carriageway, access lanes and pavements',330);
   vineVerge(T,m,mat,patch);
   streetFurniture(T,m,mat,{patch,print,run,stripe});
