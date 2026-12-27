@@ -139,10 +139,22 @@ export function clatterbridge(T,m,mat,buildings,heightAt){
   frameAt(f);
   for(const x of [1.65,7.93,16,24.38,32.79,39.13,48.8,56.25,65.21,73.21]){
     const lo=heightAt(...f.xy(x,-1.62))-base;
-    const spread=x<16?1.151:0;
-    rod(x,lo-.15,-1.62,x-spread,deck,-1.62,.303,0xa5aba9);
+    const spread=x<16?1.151:x===24.38?-1.19:x===32.79?1.19:0;
+    rod(x,lo-.15,-1.62,x-spread,deck,-1.62,.303,0xd5d7cf);
     obstacle(x,-1.62,.589,.589,base+deck,base+lo-.25);
   }
+  // The dark brick panel is on the recessed wall under the glass,
+  // clear of both the windbreak above and the columns at the kerb.
+  const panel=line(lobby.at(-1),lobby.at(-2));
+  frameAt(panel);
+  const bottom=heightAt(...panel.xy(7,.27))-base;
+  box(7,(bottom+deck)/2,.137,10.78,deck-bottom+.05,.22,0x494846,mat.brick);
+  box(7,bottom+.219,.255,10.79,.439,.061,0x323537);
+  for(const [r,a] of [[.781,.11],[.526,-.19]])
+    solid(new T.TorusGeometry(r,.062,5,30,1.61*pi).rotateZ(a*pi),4.018,bottom+2.73,.295,1,1,1,0xdddcd4);
+  for(const [j,name] of ['The Clatterbridge','Cancer Centre'].entries())
+    label(name,7.82-j*.49,bottom+3.041-j*.607,.315,5.19-j*.98,.477,0xf4f2e9,false);
+  obstacle(7,.17,10.781,.26,base+deck,base+bottom-.14);
   frameAt(entrance);
   for(const x of [6.11,8.84,11.57,14.3]){
     const lo=heightAt(...entrance.xy(x,0))-base;

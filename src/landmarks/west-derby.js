@@ -103,8 +103,8 @@ export function derbyStreet(T,m,mat,heightAt){
     sit(0,.605,.426,4.22);block(0,0,5.47,.075,2.4);block(0,.37,4.39,.481,.888);
     local(2.63,.07,-pi/2,()=>{
       post(0,2.775,0,.047,.91,grey);
+      box(-.344,2.941,0,.703,.522,.052,grey);
       for(const k of [-1,1])local(0,0,k>0?pi:0,()=>{
-        box(.344*k,2.941,0,.703,.522,.052,grey);
         solid(sheet,.344*k,2.941,.032,.683,.501,1,0xffffff,poster,[.007,.008,.486,.361]);
       });
     });

@@ -1,4 +1,5 @@
 import {line} from './exterior.js';
+import {bicycle} from './bicycle.js';
 import {vehicle} from '../parking.js';
 import {derby,yaw} from './west-derby-plan.js';
 import {drive,verge,island,northKerb,inner,beds,streetTrees,cabins,cabinDepth} from './royal-plan.js';
@@ -197,11 +198,18 @@ export function forecourt(T,m,mat,heightAt){
       obstacle(0,0,2.39,.16,y+2.5,y-.11);
     }
   }
-  for(let j=0;j<8;j++){
-    const y=at(263.53+1.561*j,-169.83+.63*j,-.379);
+  // One pair of hoops by the western taxi entrance, then the long row
+  // beyond the main doors. Keep the through path on the kerb side.
+  const bike=bicycle(T,m);
+  for(let j=-2;j<8;j++){
+    const [x,z]=j<0?derby(91.33+1.83*j,-8.45):[263.53+1.561*j,-169.83+.63*j];
+    const y=at(x,z,-.379);
     for(const s of [-1,1])post(s*.453,.506,0,.032,.879,0x929498);
     rod(-.452,.948,0,.452,.948,0,.037,0x929498);
-    obstacle(0,0,.956,.083,y+.992,y-.12);
+    if(j===-2||j===1||j===5){
+      m.local(0,.22,j===1?Math.PI:0,()=>bike(j===1?0x315a7d:0x353a3b));
+      obstacle(0,.2,1.79,.579,y+1.09,y-.12);
+    }else obstacle(0,0,.956,.083,y+.992,y-.12);
   }
   for(let i=0;i<6;i++){
     const y=at(278.61+1.956*i,-161.31+.79*i);
