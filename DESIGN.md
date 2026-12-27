@@ -10,6 +10,12 @@ The [Victoria Building](https://www.openstreetmap.org/way/264213447) is the prin
 
 The layout follows the city-centre campus. Some mapped buildings serve several departments. Some entrances, current refurbishment details, garden planting, nameplates and street furniture are inferred. The boundary is for gameplay and does not represent legal ownership or public access rights.
 
+### West Derby Street research plaza
+
+The [aerial view](https://www.google.com/maps/@53.407881,-2.96364,58m/data=!3m1!1e3) shows where the stair turns against the Duncan glazing and the ramp follows the Ross wall. The [Duncan access guide](https://www.accessable.co.uk/university-of-liverpool/access-guides/william-henry-duncan-building) gives a 1.47 m ramp width and 14 cm risers. Its text says 10 or more steps. The model uses seven visible rises at the street frontage, an estimate from the entrance photographs and the roughly one metre difference in the local terrain data. The short return meets each tread at a common corner. The movement code samples the same triangles that form the paving.
+
+The [Duncan entrance](https://www.kqliverpool.co.uk/news-updates/rcp-north-phase-1-opens) has a blue canopy on a single side support. The [Ross entrance](https://www.accessable.co.uk/university-of-liverpool/access-guides/ronald-ross-building) sits within a low striped porch. Both buildings are exterior models. The window patterns, roof equipment and small directory panels are approximations. The [University’s description of Form A](https://news.liverpool.ac.uk/2017/09/06/new-campus-sculpture-inspired-science/) gives its 10 m height and 16 stainless steel plates. The location and angles of the two blades are estimated from the aerial view and [plaza photograph](https://www.liverpool.ac.uk/media/livacuk/facultyofhealthandlifesciences/William%2CHenry%2CDuncan%2CBuilding%2CExterior%2C2%2C%281%29.jpg).
+
 ## Life Sciences and Biosciences on Crown Street
 
 The [University directory](https://www.liverpool.ac.uk/hr/diversityandequality/campusdisabilityaccess/buildingaccess/) places Life Sciences at **215, F8** and Biosciences at **216, G8**. From [above Crown Street](Life%20Sciences%20Overhead.jpg), look for the pair of low, faceted lecture theatres on the street edge. The rectangular laboratory block behind them belongs to Life Sciences. The silver building curving around the far side of the court is Biosciences.

@@ -1,3 +1,5 @@
+export {formA} from './research-plan.js';
+import {forecourt} from './research-plan.js';
 import {edge,throat,loading,itEntry,parkingEntry,crownSides,kerb} from './crown-plan.js';
 import {inside} from '../geom.js';
 import {line} from './exterior.js';
@@ -41,7 +43,6 @@ export const rossDoor=line([237.25,-133.6],[237.8,-128.2]);
 export const duncanDoor=line([217.18,-148.74],[216.3,-161.8]);
 export const rossApproach=[...rossDoor.xy(0,7.4),rossDoor.angle,.15];
 export const duncanApproach=[...duncanDoor.xy(0,8.6),duncanDoor.angle,.16];
-export const formA=[231.3,-124.6];
 export const rossBays=line([241.11,-97.14],[260.38,-94.92]);
 export const landing=.164;
 export function lifeLevel(x,z){
@@ -94,7 +95,7 @@ export const lawn=[[273,-94.93],[284.5,-93.58],[294.23,-86.7],[294.84,-85.36],[2
 export const groveMedian=[[352,22],[363,-116],[386,-107],[375,22]];
 // One envelope avoids the even-odd holes where a drive crosses a pavement.
 const street=[...edge(-104,125,1,4.15),...edge(125,-104,-1,7.6)];
-const managedAreas=[court,service,itDrive,groveMedian,street,parkingLane,westPath];
+const managedAreas=[forecourt,court,service,itDrive,groveMedian,street,parkingLane,westPath];
 export const inCrown=(x,z)=>x>130&&x<390&&z> -187&&z<25&&managedAreas.some(r=>inside([r],x,z));
 export const treeRow=[4.45,10.34,16.53,22.76,28.88,35.33,41.42,47.61];
 // Keep the square tree wells centred on the trees as the kerb curves.

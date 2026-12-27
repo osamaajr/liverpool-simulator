@@ -1,3 +1,4 @@
+import {checkResearch} from './research-browser.js';
 import {checkGreatNewton} from './newton-browser.js';
 import {checkEngineeringHill} from './engineering-hill-browser.js';
 import {checkEngineering} from './dif-browser.js';
@@ -224,6 +225,7 @@ try {
     assert.deepEqual(result.steps,expected,name);
     assert.ok(!result.airborne&&result.error<.06,name+' '+JSON.stringify(result));
   }
+  await checkResearch(page,openAtlas,checkLocation,checkWalk);
   await checkQuadrangle(page,openAtlas,checkLocation,checkWalk);
   await checkSports(page,openAtlas,checkLocation,checkWalk);
   await checkOxford(page,openAtlas,checkLocation,checkWalk);

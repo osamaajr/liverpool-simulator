@@ -1,3 +1,4 @@
+import {researchPlaza} from './research-plaza.js';
 import {crownGraphics} from './crown-verges.js';
 import {line,exterior} from './exterior.js';
 import {lifeArt} from './life-art.js';
@@ -262,5 +263,6 @@ export function lifeSciences(T,buildings){
   biosciences(T,buildings,kit);
   researchCourt(T,buildings,kit);
   crownCourt(T,buildings,kit);
+  researchPlaza(T,buildings,kit);
   return root;
 }

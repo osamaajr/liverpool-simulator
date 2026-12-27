@@ -1,3 +1,4 @@
+import {plazaStop,approachMap} from './landmarks/research-plan.js';
 import {gnsMap} from './landmarks/newton-plan.js';
 import {hartMap,route as cryptWalk} from './landmarks/hart-plan.js';
 import {difMap,rear as difRear} from './landmarks/dif-plan.js';
@@ -271,6 +272,7 @@ export const more=[
  ['School of the Arts',185,363,1.09,.18],['Bedford Street South',83,401,1.55,.21],
  ['South terrace',191,448,1.94,.14,'Archive Studies Abercromby Square'],
  ['Central Teaching Labs',220,173,-1.28,.11],['Brodie Tower',-65.35,-13.7,.63,.28,'233 Brodie Building School of Engineering engineers'],
+ plazaStop,
  ['Ronald Ross Building',...rossApproach],['Biosciences Building',...bioApproach,'Bio Sciences 216 Crown Street'],
  ['Crown Street',...crownKerb(3.82,1,1.36),-1.71,.048,'Life Sciences lecture theatres Car Park 18 bus stops'],
  ['William Henry Duncan Building',...duncanApproach],['Ashton Building',20.06,-5.63,4.57,.25],
@@ -351,6 +353,7 @@ function plan(data){
   for(const ring of crownLawns)polygon({rings:[ring.flat()]},'#88ad83');
   for(const area of crownPaving)polygon(area,'#fffdf1');
   for(const strip of [crownLane,...approaches])polygon({rings:[strip.flat()]},'#fffffb');
+  for(const [ring,col] of approachMap)polygon({rings:[ring.flat()]},col);
   polygon({rings:[lifeLawn.flat()]},'#88ad83');
   polygon({rings:[villageSquare.flat()]},'#fffdf1');
   polygon({rings:[smithLawn.flat()]},'#88ad83');

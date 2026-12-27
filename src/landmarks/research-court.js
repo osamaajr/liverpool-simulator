@@ -1,3 +1,4 @@
+import {plazaLevel} from './research-plan.js';
 import {line} from './exterior.js';
 import {rossDoor,duncanDoor} from './life-plan.js';
 import {reflectPanes} from './glazing.js';
@@ -16,8 +17,8 @@ function panes(T,m){
   for(let j=0;j<8;j++){
     const x=j%4*256,y=(j>>2)*512;
     const gradient=ctx.createLinearGradient(x,y,x+45,y+512);
-    gradient.addColorStop(0,'#365369');gradient.addColorStop(.4,'#7196ab');
-    gradient.addColorStop(.99,'#223a4b');
+    gradient.addColorStop(0,'#597f9a');gradient.addColorStop(.4,'#91b1c0');
+    gradient.addColorStop(.99,'#355567');
     fill(x,y,256,512,gradient);
     if(j%2)fill(x,y,256,512,'#162f4577');
     if(j===3||j===5){
@@ -28,12 +29,12 @@ function panes(T,m){
     if(j<6){
       fill(x,y+329,256,183,'#405a74b3');
       fill(x,y+329,256,4,'#b7c7ce');fill(x,y+333,256,3,'#172e39');
-    }else fill(x,y,256,512,'#005d6f33');
+    }else fill(x,y,256,512,'#43919b24');
     fill(x,y,256,4,'#222e37');fill(x,y+508,256,4,'#293844');
     fill(x,y,6,512,'#324655');fill(x+250,y,6,512,'#c5d0d3');
   }
   const glass=new T.MeshLambertMaterial({map:mat.texture(ctx)});
-  reflectPanes(glass,[[0,0,1024,1024]],.155,2.5);
+  reflectPanes(glass,[[0,0,1024,1024]],.118,2.5);
   return (j,x,y,z,w,h)=>solid(sheet,x,y,z,w,h,1,0xffffff,glass,
     [(j%4*256+1)/1024,1-((j>>2)*512+511)/1024,254/1024,510/1024]);
 }
@@ -100,6 +101,12 @@ export function researchCourt(T,buildings,m){
       Math.min(...screen.map(p=>p[0])),Math.min(...screen.map(p=>p[1])),
       Math.max(...screen.map(p=>p[0])),Math.max(...screen.map(p=>p[1])));
     slab(body,h,ross?h+2:h-soffit,0x59616a);
+    // Green roof around the Duncan plant deck and a recessed gravel
+    // service margin behind the parapet at Ross.
+    const terrace=ross?[[239.99,-150.49],[268.84,-139.73],[267.84,-129.9],[238.96,-133.23]]:
+      [[155.31,-186.94],[215.32,-161.19],[217.05,-137.64],[206.89,-156.14],[159.84,-175.11]];
+    slab(terrace,h+.042,.049,ross?0x818387:0x8a8854);
+    walls(body,w=>box(w/2,h+.11,-.068,w+.04,.23,.19,0xc4c6c3));
     const metal=[0xc1c7cb,0xe2e3e2,0xd2d5d7,0xf1f0ee,0xb1b8c0,0xdadcd9];
     walls(body,(w,i)=>{
       const count=Math.max(1,Math.round(w/(ross?1.35:1.54))),pitch=w/count;
@@ -235,13 +242,25 @@ export function researchCourt(T,buildings,m){
         }
         for(let j=-3;j<=3;j++)box(j*2.83,top+.035,0,.079,.07,23.8,0xbabfbe);
       });
+      for(let i=0;i<3;i++)local(242.36+9.17*i,-136.56+i*1.056,-.114,()=>m.cooler(0,0,h+.03,2.83,3.94,1.2));
     }else local(198,-135,.59,()=>{
       for(let j=-3;j<=4;j++){
         m.cooler(8.39,j*5,top,2.73,4.15,1.01);
         box(5.24,top+.39,j*5,1.18,.78,4.96,silver);
       }
     });
-    local(...door.xy(0,0),door.angle,()=>entrance(m,pane,ross,pad));
+    if(!ross){
+      const duct=line([164.56,-176.35],[208.24,-158.68]);
+      local(...duct.xy(0,0),duct.angle,()=>{
+        for(let j=0;j<7;j++)m.cooler(3.65+6.25*j,-.9,h+.082,4.38,2.04,1.18);
+        for(const d of [-2.34,-2.68])box(22.43,h+.46,d,43.99,.291,.248,silver);
+      });
+    }
+    // Keep the upper floors on their surveyed roof datum. Only the
+    // entrance and its collision boxes sit on the raised plaza.
+    const landing=plazaLevel(buildings.heightAt,...door.xy(0,.6));
+    matrix.makeTranslation(0,landing,0);
+    local(...door.xy(0,0),door.angle,()=>entrance(m,pane,ross,landing));
     finish(ross?'Ronald Ross · laboratories and tiled entrance':'William Henry Duncan · curtain wall and risers');
   }
   labs('w420089761',false,duncanDoor,20.1,duncanScreen,25.64);
@@ -256,24 +275,34 @@ function entrance(m,pane,ross,pad){
     box(0,2.32,-1.53,10.91,5.15,3.08,coal);
     obstacle(0,-1.535,10.91,3.07,pad+4.97,pad-.25);
     box(0,4.931,-1.5,11.03,.125,3.21,silver);
-    const colours=[0x5a5d64,0x999a9c,0xbcbec2,0x686c72,0x878587,0x494b50,0xc5c5c3];
+    const colours=[0x6c7175,0xbabab8,0x969697,0x767879,0xc4c5c5,0x9e9d9b,0xd0d0ce];
     function tiles(len,count,front){
       for(let i=0;i<count;i++)for(let k=0;k<10;k++){
         const w=len/count,x=(i+.5)*w-len/2;
         if(front&&Math.abs(x)<2.21&&k<7)continue;
-        box(x,.244+k*.49,.063,w-.012,.481,.109,colours[(i*3+k*5+Math.floor(i/3))%7]);
+        box(x,.244+k*.49,.063,w-.012,.481,.109,colours[(i*4+k*2+Math.floor(i/2))%7]);
       }
     }
     tiles(10.92,7,true);
+    // Flush metal head, with a narrow transom between the jambs.
+    box(0,3.417,.124,4.736,.084,.169,coal);
+    for(const s of [-1,1]){
+      box(s*2.34,1.71,.126,.071,3.42,.148,silver);
+      box(s*2.63,1.511,.136,.257,.216,.03,blue);
+      box(s*2.63,1.512,.153,.068,.121,.009,trim);
+    }
     for(const s of [-1,1])local(5.455*s,-1.53,s*pi/2,()=>tiles(3.06,2,false));
   }else{
-    box(0,3.25,1,7.54,.23,2.08,0xd4d5d8);
+    box(0,3.25,1,7.54,.23,2.08,0x2b4879);
     box(0,3.37,2.05,7.76,.67,.18,blue);
     label('WILLIAM HENRY DUNCAN BUILDING',0,3.385,2.161,7.07,.407);
     for(const s of [-1,1]){
       box(3.78*s,3.37,1.08,.171,.67,2.08,blue);
-      box(3.72*s,1.7,.375,.45,3.34,.56,blue);
-      obstacle(3.72*s,.375,.45,.56,pad+3.35,pad);
+      if(s<0){
+        box(-3.67,1.82,1.033,.362,3.09,2.068,blue);
+        for(const z of [.35,1.77])post(-3.67,.15,z,.078,.29,silver);
+        obstacle(-3.67,1.033,.362,2.068,pad+3.35,pad);
+      }
       for(const x of [1.42,2.74])post(s*x,3.122,1.43,.091,.048,0xfff1cc);
     }
   }
@@ -308,6 +337,11 @@ function entrance(m,pane,ross,pad){
     for(const [y,c] of [[1.04,0x8dc28d],[1.14,silver]])box(side*.64,y,.118,.091,.052,.023,c);
     obstacle(0,0,1.43,.123,pad+2.57,pad);
   });
+  // Separate intercom pedestal alongside the accessible leaf.
+  post(side*2.044,.641,1.014,.096,1.28,silver);
+  box(side*2.044,1.104,1.104,.128,.246,.046,coal);
+  box(side*2.044,1.143,1.13,.079,.034,.011,0x8ccec0);
+  obstacle(side*2.044,1.014,.196,.196,pad+1.29,pad);
   post(-side*2.91,.395,.633,.272,.724,0x1e5044);
   post(-side*2.91,.785,.633,.293,.129,0x317362);
   obstacle(-side*2.91,.633,.57,.57,pad+.85,pad);
