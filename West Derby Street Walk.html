@@ -25,8 +25,10 @@ header a:hover{color:white;background:var(--ink)}
 img{display:block;width:100%;height:auto}
 .plan>img{aspect-ratio:1;filter:saturate(.72)}
 button{appearance:none;display:grid;place-items:center;font:inherit;font-weight:600;cursor:pointer}
-.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(17px,4.85cqi,32px);aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--ink);color:white;font-size:clamp(11px,2.94cqi,15px);box-shadow:0 2px 6px #10222db3;padding:0}
-.pin.flight:after{content:"";position:absolute;height:92%;width:2px;background:#fff;top:100%;pointer-events:none;box-shadow:0 0 1px #122945}
+.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(17px,4.5cqi,32px);aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--ink);color:white;font-size:clamp(11px,2.94cqi,15px);box-shadow:0 2px 6px #10222db3;padding:0}
+.legs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px}.legs button{padding:8px clamp(7px,1.4vw,21px);color:var(--ink);background:#e5e8e2;border:0;font-size:clamp(13px,2vw,16px)}.legs [aria-pressed=true]{background:var(--ink);color:#fff}.legs button:hover{box-shadow:inset 0 -3px 0 var(--red)}.pin[aria-current=true]:not(.overview):before{content:"";position:absolute;bottom:calc(100% + 4px);left:50%;border:6px solid transparent;border-bottom:9px solid #bd3418;transform-origin:50% calc(100% + clamp(10px,2.4cqi,16px) + 2px);transform:translateX(-50%) rotate(var(--heading));pointer-events:none}
+.pin.refuge{margin-top:-3.6%}
+.pin.lift{margin-top:5.15%}.pin.lift:after{content:"";position:absolute;bottom:100%;height:94%;background:white;border-right:1px solid var(--ink);width:2px;pointer-events:none}
 .pin:hover,.pin[aria-current=true]{background:#c44326;z-index:2;transform:translate(-50%,-50%) scale(1.07)}
 .pin[aria-current=true]{outline:2px solid #c44326}
 button:focus-visible,a:focus-visible{outline:3px solid #00749d;outline-offset:4px}
@@ -54,8 +56,8 @@ footer a{color:inherit}
   .pin{border-width:1px}
   footer{margin-top:20px}
 }
-@media(max-width:352px){
-  .pin{width:15px;font-size:10px}
+@media(max-width:420px){
+  .pin{width:clamp(13px,4.5cqi,17px);font-size:clamp(9px,3cqi,11px);line-height:1}
   .pin[aria-current=true]{outline-width:1px}
 }
 </style>
@@ -66,13 +68,18 @@ footer a{color:inherit}
   <div><small>Liverpool Simulator &nbsp; / &nbsp; North Campus</small><h1>Pembroke Place to Kaplan</h1></div>
   <a href="Liverpool%20Simulator.html">Open the game ↗</a>
 </header>
+<nav class="legs" aria-label="Choose a walk">
+  <button type="button" aria-pressed="true">To Kaplan</button>
+  <button type="button" aria-pressed="false">To Dentistry</button>
+  <button type="button" aria-pressed="false">Side views</button>
+</nav>
 <div class="spread">
   <div class="map">
     <nav id="plan" class="plan" aria-label="Camera positions">
-      <img src="West%20Derby%20Route%20Plan.jpg" alt="North-up plan with the Royal above West Derby Street and Grove Street running south from Low Hill.">
+      <img src="West%20Derby%20Route%20Plan.jpg" alt="North-up plan with the Royal above West Derby Street and Minshull Street running south from Low Hill.">
       <span class="north">↑ N</span><span class="distance">100 m</span>
     </nav>
-    <p class="hint">Select a numbered viewpoint or use the arrow keys. Open a game image at full size or follow its link to the source.</p>
+    <p class="hint">Choose a pin or use the arrow keys. The red pointer shows which way the camera faces where a bearing is available. Select the image to open it at full size.</p>
   </div>
   <section class="details" aria-label="Selected viewpoint">
     <a id="full" target="_blank" rel="noopener"><img id="scene" alt=""></a>
@@ -91,49 +98,87 @@ footer a{color:inherit}
 <span>Game views with map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></footer>
 </main>
 <script>
-const views=[
-  ["East from Daulby Street","West Derby from Daulby",-78,-245.8,"Follow Pembroke Place towards Dentistry. The lights and the bend at Ashton Street lead to Clatterbridge.","OpenStreetMap","https://www.openstreetmap.org/#map=18/53.4081/-2.9676"],
-  ["The School of Dentistry","West Derby back to Dentistry",43.7,-229.7,"Look west along the hospital side of Pembroke Place towards the School and the western end of the route.","OpenStreetMap","https://www.openstreetmap.org/#map=18/53.4081/-2.9676"],
-  ["The bend at Clatterbridge","West Derby Eastbound",76.53,-228.07,"The overhang on the left follows the bend, with the Royal ahead and the university buildings on the right.","Clatterbridge Cancer Centre","https://www.clatterbridgecc.nhs.uk/about-us/news/liverpools-first-cancer-hospital-lights-christmas"],
-  ["Elizabeth Street and Sherrington","West Derby Flight",102.4,-225,"From above the crossing, follow Elizabeth Street between the parking aisles and the Research Technology Building.","Satellite view of the courtyards","https://www.google.com/maps/@?api=1&map_action=map&center=53.407889,-2.964551&zoom=19&basemap=satellite"],
-  ["Where the road changes name","West Derby at Crown Street",130,-206,"Crown Street turns south between the Research Technology Building and the William Henry Duncan Building. Continue straight onto West Derby Street.","William Henry Duncan Building","https://commons.wikimedia.org/wiki/File:William_Henry_Duncan_Building.jpg"],
-  ["The hospital crossing","West Derby Crossing",198.2,-184.25,"Look along the zigzags and the double yellow lines. On the hospital side, two openings in the pavement serve the entrance loop.","Street View looking east","https://www.google.com/maps/@?api=1&map_action=pano&pano=a43ectlUpT4BXYnMzUwVWg&heading=110&pitch=0&fov=85"],
-  ["The Royal’s front door","West Derby Royal entrance",225.3,-164.31,"Look across the forecourt towards the hospital. Follow the island and the curve of the taxi lane towards the glazed entrance.","Royal Liverpool University Hospital","https://www.laingorourke.com/projects-and-sectors/united-kingdom/royal-liverpool-university-hospital/"],
-  ["The view back from the stops","West Derby bus stops",270.4,-154.5,"Turn towards Dentistry to see the opposing shelters, the drop-off and the university frontage. Both shelter seats work in the game.","Street View looking west","https://www.google.com/maps/@?api=1&map_action=pano&pano=eztdYIi2ZRq7flgDSC26BQ&heading=292&pitch=-4&fov=85"],
-  ["The road opens out at Low Hill","West Derby Low Hill",320.2,-133.91,"The road widens at the eastern tip of the hospital. Follow the pedestrian islands across the junction to turn south for Grove Street.","The junction on OpenStreetMap","https://www.openstreetmap.org/#map=17/53.4085/-2.9588"],
-  ["Across to Paddington Village","West Derby Novotel",370.2,-133.8,"Look over the junction towards the Novotel entrance and its projecting upper floors. Grove Street continues down the right.","Exterior photography","https://www.placenorthwest.co.uk/gallery-first-look-inside-novotel-liverpool-paddington-village-hotel/"],
-  ["South along Grove Street","West Derby Grove Street",365.7,-88,"From the north crossing, head south with the campus on the right and Paddington Village on the left.","Satellite view of the junction","https://www.google.com/maps/@?api=1&map_action=map&center=53.407528,-2.961479&zoom=20&basemap=satellite"],
-  ["The turn towards Kaplan Living","West Derby at Kaplan",365,16.1,"Turn into the pedestrian approach towards Kaplan Living. The game map also has a separate stop at the doors.","OpenStreetMap","https://www.openstreetmap.org/#map=17/53.4085/-2.9588"],
-  ["Beyond the Royal","West Derby hospital skyline",253,-100,"Looking north from above the university side, the hospital forms the last detailed skyline. The paler roof shapes beyond the site are outside the walking area.","NHS plans for the former site","https://www.uhliverpool.nhs.uk/about-us/our-stories/former-royal-liverpool-hospital-site-become-major-new-green-space-heart-liverpool"]
+const routes=[
+[
+  ["Daulby Street","West Derby from Daulby",-69,-249,"Start just west of Dentistry and look along Pembroke Place. The second traffic island is the narrower of the two.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=UNrmVk-f0FEJg2NjuQDwyA&heading=97&pitch=3&fov=89",97],
+  ["Outside Dentistry","West Derby Dentistry approach",24,-237,"The ramp and dark blue rails run along the hospital side. The white cabin marks the entrance to the ambulance court.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=Vr6nXCM8aHJ-1HejiVkRPQ&heading=99&pitch=5&fov=90",99],
+  ["Clatterbridge and Sherrington","West Derby Eastbound",76.53,-228.07,"Look under the cantilever on the left, then across to the red brick, trees and low blue rails beside the crossing.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=a43ectlUpT4BXYnMzUwVWg&heading=113&pitch=-1&fov=99",113],
+  ["The Elizabeth Street entrance","West Derby Elizabeth Street",103.71,-217.84,"The barrier sits back from the junction on the right. The line of parked cars follows the opposite kerb.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=jleyy-TSmgc0nl9n2C-_Xw&heading=145&pitch=5&fov=97",145],
+  ["West Derby Street begins","West Derby at Crown Street",145,-198,"Crown Street turns off to the right. The yellow lines continue beside the university to the next crossing.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=RvKkwywS1HzLJeMj5jhEOg&heading=109&pitch=3&fov=91",109],
+  ["Approaching the hospital crossing","West Derby towards Royal",180.1,-192.4,"Watch for the break in the zigzags ahead. The hospital forecourt opens up beyond the signals on the left.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=CyL5Ohs0WU8ssGtywJfLjA&heading=112&pitch=5&fov=91",112],
+  ["The taxi entrance","West Derby taxi loop",211,-179.66,"The first turn enters the drop-off loop. The brick-coloured tactile panels flank the pedestrian route across the drive.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=w26OIq4X7t_tLza1yuOHtw&heading=79&pitch=8&fov=96",79],
+  ["The university frontage","West Derby laboratories",223,-174,"Across from the main hospital doors the university buildings share a raised entrance and a long run of glazing.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=yLf6xbJ6Ifqs-C0qH3DQ3A&heading=133&pitch=6&fov=94",133],
+  ["Past the hospital stops","West Derby towards Low Hill",268.2,-153.8,"The shelters sit on opposite sides of the road, with the hospital stop further east. Look ahead for the arrows at the fork.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=eztdYIi2ZRq7flgDSC26BQ&heading=115&pitch=4&fov=89",115],
+  ["The Low Hill fork","West Derby Low Hill",317,-133,"Three painted route numbers lead up to the cycle box. Take the right turn into Minshull Street for Kaplan.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=ErIwljRxkUtpWPiOKOvXpg&heading=110&pitch=-4&fov=93",110],
+  ["Novotel and the Spine","West Derby Novotel",370.2,-133.8,"Look across the islands to Paddington Village. The hotel stands on the corner with the glass of the Spine just beyond.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=UcKEyx9uLSXQB6j4gPopwg&heading=148&pitch=13&fov=86",148],
+  ["South on Minshull Street","West Derby Grove Street",365.7,-88,"Pass the hotel on your left and the planted university bank on your right. The junction with Brownlow Hill is ahead.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=hquCR07rocWyEAziDtpYvg&heading=169&pitch=7&fov=92",169],
+  ["The turn to Kaplan Living","West Derby at Kaplan",365,16.1,"Head across to the pedestrian square for the college and the entrance to Kaplan Living.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=6ZsTAoRdX_1i2KdhuYp6Og&heading=111&pitch=14&fov=90",111]
+],
+[
+  ["Back across Brownlow Hill","West Derby Brownlow junction",354,32,"Turn north over the yellow box. The island breaks up the crossing between the campus and the Spine.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=fAD48mSjMOVNEP6gxoE-YQ&heading=9&pitch=3&fov=92",9],
+  ["The campus bank","West Derby Minshull Street",358,-30,"Follow the double yellow lines past the supported saplings and the northbound sign. The mature trees mark the far end of the bank.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=-yFXmTOn4u4rhIlgeZ7sCw&heading=4&pitch=3&fov=91",4],
+  ["West towards the Royal","West Derby Low Hill west",369.36,-119.65,"Turn left beside the pedestrian refuge. The Royal is now on the right, with Biosciences across the road.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=UcKEyx9uLSXQB6j4gPopwg&heading=286&pitch=1&fov=97",286],
+  ["Returning past the bus bays","West Derby Royal avenue",299,-142,"Look along the young hospital trees towards the two shelters and the Ronald Ross Building opposite.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=17VSYZI8HjCDa9eNrVZARg&heading=290&pitch=4&fov=93",290],
+  ["Looking west between the shelters","West Derby bus stops",270.4,-154.5,"Each shelter has a street diagram, a separate timetable and a pale bench. Press E beside the seat to sit down or get up.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=eztdYIi2ZRq7flgDSC26BQ&heading=292&pitch=-2&fov=93",292],
+  ["The taxi exit","West Derby hospital exit",238,-168,"The dashed lines mark the hospital exit. On the left, the taxi bay sits between the short parking row and the bus stop.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=yLf6xbJ6Ifqs-C0qH3DQ3A&heading=288&pitch=5&fov=90",288],
+  ["Back towards Clatterbridge","West Derby Westbound",180,-192,"From the Royal, follow the clear university kerb west. The glass corner of Clatterbridge and the service court are on the right.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=CyL5Ohs0WU8ssGtywJfLjA&heading=292&pitch=3&fov=90",292],
+  ["Sherrington from the bend","West Derby Sherrington",124.2,-209.58,"Look across Elizabeth Street towards the lecture theatres. The north-side parking strip ends near the pedestrian crossing.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=nb16jqnLW8WTr-M-xtYAmA&heading=275&pitch=5&fov=93",275],
+  ["The hospital approach","West Derby ambulance court",75,-229,"The pedestrian rails curve past the Cancer Centre. The blue ramp rails of Dentistry come back into view beyond the entrance.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=E0ilF5zraSmjNjzpVAn7LQ&heading=279&pitch=3&fov=91",279],
+  ["Back at Dentistry","West Derby back to Dentistry",43.7,-229.7,"The long ramp and School of Dentistry sign face Pembroke Place. Daulby Street lies ahead.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=klJ9B79B2WTLt86s660h-A&heading=279&pitch=5&fov=89",279],
+  ["The old Royal Infirmary","West Derby Infirmary",-18,-242,"Look for the red pillar box on the hospital side and the ironwork in front of the old Royal Infirmary opposite.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=-8P2vmIYm6T5q-SFbgnSCg&heading=278&pitch=2&fov=90",278]
+],
+[
+  ["Elizabeth Street and Sherrington","Elizabeth Street Flight",106.1,-217.8,"From above Pembroke Place, look past the cycle stands to the Research Technology Building. The barrier lanes on the right lead to Sherrington.","Satellite view of the courtyards","https://www.google.com/maps/@?api=1&map_action=map&center=53.407889,-2.964551&zoom=19&basemap=satellite",null],
+  ["Where the road changes name","Crown Street Refuges",137.54,-211.3,"Look across the two pedestrian refuges towards Crown Street. The William Henry Duncan Building stands on the corner beside West Derby Street.","William Henry Duncan Building","https://commons.wikimedia.org/wiki/File:William_Henry_Duncan_Building.jpg",null],
+  ["Between Clatterbridge and the Royal","West Derby service court",161.67,-196.7,"The newer view shows the white units, silver rails and parked vehicles in place of the earlier hoarding.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=RvKkwywS1HzLJeMj5jhEOg&heading=19&pitch=4&fov=94",19],
+  ["The Royal’s front door","West Derby Royal entrance",225.3,-164.31,"The glazed entrance faces the curve of the drop-off, with a pedestrian island between the taxis and West Derby Street.","Royal Liverpool University Hospital","https://www.laingorourke.com/projects-and-sectors/united-kingdom/royal-liverpool-university-hospital/",37],
+  ["The hospital shelter","West Derby hospital shelter",276.5,-152.32,"A silver frame supports a shallow curved roof. The local street diagram hangs on the left, with the timetable in a yellow case on the right.","Compare in Street View","https://www.google.com/maps/@?api=1&map_action=pano&pano=eztdYIi2ZRq7flgDSC26BQ&heading=21&pitch=1&fov=77",21],
+  ["The hospital skyline","West Derby hospital skyline",253,-100,"The model keeps the main hospital in detail. More distant roofs beyond the walking boundary fade into grey.","NHS plans for the former site","https://www.uhliverpool.nhs.uk/about-us/our-stories/former-royal-liverpool-hospital-site-become-major-new-green-space-heart-liverpool",339],
+  ["The junction from above","West Derby approach plan",313.3,-89.34,"Follow the lanes to the cycle box and the stepped path of the pedestrian crossings.","Satellite view of the junction","https://www.google.com/maps/@?api=1&map_action=map&center=53.407528,-2.961479&zoom=20&basemap=satellite",21],
+  ["Kaplan Living","West Derby Kaplan entrance",403,22,"Look for the blue doors beside the square. Search for Kaplan Living · Entrance on the game map to arrive at the shared canopy.","Kaplan Living Liverpool","https://kaplanliving.com/liverpool/kaplan-living-liverpool/",124]
+]
 ];
 const el=id=>document.getElementById(id);
 // The overhead render is 481 m above street level with a square 62° field of view.
 const span=962*Math.tan(31*Math.PI/180);
-const pins=views.map(([title,,x,z],i)=>{
-  const pin=document.createElement('button');
-  pin.className='pin';
-  pin.textContent=i+1;
-  pin.setAttribute('aria-label',(i+1)+' · '+title);
-  pin.title=title;
-  pin.style.left=Math.max(3.5,50+100*(x-201)/span)+'%';
-  pin.style.top=(50+100*(z+150)/span)+'%';
-  if(i===3){pin.style.marginTop='-5.1%';pin.classList.add('flight')}
-  pin.onclick=()=>show(i);
-  el('plan').append(pin);
-  return pin;
-});
-let selected=0;
+let views,pins,selected=0;
+const buttons=[...document.querySelectorAll('.legs button')];
+function choose(leg,index=0){
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===leg)));
+  views=routes[leg];
+  if(pins)for(const pin of pins)pin.remove();
+  pins=views.map(([title,file,x,z,,,,heading],i)=>{
+    const pin=document.createElement('button');
+    pin.className='pin';
+    pin.textContent=i+1;
+    pin.setAttribute('aria-label',(i+1)+' · '+title);
+    pin.title=title;
+    pin.style.left=Math.max(3.5,50+100*(x-201)/span)+'%';
+    pin.style.top=(50+100*(z+150)/span)+'%';
+    if(leg===0&&file==='West Derby laboratories')pin.classList.add('lift');
+    if(file==='Crown Street Refuges')pin.classList.add('refuge');
+    if(heading===null)pin.classList.add('overview');else pin.style.setProperty('--heading',heading+'deg');
+    pin.onclick=()=>show(i);
+    el('plan').append(pin);
+    return pin;
+  });
+  show(index);
+}
+buttons.forEach((button,i)=>button.onclick=()=>choose(i));
 function show(i){
   selected=(i+views.length)%views.length;
   const [title,file,x,z,caption,label,url]=views[selected];
   pins.forEach((pin,j)=>pin.setAttribute('aria-current',j===selected?'true':'false'));
   el('number').textContent=String(selected+1).padStart(2,'0')+' / '+views.length+'   ·   X '+x.toFixed(1)+'   Z '+z.toFixed(1);
+  el('full').setAttribute('aria-label','Open full-size view of '+title);
   el('scene').src=el('full').href=encodeURI(file+'.jpg');
   el('scene').alt=title+' in Liverpool Simulator';
   el('name').textContent=title;
   el('caption').textContent=caption;
   el('reference').textContent=label+' ↗';
   el('reference').href=url;
+  const group=routes.indexOf(views);
+  history.replaceState(null,'','#'+['kaplan','dentistry','sides'][group]+'-'+(selected+1));
 }
 el('prev').onclick=()=>show(selected-1);
 el('next').onclick=()=>show(selected+1);
@@ -145,7 +190,8 @@ document.addEventListener('keydown',e=>{
     if(document.activeElement.classList.contains('pin'))pins[selected].focus();
   }
 });
-show(0);
+const [leg,number]=location.hash.slice(1).split('-');
+choose(Math.max(0,['kaplan','dentistry','sides'].indexOf(leg)),Math.max(0,(Number.parseInt(number,10)||1)-1));
 </script>
 </body>
 </html>

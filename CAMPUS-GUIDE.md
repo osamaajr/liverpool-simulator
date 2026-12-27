@@ -74,17 +74,17 @@ Search **Dental Hospital · Link road** to face the service yard. Follow the row
 
 ### From Pembroke Place to Kaplan
 
-Search **Pembroke Place · eastbound** for the [crossing by Clatterbridge](West%20Derby%20Eastbound.jpg). Turn down **Elizabeth Street** to see [Sherrington courtyard from above](West%20Derby%20Flight.jpg), or head straight past Crown Street onto West Derby Street. The [Royal entrance](West%20Derby%20Royal%20entrance.jpg) is on the left. Press **E** beside either bus shelter seat to sit down.
+Search **Pembroke Place · eastbound** for the [crossing by Clatterbridge](West%20Derby%20Eastbound.jpg). Turn down **Elizabeth Street** to see [the junction from above](Elizabeth%20Street%20Flight.jpg), or head straight past Crown Street onto West Derby Street. The [Royal entrance](West%20Derby%20Royal%20entrance.jpg) is on the left. Press **E** beside either bus shelter seat to sit down.
+
+At **Low Hill**, follow the crossing islands to **Minshull Street · north crossing**. Walk south and turn left into the square for **Kaplan Living · Entrance**. To look back towards Dentistry, search **West Derby Street · westbound**. The grey skyline behind the hospital marks the edge of the playable area.
+
+[Explore the route in pictures](West%20Derby%20Street%20Walk.html) · [Find the map stops and references](WEST-DERBY-STREET.md)
 
 ### Elizabeth Street and the Crown Street fork
 
-Start at **Crown Street · refuges** for the two islands between the William Henry Duncan Building and the cycle peninsula. Walk between the guardrails and follow the buff paving to the campus directory. Search **Elizabeth Street · cycle stands** to start beside the bike racks and green scooters. Press **E** to ride or park one.
+Start at **Crown Street · refuges** for the [two islands](Crown%20Street%20Refuges.jpg) between the William Henry Duncan Building and the [cycle peninsula](Elizabeth%20Street%20Flight.jpg). Walk between the guardrails and follow the buff paving to the campus directory. Search **Elizabeth Street · cycle stands** to start beside the [bike racks and green scooters](Elizabeth%20Street%20Cycles.jpg). Press **E** to ride or park one.
 
-At **Elizabeth Street**, take the pavement past the car park barriers. The glazed curve of the Sherrington lecture theatres is on your right. Continue to the staff court or search **Magnetic Resonance Research Centre** for the covered entrance on your left.
-
-At **Low Hill**, follow the crossing islands to **Grove Street · north crossing**. Walk south and turn left into the square for **Kaplan Living · Entrance**. To look back towards Dentistry, search **West Derby Street · westbound**. The grey skyline behind the hospital marks the edge of the playable area.
-
-[Explore the route in pictures](West%20Derby%20Street%20Walk.html) · [Find the map stops and references](WEST-DERBY-STREET.md)
+At **Elizabeth Street**, take the pavement past the [car park barriers](Elizabeth%20Street%20Gates.jpg). The [glazed curve of the Sherrington lecture theatres](Sherrington%20Elizabeth%20Street.jpg) is on your right. Continue to the [staff court](Sherrington%20Staff%20Court.jpg) or search **Magnetic Resonance Research Centre** for the [covered entrance](Research%20Technology%20MRI.jpg) on your left.
 
 ### From Anson Street to London Road
 
@@ -151,6 +151,12 @@ Press **M**, search **Crown Place** and press **Enter** to face the [tower from 
 Search **Crown Place · Gardens** and follow the [diagonal path](Crown%20Place%20Walk.jpg) towards the clock tower. The Teaching Hub is on your left. Walk up to a stone bench and press **E** to sit, then **E** again to stand. Search **Crown Place · Grove Street** for the [black corner windows](Crown%20Place%20Grove%20Street.jpg) or **Crown Place · Brownlow Hill** for the shops.
 
 The [photo guide](CROWN-PLACE.md) includes aerial views and a look behind the gates of the residents’ courtyards. The lobby and bedrooms are closed to players.
+
+## From Low Hill to Crown Place
+
+Press **M** and search **Low Hill · hospital approach**. Follow the twin lamps downhill to the signals. **Mount Vernon Road** gives you a view along the red sandstone wall. Cross towards the university side and follow Minshull Street past the trees and the laboratories. The diagonal path near the NMR centre takes you towards Brownlow Hill.
+
+For the college entrance, cross towards The Spine and follow the square to **Kaplan Living · Entrance**. For Crown Place, head west on Brownlow Hill past the bus stop and turn right at **Crown Street**.
 
 ## From Grove Street to Kaplan Living
 
@@ -356,6 +362,14 @@ Continue west and turn left between Law and Rendall. Turn right at the flower be
 
 [Explore the 15 viewpoints](Rendall%20Walk.html) · [Photo and map guide](RENDALL.md) · [Flight view](Rendall%20Flight.jpg)
 
+## Cambridge Street and the Maths School
+
+Press **M** and search **Bedford House** to start at the [nine steps on Oxford Street](Bedford%20House%20Steps.jpg). From [above the crossing](Bedford%20House.jpg), look south along the terrace on the west side of Abercromby Square. The glass building to its right is Bedford House.
+
+Choose **Cambridge Street Car Park** to see [the walled gardens and the car park](Cambridge%20Street.jpg). Walk through the gates and follow the driving aisle under Bedford House. Back on Cambridge Street, look across the road for [The Cambridge Hotel and Liverpool University Press](The%20Cambridge.jpg). The red paving beside the Press leads into Back Bedford Street. The [low studio roof and planted courtyard](Gordon%20Stephenson.jpg) on the other side of the lane belong to **Gordon Stephenson Building**.
+
+Follow Back Bedford Street south to the [green glass entrance](Maths%20School%20Entrance.jpg), or search **University of Liverpool Maths School**. To see the other side of the same building, search **Sir Alastair Pilkington · Mulberry Street**. Look for the [bricked-up arch](Maths%20School%20Mulberry.jpg) and the sign pointing back to the entrance. Across the road, **Arts Centre · Mulberry Street** takes you to [the college’s curved windows and raised link](Arts%20Centre%20Link.jpg).
+
 ## Bedford Street South and Mulberry Place
 
 Press **M** and search **Music · Bedford Street South** for the studios at 86–87. Walk south past the end of the parking bays. Go between the black bollards and follow the [diagonal path across the green](Bedford%20Street%20South%20Path.jpg) to Eleanor Rathbone. Search **School of Music** to start at the five steps outside number 82 instead.
@@ -384,7 +398,9 @@ Search **Vine Street** for the [view across Myrtle Street](Vine%20Street%20Corne
 
 Press **M** and search **Chatham Street · Myrtle gate**. For the [view from the junction](Myrtle%20Gate%20Approach.jpg), press **C** while on foot. Walk past the barrier on the Vine Court side. The Teaching Hub is on your left. You can also cross the [car park on the paved path](Myrtle%20Gate%20Campus.jpg) from the break in the trees on Myrtle Street.
 
-For a quieter route, take the tree-lined path between the car park and Eleanor Rathbone. Turn left at the north corner of the building and follow the windows to the [green canopy](Rathbone%20North%20Door.jpg). Search **Rathbone Garden** to start beside the [picnic tables and orange seats](Rathbone%20Study%20Walk.jpg). Press **E** near a seat to sit down, then **E** again to stand. Beyond the garden, Bedford Street South leads past the [School of Music](Bedford%20Music%20Front.jpg).
+From the [gap between the two halves of Vine Court](Myrtle%20Vine%20Court.jpg), walk west past the hire bikes and Chatham Street. Take the [pale path through the car park](Myrtle%20Roxby%20Aerial.jpg) on your right. Cross both aisles and turn left for the [paved court at the foot of Roxby](Roxby%20Court.jpg). Search **Roxby · Table Tennis** to arrive beside the [blue table](Roxby%20Table%20Tennis.jpg). Search **Psychology** to find the Eleanor Rathbone entrance.
+
+For a quieter route, take the [tree-lined path beside Eleanor Rathbone](Rathbone%20East%20Walk.jpg). Turn left at the north corner of the building and follow the windows to the [green canopy](Rathbone%20North%20Door.jpg). Search **Rathbone Garden** to start beside the [picnic tables and orange seats](Rathbone%20Study%20Walk.jpg). Press **E** near a seat to sit down, then **E** again to stand. Beyond the garden, Bedford Street South leads past the [School of Music](Bedford%20Music%20Front.jpg).
 
 On the other side of Myrtle Street, look for [Tesco and the separate drive in front of the shops](Myrtle%20Gate%20Parade.jpg). Follow Chatham Street south a short distance to see the [Georgian terrace](Chatham%20Georgian%20Terrace.jpg). For the [overhead view](Myrtle%20Gate%20Flight.jpg), use flight mode at X 188.8, Y 42.8, Z 586.2 and look southwest.
 
