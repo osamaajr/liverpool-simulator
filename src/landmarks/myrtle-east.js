@@ -1,6 +1,7 @@
 import {line,exterior} from './exterior.js';
 import {campusArt} from './campus-art.js';
-import {eastIds} from './myrtle-plan.js';
+import {vineEstate} from './vine-street.js';
+import {eastIds,groveFlats} from './myrtle-plan.js';
 import {toPts,rng} from '../geom.js';
 
 const pi=Math.PI,cream=0xe1dfd4,grey=0x55545a,stone=0xc6ad90,iron=0x39383a;
@@ -66,7 +67,9 @@ export function myrtleEast(T,data,buildings){
       });
     });
   }
+  vineEstate(T,m,mat,buildings);
   for(const id of eastIds){
+    if(groveFlats.includes(id))continue;
     const b=data.buildings.find(o=>o.id===id);
     const p=toPts(b.rings[0]);
     if(id==='w271431975'){

@@ -67,10 +67,6 @@ export function streetFurniture(T,m,mat,{patch,print,run,stripe}){
   crossing(316.4,625.4,-pi/2-.087,4.84);crossing(314.3,649.4,-pi/2-.087,4.84);
   crossing(607.8,658,-1.336,5.56);
   crossing(-212.3,549.27,-.298,4.98);crossing(-225.9,553,-1.881,5.12);
-  for(const s of [-1,1]){
-    const z=627.03+s*4.31;
-    local(175.1,z,pi/2-.073,()=>print(0,0,1.173,2.68,mat.art.tactile));
-  }
   // Split zebra outside the Arts Centre, with Belisha beacons on the island.
   local(-39.52,602.63,-.303,()=>{
     for(const s of [-1,1]){
@@ -103,10 +99,10 @@ export function streetFurniture(T,m,mat,{patch,print,run,stripe}){
     box(x,h+.086,z-s*.714,.264,.02,.601,white);
     obstacle(x,z,.19,.19,h);
   }
-  for(const x of [-201,-171,-142,-110,-80,-53,-13,11,47,81,108,135,163,199,222,271,299,344,367,393,424,447,471,498,525,560,587]){
+  for(const x of [-201,-171,-142,-110,-80,-53,-13,11,47,76,112,149,166,199,222,271,299,344,367,393,424,447,471,498,525,560,587]){
     const [,z,n,s]=section(x);
-    const side=x>179&&x<312?1:x%3? -1:1;
-    lamp(x,z+side*((side<0?n:s)+.476),side,x>453?6.26:7.46);
+    const side=x>59&&x<179?1:x>179&&x<312?1:x%3? -1:1;
+    lamp(x,z+side*((side<0?n:s)+(x>59&&x<179?.49:.476)),side,x>453?6.26:7.46);
   }
   for(const x of [455.9,594.7])for(const d of [-1.63,0,1.63])bollard(x,section(x)[1]+d);
   bollard(588.1,623.9);
@@ -123,19 +119,6 @@ export function streetFurniture(T,m,mat,{patch,print,run,stripe}){
       box(0,.933,0,1.066,.025,1.072,0x513928);
       for(let i=0;i<6;i++)solid(sphere,.273*Math.cos(i),1.074+.056*(i%3),.269*Math.sin(i),.319,.371,.354,0x89a359,mat.shrub);
       obstacle(0,0,1.176,1.18,1.298);
-    });
-  }
-  // Dark railings along the garden and the campus car park opposite the shops.
-  for(const [a,b] of [[0,25],[31,55],[64,92],[96,113],[116,152],[157,169],[255,284],[287,305]]){
-    const s=a>250?1:-1;
-    const edge=x=>[x,section(x)[1]+s*(s>0?7.85:7.49)];
-    run(edge(a),edge(b),w=>{
-      box(0,.287,0,w,.562,.34,0x955140,mat.brick);
-      box(0,.594,0,w+.04,.098,.417,0xb49883);
-      const n=Math.ceil(w/.168);
-      for(let i=0;i<=n;i++)box((i/n-.5)*w,1.02,0,.022,.9,.025,dark);
-      for(const y of [.7,1.362])box(0,y,0,w,.038,.054,dark);
-      obstacle(0,0,w,.39,1.43);
     });
   }
   // Low guardrails beside the zebra. Leave both tactile ramps clear.

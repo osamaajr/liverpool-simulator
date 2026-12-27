@@ -1,6 +1,7 @@
 import {exterior,line} from './exterior.js';
 import {surfaces} from './surfaces.js';
 import {westArt} from './myrtle-west-art.js';
+import {mulberryCorners} from './myrtle-mulberry.js';
 import {toPts,rng} from '../geom.js';
 
 const white=0xeee8db,black=0x212228,metal=0x52535a,silver=0x999894,blue=0x54677a;
@@ -29,8 +30,9 @@ export function myrtleWest(T,data,buildings){
       m.slab(pts.slice(15,21),10.18,.2,silver);
       const cut=line(pts[20],pts[15]);
       local(...pts[20],cut.angle,()=>box(cut.len/2,13.89,0,cut.len,7.95,.211,colors[id],brick));
-    }else m.slab(pts,h,.2,slate);
+    }else if(id!==7)m.slab(pts,h,.2,slate);
     for(let i=0;i<pts.length;i++){
+      if(id===7&&i!==pts.length-1)continue; // Studio wings and courtyard in college-return.
       const p=pts[(i+1)%pts.length],e=line(p,pts[i]),w=e.len;
       local(...p,e.angle,()=>{
         const H=id===0&&i>=15&&i<=19?10.18:h;
@@ -42,6 +44,7 @@ export function myrtleWest(T,data,buildings){
     }
     finish('Myrtle Street · '+names[id]);
   }
+  mulberryCorners(T,data,m,mat);
   return m.root;
 
   function window(x,y,w,h,t=0,trim=black,z=.071){
@@ -459,13 +462,6 @@ export function myrtleWest(T,data,buildings){
   }
 
   function college(i,w,H){
-    if(i!==4){
-      if(w>20)for(let j=0;j<Math.floor(w/18);j++){
-        const u=(j+.5)*w/Math.floor(w/18);
-        for(let k=-2;k<=2;k++)window(u+k*1.892,9.875,1.754,2.317,0,metal);
-      }
-      return;
-    }
     // Recessed entrance arcade beneath the brick auditorium. A separate
     // glazed storey sits in shadow just behind the projecting roof.
     const start=11.211,end=w-5.46,c=(start+end)/2;

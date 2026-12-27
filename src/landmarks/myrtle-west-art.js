@@ -5,7 +5,8 @@ import {rng} from '../geom.js';
 // One sheet for the Myrtle Street conservation area. The shop glass has
 // a separate, weaker reflection so that the displays remain visible.
 export function westArt(T){
-  const s=atlas(T),{a,tile,art,rect,word,decals}=s,r=rng(3751);
+  // Last strip of the atlas is reserved for the Bedford/Mulberry corners.
+  const s=atlas(T,12),{a,tile,art,rect,word,decals}=s,r=rng(3751);
   reflectPanes(decals,[[0,0,2048,415],[0,419,2048,455,.64]],.35,1.78);
   art.sashes=Array.from({length:12},(_,j)=>tile(j*170,0,166,413,(w,h)=>{
     const g=a.createLinearGradient(0,0,0,h);
@@ -110,6 +111,49 @@ export function westArt(T){
   });
   art.college=tile(992,1394,1048,100,(w,h)=>{
     text('THE  CITY  OF  LIVERPOOL  COLLEGE',w/2,50,78,w-23,'#342e29');
+  });
+  art.market=tile(3,1937,590,106,(w,h)=>{
+    rect(0,0,w,h,'#153d40');
+    rect(5,4,w-10,4,'#d2ae70');rect(5,h-8,w-10,4,'#d2ae70');
+    text("DANNY’S",149,55,59,261,cream,'bold @px Georgia');
+    text('MINI MARKET',429,55,42,269,cream);
+  });
+  art.barber=tile(598,1937,410,106,(w,h)=>{
+    rect(0,0,w,h,'#18191b');text('NEW LOOK',205,39,58,380,cream,'bold @px Georgia');
+    text('B A R B E R   S H O P',205,83,25,342,'#e6c18c');
+  });
+  for(const [i,words] of [['MYRTLE','STREET'],['BEDFORD STREET','SOUTH'],['BACK MULBERRY','STREET']].entries()){
+    art['road'+i]=tile(1013+i*193,1937,187,106,(w,h)=>{
+      rect(0,0,w,h,'#6e655d');rect(4,4,w-8,h-8,'#e8deca');
+      words.forEach((s,j)=>text(s,w/2,34+42*j,40,w-12,'#383336','bold @px Georgia'));
+    });
+  }
+  art.district=tile(1592,1937,452,106,(w,h)=>{
+    const navy='#142545',white='#f8f6eb';
+    rect(0,0,w,h,navy);
+    rect(217,0,w-217,h,white);
+    text('DISTRICT 9',108,54,39,191,white);
+    text('COMING SOON',334,54,32,207,navy);
+    for(let x=6;x<w;x+=44)for(const y of [5,h-5]){
+      a.beginPath();a.arc(x,y,2,0,2*Math.PI);a.fillStyle='#959da8';a.fill();
+    }
+  });
+  art.menu=tile(4,1332,115,163,(w,h)=>{
+    rect(0,0,w,h,'#792527');text('MENU',57,20,21,94,cream,'bold @px Georgia');
+    for(let j=0;j<11;j++){
+      rect(11,41+9*j,33+r()*41,3,cream);rect(89,41+9*j,15,3,cream);
+    }
+  });
+  art.open=tile(123,1332,112,56,(w,h)=>{
+    rect(0,0,w,h,'#291c23');a.shadowBlur=5;a.shadowColor='#ff3531';
+    text('OPEN',w/2,h/2,37,99,'#ff705b','@px Arial');
+  });
+  art.pole=tile(124,1394,110,102,(w,h)=>{
+    rect(0,0,w,h,'#eee8dd');
+    for(let j=-3;j<6;j++){
+      a.beginPath();a.moveTo(0,j*24);a.lineTo(w,j*24-39);
+      a.strokeStyle=j%2?'#2f5374':'#c04132';a.lineWidth=11;a.stroke();
+    }
   });
   return s;
 }

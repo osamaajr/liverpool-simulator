@@ -1,22 +1,23 @@
+import {vineVerge} from './vine-street.js';
 import {exterior,line} from './exterior.js';
 import {crossingArt} from './crossing-art.js';
 import {rng} from '../geom.js';
-import {west,main,walk,section,receptionPaving,paradeZ,bayRows,bayWidth,paradeTrees,myrtleTrees,crown,spur} from './myrtle-plan.js';
+import {west,main,walk,section,receptionPaving,paradeZ,kerbRow,myrtleTrees,crown,spur} from './myrtle-plan.js';
 import {streetFurniture} from './myrtle-furniture.js';
 
 const white=0xece8da,kerb=0xb3afa6,yellow=0xeabe46,tar=0xe1e0df,pi=Math.PI;
 const rect=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]];
-function setts(T,mat){
+export function setts(T,mat,grey=false){
   // 2:1 herringbone, period four. Draw through both edges of the repeat.
   const g=mat.canvas(512,512),r=rng(615);
-  g.fillStyle='#6c605e';g.fillRect(0,0,512,512);
+  g.fillStyle=grey?'#605e57':'#6c605e';g.fillRect(0,0,512,512);
   for(let i=-1;i<16;i++)for(let j=-1;j<16;j++){
     const k=(i-j+16)%4;
     if(k!==0&&k!==3)continue;
-    g.fillStyle='hsl('+(7+r()*9)+',29%,'+(44+r()*15)+'%)';
+    g.fillStyle=grey?'hsl(37,5%,'+(59+r()*12)+'%)':'hsl('+(7+r()*9)+',29%,'+(44+r()*15)+'%)';
     g.fillRect(32*i+1,32*j+1,k===0?62:30,k===0?30:62);
   }
-  const map=mat.texture(g);map.repeat.setScalar(.61);map.rotation=pi/4;
+  const map=mat.texture(g);map.repeat.setScalar(.61);map.rotation=grey?-.059:pi/4;
   const material=new T.MeshLambertMaterial({map,vertexColors:true});
   material.userData.uv=true;
   return material;
@@ -44,12 +45,13 @@ export function myrtleStreet(T,data,buildings){
   // removes the corresponding length of kerb and double yellow lines.
   const links=[[-223.6,0,5.4,44,-.32],[-158.7,-1,3.4,32,-.32],[-120.4,1,3.38,51,-.347],
     [-78.6,-1,2.3,43,-.31],[-7.9,-1,2.85,37,-.085],[16.9,1,1.94,51,-.073],
-    [60.3,1,3.42,66,-.084],[180.1,0,3.49,54,-.09],[248.3,1,3,47,-.084],
+    [60.3,1,3.42,136,-.084],[180.1,0,3.49,54,-.09],[248.3,1,3,47,-.084],
     [315.4,0,4.84,63,-.087],[374.7,-1,3.4,42,-.105]];
   const gaps=(s,x)=>links.some(([u,v,r])=>(!v||v===s)&&Math.abs(x-u)<r+2.65);
   function band(r){
     const path=r===walk;
     const cuts=new Set(r.map(p=>p[0]));
+    if(r===main)for(const x of [71.27,165.03])cuts.add(x);
     const start=r[0][0],end=r.at(-1)[0];
     for(const [x,,w] of links)for(const a of [x-w-2.65,x+w+2.65])if(a>start&&a<end)cuts.add(a);
     const nodes=[...cuts].sort((a,b)=>a-b).map(x=>section(x,r));
@@ -59,13 +61,14 @@ export function myrtleStreet(T,data,buildings){
       patch([pt(a,-1),pt(b,-1),pt(b,1),pt(a,1)],.022,path?red:asphalt,path?0xf1e6df:tar);
       for(const s of [-1,1]){
         const A=pt(a,s),B=pt(b,s);
-        patch([A,B,pt(b,s,true),pt(a,s,true)],.042,flags,x>180&&x<312?0xfff9f2:0xdadada);
+        const blacktop=x>0&&x<175&&(s<0||x>60)||s>0&&x>=248.3&&x<315.4;
+        patch([A,B,pt(b,s,true),pt(a,s,true)],.042,blacktop?asphalt:flags,blacktop?0xfffdf9:x>180&&x<312?0xfff9f2:0xdadada);
         if(gaps(s,x)||x< -230||x>598||x>447&&x<458||x> -34&&x< -20)continue;
         run(A,B,w=>{
           box(0,.033,s*.07,w+.005,.04,.146,kerb);
           box(0,.023,-s*.117,w,.006,.224,0x555353);
           if(w>6&&!path)print(-w*.35,-s*.254,.315,.44,mat.art.drain,.029);
-          if(path||x>351||x> -55&&x< -32||s<0&&(x>194&&x<210||x>257&&x<290)||s>0&&x>21&&x<48)return;
+          if(path||x>351||x> -55&&x< -32||s<0&&(x>194&&x<210||x>257&&x<290)||s>0&&(x>21&&x<48||x>71.27&&x<165.03))return;
           for(const off of [.28,.46])box(0,.03,-s*off,w+.015,.004,.091,yellow);
         });
       }
@@ -78,7 +81,11 @@ export function myrtleStreet(T,data,buildings){
       }
     }
     if(r===main){
-      for(const [a,b] of [[-18,-12],[-3,13],[21,55],[66,174],[186,300],[330,345],[355,369],[381,442]])dashed(a,b,2.1,5.55,0);
+      for(const [a,b] of [[-18,-12],[-3,13],[21,55],[186,300],[330,345],[355,369],[381,442]])dashed(a,b,2.1,5.55,0);
+      dashed(66,174,2.1,5.55,-1.46);
+      dashed(kerbRow[0]-2.93,kerbRow.at(-1)+2.93,.57,1.21,1.53,.086);
+      for(const x of [kerbRow[0]-2.93,kerbRow.at(-1)+2.93])
+        for(const v of [1.53,2.64])stripe([x,section(x)[1]+v],[x-.052,section(x)[1]+v+.64],.093);
       for(const [a,b,s] of [[21,48,3.28],[194.2,210,-3.52],[257.3,289.7,-3.52]])dashed(a,b,.56,1.18,s,.084);
       for(const [a,b] of [[185.8,243.8],[253.7,301],[328.5,349.4]])dashed(a,b,1.05,2.97,2.33,.085);
       for(const x of [203,238,272,297,341])local(x,section(x)[1]+3.01,-.068,cycle);
@@ -98,26 +105,36 @@ export function myrtleStreet(T,data,buildings){
   function branch([x,s,w,len,k]){
     const z=section(x)[1],slope=x< -30?.307:.072;
     for(const d of s?[s]:[-1,1]){
-      const end=x===180.1&&d<0?15:len;
+      const end=len;
       const point=(a,b)=>[x+a+k*b*d,z+d*b+a*slope];
-      const roadEdge=x===315.4?3.35:x< -30?4.48:2.85;
+      const roadEdge=x===248.3?3.94:x===315.4?3.35:x< -30?4.48:2.85;
       // The skew of Hope Street carries the far corners across the main
       // kerb line. Fill the whole bell mouth through to the centre line.
       patch([point(-w-2.32,roadEdge),point(w+2.32,roadEdge),point(w,0),point(-w,0)],.044,asphalt,tar);
       for(const i of [-1,1]){
         const edge=[[w+2.32,roadEdge],[w+.78,roadEdge+1.1],[w+.14,roadEdge+2.1],[w,roadEdge+3.5],[w,end]].map(([a,b])=>point(a*i,b));
-        patch([...edge,point((w+2.46)*i,end),point((w+2.46)*i,roadEdge)],.038);
+        patch([...edge,point((w+2.46)*i,end),point((w+2.46)*i,roadEdge)],x===248.3?.043:.038,x===248.3?asphalt:flags);
         patch([point(0,roadEdge),...edge,point(0,end)],.047,asphalt,tar);
-        for(let j=1;j<edge.length;j++)stripe(edge[j-1],edge[j],.136,kerb,.05);
+        // Bedford has three lane mouths, and no painted centre line.
+        // Split its kerb and markings at each side road.
+        const bedford=x===60.3;
+        const runs=!bedford?[[roadEdge+3.5,end]]:i<0?[[6.35,24.97],[30.1,end]]:
+          [[6.35,10.3],[16.8,59.63],[67.33,end]];
+        for(let j=1;j<edge.length-1;j++)stripe(edge[j-1],edge[j],.136,kerb,.05);
+        for(const [a,b] of runs){
+          stripe(point(w*i,a),point(w*i,b),.136,kerb,.05);
+          if(bedford&&i<0&&a>30)continue;
+          for(const off of [.27,.45])stripe(point((w-off)*i,a),point((w-off)*i,b),.084,yellow,.051);
+        }
         if(i===1&&x!==315.4)for(let p=-w+.4;p<w-.1;p+=.94)
           stripe(point(p,roadEdge+1.03),point(p+.57,roadEdge+1.03),.137,white,.051);
-        for(const off of [.27,.45])stripe(point((w-off)*i,roadEdge+3.5),point((w-off)*i,end),.084,yellow,.051);
+
       }
-      if(w>2.6)for(let u=w+2.4;u<end-1;u+=5.2)stripe(point(0,u),point(0,u+2.25),.115,white,.051);
+      if(w>2.6&&x!==60.3&&x!==248.3)for(let u=w+2.4;u<end-1;u+=5.2)stripe(point(0,u),point(0,u+2.25),.115,white,.051);
     }
   }
   band(west);band(main);band(walk);
-  for(const l of links)branch(l);
+  for(const l of links)if(l[0]!==180.1)branch(l); // See myrtle-returns for Chatham Street.
   patch([[-221,550],[-202,557],[-219,588],[-234,585]],.035,flags,0xdadada);
   patch([[-44,598],[-36,587],[-20,595],[-14,608],[-31,599.4]],.034,flags,0xdadada);
   patch([[-70,604],[-41,612],[-30,622],[-38,647],[-63,645]],.034,flags,0xdadada);
@@ -159,24 +176,13 @@ export function myrtleStreet(T,data,buildings){
     });
   }
   for(let i=1;i<spur.length;i++)strip(spur[i-1],spur[i],3.35,.045,red,0xebdcda);
-  // Myrtle Parade has a second one-way drive behind the planted median.
+  // Main forecourt paving stops behind the continuous street footway.
   const lane=(x,k)=>[x,paradeZ(x)+k];
-  patch([lane(57,-3.5),lane(181,-3.5),[177,650.5],[102,651.1],[64,649.2]],.039,flags,0xfaf2e8);
-  patch([lane(59,-2.37),lane(179,-2.37),lane(179,2.34),lane(59,2.34)],.048,asphalt,0xc6c2bf);
-  for(const [x,n] of bayRows){
-    const X=x+n*bayWidth;
-    patch([lane(x,2.34),lane(X,2.34),lane(X,7.42),lane(x,7.42)],.044,asphalt,0xd6d4d0);
-    for(let i=0;i<=n;i++){
-      const a=x+i*bayWidth;
-      stripe(lane(a,2.34),lane(a-.282,7.42),.085,white,.05);
-    }
-    stripe(lane(x-.282,7.42),lane(X-.282,7.42),.093,white,.05);
-  }
-  for(const [x,z] of paradeTrees){
-    local(x,z,-.071,()=>{
-      box(0,.044,0,3.8,.04,1.36,0x665140);
-      for(const s of [-1,1])box(0,.067,s*.71,3.96,.097,.09,kerb);
-    });
+  patch([lane(63,-6),lane(175,-6),[175,650.5],[102,651.1],[64,649.2]],.041,flags,0xe2ded8);
+  for(const x of [64.49,175.22]){
+    const z=section(x)[1];
+    for(const s of [-1,1])local(x,z+s*(s>0?4.31:section(x)[2]+.66),-.072,()=>
+      print(0,0,1.53,1.03,mat.art.tactile,.071));
   }
   // Carry the entrance apron back under the recessed glazed drum.
   patch(receptionPaving,.037,flags,0xfff9f2);
@@ -191,6 +197,7 @@ export function myrtleStreet(T,data,buildings){
     });
   }
   finish('Myrtle Street · carriageway, access lanes and pavements',330);
+  vineVerge(T,m,mat,patch);
   streetFurniture(T,m,mat,{patch,print,run,stripe});
   return m.root;
 }
