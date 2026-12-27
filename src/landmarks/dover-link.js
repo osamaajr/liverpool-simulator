@@ -1,7 +1,7 @@
 import {surface} from '../garden.js';
 import {line} from './exterior.js';
 import {northKerb,southKerb,eastKerb,junction,walkNorth,walkSouth,path,
-  gardenCorner,frontage,farFront} from './dover-link-plan.js';
+  gardenCorner,frontage} from './dover-link-plan.js';
 
 const black=0x252c2e,grey=0x58636b,white=0xede9dc;
 export function doverLink(m,p,{place,span,hedge}){
@@ -19,7 +19,7 @@ export function doverLink(m,p,{place,span,hedge}){
   fill([[-176,-153.4],[-171.38,-153],[-175.85,-106.3],[-159.78,-104.81],
     [-154.04,-104.46],[-152.2,-94.2],[-176.85,-94.41],[-179.68,-98.39]],stone,.027,0xdeddd8);
   fill([[-177.58,-100.71],[-171.45,-99.84],[-164.75,-39.99],[-171.21,-40.62]],setts,.028,0xd8cfbd);
-  for(const ring of [frontage,farFront,gardenCorner])fill(ring,turf,.034,0xd2d5ab);
+  for(const ring of [frontage,gardenCorner])fill(ring,turf,.034,0xd2d5ab);
   // The annexe's short ramp lands on a brick apron. The two planted
   // returns leave a clear way out to the path beside the gates.
   fill([[-175.97,-106.5],[-159.94,-105],[-160.1,-102.54],[-176.17,-103.52]],pavers,.036);
@@ -74,9 +74,10 @@ export function doverLink(m,p,{place,span,hedge}){
     });
   }
   const [corner,end,,,A,B]=frontage;
-  for(const [a,b] of [[corner,end],[B,corner],[A,B],[farFront[0],farFront[1]],[farFront[0],farFront[3]]])fence(a,b);
-  for(const [a,b] of [[[-199.62,-109.53],[-208.28,-172.17]],[[-199.58,-109.33],[-198.3,-101.18]],
-    [[-197.38,-100.41],[-184.66,-101.86]],[[-209.53,-181.07],[-212.05,-198.19]],
+  for(const [a,b] of [[corner,end],[B,corner],[A,B]])fence(a,b);
+  // The rail tapers into the wall towards reception, where only a footway fits.
+  for(const [a,b] of [[[-199.62,-109.53],[-205.69,-152.72]],[[-199.58,-109.33],[-198.3,-101.18]],
+    [[-197.38,-100.41],[-184.66,-101.86]],
     [[-175.58,-102.67],[-169.81,-102.27]],[[-166.35,-102.34],[-162.64,-103.58]]])hedge(a,b,.69,.761);
   // The tree and small service enclosure opposite the common room.
   const [a,b,c,d,e,f]=gardenCorner;

@@ -212,7 +212,7 @@ export const more=[
  ['Chadwick Lecture Theatres',207.15,165.24,1.481,.077,'east entrance bridge Rotblat Barkla'],['Oliver Lodge Building',...at(2.55,passage.door),axis.angle-pi/2,.046,'Department of Physics 208 Oliver Lodge Laboratory'],
  ['Roxby Building',132,516,3.13,.2,'Geography'],
  ['Veterinary School',-179,-16,.16,.17],['Derby Building',...brownlow(-51,1.3),1.86,.26],
- ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-211,-176.79,-1.428,.13,'Block A reception 15 Great Newton Street'],
+ ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-209.73,-176.94,-1.428,.13,'Block A reception 15 Great Newton Street'],
  ['Pembroke Street · Dover link',-181.63,-99.63,-1.63,.12,'Dover Court laboratories Hartley Great Newton Street'],
  ['School of the Arts',185,363,1.09,.18],['Bedford Street South',83,401,1.55,.21],
  ['South terrace',191,448,1.94,.14,'Archive Studies Abercromby Square'],
