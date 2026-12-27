@@ -1,3 +1,6 @@
+import {rossStop} from './ross-stop.js';
+import {researchPlaza} from './research-plaza.js';
+import {researchCourt} from './research-court.js';
 import {line,exterior} from './exterior.js';
 import {lifeArt} from './life-art.js';
 import {lab,lifeDoor,roof,northHall,southHall,westLink,landing} from './life-plan.js';
@@ -214,6 +217,9 @@ export function lifeSciences(T,buildings){
   contact(0,y+.013,0,4.63,2.24);
   finish('Life Sciences · Crown Street entrance');
   biosciences(T,buildings,kit);
+  researchCourt(T,buildings,kit);
   crownCourt(T,buildings,kit);
+  researchPlaza(T,buildings,kit);
+  rossStop(T,kit,buildings.heightAt);
   return root;
 }

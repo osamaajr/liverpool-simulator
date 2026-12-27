@@ -1,3 +1,5 @@
+import {forecourt} from './research-plan.js';
+export {formA} from './research-plan.js';
 import {edge,gates,loading,itEntry,parkingEntry,crownSides,kerb} from './crown-plan.js';
 import {inside} from '../geom.js';
 import {line} from './exterior.js';
@@ -21,6 +23,12 @@ export const lifeRings=[lifeOutline,lightwell].map(r=>r.flatMap(p=>lab.xy(...p))
 
 export const lifeApproach=[...lifeDoor.xy(0,8.63),lifeDoor.angle,.139];
 export const bioApproach=[...bioDoor.xy(3.31,9.24),bioDoor.angle+.33,.15];
+// Door frames are oriented from left to right as seen from the plaza.
+// The Ross lobby follows the angled, single-storey part of way 250004872.
+export const rossDoor=line([237.25,-133.6],[237.8,-128.2]);
+export const duncanDoor=line([217.18,-148.74],[216.3,-161.8]);
+export const rossApproach=[...rossDoor.xy(0,7.4),rossDoor.angle,.15];
+export const duncanApproach=[...duncanDoor.xy(0,8.6),duncanDoor.angle,.16];
 export const landing=.164;
 export function lifeLevel(x,z){
   if(x<248||x>260||z< -66||z> -55)return;
@@ -34,7 +42,7 @@ export const approachHeight=d=>landing-.12*Math.min(1,Math.max(0,(d-2.25)/3.4));
 // Reuse the exact footway edges for the court and the service yards.
 // The vehicle strips continue across the flags to the lowered kerbs.
 export const court=[...edge(-11,54,1,2.75),[246,-44],[254,-57],[312,-52],[318,-75],
-  [301,-100],[240,-107],[239,-138],[228,-117],[210,-101],[204,-104]];
+  [301,-100],[243,-110],[242,-150],[235,-152.7],[215.3,-161],[215.3,-132.3],[227.9,-114.3],[220,-109],[212.9,-97],[205,-108],[204,-104]];
 const [north,south]=gates;
 export const entranceLane=[
   ...edge(north.a,north.b),[214.32,-80.99],[218.62,-80.1],[228.61,-77.69],[230.52,-76.9],
@@ -62,8 +70,8 @@ export const lawn=[[273,-94.93],[284.5,-93.58],[294.23,-86.7],[294.84,-85.36],[2
 export const groveMedian=[[352,22],[363,-116],[386,-107],[375,22]];
 // One envelope avoids the even-odd holes where a drive crosses a pavement.
 const street=[...edge(-14,125,1,3.36),...edge(125,-14,-1,3.36)];
-const managedAreas=[court,service,itDrive,groveMedian,street,parkingLane,westPath];
-export const inCrown=(x,z)=>x>185&&x<390&&z> -140&&z<25&&managedAreas.some(r=>inside([r],x,z));
+const managedAreas=[forecourt,court,service,itDrive,groveMedian,street,parkingLane,westPath];
+export const inCrown=(x,z)=>x>185&&x<390&&z> -171&&z<25&&managedAreas.some(r=>inside([r],x,z));
 export const treeRow=[4.45,10.34,16.53,22.76,28.88,35.33,41.42,47.61];
 export const crownTrees=[
   ...treeRow.map((x,i)=>[...lab.xy(x,-5.02),0,1.07+.13*Math.cos(5*i),1.55+.19*Math.sin(4*i)]),

@@ -1,3 +1,4 @@
+import {plazaStop,approachMap} from './landmarks/research-plan.js';
 import {difMap} from './landmarks/dif-plan.js';
 import {hartMap,route as cryptWalk} from './landmarks/hart-plan.js';
 import {at as brownlow,brownlowMap} from './landmarks/brownlow-street-plan.js';
@@ -33,7 +34,7 @@ import {hubWest,hubEast,hubDoors} from './landmarks/hub-502.js';
 import {hillFront,sections,busStops,shelterWidth} from './landmarks/brownlow-plan.js';
 import {crownLawns,crownPaths} from './landmarks/crown-garden-plan.js';
 import {crownLane} from './landmarks/crown-plan.js';
-import {lifeApproach,bioApproach,crownPaving,lawn as lifeLawn,approaches} from './landmarks/life-plan.js';
+import {lifeApproach,bioApproach,duncanApproach,rossApproach,crownPaving,lawn as lifeLawn,approaches} from './landmarks/life-plan.js';
 import {gymPads} from './landmarks/calisthenics.js';
 const pi=Math.PI;
 export const stops=[
@@ -218,9 +219,10 @@ export const more=[
  ['School of the Arts',185,363,1.09,.18],['Bedford Street South',83,401,1.55,.21],
  ['South terrace',191,448,1.94,.14,'Archive Studies Abercromby Square'],
  ['Central Teaching Labs',220,173,-1.28,.11],['Brodie Tower',-65.35,-13.7,.63,.28,'233 Brodie Building School of Engineering engineers'],
- ['Ronald Ross Building',219,-118,-1.67,.17],['Biosciences Building',...bioApproach,'Bio Sciences 216 Crown Street'],
+ plazaStop,
+ ['Ronald Ross Building',...rossApproach,'8 West Derby Street'],['Biosciences Building',...bioApproach,'Bio Sciences 216 Crown Street'],
  ['Crown Street',213.96,-81.24,-1.99,.145,'Life Sciences lecture theatres Car Park 18'],
- ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',20.06,-5.63,4.57,.25],
+ ['William Henry Duncan Building',...duncanApproach,'6 West Derby Street'],['Ashton Building',20.06,-5.63,4.57,.25],
  ['Red Between',12.32,-22.88,-.072,-.044,'sculpture George Holt Building'],
  ['Ashton Arch',30.7,-28.92,-1.476,.14,'George Holt Ashton Street'],
  ['Thompson Yates & Johnston',-6,-13,.315,.2,'Thompson Yates & Johnstone'],
@@ -295,6 +297,7 @@ function plan(data){
   for(const ring of crownLawns)polygon({rings:[ring.flat()]},'#88ad83');
   for(const area of crownPaving)polygon(area,'#fffdf1');
   for(const strip of [crownLane,...approaches])polygon({rings:[strip.flat()]},'#fffffb');
+  for(const [ring,col] of approachMap)polygon({rings:[ring.flat()]},col);
   polygon({rings:[lifeLawn.flat()]},'#88ad83');
   polygon({rings:[villageSquare.flat()]},'#fffdf1');
   polygon({rings:[smithLawn.flat()]},'#88ad83');

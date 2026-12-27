@@ -648,44 +648,6 @@ export default function north(T,data,buildings){
   digitalFacility(T,{main,sides,edge,basis,box,wall,light,pane,sign,shaft,blocker,finish,width:()=>W,pad:()=>pad});
 
 
-  // Modern research buildings. Their pale curtain walls use alternating
-  // widths of glass, aluminium and shadowed vertical reveals.
-  function research(id,title,height,i,entranceX,theme){
-    main(id,height,0xc0c4c1,false,{i,x:entranceX,w:5.4,k:4.12});
-    const levels=Math.round(height/4.29),pitch=height/levels;
-    sides(j=>{
-      const count=Math.max(1,Math.round(W/2.58)),step=W/count;
-      for(let r=0;r<levels;r++){
-        const y=(r+.5)*pitch;
-        if(r)band(r*pitch,.079,.28,steel);
-        for(let k=0;k<count;k++){
-          const x=step*(k+.5);
-          if(!r&&avoids(j,x,step))continue;
-          const glazed=(r+k+j)%5!==0;
-          line(x,y,.068,step-.029,pitch-.05,[0xb1b7b7,0xdddcd6,0xe2e6e5,0xc0c5cb][(k+j)%4]);
-          if(glazed)light(x+.12,y,.107,step*.61,pitch-.14,8,0xddeff6);
-          if(k%3===0)box(x-step*.48,y,.14,.09,pitch,.21,0xe4e4df);
-        }
-      }
-      if(W>11){
-        box(W/2,H+1.29,-1.36,W-.2,2.55,1.59,0x999d9c);
-        for(let n=0;n<8;n++)box(W/2,H+.14+n*.29,-.51,W-.2,.129,.14,0x686f74);
-      }
-      band(height,.21,.29,steel);
-      groundBand(j,.23,.46,.25,0x555c60);
-    });
-    entrance(title,0xbabbb4,blue,1);
-    if(theme==='duncan'){
-      // The twin blades at the pedestrian approach from West Derby Street.
-      basis.identity();
-      for(const s of [-1,1]){
-        box(232+s*.27,6.4,-124,.28,13.27,.61,s>0?steel:tin,'color',0,.23*s);
-      }
-    }
-    finish(id);
-  }
-  research('w420089761','William Henry Duncan Building',21,0,10,'duncan');
-  research('w250004872','Ronald Ross Building',21,1,12,'ross');
   group.add(lifeSciences(T,buildings));
 
   // Royal Liverpool University Hospital, West Derby Street. Pale stone at
