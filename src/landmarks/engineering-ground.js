@@ -80,11 +80,12 @@ export function engineeringGroundworks(T,buildings,m,materials){
     box(x,.051,z,.47,.019,.35,ink);
     for(let j=-2;j<=2;j++)box(x,.063,z+j*.067,.435,.017,.022,steel);
   }
-  // Paving at both ends of the approach meets the car park and the white
-  // side screens beneath the overhang, without a pointed sliver of grass.
-  fill([[-78.5,-22.58],[-73.41,-23.01],[-75.1,-29.44],[-74.46,-35.06],[-74.98,-39.88],[-78.8,-40.22]],flags,.069,0xb7b3ad);
-  strip([-73.59,-24.29],[-74.63,-30.47],.18,setts,.074);
-  strip([-74.63,-30.47],[-73.71,-35.67],.18,setts,.074);
+  // Buff forecourt flares south around the curved Whelan boundary.
+  const bend=[[-73.32,-23.2],[-73.83,-24.97],[-74.3,-27.59],[-74.48,-30.37],
+    [-73.47,-34.26],[-73.79,-38.54]];
+  fill([[-78.49,-22.58],[-76.73,-20.99],[-74.13,-21.23],...bend,
+    [-76.96,-39.13]],flags,.069,0xffe6bf,-.086);
+  for(let i=1;i<bend.length;i++)strip(bend[i-1],bend[i],.23,setts,.074);
   finish('Engineering · lanes, footways and marked bays');
   function rail(a,b,h){
     const e=line(a,b),n=Math.ceil(e.len/.137);
@@ -102,7 +103,6 @@ export function engineeringGroundworks(T,buildings,m,materials){
   // Rear service enclosures sit below the sill of the first tower floor.
   // Leave a continuous lane between the fence and the Whelan return.
   fill([[-95.03,-49.72],[-78.59,-48.34],[-77.97,-57.06],[-94.32,-58.37]],setts,.051,0xc4c2bd);
-  for(let i=0;i<3;i++)bay(line([-94.66+5.24*i,-49.95+.44*i],[-89.5+5.24*i,-49.51+.44*i]),5.13,2.74,white);
   local(-86.05,-54.24,-.084,()=>{
     box(0,1.53,0,9.97,3.06,4.64,0x775043,materials.brick);
     obstacle(0,0,9.97,4.64,3.14);

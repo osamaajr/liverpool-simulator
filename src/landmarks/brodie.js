@@ -1,4 +1,4 @@
-import {entryCentre,brodieEast} from './engineering-plan.js';
+import {entryCentre,brodieEast,canopyReach} from './engineering-plan.js';
 // Brodie Tower, viewed from the Quadrangle. The end wall has individual
 // projecting cast letters and four interlocked devices, including the
 // deliberate REN / NIE line break in John Rennie's name.
@@ -95,17 +95,20 @@ export function brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,li
   }
   blocker(c,-3.21,5,.26);
   box(c,.023,-1.35,4.9,.046,3.8,0x625f59);
-  blocker(c,1.84,15.26,5.07,3.98,3.46);
+  // The entrance roof belongs to the podium only. Keep the
+  // Whelan railings and the lane beyond the drip edge open to the sky.
+  const roofDepth=canopyReach+.68,mid=canopyReach-roofDepth/2,pier=canopyReach-.34;
+  blocker(c,mid,15.26,roofDepth,3.98,3.46);
   blocker(c,-1.65,5,3.3,h,3.4);
-  box(c,3.67,1.84,15.1,.39,4.96,charcoal);
-  box(c,3.91,1.84,15.26,.128,5.07,0x898985);
-  box(c,3.68,4.35,15.19,.41,.14,pale);
+  box(c,3.67,mid,15.1,.39,roofDepth-.11,charcoal);
+  box(c,3.91,mid,15.26,.128,roofDepth,0x898985);
+  box(c,3.68,canopyReach-.07,15.19,.41,.14,pale);
   for(const dx of [-6.99,6.99]){
-    box(c+dx,1.75,3.85,.27,3.5,.32,stone);
-    blocker(c+dx,3.85,.27,.32,3.5);
-    box(c+dx,3.69,1.97,1.21,.4,5,pale);
+    box(c+dx,1.75,pier,.27,3.5,.32,stone);
+    blocker(c+dx,pier,.27,.32,3.5);
+    box(c+dx,3.69,mid,1.21,.4,roofDepth,pale);
   }
-  for(let j=-2;j<=2;j++)box(c+2.72*j,3.462,2.05,1.14,.057,.27,0xffefd7);
+  for(let j=-2;j<=2;j++)box(c+2.72*j,3.462,canopyReach/2,1.14,.057,.27,0xffefd7);
   // A pale fascia continues behind the blue panel to the canopy.
   box(14.03,4.48,.146,7.76,.79,.127,0xcac6b8);
   box(8.99,1.492,.149,17.74,.098,.177,pale);

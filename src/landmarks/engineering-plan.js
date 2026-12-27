@@ -1,7 +1,7 @@
 import {line} from './exterior.js';
 
 export const brodieEast=line([-79.3,-11.9],[-76.5,-44.2]);
-export const entryCentre=20.92;
+export const entryCentre=20.92,canopyReach=2.16;
 // The garden photographs show uninterrupted lawn beside the link.
 export const courtPlanting=[[-44.05,-70.01,2,.72,.76],[-50.63,-70.64,2,.85,.93],
   [-44.41,-73.82,2,.69,.81],[-50.27,-74.32,2,.8,.9]];
@@ -15,7 +15,7 @@ export const arch=[[-40.1,-22.5],[-35.4,-22.8]];
 export const engineeringCars=[
   [-75.98,-14.18,.088,1],[-75.44,-20.28,3.23,5],[-64.19,-7.37,-.014,2],
   [-58.89,-7.41,1.56,4],[-55.85,-7.44,-1.586,0],[-52.81,-7.48,1.56,1],
-  [-46.73,-7.57,1.56,3],[-91.57,-48.08,.085,0],[-85.95,-48.23,.085,1]
+  [-46.73,-7.57,1.56,3]
 ];
 export const yard=[[-96,-45.9],[-76.5,-44.2],[-72,-43.7],[-70.25,-65.6],[-97.2,-68.2]];
 export const approach=[[-112.4,-14.83],[-79.3,-11.9],[-76.5,-44.2],[-71.8,-45],

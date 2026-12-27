@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {toPts,inside} from '../src/geom.js';
 import {line} from '../src/landmarks/exterior.js';
-import {whelan,thompsonGround,arch,courtPlanting,engineeringCars,brodieEast,entryCentre,approach,yard} from '../src/landmarks/engineering-plan.js';
+import {whelan,thompsonGround,arch,courtPlanting,engineeringCars,brodieEast,canopyReach,entryCentre,approach,yard} from '../src/landmarks/engineering-plan.js';
 
 const buildings=JSON.parse(readFileSync(new URL('../data/liverpool.json',import.meta.url))).buildings;
 const footprint=id=>toPts(buildings.find(b=>b.id===id).rings[0]);
@@ -35,5 +35,12 @@ test('Engineering car bays and garden trees are outside the five surrounding bui
   for(let d=.02;d<=4;d+=.1){
     const [x,z]=brodieEast.xy(entryCentre,d);
     assert.ok(free(x,z)&&spaces.every(car=>!inside([car],x,z)));
+  }
+});
+
+test('Open-air walk beside Brodie and car-free rear service court',()=>{
+  for(const [x,z] of engineeringCars)assert.ok(!inside([yard],x,z));
+  for(let t=entryCentre-7.63;t<=entryCentre+7.63;t+=.1){
+    for(const offset of [.08,1,1.58])assert.ok(free(...brodieEast.xy(t,canopyReach+offset)));
   }
 });
