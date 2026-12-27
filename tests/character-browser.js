@@ -12,7 +12,11 @@ try{
   const errors=[];
   page.on('pageerror',error=>{errors.push(error.message);console.error(error)});
   const ready=async()=>{
-    await page.waitForFunction(()=>window.toolkit&&!document.querySelector('#play').disabled,null,{timeout:240000});
+    await page.waitForFunction(()=>{
+      const message=document.querySelector('#status')?.textContent;
+      if(message?.startsWith('Unable to load'))throw new Error(message);
+      return window.toolkit&&!document.querySelector('#play').disabled;
+    },null,{timeout:240000});
     await page.evaluate(()=>toolkit.renderer.setAnimationLoop(null));
   };
   await page.goto(pathToFileURL(process.argv[2]||'Liverpool Simulator.html').href,{waitUntil:'commit'});

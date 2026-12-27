@@ -375,7 +375,7 @@ async function start(){
     // Keep millimetre differences between surfacing, paint and tactile
     // paving visible at flying height. Preserve the close walking camera.
     const clearance=camera.position.y-heightAt(x,z);
-    const near=(fc||player.state.flying)&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
+    const near=(window.toolkit.freeCam||player.state.flying)&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
       sun.position.set(x-47,84,z-43);sun.target.position.set(x,0,z);
