@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behind Abercromby Square · Liverpool Simulator</title>
+<style>
+@font-face{font-family:Barlow;src:url(vendor/ui.woff2)}
+*{box-sizing:border-box}
+body{--ink:#132d37;--red:#a53922;margin:0;background:#f7f6f1;color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:1510px;padding:clamp(18px,4.5vw,74px);margin:auto}
+header,footer,.controls,.nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-top:4px solid var(--ink);padding:18px 0 32px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.035em;line-height:1.1}
+h1{font-size:clamp(32px,4vw,66px)}
+h2{font-size:clamp(26px,2.6vw,40px);margin:.38em 0 .3em}
+small,.number{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--red)}
+header small{display:block;margin-bottom:8px}
+a{color:var(--red);font-weight:bold;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{color:var(--ink)}
+header a{border:1px solid var(--ink);padding:10px 16px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+header a:hover{color:white;background:var(--ink)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.41fr);gap:clamp(20px,3.2vw,54px);align-items:start}
+.plan{position:relative;container-type:inline-size;isolation:isolate;background:#d5d2c9}
+img{display:block;width:100%;height:auto}
+.plan>img{aspect-ratio:1;filter:saturate(.72)}
+button{appearance:none;display:grid;place-items:center;font:inherit;font-weight:600;cursor:pointer}
+.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(17px,5.45cqi,32px);aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--ink);color:white;font-size:clamp(11px,3.15cqi,15px);box-shadow:0 2px 6px #10222db3;padding:0}
+.pin:hover,.pin[aria-current=true]{background:#c44326;z-index:2;transform:translate(-50%,-50%) scale(1.07)}
+.pin[aria-current=true]{outline:2px solid #c44326}
+button:focus-visible,a:focus-visible{outline:3px solid #00749d;outline-offset:4px}
+.details{display:flex;flex-direction:column}
+#scene{aspect-ratio:1920/992;background:#ddd}
+.controls{margin-top:16px}
+.nav{gap:9px}
+.nav button{width:42px;height:38px;font:22px/1 system-ui;background:none;color:var(--ink);border:1px solid #849599}
+.nav button:hover{background:var(--ink);color:#fff}
+#caption{max-width:65ch}
+#reference{align-self:start;margin-top:12px}
+.hint,footer{font-size:15px;color:#496067}
+.hint{margin-top:12px}
+.distance{position:absolute;bottom:12px;left:11px;background:#fafaf5ec;padding:4px;text-align:center;font-size:12px;font-weight:bold;width:18.49%;border-bottom:3px solid var(--ink)}
+.north{position:absolute;right:12px;top:12px;padding:4px 8px;background:#fafaf5ed;font-weight:bold;font-size:14px}
+footer{margin-top:32px;border-top:1px solid #b6c1bf;padding-top:19px;flex-wrap:wrap}
+footer a{color:inherit}
+@media(max-width:850px){
+  header{padding:10px 0 20px;flex-wrap:wrap}
+  header a{font-size:15px;padding:6px 10px}
+  .spread{grid-template-columns:1fr;gap:20px}
+  .map{max-width:520px;width:100%;margin:auto}
+  .controls{margin-top:10px}
+  #caption{font-size:16px}
+  .pin{border-width:1px}
+  footer{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>Liverpool Simulator &nbsp; / &nbsp; South Campus</small><h1>Behind Abercromby Square</h1></div>
+  <a href="Liverpool%20Simulator.html">Open the game ↗</a>
+</header>
+<div class="spread">
+  <div class="map">
+    <nav id="plan" class="plan" aria-label="Camera positions">
+      <img src="Rendall%20Plan.jpg" alt="North-up game plan with the south terrace across the top, Rendall to the west and Chatham Street at the right.">
+      <span class="north">↑ N</span><span class="distance">30 m</span>
+    </nav>
+    <p class="hint">Select a numbered viewpoint or use the arrow keys. Open a game image at full size or follow its link to the source.</p>
+  </div>
+  <section class="details" aria-label="Selected viewpoint">
+    <a id="full" target="_blank" rel="noopener"><img id="scene" alt=""></a>
+    <div class="controls">
+      <div class="number" id="number"></div>
+      <div class="nav">
+        <button type="button" id="prev" aria-label="Previous view">←</button>
+        <button type="button" id="next" aria-label="Next view">→</button>
+      </div>
+    </div>
+    <div aria-live="polite"><h2 id="name"></h2><p id="caption"></p></div>
+    <a id="reference" target="_blank" rel="noopener"></a>
+  </section>
+</div>
+<footer><span>In the game, press <b>M</b> and search <b>Behind Abercromby Square</b>.</span>
+<span>Game views with map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></footer>
+</main>
+<script>
+const views=[
+  ["Above Chatham Street","Rendall Flight",199.2,483.9,"Look west from the original flight position. The bronze Law School is on the left, the backs of the Georgian terrace are on the right, and the low pale roofs belong to Rendall.","Satellite view of the block","https://www.google.com/maps/@?api=1&map_action=map&center=53.402064,-2.96496&zoom=20&basemap=satellite"],
+  ["Behind Abercromby Square","Abercromby Rear Walk",184.44,489.99,"Start beside the projecting brick end of the museum. The main walk runs past the row of trees on the left. A series of short paths leads to the houses on the right.","Satellite view from Chatham Street","https://www.google.com/maps/@?api=1&map_action=map&center=53.402064,-2.96496&zoom=20&basemap=satellite"],
+  ["Along the terrace","Garstang Museum Lawn",171.51,489.29,"The paved lane runs between the projecting backs of the terrace and the row of trees beside Law. A narrow path turns off to the museum on the right.","Overhead view of the terrace","https://www.google.com/maps/@?api=1&map_action=map&center=53.402125,-2.964482&zoom=21&basemap=satellite"],
+  ["Garstang Museum","Garstang Museum Entrance",159.11,487.66,"Look for the grey canopy and timber benches. A weeping tree stands beside the short path to the museum. The lamps along the lawn carry teal banners.","Visitor photograph on Google Maps","https://www.google.com/maps/place/Garstang+Museum+and+Research+Centre/@53.4021404,-2.96437,3a,75y,90t/data=!3m8!1e2!3m6!1sCIHM0ogKEICAgIDLyrfsEA!2e10!3e12!6shttps:%2F%2Flh3.googleusercontent.com%2Fgrass-cs%2FAL4_8Wg39neNGRoKdvF-RUlAlnjTWoSqPNRXzaEJbw4ogs_bb8V6Q9XYTur6-r5e4ZTt9Ms4SE75FQ8beTyNgEwtzkZnvg2HZ3nDrb0QqGtwxGqN75qVnhVluX_bY9lhFMVa-0Cai1TP%3Dw114-h86-k-no!7i4000!8i3000!4m7!3m6!1s0x487b211eabbfd30f:0x4ab818e9a1dff596!8m2!3d53.4021404!4d-2.96437!10e5!16s%2Fg%2F1tgw4knk"],
+  ["The turn towards Roxby","Rendall Junction",139.14,487.08,"Follow the lane beside the terrace for Bedford Street South. To enter the courtyard, take the left turn before the brick corner, then turn right at the flower beds.","Aerial detail from Esri","https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/169810/257825"],
+  ["The Law School return","Rendall Law Wing",125.28,484.77,"The bronze fins on the upper floors follow the long wing towards Chatham Street. The ground-floor glazing and the dark brick piers face the trees.","Ryder Architecture project photos","https://www.ryderarchitecture.com/project/university-of-liverpool-school-of-law-and-social-justice/"],
+  ["Between Law and Rendall","Rendall Garden",125.47,500.3,"At the corner of Rendall, turn towards Roxby. The path on the left leads to a group of benches and flower beds beside the bronze wing.","View from the east roof","https://www.specialistukrestorations.com/content/uploads/2025/11/Rendall-Building-Images-10-520x330.jpg"],
+  ["The west atrium","Rendall Law Atrium",126.25,517.09,"The grey paving leads to the glazed end of the Law School atrium. Look for pale seats on the lighter paving to the right.","Architect’s photo of the atrium","https://www.ryderarchitecture.com/wp-content/uploads/2024/03/03214_N33_cropped_1500x1050.jpg"],
+  ["Under the concrete screen","Rendall Passage",138.16,519.2,"Walk between the piers into the courtyard. The recessed timber screens end where the light paving continues towards the glazed entrance.","East approach during repairs","https://www.specialistukrestorations.com/content/uploads/2025/11/Rendall-Building-Images-3-520x330.jpg"],
+  ["The courtyard entrance","Rendall Courtyard Entrance",113.17,515.9,"Look past the cycle shelter towards the entrance in the glazed stair hall. A second entrance faces the parking bays on Bedford Street South.","Photograph of the courtyard doors","https://upload.wikimedia.org/wikipedia/commons/1/10/Rendall_Building%2C_University_of_Liverpool_%282%29.jpg"],
+  ["Looking back across the garden","Rendall Inner Garden",95.72,513.96,"Stand outside the courtyard doors and look back through the passage. On the left, the stone sculpture sits in front of the open stair. The curved cycle shelter is on the right.","Photographs of the court and stairs","https://modernmooch.com/2026/03/12/rendall-building-university-of-liverpool/"],
+  ["The open court","Rendall Overhead",117.76,530.4,"From above the south wing, look down into the enclosed garden. The covered walk on the right connects the court to the Law School.","Satellite view of Rendall","https://www.google.com/maps/@?api=1&map_action=map&center=53.4019,-2.96549&zoom=20&basemap=satellite"],
+  ["Back towards the museum","Rendall North Walk",90.85,481.79,"From the Bedford Street end, look east along the narrow path between the rear extensions and the blank brick base of Rendall.","Aerial view of the terrace","https://www.google.com/maps/@?api=1&map_action=map&center=53.402064,-2.96496&zoom=20&basemap=satellite"],
+  ["Bedford Street South","Rendall North Corner",73.82,476.74,"The high strip of glazing sits behind the fluted panels. Follow the pavement beside the parked cars to the double doors.","North-west corner after repair","https://www.specialistukrestorations.com/content/uploads/2025/11/Rendall-Building-main-image-1050x550.jpg"],
+  ["The main entrance","Rendall Bedford Street",65.48,503.81,"The two sloping wings frame the ribbed centre section. Below it, two pairs of doors sit within a green tiled surround.","Photograph of the west entrance","https://upload.wikimedia.org/wikipedia/commons/8/8d/Rendall_Building%2C_University_of_Liverpool_2.jpg"]
+];
+const el=id=>document.getElementById(id);
+// The overhead render is 135 m above street level with a square 62° field of view.
+const span=270*Math.tan(31*Math.PI/180);
+const pins=views.map(([title,,x,z],i)=>{
+  const pin=document.createElement('button');
+  pin.className='pin';
+  pin.textContent=i+1;
+  pin.setAttribute('aria-label',(i+1)+' · '+title);
+  pin.title=title;
+  pin.style.left=(50+100*(x-133)/span)+'%';
+  pin.style.top=(50+100*(z-495)/span)+'%';
+  pin.onclick=()=>show(i);
+  el('plan').append(pin);
+  return pin;
+});
+let selected=0;
+function show(i){
+  selected=(i+views.length)%views.length;
+  const [title,file,x,z,caption,label,url]=views[selected];
+  pins.forEach((pin,j)=>pin.setAttribute('aria-current',j===selected?'true':'false'));
+  el('number').textContent=String(selected+1).padStart(2,'0')+' / '+views.length+'   ·   X '+x.toFixed(1)+'   Z '+z.toFixed(1);
+  el('scene').src=el('full').href=encodeURI(file+'.jpg');
+  el('scene').alt=title+' in Liverpool Simulator';
+  el('name').textContent=title;
+  el('caption').textContent=caption;
+  el('reference').textContent=label+' ↗';
+  el('reference').href=url;
+}
+el('prev').onclick=()=>show(selected-1);
+el('next').onclick=()=>show(selected+1);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    show(selected+(e.key==='ArrowRight'?1:-1));
+    if(document.activeElement.classList.contains('pin'))pins[selected].focus();
+  }
+});
+show(0);
+</script>
+</body>
+</html>

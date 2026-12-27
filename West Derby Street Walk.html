@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembroke Place to Kaplan · Liverpool Simulator</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#132d37;--red:#a53922;margin:0;background:#f7f6f1;color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:1510px;padding:clamp(18px,4.5vw,74px);margin:auto}
+header,footer,.controls,.nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-top:4px solid var(--ink);padding:18px 0 32px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.035em;line-height:1.1}
+h1{font-size:clamp(32px,4vw,66px)}
+h2{font-size:clamp(26px,2.6vw,40px);margin:.38em 0 .3em}
+small,.number{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--red)}
+header small{display:block;margin-bottom:8px}
+a{color:var(--red);font-weight:bold;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{color:var(--ink)}
+header a{border:1px solid var(--ink);padding:10px 16px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+header a:hover{color:white;background:var(--ink)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.41fr);gap:clamp(20px,3.2vw,54px);align-items:start}
+.plan{position:relative;container-type:inline-size;isolation:isolate;background:#d5d2c9}
+img{display:block;width:100%;height:auto}
+.plan>img{aspect-ratio:1;filter:saturate(.72)}
+button{appearance:none;display:grid;place-items:center;font:inherit;font-weight:600;cursor:pointer}
+.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(17px,4.85cqi,32px);aspect-ratio:1;border:2px solid white;border-radius:50%;background:var(--ink);color:white;font-size:clamp(11px,2.94cqi,15px);box-shadow:0 2px 6px #10222db3;padding:0}
+.pin.flight:after{content:"";position:absolute;height:92%;width:2px;background:#fff;top:100%;pointer-events:none;box-shadow:0 0 1px #122945}
+.pin:hover,.pin[aria-current=true]{background:#c44326;z-index:2;transform:translate(-50%,-50%) scale(1.07)}
+.pin[aria-current=true]{outline:2px solid #c44326}
+button:focus-visible,a:focus-visible{outline:3px solid #00749d;outline-offset:4px}
+.details{display:flex;flex-direction:column}
+#scene{aspect-ratio:1920/992;background:#ddd}
+.controls{margin-top:16px}
+.nav{gap:9px}
+.nav button{width:42px;height:38px;font:22px/1 system-ui;background:none;color:var(--ink);border:1px solid #849599}
+.nav button:hover{background:var(--ink);color:#fff}
+#caption{max-width:65ch}
+#reference{align-self:start;margin-top:12px}
+.hint,footer{font-size:15px;color:#496067}
+.hint{margin-top:12px}
+.distance{position:absolute;bottom:12px;left:11px;background:#fafaf5ec;padding:4px;text-align:center;font-size:12px;font-weight:bold;width:17.30%;border-bottom:3px solid var(--ink)}
+.north{position:absolute;right:12px;top:12px;padding:4px 8px;background:#fafaf5ed;font-weight:bold;font-size:14px}
+footer{margin-top:32px;border-top:1px solid #b6c1bf;padding-top:19px;flex-wrap:wrap}
+footer a{color:inherit}
+@media(max-width:850px){
+  header{padding:10px 0 20px;flex-wrap:wrap}
+  header a{font-size:15px;padding:6px 10px}
+  .spread{grid-template-columns:1fr;gap:20px}
+  .map{max-width:520px;width:100%;margin:auto}
+  .controls{margin-top:10px}
+  #caption{font-size:16px}
+  .pin{border-width:1px}
+  footer{margin-top:20px}
+}
+@media(max-width:352px){
+  .pin{width:15px;font-size:10px}
+  .pin[aria-current=true]{outline-width:1px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>Liverpool Simulator &nbsp; / &nbsp; North Campus</small><h1>Pembroke Place to Kaplan</h1></div>
+  <a href="Liverpool%20Simulator.html">Open the game ↗</a>
+</header>
+<div class="spread">
+  <div class="map">
+    <nav id="plan" class="plan" aria-label="Camera positions">
+      <img src="West%20Derby%20Route%20Plan.jpg" alt="North-up plan with the Royal above West Derby Street and Grove Street running south from Low Hill.">
+      <span class="north">↑ N</span><span class="distance">100 m</span>
+    </nav>
+    <p class="hint">Select a numbered viewpoint or use the arrow keys. Open a game image at full size or follow its link to the source.</p>
+  </div>
+  <section class="details" aria-label="Selected viewpoint">
+    <a id="full" target="_blank" rel="noopener"><img id="scene" alt=""></a>
+    <div class="controls">
+      <div class="number" id="number"></div>
+      <div class="nav">
+        <button type="button" id="prev" aria-label="Previous view">←</button>
+        <button type="button" id="next" aria-label="Next view">→</button>
+      </div>
+    </div>
+    <div aria-live="polite"><h2 id="name"></h2><p id="caption"></p></div>
+    <a id="reference" target="_blank" rel="noopener"></a>
+  </section>
+</div>
+<footer><span>In the game, press <b>M</b> and search <b>Pembroke Place · eastbound</b>.</span>
+<span>Game views with map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></footer>
+</main>
+<script>
+const views=[
+  ["East from Daulby Street","West Derby from Daulby",-78,-245.8,"Follow Pembroke Place towards Dentistry. The lights and the bend at Ashton Street lead to Clatterbridge.","OpenStreetMap","https://www.openstreetmap.org/#map=18/53.4081/-2.9676"],
+  ["The School of Dentistry","West Derby back to Dentistry",43.7,-229.7,"Look west along the hospital side of Pembroke Place towards the School and the western end of the route.","OpenStreetMap","https://www.openstreetmap.org/#map=18/53.4081/-2.9676"],
+  ["The bend at Clatterbridge","West Derby Eastbound",76.53,-228.07,"The overhang on the left follows the bend, with the Royal ahead and the university buildings on the right.","Clatterbridge Cancer Centre","https://www.clatterbridgecc.nhs.uk/about-us/news/liverpools-first-cancer-hospital-lights-christmas"],
+  ["Elizabeth Street and Sherrington","West Derby Flight",102.4,-225,"From above the crossing, follow Elizabeth Street between the parking aisles and the Research Technology Building.","Satellite view of the courtyards","https://www.google.com/maps/@?api=1&map_action=map&center=53.407889,-2.964551&zoom=19&basemap=satellite"],
+  ["Where the road changes name","West Derby at Crown Street",130,-206,"Crown Street turns south between the Research Technology Building and the William Henry Duncan Building. Continue straight onto West Derby Street.","William Henry Duncan Building","https://commons.wikimedia.org/wiki/File:William_Henry_Duncan_Building.jpg"],
+  ["The hospital crossing","West Derby Crossing",198.2,-184.25,"Look along the zigzags and the double yellow lines. On the hospital side, two openings in the pavement serve the entrance loop.","Street View looking east","https://www.google.com/maps/@?api=1&map_action=pano&pano=a43ectlUpT4BXYnMzUwVWg&heading=110&pitch=0&fov=85"],
+  ["The Royal’s front door","West Derby Royal entrance",225.3,-164.31,"Look across the forecourt towards the hospital. Follow the island and the curve of the taxi lane towards the glazed entrance.","Royal Liverpool University Hospital","https://www.laingorourke.com/projects-and-sectors/united-kingdom/royal-liverpool-university-hospital/"],
+  ["The view back from the stops","West Derby bus stops",270.4,-154.5,"Turn towards Dentistry to see the opposing shelters, the drop-off and the university frontage. Both shelter seats work in the game.","Street View looking west","https://www.google.com/maps/@?api=1&map_action=pano&pano=eztdYIi2ZRq7flgDSC26BQ&heading=292&pitch=-4&fov=85"],
+  ["The road opens out at Low Hill","West Derby Low Hill",320.2,-133.91,"The road widens at the eastern tip of the hospital. Follow the pedestrian islands across the junction to turn south for Grove Street.","The junction on OpenStreetMap","https://www.openstreetmap.org/#map=17/53.4085/-2.9588"],
+  ["Across to Paddington Village","West Derby Novotel",370.2,-133.8,"Look over the junction towards the Novotel entrance and its projecting upper floors. Grove Street continues down the right.","Exterior photography","https://www.placenorthwest.co.uk/gallery-first-look-inside-novotel-liverpool-paddington-village-hotel/"],
+  ["South along Grove Street","West Derby Grove Street",365.7,-88,"From the north crossing, head south with the campus on the right and Paddington Village on the left.","Satellite view of the junction","https://www.google.com/maps/@?api=1&map_action=map&center=53.407528,-2.961479&zoom=20&basemap=satellite"],
+  ["The turn towards Kaplan Living","West Derby at Kaplan",365,16.1,"Turn into the pedestrian approach towards Kaplan Living. The game map also has a separate stop at the doors.","OpenStreetMap","https://www.openstreetmap.org/#map=17/53.4085/-2.9588"],
+  ["Beyond the Royal","West Derby hospital skyline",253,-100,"Looking north from above the university side, the hospital forms the last detailed skyline. The paler roof shapes beyond the site are outside the walking area.","NHS plans for the former site","https://www.uhliverpool.nhs.uk/about-us/our-stories/former-royal-liverpool-hospital-site-become-major-new-green-space-heart-liverpool"]
+];
+const el=id=>document.getElementById(id);
+// The overhead render is 481 m above street level with a square 62° field of view.
+const span=962*Math.tan(31*Math.PI/180);
+const pins=views.map(([title,,x,z],i)=>{
+  const pin=document.createElement('button');
+  pin.className='pin';
+  pin.textContent=i+1;
+  pin.setAttribute('aria-label',(i+1)+' · '+title);
+  pin.title=title;
+  pin.style.left=Math.max(3.5,50+100*(x-201)/span)+'%';
+  pin.style.top=(50+100*(z+150)/span)+'%';
+  if(i===3){pin.style.marginTop='-5.1%';pin.classList.add('flight')}
+  pin.onclick=()=>show(i);
+  el('plan').append(pin);
+  return pin;
+});
+let selected=0;
+function show(i){
+  selected=(i+views.length)%views.length;
+  const [title,file,x,z,caption,label,url]=views[selected];
+  pins.forEach((pin,j)=>pin.setAttribute('aria-current',j===selected?'true':'false'));
+  el('number').textContent=String(selected+1).padStart(2,'0')+' / '+views.length+'   ·   X '+x.toFixed(1)+'   Z '+z.toFixed(1);
+  el('scene').src=el('full').href=encodeURI(file+'.jpg');
+  el('scene').alt=title+' in Liverpool Simulator';
+  el('name').textContent=title;
+  el('caption').textContent=caption;
+  el('reference').textContent=label+' ↗';
+  el('reference').href=url;
+}
+el('prev').onclick=()=>show(selected-1);
+el('next').onclick=()=>show(selected+1);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    show(selected+(e.key==='ArrowRight'?1:-1));
+    if(document.activeElement.classList.contains('pin'))pins[selected].focus();
+  }
+});
+show(0);
+</script>
+</body>
+</html>
