@@ -139,6 +139,6 @@ export function exterior(T,buildings,materials,ground){
       p.y+=ground(p.x,p.z);
     }
   }
-  return {root,matrix,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
+  return {root,matrix,walks:buildings?.walks,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
     glass,label,rod,post,ellipse,arc,obstacle,profile,slab};
 }

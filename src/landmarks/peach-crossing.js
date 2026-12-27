@@ -16,6 +16,10 @@ export function peachCrossing(T,buildings){
   grass.vertexColors=true;grass.userData.uv=true;
   const sheet=new T.PlaneGeometry().rotateX(-pi/2);
   m.orient(peach);
+  // Stay behind the tree pits and leave the printed crossing flush.
+  for(const [side,points] of [[1,[[-3.3,17.48],[-3.3,30.62],[-2.19,35.14],[-2.19,64],[-1.68,73]]],
+    [-1,[[3.15,35.7],[3.15,63.86],[3.88,73]]]])
+    m.walks.add(points.map(p=>peach.xy(...p)),side,{width:1.84,road:.028});
   // Shape UVs are local metres. Keep paving joints continuous at every turn.
   function patch(points,h,material,tint=0xffffff){
     const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));

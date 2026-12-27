@@ -34,10 +34,20 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
     }
   }
   // The sign of the offset is the side on which the carriageway lies.
+  const pads=[[349.43,7.71,.057],[372.43,8.11,.057],[349.09,48.85,.066],[370.05,48.92,.067],
+    [342.23,19.95,pi*.5],[342.24,32.08,pi*.5],[380.89,41.81,-1.08],[386.26,29.45,-1.079]];
+  const drop=m.walks.landings(pads,2.44);
   function kerb(points,side=0){
+    if(side){
+      const e=m.matrix.elements;
+      const path=points.map(([x,z])=>[e[0]*x+e[8]*z+e[12],e[2]*x+e[10]*z+e[14]]);
+      m.walks.add(path,-side,{width:2.35,road:.034,base:.021,drop});
+    }
     along(points,w=>{
-      box(w/2,.064,0,w+.055,.086,.137,edge);
-      for(let x=1.21;x<w;x+=1.21)paint(x,0,.013,.145,.109,0x727273);
+      if(!side){
+        box(w/2,.064,0,w+.055,.086,.137,edge);
+        for(let x=1.21;x<w;x+=1.21)paint(x,0,.013,.145,.109,0x727273);
+      }
       if(side)for(const d of [.267,.487])paint(w/2,d*side,w+.097,.083,.054,yellow);
       if(w>8)for(let j=5;j<w;j+=22.8){
         paint(j,side*.336,.449,.388,.057,0x323437);
@@ -120,7 +130,7 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
   strip([339.72,22.19],[339.77,26.21],.213,.059,cream);
   strip(at(4.81,-9.51),at(4.81,-.53),.238,.059,cream);
   strip(at(51.85,.59),at(51.85,9.44),.238,.059,cream);
-  for(const [x,z,a] of [[349.43,7.71,.057],[372.43,8.11,.057],[349.09,48.85,.066],[370.05,48.92,.067],[342.23,19.95,pi*.5],[342.24,32.08,pi*.5],[380.89,41.81,-1.08],[386.26,29.45,-1.079]])pad(x,z,a);
+  for(const [x,z,a] of pads)pad(x,z,a);
   broken([313.8,25.31],[339.8,24.28],2.14,2.05);
   arrow(333.71,22.71,-pi*.5,art.turn);
   arrow(331.84,25.95,-pi*.5);

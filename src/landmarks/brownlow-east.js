@@ -31,7 +31,8 @@ export const hillTrees=[
 // Share asphalt and flagstone textures with the western half of Brownlow.
 // Stations on each leg are metres along its centreline.
 export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
-  const set=f=>orient(...f.xy(0,0),f.angle);
+  let frame;
+  const set=f=>{frame=f;orient(...f.xy(0,0),f.angle)};
   function tar(f,points,h){
     const s=new T.Shape(points.map(p=>{
       const [x,z]=f.xy(...p);return new T.Vector2(x,-z);
@@ -46,16 +47,20 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
     if(d<.012)return;
     add(new T.PlaneGeometry(d,w).rotateX(-pi/2),tint,(x+u)/2,h,(z+v)/2,Math.atan2(z-v,u-x));
   }
-  function kerb(a,b,z,paint=true){
+  function kerb(a,b,z,paint=true,cage=null){
     const x=(a+b)/2,w=b-a;
-    box(x,.052,z,w,.069,.191,0xb7b6b3);
-    for(let u=a+1.245;u<b;u+=1.245)mark(u,z,.014,.192,0x797975,.088);
+    const side=Math.sign(z);
+    // Crown Street already has its own graded flagstone strips.
+    if(frame!==crown)buildings.walks.run(frame.xy,a,b,z-side*.091,side,
+      {road:.036,width:frame===hill||frame===grove?2.69:2.12,tint:0xeee6d9});
+    else box(x,.052,z,w,.069,.191,0xb7b6b3);
     for(let u=a+5.9;u<b-1;u+=25.2){
       const v=z-.327*Math.sign(z);
       mark(u,v,.437,.348,0x23252c);
       for(let j=-3;j<=3;j++)mark(u+j*.056,v,.024,.301,steel,.054);
     }
-    if(paint)for(const d of [.255,.462])mark(x,z-Math.sign(z)*d,w,.081,yellow);
+    if(paint)for(const [lo,hi] of cage?[[a,cage[0]],[cage[1],b]]:[[a,b]])
+      for(const d of [.255,.462])mark((lo+hi)/2,z-side*d,hi-lo,.081,yellow);
   }
   function lattice(x,z,w,d){
     for(const s of [-1,1]){
@@ -81,8 +86,8 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
   }
   for(let i=7.37;i<45.5;i+=1.024)mark(i,4.016,.585,.087,ivory);
   for(let i=13.46;i<45.58;i+=6.43)for(const z of [4.254,5.928])mark(i,z,.093,.472,ivory);
-  kerb(47.86,49.68,4.18);kerb(61.46,91.28,4.18);kerb(91.28,116.11,4.18,false);
-  kerb(116.11,126.96,4.18);kerb(138.44,hill.len,4.18);
+  kerb(47.86,49.68,4.18);kerb(61.46,126.96,4.18,true,[91.28,116.11]);
+ kerb(138.44,hill.len,4.18);
   for(let x=3;x<hill.len-3;x+=6){
     if((x>49&&x<62)||(x>127&&x<140))continue;
     mark(x,0,2,.108);
@@ -98,7 +103,7 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
   set(grove);
   // End the flags short of the adjoining carriageways at both ends.
   slab(40.64,5.55,81.38,28.8,.0185);slab(41.54,0,83.76,8.285,.0367,true);
-  kerb(0,73.81,4.18);kerb(6.54,22.52,-4.18);kerb(22.52,45.18,-4.18,false);kerb(45.18,47.62,-4.18);
+  kerb(0,73.81,4.18);kerb(6.54,47.62,-4.18,true,[22.52,45.18]);
   for(let x=22.93;x<45;x+=1.32)mark(x,-1.463,.729,.094,yellow);
   for(const x of [22.52,45.18])for(const z of [-1.84,-3.496])mark(x,z,.101,.792,yellow);
   mark(33.85,-3.861,22.66,.153,yellow);

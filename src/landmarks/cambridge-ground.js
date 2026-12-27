@@ -3,7 +3,7 @@ import {surface} from '../garden.js';
 import {setts} from './myrtle-street.js';
 import {rect} from './rendall-plan.js';
 import {side} from './bedford-plan.js';
-import {mulberry,bedford,hard,roads,gardens,lane,additionalRoads,squareBays,parallel,parkBays,streetParking,fromMap,cambridgeTrees} from './cambridge-plan.js';
+import {onMap,mulberry,bedford,hard,roads,gardens,lane,additionalRoads,squareBays,parallel,parkBays,streetParking,fromMap,cambridgeTrees} from './cambridge-plan.js';
 
 const pi=Math.PI,iron=0x262e32,stone=0xb8afa1,white=0xf2ebd8,yellow=0xedbd4c;
 export function cambridgeGround(m){
@@ -19,6 +19,8 @@ export function cambridgeGround(m){
     run(a,b,L=>box(L/2,y,0,L+.018,.011,w,col));
   }
   function kerbs(points,offset,paint=true){
+    const s=Math.sign(offset);
+    m.walks.add(onMap(side(points,offset-s*.07)),s,{road:.049,width:2.18,base:.029});
     for(const [i,d] of (paint?[0,.23,.43]:[0]).entries()){
       const p=side(points,offset-Math.sign(offset)*d);
       for(let j=1;j<p.length;j++)stripe(p[j-1],p[j],i?.073:.154,i?yellow:stone,i?.068:.075);

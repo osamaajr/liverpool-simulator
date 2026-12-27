@@ -123,6 +123,11 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
       frame.setPosition(pos.x-.12*Math.sin(yaw),pos.y,pos.z-.12*Math.cos(yaw));
       place(frame);
     }
+    // Seat both tyres and the contact shadow at the raised rack level.
+    if(buildings.walks){
+      const {x,y,z}=point.setFromMatrixPosition(matrix);
+      matrix=matrix.clone().setPosition(x,buildings.walks.level(x,z,y),z);
+    }
     place(matrix);
     park();
     (buildings.interactions??=[]).push({kind:'scooter',point,pickup,ride,park});

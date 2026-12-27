@@ -84,8 +84,7 @@ export function roadSurface(T,m,mat,heightAt){
     [1,[[westEnd,-231.11],[-217.81,-209.16],[-204.84,-171.98],[-161.48,-105.11],[-94.54,-87.63],[-84.51,-70.72],[-67.64,-62.46],[-58.47,-10.13],[-5.24,40.24],[54.56,C-2.16],[C+2.16,101.74],[111.19,end]]]]){
     for(const [a,b] of ranges){
       run(a,b,s*half,.41,0x5a5551,.049);
-      run(a,b,s*(half+.058),.264,granite,.056);
-      for(let u=a+.96;u<b;u+=.963)stripe(road(u,s*5.44),road(u,s*top),.016,0x766f69,.063);
+      m.walks?.run(road,a,b,s*(half-.06),s,{road:.018,width:2.41,base:.026,rise:.119});
       if(a>=54&&b<C||a>C&&a<C+3)continue;
       const clear=stops.find(p=>p.side===s);
       for(const [left,right] of [[a,Math.min(b,clear.from)],[Math.max(a,clear.to),b]]){

@@ -28,7 +28,7 @@ export function bedfordGround(T,m,mat,{patch,edge,run,lamp,bollard,tiles,signs:d
   course(street,()=>{
     for(const d of [-1,1]){
       for(const [a,b] of d<0?[[5.53,mouth]]:[[0,mouth]]){
-        box((a+b)/2,.067,d*2.93,b-a,.07,.13,kerb);
+        m.walks.run(street.xy,a,b,d*2.87,d,{width:2.17,road:.047,base:.03});
         for(const offset of [2.49,2.69])box((a+b)/2,.06,d*offset,b-a,.011,.083,yellow);
       }
     }
@@ -38,7 +38,10 @@ export function bedfordGround(T,m,mat,{patch,edge,run,lamp,bollard,tiles,signs:d
   // eastern kerb terminates at the first white bay, not across its nose.
   for(const s of [-1,1])for(const d of [2.24,2.04,1.87]){
     const points=side(bend,d*s),rim=d===2.24;
-    const mark=p=>trace(p,rim?.135:.075,rim?kerb:yellow);
+    const mark=p=>{
+      if(rim)m.walks.add(p,s,{width:1.48,road:.049,base:.033});
+      else trace(p,.075,yellow);
+    };
     if(s>0){
       // Terminate both lines level with the dropped kerb, before the
       // footway along the five bays and the white transverse marking.

@@ -19,12 +19,22 @@ export function vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,mat,turf}){
     patch(ring,.073,flags,0xcbbfaf);
     kerb([...ring,ring[0]],0,.081);
   }
-  for(const edge of [northKerb,greenKerb])kerb(edge,1);
-  for(const edge of [southKerb,terraceKerb])kerb(edge,-1);
+  // Terrace runs back west from North View, then south towards
+  // Irvine Street. Its carriageway stays on the right through the turn.
+  for(const edge of [northKerb,greenKerb,terraceKerb])kerb(edge,1);
+  kerb(southKerb,-1);
   // The eastbound side fans out at the right-turn pocket. On the opposite
   // approach a fourth lane opens before the Minshull Street turn.
   function lane(points){
-    for(let i=1;i<points.length;i++)dash(points[i-1],points[i],2.68,3.66,.124);
+    let station=0;
+    for(let i=1;i<points.length;i++){
+      const f=line(points[i-1],points[i]);
+      for(let x=-(station%6.34);x<f.len;x+=6.34){
+        const a=Math.max(0,x),b=Math.min(x+2.68,f.len);
+        if(b>a+.01)strip(f.xy(a,0),f.xy(b,0),.124,.054);
+      }
+      station+=f.len;
+    }
   }
   lane([[394,-120.4],[450,-112.13],[480,-106.58],[534,-98.32],[555,-95.48]]);
   lane([[458,-107.88],[480,-102.64],[535,-94.72],[555,-91.85]]);

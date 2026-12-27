@@ -19,7 +19,9 @@ export function gateStreet(T,m,mat,api){
     if(s<0)tarmac(returnWalk,.044,0xf6f6f1);
     else flags(returnWalk,.044);
     tarmac([...side,road(0,-14.82),road(0,-3.42)],.048);
-    for(let i=1;i<side.length;i++)edge(side[i-1],side[i],.144,kerb,.052);
+    // Leave the tactile pads clear of the two raised returns.
+    const drop=m.walks.landings([road(5.69*s,-5.06),road(5.69*s,5.48)],2);
+    m.walks.add(side,s,{width:2.04,road:.048,base:.037,drop});
     for(let i=1;i<side.length;i++)run(side[i-1],side[i],L=>{
       for(const v of [.25,.43])box(0,.057,-s*v,L+.17,.005,.078,0xeabe46);
     });
@@ -30,7 +32,7 @@ export function gateStreet(T,m,mat,api){
       .map(([x,v])=>road(s*x,v));
     flags([...mouth,road(6.23*s,8.12),road(6.23*s,3.79)],.041);
     tarmac([...mouth,road(0,8.12),road(0,3.79)],.047);
-    for(let i=1;i<mouth.length;i++)edge(mouth[i-1],mouth[i],.152,kerb,.052);
+    m.walks.add(mouth,-s,{width:2.04,road:.047,base:.034,drop});
     for(const v of [-5.06,5.48])local(...road(5.69*s,v),-.072,()=>{
       solid(new T.PlaneGeometry().rotateX(-pi/2),0,.067,0,1.48,1,.96,0xf1d18b,mat.decals,mat.art.tactile);
     });
@@ -42,7 +44,7 @@ export function gateStreet(T,m,mat,api){
   flags(stripUV(-32.92,68,6.54,14.51),.045,0xb5afa1);
   tarmac([road(-3.86,6.2),road(3.86,6.2),p(-27.2,14.51),p(-27.2,6.54)],.049);
   for(const [a,b,v] of [[-32.1,68,14.52],[-23.19,68,6.53]]){
-    edge(p(a,v),p(b,v),.174,kerb,.061);
+    m.walks.add([p(a,v),p(b,v)],v<10?1:-1,{width:2.19,road:.049,base:.029});
     edge(p(a,v+(v<10?.245:-.245)),p(b,v+(v<10?.245:-.245)),.311,0x6c6c66,.044);
   }
   // A flagged corner under the apartment return, then the low boundary
@@ -51,6 +53,11 @@ export function gateStreet(T,m,mat,api){
   flags([[181.4,634],[186.4,636.8],[185.97,642.3],[184,669],[180,672.4]],.038);
   flags(strip([55,682.2],[135,688.8],10.8),.028);
   tarmac(strip([54.5,682.2],[134.5,688.7],6.53),.037);
+  for(const s of [-1,1]){
+    const curb=(x)=>[x,682.2+(x-54.5)*6.5/80+3.26*s];
+    for(const [a,b] of s<0?[[57.5,123.3],[128,131.9]]:[[57.5,133.7]])
+      m.walks.add([curb(a),curb(b)],s,{width:2.01,road:.037,base:.026});
+  }
   flags(strip([133.7,688.6],[135.5,666.8],2.43),.032);
   flags(strip([126,687],[128,654],5.27),.025);
   tarmac(strip([125.4,688.2],[128,654],3.08),.034);

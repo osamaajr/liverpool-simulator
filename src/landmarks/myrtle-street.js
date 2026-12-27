@@ -56,6 +56,17 @@ export function myrtleStreet(T,data,buildings){
     const start=r[0][0],end=r.at(-1)[0];
     for(const [x,,w] of links)for(const a of [x-w-2.65,x+w+2.65])if(a>start&&a<end)cuts.add(a);
     const nodes=[...cuts].sort((a,b)=>a-b).map(x=>section(x,r));
+    const walks=[[],[]];
+    function finishWalk(s){
+      const row=walks[(s+1)/2];
+      if(row.length>1){
+        const dark=row[0][2];
+        const drop=x=>Math.min(1,...[-212.3,-39.52,64.49,175.22,303.6,325.4,360.2].map(u=>
+          Math.max(0,(Math.abs(x-u)-(u<0?3.6:2.14))/1.42)));
+        buildings.walks.add(row,s,{width:2.72,tint:dark?0x84848a:0xe0ded7,drop,road:.022,base:.034});
+      }
+      row.length=0;
+    }
     for(let i=1;i<nodes.length;i++){
       const a=nodes[i-1],b=nodes[i],x=(a[0]+b[0])/2;
       function pt(p,s,back=false){return [p[0],p[1]+s*p[(back?4:2)+(s>0?1:0)]]}
@@ -64,9 +75,12 @@ export function myrtleStreet(T,data,buildings){
         const A=pt(a,s),B=pt(b,s);
         const blacktop=x>0&&x<175&&(s<0||x>60)||s>0&&x>=248.3&&x<315.4;
         patch([A,B,pt(b,s,true),pt(a,s,true)],.042,blacktop?asphalt:flags,blacktop?0xfffdf9:x>180&&x<312?0xfff9f2:0xdadada);
-        if(gaps(s,x)||x< -230||x>598||x>447&&x<458||x> -34&&x< -20)continue;
+        if(gaps(s,x)||x< -230||x>598||x>447&&x<458||x> -34&&x< -20){finishWalk(s);continue}
+        const row=walks[(s+1)/2];
+        if(row.length&&row[0][2]!==blacktop)finishWalk(s);
+        if(!row.length)row.push([...A,blacktop]);
+        row.push([...B,blacktop]);
         run(A,B,w=>{
-          box(0,.033,s*.07,w+.005,.04,.146,kerb);
           box(0,.023,-s*.117,w,.006,.224,0x555353);
           if(w>6&&!path)print(-w*.35,-s*.254,.315,.44,mat.art.drain,.029);
           if(path||x>351||x> -55&&x< -32||s<0&&(x>194&&x<216.52||x>257&&x<290)||s>0&&(x>21&&x<48||x>71.27&&x<165.03))return;
@@ -74,6 +88,7 @@ export function myrtleStreet(T,data,buildings){
         });
       }
     }
+    finishWalk(-1);finishWalk(1);
     // Paint follows the surveyed bends even when a mark straddles two sections.
     function dashed(a,b,len,period,z,w=.105){
       for(let x=a;x<b;x+=period){
@@ -123,7 +138,10 @@ export function myrtleStreet(T,data,buildings){
           [[6.35,10.3],[16.8,59.63],[67.33,end]];
         for(let j=1;j<edge.length-1;j++)stripe(edge[j-1],edge[j],.136,kerb,.05);
         for(const [a,b] of runs){
-          stripe(point(w*i,a),point(w*i,b),.136,kerb,.05);
+          // Heading reverses on northern arms. The pavement must
+          // remain outside the swept carriageway on both approaches.
+          buildings.walks.add([point(w*i,a),point(w*i,b)],-i*d,
+            {width:2.14,road:.047,base:.035,tint:0xe0ded7});
           if(bedford&&i<0&&a>30)continue;
           for(const off of [.27,.45])stripe(point((w-off)*i,a),point((w-off)*i,b),.084,yellow,.051);
         }

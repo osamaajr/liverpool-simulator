@@ -29,12 +29,16 @@ export default function lowHill(T,data,buildings,heightAt){
     const f=line(a,b);
     for(let x=0;x<f.len-.08;x+=length+gap)strip(f.xy(x,0),f.xy(Math.min(f.len,x+length),0),width,.054,col);
   }
+  const drop=m.walks.landings(crossings.flat(),2.33);
   function kerb(points,side=0,dy=.073){
+    if(side)m.walks.add(points,-side,{width:2.36,road:.046,base:.031,drop});
     for(let i=1;i<points.length;i++){
       const f=line(points[i-1],points[i]);
       local(...points[i-1],f.angle,()=>{
-        box(f.len/2,dy,0,f.len+.045,.089,.147,edge);
-        for(let u=1.04;u<f.len;u+=1.04)box(u,dy+.045,0,.015,.006,.127,0x827e74);
+        if(!side){
+          box(f.len/2,dy,0,f.len+.045,.089,.147,edge);
+          for(let u=1.04;u<f.len;u+=1.04)box(u,dy+.045,0,.015,.006,.127,0x827e74);
+        }
         if(side){
           for(const v of [.27,.464])strip([0,v*side],[f.len,v*side],.088,.052,amber);
           if(f.len>8)solid(sheet,f.len*.47,.057,side*.335,.377,1,.529,0x8b8784,mat.decals,mat.art.drain);

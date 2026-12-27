@@ -332,7 +332,8 @@ export function streets(buildings,data){
   function brownlow(path){
     for(let i=1;i<path.length;i++){
       const [x,z]=path[i-1],[ex,ez]=path[i],w=Math.hypot(ex-x,ez-z);
-      orient(x,z,Math.atan2(z-ez,ex-x));
+      const faceAngle=Math.atan2(ez-z,ex-x);
+      orient(x,z,-faceAngle);
       // Stop the level flags before the descending west steps.
       if(i===1)slab(w/2,-1.62,w+2,18.76,.0145);
       else slab(w/2,0,w+2,22,.014+i*.0005);
@@ -341,7 +342,7 @@ export function streets(buildings,data){
       const start=i===3?20:0;
       slab((w+start)/2,0,w-start+.8,8.25,.031+i*.00065,true);
       if(i===3){
-        for(let k=start+3;k<w-4;k+=6){
+        for(let k=start+3;k<w-10;k+=6){
           line(k,1.34,2,.105);
           line(k,-1.34,2,.105);
         }
@@ -352,14 +353,19 @@ export function streets(buildings,data){
         }
         line(w-12.7,.418,.147,.886);
         for(const sign of [-1,1])box(w-12.7+sign*.16,.05,.63,.718,.005,.15,cream,sign*1.05);
-      }else for(let k=3;k<w-2;k+=6)line(k,0,2,.105);
+      }else for(let k=i===4?15:3;k<w-2;k+=6)line(k,0,2,.105);
       for(const s of [-1,1]){
         let left=start,right=w;
         if(s===1){if(i===4)right-=5;if(i===5)left+=10.68}
+        // End the solid kerb before the studded landing and use the same
+        // offset for the painted lines on both sides of the road.
+        if(i===3)right-=1.89;
+        if(i===4)left+=1.89;
         const mid=(left+right)/2;
-        box(mid,.037,s*4.18,right-left,.068,.2,0xb7b5b2);
+        const point=(u,d)=>[x+u*Math.cos(faceAngle)-d*Math.sin(faceAngle),
+          z+u*Math.sin(faceAngle)+d*Math.cos(faceAngle)];
+        buildings.walks.run(point,left,right,s*4.08,s,{road:.034,tint:0xf4e7d1});
         for(const r of [3.71,3.92])line(mid,s*r,right-left,.084,0xe4bf51);
-        for(let k=left+1;k<right;k+=1.22)line(k,s*4.18,.018,.2,0x757475,.074);
         for(let k=left+10;k<right;k+=24){
           line(k,s*3.44,.48,.38,0x252831);
           for(let j=-3;j<4;j++)line(k+j*.06,s*3.44,.027,.34,metal,.052);
@@ -392,10 +398,13 @@ export function streets(buildings,data){
   const {position:ap,uv:au}=asphalt.attributes;
   for(let i=0;i<ap.count;i++)au.setXY(i,ap.getX(i)*.22,-ap.getZ(i)*.22);
   road.push(asphalt);
+  buildings.walks.add(turn.slice(1).map(([u,v])=>{
+    const q=new T.Vector3(u,0,v).applyMatrix4(face);
+    return [q.x,q.z];
+  }),1,{width:2.47,tint:0xf4e7d1,road:.036});
   const pivotPoint=new T.Vector3(pivot,0,pivot).applyMatrix4(face);
   for(let i=0;i<32;i++){
     orient(pivotPoint.x,pivotPoint.z,corner-(i+.5)*Math.PI/64);
-    box(-6.5,.05,0,.203,.095,.323,0xb7b5b2);
     for(const r of [6.76,6.97])line(-r,0,.083,r*Math.PI/64+.006,0xe4bf51);
   }
   // Mount Pleasant. Bend the whole cross-section, including the kerbs and
@@ -429,10 +438,20 @@ export function streets(buildings,data){
     for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i),-q.getZ(i));
     paving.push(footway);
     for(const [a,b] of kerbRuns(side)){
-      strip(a,b,side*4.42,.28,.037,0x968e81);
-      strip(a,b,side*4.18,.2,.064,0xb7b5b2,.12);
-      for(const r of [3.71,3.92])strip(a,b,side*r,.084,.049,0xe4bf51);
-      for(let k=a+1;k<b;k+=1.22)strip(k-.009,k+.009,side*4.18,.2,.127,0x757475);
+      // One broad kerbside restriction inside each bus cage. Never
+      // print the double yellows through the cage or its end bars.
+      const stops=side<0?[[1.85,20.292]]:stopsAlongHill.map(([d])=>[d-6.1,d+11.8]);
+      let cursor=a;
+      function yellows(end){
+        if(end>cursor)for(const r of [3.71,3.92])strip(cursor,end,side*r,.084,.049,0xe4bf51);
+      }
+      for(const [lo,hi] of stops){
+        if(hi<=a||lo>=b)continue;
+        yellows(lo);
+        cursor=Math.min(b,hi);
+        strip(Math.max(a,lo),cursor,side*3.91,.21,.052,0xe8c770);
+      }
+      yellows(b);
       for(let k=a+10;k<b-1;k+=24){
         strip(k-.24,k+.24,side*3.44,.38,.049,0x252831);
         for(let j=-3;j<=3;j++)strip(k+j*.06-.0135,k+j*.06+.0135,side*3.44,.34,.052,metal);
@@ -546,7 +565,13 @@ export function streets(buildings,data){
     for(let j=0;j<18;j++)line(s*1.72,j*.45-3.8,.15,.21);
     line(0,s*4.79,3.56,1.11,0xc98967,.047);
     for(let j=-10;j<=10;j++)for(let k=0;k<5;k++)line(j*.16,s*(4.43+k*.17),.06,.06,0xae7459,.052);
-    for(let i=0;i<4;i++)box(s*(2.5+i*2),.058,(s<0?1.34:0)+(-1)**i*.32,2.14,.012,.09,cream,(-1)**i*s*.31);
+    // Four connected lengths, starting beyond the crossing studs.
+    const z=s<0?1.34:0;
+    for(let i=0;i<4;i++){
+      const dz=i%2?.57:-.57;
+      add(new T.PlaneGeometry(Math.hypot(2,dz)+.026,.1).rotateX(-Math.PI/2),
+        cream,s*(3.07+i*2),.052,z,Math.atan(-s*dz/2));
+    }
   }
   // Lanterns and traffic signals east of the arch.
   for(const x of [24,48,133]){

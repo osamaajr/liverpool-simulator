@@ -3,7 +3,6 @@ import {linkReserve} from './landmarks/dental-plan.js';
 import {inHartCourt} from './landmarks/hart-plan.js';
 import {inLondonStreet} from './landmarks/london-plan.js';
 import {inNewtonJunction} from './landmarks/brownlow-plan.js';
-import {crossing,westEnd,eastEnd} from './landmarks/oxford-plan.js';
 import {inBeach} from './landmarks/beach-plan.js';
 import {nearLennon} from './landmarks/lennon-plan.js';
 import {inGrove} from './landmarks/grove-plan.js';
@@ -40,10 +39,12 @@ export function campusFloor(texture,field,cuts=[]) {
       float value=diffuseColor.r;
       float amt=grass?.50:(value<.18?.35:.155);
       diffuseColor.rgb*=1.+n*amt+(texture2D(grain,p*.006).r-.5)*.102;
+      // Take derivatives before the half-slab shift and material branch.
+      // Otherwise the joint vanishes on alternating edges at oblique angles.
+      vec2 uv=p/vec2(.9,.45);
+      vec2 dx=max(fwidth(uv),vec2(.0001));
       if(!grass && value>.28){
-        vec2 uv=p*vec2(1.1,2.2);
         uv.x+=.5*mod(floor(uv.y),2.);
-        vec2 dx=max(fwidth(uv),vec2(.0001));
         vec2 cuts=smoothstep(vec2(0.),dx+.013,abs(fract(uv+.5)-.5));
         diffuseColor.rgb*=1.-.36*(1.-cuts.x*cuts.y)*(1.-smoothstep(.03,.29,max(dx.x,dx.y)));
       }
@@ -202,39 +203,6 @@ export function details(data,buildings,custom,lowerCourts=[]){
       if(x>390&&X>390&&z< -55&&Z< -55&&z> -139&&Z> -139)continue;
       const main=p.k==='road'&&p.w>=7;
       const pleasant=p.name==='Mount Pleasant'&&x>=-99.9;
-      const customHill=(p.name==='Brownlow Hill'&&((x>=112&&x<350)||x===-176.5))||(p.name==='Crown Street'&&z>=-174.5&&Z<31);
-      const pembroke=(p.name==='Pembroke Place'&&x>=-317.6)||p.name==='West Derby Street'||onApproach((x+X)/2,(z+Z)/2)
-        ||(p.name==='London Road'&&x===-443.3)||p.name==='Moor Place'||p.name==='Lower Gill Street'||(p.name==='Daulby Street'&&Z===-244.5)
-        ||(p.name==='Anson Street'&&z> -284.9)||['Great Newton Street','Newton Way','Dansie Street'].includes(p.name);
-      // The Chatham junction and parade use individual kerb returns.
-      const myrtle=p.name==='Myrtle Street'||p.name==='Chatham Street'&&Math.min(z,Z)>600||p.name==='Bedford Close';
-      if(main&&!(data.northMask&&inside([data.northMask],(x+X)/2,(z+Z)/2))&&!myrtle&&!pembroke&&!inVillage(x,z)&&!customHill&&!pleasant&&outsideCore((x+X)/2,(z+Z)/2)){
-        // Short kerb sections follow the grade, even around the bend on Pembroke Place.
-        set(x,z,a,0);
-        const graded=Math.min(z,Z)<-70 && Math.max(z,Z)>-545 && Math.max(x,X)>-655 && Math.min(x,X)<330;
-        // Stop the generated yellow lines, kerbs and centre dashes exactly
-        // where the surveyed crossing takes over, including the short tapers.
-        const gap=p.name==='Oxford Street'&&x===-99.9?
-          [westEnd,eastEnd].map(t=>{
-            const [u,v]=crossing.xy(t,0);return (u-x)*dx+(v-z)*dz;
-          }):null;
-        function stripe(start,end,offset,y,h,w,col){
-          if(gap&&start<gap[1]&&end>gap[0]){
-            if(start<gap[0])stripe(start,gap[0],offset,y,h,w,col);
-            if(end>gap[1])stripe(gap[1],end,offset,y,h,w,col);
-            return;
-          }
-          const n=graded?Math.ceil((end-start)/2):1,span=(end-start)/n;
-          for(let i=0;i<n;i++)box(start+(i+.5)*span,y,offset,span,h,w,col,false,graded);
-        }
-        // Keep generic kerbs out of the detailed Brownlow Hill junction.
-        const end=p.name==='Brownlow Hill'&&x===-273.2?len-35.27:len;
-        for(let k=4;k<end-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
-        for(const s of [-1,1]){
-          stripe(.3,end-.3,s*p.w/2,.025,.047,.16,0xaca697);
-          stripe(.3,end-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
-        }
-      }
       if(len<18)continue;
       for(let q=9;q<len-5;q+=main?21:28){
         const side=r()>.5?1:-1,offset=(p.w/2+.82)*side;

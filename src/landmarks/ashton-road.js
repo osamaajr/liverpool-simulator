@@ -75,12 +75,13 @@ export function ashtonSurface(T,m,mat,heightAt){
   }
   edge([street(7,3.53),street(10.37,6.69),bay(0,depth),bay(accessEnd,depth),street(82.33,6.69),street(83.65,3.53)],.166);
   fill(layby,tar,.026,0xe4e1de,axis.angle);
-  edge(layby,.186);
+  m.walks.add(layby,1,{width:2.12,road:.026});
+  m.walks.add(path(10.37,82.33,6.63),1,{width:2.1,road:.028,tint:0xd4d4d1});
   // Edge channels and short paving units continue round the entrance
   // radii. The tactile threshold replaces the kerb at the crossing.
   function kerb(a,b,side){
     patch(a,b,side*3.245,side*3.57,setts,.032,0xdedbd8);
-    edge(path(a,b,side*3.53),.218,.053);
+    m.walks.add(path(a,b,side*3.43),side,{width:2.23,road:.021,tint:0xd4d4d1});
     for(const d of [3.02,3.19])run(a,b,side*d,.091,yellow);
   }
   for(const [a,b] of [[tangent,46.2],[52.3,96.6],[cedarTangent,102.8],[106.04,mouth]])kerb(a,b,-1);

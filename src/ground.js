@@ -21,13 +21,13 @@ function paint(ctx, data, field, s, mask) {
     for (const a of data.areas) if (a.k === k) { ctx.beginPath(); a.rings.map(toPts).forEach(ring); ctx.fill('evenodd'); }
   }
   ctx.lineCap = ctx.lineJoin = 'round';
-  // Footways wrap the road footprint, with stone kerbs and asphalt.
+  // Continuous backing for the raised flags and flush entrances.
+  // The kerb face is geometry, not a second dark band in the asphalt.
   if(!mask){
     for(const p of data.paths)if(p.k==='road'){
       ctx.beginPath();const pts=toPts(p.p);ctx.moveTo(X(pts[0][0]),Z(pts[0][1]));
       for(const q of pts)ctx.lineTo(X(q[0]),Z(q[1]));
       ctx.strokeStyle='#bcb4ab';ctx.lineWidth=(p.w+5.6)*s;ctx.stroke();
-      ctx.strokeStyle='#8c8983';ctx.lineWidth=(p.w+.58)*s;ctx.stroke();
     }
   }
   // Keep parking asphalt visible under the generic service-road verges.

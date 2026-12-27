@@ -27,8 +27,7 @@ export function londonRoad(m,mat,{patch,pave,stripe,run,mouth,ribbon},join){
   ]){
     for(const [a,b] of segments){
       run(a,b,5.54*s,.43,0x5b5955,.047);
-      run(a,b,5.58*s,.255,granite,.054);
-      for(let i=a+1;i<b;i+=1.12)stripe(road(i,s*5.46),road(i,s*5.71),.017,0x7e766c,.061);
+      m.walks?.run(road,a,b,5.46*s,s,{road:.018,width:2.89,base:.025,rise:.117});
       if(b===-341.92)continue;
       for(const d of [5.26,5.09])run(a,b,d*s,.084,gold,.043);
     }

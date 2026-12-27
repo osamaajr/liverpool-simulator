@@ -275,7 +275,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     }
     // Stay planted on the next tread or a descending ramp. A slow frame
     // at sprint speed can cross two treads. Jumps still use the full arc.
-    const followSteps = st.ground && prevY > ground && prevY === heightAt(x0,z0,prevY)
+    // A lateral collision can shift the previous foot position a few
+    // millimetres down a crossfall after the vertical contact was solved.
+    const followSteps = st.ground && prevY > ground && Math.abs(prevY-heightAt(x0,z0,prevY)) < .008
       && prevY - ground <= (Math.hypot(pos.x-x0,pos.z-z0) > .37 ? .43 : .22);
     st.ground = pos.y <= ground || followSteps;
     if (st.ground) {pos.y = ground; st.vy = 0;}

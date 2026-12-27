@@ -102,6 +102,8 @@ import {cathedral,cryptPaving,podium} from './landmarks/crypt.js';
 import {avenue} from './planting.js';
 import shops,{shopTrees} from './landmarks/shops.js';
 import {hillTrees} from './landmarks/brownlow-east.js';
+import {pavements} from './pavements.js';
+import {campusFootways} from './footways.js';
 import {streets,openPassages,streetName} from './streets.js';
 import {garden} from './garden.js';
 import {court} from './quad-plan.js';
@@ -137,6 +139,8 @@ async function start(){
   plot.h=podium;
   const custom=new Set(ids);
   const buildings=buildBuildings(data,heightAt,custom);
+  const walks=buildings.walks=pavements(heightAt);
+  campusFootways(data,walks);
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const libraryCourt=toPts(libraryPaving);
@@ -164,6 +168,7 @@ async function start(){
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   const vehicles=parking(T,data,buildings);
   features.add(vehicles);
+  scene.add(walks.finish());
   // The sun map lasts for an entire block. Moving scooters have contact
   // shadows of their own and must not leave a silhouette at their old rack.
   features.traverse(o=>{
@@ -180,9 +185,10 @@ async function start(){
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z,feet)=>mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
+  const underlyingSurface=(x,z,feet)=>mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
     cambridgeLevel(x,z)??bedfordLevel(x,z)??peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
+  const walkingSurface=(x,z,feet)=>walks.level(x,z,underlyingSurface(x,z,feet));
   const avatar=createCharacterPicker(renderer,quadrangleView);
   const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);

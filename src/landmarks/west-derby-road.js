@@ -17,8 +17,7 @@ export function derbySurface(m,mat,{patch,ribbon,stripe}){
     for(const [a,b] of s<0?[[0,4.1],[13.8,C-2],[C+2,drop-1.77],[drop+9.22,exit-9.24],[exit+1.84,split]]:
         [[31.5,C-2],[C+2,split]]){
       band(a,b,s*5.49,.384,grey,.046);
-      band(a,b,s*5.56,.246,stone,.059);
-      for(let u=a+.96;u<b;u+=.96)mark(u,s*5.44,u,s*5.68,.018,0x737071,.064);
+      m.walks?.run(derby,a,b,s*5.45,s,{road:.018,width:2.48,base:.026,rise:.117});
     }
     for(const [a,b] of s<0?[[northBays[1][1],C-20.28],[exit+2,143.7],[174.5,split]]:
       [[31.5,C-20.28],[C+20.28,100.97],[139.2,142.41]]){
