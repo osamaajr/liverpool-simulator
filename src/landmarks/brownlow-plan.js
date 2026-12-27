@@ -23,12 +23,46 @@ export const busStops=[
   {x:105.72,z:2.97,side:1,from:88.35,to:112.32},
   {x:39.88,z:17.19,side:-1,from:37.51,to:61.05}
 ];
-export const lampSites=[[-45.89,17.26,-1],[36.68,4.2,1],[93.26,3.83,1],[9.64,15.94,-1],
+export const lampSites=[[-45.89,17.26,-1],[-15.3,4.89,1],[36.68,4.2,1],[93.26,3.83,1],[9.64,15.94,-1],
   [68.48,15.13,-1],[115.12,13.86,-1],[155.97,4.15,1]];
 export const engineeringScooters=[
   64.2,65.47,66.34,67.76,68.7,69.52,70.92,72.41,73.52,74.3,75.38,76.36,
   78.17,79.23,80.19,81.45,85.62,86.59,88.03,131.89,132.91,134.13
 ].map((x,i)=>[x,.84+.15*Math.cos(i*4.1),.55+.47*Math.sin(i*8.42)]);
+engineeringScooters.push([-5.6,.96,.49],[-4.28,1.05,.61]);
+
+export const loadingBay=[67.8,86.3];
+export const newtonCentre=v=>-31+.049*(v-11.6);
+export const cornerHouses=Array.from({length:6},(_,i)=>'w'+(277508497+i));
+export function hillPosition(x,z){
+  const a=hillFront.angle,c=Math.cos(a),s=Math.sin(a);
+  return [135+(x+12.9)*c-(z-49)*s,(x+12.9)*s+(z-49)*c];
+}
+export function inNewtonJunction(x,z){
+  if(x> -139||x< -229||z<22||z>91)return false;
+  const [u,v]=hillPosition(x,z);
+  return u> -76&&u<3&&v> -31&&v<15;
+}
+export const westLot=264205722;
+// The curved corner is common to the wall, its collider and the plan.
+export const courtWall=[[-26.18,-29.46],...Array.from({length:9},(_,i)=>{
+  const t=i*Math.PI/16;
+  return [-21.58-3.99*Math.cos(t),-3.43+3.99*Math.sin(t)];
+}),[-8,.01],[3,.01]];
+export const westGround=[...courtWall,[3,-29.97]];
+// Each tuple describes the first bay centre, pitch, row angle and occupancy.
+// The paired ends of the access hatch must stay clear of parked cars.
+export const westBays=[
+  [-22.93,-25.32,2.405,.022,[1,4,0,2,null,5,1,3,4]],
+  [-10.94,-26.58,2.43,-.014,[2,0,null,4,1,null,3]],
+  [-.02,-23.92,2.44,0,[4,2,0,null,1]],
+  [-19.93,-2.37,2.41,Math.PI/2+.041,[3,1,null,4,0]]
+].map(([x,z,pitch,angle,cars])=>({
+  pitch,angle,cars,point:(i,d=0)=>[x+i*pitch*Math.sin(angle)+d*Math.cos(angle),
+    z+i*pitch*Math.cos(angle)-d*Math.sin(angle)]
+}));
+export const westCars=westBays.flatMap(({point,angle,cars},j)=>cars.flatMap((type,i)=>
+  type===null?[]:[[...point(i),angle+((i+j)%3===0?Math.PI:0),type]]));
 
 // Station and offsets to the north and south kerbs. The two long straight
 // stretches are the bus clearways. The shallow inset is the arch driveway.

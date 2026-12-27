@@ -11,7 +11,6 @@ export function mechanical(T,m,mat){
   box(33.92,10.35,-11.88,61.84,1.18,23.8,0xaba69e);
   box(33.92,10.98,-11.88,61.91,.12,23.91,0x494949);
   box(88.8,10.18,-7.68,47.7,.8,7.33,0x777570);
-  for(const d of [-6.4,-9.1])box(85.8,10.62,d,41.5,.09,1.8,aluminium);
   // Stair head and plant enclosures behind the parapet.
   box(15.26,11.84,-11.56,12.26,1.87,10.61,0x8f8a83);
   for(const d of [-15,-9.2]){
@@ -36,15 +35,19 @@ export function mechanical(T,m,mat){
     box(11.9,2.25,.018,23.8,4.5,.1,soot,brick);
     box(11.9,8.49,.096,23.8,4.99,.318,0xfffcfa,ceramic);
     ribbon(.04,23.8,5.24,1.52);
-    box(11.71,2.12,.11,6.3,4.24,.11,0x546372);
-    for(let i=0;i<38;i++)box(11.71,i*.105+.11,.18,6.3,.033,.055,0x829399);
+    const door=15.12;
+    box(door,2.16,.103,5.49,4.32,.153,shadow);
+    box(door,2.12,.189,5.22,4.13,.067,0x7396ae);
+    for(let j=-20;j<=20;j++)box(door+j*.126,2.12,.235,.049,4.13,.077,0x99b4c5);
+    for(const s of [-1,1]){
+      box(door+s*2.66,2.17,.219,.11,4.32,.18,steel);
+      box(door+s*.138,1.17,.306,.039,.51,.059,shadow);
+    }
+    box(door,4.29,.239,5.51,.204,.38,steel);
+    box(19.94,8.94,.28,6.42,2.32,.213,aluminium);
+    face(19.94,8.94,.392,6.37,2.27,art.university);
+    overhang(19.94,7.78,.261,6.46,.37);
   });
-  // The wall and iron rail around the lower service yard finish short of the junction.
-  box(-4.88,1.05,-.14,15.76,2.1,.34,soot,brick);
-  box(-4.88,2.139,-.14,15.76,.093,.42,0x8c7e77);
-  obstacle(-4.88,-.14,15.76,.34,2.2);
-  for(let j=0;j<59;j++)post(2.96-j*.16,2.75,-.14,.02,1.2,shadow);
-  for(const h of [2.34,3.18])box(-1.69,h,-.14,9.32,.04,.047,shadow);
   post(7.95,1.88,.19,.064,3.72,shadow);
   box(7.95,3.71,.136,.16,.16,.26,shadow);
   function ribbon(a,b,y,h){
@@ -78,14 +81,42 @@ export function mechanical(T,m,mat){
       box(w/2,4.88,.01,w,9.78,.057,soot,brick);
       box(w/2,9.8,.025,w,.124,.24,steel);
       const n=Math.round(w/10),pitch=w/n;
+      // The parking return is faced in charcoal ribs below a continuous
+      // clerestory. Leave the shutter axis clear at the head of the yard.
+      if(i===2){
+        const start=pitch*3;
+        box((w+start)/2,3.03,.085,w-start,6.04,.082,0x303338);
+        for(let k=0;k<134;k++)box(start+(k+.45)*(w-start)/134,3.01,.149,.057,5.96,.058,0x404449);
+        ribbon(start,w,6.84,1.59);
+        box((w+start)/2,9.225,.129,w-start,3.06,.209,0xe3e2de,ceramic);
+        box((w+start)/2,7.643,.153,w-start,.134,.264,shadow);
+        for(let k=0;k<4;k++){
+          const x=start+1.48+7.89*k;
+          box(x,4.71,.245,.88,.168,.281,shadow);
+          box(x,4.637,.303,.754,.052,.223,0xf7f0d7);
+        }
+        const x=start+1.52;
+        box(x,1.239,.23,1.24,2.49,.139,steel);
+        box(x,1.231,.316,1.106,2.319,.059,0x3c4651);
+        box(x-.397,1.188,.381,.067,.361,.103,aluminium);
+        box(x,1.71,.37,.293,.162,.028,0x287757);
+      }
       for(let j=0;j<n;j++){
+        if(i===2&&j>=3)continue;
         const left=pitch*j;
         ribbon(left+.53,left+pitch-.62,7.42,1.84);
         post(left+.17,4.87,.105,.061,9.74,shadow);
         if(j%3!==1)ribbon(left+.53,left+pitch-.62,3.15,1.23);
         else{
           box(left+pitch/2,2.066,.081,4.62,4.13,.126,0x373e41);
-          for(let k=0;k<25;k++)box(left+pitch/2,.19+k*.157,.157,4.58,.132,.036,0x717b7f);
+          for(let k=0;k<25;k++)box(left+pitch/2,.19+k*.157,.157,4.58,.132,.036,0x445774);
+          box(left+pitch/2,4.218,.17,4.91,.319,.415,aluminium);
+          for(const s of [-1,1]){
+            const x=left+pitch/2+s*2.59;
+            post(x,.516,.588,.075,.979,0xd6b344);
+            post(x,.725,.588,.08,.168,shadow);
+            obstacle(x,.588,.158,.158,1.025);
+          }
         }
       }
     });
@@ -156,37 +187,44 @@ export function activeLab(m,mat){
   // Dark air intake below the overhang, with exposed steel outriggers.
   box((west+east)/2,(bottom+11)/2,-11.88,width-1.37,bottom-11,22.92,shadow);
   for(let j=0;j<29;j++)box((west+east)/2,11.061+j*.057,-.398,width-1.37,.021,.1,0x535659);
-  box((west+east)/2,(top+bottom)/2,(front+back)/2,width-.58,height-.47,depth-.58,0x748486);
+  const wellFloor=23.12;
+  box((west+east)/2,(wellFloor+bottom)/2,(front+back)/2,width-.58,wellFloor-bottom,depth-.58,0x414b4e);
   obstacle((west+east)/2,(front+back)/2,width,depth,top,bottom);
   function skin(span,n){
-    const pitch=span/n,step=height/7;
+    const pitch=span/n,step=height/6;
+    const levels=[0,.5,1.5,2.5,3.5,4.5,5.5,6].map(t=>bottom+t*step);
+    box(span/2,(top+bottom)/2,-.278,span-.5,height-.372,.137,0x34434b);
     for(let j=0;j<n;j++){
       const x=(j+.5)*pitch;
       box(x,bottom+.036,-1.22,.098,.172,2.58,aluminium);
-      box(x,(bottom+top)/2,-.228,.38,height-.047,.119,0xb2c4c7,mat.glazing);
+      box(x-.31,bottom+.031,-.144,.674,.143,.265,shadow);
       for(let k=0;k<7;k++){
-        const y=bottom+(k+.5)*step;
-        // The pale frit is broken at each end by a pair of clear returns.
-        const c=[0xadbaba,0xacbcbb,0xb9c6c3,0xb5c1c0,0xa6b9ba][(j*7+k*11+j*k)%5];
-        box(x,y,-.185,pitch-.016,step-.047,.038,0xbed0d6,mat.glazing);
-        box(x,y,-.124,pitch*.704,step-.049,.067,c,mat.glazing);
+        const h=levels[k+1]-levels[k],y=levels[k]+h/2;
+        const c=[0xd3e0d7,0xcbdcd4,0xe4eee4,0xd6e4dd,0xdceae2][(j*7+k*11+j*k)%5];
+        box(x,y,-.185,pitch-.016,h-.047,.038,0x7893a0,mat.mirror);
+        box(x,y,-.124,pitch*.704,h-.049,.067,c,mat.frit);
         for(const s of [-1,1]){
           const u=x+s*pitch*.351;
-          box(u,y,-.092,.031,step-.037,.056,0xe0e7e5);
-          box(u,y+step*.5-.034,-.047,.093,.103,.202,0x303737);
-          box(u,y+step*.5+.021,.016,.058,.032,.065,steel);
+          box(u,y,-.092,.026,h-.037,.056,0xc7d7d3);
+          box(u,levels[k+1]-.061,-.047,.105,.121,.202,0x273235);
+          box(u,levels[k+1]-.021,.016,.058,.032,.065,steel);
         }
       }
     }
-    for(let k=0;k<=7;k++)box(span/2,bottom+k*step,-.21,span,.048,.14,0x566063);
+    for(const y of levels)box(span/2,y,-.21,span,.048,.14,0x434e54);
     box(span/2,top-.051,-.138,span,.108,.31,0xd4dad5);
   }
-  local(west,front,0,()=>skin(width,18));
-  local(east,front,pi/2,()=>skin(depth,15));
-  local(west,back,-pi/2,()=>skin(depth,15));
-  local(east,back,pi,()=>skin(width,18));
-  // Roof edge and the inset rooftop plant visible in flight.
-  box(39.4,top-.257,-11.2,width-.61,.129,depth-.6,0x686e6e);
-  box(42.9,top+.49,-7.23,7.01,1.04,2.37,0x99a2a0);
-  for(let j=0;j<14;j++)box(39.75+j*.484,top+1.02,-7.23,.078,.059,2.31,steel);
+  // Seven rows around the cube. The two long runs have sixteen lit bays
+  // in the elevation photos. Split the remaining 27 between the returns.
+  local(west,front,0,()=>skin(width,16));
+  local(east,front,pi/2,()=>skin(depth,13));
+  local(west,back,-pi/2,()=>skin(depth,14));
+  local(east,back,pi,()=>skin(width,16));
+  // Four continuous returns around the recessed plant well.
+  const slab=(a,b,l,r)=>box((a+b)/2,(wellFloor+top-.25)/2,(l+r)/2,
+    b-a,top-.25-wellFloor,r-l,0x6a6a62);
+  slab(west+.31,40,back+.31,front-.31);
+  slab(46.4,east-.31,back+.31,front-.31);
+  slab(40,46.4,back+.31,-13.11);
+  slab(40,46.4,-7.36,front-.31);
 }

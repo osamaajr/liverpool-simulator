@@ -1,4 +1,4 @@
-import {busStops,shelterWidth,lampSites,planeTree,kerbAt} from './brownlow-plan.js';
+import {busStops,shelterWidth,lampSites,planeTree,kerbAt,loadingBay} from './brownlow-plan.js';
 import {rng} from '../geom.js';
 
 const pi=Math.PI,silver=0xa7adac,steel=0x707879,ink=0x262b30,amber=0xf5c337;
@@ -9,8 +9,9 @@ function flags(T,m,mat){
   const g=mat.canvas(1024,512),random=rng(2341);
   g.fillStyle='#726d67';g.fillRect(0,0,1024,512);
   for(let j=0;j<16;j++)for(let i=-1;i<16;i++){
-    const x=64*i+32*(j%2),z=32*j,l=64+random()*8;
-    g.fillStyle='hsl(34, '+(7+random()*8)+'%, '+l+'%)';g.fillRect(x,z,63,31);
+    const x=64*i+32*(j%2),z=32*j,band=i===7||i===8||i===9;
+    const l=(band?64:72)+random()*7+(i===4&&j===11?6:0);
+    g.fillStyle='hsl('+(band?'207, 4':'36, '+(13+random()*8))+'%, '+l+'%)';g.fillRect(x,z,63,31);
     g.fillStyle='#ffffff42';g.fillRect(x,z,63,1.2);g.fillRect(x,z,1.2,31);
   }
   const img=g.getImageData(0,0,1024,512);
@@ -21,7 +22,7 @@ function flags(T,m,mat){
   g.putImageData(img,0,0);
   const material=new T.MeshLambertMaterial({map:mat.texture(g),vertexColors:true});
   const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-pi/2);
-  m.solid(new T.PlaneGeometry(),71,.029,3.45,168,7.3,1,0xffffff,material,[0,0,168/9.6,7.3/4.8],q);
+  m.solid(new T.PlaneGeometry(),64.5,.029,3.45,181,7.3,1,0xffffff,material,[0,0,181/9.6,7.3/4.8],q);
   // Narrow water channel below the foot of the brickwork.
   m.box(68.9,.031,.451,131.96,.008,.215,0x958e81);
   for(let i=0;i<146;i++)m.box(3.45+i*.903,.037,.444,.895,.008,.193,0xbab5aa);
@@ -118,9 +119,25 @@ export function hillFurniture(T,m,mat){
       solid(new T.PlaneGeometry(),0,.052,0,1.58,5.36,1,0xe6c360,mat.decals,art.bus,flat);
     });
   }
+  const [a,b]=loadingBay,mid=(a+b)/2;
+  local(mid,kerbAt(mid,-1)-1.1,-pi/2-Math.atan2(kerbAt(b,-1)-kerbAt(a,-1),b-a),()=>{
+    solid(new T.PlaneGeometry(),0,.051,0,1.39,7.26,1,0xf6f1dc,mat.decals,art.loading,flat);
+  });
   const [tx,tz]=planeTree;
-  box(tx,.037,tz,1.94,.019,1.71,0x756c60);
-  box(tx,.05,tz,1.68,.027,1.45,0x56493b);
+  box(tx,.037,tz,3.45,.019,2.69,0x958979);
+  box(tx,.05,tz,3.26,.027,2.49,0x584a39);
+  // Flared, mottled plane trunk and lateral roots meet the existing crown.
+  local(tx,tz,0,()=>{
+    solid(new T.CylinderGeometry(.26,.46,3.64,13),0,1.87,0,1,1,1,0x72614e);
+    for(let i=0;i<10;i++){
+      const a=i*2.4,x=Math.cos(a),z=Math.sin(a);
+      rod(.246*x,.62,.246*z,(.81+i*.043)*x,.041,.88*z,.104,i%2?0x695545:0x817061);
+      const y=.48+i*.295,r=.464-.056*y;
+      solid(globe,r*x,y,r*z,.059,.157+.21*(i%2),.073,i%2?0xafa386:0x5b5643);
+      if(i<5)rod(0,2.29+i*.13,0,x*1.72,6.49,z*1.72,.149,0x70604c);
+    }
+    obstacle(0,0,.79,.79,3.91);
+  });
   // Match the pale cast seats east of the arch.
   const bx=127.2,bz=3.35;
   box(bx,.168,bz,3.53,.28,.47,0x76645b);

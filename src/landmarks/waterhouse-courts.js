@@ -1,7 +1,8 @@
+import {difStreet} from './dif-street.js';
 import {line} from './exterior.js';
 import {campusArt} from './campus-art.js';
 import {along} from './dover-plan.js';
-import {eastCourt,westCourt,bayPoint,difBays,accessibleBays,eastCount,outerRow,plantDrive,plantCount} from './waterhouse-plan.js';
+import {eastCourt,westCourt,eastCount,outerRow,plantDrive,plantCount} from './waterhouse-plan.js';
 
 const iron=0x27282c,cream=0xe9e3d3,ochre=0xe9bd49,stone=0x938575;
 export function wardCourts(T,m,mat,heightAt,paving){
@@ -163,47 +164,5 @@ export function wardCourts(T,m,mat,heightAt,paving){
     for(const v of [-2.79,-2.605])mark(along(l,v),along(r,v),.079,ochre);
   }
   fill([north(-98.91),[-97.94,-100.3],[-93.29,-100.03],north(-92.24)],tar,.023);
-  edge([south(-105),south(-74.1)]);
-  for(const d of [2.64,2.81])mark(along(-105,d),along(-74.1,d),.077,ochre);
-  const {start,pitch,count}=difBays,end=start+count*pitch;
-  fill(patch(bayPoint,start,2.95,end,7.49),tar,.025);
-  for(let j=0;j<=count;j++){
-    const x=start+j*pitch;
-    mark(bayPoint(x,3),bayPoint(x,7.43),.077,cream);
-    if(j===count)continue;
-    const u=x+pitch/2;
-    mark(bayPoint(u-.79,6.95),bayPoint(u+.79,6.95),.18,iron);
-    for(const offset of [-.57,0,.57])mark(bayPoint(u+offset-.099,6.95),bayPoint(u+offset+.099,6.95),.115,cream,.044);
-  }
-  edge([bayPoint(start,3),bayPoint(start,7.55),bayPoint(end,7.55),bayPoint(end,3)]);
-  fill(patch(bayPoint,-81.72,3.04,-74.13,9.7),flags,.028);
-  // Three marked spaces with a 1.3 m access strip and rear transfer area.
-  const p=bayPoint;
-  fill(patch(p,-53.91,3,-41.32,8.36),tar,.025,0xdedede);
-  for(const x of accessibleBays){
-    const l=x-1.225,r=x+1.225;
-    for(const u of [l-1.3,l,r])mark(p(u,3.04),p(u,7.05),.08,ochre);
-    mark(p(l-1.3,7.04),p(r,7.04),.08,ochre);
-    for(let j=0;j<6;j++)mark(p(l-1.26,3.08+j*.665),p(l-.03,3.68+j*.665),.081,ochre);
-    const icon=(u,v)=>p(x+u,4.9+v);
-    for(let j=0;j<14;j++){
-      const point=i=>icon(.41*Math.cos(i*.366)-.124,.41*Math.sin(i*.366)-.241);
-      mark(point(j),point(j+1),.086,ochre);
-    }
-    mark(icon(-.15,.58),icon(-.065,-.167),.113,ochre);
-    mark(icon(-.15,.66),icon(-.15,.84),.204,ochre);
-    mark(icon(-.07,-.104),icon(.466,-.104),.099,ochre);
-    mark(icon(.43,-.13),icon(.644,-.54),.096,ochre);
-  }
-  for(let j=0;j<17;j++)mark(p(-53.83+j*.648,7.11),p(-53.23+j*.648,8.27),.07,ochre);
-  edge([p(-53.9,3),p(-53.9,8.36),p(-42.6,8.36),p(-42.6,3)]);
-  // Join the accessible bays and the west path to the zebra.
-  strip([-39.13,-80.45],[-40.08,-76.77],3.52,flags,.028);
-  strip([-40.08,-76.92],[-39.08,-64.42],3.61,flags,.024);
-  // Granite traffic table west of the entrance and its painted teeth.
-  strip(along(-90.2,-2.92),along(-90.72,2.93),2.54,setts,.031);
-  for(const s of [-1,1])for(const v of [-1.34,1.34]){
-    fill([p(-90.47+s*1.12,v-.42),p(-90.47+s*1.12,v+.42),p(-90.47+s*.36,v)],mat.paint,.042,cream);
-  }
-  finish('Dover Street · DIF approach',163);
+  difStreet(m,paving,heightAt);
 }

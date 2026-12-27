@@ -110,5 +110,14 @@ export function doverSurfaces(T,model,materials,heightAt,exact=false){
         [0xbcb4aa,0xc6c0b2,0xb3aea4,0xbcb5a8][(i+j)%4],y);
     }
   }
-  return {fill,strip,mark,edge,tar,flags,pavers,setts,stone};
+  return {fill,strip,mark,edge,tar,flags,pavers,setts,stone,paint};
+}
+
+// Draw in the plane of the space. Positive v points towards the wheel stop.
+export function wheelchair(mark,icon,colour){
+  const point=i=>icon(.447*Math.cos(i*.352)-.109,.447*Math.sin(i*.352)-.249);
+  for(let k=0;k<14;k++)mark(point(k),point(k+1),.107,colour,.074);
+  for(const [a,b,c,d] of [[-.15,.53,-.065,-.167],[-.11,.19,.27,.19],[-.07,-.104,.466,-.104],
+    [.43,-.13,.644,-.54],[.644,-.54,.79,-.49]])mark(icon(a,b),icon(c,d),.108,colour,.074);
+  mark(icon(-.15,.662),icon(-.15,.838),.202,colour,.074);
 }

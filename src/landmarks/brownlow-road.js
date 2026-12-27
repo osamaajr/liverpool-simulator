@@ -1,4 +1,4 @@
-import {busStops,hillFront,sections,kerbAt} from './brownlow-plan.js';
+import {busStops,hillFront,sections,kerbAt,loadingBay} from './brownlow-plan.js';
 
 // Share the same hard edges between the asphalt, kerb blocks and paint.
 // Interpolate offsets normal to the buildings to keep the bus cages parallel.
@@ -24,6 +24,8 @@ export function engineeringRoad(T,{road,orient,box,line,add}){
       const points=sections.map(([u])=>u).filter(x=>end===-1?x<from:x>to);
       if(end===-1)points.push(from);
       else points.unshift(to);
+      if(side===-1&&end===1)points.push(...loadingBay);
+      points.sort((a,b)=>a-b);
       const stripe=new T.PlaneGeometry(1,1,points.length-1,1).rotateX(-Math.PI/2);
       for(const [i,x] of points.entries()){
         const u=x===sections.at(-1)[0]?x-side*.092:x;
@@ -32,14 +34,20 @@ export function engineeringRoad(T,{road,orient,box,line,add}){
         stripe.attributes.position.setXYZ(i+points.length,u,0,d+.042);
       }
       // Leave the north-side turning into Great Newton Street open.
-      if(side===1&&end===-1){
-        const gap=points.indexOf(-35.8);
+      if((side===1&&end===-1)||(side===-1&&end===1)){
+        const gap=points.indexOf(side===1?-35.8:loadingBay[0]);
         const index=Array.from(stripe.index.array);
         index.splice(gap*6,6);stripe.setIndex(index);
       }
       add(stripe,yellow,0,.049,0);
     }
   }
+  // White, dashed loading recess parallel with the sloping crypt kerb.
+  const [a,b]=loadingBay,d=kerbAt(a,-1),slope=(kerbAt(b,-1)-d)/(b-a);
+  orient(...hillFront.xy(a,d),hillFront.angle-Math.atan(slope));
+  const len=(b-a)*Math.hypot(1,slope);
+  for(const x of [0,len])for(const z of [-.45,-1.78])line(x,z,.097,.71);
+  for(let j=0;j<15;j++)line(len*j/14,-2.19,.612,.096);
   for(const {from,to,side} of busStops){
     const mid=(from+to)*.5,span=to-from;
     orient(...hillFront.xy(mid,kerbAt(mid,side)),hillFront.angle);

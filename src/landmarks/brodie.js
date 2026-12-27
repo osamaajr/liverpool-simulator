@@ -61,6 +61,24 @@ export function brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,li
     for(let j=0;j<n;j++){
       const x=(j+.5)*w;
       if(avoids(i,x,w-.15))continue;
+      // Interrupted glazing along the workshop and bin-store returns.
+      if((i===0&&j===3)||(i===6&&j===2)){
+        box(x,1.51,.137,2.35,2.99,.195,charcoal);
+        for(const s of [-1,1]){
+          box(x+s*.561,1.476,.245,1.069,2.803,.062,lead);
+          light(x+s*.561,1.854,.287,.734,1.272,8);
+          box(x+s*.165,1.128,.329,.043,.518,.083,pale);
+          box(x+s*.551,.184,.299,1.034,.168,.035,silver);
+        }
+        box(x,3.132,.351,2.67,.147,.91,lead);
+        box(x,3.027,.528,.82,.076,.122,pale);
+        continue;
+      }
+      if(i===2||i===3||i===0&&j===4){
+        box(x,2.786,.064,w-.167,2.514,.16,charcoal);
+        for(let k=0;k<22;k++)box(x,1.606+k*.112,.147,w-.201,.051,.139,lead);
+        continue;
+      }
       light(x,2.85,.044,w-.13,2.6,8,0xababab);
       for(const y of [1.55,3.53,4.13])box(x,y,.106,w-.12,.079,.13,silver);
       box(x,3.84,.119,.046,.57,.078,pale);
@@ -109,6 +127,10 @@ export function brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,li
     box(c+dx,3.69,mid,1.21,.4,roofDepth,pale);
   }
   for(let j=-2;j<=2;j++)box(c+2.72*j,3.462,canopyReach/2,1.14,.057,.27,0xffefd7);
+  box(6.418,1.116,.115,.594,.398,.075,0x243f76);
+  box(6.418,1.249,.165,.583,.104,.031,pale);
+  sign('Permit holders',6.418,1.12,.166,.509,.072);
+  sign('only',6.418,1.023,.166,.154,.058);
   // A pale fascia continues behind the blue panel to the canopy.
   box(14.03,4.48,.146,7.76,.79,.127,0xcac6b8);
   box(8.99,1.492,.149,17.74,.098,.177,pale);

@@ -1,0 +1,95 @@
+import {line} from './exterior.js';
+import {hillFront,newtonCentre} from './brownlow-plan.js';
+import {road} from './pembroke-plan.js';
+
+// North to south, in the same coordinates as the two junction models.
+// Join the ends at their kerbs, including the slight change of bearing.
+const top=road(-224.4+.224*(48.1-9.2),48.1);
+const bottom=hillFront.xy(newtonCentre(-41),-41);
+export const spine=[top,[-216.7,-204.4],[-207.7,-122.5],[-191.5,-17.2],[-189.3,1.8],bottom];
+export function point(z,e=0){
+  let i=1;
+  while(i<spine.length-1&&spine[i][1]<z)i++;
+  const [x,a]=spine[i-1],[X,b]=spine[i];
+  return [x+(X-x)*(z-a)/(b-a)+e,z];
+}
+export const across=line([-202.8,-92.3],[-256.5,-84.8]);
+export const way=line([-192.7,24.1],[-241.1,31.5]);
+export const access=line([-175.51,29.57],[-119.5,23.47]);
+export const flank=[[-182.8,3.3],[-165,8.8],[-137.3,17.7],[-129.4,18.3],[-129.3,21.94],
+  [-177.3,27.3],[-181.2,24.33]];
+export const flags=(a,b,c,d)=>[point(a,c),point(a,d),point(b,d),point(b,c)];
+export const northEnd=top[1],southEnd=bottom[1];
+export const terraces=[
+  // south end, north end (or left and right as seen from the street), depth, homes
+  ['w270881007',[-202.4,-30],[-209.3,-81.4],9.76,10],
+  ['w270880994',[-245.7,-76.9],[-240.9,-44.2],10,6],
+  ['w270881043',[-233.6,21.4],[-196,16.1],8.51,7],
+  ['w270881003',[-193,34.3],[-231,39.2],8.63,7]
+];
+export const pairs=[
+  ['w270880984',[-211,-99.3],[-212.3,-109.7],10.15,true],
+  ['w270880996',[-214.5,-117.2],[-215.9,-127.9],9.15],
+  ['w270881042',[-217,-132.9],[-218.6,-143.7],8.96],
+  ['w270880976',[-219.3,-148.6],[-220.8,-159.2],8.97],
+  ['w270881033',[-250.6,-102.8],[-249.5,-94.4],10.93,true],
+  ['w270881023',[-252.3,-123.4],[-250.8,-112.6],8.87],
+  ['w270880978',[-254.1,-139],[-252.8,-128.2],8.83],
+  ['w270881008',[-256.3,-154.3],[-254.9,-143.9],8.73]
+];
+export const iq='w208567934',dover='w310720831',vet='w237524390';
+export const newtonHeights={
+  ...Object.fromEntries(terraces.map(([id])=>[id,5.97])),
+  ...Object.fromEntries(pairs.map(([id])=>[id,7.83])),
+  [iq]:17.16,[vet]:9.24,[dover]:22.6
+};
+export const newtonIds=Object.keys(newtonHeights);
+export function inNewton(x,z){
+  return x> -266&&z>northEnd&&z<49&&(x< -176||(x< -127&&z> -6&&z<35));
+}
+export const gnsMap=[
+  ...spine.slice(1).map(([,b],i)=>[flags(spine[i][1],b,-6.25,6.3),'#d7d4c9']),
+  ...spine.slice(1).map(([,b],i)=>[flags(spine[i][1],b,-3.4,3.4),'#f6f5ef']),
+  [flank,'#aaa8a3'],[flags(-161,-119,5.9,7.55),'#70865c'],
+  [[[-195,-88],[-179,-88],[-178,-75],[-194,-73]],'#d6d1c6'],
+  [[[-198,-30],[-179,-31],[-169,8],[-185,2]],'#bcb6b0']
+];
+export function newtonName(x,z){
+  if(!inNewton(x,z))return;
+  const e=x-point(z)[0];
+  if(z<27.6&&Math.abs(e)<6.4)return 'Great Newton Street';
+  if(e< -5&&Math.abs(z-24.1+(x+192.7)*.153)<5)return 'Newton Way';
+  if(Math.abs(z+92.3+(x+202.8)*.14)<5)return e<0?'Dansie Street':'Pembroke Street';
+  if(e>5&&z> -90&&z< -73)return 'Veterinary Teaching Suite';
+  if(x> -182&&z>2&&z<32)return 'Brownlow Street';
+}
+export const parallel=[[-76,1],[-70.2,4],[-63.97,6],[-57.83,2],[-45.54,0],[-39.4,3],[-32.85,1],[-24.58,4],[-18.67,6]];
+export const angled=line([-181.2,4.42],[-138,18.5]);
+// The bays follow the skew sandstone wall. Long axis is across the row.
+export const stall=(i,d)=>angled.xy(i*2.6+d*.17,d);
+export const visitors=[3,5,-1,0,1,-1,4,7,6,-1,2,0,1,-1,3,6];
+export const gnsCars=[
+  ...parallel.map(([z,k],i)=>[...point(z,-2.39),1.723+(i%3?0:Math.PI),k]),
+  ...visitors.flatMap((k,i)=>k<0?[]:[[...stall(i+.5,2.74),angled.angle-1.403+(i%3?0:Math.PI),k]]),
+  ...[[14,1],[20,6],[35,4],[41,0]].map(([s,k],i)=>[...way.xy(s,i<2?-1.82:1.82),way.angle+(i%2?Math.PI:0),k]),
+  [...point(-196.47,2.42),-1.46,4]
+];
+export const gnsLot=264210366;
+export const vetTreeSites=[[-195.68,-80.02,0,.69,.78],[-192.25,-84.3,0,.62,.77],[-187.69,-85.05,0,.74,.82]];
+export const vetFront=line([-178.3,-76.5],[-194.3,-74.2]);
+const cos=Math.cos(vetFront.angle),sin=Math.sin(vetFront.angle);
+export function vetLevel(x,z,heightAt){
+  if(x< -196||x> -178||z< -86||z> -77)return;
+  const u=(x+178.3)*cos-(z+76.5)*sin,d=(x+178.3)*sin+(z+76.5)*cos;
+  const base=heightAt(...vetFront.xy(vetFront.len/2,0));
+  if(u>=.96&&u<=10.42&&d>=3.2&&d<=5.313)return base+.794;
+  if(u>=1.96&&u<6.24&&d>=5.313&&d<7.353)return base+.78-.148*Math.floor((d-5.313)/.341);
+  if(u>=6.2&&u<=13.74&&d>=5.212&&d<=7.41)return base+.78-.1475*Math.max(0,u-7.93);
+}
+export const gnsTrees=[
+  ...[-163,-157.2,-150.5,-143.1,-136.6,-129.5,-124.4].map((z,i)=>[...point(z,6.76),0,i<4?.644:.79,i<4?1.23:1.04]),
+  ...vetTreeSites,
+  [-151,32.37,0,1.48,1.61],[-166.8,33.38,0,1.29,1.53],
+  [-230.95,-57.2,0,.91,.99],[-232.82,-64.3,0,.85,.93],
+  [-234.7,-117.6,0,.91,.93],[-232.42,-124,0,.91,1.04],[-223.5,-5.7,0,.75,.74],[-236.6,1.04,0,.91,1.09]
+];

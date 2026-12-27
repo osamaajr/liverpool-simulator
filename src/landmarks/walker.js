@@ -5,7 +5,7 @@ import {walkerStart} from './brownlow-plan.js';
 export function walker(T,m,mat){
   const {box,face,local,profile,piece,post,solid,rod,overhang}=m;
   const {art,walkerBrick:brick,glazing}=mat;
-  const iron=0x27282a,brickwork=0xffffff,clay=0xb6583e,edge=0xca7654,shade=0x623028;
+  const iron=0x27282a,brickwork=0xd4dcdf,clay=0xb65e46,edge=0xcb805d,shade=0x63352c;
   const slate=0x48474a,steelLight=0xece8d5,pi=Math.PI,w=135-walkerStart;
   const band=(x,y,b,h,d,c)=>box(x,y,d/2,b,h,d,c);
   function bay(x,y,b,h,n=1,grid=false){
@@ -15,10 +15,22 @@ export function walker(T,m,mat){
       const dx=x+b*((i+.5)/n-.5);
       if(grid)face(dx,y,.211,b/n-.043,h,art.window);
       else{
-        box(dx,y,.208,b/n-.067,h,.035,0x50626e,glazing);
+        box(dx,y,.208,b/n-.067,h,.035,0x738689,glazing);
         for(const f of [-.064,.235]){
           box(dx,y+h*f,.245,b/n,.093,.109,clay);
           box(dx,y+h*f+.045,.294,b/n,.018,.044,edge);
+        }
+        // Three open casements visible below the lower transom.
+        if(h>4&&((x===1.97&&i===1)||(x>7&&x<8)||(x===15.17&&i===1))){
+          const width=b/n-.113,height=h*.436-.126;
+          box(dx,y-.282*h,.231,width,height,.017,0x2c3132);
+          local(dx+width/2,.259,.414,()=>{
+            box(-width/2,y-.282*h,0,width,height,.035,0x75919d,glazing);
+            for(const s of [-1,1]){
+              box((s-1)*width/2,y-.282*h,0,.042,height,.049,steelLight);
+              box(-width/2,y-.282*h+s*height/2,0,width,.048,.049,steelLight);
+            }
+          });
         }
       }
       if(i)box(dx-b/(2*n),y,.247,.154,h+.24,.157,clay);
@@ -37,8 +49,8 @@ export function walker(T,m,mat){
     // Textured brick within the triangular outer leaf.
     const g=new T.ShapeGeometry(new T.Shape([[-width/2,0],[width/2,0],[0,height]].map(p=>new T.Vector2(...p))));
     const uv=g.attributes.uv;
-    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/4.72,uv.getY(i)/2.56);
-    solid(g,x,base,.083,1,1,1,brickwork,brick);
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(x+uv.getX(i))/4.72,(base+uv.getY(i))/2.56);
+    solid(g,x,base,.083,1,1,1,brickwork,brick,m.full);
     const diagonal=Math.hypot(width/2,height);
     for(const s of [-1,1]){
       const angle=-s*Math.atan2(height,width/2);
@@ -67,16 +79,25 @@ export function walker(T,m,mat){
       for(let i=0;i<=13;i++){
         const a=Math.max(0,i-.5*(j%2)),b=Math.min(13,i+1-.5*(j%2));
         if(a===b)continue;
-        box((a+b)*w/26,.188+.367*j,.105,(b-a)*w/13-.013,.351,.123,[0x6c5246,0x745345,0x654e47,0x79574b][(i+3*j)%4]);
+        const stone=[0xa28878,0xb78975,0xb18d79,0x886e68,0x5f5a59,0x645959][j];
+        const tone=new T.Color(stone).multiplyScalar(.94+.23*Math.sin(i*2.6+j*11));
+        box((a+b)*w/26,.188+.367*j,.105,(b-a)*w/13-.013,.351,.123,tone,mat.sandstone);
       }
     }
     for(const [h,k,d,c] of [[2.2,.129,.228,shade],[2.36,.172,.26,0x86665a],[6.71,.094,.234,edge],
       [7.43,.138,.262,clay],[12.78,.211,.286,shade],[12.99,.177,.39,edge]])band(w/2,h,w,k,d,c);
     for(const h of [.366,.733,1.1,1.467,1.834,2.193])band(w/2,h,w,.021,.168,0x4e4037);
     band(w/2,2.192,w,.14,.224,0x4e3b38);
+    box(4.79,.485,.173,1.66,.491,.035,0x984c41,mat.brick);
+    box(4.79,.793,.202,1.77,.154,.115,0x9a8878);
+    box(16.85,2.889,.211,1.379,.058,.107,0xa99481);
     for(let j=0;j<72;j++)box(.17+j*(w-.34)/71,12.795,.283,.116,.212,.166,clay);
-    band(w/2,7.058,w,.546,.165,0xbd6b4e);
-    face(w/2,7.058,.179,w-.21,.549,art.lettering);
+    band(w/2,7.058,w,.546,.165,shade);
+    for(const [i,[l,r]] of [[.1,6.81],[7.04,13.12],[13.34,w-.1]].entries()){
+      face((l+r)/2,7.058,.179,r-l-.112,.476,art.lettering[i]);
+      for(const dy of [-.276,.276])box((l+r)/2,7.058+dy,.193,r-l,.078,.121,edge);
+    }
+    band(w/2,2.438,w,.084,.252,0xb39980);
     for(const x of [1.97,5.03,15.17,18.22]){
       bay(x,5.415,1.112,1.678,1,true);
       bay(x,10.007,1.816,4.193,2);
@@ -100,8 +121,9 @@ export function walker(T,m,mat){
       bay(x,4.576,1.033,3.421,1,true);
       bay(x,10.007,j?.763:1.69,4.193,j?1:2);
       box(x,1.16,.173,.857,1.134,.09,0x221e20);
-      for(let k=-2;k<=2;k++)box(x+.165*k,1.16,.243,.04,1.132,.04,0x433833);
-      for(let k=-3;k<=3;k++)box(x,1.16+k*.156,.243,.844,.029,.05,0x433833);
+      for(let k=-3;k<=3;k++)box(x+.119*k,1.16,.243,.029,1.132,.04,0x534a44);
+      for(let k=-4;k<=4;k++)box(x,1.16+k*.119,.243,.844,.029,.05,0x534a44);
+      for(const s of [-1,1])box(x,1.16+s*.617,.201,1.056,.086,.173,0x70574a);
     }
     for(const x of [6.924,13.23]){
       post(x,6.24,.278,.068,12.49,iron);
@@ -123,9 +145,12 @@ export function walker(T,m,mat){
     bay(w/2,13.905,1.509,1.349,2);
     box(w/2,15.64,.32,.427,.66,.115,clay);
     box(w/2,15.64,.39,.158,.54,.052,shade);
-    for(const x of [.79,19.19]){
-      box(x,16.535,-5.184,.771,4.576,.979,clay,brick);
-      for(const y of [18.22,18.515,18.786])box(x,y,-5.184,.908,.136,1.131,edge);
+    // Paired round flues show above the west slope in the street elevation.
+    for(const z of [-4.88,-5.59]){
+      post(.794,16.235,z,.352,4.24,0x985a49);
+      for(let j=0;j<11;j++)post(.794,15.07+.311*j,z,.365,.041,shade);
+      post(.794,18.386,z,.388,.146,0x534240);
+      post(.794,18.463,z,.273,.028,iron);
     }
     // Wall-mounted wayfinding at both ends of the road-facing recess.
     for(const [x,z] of [[w-.457,.217],[w+9.693,.489]]){

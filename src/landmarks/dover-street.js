@@ -24,9 +24,9 @@ export function doverStreet(T,buildings,heightAt){
   // The recess behind Thompson Yates and the Waterhouse vehicle entrances.
   fill([[-18.1,-70.74],[-5.61,-69.26],[-3.92,-61.46],[-.94,-39.16],[-18.1,-39.16]],flags,.016,0xe6e0d9,.09);
   fill([[-42,-80.4],[-26,-78],[-27.9,-62.38],[-30.22,-62.66],[-31.96,-41.32],[-37.28,-42],[-41.7,-73.72]],pavers,.012);
-  // The darker flags turn south in front of the four laboratory bays.
+  // The grey apron continues across both the museum and the lab door.
   fill([[-38.19,-67.07],[-27.52,-66.19],[-27.91,-62.55],[-30.32,-62.79],
-    [-32.08,-41.23],[-34.93,-41.54],[-33.36,-61.7],[-37.99,-62.04]],flags,.027,0x999a9b,-.083);
+    [-32.08,-41.23],[-34.93,-41.54],[-33.72,-53.16],[-38.51,-53.55],[-39.1,-61.68]],flags,.027,0x999a9b,-.083);
   strip([-30.79,-62.46],[-32.41,-42.04],.259,setts,.034);
   // The eastern end of the single-storey museum opens onto a service
   // court behind the wall, continuous through to the long light well.

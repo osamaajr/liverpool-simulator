@@ -26,8 +26,8 @@ export function doverLabs(T,{align,box,add,lights,glazed,blocker,mass,band,namep
       const n=Math.round(w/1.22),off=j%2*.5;
       for(let k=0;k<n+off;k++){
         const a=Math.max(k-off,0),b=Math.min(k+1-off,n);
-        const col=[0x796e5e,0x655949,0x574f44,0x61594d,0x817360,0x716354][(j*7+k*5+j*k)%6];
-        box((a+b)*x/n,.707+j*.421,.106,(b-a)*w/n-.014,.407,.048,j<2?0xb4a184:col);
+        const col=[0x635748,0x51463f,0x393539,0x403b3b,0x746552,0x5d5047][(j*7+k*5+j*k)%6];
+        box((a+b)*x/n,.707+j*.421,.106,(b-a)*w/n-.014,.407,.048,j<2?0x9f8d72:col);
       }
     }
     for(const [h,k,z,c] of [[.23,.46,.25,0x7d705d],[.54,.17,.28,ash],[.68,.1,.22,ash],
@@ -87,7 +87,7 @@ export function doverLabs(T,{align,box,add,lights,glazed,blocker,mass,band,namep
     box(x,1.792,1.021,.03,3.413,.049,0x667770);
   }
   box(10.79,3.477,1.025,4.716,.048,.076,lead);
-  for(const x of [8.46,13.1]){
+  for(const x of [8.46,10.02,11.57,13.1]){
     box(x,1.77,1.02,.059,3.41,.058,lead);
     rod([x,3.46,1.02],[x-.57,3.48,.18],.022,lead);
   }
@@ -233,7 +233,21 @@ export function doverLabs(T,{align,box,add,lights,glazed,blocker,mass,band,namep
   lab(west,south,4,15.18,true,1);
   box(10.82,13.56,-7.624,21.59,3.12,15.23,0x824333,0,0,true);
   box(10.83,15.191,-7.64,21.68,.141,15.327,0x797978);
-  for(let j=1;j<7;j++)box(j*3.035,15.287,-7.649,.077,.073,15.21,0x999893);
+  // Recessed flat roof behind the pale coping, with the short raised
+  // return visible above the last pair of windows from the garden.
+  box(10.83,15.281,-7.64,20.92,.067,14.63,0x626366);
+  for(let j=1;j<7;j++)box(j*3.035,15.322,-7.649,.05,.038,14.64,0x717175);
+  box(16.09,15.97,-10.34,7.29,1.42,6.32,0x71473b,0,0,true);
+  box(16.09,16.71,-10.34,7.51,.129,6.5,0x55565b);
+  for(let j=0;j<6;j++){
+    box(13.18+j*1.148,16.022,-7.147,1.14,1.227,.107,lead);
+    lights(13.18+j*1.148,16.022,1.065,1.115,-7.081,7,0xb8c3c3);
+  }
+  for(const x of [.095,21.557]){
+    box(x,15.29,-7.64,.186,.247,15.26,0x716b66);
+    for(const y of [15.521,16.068])box(x,y,-7.62,.051,.048,14.82,iron);
+    for(let j=0;j<=8;j++)box(x,15.671,-.223-j*1.846,.056,.902,.056,iron);
+  }
   for(const z of [-.08,-15.2])box(10.81,15.29,z,21.63,.247,.179,0x716b66);
   lab(back,east,5,15.18);
   box(17.52,.119,1.53,6.23,.196,3.13,0x888580);

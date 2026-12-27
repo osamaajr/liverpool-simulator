@@ -6,8 +6,8 @@ const court=x=>(u,v)=>along(x+u+v*tilt,-v*(1+.089*tilt));
 export const plantDrive=court(11.4),plantCount=10;
 export const eastCourt=court(-21.6),westCourt=court(-61.6);
 export const bayPoint=(x,v)=>along(x-v*.089,v);
-export const difBays={start:-72.87,pitch:2.56,count:7};
-export const accessibleBays=[-51.38,-47.63,-43.88];
+export const difBays={start:-73.31,pitch:2.57,count:12};
+export const accessibleBays=[-90.09,-86.34,-75.835];
 export const courtTrees=[
   ...[16.5,26.6,37.2].map(v=>eastCourt(10.48,v)),
   ...[-1,1].flatMap(s=>[18.9,32.1].map(v=>westCourt(s*3.45,v))),
@@ -16,6 +16,7 @@ export const courtTrees=[
 // The projecting northern stair tower cuts off the last pair of bays.
 // B's rear wall also runs closer to the drive than C's.
 export const eastCount=13,outerRow=side=>side<0?-10.85:9.68;
+export const verge=[-104.33,3.07,-91.45,7.85];
 const difCars=[],eastCars=[],blockCars=[],plantCars=[];
 const paints=[1,0,3,6,2,7,8,5,4,0,1];
 function car(row,pos,angle,index){
@@ -25,7 +26,7 @@ for(const j of [0,1,2,4,5,8,9]){
   car(plantCars,plantDrive(-5.01,14.7+(j+.5)*2.55),-.0888,j+1);
 }
 for(const v of [16.84,22.97])car(plantCars,plantDrive(3.71,v),Math.PI/2-.082,v<20?1:6);
-for(const j of [0,2,3,5,6]){
+for(const j of [0,2,3,4,5,7,8,10,11]){
   const x=difBays.start+(j+.5)*difBays.pitch;
   car(difCars,bayPoint(x,5.22),Math.PI/2-.0888,j+3);
 }
@@ -55,5 +56,7 @@ export const courtMap=[
   [area(along,-105,-3.02,-41.3,3.04),'#fffffb'],
   [area(eastCourt,-8.72,12.9,8.72,12.95+eastCount*2.57),'#c0bcb5'],
   [area(westCourt,-12.3,13.75,12.3,47.63),'#c0bcb5'],
-  [area(bayPoint,difBays.start,3,-42.6,7.5),'#c0bcb5']
+  [area(bayPoint,...verge),'#88ad83'],
+  ...accessibleBays.map(x=>[area(bayPoint,x-1.225,4.04,x+1.225,8.04),'#8cabbf']),
+  [area(bayPoint,difBays.start,3,-42.47,7.56),'#c0bcb5']
 ];

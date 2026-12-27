@@ -19,7 +19,8 @@ export const path=[...walkNorth,...walkSouth.slice().reverse()];
 export const gardenCorner=[[-196.66,-86.73],[-195.88,-87.78],[-193.72,-88.37],[-183.02,-89.54],
   [-181.65,-78.68],[-195.16,-76.65]];
 export const frontage=[[-198.86,-99.72],[-183.49,-101.45],[-184.35,-103.1],[-197.24,-101.46],
-  [-207.67,-173.06],[-208.48,-172.85]];
+  [-207.67,-173.06],[-209.16,-172.85]];
+export const farFront=[[-210.3,-180.78],[-208.78,-181.03],[-211.8,-199.2],[-212.94,-199.04]];
 // Clearance behind Derby and Hartley removed the old teaching suite and
 // both outbuildings. The dogleg follows the retained path past the labs.
 export const annexExtent=[
@@ -31,7 +32,7 @@ export const annexExtent=[
 
 export const linkMap=[
   [annexExtent,'#c9bca9'],
-  [junction,'#fbfaf4'],[gardenCorner,'#91ac79'],[frontage,'#8da975'],[path,'#d8d5ce']
+  [junction,'#fbfaf4'],[path,'#d8d5ce']
 ];
 export function linkName(x,z){
   if(x> -178&&x< -154&&z< -96&&z> -104)return 'Dover Street · laboratory walk';

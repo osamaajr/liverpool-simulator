@@ -1,7 +1,7 @@
 // The player moves, the scenery doesn't. Share these startup captures between
 // the detailed landmark materials and the procedural windows on ordinary blocks.
 export const glazingUniforms={
-  quadView:{value:null}, streetView:{value:null}, courtView:{value:null}, libraryView:{value:null},
+  quadView:{value:null}, doverView:{value:null}, streetView:{value:null}, courtView:{value:null}, libraryView:{value:null},
   glazingReady:{value:false}
 };
 
@@ -17,6 +17,8 @@ export function captureGlazing(T,renderer,scene,sky,street,library){
   // No glass samples a target while it's being written.
   glazingUniforms.glazingReady.value=false;
   glazingUniforms.quadView.value=capture(4.5,4.2,0);
+  // Street-level glazing here faces the former infirmary and its arcades.
+  glazingUniforms.doverView.value=capture(-80.23,4.25,-88.83);
   glazingUniforms.courtView.value=capture(96,4.2,242);
   glazingUniforms.streetView.value=street;
   glazingUniforms.libraryView.value=library;
@@ -26,7 +28,7 @@ export function captureGlazing(T,renderer,scene,sky,street,library){
 // Cross-fade only at district boundaries. Use the pane position rather than
 // the player's position, so the image stays continuous along a curtain wall.
 export const glazingShader=/* glsl */`
-  uniform samplerCube quadView, streetView, courtView, libraryView;
+  uniform samplerCube quadView, doverView, streetView, courtView, libraryView;
   uniform bool glazingReady;
   vec3 campusView(vec3 p, vec3 ray, float blur){
     // Lift the view on upper floors. A soft focus keeps remote landmarks
@@ -37,6 +39,11 @@ export const glazingShader=/* glsl */`
     vec3 image;
     if(p.z < 44.0){
       image = textureLod(quadView, ray, lod).rgb;
+      if(p.z < 0.0 && p.z > -125.0 && p.x < -31.0 && p.x > -128.0){
+        float west = smoothstep(-128.0,-105.0,p.x)*(1.0-smoothstep(-55.0,-31.0,p.x));
+        float north = smoothstep(-125.0,-94.0,p.z)*(1.0-smoothstep(-60.0,0.0,p.z));
+        image = mix(image,textureLod(doverView,ray,lod).rgb,west*north);
+      }
       if(p.z > 12.0) image = mix(image, textureLod(streetView, ray, lod + 0.58).rgb, smoothstep(12.0,44.0,p.z));
     }else if(p.z < 177.0){
       image = textureLod(streetView, ray, lod + 0.58).rgb;

@@ -1,11 +1,14 @@
+import {workshopYard} from './engineering-yard.js';
 import {difTerrace} from './dif-terrace.js';
-import {doverSurfaces} from './dover-surfaces.js';
-import {yard,approach} from './engineering-plan.js';
+import {runner} from './dover-plan.js';
+import {doverSurfaces,wheelchair} from './dover-surfaces.js';
+import {yard,approach,brodieEast,labParking} from './engineering-plan.js';
 import {line} from './exterior.js';
+import {rng} from '../geom.js';
 
 export function engineeringGroundworks(T,buildings,m,materials){
   const paving=doverSurfaces(T,m,materials,buildings.heightAt);
-  const {fill,strip,edge,mark,tar,flags,pavers,setts,stone}=paving;
+  const {fill,strip,edge,mark,tar,flags,pavers,setts}=paving;
   const {box,post,rod,obstacle,solid,finish,local}=m;
   const yellow=0xd7b450,white=0xdfdbca,ink=0x272b2e,steel=0x585c5f,silver=0x9c9fa2;
   // The former map roadway was a narrow stripe between two grass verges.
@@ -43,28 +46,23 @@ export function engineeringGroundworks(T,buildings,m,materials){
       if(cross)mark(p.xy(lo,h-a+lo),p.xy(hi,h-a+hi),.078,yellow,.057);
     }
   }
-  const row=line([-60.41,-10.01],[-45.01,-10.24]);
-  for(let i=0;i<5;i++){
-    const at=(x,z)=>row.xy(3.04*i+x,z);
-    bay({xy:at},3.04,5.21,i===3?yellow:white);
-    if(i===3){
-      // Wheelchair symbol in the unoccupied bay.
-      for(let j=0;j<16;j++){
-        const f=t=>at(1.53+.61*Math.cos(t*.31),2.78+.61*Math.sin(t*.31));
-        mark(f(j),f(j+1),.114,yellow,.059);
-      }
-      const path=[[1.29,1.48],[1.44,2.52],[2.1,2.52],[2.35,3.09],[2.58,2.96]];
-      for(let j=1;j<path.length;j++)mark(at(...path[j-1]),at(...path[j]),.127,yellow,.059);
-      const [x,z]=at(1.22,1.29);post(x,.055,z,.197,.018,yellow);
-    }
+  function accessBay(row,x,z,w,d){
+    const patch=(a,b)=>({xy:(u,v)=>row.xy(x+a+u,z+b+v)});
+    bay(patch(0,0),w,d,yellow);
+    for(const a of [-1.22,w])hatch(patch(a,0),1.22,d+1.21,true);
+    hatch(patch(0,d),w,1.21,true);
+    wheelchair(mark,(u,v)=>row.xy(x+w/2+u,z+d/2-v),yellow);
+    const stop=(a,b,width,col,h)=>mark(row.xy(x+w/2+a,z+.397),row.xy(x+w/2+b,z+.397),width,col,h);
+    stop(-.98,.98,.197,ink,.063);
+    for(const u of [-.7,0,.7])stop(u-.137,u+.137,.159,white,.068);
   }
-  hatch(line([-45.14,-10.21],[-44,-10.23]),1.21,5.21);
-  hatch(line([-52.08,-10.11],[-51,-10.12]),.77,5.21);
+  for(const x of [0,2.91,5.82,13.72])bay({xy:(u,v)=>labParking.xy(x+u,v)},2.91,4.75,white);
+  accessBay(labParking,9.95,0,2.55,4.75);
   bay(line([-67.2,-8.86],[-61.1,-8.97]),5.9,2.98,white);
-  for(let i=0;i<2;i++){
-    const a=[-78.38+.263*i,-15.89-3.05*i];
-    bay(line(a,[a[0]+5,a[1]+.434]),5.02,3.06,i===1?yellow:white);
-  }
+  bay({xy:(u,v)=>brodieEast.xy(u+.816,v+.49)},2.98,4.79,white);
+  accessBay(brodieEast,5.016,.49,2.58,4.79);
+  // Open apron from the access strip to the recessed doors.
+  fill([[.17,.34],[9.04,.34],[9.04,5.41],[.17,5.41]].map(t=>brodieEast.xy(...t)),tar,.05);
   hatch(line([-91.54,-6.38],[-80,-6.56]),11.3,3.01,true);
   for(const [x,z] of [[-43.56,-16.42],[-54.12,-16],[-72.55,-21.98],[-75,-35.3],[-83.7,-7.51],[-82.36,-56.18]]){
     box(x,.051,z,.47,.019,.35,ink);
@@ -89,7 +87,7 @@ export function engineeringGroundworks(T,buildings,m,materials){
     post(x,.49,z,.283,.94,ink);post(x,.98,z,.3,.083,steel);
     post(x,1.031,z,.206,.039,ink);obstacle(x,z,.49,.49,1.03);
   }
-  waste(-35.94,-37.78);waste(-77.74,-22.86);waste(-42.96,-18.59);
+  waste(-37.47,-37.36);waste(-77.08,-22.54);waste(-42.96,-18.59);
   // Rear service enclosures sit below the sill of the first tower floor.
   // Leave a continuous lane between the fence and the Whelan return.
   fill([[-95.03,-49.72],[-78.59,-48.34],[-77.97,-57.06],[-94.32,-58.37]],setts,.051,0xc4c2bd);
@@ -122,34 +120,77 @@ export function engineeringGroundworks(T,buildings,m,materials){
   }
   finish('Brodie · service court and stores',155);
   difTerrace(T,m,paving);
-  // Garden visible through the Whelan passage. The figure is an original
-  // low-poly running pose on the square stone pad, facing the arch.
-  const bronze=0x443d35,patina=0x635e48;
-  const sphere=new T.SphereGeometry(1,10,8);
-  local(-46.13,-59.6,-.11,()=>{
-    box(0,.084,0,2.49,.145,2.49,steel);
-    box(0,.163,0,2.4,.047,2.4,0x797774);
-    for(const d of [-.41,.41]){
-      box(d,.189,0,.015,.01,2.39,0x444548);box(0,.189,d,2.39,.01,.015,0x444548);
+  workshopYard(m,paving);
+  // A flush pad of grey flags, with a small irregular bronze footplate.
+  // The figure looks diagonally across the path towards the glazed link.
+  const bronze=0x786853,patina=0x88775e;
+  const sphere=new T.SphereGeometry(1,12,9);
+  const cast=materials.canvas(128,128),noise=rng(1931);
+  const grain=cast.createImageData(128,128);
+  for(let j=0;j<grain.data.length;j+=4){
+    const c=152+102*noise();
+    grain.data.set([c,c+6,c+4,255],j);
+  }
+  cast.putImageData(grain,0,0);
+  const metal=new T.MeshPhongMaterial({map:materials.texture(cast),specular:0x6b604f,shininess:17,vertexColors:true});
+  metal.userData.uv=true;
+  local(...runner,-.082,()=>{
+    box(0,.055,0,2.44,.067,2.44,0xc0bcb3);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+      box((i-1.5)*.61,.08,(j-1.5)*.61,.598,.031,.598,[0x777b85,0x82838a,0x7e828a][(i+2*j)%3]);
     }
-    obstacle(0,0,2.46,2.46,.18);
-    obstacle(0,0,.751,.68,2.68);
-    const limb=(a,b,r)=>rod(...a,...b,r,bronze);
-    const hip=[0,1.42,0],knee=[-.167,.91,.293],leg=[.189,.81,-.344];
-    solid(sphere,0,1.8,.06,.316,.567,.193,bronze);
-    solid(sphere,0,2.045,.087,.377,.265,.221,bronze);
-    solid(sphere,0,1.426,0,.289,.236,.198,bronze);
-    limb([0,2.13,.11],[0,2.38,.135],.126);
-    solid(sphere,0,2.476,.141,.16,.214,.185,patina);
-    solid(sphere,0,2.449,.317,.039,.055,.051,bronze);
-    for(const [s,k,foot] of [[-1,knee,[-.13,.276,-.047]],[1,leg,[.26,1.06,-1.011]]]){
-      limb([hip[0]+s*.119,hip[1],0],k,.146);limb(k,foot,.097);
-      solid(sphere,...k,.134,.151,.127,bronze);
-      solid(sphere,foot[0],foot[1]-.016,foot[2]+.086,.109,.081,.218,bronze);
-      const elbow=[s*.436,1.794,s*.248],hand=[s*.263,1.67+s*.158,s*.578];
-      limb([s*.267,2.13,.105],elbow,.103);limb(elbow,hand,.077);
-      solid(sphere,...hand,.074,.086,.114,patina);
+    local(0,0,.44,()=>{
+      m.slab([[-.44,-.35],[.29,-.38],[.4,-.14],[.41,.34],[.18,.43],[-.49,.34],[-.54,.18]],.15,.057,bronze);
+    });
+    m.contact(0,.098,-.37,1.09,.91);
+  });
+  local(...runner,1.31,()=>{
+    obstacle(0,-.138,.62,.79,2.36);
+    // Vary the profile of the cast surface slightly around each joint.
+    function form(geo,x,y,z,sx,sy,sz,col,q){
+      const p=geo.attributes.position;
+      for(let j=0;j<p.count;j++){
+        const f=1+.018*Math.sin(27*p.getX(j)+16*p.getY(j)+11*p.getZ(j));
+        p.setXYZ(j,p.getX(j)*f,p.getY(j)*f,p.getZ(j)*f);
+      }
+      geo.computeVertexNormals();
+      solid(geo,x,y,z,sx,sy,sz,col,metal,null,q);
+    }
+    const mass=(a,x,y,z,c=bronze)=>form(sphere.clone(),...a,x,y,z,c);
+    const up=new T.Vector3(0,1,0);
+    function limb(a,b,r,R){
+      const v=new T.Vector3(...b).sub(new T.Vector3(...a));
+      const geo=new T.CylinderGeometry(R,r,v.length(),11,4);
+      form(geo,...a.map((x,i)=>(x+b[i])/2),1,1,1,bronze,new T.Quaternion().setFromUnitVectors(up,v.normalize()));
+    }
+    mass([0,1.25,0],.247,.219,.171);
+    mass([0,1.53,.025],.231,.364,.161);
+    mass([0,1.773,.029],.283,.257,.178);
+    limb([0,1.87,0],[0,2.084,.011],.124,.093);
+    mass([0,2.167,.037],.131,.167,.153,patina);
+    mass([0,2.107,.103],.098,.105,.093);
+    mass([0,2.155,.202],.028,.046,.032,patina);
+    for(const s of [-1,1]){
+      const front=s>0;
+      const knee=front?[.12,.766,.303]:[-.13,.714,-.342];
+      const calf=front?[.104,.542,.191]:[-.15,.818,-.569];
+      const ankle=front?[.083,.233,.08]:[-.152,.936,-.904];
+      limb([s*.105,1.23,0],knee,.147,.098);
+      mass(knee,.102,.103,.113);
+      limb(knee,calf,.094,.102);limb(calf,ankle,.101,.052);
+      mass(ankle,.066,.065,.073);
+      const toe=front?[.089,.185,.32]:[-.166,.75,-.985];
+      limb(ankle,toe,.069,.046);mass(toe,.076,.042,.054);
+      const shoulder=[s*.241,1.861,.033],elbow=[s*.318,1.49,front?-.148:.048];
+      const hand=front?[.219,1.134,-.18]:[-.247,1.439,.426];
+      mass(shoulder,.096,.12,.102);
+      limb(shoulder,elbow,.096,.069);mass(elbow,.079,.084,.074);
+      limb(elbow,hand,.078,.044);mass(hand,.058,.062,.101,patina);
+      for(let j=-1;j<=1;j++)limb([hand[0]+j*.027,hand[1],hand[2]],
+        [hand[0]+j*.03,hand[1]-(front?.117:.048),hand[2]+(front?-.02:.142)],.019,.012);
+      mass([s*.063,2.191,.161],.056,.027,.03);
+      mass([s*.122,2.143,.036],.021,.041,.024);
     }
   });
-  finish('Whelan · garden and bronze runner',144);
+  finish('Whelan · Front Runner',144);
 }

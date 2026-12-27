@@ -1,8 +1,9 @@
-import {whelanGarden} from './whelan-garden.js';
+import {bayPoint,verge} from './waterhouse-plan.js';
 import {line} from './exterior.js';
 import {inside,rng} from '../geom.js';
 import {campusArt} from './campus-art.js';
 import {bark} from './ashton-planting.js';
+import {whelanGarden} from './whelan-garden.js';
 import {along,museumLawn,labLawn,museumSign,garden,island,pocket,trees,serviceWall,bollards} from './dover-plan.js';
 
 export function doverFurniture(T,m,mat,heightAt,paving){
@@ -49,6 +50,8 @@ export function doverFurniture(T,m,mat,heightAt,paving){
   }
   const turf=new T.MeshLambertMaterial({map:mat.texture(lawn),vertexColors:true});
   turf.userData.uv=true;turf.userData.metres=1.76;
+  const [l,t,right,b]=verge;
+  fill([bayPoint(l,t),bayPoint(right,t),bayPoint(right,b),bayPoint(l,b)],turf,.039);
   fill(island,turf,.028);fill(pocket,turf,.028);fill(garden,soil,.028);
   for(const [x,z] of trees.slice(0,4)){
     fill(Array.from({length:16},(_,i)=>[x+.68*Math.sin(i*.3927),z+.68*Math.cos(i*.3927)]),soil,.033);
@@ -61,7 +64,7 @@ export function doverFurniture(T,m,mat,heightAt,paving){
     edge([...lawn,lawn[0]],.091,.047);
   }
   whelanGarden(T,m,mat,paving,turf,soil);
-  at(-34.84,-53.31);
+  at(-34.84,-52.79);
   post(0,1.938,0,.059,3.924,0x85898b);
   post(0,3.927,0,.344,.095,0xe8e3d4);
   post(0,4.022,0,.391,.102,0x454646);

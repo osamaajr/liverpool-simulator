@@ -1,3 +1,4 @@
+import {engineeringRanges} from './engineering-ranges.js';
 import {exterior,line} from './exterior.js';
 import {surfaces,atlas} from './surfaces.js';
 import {whelan as W,arch} from './engineering-plan.js';
@@ -22,7 +23,7 @@ export function engineeringCourt(T,buildings){
   }
   const tiles=new T.MeshLambertMaterial({map:materials.texture(roof),vertexColors:true});
   tiles.userData.uv=true;
-  function pitch(a,b,c,d){
+  function pitch(a,b,c,d,tint=0x787d7f){
     const g=new T.BufferGeometry();
     const tri=[a,b,c,...(d?[a,c,d]:[])];
     // Winding depends on the eaves direction. Keep the top side visible.
@@ -32,7 +33,7 @@ export function engineeringCourt(T,buildings){
     g.setAttribute('uv',new T.Float32BufferAttribute(tri.flatMap(([x,y,z])=>
       [(x*co+z*s)/5.12,((z*co-x*s)*.86-y*.46)/5.12]),2));
     g.computeVertexNormals();
-    solid(g,0,0,0,1,1,1,0x787d7f,tiles);
+    solid(g,0,0,0,1,1,1,tint,tiles);
   }
   function hip(x,z,w,d,y,rise,end=Math.min(d*.45,w*.47)){
     const a=[x,y,z],b=[x+w,y,z],c=[x+w,y,z-d],e=[x,y,z-d],
@@ -106,7 +107,7 @@ export function engineeringCourt(T,buildings){
     const w=face(W[(i+1)%W.length],W[i]),h=i>=10&&i<=12?12.6:14.4;
     box(w/2,h/2,-.086,w,h,.193,brown,brick);
     if(i===0||i===1||i===14)continue;
-    for(const y of [.52,3.72,7.37,h-.29])box(w/2,y,.068,w+.067,.216,.178,clay);
+    if(i!==12)for(const y of [.52,3.72,7.37,h-.29])box(w/2,y,.068,w+.067,.216,.178,clay);
     if(i>=2&&i<=8){
       // Faceted lecture theatre with a projecting glazed drum over its piers.
       const x=w/2;
@@ -120,6 +121,38 @@ export function engineeringCourt(T,buildings){
       box(.04,7.45,.426,.57,14.9,1.01,brown,brick);
       profile([[-.29,14.89],[.04,15.51],[.37,14.89]],-.016,.974,clay);
       for(const y of [3.7,9.69])box(.04,y,.47,.62,.21,1.07,clay);
+    }else if(i===12){
+      // Five pairs of windows under a narrow slated eave. The upper
+      // lights are much taller, capped with a short opening fanlight.
+      const pitchX=w/5;
+      box(w/2,6.24,.006,w,12.48,.093,0x745047,brick);
+      for(let j=0;j<5;j++){
+        const x=pitchX*(j+.5);
+        for(const y of [1.89,5.43,9.61]){
+          const height=y>8?3.81:2.32;
+          for(const s of [-1,1]){
+            const u=x+s*.693;
+            sash(u,y,.099,1.016,height,1,2,clay);
+            if(y>8)box(u,y-.644,.277,1.03,.055,.067,white);
+            box(u,y+height*.5+.131,.2,1.244,.158,.108,red);
+          }
+          if(y<8)box(x,y+height*.5+.4,.094,.42,.132,.091,0x413832);
+        }
+        const a=x-pitchX/2+.084;
+        box(a,6.17,.226,.103,12.29,.141,ink);
+        for(let k=1;k<=7;k++)box(a,k*1.61,.223,.166,.072,.196,steel);
+      }
+      for(let j=0;j<61;j++)box((j+.5)*w/61,12.099,.144,.164,.212,.269,clay);
+      box(w/2,12.293,.156,w,.196,.43,clay);
+      box(w/2,12.463,.254,w,.126,.252,ink);
+      pitch([0,12.52,.34],[w,12.52,.34],[w,13.73,-1.21],[0,13.73,-1.21]);
+      box(w*.73,13.71,-1.86,1.43,1.83,1.13,brown,brick);
+      box(w*.73,14.65,-1.86,1.54,.149,1.25,clay);
+    }else if(i===13){
+      const x=w/2;
+      for(const [y,h] of [[1.68,1.96],[4.32,1.07],[7.14,1.57],[10.41,2.45]])bay(x,y,.082,2.12,h);
+      gable(x,12.3,w,2.37,.17,3.01);
+      box(x,14.76,.079,.144,.54,.18,clay);
     }else if(w>3){
       const count=Math.max(1,Math.round(w/3.37)),pitch=w/count;
       for(let j=0;j<count;j++){
@@ -133,7 +166,7 @@ export function engineeringCourt(T,buildings){
     }
   }
   function front(w,back){
-    const x=back?3.9:w-3.98,side=back?w-3.1:3.97,z=.416;
+    const x=back?3.9:w-3.98,side=back?w-1.21:3.97,z=.416;
     box(w/2,7.21,-.06,w,14.42,.16,brown,brick);
     for(const y of [.77,3.7,7.41,11.14,12.32])box(w/2,y,.072,w,.21,.174,clay);
     box(x,7.34,.185,7.94,14.69,.473,brown,brick);
@@ -145,14 +178,18 @@ export function engineeringCourt(T,buildings){
     }
     for(const y of [2.14,5.68,9.52]){
       const h=y>8?2.81:2.2;
-      bay(x,y,z+.076,2.37,h);
-      for(const s of [-1,1])sash(x+s*2.48,y,z+.071,.91,h);
-      if(back)bay(side,y,.088,2.71,h);
+      if(back&&y<3){
+        for(const dx of [-2.4,0,2.4])sash(x+dx,y,z+.076,.96,h);
+      }else{
+        bay(x,y,z+.076,2.37,h);
+        for(const s of [-1,1])sash(x+s*2.48,y,z+.071,.91,h);
+      }
+      if(back)sash(side,y,.088,1.02,h);
       else for(const dx of [-2.92,-.97,.97,2.92])sash(side+dx,y,.068,1.04,h);
     }
-    box(side,6.5,.217,.106,12.98,.137,ink);
-    box(side,12.59,.13,back?5.36:7.97,.25,.63,ink);
-    for(let j=0;j<16;j++)box(side-3.55+j*.47,12.36,.243,.18,.26,.3,clay);
+    box(back?side-.99:side,6.5,.217,.106,12.98,.137,ink);
+    box(side,12.59,.13,back?2.46:7.97,.25,.63,ink);
+    for(let j=0;j<(back?5:16);j++)box(side-(back?.94:3.55)+j*.47,12.36,.243,.18,.26,.3,clay);
     if(!back){
       sash(side,13.75,.122,3.97,1.39,5,1,lead);
       box(side,14.57,.124,4.64,.148,.53,white);
@@ -169,6 +206,22 @@ export function engineeringCourt(T,buildings){
   }
   box(1.19,5.03,.748,.268,.144,.22,ink);
   box(1.19,4.959,.854,.197,.066,.061,white);
+  // Garden-facing drain, sign and the white projecting window next
+  // to the north entrance, tucked back under the glazed bridge.
+  box(.29,6.32,.812,.091,12.58,.106,ink);
+  rod(.29,3.88,.812,2.61,3.48,.812,.051,ink);
+  box(2.61,1.74,.811,.103,3.48,.108,ink);
+  for(const y of [.51,1.98,3.04])box(2.61,y,.798,.187,.082,.152,steel);
+  box(.637,1.76,.742,.416,.63,.068,navy);
+  box(.637,1.901,.781,.416,.318,.031,white);
+  for(let i=0;i<3;i++)box(.637,1.676-i*.073,.785,.327,.021,.024,white);
+  local(-.47,-.76,-.09,()=>{
+    box(0,1.865,-.15,1.32,1.59,.46,white);
+    box(0,.531,-.15,1.28,1.082,.47,brown,brick);
+    sash(0,1.865,.089,1.13,1.27,3,2,white);
+    for(const y of [1.077,2.666])box(0,y,.01,1.49,.087,.699,white);
+    obstacle(0,-.056,1.33,.52,2.71);
+  });
   world();
   // Hipped polygon roof, lantern and the five glazed sawtooth slopes
   // on the north range. Heights are estimated between the measured eaves.
@@ -277,9 +330,10 @@ export function engineeringCourt(T,buildings){
       box(mid,5.58,dz,span+.12,.28,.18,ink);
       box(mid,5.559,dz+.096,span-.16,.136,.019,lead);
     }
-    for(const y of [7.43,12.35]){
-      sash(mid,y,.091,span-.21,2.96,8,1,ink,steel);
+    for(const y of [7.54,11.98]){
+      sash(mid,y,.091,span-.21,2.99,8,1,ink,steel);
       box(mid,y-1.62,.15,span+.12,.19,.44,ink);
+      box(mid,y-.43,.278,span-.2,.043,.057,0x365e50);
     }
     box(mid,5.86,.11,span+.14,.25,.38,lead);
   });
@@ -372,43 +426,19 @@ export function engineeringCourt(T,buildings){
     local(-34.79,-38.15,-Math.PI/2-j*Math.PI/6,()=>{
       box(0,6.71,2.33,1.274,13.42,.127,brown,brick);
       box(-.603,6.71,2.43,.152,13.42,.21,clay);
-      for(let k=0;k<3;k++){
-        const y=1.66+k*3.82+j*.36;
-        sash(0,y,2.416,.66,1.67,1,1,clay,steel);
-        m.ellipse(0,y+.785,2.524,.388,.364,clay);
+      for(let k=0;k<4;k++){
+        const y=1.35+k*3.24+j*.313;
+        sash(0,y,2.445,.633,1.534,1,1,clay,steel);
+        const arc=Array.from({length:11},(_,i)=>[.369*Math.cos(i*Math.PI/10),y+.762+.405*Math.sin(i*Math.PI/10)]);
+        profile(arc,2.573,.084,0x42515a);
+        for(let i=1;i<arc.length;i++)beam(arc[i-1],arc[i],2.649,.127,.163,clay);
+        box(0,y-.898,2.581,.948,.123,.189,red);
       }
     });
   }
   m.finish('Whelan arch · Thompson Yates and glazed link');
   world();
-  // Harrison Hughes north-facing roofs, between the engineering portal
-  // and the low laboratories on Brownlow Hill.
-  const hh=[-111.5,-2.9];
-  face([-48.8,-3.8],hh);
-  hip(-.06,.11,29.51,16.54,11.56,3.56,3.87);
-  for(let i=0;i<3;i++){
-    const x=3.36+8.91*i;
-    gable(x,11.52,6.77,3.23,.16,8.27);
-    sash(x,12.36,.23,2.5,1.19,4,1,clay,lead);
-    box(x+2.61,13.21,-7.24,1.21,3.42,1.29,brown,brick);
-    box(x+2.61,14.96,-7.24,1.37,.27,1.44,clay);
-  }
-  pitch([29.45,11.67,0],[62.68,11.67,0],[61.24,11.67,-6.16],[31,11.67,-17.56]);
-  for(let i=0;i<6;i++){
-    const x=32+i*4.87;
-    box(x,11.86,-4.52,2.58,.41,3.41,lead);
-    box(x,12.07,-4.52,2.32,.08,3.19,0x73848a);
-    box(x,12.14,-4.52,.107,.068,3.21,white);
-  }
-  face([-20.5,-5.7],[-48.8,-3.8]);
-  hip(9,.05,19.29,17.18,11.64,3.64,4.74);
-  for(let j=0;j<4;j++){
-    const u=11.55+j*4.54;
-    gable(u,11.62,2.74,2.43,.13,5.21);
-    sash(u,12.17,.24,1.38,.88,2,1,clay);
-  }
-  m.finish('Harrison Hughes · laboratory roofs');
-  world();
+  engineeringRanges(m,brick,{sash,hip,pitch,gable,fence});
   engineeringGroundworks(T,buildings,m,materials);
   return m.root;
 }

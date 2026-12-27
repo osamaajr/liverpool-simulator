@@ -19,14 +19,14 @@ export function brownlowArt(T){
     stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));
     return g;
   }
-  function mark(x,y,s){
+  function mark(x,y,s,fg=white,bg=navy){
     a.save();a.translate(x,y);a.scale(s,s);
-    fill('M0 0H40V14Q40 39 20 49Q0 39 0 14Z',white);
+    fill('M0 0H40V14Q40 39 20 49Q0 39 0 14Z',fg);
     for(const [u,v] of [[11,10],[28,10],[20,28]]){
-      oval(u,v,6,3,navy);stroke('M'+u+' '+v+'l4 -4m-5 5l-2 5',navy,2);
+      oval(u,v,6,3,bg);stroke('M'+u+' '+v+'l4 -4m-5 5l-2 5',bg,2);
     }
-    word('UNIVERSITY OF',48,9,15,169,white,'@px Georgia');
-    word('LIVERPOOL',47,32,29,178,white,'@px Georgia');a.restore();
+    word('UNIVERSITY OF',48,9,15,169,fg,'@px Georgia');
+    word('LIVERPOOL',47,32,29,178,fg,'@px Georgia');a.restore();
   }
   // Four illustrated portraits, with a separate backdrop and silhouette
   // for each of the research themes visible from the cathedral steps.
@@ -159,12 +159,20 @@ export function brownlowArt(T){
     block(name,187,57,41,234);word('Brownlow Hill',465,63,48,306,ink);
     word('Bus stop',465,123,34,305,ink);
   }));
-  art.lettering=tile(1212,1009,828,94,(w,h)=>{
-    for(const [x,y,c] of [[3,54,'#e5ac83'],[0,48,'#412722']])
-      word('WALKER ENGINEERING LABORATORIES   UNIVERSITY COLLEGE',x,y,82,w-6,c,'bold @px Georgia');
-  });
+  // Each letter occupies its own terracotta block. The downpipes split
+  // ENGINEERING before its G and UNIVERSITY after its initial U.
+  art.lettering=['WALKER ENGINEERIN','G LABORATORIES  U','NIVERSITY COLLEGE'].map((text,i)=>
+    tile(1212+i*277,1009,273,94,(w,h)=>{
+      rect(0,0,w,h,'#7d4334');
+      const pitch=w/text.length;
+      for(const [j,ch] of [...text].entries()){
+        rect(j*pitch+.75,5,pitch-1.4,h-10,'#a75741');
+        for(const [dx,y,col] of [[.9,53,'#4e2e27'],[0,47,'#e7a280']])
+          word(ch,(j+.5)*pitch+dx,y,76,pitch-1.5,col,'bold @px Georgia','center');
+      }
+    }));
   art.plaque=tile(1212,1116,181,287,(w,h)=>{
-    rect(0,0,w,h,white);mark(12,14,.64);rect(0,94,w,193,'#12368a');
+    rect(0,0,w,h,white);mark(12,24,.69,navy,white);rect(0,94,w,193,'#12368a');
     word('University of Liverpool',11,114,15,159);word('The Quadrangle',11,164,19,158);
     word('BROWNLOW HILL',11,257,13,158);
   });
@@ -176,17 +184,47 @@ export function brownlowArt(T){
     for(const [j,s] of ['BUS','STOP'].entries())word(s,198,170+j*365,203,377,white,'bold @px Arial','center');
   });
   art.window=tile(1212,1420,176,326,(w,h)=>{
-    rect(0,0,w,h,fade(0,h,['#253339','#617681','#35444d']));
-    for(let i=1;i<6;i++)rect(0,h*i/6,w,3,'#b2b1a6');
-    for(let i=1;i<4;i++)rect(w*i/4,0,2,h,'#aaa99e');
-    rect(0,h/3,w,5,'#504e4b');rect(0,h*.67,w,5,'#504e4b');
+    rect(0,0,w,h,fade(0,h,['#364248','#798689','#39464c']));
+    for(let i=1;i<18;i++)rect(0,h*i/18,w,1.4,'#a8acab');
+    for(let i=1;i<8;i++)rect(w*i/8,0,1.6,h,'#a7a9a4');
+    for(const x of [0,w/2,w-3])rect(x,0,3,h,'#d6d3c7');
+    for(let i=1;i<6;i++)rect(0,h*i/6,w,3,i%2?'#a9aba6':'#e4e2d6');
+  });
+  // Signage on the return to Great Newton Street. The little directory
+  // uses a schematic street grid in the same colours as the campus maps.
+  art.university=tile(1807,1272,236,84,(w,h)=>{
+    rect(0,0,w,h,white);mark(10,18,.965,'#15356a',white);
+  });
+  art.directory=tile(1807,1364,234,374,(w,h)=>{
+    rect(0,0,w,h,navy);mark(15,14,.61);
+    word('Brownlow Hill',15,66,22,205);word('Campus map',16,89,15,205);
+    rect(12,108,210,194,'#f8f5e8');
+    for(let j=0;j<7;j++)for(let i=0;i<6;i++){
+      const x=17+33*i+(i>=3?4:0),y=112+25*j+(j>=3?9:0);
+      rect(x,y,28,20,(i+j*2)%9?'#7593ad':'#9abe76');rect(x+10,y+4,19,6,'#f8f5e8');
+    }
+    oval(83,190,7,7,'#cb4536');word('You are here',17,320,13,197);
+    for(let i=0;i<5;i++)rect(17,339+5*i,156+i*11,2,'#a5b1c6');
+  });
+  art.newton=tile(1807,1746,234,146,(w,h)=>{
+    rect(0,0,w,h,ink);rect(4,4,w-8,h-8,'#f5ebc9');
+    for(const [i,s] of ['GREAT','NEWTON','STREET'].entries())word(s,117,30+i*43,42,207,ink,'bold @px Arial','center');
+  });
+  art.speed=[20,30].map((n,i)=>tile(1807+i*118,1900,113,140,()=>{
+    rect(0,0,113,140,white);oval(56,55,51,51,'#c8322d');oval(56,55,40,40,white);
+    word(''+n,56,58,57,70,ink,'bold @px Arial','center');
+    word(i?'ZONE ENDS':'ZONE',56,121,21,105,ink,'bold @px Arial','center');
+  }));
+  art.loading=tile(1210,1755,180,289,()=>{
+    a.translate(90,145);a.rotate(-Math.PI/2);a.scale(1,2);
+    word('LOADING ONLY',0,0,46,282,white,'bold @px Arial','center');
   });
   // Thin cold-grey vertical joints in the ceramic band are only 10 cm apart.
   const {canvas,texture}=surfaces(T),g=canvas(512,512);
   g.fillStyle='#837973';g.fillRect(0,0,512,512);
   for(let i=0;i<32;i++)for(let j=0;j<16;j++){
-    const l=70+r()*8;
-    g.fillStyle='hsl(32,13%,'+l+'%)';g.fillRect(i*16,j*32,14.9,30.6);
+    const l=78+r()*7;
+    g.fillStyle='hsl(38,19%,'+l+'%)';g.fillRect(i*16,j*32,14.9,30.6);
     g.fillStyle='#ffffff52';g.fillRect(i*16,j*32,1,30);
   }
   const ceramic=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
@@ -195,14 +233,62 @@ export function brownlowArt(T){
   const courses=canvas(768,384);
   courses.fillStyle='#a68170';courses.fillRect(0,0,768,384);
   for(let j=0;j<32;j++)for(let i=-1;i<20;i++){
-    const v=r()*49-22,w=r()*17;
-    courses.fillStyle='rgb('+(110+v+w)+','+(70+v)+','+(58+v)+')';
+    const v=r()*46-21,w=r()**4*78;
+    courses.fillStyle='rgb('+(88+v+w)+','+(75+v+w*.29)+','+(70+v+w*.11)+')';
     const x=38.4*(i+.5*(j%2));
     courses.fillRect(x,j*12,37.3,11.26);
     courses.fillStyle='#2716175c';courses.fillRect(x,j*12,37.3,1.7);
   }
   const walkerBrick=new T.MeshLambertMaterial({map:texture(courses),vertexColors:true});
   walkerBrick.userData.tileSize=[4.72,2.56];
+  const ashlar=canvas(512,256),blockFace=ashlar.createImageData(512,256);
+  for(let i=0;i<blockFace.data.length;i+=4){
+    const x=i/4%512,y=i/2048;
+    const k=207+(r()-.5)*63+13*Math.cos(y*.28+Math.sin(x*.04))+17*Math.sin(x*.05+Math.cos(y*.13));
+    blockFace.data.set([k,k,k,255],i);
+  }
+  ashlar.putImageData(blockFace,0,0);
+  const sandstone=new T.MeshLambertMaterial({map:texture(ashlar),vertexColors:true});
+  sandstone.userData.tileSize=[2.1,1.05];
+  // Opaque printed dots on the wider leaves of the double skin. The
+  // neighbouring clear panes keep a sharper reflection of the street.
+  const screen=canvas(256,256);
+  screen.fillStyle='#a1b6ae';screen.fillRect(0,0,256,256);
+  screen.fillStyle='#edf4e9';
+  for(let j=0;j<32;j++)for(let i=0;i<32;i++){
+    screen.beginPath();screen.arc(i*8+4,j*8+4,3.36,0,2*Math.PI);screen.fill();
+  }
+  const frit=reflectPanes(new T.MeshLambertMaterial({map:texture(screen),vertexColors:true}),[],.18,3.28);
+  frit.userData.tileSize=[.82,.82];
+  const mirror=reflectPanes(new T.MeshLambertMaterial({vertexColors:true}),[],.48,1.35);
+  const ballast=canvas(512,512);
+  // Combine coarse patches of weathering with individual grains. Wrap
+  // each grid so the tile still meets itself across the broad flat roof.
+  const patches=[7,29,89].map(n=>{
+    const values=Float32Array.from({length:n*n},()=>r()-.5);
+    const value=(i,j)=>values[(j%n)*n+(i%n)];
+    return (x,y)=>{
+      const u=x*n/512,v=y*n/512,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;
+      return (1-b)*((1-a)*value(i,j)+a*value(i+1,j))+b*((1-a)*value(i,j+1)+a*value(i+1,j+1));
+    };
+  });
+  const grain=ballast.createImageData(512,512);
+  for(let i=0;i<grain.data.length;i+=4){
+    const x=i/4%512,y=Math.floor(i/2048);
+    const v=184+(r()-.5)*85+16*patches[0](x,y)+19*patches[1](x,y)+28*patches[2](x,y);
+    grain.data[i]=v+3;grain.data[i+1]=v;grain.data[i+2]=v-7;grain.data[i+3]=255;
+  }
+  ballast.putImageData(grain,0,0);
+  const gravel=new T.MeshLambertMaterial({map:texture(ballast),vertexColors:true});
+  gravel.userData.uv=true;
+  const slate=canvas(512,512);
+  slate.fillStyle='#383b3e';slate.fillRect(0,0,512,512);
+  for(let i=0;i<32;i++)for(let j=-1;j<24;j++){
+    const v=79+Math.floor(18*r()),x=i*16,y=(j+.5*(i%2))*512/24;
+    slate.fillStyle='rgb('+[v,v+3,v+8]+')';slate.fillRect(x,y,15,20.6);
+    slate.fillStyle='#c5c2b22b';slate.fillRect(x+1,y,1,20);
+  }
+  const slates=new T.MeshLambertMaterial({map:texture(slate),vertexColors:true});
   const glazing=reflectPanes(new T.MeshLambertMaterial({vertexColors:true}),[],.34,2.7);
-  return {...surfaces(T),art,decals,ceramic,walkerBrick,glazing};
+  return {...surfaces(T),art,decals,ceramic,walkerBrick,sandstone,glazing,frit,mirror,gravel,slates};
 }

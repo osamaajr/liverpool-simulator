@@ -194,7 +194,7 @@ export default function chatham(T,data,buildings){
   }
   const newCircle=new T.CircleGeometry(1,16);
   for(let k=0;k<ids.length;k++){
-    if(k===1)continue; // The two-storey Rendall Building has a walk-through east bridge.
+    if(k<3)continue; // Dedicated models for Rathbone, Rendall and Gordon Stephenson.
     rec=buildings.records.find(b=>b.id===ids[k]);
     const H=[11.59,15.18,10.75,9.01,9.01][k];
     const front=[1,0,13][k];

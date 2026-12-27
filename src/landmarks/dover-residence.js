@@ -1,6 +1,5 @@
 import {exterior,line} from './exterior.js';
 import {campusArt} from './campus-art.js';
-import {seatFoundation} from './ashton-grade.js';
 
 // Great Newton Street rises towards Dover Street. Use the surveyed footprint
 // for the three wings, with roof breaks estimated from the EA surface model.
@@ -28,11 +27,16 @@ export function doverResidence(T,buildings,record){
 
   // Roofs and parapets. Each wing follows its own bearings in plan.
   const b=station(36,13.36),c=station(58,9.5),d=station(69,14.5);
-  record.top=record.pad+height(4);
+  // The road drops over six metres from the glazed corner to the north
+  // gable. Seat each wing independently, with ground level at reception.
+  const door=L-77;
+  const bases=[0,0,0,0,...[8,46,63,77].map(u=>buildings.heightAt(...station(u)))];
+  const level=n=>{m.matrix.elements[13]=bases[n]};
+  record.top=bases[4]+height(4);
   function roof(outline,n){
-    m.matrix.identity();
+    m.matrix.identity();level(n);
     slab(outline,height(n)-.17,.2,0xa09f98);
-    if(n>4)buildings.grid.add({rings:[outline],base:record.top,top:record.pad+height(n)},...record.box);
+    if(n>4)buildings.grid.add({rings:[outline],base:record.top,top:bases[n]+height(n)},...record.box);
   }
   roof([r[1],station(36),b,r[10],r[11],r[0]],4);
   roof([station(36),station(58),c,station(44.57,9.5),r[9],b],5);
@@ -44,15 +48,16 @@ export function doverResidence(T,buildings,record){
   }
   for(const [from,to,n] of [[station(36),b,5],[station(58),c,6],[c,station(44.57,9.5),6],
     [station(44.57,9.5),r[9],6],[station(69),d,7]]){
-    const edge=line(from,to);orient(edge);
+    const edge=line(from,to);orient(edge);level(n);
     box(edge.len/2,height(n)-1.76,-.09,edge.len,3.5,.18,0xb9b8b1);
     coping(edge.len,n);
   }
 
   // Narrow individual room lights, broken by small groups of enamel panels.
   function rooms(x0,x1,n,index,light=false,start=0){
+    level(n);
     const w=x1-x0,count=Math.max(1,Math.round(w/2.85)),pitch=w/count;
-    box((x0+x1)/2,height(n)/2,-.1,w,height(n),.2,light?pale:0xbf7053,light?materials.paint:brick);
+    box((x0+x1)/2,height(n)/2-.92,-.1,w,height(n)+1.84,.2,light?pale:0xbf7053,light?materials.paint:brick);
     panel((x0+x1)/2,.16,.014,w,.28,frame);
     if(light)for(let k=1;k<n*3;k++)panel((x0+x1)/2,k*3.08/3,.011,w,.018,0x96999a);
     for(let j=0;j<count;j++){
@@ -84,7 +89,7 @@ export function doverResidence(T,buildings,record){
     }
     for(let j=0;j<=count;j++)box(x0+j*w/count,7.85,.091,.067,9.58,.125,silver);
   }
-  orient(south);
+  orient(south);level(4);
   const S=south.len;
   curtain(0,7.8,5);
   coping(S,4);
@@ -99,7 +104,7 @@ export function doverResidence(T,buildings,record){
   box(7.86,1.49,-1.81,.14,3.06,3.68,0xafaead);
   box(3.86,1.49,-3.69,7.94,3.06,.13,0x777772);
 
-  orient(west);
+  orient(west);level(4);
   curtain(L-3.64,L,3);
   rooms(L-15,L-3.64,4,1);
   rooms(L-20,L-15,4,2,true);
@@ -112,9 +117,9 @@ export function doverResidence(T,buildings,record){
   rooms(L-81,L-73,7,7,true,1);
   rooms(L-73,L-69,7,8,false,1);
   for(const [u,v,n] of [[0,36,4],[36,58,5],[58,69,6],[69,L,7]]){
-    m.local(L-v,0,0,()=>coping(v-u,n));
+    level(n);m.local(L-v,0,0,()=>coping(v-u,n));
   }
-  const door=L-77;
+  level(7);
   face(door+6,1.42,.06,4,2.84,art.lobby);
   for(let j=0;j<=3;j++)box(door+4+j*4/3,1.45,.105,.075,2.9,.112,frame);
   box(door+2,2.98,.094,12,.28,.22,frame);
@@ -129,27 +134,33 @@ export function doverResidence(T,buildings,record){
     }
   }
   // Set the arrays out along the two different roof bearings.
-  orient(line(r[3],r[2]));
+  orient(line(r[3],r[2]));level(7);
   for(let row=0;row<5;row++)for(let col=0;col<22;col++){
     const x=2.8+col*1.43,z=-3.2-row*1.79;
     box(x,height(7)-.025,z,1.38,.075,1.57,0x475764);
   }
-  orient(west);
+  orient(west);level(4);
   for(let column=0;column<2;column++)for(let j=0;j<10+column*2;j++){
     const x=L-35+j*1.21,z=-5.05-4.4*column;
     box(x,height(4)-.071,z,1.12,.11,3.32,0x475e78);
     box(x,height(4)-.012,z,1.12,.018,.045,silver);
   }
   for(const [u,v,n] of [[13,12,4],[15,8,4],[41,8,5],[53,14,6],[54,17,6],[82,10,7]]){
+    level(n);
     const y=height(n);
     box(L-u,y+.26,-v,1.79,.9,1.57,0xc5c4b9);
     box(L-u,y+.73,-v,1.9,.11,1.67,0xe2dfd2);
     for(let j=0;j<4;j++)panel(L-u,y+.06+j*.15,-v+.795,1.46,.078,frame);
   }
-  m.finish('Dover Court · Great Newton Street');
-  for(const mesh of m.root.children)seatFoundation(mesh.geometry,record);
-  // Place the sliding doors in world height after seating the long wall.
-  // Stretching the markings with the foundations buries them on this slope.
+  // Louvered plant screens behind the intermediate parapets.
+  for(const [u,n] of [[46,5],[63,6]]){
+    level(n);
+    const y=height(n);
+    box(L-u,y+.47,-6.8,5.38,1.18,2.42,0x717b81);
+    for(let j=0;j<6;j++)box(L-u,y+.2*j,-5.56,5.46,.055,.116,0x505a61);
+  }
+  m.finish('Dover Court · stepped wings on Great Newton Street');
+  // Place the sliding doors at the level of the footway.
   orient(west);
   m.matrix.elements[13]=buildings.heightAt(...west.xy(door,.25));
   box(door,1.15,.107,7.44,3.13,.08,frame);
