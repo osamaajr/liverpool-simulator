@@ -441,6 +441,23 @@ try {
     await checkWalk(name,world,points);
     await checkWalk(name+' return',world,[...points].reverse());
   }
+  for(const name of ['Dover Court','Pembroke Street · Dover link']){
+    const [,x,z]=[...stops,...more].find(([title])=>title===name);
+    await openAtlas();
+    await page.fill('#search',name);
+    await page.keyboard.press('Enter');
+    await checkLocation(x,z,.05);
+  }
+  for(const [name,points] of [
+    ['Dover reception',[[-211,-176.79],[-209.6,-177]]],
+    ['Great Newton pavement',[[-211,-176.79],[-202.76,-122.45],[-199.27,-98.44],[-198.16,-97.39],[-196.12,-97.18],[-186.87,-98.04]]],
+    ['Pembroke corner',[[-202.8,-92.3],[-186.2,-94.3],[-180.1,-99.6],[-177.1,-132]]],
+    ['Veterinary lane',[[-180.1,-99.6],[-178.7,-89.4],[-177,-76.5],[-171.85,-40.7],[-171.17,-33.5]]],
+    ['Laboratory walk',[[-181.63,-99.63],[-176.8,-100.15],[-168.39,-98.61],[-161.57,-100.86],[-155.34,-100.14],[-150.83,-97.1],[-110.9,-93.4]]]
+  ]){
+    await checkWalk(name,world,points);
+    await checkWalk(name+' return',world,[...points].reverse());
+  }
   await checkWalk('Garden to Sphinx',reception,[[terrace.gate,10.18],[terrace.gate,7.58],[pub.door,7.58],[pub.door,1.18]],[17,17,17]);
   await checkWalk('Pavement beside Sphinx scooters',world,[[2.84,180.22],[-3.19,190.09]]);
   await checkWalk('502 service gate',world,[[-9.9,191.3],[1.9,196.3]]);
