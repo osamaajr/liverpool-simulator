@@ -56,10 +56,12 @@ function streetArt(T){
     g.save();g.translate(258,610+s*11);g.rotate(.48);
     rect(-27,-4,54,8,'#bd302c');g.restore();
   }
-  rect(0,712,1024,185,white);rect(5,717,1014,175,ink);rect(11,723,1002,163,white);
-  label('MINSHULL STREET',32,813,121,844,ink);label('L7',903,782,73,92,'#a2272a');
+  // The low plate still reads GROVE STREET in the September 2026
+  // panorama, although the map labels the north leg Minshull Street.
+  rect(0,712,650,300,white);rect(5,717,640,290,ink);rect(11,723,628,278,white);
+  label('GROVE',103,800,118,429,ink);label('STREET',82,928,118,485,ink);label('L7',541,768,63,80,'#a2272a');
   const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
-  return {mat,board:[.002,326/1024,.996,696/1024],plate:[.002,129/1024,.996,181/1024]};
+  return {mat,board:[.002,326/1024,.996,696/1024],plate:[.002,14/1024,646/1024,296/1024]};
 }
 
 // A broken, feathered edge blends worn grass, exposed earth and mulch into
@@ -173,12 +175,12 @@ export function groveBank(T,m){
   });
   // Liverpool name plate set low in the grass, facing the road.
   local(355.03,-90.83,1.503,()=>{
-    box(0,.918,0,2.221,.429,.075,0x303330);
-    solid(sheet,0,.918,.041,2.178,.392,1,0xffffff,mat,plate);
-    for(const x of [-.862,.862]){
+    box(0,.857,0,1.334,.64,.075,0x303330);
+    solid(sheet,0,.857,.041,1.302,.602,1,0xffffff,mat,plate);
+    for(const x of [-.611,.611]){
       post(x,.56,-.073,.041,1.066,0x343534);
       for(const y of [.78,1.05])post(x,y,-.073,.055,.046,steel);
     }
-    obstacle(0,-.019,2.216,.146,1.133);
+    obstacle(0,-.019,1.334,.146,1.177);
   });
 }

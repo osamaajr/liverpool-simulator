@@ -84,6 +84,24 @@ function retainingWall(T,m,{canvas,texture}){
   m.finish('Hall Lane East · retaining wall',370);
 }
 
+// Use the painted bays for both the cross lines and the car centres.
+const retainedRows=[
+  [[426.41,-127.22],[436.48,-161.41],14,4.9],
+  [[438.06,-168.02],[466.91,-170.47],12,4.9],
+  [[438.81,-162.12],[467.66,-164.57],12,4.9],
+  [[439.1,-123.03],[460.24,-119.88],9,-4.87],
+  [[439.4,-141.72],[460.93,-138.29],9,4.85],
+  [[439.4,-141.72],[460.93,-138.29],9,-4.85]
+];
+export const terraceCars=retainedRows.flatMap(([a,b,n,d],i)=>{
+  const f=line(a,b),vehicles=[];
+  for(let j=0;j<n;j++){
+    if((j*7+i*3)%11>3)continue;
+    vehicles.push([...f.xy((j+.5)*f.len/n,d*.5),f.angle+(j%3?-1:1)*Math.PI/2,(i*2+j)%6]);
+  }
+  return vehicles;
+});
+
 export function mountGrounds(T,m,data,mat){
   const {box,orient,solid,slab,finish,glass,post,face}=m;
   const {art}=mat,wire=0x383d3d,concrete=0xbdb9ae,wall=0xb06d54;
@@ -122,12 +140,7 @@ export function mountGrounds(T,m,data,mat){
     for(let i=0;i<=n;i++)lineMark(f.xy(i*f.len/n,0),f.xy(i*f.len/n,d),.073);
     lineMark(a,b,.07);
   }
-  row([426.41,-127.22],[436.48,-161.41],14);
-  row([438.06,-168.02],[466.91,-170.47],12);
-  row([438.81,-162.12],[467.66,-164.57],12);
-  row([439.1,-123.03],[460.24,-119.88],9,-4.87);
-  row([439.4,-141.72],[460.93,-138.29],9);
-  row([439.4,-141.72],[460.93,-138.29],9,-4.85);
+  for(const bay of retainedRows)row(...bay);
   for(const [a,b] of [[[470.8,-137.73],[473.97,-118.27]],[[487.1,-139.76],[490.8,-116.04]]]){
     const f=line(a,b);
     orient(f);

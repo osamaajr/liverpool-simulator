@@ -35,7 +35,7 @@ export function groveLevel(x,z,original){
   if(x>365){
     // Keep the glass thresholds level while the through route climbs.
     // The A5047 curves away around the north side of the hotel.
-    const square=mix(.68,0,blend(-5,15,z));
+    const square=mix(.68,0,blend(-5,15,z))*(1-blend(426,439,x)*blend(-7,4,z));
     const slab=mix(1.87,square,blend(-50,-27,z));
     const t=z-.155*(x-395);
     const uphill=profile(vernon,x);

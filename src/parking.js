@@ -1,3 +1,4 @@
+import {terraceCars} from './landmarks/paddington-mount.js';
 import {gnsCars,gnsLot} from './landmarks/newton-plan.js';
 import {brownlowLots} from './landmarks/brownlow-street-plan.js';
 import {courtCars as boilerCars,courtId} from './landmarks/boiler-plan.js';
@@ -226,7 +227,7 @@ export function parking(T,data,buildings){
     obstacle(0,0,i%3===0?3.9:4.43,1.82,1.51);
   });
   draw.matrix.identity();
-  for(const [row,offset] of [[gnsCars,.057],[courtCars,null],[derbyCars,.024],[clinicalCars,.038],[doverFleet,.024],[boilerCars,.033],...Array.from(brownlowLots.values(),row=>[row,.038])])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
+  for(const [row,offset] of [[terraceCars,4.051],[gnsCars,.057],[courtCars,null],[derbyCars,.024],[clinicalCars,.038],[doverFleet,.024],[boilerCars,.033],...Array.from(brownlowLots.values(),row=>[row,.038])])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
     const y=buildings.heightAt(x,z);
     draw.matrix.elements[13]=y+(offset??(z<-90?.042:.045));
     // Match both axles to the local slope.
@@ -234,7 +235,8 @@ export function parking(T,data,buildings){
     const rise=(u,v)=>(buildings.heightAt(x+u,z+v)-buildings.heightAt(x-u,z-v))*.5;
     e[1]=rise(dx,dz);e[9]=rise(-dz,dx);
     variants[i].matrices.push(draw.matrix.clone());
-    obstacle(0,0,i%3===0?3.9:4.43,1.82,y+1.56,y);
+    const base=row===terraceCars?y+4:y;
+    obstacle(0,0,i%3===0?3.9:4.43,1.82,base+1.56,base);
   });
   finish('Parking bay markings');
   const fleets=[];
