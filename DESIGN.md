@@ -110,6 +110,14 @@ The October 2025 views of the [502 service drive](https://www.google.com/maps/@?
 
 The [aerial view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/169804/257822) and the [view across the lawn](https://www.google.com/maps/@?api=1&map_action=pano&pano=VcHENWsH2QqC_YLAOylTnw&viewpoint=53.4046365,-2.9669023&heading=209&pitch=-8&fov=78) guided the tree groups and arched cycle store. The [paved path](https://www.openstreetmap.org/way/1442631862) leads from the map board to the store. The [parking aisle](https://www.openstreetmap.org/way/42730894) follows the full loop around the bays. Barrier setbacks, tree positions, fixtures and sign wording are estimates. The map board uses the game's own building outlines.
 
+### Dover Court and the Pembroke Street link
+
+Press **M** and search for **Pembroke Street · Dover link** to walk towards the laboratories. For the [view from the junction](Dover%20Court%20Approach.jpg), fly to X −206.2, Y 21.7, Z −76.2 and look north-east. The pedestrian route bends past the works gate and meets the delivery court at the other end.
+
+The [university address](https://www.liverpool.ac.uk/accommodation/find-accommodation/dover-court/) and [entrance survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/dover-court) put Dover Court reception in Block A on Great Newton Street. The shorter [glazed corner](Dover%20Court%20Corner.jpg) follows the [developer’s photographs](https://www.axis-re.co.uk/track-record/great-newton-st-liverpool). The stepped wings and plant are estimates from the Environment Agency surface model and aerial imagery.
+
+The [aerial view](https://www.google.com/maps/@53.40714,-2.96955,108m/data=!3m1!1e3) shows a cleared plot behind Derby and Hartley. I used that outline for the [walk beside the hoarding](Pembroke%20Street%20Link.jpg) and left out the [cancelled extensions](https://www.placenorthwest.co.uk/uol-cancels-double-refurb/). The [Herdman survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/jane-herdman-laboratories) informed the rear doors and short ramp. The exact door positions, rear window spacing, planting, fence finishes and materials on site are approximations.
+
 ### Hart Building and the path to the crypt
 
 Press **M** and search for **Hart · Crypt walk**. Follow the [paved path beside the railings](Hart%20Crypt%20Walk.jpg) from Mount Pleasant towards the east side of the Metropolitan Cathedral. The turn at the end of the parking row leads to the [Hart entrance](Hart%20Building%20Entrance.jpg). For the [view from above](Hart%20Building%20Overhead.jpg), press **F** and hold **Space** to climb.
