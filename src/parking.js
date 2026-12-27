@@ -1,24 +1,34 @@
+import {gnsCars,gnsLot} from './landmarks/newton-plan.js';
 import {brownlowLots} from './landmarks/brownlow-street-plan.js';
 import {courtCars as boilerCars,courtId} from './landmarks/boiler-plan.js';
 import {engineeringCars} from './landmarks/engineering-plan.js';
+import {hillFront,westLot,westCars,westGround,toStreet} from './landmarks/brownlow-plan.js';
 import {inPembrokeYards} from './landmarks/pembroke-plan.js';
 import {streetLots,doverFleet} from './landmarks/waterhouse-plan.js';
 import {towerCars} from './landmarks/chadwick-tower-plan.js';
 import {axis as chathamAxis} from './landmarks/chatham-plan.js';
+import {gateCars,kerbCars} from './landmarks/myrtle-gate-plan.js';
 import {myrtleCars} from './landmarks/myrtle-plan.js';
 import {smith,smithBays} from './landmarks/paddington-plan.js';
 import {hill} from './landmarks/brownlow-east.js';
 import {courtCars} from './landmarks/life-plan.js';
+import {derbyCars} from './landmarks/west-derby-plan.js';
+import {cars as clinicalCars} from './landmarks/clinical-plan.js';
 import {peach,peachCars} from './landmarks/peach-plan.js';
 import {worksCars} from './landmarks/beach-plan.js';
+import {cambridgeLot,parkCars,cambridgeCars} from './landmarks/cambridge-plan.js';
+import {rathboneLot,rathboneCars} from './landmarks/bedford-plan.js';
 import {bedfordCars} from './landmarks/rendall-plan.js';
 import {groveCars,streetCars} from './landmarks/grove-plan.js';
+import {courtLot,courtCars as dentalCars} from './landmarks/dental-plan.js';
+import {lotCars,laneCars} from './landmarks/mulberry-plan.js';
 import {lots} from './parking-sites.js';
 import {exterior,line} from './landmarks/exterior.js';
 import {Grid,toPts,inside,rng,closest} from './geom.js';
 
 // The Brett courtyard is now a garden. Car park 2 has surveyed rows.
-const activeLots=lots.filter(([id])=>id!==264339740);
+const activeLots=lots.filter(([id])=>id!==264339740)
+  .map(lot=>lot[0]===westLot?[westLot,toStreet(westGround)]:lot);
 export const parkingAreas=activeLots.map(([,r])=>({k:'parking',rings:[r]}));
 
 // A single reusable mesh per trim. The nose points along +x.
@@ -75,18 +85,31 @@ export function parking(T,data,buildings){
     geometry:vehicle(T,paint,c,i%3),matrices:[]
   }));
   for(const [id,flat] of activeLots){
+    if(id===courtLot){stats.push([id,dentalCars.length]);continue}
+    if(id===westLot){
+      stats.push([id,westCars.length]);
+      continue;
+    }
+    if(lotCars.has(id)){
+      stats.push([id,lotCars.get(id).length]);
+      continue;
+    }
     if(id===85620207)continue;
     // north-ashton.js places cars and bay markings on the measured slope
     // along Ashton Street and between the laboratory wings.
     // Cathedral House has its own setts, driveway, ramp and parked cars.
     if(id===264210367)continue;
     if(id===264210358||id===264210360||id===444307477)continue;
+    if(id===cambridgeLot){stats.push([id,parkCars.length]);continue}
+    if(id===rathboneLot){stats.push([id,rathboneCars.length]);continue}
+    if(id===47122739){stats.push([id,gateCars.length]);continue}
     if(id===264341905)continue; // Myrtle Parade uses the dedicated 16-space layout.
     // The two ward courts and Dover Street share explicit bay centres.
     if(id===courtId){
       stats.push([id,boilerCars.length]);
       continue;
     }
+    if(id===gnsLot){stats.push([id,gnsCars.length]);continue}
     if(brownlowLots.has(id)){
       stats.push([id,brownlowLots.get(id).length]);
       continue;
@@ -148,14 +171,7 @@ export function parking(T,data,buildings){
     for(const {a,p:[x,z]} of best){
       const y=buildings.heightAt(x,z);
       draw.matrix.makeRotationY(a).setPosition(x,y,z);
-      // Match the grade and painted bays on the apron behind Dentistry.
-      if(id===961638300){
-        const slope=(dx,dz)=>buildings.heightAt(x+dx/2,z+dz/2)-buildings.heightAt(x-dx/2,z-dz/2);
-        draw.matrix.elements[1]=slope(Math.cos(a),-Math.sin(a));
-        draw.matrix.elements[9]=slope(Math.sin(a),Math.cos(a));
-        draw.matrix.elements[13]+=.026;
-      }
-      if(id===961638300||Math.abs(y)<.001){
+      if(Math.abs(y)<.001){
         for(const s of [-1,1])box(1.27*s,.034,0,.055,.012,4.76,0xd6d4c5);
       }
       if(count&&random()<.24)continue;
@@ -170,6 +186,8 @@ export function parking(T,data,buildings){
   }
   // The front of the accommodation has one parallel bay. The short
   // perpendicular rows at the eastern doors are off Elm Grove.
+  draw.orient(hillFront);
+  for(const car of westCars)parked(...car);
   draw.orient(chathamAxis);
   for(const car of towerCars)parked(...car);
   draw.orient(smith);
@@ -182,12 +200,16 @@ export function parking(T,data,buildings){
   }
   smithBays.forEach((u,j)=>parked(u,-4.29,0,[4,1,0,5,3,1,2][j]));
   draw.orient(line([0,0],[1,0]));
+  for(const cars of lotCars.values())for(const car of cars)parked(...car);
+  for(const car of laneCars)parked(...car);
   for(const car of engineeringCars)parked(...car);
   for(const car of myrtleCars)parked(...car);
+  for(const car of gateCars)parked(...car);
+  for(const car of kerbCars)parked(...car);
   for(const [x,z,a,i] of [[477.03,78.02,-.19,4],[476.4,83.02,.03,2],[476.4,88.18,.03,1],
     [484.7,67.46,-1.24,0],[487.11,68.47,-1.22,3],[489.54,69.36,-1.21,5],
     [491.14,94.8,-1.42,1],[496.18,95.8,-1.32,4],[395.36,124.14,1.61,3]])parked(x,z,a,i);
-  for(const bay of [...groveCars,...streetCars,...worksCars,...bedfordCars])parked(...bay);
+  for(const bay of [...groveCars,...streetCars,...worksCars,...bedfordCars,...rathboneCars,...cambridgeCars])parked(...bay);
   stats.push([85620207,groveCars.length]);
   // Parallel parking outside Alsop. Leave the recessed entrances in view.
   draw.orient(hill);
@@ -204,7 +226,7 @@ export function parking(T,data,buildings){
     obstacle(0,0,i%3===0?3.9:4.43,1.82,1.51);
   });
   draw.matrix.identity();
-  for(const [row,offset] of [[courtCars,null],[doverFleet,.024],[boilerCars,.033],...Array.from(brownlowLots.values(),row=>[row,.038])])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
+  for(const [row,offset] of [[gnsCars,.057],[courtCars,null],[derbyCars,.024],[clinicalCars,.038],[doverFleet,.024],[boilerCars,.033],...Array.from(brownlowLots.values(),row=>[row,.038])])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
     const y=buildings.heightAt(x,z);
     draw.matrix.elements[13]=y+(offset??(z<-90?.042:.045));
     // Match both axles to the local slope.

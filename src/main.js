@@ -1,8 +1,9 @@
-import {court} from './quad-plan.js';
-import {portraitLens} from './portrait-lens.js';
-import {terraceLevel} from './landmarks/dif-plan.js';
+import {greatNewton} from './landmarks/great-newton.js';
+import {newtonIds,gnsTrees,inNewton,vetLevel} from './landmarks/newton-plan.js';
 import {hartPaving} from './landmarks/hart-plan.js';
+import {terraceLevel} from './landmarks/dif-plan.js';
 import {brownlowTrees} from './landmarks/brownlow-street-plan.js';
+import {cornerHouses,inNewtonJunction} from './landmarks/brownlow-plan.js';
 import {courtPlanting} from './landmarks/engineering-plan.js';
 import {oxfordLevel,plazaTrees} from './landmarks/oxford-plan.js';
 import {lawnTrees,eastLawnHeight} from './landmarks/cathedral-drive.js';
@@ -14,9 +15,16 @@ import {beachVolleyball} from './landmarks/beach.js';
 import {beachLevel,beachTrees,beachPaving,inBeach} from './landmarks/beach-plan.js';
 import {lennonPaving,lennonTrees,nearLennon,lennonLevel} from './landmarks/lennon-plan.js';
 import {grovePaving,groveTrees,inGrove} from './landmarks/grove-plan.js';
+import {planting as rathboneTrees,masks as rathbonePaving,campusExtent,eastTerrace,houses as chathamHouses} from './landmarks/myrtle-gate-plan.js';
+import {rathbone} from './landmarks/eleanor.js';
+import {rathboneWalk} from './landmarks/myrtle-gate.js';
+import {cambridge} from './landmarks/cambridge.js';
+import {cambridgeTrees,cambridgeExtent,cambridgePaving,cambridgeLevel,ids as cambridgeIds} from './landmarks/cambridge-plan.js';
+import {bedfordSouth,bedfordTrees,bedfordExtent,bedfordPaving,bedfordLevel,ids as bedfordIds} from './landmarks/bedford-south.js';
 import {yardPaving,yardExtent,yardTrees} from './landmarks/rendall-plan.js';
 import {southExtent,southPaving,southTrees} from './landmarks/south-plan.js';
 import {myrtleExtent,myrtleTrees,eastIds as myrtleEastIds} from './landmarks/myrtle-plan.js';
+import {bedfordClose,ids as closeIds,trees as closeTrees} from './landmarks/bedford-close.js';
 import {myrtleStreet} from './landmarks/myrtle-street.js';
 import {myrtleWest,ids as myrtleWestIds} from './landmarks/myrtle-west.js';
 import {myrtleParade,ids as myrtleParadeIds} from './landmarks/myrtle-parade.js';
@@ -45,6 +53,13 @@ import {captureLibrary} from './landmarks/library-interior.js';
 import {captureStreet} from './landmarks/pleasant-art.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
 import {clatterbridgeId} from './landmarks/clatterbridge.js';
+import royalFront,{ids as royalIds} from './landmarks/royal-front.js';
+import clinicalFront,{ids as clinicalIds} from './landmarks/clinical-front.js';
+import lowHill,{ids as lowHillIds} from './landmarks/lowhill-front.js';
+import {trees as royalTrees,verge as royalVerge} from './landmarks/royal-plan.js';
+import {trees as clinicalTrees,extent as clinicalExtent} from './landmarks/clinical-plan.js';
+import {trees as lowHillTrees,lowhillPaving} from './landmarks/lowhill-plan.js';
+import {derbyExtent,eastTurn,onApproach} from './landmarks/west-derby-plan.js';
 import pembrokeStreet from './landmarks/pembroke-street.js';
 import {londonIds,inLondonStreet} from './landmarks/london-plan.js';
 import {pembrokeTrees,pembrokeWestIds,ansonIds,inPembrokeYards} from './landmarks/pembroke-plan.js';
@@ -88,6 +103,8 @@ import shops,{shopTrees} from './landmarks/shops.js';
 import {hillTrees} from './landmarks/brownlow-east.js';
 import {streets,openPassages,streetName} from './streets.js';
 import {garden} from './garden.js';
+import {court} from './quad-plan.js';
+import {portraitLens} from './portrait-lens.js';
 import {inside,toPts} from './geom.js';
 import victoria from './landmarks/victoria.js';
 import quad from './landmarks/quad.js';
@@ -106,13 +123,13 @@ async function start(){
   };
   resize();addEventListener('resize',resize);
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
-  const ground=paintGround({...data,areas:[...data.areas,...southPaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,...hartPaving,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
+  const ground=paintGround({...data,areas:[...data.areas,...lowhillPaving,...[derbyExtent,royalVerge].map(r=>({k:'paving',rings:[r.flat()]})),...southPaving,...rathbonePaving,...bedfordPaving,...cambridgePaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,...hartPaving,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
   const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,field);
   const ids=['w44722593','w1509755885','w1509755886','w1509755888','w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264212452','w264213449','w264213450',
-    'w182089737','w193390738','w42733274','w42733276','w44722328',
-    clatterbridgeId,...pembrokeWestIds,...ansonIds,...londonIds,...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
-    ic2Id,artSchoolId,...westIds,...villageIds,...northIds,...southIds,...centralIds,...myrtleEastIds,...myrtleWestIds,...myrtleParadeIds
+    'w182089737','w193390738','w42733274','w42733276','w44722328',...cornerHouses,
+    clatterbridgeId,...royalIds,...clinicalIds,...lowHillIds,...pembrokeWestIds,...ansonIds,...londonIds,...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
+    ic2Id,artSchoolId,...westIds.filter(id=>!newtonIds.includes(id)),...newtonIds,...villageIds,...northIds,...southIds,...centralIds,...bedfordIds,...cambridgeIds,...closeIds,eastTerrace,...chathamHouses,...myrtleEastIds,...myrtleWestIds,...myrtleParadeIds
   ];
   // The mapped footprint supports a walkable plaza beneath the cathedral.
   const plot=data.buildings.find(b=>b.id==='w44722328');
@@ -122,8 +139,10 @@ async function start(){
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
   const outline=[toPts(plaza.rings[0])];
   const libraryCourt=toPts(libraryPaving);
-  const decor=details(data,buildings,custom,[libraryCourt,precinct,southExtent,yardExtent,myrtleExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,fixedTrees:[...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...yardTrees,...groveTrees,...myrtleTrees,...crownTrees,...villageTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees,...courtPlanting,...brownlowTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inLondonStreet(x,z)&&!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([yardExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>cathedralHouseFloor(x,z)??(eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inside([yardExtent],x,z)||inLondonStreet(x,z)||inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
+  const roadZones=[derbyExtent,eastTurn,clinicalExtent,royalVerge];
+  const inHospitalStreet=(x,z)=>onApproach(x,z)||(x>70&&x<370&&z< -83&&z> -265&&roadZones.some(r=>inside([r],x,z)));
+  const decor=details(data,buildings,custom,[...roadZones,libraryCourt,precinct,southExtent,yardExtent,myrtleExtent,campusExtent,bedfordExtent,cambridgeExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring)]);
+  const trees=buildTrees({...data,fixedTrees:[...royalTrees,...clinicalTrees,...lowHillTrees,...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...yardTrees,...cambridgeTrees,...bedfordTrees,...rathboneTrees,...groveTrees,...myrtleTrees,...closeTrees,...crownTrees,...villageTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees,...courtPlanting,...brownlowTrees,...gnsTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inNewton(x,z)&&!inNewtonJunction(x,z)&&!(data.northMask&&inside([data.northMask],x,z))&&!inHospitalStreet(x,z)&&!inLondonStreet(x,z)&&!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([yardExtent],x,z)&&!inside([campusExtent],x,z)&&!inside([cambridgeExtent],x,z)&&!inside([bedfordExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>cathedralHouseFloor(x,z)??(eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inside([cambridgeExtent],x,z)||inside([bedfordExtent],x,z)||inside([campusExtent],x,z)||inside([yardExtent],x,z)||inHospitalStreet(x,z)||inLondonStreet(x,z)||inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -138,7 +157,7 @@ async function start(){
   features.add(doverAnnex(T,buildings));
   features.add(sciencePark(T,data,buildings),beachVolleyball(T,buildings));
   const east=ashton(data,buildings);
-  const districts=[ashtonNorth,pembrokeStreet,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,village,north,south,central,myrtleStreet,myrtleWest,myrtleParade,myrtleEast]
+  const districts=[ashtonNorth,pembrokeStreet,royalFront,clinicalFront,lowHill,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,greatNewton,village,north,south,central,myrtleStreet,myrtleWest,myrtleParade,myrtleEast,rathbone,rathboneWalk,bedfordSouth,bedfordClose,cambridge]
     .map(build=>build(T,data,buildings,heightAt));
   features.add(southWalk(T,buildings),pleasantSouth(T,buildings,data),scienceWalk(T,buildings),peachCrossing(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
@@ -160,9 +179,9 @@ async function start(){
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const walkingSurface=(x,z,feet)=>villageFloor(x,z)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??(z<-60?
+  const walkingSurface=(x,z,feet)=>villageFloor(x,z)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
-    peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
+    cambridgeLevel(x,z)??bedfordLevel(x,z)??peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
   const avatar=createCharacterPicker(renderer,quadrangleView);
   const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);

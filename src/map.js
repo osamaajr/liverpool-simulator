@@ -1,13 +1,20 @@
-import {difMap} from './landmarks/dif-plan.js';
+import {gnsMap} from './landmarks/newton-plan.js';
 import {hartMap,route as cryptWalk} from './landmarks/hart-plan.js';
+import {difMap,rear as difRear} from './landmarks/dif-plan.js';
 import {at as brownlow,brownlowMap} from './landmarks/brownlow-street-plan.js';
 import {boilerMap} from './landmarks/boiler-plan.js';
-import {approach as engineeringLane,yard as brodieYard} from './landmarks/engineering-plan.js';
+import {approach as engineeringLane,yard as brodieYard,workshopCourt} from './landmarks/engineering-plan.js';
 import {court as quad,treeRing,seatArcs} from './quad-plan.js';
 import {courtMap} from './landmarks/waterhouse-plan.js';
 import {school as northRow,doors as terraceDoors} from './landmarks/terrace-plan.js';
 import {crossing,oxfordMap} from './landmarks/oxford-plan.js';
+import {dentalStops,hospitalMap} from './landmarks/dental-plan.js';
+import {mulberryMap,mulberryStops} from './landmarks/mulberry-plan.js';
 import {londonMap} from './landmarks/london-plan.js';
+import {derbyMap,derbyStops} from './landmarks/west-derby-plan.js';
+import {mapAreas as royalMap,stops as royalStops} from './landmarks/royal-plan.js';
+import {mapAreas as clinicalMap,stops as clinicalStops} from './landmarks/clinical-plan.js';
+import {mapAreas as lowHillMap,stops as lowHillStops} from './landmarks/lowhill-plan.js';
 import {pembrokeMap,pembrokeStops} from './landmarks/pembroke-plan.js';
 import {doverMap} from './landmarks/dover-plan.js';
 import {ashtonStreetMap,street as ashtonPoint} from './landmarks/ashton-street-plan.js';
@@ -21,7 +28,13 @@ import {plaza as library,westRoute,northRoute,libraryName} from './landmarks/lib
 import {beach,beachMap} from './landmarks/beach-plan.js';
 import {lennon,lennonMap} from './landmarks/lennon-plan.js';
 import {groveMap} from './landmarks/grove-plan.js';
+import {vineMap} from './landmarks/vine-plan.js';
 import {chathamWalk,promenades,lawns,rectangle} from './landmarks/south-plan.js';
+import {walkAxis,doorAxis} from './landmarks/rathbone-plan.js';
+import {paradeMap,vineWood} from './landmarks/myrtle-plan.js';
+import {precinctMap} from './landmarks/myrtle-gate-plan.js';
+import {cambridgeMap,frame as cambridge,entry as gordonDoor} from './landmarks/cambridge-plan.js';
+import {bedfordMap,studios,music,park,back} from './landmarks/bedford-plan.js';
 import {rendall,yardMap,lane} from './landmarks/rendall-plan.js';
 import {vineFront,bertieDoor,cafeName} from './landmarks/vine-court.js';
 import {passage,serviceLane,labYard} from './landmarks/lodge-plan.js';
@@ -31,9 +44,11 @@ import {court,foundation,reception,terrace} from './landmarks/mount-pleasant.js'
 import {closest, inside} from './geom.js';
 import {hubWest,hubEast,hubDoors} from './landmarks/hub-502.js';
 import {hillFront,sections,busStops,shelterWidth} from './landmarks/brownlow-plan.js';
+import {newtonMap} from './landmarks/engineering-west.js';
 import {crownLawns,crownPaths} from './landmarks/crown-garden-plan.js';
 import {crownLane} from './landmarks/crown-plan.js';
-import {lifeApproach,bioApproach,crownPaving,lawn as lifeLawn,approaches} from './landmarks/life-plan.js';
+import {kerb as crownKerb} from './landmarks/crown-plan.js';
+import {lifeApproach,bioApproach,rossApproach,duncanApproach,crownPaving,lawn as lifeLawn,approaches} from './landmarks/life-plan.js';
 import {gymPads} from './landmarks/calisthenics.js';
 const pi=Math.PI;
 export const stops=[
@@ -44,14 +59,14 @@ export const stops=[
  ['Brownlow Hill',9,56,pi-.75,.02,'shops'],
  ['Harold Cohen Library',57.52,-27.535,-1.4923,.213,'Ashton Street HCL'],
  ['Guild of Students',63,63,3.61,.322,'Reilly Building Gilmour Hall'],
- ['Digital Innovation Facility',-78.11,-91.44,pi-.089,.16,'DIF digital engineering 817'],
+ ['Digital Innovation Facility',-80.19,-90.8,pi-.089,.16,'DIF digital engineering 817'],
  ['Waterhouse Buildings',-45.34,-85.07,-.21,.32,'Waterhouse Buildings Dover Street Royal Infirmary block B'],
  ['Waterhouse · Block A',-7.08,-82.26,-.248,.29,'Waterhouse Building A Dover Street'],
  ['Waterhouse · Block C',-83.08,-88.86,-.247,.36,'Waterhouse Building C Dover Street'],
  ['Foresight Centre',...brownlow(-215.09,-1.39),-.634,.259,'Waterhouse Block J ramp'],
  ['Sherrington Lecture Theatres',43,-188.7,-2.02,.08,'Sherrington Building 311b Lecture Theatre 1 and 2 SLT Ashton Street'],
  ['Royal Liverpool Hospital',233,-169,-.7,.26,'clinical'],
- ['Liverpool Bio Innovation Hub',-6,-346,.48,.17,'Bio Hub'],
+ ['Liverpool Bio Innovation Hub',-15.4,-346,.48,.17,'Bio Hub'],
  ['Life Sciences',...lifeApproach,'Life Sciences Building 215 Crown Street car park 18'],
  ['The Spine',371.76,35.81,-.827,.53,'Royal College of Physicians The Base cafe'],
  ['International College',439.73,31.6,-3.09,.214,'University of Liverpool UoLIC academic wing'],
@@ -96,6 +111,14 @@ export const more=[
  ['Boiler House · service yard',16.06,-127.21,-1.008,.18,'Ashton Street Energy Centre engine house Waterhouse link'],
  ['Boiler House · rear court',20.96,-179.45,3.073,.13,'Cedar House former Royal Infirmary Block A'],
  ['Dover Street',46.52,-86.19,1.269,.055,'Ashton Street Waterhouse Energy Centre junction'],
+ ['Dover Street · west',-107.52,-92.13,-1.658,.095,'Brownlow Street Waterhouse Block C'],
+ ['DIF · rear terrace',...difRear.xy(-.19,7.52),-.084,.118,'Digital Innovation Facility rear stairs ramp Brodie'],
+ ['Brodie · service court',-74.87,-47.31,.62,.09,'Engineering rear Whelan'],
+ ['Engineering · workshop yard',-104.77,17.65,-1.79,.065,'Harrison Hughes Walker Active Learning Laboratory rear'],
+ ['Engineering Lane',-101.25,-8.74,-1.43,.093,'Harrison Hughes Brodie service road'],
+ ['Great Newton Street',...hillFront.xy(-33.3,6.81),hillFront.angle-1.19,.128,'Brownlow Hill corner Engineering west gate'],
+ ['Engineering · west court',...hillFront.xy(-17.08,-14.64),hillFront.angle-1.91,.198,'Mechanical Engineering Great Newton Street car park'],
+ ['Active Learning Lab',...hillFront.xy(19.3,15.85),hillFront.angle-.841,.504,'Engineering Brownlow Hill glass cube'],
  ['Dover Street · crossing',53.12,-74.23,.55,.042,'George Holt Ashton Street zebra crossing'],
  ['Thompson Yates · Veterinary Science',-38.14,-64.237,-1.28,.136,'Former medical museum Dover Street School of Veterinary Science rear courtyard'],
  ['Johnston · Dover Street',4.621,-68.311,2.725,.249,'Johnston Building service court laboratories rear'],
@@ -107,12 +130,13 @@ export const more=[
  ['School of Dentistry · ramp',45.82,-243.37,1.455,.057,'School step free'],
  ['Liverpool Dental Hospital · ramp',5.65,-248.06,1.455,.057,'NHS step free'],
  ['Physiology',152.91,-58.08,.076,.114,'Sherrington 311f'],
+ ...dentalStops,
  ['Special Care Dentistry',-62,-299,-1.45,.15,'Daulby Street'],
  ['Ashton Street · downhill',58.72,-60.73,.084,.027,'Harold Cohen Library HCL north campus Dover Street to Pembroke Place'],
  ['Ashton Street · parking',...ashtonPoint(19.26,-5.6),-.11,.067,'Sherrington bays Energy Centre'],
  ['Ashton Street · gates',...ashtonPoint(116.6,-1.54),3.216,.031,'Cedar House barriers Pembroke Place'],
  ['Sherrington · ramp',54.28,-199.01,-3.0646,-.1,'step free 311b'],
- ...pembrokeStops,
+ ...pembrokeStops,...derbyStops,...royalStops,...clinicalStops,...lowHillStops,
  ['Library Plaza',...library.xy(-12.36,10.85),library.angle-1.02,.022,'Sydney Jones Grove Wing Chatham Street steps Chapters garden'],
  ['Chapters Café',...library.xy(9.62,5.32),.42,-.04,'Sydney Jones terrace cafe picnic tables'],
  ['Sydney Jones · footbridge',...library.xy(...westRoute[0]),library.angle-Math.PI/2,-.158,'Chatham Street Abercromby bridge steps Barbara Hepworth Squares with Two Circles'],
@@ -153,27 +177,52 @@ export const more=[
  ['Jane Herdman Building',...brownlow(-162.4,1),1.54,.31,'Earth Ocean Ecological Sciences'],
  ['Earth Sciences',-167,-89,0,.22],['National Oceanography Centre',...brownlow(-129.8,.52),1.81,.27,'Joseph Proudman Building NOC'],
  ['Whelan Building',-49.7,-12.93,-.12,.28,'School of Health Sciences Whelan arch Thompson Yates'],
- ['Eleanor Rathbone Building',75,545,3.215,.16],
+ ['Eleanor Rathbone Building',...rendall.xy(doorAxis,65.45),rendall.angle+pi,.13,'entrance outdoor study garden'],
+ ['Rathbone Garden',...rendall.xy(30.7,walkAxis),rendall.angle+1.79,.058,'Eleanor Rathbone Green outdoor study orange loungers picnic tables'],
+ ['Roxby · Table Tennis',134.71,581.42,1.21,.12,'ping pong courtyard South Campus Teaching Hub Chatham Street'],
+ ['Chatham Street Car Park',177.04,608.05,1.27,.061,'South Campus Teaching Hub parking Myrtle Street barrier'],
+ ['Chatham Street · Myrtle gate',180.12,631.36,-.08,.067,'Vine Court gate'],
+ ['Chatham Street · terrace',180.55,669.26,1.13,.12,'142 Chatham Georgian houses'],
+ // Frame the entrance with the camera in the gap between the garden piers.
+ ['University of Liverpool Maths School',...back.xy(47.46,-1.54),1.815,.155,'ULMaS Pilkington'],
+ ['Back Bedford Street',...back.xy(72,0),-.084,.127,'Music gardens Maths School'],
+ ['Mulberry Place',14.52,548.97,-1.78,.118,'Mulberry Street'],
+ ['Mulberry Place Car Park',...park.xy(8.11,1.34),2.62,.164,'Rathbone accessible bays'],
+ ['Music · Bedford Street South',...studios.xy(7.91,7.82),1.49,.151,'86 87 Music studios'],
+ ['School of Music',...music.xy(-5.36,7.77),1.484,.187,'82 Bedford Street South'],
  ['Rendall Building',...rendall.xy(-12.18,23.05),rendall.angle-pi/2,.185,'432 Bedford Street South entrance'],
  ['Garstang Museum',...rendall.xy(85.83,lane),rendall.angle+.56,.19,'archaeology 14 Abercromby Square Chatham Street'],
  ['Behind Abercromby Square',...rendall.xy(102.84,lane),rendall.angle+pi/2,.097,'Rendall walk behind Law and Social Justice Garstang'],
  ['Rendall · east entrance',...rendall.xy(55.83,29.35),rendall.angle+pi/2,.14,'Roxby Law passage'],
  ['Rendall Courtyard',...rendall.xy(31.37,29.63),rendall.angle+1.16,.052,'sculpture lecture theatres 432'],
- ['Gordon Stephenson Building',75,466,1.66,.2,'Geography Planning'],
+ ['Gordon Stephenson Building',...cambridge.xy(61.96,gordonDoor),1.487,.186,'Geography Planning Music 109 Architectural Studios Bedford Street South'],
+ ['Bedford House',...cambridge.xy(18.86,-85.45),3.058,.21,'Oxford Street Cambridge Street undercroft'],
+ ['Cambridge Street Car Park',...cambridge.xy(28.1,-4.8),-.084,.09,'Bedford House rear parking'],
+ ['The Cambridge Hotel',...cambridge.xy(4.41,.46),-2.89,.184,'Mulberry Street pub beer garden'],
+ ['Liverpool University Press',...cambridge.xy(15.59,1.18),3.058,.247,'4 Cambridge Street LUP'],
+ ['Arts Centre · Mulberry Street',...cambridge.xy(-4.19,85),1.122,.29,'Liverpool College City of Liverpool College studios'],
+ ['Sir Alastair Pilkington · Mulberry Street',...cambridge.xy(-5.67,71.95),-1.654,.3,'Maths School west elevation'],
+ ['Cedar House · Mulberry Street',...cambridge.xy(-3.95,26.25),1.49,.2,'Cambridge Court student accommodation'],
  ['South Campus Teaching Hub',...chathamWalk.xy(-25.78,31.1),chathamWalk.angle+pi,.155,'SCTH'],
  ['Justice Garden',...chathamWalk.xy(-24.6,37.9),chathamWalk.angle-pi/2,.015,'garden law trellises'],
  ['Chatham Building',...chathamWalk.xy(-.53,13.4),chathamWalk.angle-1.716,.327,'Welsh Methodist chapel Management School'],
  ['Myrtle Street',185.57,623.2,-1.52,.038,'Myrtle Street walk Vine Court'],
  ['Chemist Cares',280.88,628.7,-.07365,.086,'pharmacy chemist Vine Court Myrtle Street'],
  ['Myrtle Parade',120.3,637.6,2.708,.133,'Myrtle Street shops KFC Heron Foods'],
+ ['Chaiiwala · Myrtle Parade',98.58,644.19,3.18,-.045,'Chawla Chaiwala karak chai café unit 3'],
+ ['Sweet Time Bakery',88.14,644.81,3.25,-.054,'Myrtle Parade cake bread tea unit 2'],
+ ['Eleanor Rathbone · Myrtle Street',69.02,612.58,-.076,.042,'psychology south door lawn benches'],
+ ['Myrtle Street · west walk',117,617.1,2.023,.046,'Chaiiwala campus verge'],
+ ['Bedford Close',59.3,682.5,-1.653,.036,'Bedford Street South'],
  ['Tesco Express · Myrtle Street',153,641.43,3.04,.08,'Myrtle Parade supermarket'],
  ['92 Degrees · Myrtle Street',192,637.75,3.066,.079,'coffee cafe ninety two degrees'],
  ['Myrtle Street · Grove Street',303.7,628.7,-1.72,.036,'crossing junction'],
  ['Myrtle Street · Crown Street',598,652.8,1.48,.03,'Brampton Drive cycle path'],
  ['Royal Liverpool Philharmonic Hall',-224,546,-2.63,.19,'Hope Street Myrtle Street Phil'],
  ['Myrtle Street · Catharine Street',-40,596.5,1.26,.09,'Arts Centre Maple House college'],
- ['Vine Court West',...chathamWalk.xy(30.3,31.7),chathamWalk.angle+pi-.17,.139,'courtyard accommodation'],
- ['Vine Court East',...chathamWalk.xy(71.73,95.8),chathamWalk.angle-1.12,.216,'accommodation'],
+ ['Vine Street',247.2,630.1,-2.2,.13,'Myrtle Street trees Grove Street'],
+ ['Vine Court West',...chathamWalk.xy(29.37,60.65),chathamWalk.angle-pi+.61,.145,'west courtyard blocks B C cycle stores'],
+ ['Vine Court East',...chathamWalk.xy(94.65,57.66),chathamWalk.angle-pi+.53,.145,'east courtyard blocks D E F cycle stores'],
  ['Subway · Myrtle Street',182.88,618.88,-1.108,.153,'Vine Court'],
  ['Tung Auditorium · Oxford Street',...lennon.xy(29.32,6.28),lennon.angle+pi-.245,.038,'Yoko Ono Lennon Centre upper doors ramp'],
  ['Lennon Centre · Plaza',...lennon.xy(-4.78,22.05),lennon.angle-pi/2,.15,'Brett Building west entrance'],
@@ -212,15 +261,19 @@ export const more=[
  ['Teaching Hub · Living Wall',222.5,165.58,-1.657,.18,'Central Teaching Hub side entrance planted wall'],
  ['Chadwick Lecture Theatres',207.15,165.24,1.481,.077,'east entrance bridge Rotblat Barkla'],['Oliver Lodge Building',...at(2.55,passage.door),axis.angle-pi/2,.046,'Department of Physics 208 Oliver Lodge Laboratory'],
  ['Roxby Building',132,516,3.13,.2,'Geography'],
- ['Veterinary School',-179,-16,.16,.17],['Derby Building',...brownlow(-51,1.3),1.86,.26],
- ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-209.73,-176.94,-1.428,.13,'Block A reception 15 Great Newton Street'],
+ ['Veterinary School',-189.4,-86.75,2.67,.16,'Veterinary Teaching Suite Great Newton Street'],
+ ['Newton Way',-188.75,24.21,1.44,.115,'Gill Street terraces'],
+ ['Dansie Street',-202.45,-89.41,-.54,.21,'Great Newton Street Pembroke Street'],
+ ['Great Newton House',-213.48,-181.48,1.36,.31,'iQ student accommodation'],
+ ['Engineering · access road',-173.85,29.31,-1.46,.117,'Brownlow Street Great Newton Street car park gate'],['Derby Building',...brownlow(-51,1.3),1.86,.26],
  ['Pembroke Street · Dover link',-181.63,-99.63,-1.63,.12,'Dover Court laboratories Hartley Great Newton Street'],
+ ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-209.14,-172.85,-1.428,.18,'Great Newton Street residence entrance'],
  ['School of the Arts',185,363,1.09,.18],['Bedford Street South',83,401,1.55,.21],
  ['South terrace',191,448,1.94,.14,'Archive Studies Abercromby Square'],
  ['Central Teaching Labs',220,173,-1.28,.11],['Brodie Tower',-65.35,-13.7,.63,.28,'233 Brodie Building School of Engineering engineers'],
- ['Ronald Ross Building',219,-118,-1.67,.17],['Biosciences Building',...bioApproach,'Bio Sciences 216 Crown Street'],
- ['Crown Street',213.96,-81.24,-1.99,.145,'Life Sciences lecture theatres Car Park 18'],
- ['William Henry Duncan Building',184,-105,-.1,.14],['Ashton Building',20.06,-5.63,4.57,.25],
+ ['Ronald Ross Building',...rossApproach],['Biosciences Building',...bioApproach,'Bio Sciences 216 Crown Street'],
+ ['Crown Street',...crownKerb(3.82,1,1.36),-1.71,.048,'Life Sciences lecture theatres Car Park 18 bus stops'],
+ ['William Henry Duncan Building',...duncanApproach],['Ashton Building',20.06,-5.63,4.57,.25],
  ['Red Between',12.32,-22.88,-.072,-.044,'sculpture George Holt Building'],
  ['Ashton Arch',30.7,-28.92,-1.476,.14,'George Holt Ashton Street'],
  ['Thompson Yates & Johnston',-6,-13,.315,.2,'Thompson Yates & Johnstone'],
@@ -232,13 +285,14 @@ export const more=[
  ['Victoria Arch · street',...hillFront.xy(146.7,6.53),hillFront.angle+1.183,.099,'Brownlow Hill bridge west end pavement'],
  ['Electrical Engineering · Brownlow Hill',78.69,44.21,-.897,.21,'EEE Brownlow Hill frontage scooter parking'],
  ['Electrical Engineering',69.25,20.485,-1.53,.093,'EEE Electronics 235 Ashton Street Electrical Lecture Theatre ELT Block A'],
- ['Walker Building',...hillFront.xy(124.85,12.35),hillFront.angle,.445,'237 School of Engineering Walker Engineering Laboratories'],['Metropolitan Cathedral',-69.39,73.37,2.797593,.29,'church Lutyens crypt Brownlow Hill'],
+ ['Walker Building',...hillFront.xy(126.78,10.06),hillFront.angle+.152,.515,'237 School of Engineering Walker Engineering Laboratories'],['Metropolitan Cathedral',-69.39,73.37,2.797593,.29,'church Lutyens crypt Brownlow Hill'],
  ['Cathedral Steps',-58.117,90.03,1.226796,.17,'piazza outdoor altar crypt stairs'],
  ['University Square',78.74,61.58,2.973,.139,'Uni Square Reilly steps'],
  ['Guild Reception',...reception.xy(8.7,6.03),reception.angle,.085,'Students Union Mount Pleasant Guild entrance opposite Career Studio Mountford Hall Montford Hall The Courtyard canteen The Street'],
  ['The Sphinx',...reception.xy(52.35,3.02),reception.angle,.108,'Pub bar Guild Garden Mount Pleasant'],
  ['Sphinx Garden',...reception.xy(terrace.gate,9.13),reception.angle+pi,.032,'Guild beer garden courtyard terrace picnic tables'],
  ['Mount Pleasant · Guild Shop',24.34,142.56,-2.71,.112,'cycle stands Hart Mountford Hall'],
+ ...mulberryStops,
  ['502 service entrance',-10.55,192.68,-2.18,.07,'Mount Pleasant Sphinx cycle store'],
  ['Mount Pleasant · Visitor parking',-30.6,221.5,-2.035,.08,'campus map car park cathedral cycle store'],
  ['Cathedral car park',-49.75,257.8,1.085,.052,'Mount Pleasant cathedral east drive accessible entrance'],
@@ -291,6 +345,8 @@ function plan(data){
   }
   for(const points of promenades)polygon({rings:[points.flatMap(p=>chathamWalk.xy(...p))]},'#fffdf1');
   for(const bed of lawns)polygon({rings:[rectangle(...bed).flatMap(p=>chathamWalk.xy(...p))]},'#88ad83');
+  polygon({rings:[vineWood.flat()]},'#9f9e7f');
+  for(const [ring,col] of vineMap)polygon({rings:[ring.flatMap(p=>chathamWalk.xy(...p))]},col);
   for(const [type,,ring] of crownPaths)polygon({rings:[ring.flat()]},type==='grey'?'#e3e0d4':'#fffdf1');
   for(const ring of crownLawns)polygon({rings:[ring.flat()]},'#88ad83');
   for(const area of crownPaving)polygon(area,'#fffdf1');
@@ -299,9 +355,12 @@ function plan(data){
   polygon({rings:[villageSquare.flat()]},'#fffdf1');
   polygon({rings:[smithLawn.flat()]},'#88ad83');
   polygon({rings:[refuge.flat()]},'#aaa59a');
-  for(const [ring,col] of [...brownlowMap,...groveMap,...lennonMap,...beachMap,...pembrokeMap,...londonMap,...doverMap,...courtMap,...difMap,...boilerMap,...hartMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
-  for(const [ring,col] of yardMap)polygon({rings:[ring.flat()]},col);
+  for(const [ring,col] of [...brownlowMap,...groveMap,...lennonMap,...beachMap,...pembrokeMap,...derbyMap,...clinicalMap,...royalMap,...lowHillMap,...londonMap,...hospitalMap,...mulberryMap,...doverMap,...courtMap,...boilerMap,...hartMap,...ashtonStreetMap])polygon({rings:[ring.flat()]},col);
+  for(const [ring,col] of [...yardMap,...precinctMap,...bedfordMap,...cambridgeMap,...paradeMap])polygon({rings:[ring.flat()]},col);
+  polygon({rings:[workshopCourt.flat()]},'#dedacf');
+  for(const [ring,col] of [...newtonMap,...gnsMap])polygon({rings:[ring.flat()]},col);
   for(const p of [engineeringLane,brodieYard])polygon({rings:[p.flat()]},'#b9b8b4');
+  for(const [ring,col] of difMap)polygon({rings:[ring.flat()]},col);
   polygon({rings:[towerCourt.flatMap(p=>at(...p))]},'#b6b5b2');
   for(const {u,t,width,depth,badge} of towerBays){
     const w=width/2-.19,d=depth/2;
@@ -318,6 +377,7 @@ function plan(data){
   for(const [area,col] of sportsMap)polygon(area,col);
   for(const [area,col] of oxfordMap)polygon(area,col);
   gymPads.forEach((pad,i)=>polygon(pad,i===3?'#c19748':'#3e6a61'));
+  if(data.northMask)polygon({rings:[data.northMask.flat()]},'#c2c8cc');
   data.buildings.forEach(b=>polygon(b,b.backdrop?'#9da8af':b.id==='w264213447'?'#a65442':'#495d70'));
   edge();g.strokeStyle='#617288';g.lineWidth=2;g.setLineDash([6,7]);g.stroke();g.setLineDash([]);
   for(const route of [[60.9,-31.4,57.9,-67.8,56.5,-82.9,47.8,-186.3,45.9,-209.2,46.6,-230.5,27,-232.65,28,-242],[36.5,-189,43.7,-186.6,51.92,-187.1,51.66,-195.6,54.65,-195.83,56.07,-181],[-10.6,29,-8.1,51],[36,-29.5,56,-31.3],

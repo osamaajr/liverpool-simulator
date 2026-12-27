@@ -1,9 +1,13 @@
+import {inNewton} from './landmarks/newton-plan.js';
+import {linkReserve} from './landmarks/dental-plan.js';
 import {inHartCourt} from './landmarks/hart-plan.js';
 import {inLondonStreet} from './landmarks/london-plan.js';
+import {inNewtonJunction} from './landmarks/brownlow-plan.js';
 import {crossing,westEnd,eastEnd} from './landmarks/oxford-plan.js';
 import {inBeach} from './landmarks/beach-plan.js';
 import {nearLennon} from './landmarks/lennon-plan.js';
 import {inGrove} from './landmarks/grove-plan.js';
+import {onApproach} from './landmarks/west-derby-plan.js';
 import {inCrown} from './landmarks/life-plan.js';
 import {inVillage} from './landmarks/paddington-plan.js';
 import {seating} from './interactions.js';
@@ -58,6 +62,17 @@ export function campusFloor(texture,field,cuts=[]) {
     .rotateX(-Math.PI/2).translate((x1+hill.x0)/2,0,(z1+hill.z0)/2);
   for(let i=0;i<h.length;i++)slope.attributes.position.setY(i,h[i]);
   recessTheatreWalk(slope,hill);
+  // Omit whole grid cells behind the inside corner. Keep the same
+  // rectangular sample lattice in the grass shader and walking surface.
+  const {position:vertices}=slope.attributes;
+  const indices=slope.index.array,faces=[];
+  for(let i=0;i<indices.length;i+=3){
+    const a=indices[i],b=indices[i+1],c=indices[i+2];
+    if(vertices.getX(a)+vertices.getX(b)+vertices.getX(c)<3*hill.bendX&&
+       vertices.getZ(a)+vertices.getZ(b)+vertices.getZ(c)>3*hill.bendZ)continue;
+    faces.push(a,b,c);
+  }
+  slope.setIndex(faces);
   slope.computeVertexNormals();
   const geometry=mergeGeometries([plain,slope]);
   const {position,uv}=geometry.attributes;
@@ -186,10 +201,12 @@ export function details(data,buildings,custom,lowerCourts=[]){
       const main=p.k==='road'&&p.w>=7;
       const pleasant=p.name==='Mount Pleasant'&&x>=-99.9;
       const customHill=(p.name==='Brownlow Hill'&&((x>=112&&x<350)||x===-176.5))||(p.name==='Crown Street'&&z>=-174.5&&Z<31);
-      const pembroke=(p.name==='Pembroke Place'&&x>=-317.6&&x<120.9)
+      const pembroke=(p.name==='Pembroke Place'&&x>=-317.6)||p.name==='West Derby Street'||onApproach((x+X)/2,(z+Z)/2)
         ||(p.name==='London Road'&&x===-443.3)||p.name==='Moor Place'||p.name==='Lower Gill Street'||(p.name==='Daulby Street'&&Z===-244.5)
-        ||(p.name==='Anson Street'&&z> -284.9)||(p.name==='Great Newton Street'&&z< -218);
-      if(main&&!pembroke&&!inVillage(x,z)&&!customHill&&!pleasant&&outsideCore((x+X)/2,(z+Z)/2)){
+        ||(p.name==='Anson Street'&&z> -284.9)||['Great Newton Street','Newton Way','Dansie Street'].includes(p.name);
+      // The Chatham junction and parade use individual kerb returns.
+      const myrtle=p.name==='Myrtle Street'||p.name==='Chatham Street'&&Math.min(z,Z)>600||p.name==='Bedford Close';
+      if(main&&!(data.northMask&&inside([data.northMask],(x+X)/2,(z+Z)/2))&&!myrtle&&!pembroke&&!inVillage(x,z)&&!customHill&&!pleasant&&outsideCore((x+X)/2,(z+Z)/2)){
         // Short kerb sections follow the grade, even around the bend on Pembroke Place.
         set(x,z,a,0);
         const graded=Math.min(z,Z)<-70 && Math.max(z,Z)>-545 && Math.max(x,X)>-655 && Math.min(x,X)<330;
@@ -209,13 +226,11 @@ export function details(data,buildings,custom,lowerCourts=[]){
           for(let i=0;i<n;i++)box(start+(i+.5)*span,y,offset,span,h,w,col,false,graded);
         }
         // Keep generic kerbs out of the detailed Brownlow Hill junction.
-        const end=p.name==='Great Newton Street'?len-4.42:
-          p.name==='Brownlow Hill'&&x===-273.2?len-35.27:len;
-        const start=p.name==='Dansie Street'?6.79:0;
-        for(let k=start+4;k<end-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
+        const end=p.name==='Brownlow Hill'&&x===-273.2?len-35.27:len;
+        for(let k=4;k<end-3;k+=6)stripe(k-1,k+1,0,.023,.007,.115,light);
         for(const s of [-1,1]){
-          stripe(start+.3,end-.3,s*p.w/2,.025,.047,.16,0xaca697);
-          stripe(start+.3,end-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
+          stripe(.3,end-.3,s*p.w/2,.025,.047,.16,0xaca697);
+          stripe(.3,end-.3,s*(p.w/2-.21),.023,.007,.083,0xd6b555);
         }
       }
       if(len<18)continue;
@@ -230,19 +245,26 @@ export function details(data,buildings,custom,lowerCourts=[]){
         // The Teaching Hub forecourt has bespoke lights, seats and planting.
         const peach=(Xp>112&&Xp<351&&Zp>19&&Zp<50)||(Xp>158&&Xp<174&&Zp>=50&&Zp<104)
           ||(Xp>234&&Xp<251&&Zp>=50&&Zp<106);
-        const doverLink=Xp> -212&&Xp< -162&&Zp> -200&&Zp< -32;
         const hubCourt=Xp>230&&Xp<269&&Zp>111&&Zp<143;
         // The sculpture court has its own seating and planting. Keep
         // the path scatter out of the stone pad and its two approaches.
         const dover=(Xp> -104&&Xp<14&&Zp> -143&&Zp< -69)
           ||(Xp> -54&&Xp< -34&&Zp>= -69&&Zp< -56);
-        const brownlow=p.name==='Brownlow Street'||(Xp> -178&&Xp< -104&&Zp> -190&&Zp< -81);
+        const brownlow=p.name==='Brownlow Street'||(Xp> -178&&Xp< -104&&Zp> -190&&Zp< -81)||inNewton(Xp,Zp)||inNewtonJunction(Xp,Zp);
         const medical=dover||brownlow||inLondonStreet(Xp,Zp)||(Xp> -241&&Xp< -122&&Zp> -286&&Zp< -236)||(Xp> -126&&Xp< -58&&Zp< -231&&Zp> -313)||(Xp>-69&&Xp<113&&Zp<-201&&Zp>-259)||(Xp> -41&&Xp<14&&Zp> -93&&Zp< -61)||Zp<-58&&Zp>-252&&Xp>(Zp<-219?-65:13)&&Xp<139;
-        if(doverLink||inHartCourt(Xp,Zp)||inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||inside(lowerCourts,Xp,Zp)||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
+        if(onApproach(Xp,Zp)||inHartCourt(Xp,Zp)||inBeach(Xp,Zp)||nearLennon(Xp,Zp)||inGrove(Xp,Zp)||inCrown(Xp,Zp)||inVillage(Xp,Zp)||(Xp>186&&Xp<225&&Zp>367&&Zp<458)||inGarden(Xp,Zp)||inSchoolCourt(Xp,Zp)||inSport(Xp,Zp)||medical||inWalk(Xp,Zp)||guildStreet||peach||hubCourt||lowerCourts.some(footprint=>inside([footprint],Xp,Zp))||(Xp>89&&Xp<111&&Zp>92&&Zp<181)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }
-        set(Xp,Zp,a);roads.push([Xp,Zp]);
+        roads.push([Xp,Zp]);
+        // Preserve the random sequence for subsequent streets when the
+        // hospital's own lamps replace the automatically placed furniture.
+        const withBench=!main&&r()<.55;
+        if(inside([linkReserve],Xp,Zp)){
+          if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
+          continue;
+        }
+        set(Xp,Zp,a);
         const height=main?6.8:4.3,base=buildings.heightAt(Xp,Zp);
         const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[Xp+u*.076,Zp+v*.076]);
         buildings.grid.add({rings:[ring],base,top:base+height},Xp-.08,Zp-.08,Xp+.08,Zp+.08);
@@ -250,7 +272,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
         box(0,.48,0,.165,.96,.165,0x394656);
         box(0,height,-side*.22,.29,.14,.72,0x36434a);
         box(0,height-.09,-side*.22,.255,.05,.64,0xfffbd7);
-        if(!main&&r()<.55){
+        if(withBench){
           for(const s of [-.81,.81])box(2.3+s,.25,0,.12,.5,.52,charcoal);
           for(let j=0;j<5;j++)box(2.3,.5,j*.11-.22,2.22,.088,.094,0xa46e49);
           seating(buildings,matrix,2.3,.544,0,2.2,side>0?0:Math.PI);

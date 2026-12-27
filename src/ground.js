@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { palette } from './look.js';
 import { toPts, rng } from './geom.js';
+import { paintDentalYard } from './landmarks/dental-surface.js';
 
 const AREA_ORDER = ['grass', 'park', 'wood', 'pitch', 'paving', 'parking', 'water'];
 const NO_TREES = new Set(['pitch', 'paving', 'parking', 'water']);
@@ -68,6 +69,12 @@ export function paintGround(data, field, renderer) {
   ctx.beginPath();ctx.rect(0,0,canvas.width,canvas.height);
   for(const [i,[x,z]] of data.edge.entries())ctx[i?'lineTo':'moveTo']((x-field.x0)*s,(z-field.z0)*s);
   ctx.closePath();ctx.fillStyle='#afb7c288';ctx.fill('evenodd');
+  if(data.northMask){
+    ctx.beginPath();
+    for(const [i,[x,z]] of data.northMask.entries())ctx[i?'lineTo':'moveTo']((x-field.x0)*s,(z-field.z0)*s);
+    ctx.closePath();ctx.fillStyle='#b2bac2d4';ctx.fill();
+  }
+  paintDentalYard(ctx,field,s);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -77,6 +84,12 @@ export function paintGround(data, field, renderer) {
   m.width = Math.ceil(field.W); m.height = Math.ceil(field.D);
   const mc = m.getContext('2d', { willReadFrequently: true });
   paint(mc, data, field, 1, true);
+  if(data.northMask){
+    mc.beginPath();
+    for(const [i,[x,z]] of data.northMask.entries())mc[i?'lineTo':'moveTo'](x-field.x0,z-field.z0);
+    mc.closePath();mc.fillStyle='#fff';mc.fill();
+  }
+  paintDentalYard(mc,field,1,true);
   const px = mc.getImageData(0, 0, m.width, m.height).data;
   const blocked = (x, z) => {
     const i = Math.floor(x - field.x0), j = Math.floor(z - field.z0);

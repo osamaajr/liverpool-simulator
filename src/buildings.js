@@ -154,7 +154,14 @@ export function buildBuildings(data, heightAt, skip = new Set()) {
 
     const box = b.roof ? obb(outer) : null;
     const pitched = box && rings.length === 1 && area(outer) / box[6] > 0.72;
-    if (b.backdrop) {
+    if (b.silhouette) {
+      // Only a light and a shaded plane. Skip the window, brick and
+      // parapet shaders behind the campus boundary.
+      const stone=rgb('#bbc1c6',.94+.10*j),roof=rgb('#a6adb4',.95+.08*j);
+      for(const r of rings)walls(B,r,foot,top,base,0,stone,2,NO_STYLE);
+      if(pitched)pitchedRoof(B,box,b.roof,top,Math.min(2.59,box[5]*.257),stone,roof,base);
+      else cap(B,rings,top,roof);
+    } else if (b.backdrop) {
       for (const r of rings) walls(B, r, foot, top, base, b.h, wall, 1, style);
       cap(B,rings,top,rgb('#808791'));
     } else if (pitched) {

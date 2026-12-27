@@ -125,6 +125,7 @@ export default function west(T,data,buildings){
   }
   const Hs=[9.52,16.9,17.85,18.9,16.12];
   for(let id=0;id<ids.length;id++){
+    if(id===0)continue; // Rebuilt on the Great Newton Street frontage.
     const record=buildings.records.find(b=>b.id===ids[id]),ring=record.rings[0];
     if(id===3){root.add(doverResidence(T,buildings,record));continue}
     const H=Hs[id],tone=[0x93574a,0xc76d50,0xc97855,0xc37552,0xb35941][id];

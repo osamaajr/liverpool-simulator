@@ -7,7 +7,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Positions are estimated in the broad pavements near street junctions.
 const sites=[
   [...directory,'Ashton Street',['School of Medicine',11,'School of Dentistry',8,6]],
-  [-100,-95,1.45,'Dover Street',[8,'Brodie Tower',9,3,1]],
+  [-101.18,-97.36,1.45,'Dover Street',[8,'Brodie Tower',9,3,1]],
   [51,-219,.03,'Pembroke Place',['School of Dentistry','Liverpool Dental Hospital','School of Medicine',11,6]],
   [152,-191,-.37,'West Derby St',[11,'School of Medicine',12,'School of Dentistry',13]],
   [105.15,83.8,3.03,'University Square',[6,5,1,4,17]],

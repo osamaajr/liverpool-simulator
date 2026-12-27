@@ -235,7 +235,7 @@ export function buildTrees(data, heightAt, buildings, ground) {
   for (const lists of cells.values()) lists.forEach((list, kind) => {
     if (!list.length) return;
     const mesh = new THREE.InstancedMesh(protos[kind][0], material, list.length);
-    list.forEach(([x,z,,width,height], i) => {
+    list.forEach(([x,z,,width,height,tint], i) => {
       const rand=width?fixedRandom:r;
       const s=width??(mature.get(x)===z ? 1.46+r()*.63 : .75+r()*.55);
       q.setFromAxisAngle(up, rand() * Math.PI * 2);
@@ -252,6 +252,7 @@ export function buildTrees(data, heightAt, buildings, ground) {
       const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*radius,z+v*radius]);
       buildings.grid.add({base:y,top:y+3.3,rings:[ring]},x-radius,z-radius,x+radius,z+radius);
       col.copy(kind===1 ? conifer : crowns[Math.floor(rand() * crowns.length)]).offsetHSL((rand() - 0.5) * 0.04, (rand() - 0.5) * 0.08, (rand() - 0.5) * 0.06);
+      if(tint)col.multiply(new THREE.Color(tint));
       mesh.setColorAt(i, col);
     });
     mesh.computeBoundingSphere();

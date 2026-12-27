@@ -11,7 +11,7 @@ import {lobby} from './quad.js';
 
 const wards=['w264210368','w264210362','w264210361'];
 export const ids=[...wards,'w42737216','w42733258','w1037383969',
-  'w250004870','w236634927','w420089761','w250004872','r16220757'];
+  'w250004870','w236634927','w420089761','w250004872'];
 
 export default function north(T,data,buildings){
   const group=new T.Group(), byId=new Map(data.buildings.map(b=>[b.id,b]));
@@ -647,117 +647,8 @@ export default function north(T,data,buildings){
 
   digitalFacility(T,{main,sides,edge,basis,box,wall,light,pane,sign,shaft,blocker,finish,width:()=>W,pad:()=>pad});
 
-
-  // Modern research buildings. Their pale curtain walls use alternating
-  // widths of glass, aluminium and shadowed vertical reveals.
-  function research(id,title,height,i,entranceX,theme){
-    main(id,height,0xc0c4c1,false,{i,x:entranceX,w:5.4,k:4.12});
-    const levels=Math.round(height/4.29),pitch=height/levels;
-    sides(j=>{
-      const count=Math.max(1,Math.round(W/2.58)),step=W/count;
-      for(let r=0;r<levels;r++){
-        const y=(r+.5)*pitch;
-        if(r)band(r*pitch,.079,.28,steel);
-        for(let k=0;k<count;k++){
-          const x=step*(k+.5);
-          if(!r&&avoids(j,x,step))continue;
-          const glazed=(r+k+j)%5!==0;
-          line(x,y,.068,step-.029,pitch-.05,[0xb1b7b7,0xdddcd6,0xe2e6e5,0xc0c5cb][(k+j)%4]);
-          if(glazed)light(x+.12,y,.107,step*.61,pitch-.14,8,0xddeff6);
-          if(k%3===0)box(x-step*.48,y,.14,.09,pitch,.21,0xe4e4df);
-        }
-      }
-      if(W>11){
-        box(W/2,H+1.29,-1.36,W-.2,2.55,1.59,0x999d9c);
-        for(let n=0;n<8;n++)box(W/2,H+.14+n*.29,-.51,W-.2,.129,.14,0x686f74);
-      }
-      band(height,.21,.29,steel);
-      groundBand(j,.23,.46,.25,0x555c60);
-    });
-    entrance(title,0xbabbb4,blue,1);
-    if(theme==='duncan'){
-      // The twin blades at the pedestrian approach from West Derby Street.
-      basis.identity();
-      for(const s of [-1,1]){
-        box(232+s*.27,6.4,-124,.28,13.27,.61,s>0?steel:tin,'color',0,.23*s);
-      }
-    }
-    finish(id);
-  }
-  research('w420089761','William Henry Duncan Building',21,0,10,'duncan');
-  research('w250004872','Ronald Ross Building',21,1,12,'ross');
   group.add(lifeSciences(T,buildings));
 
-  // Royal Liverpool University Hospital, West Derby Street. Pale stone at
-  // pedestrian level and two banks of silver fins over the street front.
-  const hospital='r16220757';
-  main(hospital,39.7,0xc4bdac,false,{i:5,x:15.63,w:7.83,k:4.8});
-  sides(i=>{
-    const curtain=[0,1,3,6,7,8,9].includes(i);
-    const count=Math.max(1,Math.round(W/(curtain?3.74:5.35))),step=W/count;
-    groundBand(i,2.15,4.3,.14,0x928d85);
-    for(const y of [4.43,13.1,39.72])groundBand(i,y,.47,.32,0x373d42);
-    for(let j=0;j<count;j++){
-      const x=(j+.5)*step;
-      if(!avoids(i,x,2.4))light(x,2.33,.166,Math.min(1.57,step*.74),2.38,8);
-      if(i===5&&Math.abs(x-entry.x)<6.67)continue;
-      light(x,8.72,.1,Math.min(1.56,step*.62),6.71,8);
-      line(x,9.18,.13,Math.min(1.57,step*.64),.64,steel);
-    }
-    if(curtain){
-      box(W/2,26.47,.46,W,26.18,1.34,dark);
-      for(let j=0;j<count;j++){
-        const x=(j+.5)*step;
-        for(let r=0;r<7;r++)light(x,15.27+r*3.72,1.19,step-.044,3.69,8,0xd6e7f1);
-        const w=step*[.41,.27,.51,.32,.59][j%5];
-        box(x+step/2-w*.5,26.42,1.34,w,26.09,.84,j%2?0xdedfd8:0xc8d1d2);
-        if(j%2===0)box(x-step/2,26.4,1.27,.17,26.09,.29,tin);
-      }
-      box(W/2,13.37,.87,W,.36,1.93,steel);
-      box(W/2,39.66,.55,W,.25,2.5,tin);
-    }else if(i!==5){
-      for(let r=0;r<6;r++){
-        const y=15.46+r*4.37;
-        if(r%2===0)band(y-2.12,.32,.27,dark);
-        for(let j=0;j<count;j++){
-          const x=(j+.5)*step;
-          light(x,y,.1,step*(j%2?.35:.46),3.95,8);
-          if(j%3===0)line(x-.29*step,y,.14,.15,4.21,steel);
-        }
-      }
-    }
-  });
-  edge(5);
-  // Tall glazed atrium and coloured fins flanking the doors.
-  for(let j=0;j<8;j++){
-    const x=W*(j+.5)/8;
-    for(let r=0;r<8;r++){
-      if(!r&&avoids(5,x,W/8))continue;
-      light(x,2.495+r*4.97,.24,W/8-.085,4.91,8);
-      line(x,2.495+r*4.97,.26,.076,4.86,steel);
-    }
-  }
-  for(let j=0;j<23;j++){
-    const x=entry.x+(j%2?-1:1)*(2+random()*2.6);
-    box(x,5.16+j*.33,.36,1.2+random(),.26,.15,[0x897853,0xb25549,0xcc9134,0x3e9181,0x234e87][j%5],'color',0,(random()-.5)*.36);
-  }
-  entrance('Royal Liverpool University Hospital',0x6a767c,0x125997);
-  box(entry.x-6.23,1.71,1.34,3.08,3.44,.48,blue);
-  sign('NHS',entry.x-6.23,2.91,1.598,2.1,.91,'#ffffff','#0069b2','italic bold 51px Arial');
-  sign('Main Entrance',entry.x-6.23,1.87,1.598,2.78,.4);
-  blocker(entry.x-6.23,1.34,3.08,.48);
-  for(let i=0;i<6;i++){
-    const x=entry.x+(i-2.5)*1.58;
-    shaft(x,.48,2.99,.131,.96,tin);
-    shaft(x,.78,2.99,.134,.067,dark);
-    blocker(x,2.99,.25,.25,.96);
-  }
-  basis.identity();
-  for(const [x,z,w,d] of [[245,-242,36,15],[275,-227,16,18],[323,-216,36,11],[343,-181,15,32]]){
-    box(x,41.9,z,w,4.4,d,0x484e55);
-    for(let j=0;j<6;j++)box(x,40.13+j*.66,z,w+.11,.16,d+.11,steel);
-  }
-  finish(hospital);
   mats.signs.map.needsUpdate=true;
   return group;
 }
