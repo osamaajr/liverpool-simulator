@@ -561,3 +561,11 @@ The street runs past the Philharmonic Hall, turns at Catharine Street, passes th
 - The [eastern streetscape](https://commons.wikimedia.org/wiki/File:Myrtle_Street,_Liverpool_%281%29.JPG) informed the red paving, street lighting and garden boundaries. The eastern houses use repeated window and roof details. Dimensions above street level, kerb widths, tree spacing, shop displays, signs and the Grove Street site boundary are visual estimates. Doors remain closed.
 
 The on-foot camera uses a 1.65 m eye height above the player’s feet. The movement test in `tests/myrtle-browser.js` follows the pavement from Hope Street, crosses Grove between the barriers and reaches the far side of the Crown Street crossing. Shorter tests cover the zebra, the shops, the pharmacy and the entrance to Vine Court.
+
+### Engineering Lane and the Whelan passage
+
+The [Brodie approach photograph](https://www.geograph.org.uk/photo/2892597) shows the top-hung glazing, entrance fascia and white window frames. The [structural study](https://www.sciencedirect.com/science/article/abs/pii/S0141029617321788) reports eight storeys and about 25 m. The model retains its 25.66 m parapet. Blind positions and the service ladder dimensions are estimates.
+
+The [north arch](https://commons.wikimedia.org/wiki/File:Archway,_University_of_Liverpool_(1).jpg) has a recessed pointed opening behind the glazed link. Compare the [rounder south entrance](https://commons.wikimedia.org/wiki/File:Whelan_Building_2018.jpg) and the [Thompson Yates stair turret](https://commons.wikimedia.org/wiki/File:Rear_of_Thompson_Yates_labs.jpg). The [garden elevation](https://commons.wikimedia.org/wiki/File:Rear_of_Whelan_Building.jpg) and [satellite view](https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=-2.968116,53.406776&level=19) informed the open lawn, iron enclosure and tree positions. The internal vault profile, lights and door surrounds are approximations.
+
+The [Walker courtyard photograph](https://commons.wikimedia.org/wiki/File:Rear_of_Walker_Engineering_Labs,_University_of_Liverpool.jpg) shows continuous windows along the return and five narrow sashes below the gable. The glazed School of Engineering entrance remains in Harrison Hughes.

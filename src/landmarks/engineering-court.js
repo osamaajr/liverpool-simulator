@@ -209,6 +209,7 @@ export function engineeringCourt(T,buildings){
   // Short return enclosing the light well behind the hedge. Leave
   // the opening on the stair-turret side of the passage unobstructed.
   fence([-42.04,-38.93],[-41.79,-41.19],1.15);
+  world(); // fence() leaves its own wall frame active.
   const railRun=line([-42.04,-38.93],[-51.42,-38.28]);
   local(-42.04,-38.93,railRun.angle,()=>{
     for(let j=0;j<=7;j++){

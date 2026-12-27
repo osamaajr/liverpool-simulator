@@ -15,6 +15,7 @@ export async function checkQuadrangle(page,openAtlas,checkLocation,checkWalk){
   await checkWalk('Harrison Hughes arch',wall,[[portal.x,6.11],[portal.x,.54],[portal.x,6.11]]);
 
   const world=line([0,0],[1,0]);
+  await checkWalk('Walker window frontage',world,[[-14.15,20.52],[-7.42,19.71],[-14.15,20.52]]);
   await checkWalk('Quadrangle to Brodie',world,[[-30,-13],[-47,-13],[-67,-13],[-71.5,-17]]);
   await checkWalk('Brodie recessed entrance',brodieEast,[[entryCentre,2.83],[entryCentre,-2.51],[entryCentre,2.83]]);
   await checkWalk('Whelan passage north',world,[[-37.55,-17],[-38.01,-25],[-38.97,-35.74],[-39.65,-44.6]]);
