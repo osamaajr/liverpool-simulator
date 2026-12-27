@@ -163,6 +163,12 @@ export function engineeringCourt(T,buildings){
   front(face(W[2],W[1]),false);
   hip(-.5,.035,16.9,15.3,14.51,2.66,2.46);
   front(face(W[0],W[14]),true);
+  for(let i=0;i<6;i++){
+    const w=.23+i*.097;
+    box(w/2,5.3-i*.17,.484,w,.143,.648,rust);
+  }
+  box(1.19,5.03,.748,.268,.144,.22,ink);
+  box(1.19,4.959,.854,.197,.066,.061,white);
   world();
   // Hipped polygon roof, lantern and the five glazed sawtooth slopes
   // on the north range. Heights are estimated between the measured eaves.
@@ -200,6 +206,17 @@ export function engineeringCourt(T,buildings){
   const rail=[[-40.85,-21.09],[-55.56,-19.96],[-60.41,-18.24],[-66.35,-18.99],[-70.27,-21.84],[-73.13,-25.31],[-73.89,-30.37],[-72.71,-34.12],[-73.09,-38.54]];
   for(let j=1;j<rail.length;j++)fence(rail[j-1],rail[j]);
   fence([-42.04,-38.93],[-51.42,-38.28],1.15);
+  // Short return enclosing the light well behind the hedge. Leave
+  // the opening on the stair-turret side of the passage unobstructed.
+  fence([-42.04,-38.93],[-41.79,-41.19],1.15);
+  const railRun=line([-42.04,-38.93],[-51.42,-38.28]);
+  local(-42.04,-38.93,railRun.angle,()=>{
+    for(let j=0;j<=7;j++){
+      const u=j*railRun.len/7;
+      m.post(u,.64,0,.044,1.28,ink);
+      m.post(u,1.26,0,.069,.076,lead);
+    }
+  });
   // Stone band and narrow paired lights below the north roof finial.
   for(let i=0;i<8;i++)local(-67,-39,i*Math.PI/4,()=>{
     box(0,16.86,1.685,1.413,2.84,.106,brown,brick);
@@ -214,35 +231,62 @@ export function engineeringCourt(T,buildings){
   obstacle(mid,-depth/2,span,depth,14.43,5.68);
   box(mid,10.09,-depth/2,span+.51,8.54,depth,0x765048,brick);
   box(mid,5.81,-depth/2,span+.2,.21,depth,steel);
-  for(let j=0;j<5;j++)box(mid,5.68,-1.08-j*2.68,.38,.093,1.22,white);
-  function portal(z){
+  // The garden photograph looks through two nested pointed reveals.
+  // The outer Quadrangle face is rounder. The upper link projects over
+  // the garden side, so its glazing starts well ahead of the brickwork.
+  const spring=3.06,half=1.82,run=depth-2.66;
+  function portal(z,pointed){
     const curve=[];
-    for(let j=0;j<=20;j++){
-      const t=(j/20-.5)*Math.PI;
-      curve.push([mid+1.87*Math.sin(t),3.51+1.91*Math.cos(t)]);
+    for(let j=-12;j<=12;j++){
+      const t=Math.abs(j)/12;
+      const u=pointed?1-(1-t)**1.86:Math.sin(t*Math.PI/2);
+      const rise=pointed?2.13*(1-t):1.84*Math.cos(t*Math.PI/2);
+      curve.push([mid+Math.sign(j)*half*u,spring+rise]);
     }
-    profile([...curve,[mid+1.87,6.02],[mid-1.87,6.02]],z-1.2,1.2,brown);
-    for(let j=0;j<20;j++){
-      beam(curve[j],curve[j+1],z+.06,.23,.35,red);
-      beam(...curve.slice(j,j+2).map(([x,y])=>[mid+(x-mid)*1.115,3.51+(y-3.51)*1.115]),z,.16,.25,rust);
+    profile([...curve,[mid+half,5.86],[mid-half,5.86]],z-.79,.79,0x604038);
+    for(const [offset,w,d,tint] of [[.02,.14,.31,rust],[.155,.128,.24,red],[.28,.104,.159,clay]]){
+      const rim=curve.map(([x,y])=>[x+(x-mid)*offset/half,y+(y-spring)*offset/half]);
+      for(let j=1;j<rim.length;j++)beam(rim[j-1],rim[j],z+.061,w,d,tint);
+      for(const side of [-1,1])box(mid+side*(half+offset),spring/2,z+.061,w,spring,d,tint);
     }
-    for(const s of [-1,1]){
-      box(mid+s*2.19,2.99,z-.56,.63,5.98,1.28,brown,brick);
-      box(mid+s*1.88,1.76,z+.06,.21,3.53,.38,red);
-      box(mid+s*2.07,.34,z,.54,.68,.42,rust);
-      box(mid+s*2.04,3.48,z,.49,.19,.43,clay);
+    for(const side of [-1,1]){
+      box(mid+side*2.17,2.91,z-.41,.7,5.82,.82,brown,brick);
+      box(mid+side*2.05,.32,z,.56,.64,.48,0x624b43);
+      box(mid+side*2.05,.69,z,.58,.102,.49,clay);
+      box(mid+side*2.05,spring,z,.57,.145,.43,clay);
     }
   }
-  portal(0);
+  portal(0,false);
+  // Return the mouldings inside the tunnel and line the soffit in brick.
+  local(span,-run+.9,Math.PI,()=>portal(0,true));
+  for(let j=0;j<4;j++){
+    const z=-1.28-j*2.7;
+    box(mid,5.594,z,.31,.09,.91,ink);
+    box(mid,5.54,z,.254,.034,.849,white);
+  }
+  for(const side of [-1,1]){
+    for(let i=0;i<10;i++){
+      const point=t=>[mid+side*2.22*(1-(1-t)**1.86),5.64-2.17*t];
+      beam(point(i/10),point((i+1)/10),-run*.5,.102,run-.1,0x56372f);
+    }
+  }
   local(span,-depth,Math.PI,()=>{
-    portal(-2.66);
+    portal(-2.66,true);
+    for(const dz of [.14,-1.53,-2.45]){
+      box(mid,5.58,dz,span+.12,.28,.18,ink);
+      box(mid,5.559,dz+.096,span-.16,.136,.019,lead);
+    }
     for(const y of [7.43,12.35]){
       sash(mid,y,.091,span-.21,2.96,8,1,ink,steel);
       box(mid,y-1.62,.15,span+.12,.19,.44,ink);
     }
     box(mid,5.86,.11,span+.14,.25,.38,lead);
   });
-  bay(mid,8.04,.09,2.09,2.39);
+  // A cream-framed shallow oriel overlooks the south arch.
+  box(mid,7.78,.194,2.86,2.31,.496,brown,brick);
+  sash(mid,7.85,.467,2.32,1.816,3,2,clay,white);
+  box(mid,6.69,.269,3.04,.169,.766,clay);
+  box(mid,9.014,.288,3.11,.179,.757,lead);
   sash(mid,12.36,.111,3.4,1.92,4,1,lead);
   for(const y of [6.17,10.18,13.69])box(mid,y,.16,span,.17,.43,clay);
   hip(-.19,.31,span+.38,depth+.62,14.43,1.72,.6);
@@ -256,11 +300,11 @@ export function engineeringCourt(T,buildings){
   drum(mid,z,17.11,1.72,1.17,1.09,8,ink);
   for(let i=0;i<6;i++)drum(mid,z,17.13+.28*i,.132,1.27-i*.016,1.2-i*.016,8,white);
   drum(mid,z,18.78,.21,1.43,1.25,8,0xb27354);
-  drum(mid,z,18.99,6.89,1.25,.059,8,0xa56246);
+  drum(mid,z,18.99,6.89,1.25,.059,8,0x78ab9f);
   for(let i=0;i<8;i++){
     const a=(i+.5)*Math.PI/4,dx=Math.cos(a),dz=Math.sin(a);
     rod(mid+dx*1.24,17.14,z+dz*1.24,mid+dx*1.15,18.82,z+dz*1.15,.081,white);
-    rod(mid+dx*1.26,18.96,z+dz*1.26,mid,25.99,z,.028,0x764735);
+    rod(mid+dx*1.26,18.96,z+dz*1.26,mid,25.99,z,.028,0x527970);
   }
   m.post(mid,26.41,z,.039,1.48,steel);
   m.post(mid,25.91,z,.118,.18,lead);
@@ -278,7 +322,10 @@ export function engineeringCourt(T,buildings){
     label(name,x,2.94,.339,2.04,.213,white,false);
     box(x-1.49,1.56,.104,.69,1.01,.11,navy);
     label('University of Liverpool',x-1.49,1.87,.187,.61,.103,white,false);
-    for(let i=0;i<4;i++)box(x-1.49,1.63-i*.13,.172,.47,.024,.024,white);
+    const words=name.split(' ');
+    label(words.slice(0,-1).join(' '),x-1.49,1.59,.19,.56,.124,white,false);
+    label('Building',x-1.49,1.433,.19,.42,.12,white,false);
+    box(x-1.49,1.282,.183,.52,.014,.016,white);
     box(x+1.81,1.48,.142,1.1,1.5,.129,steel);
     box(x+1.81,1.48,.22,.98,1.38,.089,0xd5d2c6);
     for(let i=0;i<5;i++)box(x+1.81,1.85-i*.17,.28,.74,.044,.021,lead);
@@ -313,8 +360,13 @@ export function engineeringCourt(T,buildings){
   world();
   drum(-34.79,-38.15,0,13.42,2.46,2.46,12,brown);
   drum(-34.79,-38.15,13.42,.39,2.54,2.54,12,clay);
-  drum(-34.79,-38.15,13.81,3.54,2.66,.16,12,slate);
-  m.post(-34.79,17.75,-38.15,.06,1.09,ink);
+  // The stair turret has a rounded slate cap, unlike the tall spire
+  // over the link. Stack short frustums to keep its eaves circular.
+  for(let k=0;k<7;k++){
+    const r=i=>2.56*Math.cos(i*Math.PI/14);
+    const h=i=>1.32*Math.sin(i*Math.PI/14);
+    drum(-34.79,-38.15,13.81+h(k),h(k+1)-h(k),r(k),r(k+1),20,slate);
+  }
   for(let j=0;j<=3;j++){
     local(-34.79,-38.15,-Math.PI/2-j*Math.PI/6,()=>{
       box(0,6.71,2.33,1.274,13.42,.127,brown,brick);

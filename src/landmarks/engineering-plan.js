@@ -2,8 +2,9 @@ import {line} from './exterior.js';
 
 export const brodieEast=line([-79.3,-11.9],[-76.5,-44.2]);
 export const entryCentre=20.92;
-export const courtPlanting=[[-48.66,-47.76,0,.93,.95],[-47.47,-52.04,0,.85,1.06],
-  [-50.16,-62.94,0,1.04,1.27],[-55.79,-62.83,0,.9,1.04]];
+// The garden photographs show uninterrupted lawn beside the link.
+export const courtPlanting=[[-44.05,-70.01,2,.72,.76],[-50.63,-70.64,2,.85,.93],
+  [-44.41,-73.82,2,.69,.81],[-50.27,-74.32,2,.8,.9]];
 // World coordinates, metres. The glass link spans the gap above head height.
 // Use these same ground outlines for the minimap, walls and player collisions.
 export const thompsonGround=[-36.9,-36,-35.8,-40.2,-32.1,-41.4,-30.4,-62.9,-28,-62.7,-17.3,-61.9,-15.1,-61.7,-16.6,-39.7,-6.4,-40.6,-6.8,-43.7,-2.7,-44.1,-.6,-25.9,-35.4,-22.8];

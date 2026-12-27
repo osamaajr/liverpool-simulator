@@ -148,7 +148,7 @@ export function engineeringGroundworks(T,buildings,m,materials){
   // low-poly running pose on the square stone pad, facing the arch.
   const bronze=0x443d35,patina=0x635e48;
   const sphere=new T.SphereGeometry(1,10,8),leaf=new T.IcosahedronGeometry(1,1);
-  local(-42.12,-61.35,-.11,()=>{
+  local(-46.13,-59.6,-.11,()=>{
     box(0,.084,0,2.49,.145,2.49,steel);
     box(0,.163,0,2.4,.047,2.4,0x797774);
     for(const d of [-.41,.41]){
@@ -174,14 +174,27 @@ export function engineeringGroundworks(T,buildings,m,materials){
     }
   });
   const shrub=campusArt(T).shrub;
-  const hedge=[[-51.64,-41.83],[-44.12,-41.39],[-43.25,-42.27],[-44.34,-52.67],[-45.26,-53.52],[-51.57,-53.32]];
-  for(let i=1;i<hedge.length;i++){
-    const e=line(hedge[i-1],hedge[i]);
+  // Keep the middle of the lawn open and enclose the long metal
+  // housing along its western edge, as seen from Thompson Yates.
+  const gardenRail=line([-51.47,-42.45],[-52.34,-52.73]);
+  local(-51.47,-42.45,gardenRail.angle,()=>{
+    const w=gardenRail.len;
+    box(w/2,.625,0,w-.39,1.13,1.13,0x949da0);
+    box(w/2,1.199,0,w-.27,.107,1.25,0xb1b4b1);
+    for(const s of [-1,1]){
+      for(let j=.31;j<w-.2;j+=.18)box(j,.636,s*.582,.045,1.11,.07,0x737c7c);
+      for(let j=0;j<=66;j++)box(j*w/66,.703,s*.735,j%11?.027:.061,1.36,.046,ink);
+      for(const y of [.17,1.31])box(w/2,y,s*.735,w,.052,.075,ink);
+    }
+    obstacle(w/2,0,w,1.5,1.36);
+  });
+  for(const [a,b] of [[[-51.76,-41.48],[-41.54,-42.31]],[[-37.18,-41.25],[-33.19,-41.48]]]){
+    const e=line(a,b);
     for(let j=0;j<e.len;j+=.41){
       const [x,z]=e.xy(j,rand()*.19);
-      solid(leaf,x,.38,z,.462,.337+rand()*.247,.471,j%1>.44?0x8a9444:0xa6ad72,shrub);
+      solid(leaf,x,.38,z,.462,.337+rand()*.247,.471,j%1>.44?0x527235:0x77934b,shrub);
     }
-    local(...hedge[i-1],e.angle,()=>obstacle(e.len/2,0,e.len,.57,.71));
+    local(...a,e.angle,()=>obstacle(e.len/2,0,e.len,.57,.71));
   }
   for(const [x,z] of [[-36.16,-44.92],[-45.32,-58.87]]){
     post(x,1.91,z,.055,3.82,steel);

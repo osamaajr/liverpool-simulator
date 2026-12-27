@@ -65,6 +65,14 @@ export function brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,li
       for(const y of [1.55,3.53,4.13])box(x,y,.106,w-.12,.079,.13,silver);
       box(x,3.84,.119,.046,.57,.078,pale);
       box(x-w/2,2.85,.073,.145,2.76,.21,pale);
+      if(i===7 && x<c-3){
+        // Top-hung vents above the uninterrupted podium windows.
+        const open=j===2||j===3,angle=open?.43:0;
+        const z=.165+.289*Math.sin(angle);
+        box(x,3.84,z,w-.19,.537,.041,open?0x344449:0x637479,'color',angle);
+        box(x,3.84-.273*Math.cos(angle),2*z-.142,w-.12,.049,.074,silver);
+        for(const side of [-1,1])box(x+side*(w/2-.098),3.84,z,.049,.573,.067,pale,'color',angle);
+      }
       if(i!==7)wall(x-w/2,2.24,-.01,.27,4.48,.51,brick);
     }
   });
@@ -98,6 +106,9 @@ export function brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,li
     box(c+dx,3.69,1.97,1.21,.4,5,pale);
   }
   for(let j=-2;j<=2;j++)box(c+2.72*j,3.462,2.05,1.14,.057,.27,0xffefd7);
+  // A pale fascia continues behind the blue panel to the canopy.
+  box(14.03,4.48,.146,7.76,.79,.127,0xcac6b8);
+  box(8.99,1.492,.149,17.74,.098,.177,pale);
   box(5.14,4.48,.197,10,.79,.22,0x193976);
   sign('B R O D I E   T O W E R',5.14,4.47,.321,5.72,.45,'#f3f0e0',null,'46px Georgia');
   box(c-2.94,1.79,.127,.78,1.17,.22,0x263d56);
@@ -115,8 +126,16 @@ export function brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,li
       box(len/2,b+.018,.169,len,.089,.21,charcoal);
       for(let i=0;i<n;i++){
         const x=(i+.5)*w;
-        for(const s of [-1,1])light(x+s*w*.25,b+2.06,.07,w*.49,2.18,8,(i+j)%5===1?0xdfded6:0xb7b9b8);
-        box(x,b+2.07,.121,.058,2.2,.1,silver);
+        for(const side of [-1,1]){
+          const u=x+side*w*.25;
+          light(u,b+2.06,.07,w*.49,2.18,8,(i+j)%5===1?0xdfded6:0xb7b9b8);
+          // Blind depths differ from office to office behind the white frames.
+          const drop=[0,.31,0,1.32,.62,0,.16,0,.97][(i*5+j*2+side+1)%9];
+          if(drop)box(u,b+2.56-drop/2,.104,w*.46,drop,.022,0xb3b4ad);
+        }
+        box(x,b+2.07,.121,.071,2.2,.1,pale);
+        for(const side of [-1,1])box(x+side*(w/2-.117),b+2.07,.137,.059,2.2,.112,pale);
+        box(x,b+3.104,.139,w,.059,.112,pale);
         box(x,b+2.59,.126,w,.058,.092,silver);
       }
     }
@@ -139,6 +158,11 @@ export function brodieTower(T,{main,sides,edge,groundBand,avoids,box,wall,add,li
   box(c,6.135,.066,9.61,.22,.49,stone);
   box(c,top-.184,-11.36,10.87,.31,23.51,stone);
   box(c,top,-11.36,10.92,.1,23.57,lead);
+  // Projecting service ladder on the return beside the inscription.
+  for(const side of [-1,1])box(b+.788,10.94,-1.3+side*.32,.046,11.7,.046,lead);
+  for(let j=0;j<36;j++)box(b+.788,5.26+j*.32,-1.3,.044,.039,.69,lead);
+  for(const y of [5.34,8.44,11.62,14.86,16.76])
+    for(const side of [-1,1])box(b+.43,y,-1.3+side*.32,.77,.056,.056,charcoal);
   // Staining below the last row is concentrated under the uprights.
   for(let i=0;i<17;i++){
     const h=.46+.58*Math.sin(1.28*i)**2;

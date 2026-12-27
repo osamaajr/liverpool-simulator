@@ -306,15 +306,33 @@ export default function quad(T,buildings) {
     gable(x,12.5,w,5.7,c,9,.44);
     for(const side of [-1,1])box(x+side*(w/2-.16),6.2,.4,.42,12.6,.35,c,0,0,true);
   }
-  for(let j=0;j<5;j++) {
-    const x=[2.22,3.32,4.64,6,7.1][j];
-    windowBay(x,2.8,.87,3.1,2,5,terra,.52);
-    arch(x,4.4,.43,terra,.61,glass);
+  // Walker's five lower sashes and the three paired windows in the
+  // gable have shallow brick heads, without radial fanlights.
+  function walkerSash(x,y,w,h,z,rows){
+    box(x,y,z,w+.236,h+.25,.125,0x994531);
+    lights(x,y,w,h,z+.076,7,0x9faeaf);
+    for(const side of [-1,1])box(x+side*w/2,y,z+.102,.048,h,.045,0xd4ccba);
+    box(x,y,z+.103,.035,h,.043,0xb6b9b1);
+    for(let i=1;i<rows;i++)box(x,y-h/2+h*i/rows,z+.11,w,.044,.045,0xc2c1b9);
+    box(x,y-h/2-.071,z+.08,w+.26,.135,.236,terra);
+    const rise=.13*w;
+    for(let j=-4;j<=4;j++){
+      const t=j/4.5;
+      box(x+t*w/2,y+h/2+.028+rise*(1-t*t),z+.088,w/9+.014,.167,.153,
+        j%2?0x994333:0xad523c,0,-Math.atan(4*rise*t/w));
+    }
   }
-  for(const x of [2.7,6.3])windowBay(x,7,1.6,3.45,2,2,terra,.52);
-  for(const x of [2.65,4.5,6.35])windowBay(x,11.5,1.45,3.15,2,2,terra,.52);
+  for(const x of [2.13,3.49,5.12,6.74,8.07])walkerSash(x,2.81,.91,3.19,.54,6);
+  walkerSash(.69,6.37,.68,1.86,.54,3);
+  for(const x of [2.62,6.51])for(const side of [-1,1])walkerSash(x+side*.449,7.13,.737,3.35,.54,3);
+  for(const x of [2.02,4.5,6.98])for(const side of [-1,1])walkerSash(x+side*.512,11.47,.852,3.06,.54,3);
   for(const y of [5,9.3,13.55])box(4.5,y,.46,y>13?7.62:9,.18,.38,terra);
-  for(const side of [-1,1])windowBay(4.5+side*.49,14.85,.64,1.35,1,4,terra,.5);
+  for(const side of [-1,1]){
+    const x=4.5+side*.49;
+    box(x,14.85,.5,.83,1.55,.17,terra);
+    box(x,14.85,.604,.683,1.36,.07,ink);
+    for(let j=0;j<6;j++)box(x,14.28+j*.222,.681,.693,.068,.151,0x754437,.27);
+  }
   for(const [label,y] of [['WALKER',3.13],['BUILDING',2.83]])
     nameplate(label,1,y,1.31,.45,'#eee9de',.219);
   for(const y of [7.35,11.03])oriel(W-4.2,y,3.82,2.88,.48,0xbcaa95);
@@ -358,8 +376,7 @@ export default function quad(T,buildings) {
   group.add(brownlowFrontage(T,buildings));
   const walker=toStreet(walkerPlan);
   const corner=hillFront.xy(135,0),courtEnd=walker.slice(-2);
-  const alley=Math.hypot(courtEnd[0]-corner[0],courtEnd[1]-corner[1]);
-  mass(walker,13.05,0x844b3c,corner,courtEnd,[0,1,3,4,5],[[5,alley*7.5/9,2.48,5.25]]);
+  mass(walker,13.05,0x844b3c,corner,courtEnd,[0,1,3,4,5]);
   align(hillFront.xy(135,-6.97),courtEnd);
   roof(4.7,14);
   align(corner,courtEnd);
@@ -372,29 +389,27 @@ export default function quad(T,buildings) {
     windowBay(reveal/2,bottom+h/2,width,h,2,4,terra,.13);
     if(arched)arch(reveal/2,bottom+h,width/2,terra,.26,glass);
   }
-  // Bays 1–3 are inside the brick vault. Resume at the courtyard.
-  for(let j=4;j<9;j++){
-    const x=(j+.5)*W/9;
-    if(j===5||j===8){
-      box(x,6.5,.23,3.48,13,.51,red,0,0,true);
-      gable(x,13,3.58,3.44,red,6,.5);
-      windowBay(x,13.93,1.25,1.38,2,2,terra,.58);
-    }
-    const z=(j===5||j===8)?.56:.13;
-    for(const [y,h] of [[2.67,3.1],[7.07,3.09],[11.11,2.49]]){
-      if(j===7 && y<4){
-        stoneArch(x,4,1.24,.66,terra);
-        lobby(box,pane,x,.16,-.36,2.46,5.02,0x564339);
-        box(x,.076,.2,2.49,.148,1.14,0x897c6c);
-        blocker(x,.32,2.46,.67,.18);
-        accessPanel(x+1.39,1.29,.91);
-      }else {
-        windowBay(x,y,1.68,h,2,4,terra,z);
-        if(y<4||y>11)arch(x,y+h/2,.84,terra,z+.13,glass);
+  // The return meets Harrison Hughes at a solid corner. The five
+  // windows continue across the former false doorway to the downpipe.
+  const start=W*4/9,step=(W-start)/5;
+  for(let j=0;j<5;j++){
+    const x=start+step*(j+.5);
+    walkerSash(x,2.87,step*.64,3.42,.159,6);
+    for(let i=-1;i<=1;i++)walkerSash(x+i*step*.256,6.32,step*.173,1.12,.158,2);
+    for(const y of [5.37,7.23])box(x,y,.172,step,.139,.294,terra);
+    if(j%2===0){
+      gable(x,12.68,step,2.31,red,3.26,.39);
+      for(const side of [-1,1]){
+        walkerSash(x+side*.455,9.12,.691,1.98,.253,2);
+        walkerSash(x+side*.455,11.89,.691,1.991,.312,3);
       }
+      box(x,13.263,.43,step*.92,.147,.226,terra);
     }
+    box(x+step*.476,6.41,.276,.085,12.8,.099,ink);
   }
-
+  box(W-1.15,7.841,.37,1.94,.81,.67,ivory);
+  for(let j=-1;j<=1;j++)lights(W-1.15+j*.454,7.83,.323,.516,.728,7);
+  gable(W-1.15,8.241,2.12,.553,slate,1.21,.854);
 
   // Ashton: pale classical entrance, rusticated stone base and tall sash windows.
   mass([52.6,-24.2,55.8,19.2,36.4,20.6,35.5,8.2,31.7,8.5,29.4,-22.5],
