@@ -1,8 +1,9 @@
+import {bicycle} from './bicycle.js';
 import {surface} from '../garden.js';
 import {setts} from './myrtle-street.js';
 import {rect} from './rendall-plan.js';
 import {side} from './bedford-plan.js';
-import {mulberry,bedford,hard,roads,gardens,lane,parkBays,streetParking,fromMap,cambridgeTrees} from './cambridge-plan.js';
+import {mulberry,bedford,hard,roads,gardens,lane,additionalRoads,squareBays,parallel,parkBays,streetParking,fromMap,cambridgeTrees} from './cambridge-plan.js';
 
 const pi=Math.PI,iron=0x262e32,stone=0xb8afa1,white=0xf2ebd8,yellow=0xedbd4c;
 export function cambridgeGround(m){
@@ -29,12 +30,16 @@ export function cambridgeGround(m){
     const carPark=i>=6;
     patch(r,.0465+i*.001,carPark?mat.asphalt:i>=2?grey:mat.asphalt,carPark?0xf5f2ed:i===0?0xd3d3d5:i===1?0xceccca:0x858487);
   }
+  for(const [i,r] of additionalRoads.entries())patch(r,.055+i*.0007,i?grey:mat.asphalt,i?0x888889:0xd3d3d5);
   patch(lane,.057,red,0xcbb2a2);
   const cycle=mulberry.slice(0,6);
   patch([...side(cycle,1.29),...side(cycle,2.98).reverse()],.058,mat.asphalt,0xc48778);
   kerbs(mulberry,2.935);
   kerbs([mulberry[0],mulberry[1],[0,-3.36]],-2.935);
-  kerbs(mulberry.slice(2),-2.935);
+  kerbs(mulberry.slice(2,6),-2.935);
+  kerbs([mulberry[5],[-3.49,53.33]],-2.935);
+  kerbs([[-3.49,53.33],[-3.49,91.09]],-2.935,false);
+  kerbs([[-3.49,91.09],...mulberry.slice(8,-1)],-2.935);
   for(let i=1;i<mulberry.length;i++)run(mulberry[i-1],mulberry[i],L=>{
     for(let t=1.12;t<L-.5;t+=4.53)box(t,.067,1.29,Math.min(1.45,L-t),.012,.097,white);
   });
@@ -60,9 +65,20 @@ export function cambridgeGround(m){
   flags(68.93,-46.46,76.28,-42.71);
   flags(60.07,-9.94,76.45,-3.13);
   patch(rect(62.55,-10.2,68.94,-3.08),.059,grey,0x86878b);
+  for(const [x,z] of squareBays)local(x,z,pi/2-.044,()=>{
+    box(0,.07,-1.229,4.741,.014,.073,white);
+  });
+  for(const [x,z] of parallel){
+    for(const s of [-1,1])box(x,.068,z+s*2.502,2.064,.015,.077,white);
+    for(let j=-2;j<=2;j++)box(x+(x<=0?-1.085:1.088)*(x<10?1:-1),.067,z+j,.079,.012,.544,white);
+  }
+  for(const [x,X] of [[88.53,123.5],[132.39,167.54]]){
+    stripe([x,-6.47],[X,-6.47],.151,stone);
+    stripe([x,-1.57],[X,-1.57],.089,white);
+  }
   const badge=new T.PlaneGeometry().rotateX(-pi/2);
   for(const [x,z] of streetParking){
-    const accessible=z>0,pitch=accessible?3.57:2.49;
+    const accessible=z>0&&z<17,pitch=accessible?3.57:2.49;
     local(x,z,.09,()=>{
       for(const s of [-1,1])box(0,.066,s*(accessible?1.185:pitch/2),4.94,.013,.065,white);
       if(accessible){
@@ -90,6 +106,23 @@ export function cambridgeGround(m){
     [34,-53.43,46.97,-51.99],[34.09,-40.01,40.55,-38.44],[34.09,-28.97,42.5,-27.32],
     [34,-15.03,45.03,-13.43],[33.32,-77.07,34.39,-10.4],[21.62,-46.47,31.57,-45.32],
     [34.48,22.52,35.8,31.16],[53.22,36.24,60.45,37.84]])flags(x,z,X,Z,.057+Math.abs(z)*.000032);
+  // Pale flags, dark triangular apron and cycle parking follow the
+  // college wall as it peels away from the straight street.
+  patch([[-12.09,113],[-13.64,125.71],[-17.95,152.17],[-7.96,152.17],[-5.52,144.71],[-5.59,115.37]],.059,mat.asphalt,0xbab9b5);
+  patch([[-10.94,103.71],[-18.58,157.13],[-16.26,157.41],[-9.11,104.41]],.061,mat.flags,0xe1d7c9);
+  patch([[-2.94,106.04],[-2.94,154.2],[-1.43,154.2],[-1.43,106.04]],.058,mat.asphalt,0xc59082);
+  for(let j=0;j<4;j++){
+    const x=-9.96-j*1.56,z=112.76+j*10.82;
+    bed(x,z,1.45,2.39,.58,true);
+  }
+  const cycleDraw=bicycle(T,m);
+  for(let i=0;i<8;i++){
+    const z=139.41+i*1.367;
+    for(const s of [-1,1])post(-6.91+s*.416,.474,z,.036,.847,iron);
+    box(-6.91,.892,z,.89,.071,.074,iron);
+    obstacle(-6.91,z,1.514,.438,.958);
+    if(i!==1&&i!==4)local(-6.91,z+.139,(i%2?pi:0)+.08,()=>cycleDraw([0x594a41,0x526580,0x9e453d][i%3]));
+  }
   finish('Cambridge Street · paving, kerbs and parking',283);
 
   function lamp(x,z,street=false){
@@ -105,7 +138,7 @@ export function cambridgeGround(m){
     obstacle(x,z,.21,.21,h);
   }
   for(const pt of [[-3.69,-77,1],[-3.65,-52,1],[-3.38,-23,1],[-3.49,4.16,1],[-5.09,30,1],
-    [-7.51,56.48,1],[-7.43,77.71,1],[-6.28,95.95,1],[20.32,-6.09],[31.37,-25.53],[21.33,-37.95],
+    [-7.51,56.48,1],[-7.43,77.71,1],[-6.28,95.95,1],[-5.37,118,1],[-6.19,151.61,1],[20.32,-6.09],[31.37,-25.53],[21.33,-37.95],
     [31.39,-62.62],[32.36,4.37],[56.95,-4.31],[61.77,-25.11],[61.71,-57.9],[61.1,13],[25.79,9.18]])lamp(...pt);
   for(const [x,z] of fromMap(cambridgeTrees))obstacle(x,z,.437,.437,4.5);
   function bollard(x,z){
@@ -192,7 +225,7 @@ export function cambridgeGround(m){
       obstacle(0,0,w,1.49,.858);
     });
   }
-  for(let i=0;i<6;i++)table(6.16+i*2.465,-4.85,1.87,false);
+  for(let i=0;i<6;i++)table(6.16+i*2.465,-4.85,1.87,i===1||i===3);
   for(const x of [4.94,8.92])table(x,5.74,1.53,true);
   for(const [a,b] of [[5.02,11.77],[12.94,19.79]]){
     box((a+b)/2,.523,-3.696,b-a,.833,.064,0x273739);obstacle((a+b)/2,-3.696,b-a,.086,.97);

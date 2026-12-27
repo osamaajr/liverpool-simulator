@@ -9,6 +9,7 @@ export const onMap=p=>p.map(a=>frame.xy(...a));
 export const fromMap=p=>p.map(a=>uv(frame,...a));
 export const ids=['w44724255','w214460338','w214818627','w214818628'];
 export const cambridgeLot=444307489;
+export const schoolId='w214460357';
 export const gordonId='w162847091',collegeId='w53264903';
 export const steps=[
   // centre, wall, width, landing, treads, going. All three face north.
@@ -49,6 +50,13 @@ export function cambridgeBuilding(b){
   if(b.id===ids[0])return plan(house,12.38,{minHeight:2.48});
   if(b.id===ids[1])return plan([pub[0],press[1],press[2],...pub.slice(2)],10.82);
   if(b.id===ids[2])return {...b,h:14.92};
+  if(b.id===schoolId){
+    const p=fromMap(Array.from({length:12},(_,i)=>b.rings[0].slice(2*i,2*i+2)));
+    // The original simplified way intruded into the parallel parking.
+    // Keep the surveyed Back Bedford side and the south gable fixed.
+    p[5][0]=p[6][0]=2.03;
+    return plan(p,14);
+  }
   if(b.id===collegeId)return plan(college,15.31,{rings:[onMap(college).flat(),onMap(court).reverse().flat()]});
   if(b.id===gordonId){
     const ring=Array.from({length:b.rings[0].length/2},(_,i)=>b.rings[0].slice(2*i,2*i+2));
@@ -66,13 +74,23 @@ export const bedford=[[65.78,-68.46],[65.78,-10.6],[65.67,-5],[65.69,2.1],[65.66
 export const streetParking=[
   ...Array.from({length:7},(_,i)=>[71.28,-64.01+2.49*i]),
   ...Array.from({length:13},(_,i)=>[71.28,-41.26+2.49*i]),
-  ...Array.from({length:5},(_,i)=>[71.3,9.35+3.57*i])
+  ...[[71.31,11.61],[71.31,15.18],[71.31,18.69],[71.31,21.18],[71.31,23.67]]
 ];
+// Kerbside spaces follow the west rail and turn along the south side
+// of the square. Leave the axial garden gate and pavement routes open.
+export const squareBays=[...Array.from({length:14},(_,i)=>[90.06+i*2.46,-3.997]),
+  ...Array.from({length:14},(_,i)=>[133.91+i*2.46,-3.997])];
+export const parallel=[...[-54.58,-29.32,-14.07].map(z=>[63.96,z]),
+  ...[57.64,63.05,68.46,79.28,84.69,90.1].map(z=>[-1.73,z]),
+  ...[117.63,129.92,136.07,142.22,148.37].map(z=>[1.812,z])];
 export const parkBays=[7.52,18.06].flatMap((u,j)=>Array.from({length:16},(_,i)=>
   [u,-44.18+2.432*i]).filter(([,d])=>!j||Math.abs(d+27.3)>3.2));
 const car=([u,d],i,a=0)=>[...frame.xy(u,d),frame.angle+a+(i%4===1||i%7===3?Math.PI:0),[1,7,5,6,0,4,3,2,6,1,3,5,2][i%13]];
 export const parkCars=parkBays.flatMap((b,i)=>[1,6,12,15,18,23,25].includes(i)?[]:[car(b,i)]);
-export const cambridgeCars=[...parkCars,...streetParking.flatMap((b,i)=>
+export const cambridgeCars=[...parkCars,
+  ...parallel.map((p,i)=>car(p,i+2,Math.PI/2)),
+  ...squareBays.flatMap((p,i)=>[2,4,11,16,20,21,24].includes(i)?[]:[car(p,i,Math.PI/2-.044)]),
+  ...streetParking.flatMap((b,i)=>
   [1,4,8,11,17,20,21,23].includes(i)?[]:[car(b,i+3,.09)]),
   ...[6.37,10.65,18.04].map((x,i)=>car([x,-49.23],i+2,Math.PI/2))];
 
@@ -85,6 +103,8 @@ export const hard=[
   rect(41.19,21.23,42.75,32.42),rect(25.14,31.06,44.67,37.58),
   rect(-26.14,43.56,-7.83,56.14),rect(-16.94,75,-8.8,99.77),
   rect(-14.1,-30,-10.82,43.93),rect(-29,-4.5,-4.03,8.23),
+  rect(-1.02,51.92,2.22,91.26),rect(75.98,-8.7,170.13,6.12),
+  [[-10.89,103.42],[-2.5,103.42],[-2.45,156.29],[-18.64,157.3]],
   rect(-13.95,-39.2,-4.25,-29.3),rect(-16.57,-70.5,-3.94,-64.8)
 ];
 export const roads=[
@@ -93,6 +113,8 @@ export const roads=[
   rect(68.6,7.49,74.01,27.64),rect(4.49,-55.9,21.7,-5.98),
   rect(21.65,-70.9,31.82,-5.96),rect(25.95,-6.42,30.55,-2.88)
 ];
+export const additionalRoads=[rect(-1.52,53.33,-.55,91.11),rect(76.32,-2.93,170.08,3.02),
+  rect(88.5,-6.47,123.51,-1.14),rect(132.34,-6.47,167.56,-1.14)];
 export const lane=rect(21.24,3.01,26.08,28.78);
 export const gardens=[
   rect(32.67,-79.39,48.8,-7.58),rect(21.99,-68.34,24.64,-46.1),
@@ -101,19 +123,21 @@ export const gardens=[
   rect(-21.44,-45.89,-5.55,-39.56)
 ];
 export const cambridgeMap=[
-  ...hard.map(p=>[onMap(p),'#f4eee5']),...roads.map(p=>[onMap(p),'#c6c3bf']),
+  ...hard.map(p=>[onMap(p),'#f4eee5']),...[...roads,...additionalRoads].map(p=>[onMap(p),'#c6c3bf']),
   [onMap(lane),'#be9f91'],...gardens.map(p=>[onMap(p),'#88a878']),
   ...[...parkBays,...streetParking].map(([x,z])=>[onMap(rect(x-2.31,z-1.1,x+2.31,z+1.1)),'#ebe6d8']),
+  ...squareBays.map(([x,z])=>[onMap(rect(x-1.11,z-2.33,x+1.11,z+2.33)),'#ebe6d8']),
+  ...parallel.map(([x,z])=>[onMap(rect(x-1,z-2.46,x+1,z+2.46)),'#ebe6d8']),
   [onMap(annex),'#495d70']
 ];
-export const cambridgePaving=[...hard,...roads,lane].map(p=>({k:'paving',rings:[onMap(p).flat()]}));
+export const cambridgePaving=[...hard,...roads,...additionalRoads,lane].map(p=>({k:'paving',rings:[onMap(p).flat()]}));
 export const cambridgeExtent=onMap([[-25,-86],[58.84,-86],[59,-70],[76,-69],[77,27.89],
-  [59,33],[59,48.33],[24,48.33],[23,31],[13,31],[.61,56],[.62,104],[-18,107],[-40,49],[-29,43]]);
+  [59,33],[59,48.33],[24,48.33],[23,31],[13,31],[.61,56],[.62,104],[-2,107],[-1,154],[-19,155],[-40,49],[-29,43]]);
 export const cambridgeTrees=[
   [35.8,-76.52,1.49],[36.52,-68.67,1.12],[36.38,-58.6,1.51],[37.21,-43,1.22],
   [36.7,-38.12,1.37],[36,-24.56,1.01],[39.18,-12.12,1.26],[51.3,-6.68,1.08],
   [23.68,-60.53,.85],[28.86,25.23,1.41],[37.21,28.49,.94],[55.26,42.53,1.06],
-  [-8.13,13.28,.96],[-8.98,31.81,.92],[-8.33,-17.03,1.21],[-8.1,-24.58,.97],
+  [-8.13,13.28,1.19],[-8.98,31.81,.92],[-8.33,-17.03,1.51],[-8.1,-24.58,1.09],[-8.31,-9.22,1.56],
   [-7.57,-43.67,1.14],[-21.8,-42.92,1.33]
 ].map(([u,d,r],i)=>[...frame.xy(u,d),i%3===2?2:0,r,r*1.12]);
 

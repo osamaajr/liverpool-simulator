@@ -95,12 +95,15 @@ export function bedfordSouth(T,data,buildings){
   }
   // Plan walls use all of the mapped returns and annexes. Rotate each
   // elevation independently to keep the glazing on the perimeter.
-  const colour=[0xae6a55,0xdad0b9,0x9e5f50,0xa96554],eaves=[9.51,8.63,12.15,9.76];
+  const colour=[0xae6a55,0xdad0b9,0x926551,0xa96554],eaves=[9.51,8.63,12.15,9.76];
   for(const [k,id] of ids.entries()){
     const ring=data.buildings.find(b=>b.id===id)?.rings[0];
     if(!ring)continue;
     const points=[];
     for(let j=0;j<ring.length;j+=2)points.push([ring[j],ring[j+1]]);
+    // The south wing on Mulberry Place is only two storeys high. Its
+    // walls and roof have their own street section in college-return.
+    if(k===2)points.splice(0,points.length,...points.slice(5,10),points[4]);
     const H=eaves[k],walls=points.map((p,i)=>line(p,points[(i+1)%points.length]));
     // Orient each ring so positive local depth points outdoors.
     if(points.reduce((s,[x,z],i)=>s+x*points[(i+1)%points.length][1]-z*points[(i+1)%points.length][0],0)>0)
@@ -178,8 +181,7 @@ export function bedfordSouth(T,data,buildings){
   roof(studios,-15.94,15.95,11.26,9.62,2.53,5.27);
   roof(music,-11.61,11.69,13.8,8.75,2.93,4.66);
   // The Mulberry Street block has a flat parapet roof.
-  roof(school,-9.01,23.91,19.69,12.26,1.86,4.38);
-  roof(line([1.4,542.9],[17.8,544.2]),0,16.46,9.08,12.26,1.66,3.61);
+  // The west roof and rear rooflight sit on separate ridges.
   roof(line([34.9,536.6],[41,537]),-.07,6.68,4.91,9.61,1.19,1.68,false);
   roof(line([30.2,502.1],[42.17,503.15]),-.08,12.16,8.93,8.74,1.69,2.95,false);
   roof(line([36.8,513],[41.75,513.43]),-.08,5.78,6.01,8.74,1.24,1.87,false);
