@@ -197,7 +197,12 @@ export function vineCourt(T,buildings,points,east){
     for(const u of [x-.146,x+.146])box(u,1.144,.65,.035,.657,.076,steel);
     box(x,1.071,.612,3.119,.058,.044,ivory);
     box(x,2.992,.569,3.337,.473,.195,title?coal:0x823964);
-    if(title)label(title,x,2.994,.705,2.88,.261,ivory,false);
+    // Both courts share nine text slots. Pack the pair of equal-sized
+    // entrance titles together, leaving the shop artwork below intact.
+    if(title?.startsWith('VINE COURT ')){
+      const [u,v,w,h]=art.text('VINE COURT EAST   VINE COURT WEST');
+      face(x,2.994,.705,2.88,.261,[u+(east?0:.519)*w,v,(east?.464:.481)*w,h],ivory);
+    }else if(title)label(title,x,2.994,.705,2.88,.261,ivory,false);
     box(x-1.425,1.3,.661,.151,.254,.045,frame);
     obstacle(x,.284,3.497,.598,3.33);
     overhang(x,2.754,.56,3.179,.415);
@@ -308,10 +313,10 @@ export function vineCourt(T,buildings,points,east){
         const end=right?b-cafeEnd:b;
         pairBays(l,r,4,w>18&&!court);
         if(end>a+2.2)plinth(a,end);
-        if(side||court){
+        if(side||court||east&&i===7){
           const x=court?(east?5.672:b-6.236):w*.526;
           ribbon(x-2.349,x+2.349,2,.117);
-          entrance(x,east?(court?'BLOCK E':'BLOCK D'):(court?'BLOCK B':'BLOCK C'));
+          entrance(x,east?(court?'BLOCK E':side?'BLOCK D':'BLOCK F'):(court?'BLOCK B':'BLOCK C'));
           if(side)stair(x+2.512,x+5.411);
         }else if(east&&i===0)stair(7.492,10.473);
         else if(right)stair(r-4.692,r,true);

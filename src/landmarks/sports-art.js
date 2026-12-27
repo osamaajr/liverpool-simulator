@@ -187,6 +187,9 @@ export function sportsArt(T){
       fill('rgb('+(184+v)+','+(135+v)+','+(88+v)+')',(i+j%2*.5)*100.8,33.75*j,97,30.5);
     }
   });
+  tile('question',8,1810,1900,76,()=>{
+    text('ARE YOU OPTIMISTIC ABOUT THE FUTURE?',8,40,1884,60,'#474441');
+  });
   tile('flag',1711,4,310,612,()=>{
     fill('#152952',0,0,310,612);sport(42,68,1.05,ivory);fill('#2f6993',0,334,310,278);
     shield(18,412,97);text('LIVERPOOL',103,462,200,31,ivory,'bold Georgia');

@@ -106,16 +106,26 @@ export function rendallWalk(T,buildings){
   for(const z of bedfordBays)local(-7.78,z-1.27,.105,()=>box(0,.063,0,5.11,.016,.069,0xe2d8c3));
   box(-10.344,.062,8.74,.082,.014,40.64,0xe1d4bd);
   for(const [a,b] of [[-13,20.8],[22.85,50.11]])box(-4.99,.077,(a+b)/2,.153,.112,b-a,kerb);
-  for(const z of [30.47,34.48,38.49,42.5,46.51,-12.15]){
-    box(-7.88,.066,z,5.71,.023,.106,0xe3b645);
-    for(const i of [-1,1])local(-7.88,z+1.974,i*.603,()=>box(0,.068,0,6.856,.019,.091,0xe4b444));
+  // The carriageway opens into a full-width cross-hatched head before
+  // the bollards. Clip the diagonals to the outline on both sides.
+  function crossHatch(x,z,X,Z,pitch){
+    function mark(a,b,c,d){
+      local((a+c)/2,(b+d)/2,Math.atan2(b-d,c-a),()=>box(0,.066,0,Math.hypot(c-a,d-b),.013,.082,0xe6b544));
+    }
+    mark(x,z,X,z);mark(X,z,X,Z);mark(X,Z,x,Z);mark(x,Z,x,z);
+    for(let t=pitch;t<X-x+Z-z;t+=pitch){
+      const a=Math.max(0,t-Z+z),b=Math.min(t,X-x);
+      mark(x+a,z+t-a,x+b,z+t-b);mark(X-a,z+t-a,X-b,z+t-b);
+    }
   }
+  crossHatch(-10.59,30.47,-5.21,49.89,4.05);
+  crossHatch(-16.41,42.08,-10.59,49.89,4.05);
+  crossHatch(-10.59,-12.15,-5.21,-8.4,4.05);
   for(const z of [20.23,24.04]){
     box(-7.835,.071,z,5.56,.018,.09,0xe3b94b);
     for(let j=0;j<6;j++)local(-10.18+.877*j,z+.392,-pi/4,()=>box(0,.071,0,.99,.023,.086,0xe3b94b));
   }
   box(-5.15,.072,21.92,.513,.035,1.32,0xe2bd47);
-  box(-10.738,.066,40.61,.11,.022,20.38,0xe4b444);
   for(const z of [4.43,32.83,44.54])lamp(-3.97,z);
   local(-3.91,17.33,-pi/2,()=>{
     box(0,1.21,0,1.384,1.796,.14,iron);sign('directory',0,1.34,.078,1.302,1.282);

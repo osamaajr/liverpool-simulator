@@ -136,7 +136,29 @@ function hall(T,m){
   const pts=Array.from({length:49},(_,i)=>{
     const x=hallStart+w*i/48;return [x,roofHeight(x)];
   });
-  box(mid,4.57,-depth/2-2.217,w,9.46,depth-4.434,0x656971);
+  // On the Mulberry Court side the steel feet stand proud of the cladding.
+  const recess=1.44;
+  box(mid,4.57,(recess-depth-4.434)/2,w,9.46,depth-4.434-recess,0x656971);
+  local(mid,-depth+recess,pi,()=>{
+    for(let j=0;j<22;j++){
+      const x=(j-10.5)*w/22;
+      box(x,5.87,.033,w/22-.033,6.75,.084,j%2?0xb3b8b5:0xb9bdbc);
+      box(x-w/44,5.88,.113,.062,6.8,.162,steel);
+      box(x,1.261,.057,w/22-.019,2.53,.147,0xc0b8a7);
+    }
+    for(const y of [2.54,4.78,7.01,9.24])box(0,y,.103,w,.077,.118,steel);
+    for(const s of sides){
+      post(s*12.72,4.6,.264,.066,9.2,steel);
+      box(s*7,1.128,.154,2.14,2.29,.113,ink);
+      for(const t of sides){
+        box(s*7+t*.504,1.116,.223,.982,2.19,.062,0x596568);
+        box(s*7+t*.504,1.068,.296,.831,.052,.071,white);
+      }
+      box(s*7,2.44,.217,.449,.129,.164,white);
+      box(s*2.43,1.48,.155,2.87,1.29,.117,ink);
+      for(let j=0;j<10;j++)box(s*2.43,.919+j*.122,.24,2.78,.076,.069,steel);
+    }
+  });
   box(mid,6.18,-2.227,w,6.24,4.45,0xbfc4c5);
   box(57,1.421,-2.227,11.6,3.32,4.45,ink);
   box(85.57,1.421,-2.227,1.283,3.32,4.45,silver);
@@ -219,7 +241,7 @@ function hall(T,m){
 }
 
 function pool(T,m,tiles){
-  const {box,face,local,rod,post,solid,glass,obstacle}=m;
+  const {box,face,local,rod,post,solid,obstacle}=m;
   const H=13.73;
   const outline=[[0,0],[51.2,0],[51.2,-depth],[poolSetback,-depth]];
   m.slab(outline,H-.02,H+.24,0x968b7d);
@@ -233,7 +255,22 @@ function pool(T,m,tiles){
     for(let i=0;i<21;i++)post((i-10)*2.528,14.131,-.234,.029,1.126,steel);
     for(const y of [14.178,14.66])box(0,y,-.234,50.6,.043,.046,steel);
     if(side){
-      for(let i=0;i<18;i++)glass((i-8.5)*2.749,1.364,.18,2.637,2.13,0x36434d);
+      face(13.43,4.55,.72,19.31,.697,tiles.question);
+      box(0,.315,.168,51.2,.63,.094,0x766554);
+      for(let j=0;j<16;j++){
+        const x=(j-7.5)*3.2;
+        box(x-1.59,1.67,.241,.108,3.34,.186,0xb1a290);
+        if(j===2||j===8||j===13){
+          box(x,1.24,.212,2.484,2.48,.14,ink);
+          for(const s of sides){
+            box(x+s*.59,1.21,.309,1.151,2.39,.082,0x514d43);
+            box(x+s*.149,1.11,.381,.052,.311,.061,steel);
+          }
+        }else{
+          box(x,1.895,.203,3.107,1.994,.127,0x685f55);
+          for(let i=0;i<14;i++)box(x,1.001+i*.136,.291,3.07,.098,.063,0x8f8577);
+        }
+      }
     }
   });
   // Tensioned sports banners, cables, clips and wall grazers.

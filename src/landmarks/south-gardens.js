@@ -1,4 +1,6 @@
-import {courts,vineAvenue} from './south-plan.js';
+import {courtPlanting} from './vine-planting.js';
+import {residenceYards} from './vine-yards.js';
+import {vineBeds} from './vine-plan.js';
 
 const iron=0x282d35,blue=0x273b65,silver=0x9d9f9e,pi=Math.PI;
 function flowers(T,m,art,r){
@@ -114,7 +116,7 @@ function courtSigns(T,art){
 
 export function residenceGardens(T,m,art,r,kit){
   const {box,obstacle,solid,rod,post,local,sit,finish}=m;
-  const {hedge,lamp,bin}=kit,flower=flowers(T,m,art,r);
+  const {hedge,lamp,bin,racks}=kit;
   // Gabion cages with irregular pale rock faces, mesh and slatted seats.
   const stone=new T.IcosahedronGeometry(1,0);
   function seat(x,z,a){
@@ -123,68 +125,72 @@ export function residenceGardens(T,m,art,r,kit){
       for(const s of [-1,1]){
         for(let j=0;j<26;j++)solid(stone,1.17-j%13*.195,.14+.17*Math.floor(j/13),s*.307,.11+r()*.08,.109,.066,j%2?0xb4a394:0x948370);
         for(let i=-10;i<=10;i++)box(.12*i,.24,s*.376,.011,.42,.012,iron);
-        for(let i=0;i<4;i++)box(0,.079+i*.117,s*.38,2.47,.012,.01,iron);
+        for(let j=0;j<8;j++)solid(stone,s*1.216,.141+.179*Math.floor(j/4),.267-j%4*.179,.058,.111,.12,j%2?0xaa9989:0x9d9180);
+        for(let i=-3;i<=3;i++)box(s*1.258,.24,.12*i,.012,.42,.011,iron);
+        for(let i=0;i<4;i++){
+          box(0,.079+i*.117,s*.38,2.52,.012,.01,iron);
+          box(s*1.26,.079+i*.117,0,.01,.012,.766,iron);
+        }
       }
-      for(let j=0;j<8;j++)box(0,.48,.101*(j-3.5),2.55,.072,.087,j%2?0xb3794b:0xb7804c);
+      for(let j=0;j<19;j++)box(.134*(j-9),.48,0,.127,.072,.898,[0xd99d70,0xc98a59,0xce915f,0xd69766][j%4]);
+      m.contact(0,.043,-.43,2.59,1.27);
       obstacle(0,0,2.46,.76,.524);sit(0,.517,.05,2.39);
     });
   }
-  seat(25.34,38.11,pi);seat(25.34,47.24,0);
-  box(25.43,.098,42.54,1.39,.103,5.34,0x796250);
-  flower(25.43,42.54,1.25,5.27,.149);
-  for(const z of vineAvenue){
-    box(66.4,.044,z,2.45,.039,2.33,0xbcaca0);
-    box(66.4,.067,z,2.23,.035,2.12,0x7f6958);
-    flower(66.4,z,1.91,1.83,.074);
-    if(z%4===1)seat(65.18,z,-pi/2);
+  const {bed,spray}=courtPlanting(T,m,art);
+  for(const params of vineBeds)bed(...params);
+  // Slatted gabions alternate with the long sides and ends of the beds.
+  // The paved centres and each cross aisle stay clear.
+  for(const [x,z,a] of [
+    [36.25,30.42,pi/2],[38.55,37.61,0],[35.54,38.76,pi/2],[36.7,44.36,0],
+    [38.41,45.17,-pi/2],[34.22,46.4,0],
+    [63.62,44.72,-pi/2],[78.01,47.16,0],[83.83,47.16,0]
+  ])seat(x,z,a);
+  residenceYards(T,m,art,{racks,spray});
+  // The taller lamps follow the walking route. Keep access to the stores clear.
+  for(const [x,z] of [[32.42,42.78],[32.42,46.83],[41.06,44.35],[66.51,48.74],
+      [66.51,60.11],[66.51,72.86],[66.51,84.76]]){
+    post(x,1.55,z,.098,3.08,silver);
+    post(x,3.46,z,.099,.749,0xf3f1e6);
+    post(x,3.854,z,.104,.052,0x969da1);
+    post(x,.109,z,.131,.162,0x6c7375);
+    obstacle(x,z,.21,.21,3.89);
   }
-  // Permeable paving, pairs of young trees and an opening for each court.
-  for(const [i,[x,z]] of courts.entries()){
-    const east=i===1;
-    for(const side of [-1,1])for(const t of [-1,1]){
-      const u=x+3.1*side,v=z+4.9*t;
-      box(u,.041,v,2.62,.044,2.42,0x96846d);box(u,.073,v,2.46,.035,2.24,0x6b5b42);
-      flower(u,v,2.26,1.84,.088);
-      seat(u,v+1.29*t,t<0?pi:0);
+  for(const [x,z] of [[27.36,41.74],[34.34,54.82],[43.44,76.81],[97.31,79.35],
+    [72.59,57.4],[72.59,73.6],[72.59,90.43],[89.8,34.57],[101.44,38.96]])lamp(x,z,true);
+  for(const [x,z] of [[32.56,35.32],[44.36,59.16],[97.56,55.05],[72.61,89.73],[88.29,46.61]])bin(x,z);
+  // Public stands at the covered café corner and against the chapel lawn.
+  for(const group of [[17.89,27.34,0,5],[31.06,28.31,pi/2,4],[73.25,94.56,pi/2,5]])racks(...group);
+  hedge(40.79,30.43,.7,9.1,.57);
+  hedge(58.45,42.55,.77,11.98,.47);
+  hedge(77.36,36.04,16.97,.97,.52);
+  hedge(87.34,42.28,.68,7.31,.61);
+  // The low planting tracks the angled hall wall across from the Grove Wing.
+  local(106.43,39.04,.014,()=>hedge(0,0,22.49,.64,.48));
+  for(const [x,z] of [[94.29,22.34],[94.28,29.08],[99.62,32.12],[111.64,32.04],[115.21,35.18]]){
+    box(x,.026,z,.744,.019,.626,0x686969);
+    box(x,.037,z,.684,.011,.567,0xb7b3ab);
+    for(const s of [-1,1])box(x+s*.262,.045,z,.026,.005,.084,iron);
+  }
+  // Drainage channels and discrete inspection covers along the aprons.
+  for(const [x,z,len] of [[27.13,68,25.92],[42.28,69.68,22.27],
+      [96.64,68.13,25.55],[110.48,68.18,25.36],[71.81,74.65,44.12],[62.71,75.22,41.09]]){
+    box(x,.029,z,.074,.01,len,0x756d66);
+    for(let u=z-len/2+1.4;u<z+len/2;u+=7.17){
+      box(x,.037,u,.235,.016,.39,0x42413e);
+      for(let j=0;j<8;j++)box(x,.048,u+.045*(j-3.5),.227,.009,.018,0x787471);
     }
-    const a=east?90.4:21.43,b=east?94.14:46.21,gate=east?52:55.36;
-    // Keep the card-reader gate visibly open, with the leaf swung inwards.
-    for(const [start,end] of [[a,a+.86],[a+2.63,b]]){
-      const mid=(start+end)/2,w=end-start;
-      for(let j=0;j<=Math.ceil(w/.144);j++)box(start+j*w/Math.ceil(w/.144),1.112,gate,.032,2.178,.04,iron);
-      for(const y of [.14,1.98])box(mid,y,gate,w,.07,.058,iron);
-      for(let u=start;u<end;u+=2.43)box(u,1.11,gate,.081,2.2,.092,iron);
-      obstacle(mid,gate,w,.078,2.24);
-    }
-    for(const s of [.86,2.63])box(a+s,1.136,gate,.13,2.272,.148,iron);
-    box(a+2.78,1.12,gate-.098,.172,.256,.099,blue);
-    box(a+2.78,1.18,gate-.151,.088,.029,.022,0xa6d957);
-    for(let j=0;j<12;j++)box(a+.86,1.104,gate+j*.14,.042,2.152,.033,iron);
-    for(const y of [.14,1.98])box(a+.86,y,gate+.79,.075,.072,1.58,iron);
-    obstacle(a+.86,gate+.79,.076,1.58,2.23);
-    for(const t of [-1,1])lamp(x+t*7.12,z+3.29*t,true);
-    bin(x+7.2,z-8.81);
   }
-  for(const z of [57.4,73.6,90.43])lamp(72.59,z,true);
-  // The red resin court in front of the chapel has a tall camera column,
-  // low timber-topped planters, with a clear way through to the square.
-  box(35.72,.046,33.71,5.86,.037,16,0x914c43);
-  box(38.17,.073,36.78,5.6,.051,21.13,0x799449);
-  for(const z of [30.15,38.4,45.3]){
-    box(37.2,.119,z,2.04,.062,2.4,0x6a563e);
-    flower(37.2,z,1.97,2.21,.135);seat(35.98,z,-pi/2);
-  }
-  hedge(40.88,35.71,.71,20.41,.75);
-  lamp(27.36,41.74);
-  post(33.74,3.57,29.84,.103,7.1,silver);
-  box(33.74,.139,29.84,.7,.217,.7,0xbaaf95);
-  box(33.74,6.32,29.84,.226,.34,.263,0xbdbebe);
-  rod(33.74,7.1,29.84,33.43,7.32,29.84,.035,silver);
-  rod(33.43,7.32,29.84,33.24,7.02,29.84,.035,silver);
-  post(33.24,6.96,29.84,.152,.155,iron);post(33.24,7.057,29.84,.168,.081,0xe5e2dc);
-  obstacle(33.74,29.84,.63,.63,7.1);
+  // Camera column rooted in the resin triangle beside the chapel.
+  post(33.74,3.57,41.69,.103,7.1,silver);
+  box(33.74,.139,41.69,.7,.217,.7,0xbaaf95);
+  box(33.74,6.32,41.69,.226,.34,.263,0xbdbebe);
+  rod(33.74,7.1,41.69,33.43,7.32,41.69,.035,silver);
+  rod(33.43,7.32,41.69,33.24,7.02,41.69,.035,silver);
+  post(33.24,6.96,41.69,.152,.155,iron);post(33.24,7.057,41.69,.168,.081,0xe5e2dc);
+  obstacle(33.74,41.69,.63,.63,7.1);
   const signs=courtSigns(T,art);
-  for(const [x,z,a,k] of [[4.07,80.97,-1.14,0],[63.1,100.72,0,1],[32.88,47.62,-1.65,0]]){
+  for(const [x,z,a,k] of [[4.07,80.97,-1.14,0],[63.1,100.72,0,1],[38.79,47.89,-1.65,0]]){
     local(x,z,a,()=>{
       if(k){
         box(0,1.489,0,1.034,2.901,.163,blue);

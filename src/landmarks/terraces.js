@@ -182,14 +182,14 @@ export default function terraces(T,data,buildings){
       for(let j=0;j<7;j++)piece(bush,u+.24*Math.sin(j),1.08+rand()*.17,1.03+.23*Math.cos(j),.36,.34,.38,j%2?0x628c39:0x547c37);
     }
   }
-  function roof(h,stacks,tint,run=6.2){
+  function roof(h,stacks,tint,run=6.2,bothSlopes=false){
     const rise=2.37,length=Math.hypot(run,rise),angle=Math.atan2(run,rise);
     const tiles=Math.round(L/4);
     for(let j=0;j<tiles;j++){
       const x=(j+.5)*L/tiles;
       for(let k=0;k<3;k++)for(const side of [-1,1])
         plane(x,h+rise*(k+.5)/3,-run+side*run*(1-(k+.5)/3),L/tiles,length/3,0xffffff,atlas.slate,
-          side===1?0:Math.PI,-angle);
+          side===1?0:Math.PI,-angle*(bothSlopes?side:1));
     }
     box(L/2,h+rise,-run,L+.05,.18,.3,0x555856);
     for(const x of [0,L]){
@@ -395,7 +395,7 @@ export default function terraces(T,data,buildings){
     railing(railStart,L);
     for(const [y,h,depth,c] of [[4.82,.12,.29,stone],[9.06,.13,.26,trim],[H-.43,.38,.26,stone],[H-.17,.14,.53,trim],[H,.19,.72,stone]])
       box(L/2,y,.049,L,h,depth,c);
-    roof(H,stacks,tint,6.2);
+    roof(H,stacks,tint,6.2,k===3);
     if(k===0)for(const side of [-1,1]){
       const x=L/2+side*2.3;
       box(x,H+1.22,-3,1.65,1.58,2.76,0x646a70);

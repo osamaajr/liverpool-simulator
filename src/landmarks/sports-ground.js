@@ -1,3 +1,4 @@
+import {aisle} from './mulberry-plan.js';
 import {oxfordPaving,inOxford} from './oxford-plan.js';
 import {netMaterial} from './sports-art.js';
 import {clearGlass} from './glazing.js';
@@ -13,7 +14,9 @@ export const sportsPaving=[...oxfordPaving,...[
 ].map(r=>({k:'paving',rings:[r]}))];
 export const sportsTrees=[
   ...gymTrees,100.2,226.7,99.5,237.1,
-  77.9,228.6,77.4,245.4,65.6,224.5,50.2,223.3,48.7,245.5,34.5,244.8,
+  // Trees on the verges, outside the pedestrian aisle and angled bays.
+  ...[[56.1,-6.34],[56.45,9.78],[45.08,-11.89],[27.86,-11.98],[18.6,-11.93],[10.54,-11.82]]
+    .flatMap(p=>aisle.xy(...p)),
   113.1,188.3,146.6,181.6,146.1,197.2,106.8,239.4,115.2,238.8,122.6,238.9
 ];
 export const inSport=(x,z)=>inOxford(x,z)||(z>181&&z<220&&x>83&&x<147)||(z>=220&&z<225&&x>89&&x<102)||(z>251&&z<344&&x>65&&x<87);

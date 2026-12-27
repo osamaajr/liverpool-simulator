@@ -1,3 +1,4 @@
+import {mulberryCourt} from './mulberry-court.js';
 import {pleasantSite} from './pleasant-site.js';
 import {exterior,line} from './exterior.js';
 import {surface} from '../garden.js';
@@ -147,41 +148,7 @@ export function pleasantSouth(T,buildings,data){
     sign(1,w/2,3.01,.184,4.71,.571,0x654d46);
   });
   finish('Mount Pleasant · 126 and 128');
-  // Georgian terraces and the five-storey blocks in the court behind.
-  function bays(w,n,floors,h,old=false){
-    const d=w/n;
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*d;
-      for(let level=0;level<floors;level++){
-        const y=h*(level+.53)/floors;
-        if(old&&!level&&j%2===0){
-          box(x,1.349,.171,1.471,2.698,.284,black);
-          solid(half,x,2.69,.226,.74,.74,1,0x425467);
-          for(const s of [-1,1])post(x+s*.818,1.36,.259,.087,2.73,white);
-          box(x,2.73,.29,1.88,.103,.269,white);
-          if(j===2)sign(2,x,3.11,.35,2.96,.346);
-        }else{
-          windowBay(x,y,Math.min(1.22,d*.51),1.688,false,old?white:0x7a604f);
-          if(old)box(x,y+.92,.151,1.59,.19,.18,white);
-        }
-      }
-      if(old&&j%2===1)box(x,h+.657,-1.82,.812,1.301,1.323,0x974f3b,mat.brick);
-    }
-  }
-  for(const [id,h] of [[264339715,13.98],[264339734,13.45],[1509755887,10.34],[1509755890,3.69]]){
-    shell(toPts(parts[id]),h,0xaa5e45,(w,i)=>{
-      if(w>5.8)bays(w,Math.round(w/2.95),Math.round(h/3.47),h,id===264339715&&i===1);
-    });
-  }
-  for(const id of ['w1509755885','w1509755886']){
-    const block=data.buildings.find(b=>b.id===id);
-    shell(toPts(block.rings[0]),16.64,0xa77760,(w,i)=>{
-      if(w<3.6)return;
-      bays(w,Math.max(1,Math.round(w/3.08)),5,16.64);
-      box(w/2,.265,.069,w,.52,.169,0x655c53);
-    });
-  }
-  finish('Oxford Street · student homes and Mulberry Court');
+  mulberryCourt(T,buildings,data,root,parts);
   pleasantSite(T,m,mat);
 
   matrix.identity();

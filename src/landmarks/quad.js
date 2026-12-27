@@ -295,7 +295,7 @@ export default function quad(T,buildings) {
 
   // Harrison Hughes and the Walker frontage share this continuous elevation.
   mass(harrison,
-    11.5,0x99665c,[-16.2,22.4],[-20.5,-5.7],[],[[8,engineering,opening,entryHeight]]);
+    11.5,0x99665c,[-16.2,22.4],[-20.5,-5.7],[3,4,5,6,7],[[8,engineering,opening,entryHeight]]);
   roof(4.2,13);
   for(const x of [2.5,5.5]) {
     box(x,14,-6,1.05,6,1.05,red,0,0,true);
@@ -377,8 +377,7 @@ export default function quad(T,buildings) {
   const walker=toStreet(walkerPlan);
   const corner=hillFront.xy(135,0),courtEnd=walker.slice(-2);
   mass(walker,13.05,0x844b3c,corner,courtEnd,[0,1,3,4,5]);
-  align(hillFront.xy(135,-6.97),courtEnd);
-  roof(4.7,14);
+  // The two slate ridges and inset roof lantern are built with the frontage.
   align(corner,courtEnd);
   for(const y of [4.98,5.15,9.13,12.97])band(y,.21,.19,terra);
   // The narrow return beside the portal takes one bay. Leave room for
@@ -529,7 +528,9 @@ export default function quad(T,buildings) {
   // The low museum and the tall rear laboratories meet at the west court.
   doverLabs(T,{align,box,add,lights,glazed,blocker,mass,band,nameplate});
   group.add(engineeringCourt(T,buildings));
-  mass(thompsonGround,12.15,0x844032,[-35.4,-22.8],[-.6,-25.9],[2,3,4,5,6,12]);
+  // The two short edges at the north end of the link are the round
+  // stair tower. Its arched windows are fitted in engineeringCourt.
+  mass(thompsonGround,12.15,0x844032,[-35.4,-22.8],[-.6,-25.9],[0,1,2,3,4,5,6,12]);
   align([-35.4,-22.8],[-.6,-25.9]);
 
   roof(4.4,14);

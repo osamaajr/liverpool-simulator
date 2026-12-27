@@ -4,6 +4,7 @@ import {bicycle} from './bicycle.js';
 import {surface} from '../garden.js';
 import {rng} from '../geom.js';
 import {chathamWalk,promenades,lawns,rectangle,treeSeats,hubRow} from './south-plan.js';
+import {vinePaving} from './vine-paving.js';
 import {justiceGarden,residenceGardens} from './south-gardens.js';
 import {rendallWalk} from './rendall-walk.js';
 
@@ -12,7 +13,7 @@ const pi=Math.PI;
 
 // Only the hard landscaping is above the campus sheet. Reuse its metre
 // coordinates as UVs so a joint continues through adjacent polygons.
-function paving(T,m){
+function paving(T,m,art){
   const flag=surface(false),grass=surface(true);
   for(const material of [flag,grass]){
     material.vertexColors=material.userData.uv=true;
@@ -38,22 +39,7 @@ function paving(T,m){
   area(7,23.1,42.55,24.86,0xd6c5b4,.019,2);
   area(-42.7,21.65,-11,34.62,0xf5f5f7,.018,2.36);
   area(-27.38,34.62,-24.05,41.2,0xf2f1eb,.018,2.38);
-  // The lighter east/west bands cross the red break courses in Vine Court.
-  area(18.37,33.4,21.04,41.86,0xfffcf9,.021);
-  area(20.9,30,42.15,54.93,0xe3e0da,.017,1.15);
-  area(8.1,26.25,27.97,29.57,0xd9d2cc,.018,1.1);
-  area(7.8,33.1,28.13,33.37,0xbc795d,.023);
-  area(22.51,33.34,22.78,52.96,0xca896e,.023);
-  area(7.3,29.62,32.84,29.91,0xc78165,.023);
-  area(28.12,24.9,28.4,54.85,0xc78165,.023);
-  area(31.96,29.9,32.25,54.85,0xc78165,.023);
-  area(60.36,50.06,75.4,99.05,0xf7efdd,.018,1.44);
-  for(const x of [63.77,68.91,73.28])area(x,50.6,x+.23,99.05,0xcb886f,.024);
-  for(const z of [55.02,74.2,93.38])area(60.45,z,75.56,z+.29,0xd39479,.027);
-  area(75.6,49.63,92.52,49.92,0xcc866a,.018);
-  area(92.23,35.83,92.52,49.69,0xcc866a,.023);
-  area(92.52,35.83,127,36.12,0xc47c66,.018);
-  area(89.38,38.41,127,38.66,0xd38f76,.021);
+  vinePaving(T,art,patch,area,grass);
   for(const lawn of lawns)area(...lawn,0xbfd59a,.028,1,grass);
   area(-38.85,25.04,-37.7,33.18,0xd7ccb9,.031);
   area(-44.76,9.47,-39.62,19.1,0xd1deaf,.023,.94,grass);
@@ -69,7 +55,7 @@ export function southWalk(T,buildings){
   const {box,obstacle,solid,post,rod,sit,local,contact,finish}=m,cycle=bicycle(T,m);
   const leaf=new T.IcosahedronGeometry(1,0),cone=new T.CylinderGeometry(.323,.119,.479,10);
   m.orient(chathamWalk);
-  paving(T,m);
+  paving(T,m,art);
   function hedge(x,z,w,d,h=.57){
     box(x,.058,z,w,.086,d,0x645441);
     const n=Math.ceil(w/.64),k=Math.ceil(d/.64);
@@ -144,9 +130,9 @@ export function southWalk(T,buildings){
   for(const z of [58.9,65.88,72.86,79.84])hedge(3.42,z,1.24,2.24);
   for(const [x,z] of [[-4.29,-14],[-3.72,18.61],[2.57,19.61],[-27.75,32.52],[-13.29,33.2],
     [-40.2,24.73],[-4.45,56.77],[-3.33,71.73],[17.61,-2.83],[44.63,-3.74],
-    [80.86,-4.34],[111.6,-4.02],[23.64,29.6],[85,50.46],[118.93,38.88],[52,103.47],[85,101.67],[114,100.67]])
+    [80.86,-4.34],[111.6,-4.02],[23.64,29.6],[85,51.25],[118.93,39.05],[52,103.47],[85,101.67],[114,100.67]])
     lamp(x,z,x>22||z>47);
-  for(const [x,z] of [[-5.09,-12.48],[2.53,20.44],[-28.36,32.65],[4.89,56.21],[28.44,29.42],[71,89.73],[91.35,101.46]])bin(x,z);
+  for(const [x,z] of [[-5.09,-12.48],[2.53,20.44],[-28.36,32.65],[4.89,56.21],[28.44,29.42],[91.35,101.46]])bin(x,z);
   racks(4.76,38.71,pi/2,5);
   racks(5.19,90.45,pi/2,4);
   racks(51.16,101.43,0,5);
@@ -162,16 +148,9 @@ export function southWalk(T,buildings){
   for(const [x,z] of [[120.7,35.2],[120.7,36.59],[120.7,37.98],[120.7,39.37],[-1.72,74.29],[1.72,74.29]]){
     post(x,.49,z,.086,.961,rail);post(x,.842,z,.088,.099,0xe4e0d5);obstacle(x,z,.18,.18,.97);
   }
-  for(const x of [-2.68,2.64]){
-    box(x,.604,96.1,.426,1.202,.465,0x353f4f);box(x,1.214,96.1,.46,.064,.495,steel);
-    obstacle(x,96.1,.45,.48,1.22);
-  }
-  box(.02,.93,96.1,5.44,.099,.073,0xf6f5e7);
-  for(let j=0;j<7;j++)box(-2.36+.785*j,.93,96.1,.344,.103,.077,0xcb352c);
-  obstacle(0,96.1,5.36,.085,.987);
   finish('Chatham Street · tree seats, cycle stands and approaches',185);
   justiceGarden(T,m,art,r);
-  residenceGardens(T,m,art,r,{hedge,lamp,bin});
+  residenceGardens(T,m,art,r,{hedge,lamp,bin,racks});
   m.root.add(rendallWalk(T,buildings));
   return m.root;
 }
