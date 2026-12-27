@@ -39,7 +39,7 @@ export async function checkDerby(page,checkWalk,checkLocation,openAtlas){
     ['Royal north pavement',side(-6.83)],
     ['University pavement',[derby(0,7.2),[123.57,-198.24],[130.79,-196.75],
       [132.31,-196.19],[137.5,-193.365],[144.41,-190.65],derby(34.5,7.2),...side(7.2,6.86).slice(2)]],
-    ['Past the cycle stands and gate',[[113.76,-200.11],[114.01,-196.04],[113.33,-191.09],
+    ['Past the cycle stands and gate',[[113.76,-200.11],[114.01,-196.04],[113.86,-191.64],[113.12,-190.11],
       [112.31,-186],[112.53,-176.72],[112.64,-164.5],[112.4,-153.52]]],
     ['Elizabeth Street to the lecture theatres',[[101.02,-208.9],[102.93,-200.25],
       [103.49,-194.5],[104.01,-185.88],[103.06,-178.76]]],
