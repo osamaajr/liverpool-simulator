@@ -1,3 +1,4 @@
+import {checkResearch} from './research-browser.js';
 import {checkBrownlow} from './brownlow-browser.js';
 import {rampApproach,rampStop} from '../src/landmarks/library-entry.js';
 import {plazaApproach} from '../src/landmarks/library-plaza.js';
@@ -218,6 +219,7 @@ try {
     assert.deepEqual(result.steps,expected,name);
     assert.ok(!result.airborne&&result.error<.06,name+' '+JSON.stringify(result));
   }
+  await checkResearch(page,openAtlas,checkLocation,checkWalk);
   await checkQuadrangle(page,openAtlas,checkLocation,checkWalk);
   await checkSports(page,openAtlas,checkLocation,checkWalk);
   await checkOxford(page,openAtlas,checkLocation,checkWalk);
