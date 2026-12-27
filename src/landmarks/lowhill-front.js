@@ -1,4 +1,4 @@
-import {vernonStreet} from './vernon-road.js';
+import {vernonStreet,vernonPads} from './vernon-road.js';
 import {lowHillNorth} from './lowhill-north.js';
 import {groveBank} from './grove-bank.js';
 import {fitStreet,fitBlock} from './fit-street.js';
@@ -29,9 +29,9 @@ export default function lowHill(T,data,buildings,heightAt){
     const f=line(a,b);
     for(let x=0;x<f.len-.08;x+=length+gap)strip(f.xy(x,0),f.xy(Math.min(f.len,x+length),0),width,.054,col);
   }
-  const drop=m.walks.landings(crossings.flat(),2.33);
+  const drop=m.walks.landings([...crossings.flat(),...vernonPads.map(p=>p.lip)],2.33);
   function kerb(points,side=0,dy=.073){
-    if(side)m.walks.add(points,-side,{width:2.36,road:.046,base:.041,drop});
+    if(side)m.walks.add(points,-side,{width:2.36,road:.046,base:.059,drop,fitTerrain:true});
     for(let i=1;i<points.length;i++){
       const f=line(points[i-1],points[i]);
       local(...points[i-1],f.angle,()=>{
@@ -80,7 +80,7 @@ export default function lowHill(T,data,buildings,heightAt){
     const f=line(a,b),w=i===2?2.68:3.19;
     for(const side of [-1,1])dash(f.xy(.27,side*w/2),f.xy(f.len-.22,side*w/2),.17,.48,.143);
     for(const x of [-.69,f.len+.69]){
-      const y=(x<0&&[1,2,4,5,7,8,9].includes(i))||(x>0&&[0,1,3,4,6,8].includes(i))?.08:.045;
+      const y=(x<0&&[1,2,4,5,7,8,9].includes(i))||(x>0&&[0,1,3,4,6,8].includes(i))?.08:.061;
       local(...a,f.angle,()=>solid(sheet,x,y,0,1.29,1,w,0xdd967e,mat.decals,mat.art.tactile));
     }
   }
@@ -90,7 +90,10 @@ export default function lowHill(T,data,buildings,heightAt){
     strip(a,b,.198);strip(f.xy(0,depth),f.xy(f.len,depth),.209);
     symbol(...f.xy(f.len/2,depth/2),f.angle,'cycle',1.68,2.29);
   }
-  vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,mat,turf});
+  function tactile({centre,angle},y){
+    local(...centre,angle+pi/2,()=>solid(sheet,0,y,0,1.28,1,3.12,0xdd967e,mat.decals,mat.art.tactile));
+  }
+  vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,tactile,mat,turf});
   cycleBox([343.98,-134.91],[341.39,-124.54],4.11);
   cycleBox([374.92,-143.94],[384.17,-143.74],-4.59);
   cycleBox([359.7,-89.02],[369.57,-88.77],4.24);

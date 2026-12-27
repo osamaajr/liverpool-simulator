@@ -2,9 +2,20 @@ import {offsetLine} from '../pavements.js';
 import {line} from './exterior.js';
 import {vernonRoad,refuges,northKerb,southKerb,greenKerb,terraceKerb,greenBank,sideWalk,serviceEdge} from './vernon-plan.js';
 
+// Centres are measured along the kerbstone and then back onto the flags.
+// Use the same stations for the tactile paving and the dropped kerb.
+function pad(edge,i,t,inset){
+  const f=line(edge[i],edge[i+1]);
+  return {lip:f.xy(t*f.len,0),centre:f.xy(t*f.len,inset),angle:f.angle};
+}
+export const vernonPads=[
+  pad(southKerb,7,.5,.88),pad(southKerb,9,.34,.88),pad(greenKerb,4,.5,-.88)
+];
+const refugePad=pad(refuges[1],1,.017,1.27);
+
 // Both carriageways share the Low Hill terrain mesh. The two narrower
 // approaches have separate radii and split pedestrian refuges.
-export function vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,mat,turf}){
+export function vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,tactile,mat,turf}){
   const {flags,asphalt}=mat;
   const amber=0xe4be43;
   patch([...northKerb,...sideWalk.slice().reverse()],.034,flags,0xdcd9d3);
@@ -74,7 +85,6 @@ export function vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,mat,turf}){
   const band=(l,r)=>[...offsetLine(serviceEdge,l),...offsetLine(serviceEdge,r).reverse()];
   patch(band(-1.235,1.235),.049,asphalt,0x989694);
   patch(band(1.202,1.418),.057,flags,0xe5ded1);
-  for(const [a,b] of [[[565.6,-70.5],[569.8,-67.19]],[[576.3,-62.66],[578.85,-63.93]],
-    [[590.1,-88],[593.18,-87.95]],[[585.3,-97.72],[587.8,-96.8]]])
-    strip(a,b,1.36,.129,0xc98d77,flags);
+  for(const p of vernonPads)tactile(p,.064);
+  tactile(refugePad,.079);
 }

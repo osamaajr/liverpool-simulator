@@ -7,6 +7,10 @@ import {campusFootways,mappedStreets} from '../src/footways.js';
 import {crossing} from '../src/landmarks/oxford-plan.js';
 import {streetPoint,eastFlare} from '../src/landmarks/pleasant-road.js';
 import {at} from '../src/landmarks/brownlow-street-plan.js';
+import {inside} from '../src/geom.js';
+import {vernonStreet,vernonPads} from '../src/landmarks/vernon-road.js';
+import {ashtonGrade} from '../src/landmarks/ashton-grade.js';
+import {vernonRoad,refuges,southKerb,greenKerb} from '../src/landmarks/vernon-plan.js';
 
 const edge=[[-50,-50],[50,-50],[50,50],[-50,50]];
 const road={name:'Test Road',k:'road',w:8,p:[-28,0,-12,0,27,0]};
@@ -85,5 +89,40 @@ test('Inside bends retain upward faces throughout the mapped network',()=>{
         -(pos.getX(b)-pos.getX(a))*(pos.getZ(c)-pos.getZ(a));
       if(y<-.00001)assert.fail(name+' folds at '+pos.getX(a)+', '+pos.getZ(a));
     }
+  }
+});
+
+test('Mount Vernon tactile tiles sit entirely on the footway or the island',()=>{
+  const skip=()=>{},pads=[];
+  vernonStreet({patch:skip,kerb:skip,strip:skip,symbol:skip,cycleBox:skip,mat:{},tactile:p=>pads.push(p)});
+  assert.equal(pads.length,4);
+  for(const p of pads){
+    const {centre:[x,z],angle}=p,c=Math.cos(angle),s=Math.sin(angle);
+    for(const u of [-1.56,0,1.56])for(const v of [-.64,0,.64]){
+      const point=[x+c*u+s*v,z-s*u+c*v];
+      if(vernonPads.includes(p))assert.ok(!inside([vernonRoad],...point));
+      else assert.ok(inside(refuges,...point));
+    }
+  }
+});
+
+test('Hillside paving and foot height follow the steep Irvine Street crossing',()=>{
+  const {heightAt}=ashtonGrade(),walks=pavements(heightAt);
+  const drop=walks.landings(vernonPads.map(p=>p.lip),2.33);
+  for(const [path,side] of [[southKerb,1],[greenKerb,-1]])
+    walks.add(path,side,{width:2.36,road:.046,base:.059,drop,fitTerrain:true});
+  for(const {centre:[x,z],angle} of vernonPads){
+    for(let i=-15;i<=15;i++){
+      const u=x+i*.1*Math.cos(angle),v=z-i*.1*Math.sin(angle);
+      const rise=walks.level(u,v,0)-heightAt(u,v);
+      assert.ok(rise>.054&&rise<.061);
+    }
+  }
+  const mesh=walks.finish(null).children.find(m=>m.name.includes('hillside'));
+  const p=mesh.geometry.attributes.position;
+  assert.ok(p.count>0);
+  for(let i=0;i<p.count;i++){
+    const y=p.getY(i)-heightAt(p.getX(i),p.getZ(i));
+    assert.ok(y>.027&&y<.166);
   }
 });

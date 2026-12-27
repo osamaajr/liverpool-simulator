@@ -1,6 +1,7 @@
 // Distances are in metres. A kerb line follows the road face of the stones.
 // Positive offsets point to the right of the line in the X/Z map.
 import * as T from 'three';
+import {fitStreet} from './landmarks/fit-street.js';
 import {Grid,rng} from './geom.js';
 
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -73,11 +74,12 @@ export function pavements(ground){
     }
     return {row,join,mesh};
   }
-  const slabs=batch(),paint=batch();
-  function register(a,b,c){
+  const flagsBatch=batch(),hillside=batch(),paint=batch();
+  let hasHillside=false;
+  function register(a,b,c,relative){
     const [x,y,z]=a,dx=b[0]-x,dz=b[2]-z,ex=c[0]-x,ez=c[2]-z,det=dx*ez-ex*dz;
     if(Math.abs(det)<1e-7)return;
-    cells.add({x,y,z,dx,dz,ex,ez,det,dy:b[1]-y,ey:c[1]-y},
+    cells.add({x,y,z,relative,dx,dz,ex,ez,det,dy:b[1]-y,ey:c[1]-y},
       Math.min(x,b[0],c[0]),Math.min(z,b[2],c[2]),Math.max(x,b[0],c[0]),Math.max(z,b[2],c[2]));
   }
   function level(x,z,base){
@@ -85,12 +87,17 @@ export function pavements(ground){
     for(const q of cells.at(x,z)){
       const u=((x-q.x)*q.ez-(z-q.z)*q.ex)/q.det;
       const v=((z-q.z)*q.dx-(x-q.x)*q.dz)/q.det;
-      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)h=Math.max(h,q.y+u*q.dy+v*q.ey);
+      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)h=Math.max(h,q.y+u*q.dy+v*q.ey+(q.relative?ground(x,z):0));
     }
     return h;
   }
   function add(path,side,{width=2.7,road=.025,rise=.105,tint=0xeae7e2,
-    taper=1.45,drop=()=>1,base=.017,grade=ground}={}){
+    taper=1.45,drop=()=>1,base=.017,fitTerrain=false,grade=ground}={}){
+    // On steep streets build relative to the road, then cut both surfaces
+    // on the same terrain triangles. Interpolate just the kerb rise for the
+    // player, adding the exact ground height at the point of contact.
+    const slabs=fitTerrain?hillside:flagsBatch;
+    if(fitTerrain)hasHillside=true;
     const points=path.filter((p,i)=>!i||distance(p,path[i-1])>.001);
     if(points.length<2)return;
     const outside=offsetLine(points,side),chain=[0];
@@ -123,7 +130,7 @@ export function pavements(ground){
       const x=mix(points,0),z=mix(points,1),dx=mix(outside,0)-x,dz=mix(outside,1)-z;
       const s=chain[i-1]+(chain[i]-chain[i-1])*t;
       const point=(d,y)=>{
-        const a=x+d*dx,b=z+d*dz;return [a,grade(a,b)+y,b];
+        const a=x+d*dx,b=z+d*dz;return [a,fitTerrain?y:grade(a,b)+y,b];
       };
       const ramp=taper?clamp(Math.min(s,length-s)/taper):1;
       const r=Math.min(drop(x,z),ramp);
@@ -141,14 +148,14 @@ export function pavements(ground){
       // Finish below the adjoining collision plane at open ends. Many
       // older drives have a paint layer but no separate walking surface.
       const walk=[point(-.22,0),crown,mid,back].map(([x,y,z])=>{
-        const floor=grade(x,z);
+        const floor=fitTerrain?0:grade(x,z);
         return [x,floor+(y-floor)*ramp,z];
       });
       if(last){
         for(let k=0;k<rows.length;k++)slabs.join(last.rows[k],rows[k],side);
         for(let k=1;k<walk.length;k++){
-          register(last.walk[k-1],last.walk[k],walk[k-1]);
-          register(walk[k-1],last.walk[k],walk[k]);
+          register(last.walk[k-1],last.walk[k],walk[k-1],fitTerrain);
+          register(walk[k-1],last.walk[k],walk[k],fitTerrain);
         }
       }
       last={rows,walk};
@@ -170,8 +177,14 @@ export function pavements(ground){
   }
   function finish(map=flags()){
     const group=new T.Group();
-    group.add(slabs.mesh('Footways · kerb faces, coping and paving',map),
+    group.add(flagsBatch.mesh('Footways · kerb faces, coping and paving',map),
       paint.mesh('Carriageway · lane and waiting restrictions',null));
+    if(hasHillside){
+      const mesh=hillside.mesh('Footways · hillside kerbs and paving',map);
+      fitStreet(T,mesh.geometry,ground);
+      mesh.geometry.computeVertexNormals();
+      group.add(mesh);
+    }
     return group;
   }
   function run(axis,a,b,d,side,options){
