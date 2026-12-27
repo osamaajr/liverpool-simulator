@@ -19,7 +19,8 @@ const sites=[
   [197,373,3.06,'Chatham Street',[23,22,24,25,21]],
   [184,451,-.08,'Abercromby Sq',[22,23,25,26,27]],
   [186.2,618.55,-.08,'Myrtle Street',[29,27,'Chatham Building',25,28]],
-  [72,453,-.09,'Bedford St South',[22,25,23,27,28]]
+  // On the west pavement, parallel to the kerb, clear of the through lane.
+  [67.55,452.9,1.487,'Bedford St South',[22,25,23,27,28]]
 ];
 export function wayfinding(T,data,buildings,stops){
   const atlas=document.createElement('canvas');atlas.width=atlas.height=2048;

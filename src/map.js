@@ -200,7 +200,7 @@ export const more=[
  ['Cambridge Street Car Park',...cambridge.xy(28.1,-4.8),-.084,.09,'Bedford House rear parking'],
  ['The Cambridge Hotel',...cambridge.xy(4.41,.46),-2.89,.184,'Mulberry Street pub beer garden'],
  ['Liverpool University Press',...cambridge.xy(15.59,1.18),3.058,.247,'4 Cambridge Street LUP'],
- ['Arts Centre · Mulberry Street',...cambridge.xy(-4.19,85),1.122,.29,'Liverpool College City of Liverpool College studios'],
+ ['Arts Centre · Mulberry Street',...cambridge.xy(-8.61,90),1.122,.29,'Liverpool College City of Liverpool College studios'],
  ['Sir Alastair Pilkington · Mulberry Street',...cambridge.xy(-5.67,71.95),-1.654,.3,'Maths School west elevation'],
  ['Cedar House · Mulberry Street',...cambridge.xy(-3.95,26.25),1.49,.2,'Cambridge Court student accommodation'],
  ['South Campus Teaching Hub',...chathamWalk.xy(-25.78,31.1),chathamWalk.angle+pi,.155,'SCTH'],
