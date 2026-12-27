@@ -1,3 +1,4 @@
+import {offsetLine} from '../pavements.js';
 import {line} from './exterior.js';
 import {vernonRoad,refuges,northKerb,southKerb,greenKerb,terraceKerb,greenBank,sideWalk,serviceEdge} from './vernon-plan.js';
 
@@ -68,12 +69,11 @@ export function vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,mat,turf}){
     yellow([l,t-l],[r,t-r]);yellow([l,h-t+l],[r,h-t+r]);
   }
   // Drainage strip and the curved cycle bypass on the hotel side.
-  for(let i=1;i<serviceEdge.length;i++){
-    const a=serviceEdge[i-1],b=serviceEdge[i];
-    strip(a,b,2.47,.043,0x989694,asphalt);
-    const f=line(a,b);
-    strip(f.xy(0,1.31),f.xy(f.len,1.31),.216,.048,0xe5ded1,flags);
-  }
+  // Join the two edges at the same mitres to close the wedge-shaped
+  // holes left by rotating each strip independently.
+  const band=(l,r)=>[...offsetLine(serviceEdge,l),...offsetLine(serviceEdge,r).reverse()];
+  patch(band(-1.235,1.235),.049,asphalt,0x989694);
+  patch(band(1.202,1.418),.057,flags,0xe5ded1);
   for(const [a,b] of [[[565.6,-70.5],[569.8,-67.19]],[[576.3,-62.66],[578.85,-63.93]],
     [[590.1,-88],[593.18,-87.95]],[[585.3,-97.72],[587.8,-96.8]]])
     strip(a,b,1.36,.129,0xc98d77,flags);

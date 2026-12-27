@@ -95,6 +95,26 @@ export function pavements(ground){
     if(points.length<2)return;
     const outside=offsetLine(points,side),chain=[0];
     for(let i=1;i<points.length;i++)chain.push(chain[i-1]+distance(points[i-1],points[i]));
+    // On the inside of a tight bend the two mitres can meet before
+    // the back of the flags. Stop just short of the intersection so
+    // the last course cannot double back or cover its neighbour.
+    const scale=points.map(()=>1);
+    for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1],[X,Z]=points[i];
+      const a=outside[i-1][0]-x,b=outside[i-1][1]-z;
+      const c=outside[i][0]-X,d=outside[i][1]-Z;
+      const turn=side*(a*d-b*c);
+      if(turn<=1e-7)continue;
+      const span=Math.min(Math.abs((X-x)*b-(Z-z)*a),Math.abs((X-x)*d-(Z-z)*c));
+      const limit=.97*span/(turn*width);
+      scale[i-1]=Math.min(scale[i-1],limit);
+      scale[i]=Math.min(scale[i],limit);
+    }
+    for(const [i,k] of scale.entries()){
+      if(k>=1)continue;
+      const [x,z]=points[i];
+      outside[i]=[x+k*(outside[i][0]-x),z+k*(outside[i][1]-z)];
+    }
     const length=chain.at(-1);
     if(length<.35)return;
     let last;
@@ -148,9 +168,9 @@ export function pavements(ground){
       last=j;
     }
   }
-  function finish(){
+  function finish(map=flags()){
     const group=new T.Group();
-    group.add(slabs.mesh('Footways · kerb faces, coping and paving',flags()),
+    group.add(slabs.mesh('Footways · kerb faces, coping and paving',map),
       paint.mesh('Carriageway · lane and waiting restrictions',null));
     return group;
   }

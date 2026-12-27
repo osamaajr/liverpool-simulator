@@ -353,7 +353,7 @@ export function streets(buildings,data){
         }
         line(w-12.7,.418,.147,.886);
         for(const sign of [-1,1])box(w-12.7+sign*.16,.05,.63,.718,.005,.15,cream,sign*1.05);
-      }else for(let k=i===4?15:3;k<w-2;k+=6)line(k,0,2,.105);
+      }else for(let k=i===4?15:27;k<w-2;k+=6)line(k,0,2,.105);
       for(const s of [-1,1]){
         let left=start,right=w;
         if(s===1){if(i===4)right-=5;if(i===5)left+=10.68}
@@ -361,12 +361,21 @@ export function streets(buildings,data){
         // offset for the painted lines on both sides of the road.
         if(i===3)right-=1.89;
         if(i===4)left+=1.89;
-        const mid=(left+right)/2;
+        // The broad crossing outside Ashton Plaza runs from station
+        // 9.64 to 20.36. Leave the full depth of both tactile pads clear.
+        const ranges=i===5?[[left,9.55],[20.46,right]]:[[left,right]];
         const point=(u,d)=>[x+u*Math.cos(faceAngle)-d*Math.sin(faceAngle),
           z+u*Math.sin(faceAngle)+d*Math.cos(faceAngle)];
-        buildings.walks.run(point,left,right,s*4.08,s,{road:.034,tint:0xf4e7d1});
-        for(const r of [3.71,3.92])line(mid,s*r,right-left,.084,0xe4bf51);
+        for(const [lo,hi] of ranges){
+          if(hi<=lo)continue;
+          buildings.walks.run(point,lo,hi,s*4.08,s,{road:.034,tint:0xf4e7d1});
+          for(const r of [3.71,3.92]){
+            const end=i===4&&s===1?w-r:hi;
+            line((lo+end)/2,s*r,end-lo,.084,0xe4bf51);
+          }
+        }
         for(let k=left+10;k<right;k+=24){
+          if(i===5&&k<21)continue;
           line(k,s*3.44,.48,.38,0x252831);
           for(let j=-3;j<4;j++)line(k+j*.06,s*3.44,.027,.34,metal,.052);
         }
@@ -429,7 +438,7 @@ export function streets(buildings,data){
   const {position:roadPos,uv:roadUV}=carriageway.attributes;
   for(let i=0;i<roadPos.count;i++)roadUV.setXY(i,roadPos.getX(i)*.22,-roadPos.getZ(i)*.22);
   road.push(carriageway);
-  for(let k=start+9;k<oxford-7;k+=6)strip(k-1,k+1,0,.105,.049,cream);
+  for(let k=start+21;k<oxford-7;k+=6)strip(k-1,k+1,0,.105,.049,cream);
   for(const side of [-1,1]){
     // Pave both footways as one continuous ribbon through each bend.
     const from=side<0?end-7:48.5;
@@ -441,7 +450,10 @@ export function streets(buildings,data){
       // One broad kerbside restriction inside each bus cage. Never
       // print the double yellows through the cage or its end bars.
       const stops=side<0?[[1.85,20.292]]:stopsAlongHill.map(([d])=>[d-6.1,d+11.8]);
-      let cursor=a;
+      if(a< -30.7){
+        for(const r of [3.71,3.92])strip(side>0?start+r:a,-30.7,side*r,.084,.049,0xe4bf51);
+      }
+      let cursor=a< -30.7?-26.98:a;
       function yellows(end){
         if(end>cursor)for(const r of [3.71,3.92])strip(cursor,end,side*r,.084,.049,0xe4bf51);
       }

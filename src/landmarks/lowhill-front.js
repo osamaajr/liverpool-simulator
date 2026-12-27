@@ -31,7 +31,7 @@ export default function lowHill(T,data,buildings,heightAt){
   }
   const drop=m.walks.landings(crossings.flat(),2.33);
   function kerb(points,side=0,dy=.073){
-    if(side)m.walks.add(points,-side,{width:2.36,road:.046,base:.031,drop});
+    if(side)m.walks.add(points,-side,{width:2.36,road:.046,base:.041,drop});
     for(let i=1;i<points.length;i++){
       const f=line(points[i-1],points[i]);
       local(...points[i-1],f.angle,()=>{

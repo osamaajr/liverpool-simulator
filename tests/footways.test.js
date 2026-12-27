@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import {openPassages} from '../src/streets.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {pavements,offsetLine} from '../src/pavements.js';
@@ -64,4 +66,24 @@ test('Oxford crossing, Guild bus flare and Jane Herdman stair approach keep thei
   assert.equal(h(streetPoint(12,-4.36)),0);
   assert.equal(h(at(-162.5,-8.1)),0);
   assert.ok(h(at(-168,-8.1))>.1);
+});
+
+test('Inside bends retain upward faces throughout the mapped network',()=>{
+  // Exercise the actual triangle indices, without requiring a canvas in Node.
+  const walks=pavements(()=>0);
+  campusFootways(openPassages(JSON.parse(readFileSync('data/liverpool.json','utf8'))),walks);
+  for(const side of [-1,1]){
+    assert.equal(walks.level(...streetPoint(-28.84,side*4.9),0),0);
+    assert.ok(walks.level(...streetPoint(-22,side*4.9),0)>.1);
+  }
+  for(const {geometry:g,name} of walks.finish(null).children){
+    const pos=g.attributes.position,indices=g.index.array;
+    assert.ok(indices.length>0&&pos.array.every(Number.isFinite));
+    for(let i=0;i<indices.length;i+=3){
+      const a=indices[i],b=indices[i+1],c=indices[i+2];
+      const y=(pos.getZ(b)-pos.getZ(a))*(pos.getX(c)-pos.getX(a))
+        -(pos.getX(b)-pos.getX(a))*(pos.getZ(c)-pos.getZ(a));
+      if(y<-.00001)assert.fail(name+' folds at '+pos.getX(a)+', '+pos.getZ(a));
+    }
+  }
 });

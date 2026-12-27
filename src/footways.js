@@ -25,8 +25,11 @@ export function campusFootways(data,walks){
   for(const s of sides){
     // Surfaces follow the eastbound bus flare and stop at each driveway.
     for(const [a,b] of kerbRuns(s)){
-      add(stations(a,b,.5).map(u=>streetPoint(u,4.08*s-(s<0?eastFlare(u):0))),s,
-        {tint:warm,width:a<0?2.48:2.93,road:.027,base:.026});
+      // Mount Pleasant crossing at the north end, centred on -28.84.
+      const ranges=a< -30.7?[[a,-30.7],[-26.98,b]]:[[a,b]];
+      for(const [lo,hi] of ranges)
+        add(stations(lo,hi,.5).map(u=>streetPoint(u,4.08*s-(s<0?eastFlare(u):0))),s,
+          {tint:warm,width:a<0?2.48:2.93,road:.027,base:.026});
     }
     // Oxford Street, including the width changes outside the bus stop and
     // the two tactile landings either side of the signalised crossing.
