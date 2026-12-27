@@ -4,7 +4,7 @@ import {drape,registerPaving} from './crown-road.js';
 import {crownVerges} from './crown-verges.js';
 import {kerb,edge,parkingEntry} from './crown-plan.js';
 import {rng} from '../geom.js';
-import {lab,lifeDoor,bioDoor,rossDoor,duncanDoor,formA,rossBays,approachHeight,court,courtBays,lawn,service,itDrive,delivery,entranceLane,gateSetts,innerDrive,loadingLane,itLane,parkingLane,westPath} from './life-plan.js';
+import {lab,lifeDoor,bioDoor,rossBays,approachHeight,court,courtBays,lawn,service,itDrive,delivery,entranceLane,gateSetts,innerDrive,loadingLane,itLane,parkingLane,westPath} from './life-plan.js';
 
 const pi=Math.PI,coal=0x353d47,black=0x303238,iron=0x535a61,pale=0xccc7ba,paint=0xf1eddb,
   yellow=0xf1ce55,blue=0x1b3155;
@@ -221,59 +221,6 @@ export function crownCourt(T,buildings,m){
   }
   for(let i=0;i<8;i++)bollard(233.86+i*2.27,-73.16+i*.245);
   for(const [x,z] of [[234.38,-60.71],[235.12,-58.56],[234.72,-55.82]])bollard(x,z);
-  // Continue the silver-grey flags through to West Derby Street.
-  function drain(points){
-    for(let i=1;i<points.length;i++){
-      const a=points[i-1],b=points[i];
-      mark(a,b,.322,0xb6b4ae,.049);
-      mark(a,b,.084,iron,.057);
-      segment(a,b,w=>{
-        for(let x=.36;x<w;x+=1.47)box(x-w/2,.066,0,.034,.009,.287,silver);
-      });
-    }
-  }
-  drain([[214.31,-95.17],[223.36,-108.04],[231.74,-113.7],[219.49,-134.12],[217.91,-159.64]]);
-  drain([[235.65,-100.45],[234.71,-103.1],[236.35,-122.4],[236,-130.7],[235.08,-139.8],[236.12,-150.2]]);
-  // Pointed steel columns with a low, off-centre oval luminaire.
-  for(const [x,z] of [[224.2,-107.62],[226.12,-125.35],[220.91,-138],[235.75,-118.15],[234.69,-142.45]]){
-    post(x,2.75,z,.064,5.54,coal);
-    post(x,.394,z,.091,.772,black);
-    solid(new T.CylinderGeometry(.005,.061,.57,8),x,5.78,z,1,1,1,iron);
-    rod(x,5.02,z,x+.37,5.02,z,.05,iron);
-    post(x+.4,5.008,z,.251,.109,0xf8f3dc);
-    post(x+.4,5.112,z,.296,.101,iron);
-    obstacle(x,z,.184,.184,5.93);
-  }
-  // Form A. Two leaning blades, each made of eight 20 mm steel plates.
-  // Short alternating returns catch light from opposite sides of the plaza.
-  local(...formA,-.39,()=>{
-    for(const s of [-1,1])local(.804*s,.26*s,-s*.15,()=>{
-      const corner=(k,i)=>{
-        const t=k/8,w=.076+.228*t;
-        return [-s*1.53*t+i*w, .04+9.96*t+(k&&k<8?i*s*.113:0)];
-      };
-      for(let j=0;j<8;j++){
-        const p=[corner(j,-1),corner(j,1),corner(j+1,1),corner(j+1,-1)];
-        if(j===7)p[2+(s===1?1:0)][1]-=.86;
-        m.profile(p,(j%2)*.02,.02,(s>0?[0x858b93,0x9da6b0]:[0xd6dbdb,0xc5cdd3])[j%2]);
-      }
-      box(0,.064,0,.318,.066,.214,silver);
-      obstacle(-.16*s,0,.528,.174,2.3);
-    });
-  });
-  // Freestanding signs beside the two revolving doors.
-  for(const [door,x,name] of [[rossDoor,-4.66,'Ronald Ross'],[duncanDoor,-5.16,'William Henry']])
-    local(...door.xy(x,1.52),door.angle,()=>{
-      box(0,1.284,0,1.09,2.501,.138,blue);
-      box(0,2.028,.071,1.067,.983,.032,0xf1f1ee);
-      m.label('University of Liverpool',0,2.32,.117,.94,.121,blue);
-      m.label(name,0,1.978,.121,.942,.174,blue,false);
-      m.label(door===rossDoor?'Building':'Duncan Building',0,1.767,.121,door===rossDoor?.603:.959,.155,blue,false);
-      m.label('Main entrance',0,1.282,.104,.752,.146,paint,false);
-      box(0,1.049,.086,.465,.039,.019,paint);
-      for(const d of [-1,1])m.piece(.186,1.049+d*.053,.096,.165,.037,.021,paint,-d*.71);
-      obstacle(0,0,1.093,.147,2.52);
-    });
   // Ross parking row behind the secure cycle store.
   for(const [row,n,width,side] of [[rossBays,7,2.68,1]]){
     local(...row.xy(0,0),row.angle,()=>{

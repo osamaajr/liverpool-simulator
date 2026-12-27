@@ -12,7 +12,7 @@ export {stops,trees,mapAreas,cars,extent} from './clinical-plan.js';
 export const ids=['w68096448',...laboratoryIds];
 const pi=Math.PI,iron=0x343940,steel=0x8b9195,white=0xf5f4e9,stone=0xb8b5ac,blue=0x1f3573;
 const end=(r,i)=>r[(i+1)%r.length];
-function clinicalArt(T){
+function clinicalArt(T,data){
   const mat=campusArt(T),g=mat.canvas(1024,1024),labels={};
   function tile(id,x,y,w,h,fill,lines){
     g.fillStyle=fill;g.fillRect(x,y,w,h);
@@ -26,7 +26,7 @@ function clinicalArt(T){
   }
   tile('tech',0,0,1024,97,'#00000000',['RESEARCH TECHNOLOGY']);
   tile('tech2',0,98,480,105,'#00000000',['BUILDING']);
-  tile('park',0,204,344,296,'#18326b',['UNIVERSITY OF','LIVERPOOL','P    Staff parking','Permit holders','only']);
+  tile('park',0,204,344,296,'#18326b',['UNIVERSITY OF','LIVERPOOL','P 20   Staff parking','Permit holders','only']);
   tile('elizabeth',347,205,676,103,'#272e37',['ELIZABETH STREET']);
   tile('tech3',346,310,675,111,'#1d3364',['Research Technology Building']);
   tile('mri',0,515,734,80,'#152d61',['Magnetic Resonance Research Centre']);
@@ -51,21 +51,29 @@ function clinicalArt(T){
   g.font='bold 24px Arial';g.fillText('CAMPUS MAP',880,544);
   g.font='bold 14px Arial';g.fillText('PEMBROKE PLACE',880,990);
   g.save();g.beginPath();g.rect(755,570,250,395);g.clip();
-  g.translate(845,652);g.rotate(-.4);
-  for(let i=-4;i<6;i++)for(let j=-2;j<7;j++){
-    const x=i*67,y=j*64;
-    g.fillStyle=(i+2*j)%5?'#8898a1':'#82a86b';
-    g.fillRect(x+6,y+5,45,14);g.fillRect(x+6,y+23,15,34);
-    g.fillRect(x+27,y+23,i%2?28:17,27);
+  g.fillStyle='#e4e2d8';g.fillRect(755,570,250,395);
+  g.translate(875,691);g.scale(.408,.408);
+  const trace=r=>{
+    g.moveTo(r[0],r[1]);
+    for(let j=2;j<r.length;j+=2)g.lineTo(r[j],r[j+1]);
+  };
+  const fill=({rings},ink)=>{
+    g.beginPath();rings.forEach(trace);g.fillStyle=ink;g.fill('evenodd');
+  };
+  for(const a of data.areas)if(['grass','park','pitch','wood'].includes(a.k))fill(a,'#87ac79');
+  g.lineCap=g.lineJoin='round';
+  for(const {p,k,w} of data.paths){
+    g.beginPath();trace(p);g.lineWidth=w;g.strokeStyle=k==='road'?'#ffffff':'#fbf9ef';g.stroke();
   }
-  g.rotate(1.17);g.fillStyle='#fbf8ee';g.fillRect(-200,-6,600,15);
-  disk(0,0,10,'#db492c');disk(0,0,4,'white');g.restore();
+  for(const b of data.buildings)fill(b,ids.includes(b.id)?'#294777':'#778c99');
+  disk(120.66,-190.98,17,'#de4428');disk(120.66,-190.98,7,'#fff');
+  g.restore();
   const signMaterial=new T.MeshLambertMaterial({map:mat.texture(g),vertexColors:true,alphaTest:.42});
   return {...mat,signMaterial,labels};
 }
 
 export default function clinicalFront(T,data,buildings,heightAt){
-  const mat=clinicalArt(T),m=exterior(T,buildings,mat),patches=[];
+  const mat=clinicalArt(T,data),m=exterior(T,buildings,mat),patches=[];
   const {box,solid,matrix,obstacle}=m;
   const flat=new T.PlaneGeometry(),grass=surface(true);
   grass.userData.uv=grass.vertexColors=true;
@@ -101,6 +109,13 @@ export default function clinicalFront(T,data,buildings,heightAt){
     matrix.identity();
   }
   function curb(a,b){mark(a,b,.161,stone,.07,.082)}
+  function bollard(x,z,yaw=0){
+    place(x,z,yaw,y=>{
+      box(0,.48,0,.11,.97,.11,iron);
+      for(const h of [.816,.874])box(0,h,0,.113,.025,.113,white);
+      obstacle(0,0,.15,.15,y+.99,y);
+    });
+  }
   const street={patch,mark,curb,place,sign,art,heightAt};
   crownFork(T,m,street);
   elizabethGround(T,m,mat,street);
