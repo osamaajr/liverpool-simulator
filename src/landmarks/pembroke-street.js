@@ -2,6 +2,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {vehicle} from '../parking.js';
 import {exterior,line} from './exterior.js';
 import {hospitalGround} from './dental-ground.js';
+import {derby,yaw} from './west-derby-plan.js';
 import {derbyStreet} from './west-derby.js';
 import {roadSurface} from './pembroke-road.js';
 import {pembrokeArt} from './pembroke-art.js';
@@ -164,16 +165,21 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
   finish('Pembroke Place · hospital entrance, signals and street furniture',171);
   // Kerbside and forecourt vehicles pitch with the local grade. Keep bus
   // clearways, ramps, paths from the side streets and crossing unobstructed.
-  function park(u,d,a){
-    place(u,d,a);
+  function park(u,d,a,east=false){
+    if(east){
+      const [x,z]=derby(u,d);
+      matrix.makeRotationY(yaw(u)+a).setPosition(x,heightAt(x,z)+(d<-8?.105:.032),z);
+    }else place(u,d,a);
     const f=matrix.elements,dy=(dx,dz)=>heightAt(f[12]+dx/2,f[14]+dz/2)-heightAt(f[12]-dx/2,f[14]-dz/2);
     f[1]=dy(f[0],f[2]);f[9]=dy(f[8],f[10]);
   }
   // Panel vans on the brick apron between the low posts and clinic wall.
   const wheel=new T.CylinderGeometry(1,1,1,16).rotateX(pi/2);
-  for(const [i,u] of [12.58,18.16].entries()){
-    park(u,-12.94,i?.023:-.011);
-    const body=i?0xe3e4e0:0xf6f6f3;
+  for(const [i,[u,d,a,body]] of [
+    [12.58,-12.94,-.011,0xf6f6f3],[18.16,-12.94,.023,0xe3e4e0],
+    [32.33,-4.27,0,0x22282d],[49.27,-13.54,-pi/2,0xe3e4e1],[52.07,-13.31,-pi/2+.063,0xf0f1ec]
+  ].entries()){
+    park(u,d,a,i>=2);
     m.profile([[-2.24,.23],[-2.27,1.67],[-2.17,1.94],[.65,1.94],[.86,1.87],[1.59,1.15],[2.15,.965],[2.231,.701],[2.23,.28]],-.91,1.82,body);
     box(0,.219,0,4.29,.167,1.8,ink);
     box(0,.02,0,4.29,.023,1.86,0x433d39);
@@ -191,8 +197,10 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
       box(2.183,.816,s*.735,.114,.142,.316,0xe6e9e4);
       box(-2.241,1.407,s*.827,.086,.596,.154,0xa4271f);
       box(.022,.647,s*.921,4.369,.151,.047,ink);
-      box(-.829,1.316,s*.938,1.36,.353,.026,0x244178);
-      for(let j=0;j<5;j++)box(-1.36+j*.159,1.316,s*.956,.062,.179,.019,white);
+      if(i<2){
+        box(-.829,1.316,s*.938,1.36,.353,.026,0x244178);
+        for(let j=0;j<5;j++)box(-1.36+j*.159,1.316,s*.956,.062,.179,.019,white);
+      }
       box(-1.18,1.303,s*.915,1.958,.061,.021,silver);
       for(const x of [-1.64,.025,1.463])box(x,1.196,s*.915,.016,x>1?.61:1.18,.017,metal);
       for(const x of [-.214,.238])box(x,.943,s*.946,.237,.046,.032,ink);
@@ -210,7 +218,7 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
     if(!i)for(let j=0;j<12;j++)box(j*.312-2.21,2.166,0,.068,.062,.546,silver);
     block(0,0,4.61,1.96,2.24);
   }
-  finish('Dental Hospital · service apron',126);
+  finish('Dental Hospital and Royal · service vehicles',126);
   const cars=[];
   const forecourt=[
     ...[0x282a2b,0xe7e5e1,0x6f737c,0x393d47,0xaaaaa4].map((c,i)=>{

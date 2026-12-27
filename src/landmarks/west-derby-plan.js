@@ -63,7 +63,7 @@ export const derbyStops=[
 export const northBays=[[0,4.05],[13.87,35.17]];
 export const taxiBay=[114.6,139.12];
 export const derbyCars=[
-  [1.13,-4.28,0,2],[16.71,-4.25,0,3],[22.67,-4.29,0,1],[32.33,-4.27,0,7],
+  [1.13,-4.28,0,2],[16.71,-4.25,0,3],[22.67,-4.29,0,1],
   [104.18,4.22,Math.PI,5],[110.89,4.27,Math.PI,2]
 ].map(([u,d,r,k])=>[...derby(u,d),yaw(u)+r,k]);
 
