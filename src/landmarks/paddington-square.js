@@ -349,7 +349,7 @@ export function villageDetails(T,m,mat,surfaces){
   }
   for(let i=0;i<5;i++){
     const u=394.44+i*32.71;
-    lamp(u,-96.43+(u-375.9)*.157,-pi,10.69);
+    lamp(u,[-95.2,-90.2,-84.4,-78,-74.6][i],-pi,10.69);
   }
   for(const [x,z,a] of [[448.31,152.61,2.06],[466.84,174.48,-.96],[480.81,201.3,-.96],
     [451.72,147.68,-1.05],[478.43,210.52,2.01]])lamp(x,z,a,8.21);
@@ -358,8 +358,7 @@ export function villageDetails(T,m,mat,surfaces){
   for(const [x,z,a,w,d,h,col] of [
     [467.12,212.46,-1.047,46.5,22.61,8.12,0x8b7464],
     [500.17,210.62,-1.037,24.51,12,11.46,0xb16d51],
-    [508.73,200.54,-.531,48.6,11.6,10.81,0x9f624b],
-    [592.36,-39.04,-1.438,52.7,12.3,10.89,0x935743]
+    [508.73,200.54,-.531,48.6,11.6,10.81,0x9f624b]
   ])local(x,z,a,()=>{
     box(0,h/2,0,w,h,d,col,mat.brick);
     box(0,h+.17,0,w+.47,.342,d+.51,0x4b4a4a);
@@ -372,5 +371,32 @@ export function villageDetails(T,m,mat,surfaces){
     }
   });
   finish('Grove Street shelters and south end of Smithdown Lane',234);
+
+  // Face the two mapped North View rows, leaving the alley between them.
+  // The existing skyline volumes supply the rear walls.
+  const roof=new T.BoxGeometry(1,1,1);
+  for(const [a,b,count] of [[[656.1,-65.4],[611.1,-64.7],10],[[679.7,-67.7],[658.4,-67.5],5]]){
+    const row=line(a,b),w=row.len/count;
+    orient(row);
+    for(let i=0;i<count;i++){
+      const x=(i+.5)*w,side=i%2?1:-1;
+      box(x,3.46,.11,w,6.92,.54,[0x97503e,0xa35c46,0x89493b][i%3],mat.brick);
+      for(const y of [1.65,4.81]){
+        face(x-.75*side,y,.4,1.51,1.88,art.window[i%7]);
+        box(x-.75*side,y-.97,.44,1.69,.11,.21,cream);
+      }
+      const door=x+1.08*side;
+      box(door,1.21,.4,1.07,2.42,.11,i%2?0x273c45:0x542827);
+      face(door,4.81,.41,.93,1.88,art.window[(i+1)%7]);
+      box(door,.14,.61,1.32,.27,.68,galv);
+      box(x,6.85,.41,w,.2,.24,cream);
+      for(const sign of [-1,1]){
+        const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),sign*.367);
+        solid(roof,x,7.86,-4+sign*2.39,w,.16,5.17,0x514f52,undefined,null,q);
+      }
+      if(i%2===0)box(x+w/2,9.05,-4,.79,1.85,1.1,0x86473a,mat.brick);
+    }
+  }
+  finish('North View terraced frontage',465);
 
 }

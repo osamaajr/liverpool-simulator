@@ -77,6 +77,8 @@ export function junctionPaint(T,material){
     g.fillRect(24,290,352,52);g.fillStyle='#24262b';
     type('University of Liverpool',201,328,31,324);
   });
+  tile('KENSINGTON',521,373,248,62,()=>type('KENSINGTON',124,53,57,237));
+  tile('IRVINE',521,442,248,62,()=>type('IRVINE',124,53,57,213));
   const map=material.texture(g);
   map.wrapS=map.wrapT=T.ClampToEdgeWrapping;
   const paint=new T.MeshLambertMaterial({vertexColors:true,map,alphaTest:.35});

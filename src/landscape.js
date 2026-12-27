@@ -198,6 +198,8 @@ export function details(data,buildings,custom,lowerCourts=[]){
       const [x,z]=pts[j-1],[X,Z]=pts[j],len=Math.hypot(X-x,Z-z);
       if(len<8)continue;
       const a=Math.atan2(z-Z,X-x),dx=(X-x)/len,dz=(Z-z)/len;
+      // Mount Vernon has surveyed signs, lighting and planting on both sides.
+      if(x>390&&X>390&&z< -55&&Z< -55&&z> -139&&Z> -139)continue;
       const main=p.k==='road'&&p.w>=7;
       const pleasant=p.name==='Mount Pleasant'&&x>=-99.9;
       const customHill=(p.name==='Brownlow Hill'&&((x>=112&&x<350)||x===-176.5))||(p.name==='Crown Street'&&z>=-174.5&&Z<31);

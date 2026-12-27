@@ -42,5 +42,8 @@ export function groveLevel(x,z,original){
     const outer=mix(2.33+uphill,rise+uphill*.68,blend(-125,-213,t));
     h=mix(rise,mix(slab,outer,blend(-78,-96,t)),blend(376,393,x));
   }
-  return mix(original,h,blend(-540,-390,z)*blend(665,562,x));
+  // Continue the last measured crest through North View, easing back
+  // to the existing ground along the Irvine Street approach.
+  if(x>540)h=mix(h,11.99*blend(25,-75,z),blend(540,578,x)*blend(-199,-123,z));
+  return mix(original,h,blend(-540,-390,z)*blend(815,700,x));
 }

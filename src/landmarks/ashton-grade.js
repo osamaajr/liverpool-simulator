@@ -47,7 +47,7 @@ function level(x,n){
 }
 
 export function ashtonGrade(){
-  const x0=-655,z0=-540,step=5,nx=265,nz=115;
+  const x0=-655,z0=-540,step=5,nx=295,nz=115;
   const h=new Float32Array(nx*nz);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
     const x=x0+i*step,z=z0+j*step;

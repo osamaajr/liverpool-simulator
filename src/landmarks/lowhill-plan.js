@@ -1,3 +1,4 @@
+import {mount,vernonRoad,vernonMap,vernonName,vernonStops} from './vernon-plan.js';
 import {lowHillNorthAreas,lowHillNorthGround,lowHillNorthStops,lowHillNorthStreet,lowHillNorthTrees} from './lowhill-north.js';
 import {groveTrees} from './grove-bank.js';
 import {line} from './exterior.js';
@@ -7,7 +8,7 @@ import {groveX} from './paddington-plan.js';
 // Use the same normal on both sides so the pavement runs into the flare.
 const join=line([251.4,-160.7],[293.3,-143.8]);
 const notch=d=>join.xy(join.len,d);
-export const mount=line([375.9,-106.3],[538.4,-80.8]);
+export {mount};
 const g=(z,d)=>[groveX(z)+d,z];
 export const north=[notch(-5.5),[300,-147.53],[323,-139.72],[330.34,-137.63],[334.95,-137.37],
   [339.52,-137.71],[343.22,-138.53],[347.51,-139.95],[350.85,-141.5],[356,-144.93],
@@ -46,9 +47,10 @@ export const crossings=[
   [[388.92,-124.18],[386.73,-104.79]],[[386.56,-101.79],[387.57,-91.99]]
 ];
 export const ids=[];
-const vernonRoad=[[44,-20.5],[178,-19.89],[178,5.93],[44,5.89]].map(p=>mount.xy(...p));
-const divider=[[16,-8.61],[178,-9],[178,-6.31],[21.77,-6.23]].map(p=>mount.xy(...p));
-export const trees=[...groveTrees,...lowHillNorthTrees.map(([x,z,s])=>[x,z,2,s,s*1.19]),[344.8,-145.73,2,.63,.84],[358.17,-163.53,2,.71,.92],
+export const trees=[...groveTrees,
+  ...[[551,-107],[558,-105],[564,-104],[562,-112],[556,-114],[567,-118],[576,-140],
+    [588,-108],[599,-107],[604,-127],[617,-138],[644,-106],[651,-103],[616,-111]]
+    .map(([x,z],i)=>[x,z,2,.65+.12*Math.cos(i),.91+.12*Math.sin(i)]),...lowHillNorthTrees.map(([x,z,s])=>[x,z,2,s,s*1.19]),[344.8,-145.73,2,.63,.84],[358.17,-163.53,2,.71,.92],
   ...[[395.66,-174.81],[395.27,-168.43],[395.32,-162.02],[395.94,-155.8],
     [397.81,-149.04],[400.59,-143.41],[404.11,-138.32],[408.19,-133.81],
     [413.16,-130.27],[418.26,-127.36],[424.04,-124.93]].map(([x,z],i)=>[x,z,2,.76+.05*Math.cos(i),.97]),
@@ -58,13 +60,13 @@ export const stops=[
   ['Low Hill',329.53,-131.16,-1.836,.11,'road fork hospital junction Mount Vernon Road'],
   ['Minshull Street · north crossing',356.28,-100.72,-1.614,.215,'Grove Street traffic signals north pedestrian refuge'],
   ['Novotel · north corner',390.55,-91.26,-2.236,.374,'Novotel hotel street corner Mount Vernon Road'],
-  ...lowHillNorthStops,
+  ...lowHillNorthStops,...vernonStops,
   ['Mount Vernon Road',...mount.xy(64,-16.5),-1.72,.08,'A5047 sandstone retaining wall Hall Lane'],
   ['Minshull Street · laboratory bank',356.84,-47.74,1.55,.12,'Grove Street A5048 NMR Biosciences trees'],
   ['West Derby Street · Biosciences',347.91,-110.27,2.206,.116,'terracotta laboratories road frontage']
 ];
-export const mapAreas=[...lowHillNorthAreas,[vernonRoad,'#d1cfc6'],[reserve,'#f1efe8'],[verge,'#86a678'],[lawn,'#86a678'],[carriageway,'#d1cfc6'],
-  [divider,'#a1acb3'],...islands.map(p=>[p,'#a1acb3']),...crossings.map(([a,b])=>{
+export const mapAreas=[...lowHillNorthAreas,...vernonMap,[reserve,'#f1efe8'],[verge,'#86a678'],[lawn,'#86a678'],[carriageway,'#d1cfc6'],
+  ...islands.map(p=>[p,'#a1acb3']),...crossings.map(([a,b])=>{
     const f=line(a,b);return [[[0,-1.4],[f.len,-1.4],[f.len,1.4],[0,1.4]].map(v=>f.xy(...v)),'#e5e2dc'];
   })];
 export const lowhillPaving=lowHillNorthGround.concat([vernonRoad,[[397,-172],[440,-180],[552,-182],[552,-70],[420,-82],[386,-131]],reserve,carriageway,[...west,[357.79,-77.3],[341,-92],[302,-124.56],notch(9)],
@@ -74,8 +76,9 @@ export function streetName(x,z){
   // The A5048 becomes Grove Street at Brownlow Hill.
   if(z>=-106&&z<20&&Math.abs(x-groveX(z))<11.75)return 'Minshull Street';
   if(z< -177.2)return lowHillNorthStreet(x,z);
+  const road=vernonName(x,z);
+  if(road)return road;
   if(x<293.25||x>557||z> -65)return;
-  if(x>387&&z> -129+(x-387)*.15&&z< -94+(x-387)*.15)return 'Mount Vernon Road';
   if(z> -96.8)return;
   if(x>355&&x<401&&z< -106)return 'Low Hill';
   if(x>353&&x<390&&z>=-106)return 'Minshull Street';

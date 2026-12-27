@@ -1,3 +1,4 @@
+import {vernonStreet} from './vernon-road.js';
 import {lowHillNorth} from './lowhill-north.js';
 import {groveBank} from './grove-bank.js';
 import {fitStreet,fitBlock} from './fit-street.js';
@@ -85,6 +86,7 @@ export default function lowHill(T,data,buildings,heightAt){
     strip(a,b,.198);strip(f.xy(0,depth),f.xy(f.len,depth),.209);
     symbol(...f.xy(f.len/2,depth/2),f.angle,'cycle',1.68,2.29);
   }
+  vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,mat,turf});
   cycleBox([343.98,-134.91],[341.39,-124.54],4.11);
   cycleBox([374.92,-143.94],[384.17,-143.74],-4.59);
   cycleBox([359.7,-89.02],[369.57,-88.77],4.24);
@@ -95,7 +97,7 @@ export default function lowHill(T,data,buildings,heightAt){
     [[369.43,-178.41],[367.85,-144.47]],
     [[379.62,-177.61],[378.67,-148.39]],[[382.7,-177.64],[382.39,-148.12]],
     [[386.68,-177.23],[386.18,-148.04]],[[390.37,-157.19],[388.42,-144.8]],
-    [[380.91,-90.77],[377.6,-79.11]],[[400.18,-103.29],[419.26,-100.14]]
+    [[380.91,-90.77],[377.6,-79.11]]
   ])dash(a,b,2.66,2.37);
   // The two lanes at the end of West Derby Street spread into three
   // at the stop box. Derive both dividers and the paint from the same
@@ -123,7 +125,7 @@ export default function lowHill(T,data,buildings,heightAt){
   for(const [x,t] of [[377.28,'right'],[380.86,'ahead'],[384.36,'ahead'],[387.61,'left']])symbol(x,-162.46,pi+.061,t,1.45,4.75);
   for(const [x,t] of [[361.65,'left'],[364.92,'ahead'],[368.04,'right']])symbol(x,-78.71,-.079,t);
   for(const [z,t] of [[-4.31,'SOUTH'],[-.41,'CITY'],[3.45,'CITY']])symbol(...mount.xy(40,z),1.415,t,2.15,3.12);
-  finish('Low Hill · fork, traffic islands, cycle boxes and crossings',300);
+  finish('Low Hill · fork, traffic islands, cycle boxes and crossings',490);
   groveBank(T,m);
   streetFurniture(T,m,mat,markings);
   lowHillNorth(T,m,{patch,strip,dash,kerb,symbol,mat,turf});
