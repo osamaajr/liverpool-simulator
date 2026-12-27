@@ -6,7 +6,6 @@ const paths={
   redo:'M20 5v6h-6m6 0C15 3 4 5 4 14c0 3 2 5 4 6',
   dice:'M3 6q0-3 3-3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3ZM7.5 7.5h.4v.4h-.4zM16 7.5h.4v.4H16zM11.8 11.8h.4v.4h-.4zM7.5 16h.4v.4h-.4zM16 16h.4v.4H16z',
   orbit:'M15 8c4 .4 7 2 7 4 0 2.4-4.5 4.3-10 4.3S2 14.4 2 12c0-2 3-3.6 7-4m-3-3 3 3-3 3',
-  minus:'M5 12h14',plus:'M5 12h14m-7-7v14',
   reset:'M3 4v6h6M3 10a9 9 0 1 1 .9 6',
   tick:'M4 12l5 5L20 6',
   looks:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',

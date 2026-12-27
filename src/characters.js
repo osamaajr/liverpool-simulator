@@ -7,7 +7,7 @@ import {createStudio} from './character-studio.js';
 const preference='liverpool-simulator.character';
 const customKey=preference+'.custom.v1';
 
-export function createCharacterPicker(renderer){
+export function createCharacterPicker(renderer,quadrangleView){
   const choices=[...document.querySelectorAll('input[name="character"]')];
   const avatars={},styles={female:looks[0].style,male:looks[1].style};
   const rig=new T.Group();
@@ -50,7 +50,7 @@ export function createCharacterPicker(renderer){
     install(custom,portraitRenderer);select(custom);
     try{localStorage.setItem(customKey,JSON.stringify(style))}
     catch{document.getElementById('storage-note').hidden=false}
-  });
+  },quadrangleView);
   return {
     rig,
     get editing(){return studio.open},

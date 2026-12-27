@@ -61,7 +61,7 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
 <aside hidden><canvas id="map" width="340" height="340"></canvas><div id="place"></div><div id="help">WASD &nbsp; Walk　 Shift &nbsp; Run　 Space &nbsp; Jump　 Mouse &nbsp; Look　 C &nbsp; View　 M &nbsp; Map　 V &nbsp; Switch　 U &nbsp; Customize　 Esc &nbsp; Menu</div><div id="action" hidden><kbd>E</kbd> <span id="verb"></span></div><div id="limit" hidden>Campus boundary</div></aside>
 <dialog id="studio" aria-labelledby="studio-title">
   <div class="studio-top">
-    <button type="button" id="discard" aria-label="Cancel and go back" title="Cancel and go back (Esc)" data-icon="back" autofocus></button>
+    <button type="button" id="discard" aria-label="Cancel and go back" title="Cancel and go back (Esc)" data-icon="back"></button>
     <h2 id="studio-title">Character <em>studio</em></h2>
     <div class="history">
       <button id="undo-look" aria-label="Undo" title="Undo" data-icon="undo"></button>
@@ -70,27 +70,23 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
     <button id="shuffle" aria-label="Randomise" data-icon="dice">Randomise</button>
   </div>
   <div id="stage">
-    <canvas tabindex="0" aria-label="3D character preview. Drag or use left and right arrows to rotate. Scroll or use up and down arrows to zoom. Home resets rotation."></canvas>
-    <div class="camera-mode">
-      <button data-icon="body" data-view="full" aria-pressed="true">Full body</button>
-      <button data-icon="face" data-view="face" aria-pressed="false">Face</button>
-    </div>
-    <div class="stage-tools">
-      <div class="turn">
-        <button data-view="left" data-icon="previous" aria-label="Rotate left" title="Rotate left"></button>
-        <button data-view="front" data-icon="orbit" aria-label="Face forward" title="Face forward"></button>
-        <button data-view="right" data-icon="next" aria-label="Rotate right" title="Rotate right"></button>
+    <div class="orbit" role="group" tabindex="0" autofocus aria-label="3D character preview. Scroll or pinch to zoom towards the face. Drag sideways to look around. Arrow keys rotate and zoom. Home returns to the front."></div>
+    <div class="stage-tools" role="group" aria-label="Camera controls">
+      <div class="camera-mode">
+        <button data-view="full" data-icon="body" aria-pressed="true" title="Full body">Full body</button>
+        <input type="range" min="0" max="100" step="0.1" value="0" aria-label="Zoom towards face">
+        <button data-view="face" data-icon="face" aria-pressed="false" title="Face">Face</button>
       </div>
-      <span>Drag to rotate</span>
-      <div class="zoom">
-        <button data-view="out" data-icon="minus" aria-label="Zoom out"></button>
-        <input type="range" min="0" max="100" step="0.1" value="0" aria-label="Preview zoom">
-        <button data-view="in" data-icon="plus" aria-label="Zoom in"></button>
+      <div class="turn">
+        <button data-view="left" data-icon="previous" aria-label="Orbit left" title="Orbit left"></button>
+        <button data-view="front" data-icon="orbit" aria-label="Face forward" title="Face forward"></button>
+        <button data-view="right" data-icon="next" aria-label="Orbit right" title="Orbit right"></button>
       </div>
     </div>
   </div>
   <div class="wardrobe">
     <div id="categories" role="tablist" aria-label="Character options"></div>
+    <div id="studio-groups" role="group" aria-label="Options within category"></div>
     <div id="settings" role="tabpanel" tabindex="0"></div>
     <div class="commit">
       <button id="reset-look" data-icon="reset">Reset</button>

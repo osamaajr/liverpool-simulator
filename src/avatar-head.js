@@ -1,3 +1,4 @@
+import {sculptHair} from './hairstyles.js';
 import * as T from 'three';
 import {batch,group,loft,tint} from './avatar-geometry.js';
 
@@ -10,8 +11,10 @@ const shape={
 export function studentHead(head,a){
   const [chin,jaw,cheeks,width,height]=shape[a.face];
   head.scale.set(width,height,1);
+  const eyes=group(head,0,.147,-.123);
+  eyes.name='Eye line';
   const skin=a.skin,hair=a.hairColour,wrap=['Hijab','Turban'].includes(a.headwear);
-  const long=['Straight','Bob','Locs'].includes(a.hair);
+  const long=['Straight','Bob','Locs','Waves','Braids','Mullet'].includes(a.hair);
   const brow=new T.Color(hair).lerp(new T.Color(black),.48);
   const lip=new T.Color(skin).multiply(new T.Color(0xb3666b));
   batch(head,(add,box,oval)=>{
@@ -26,15 +29,20 @@ export function studentHead(head,a){
         oval(skin,s*.101,.12,.001,long?.013:.02,.032,.018);
         oval(tint(skin,.73),s*.11,.121,-.009,.008,.017,.009);
         if(a.earrings==='Hoops'){
-          oval(gold,s*.109,.099,-.01,.005,.005,.006);
-          add(new T.TorusGeometry(.015,.0032,6,16).rotateY(s*.6),gold,s*.112,.083,-.012);
+          oval(a.metal,s*.109,.099,-.01,.005,.005,.006);
+          add(new T.TorusGeometry(.015,.0032,6,16).rotateY(s*.6),a.metal,s*.112,.083,-.012);
         }
-        if(a.earrings==='Studs')oval(gold,s*.113,.098,-.014,.007,.007,.006);
+        if(a.earrings==='Drops'){
+          oval(a.metal,s*.111,.103,-.017,.009,.009,.009);
+          box(a.metal,s*.111,.08,-.017,.003,.04,.003);
+          add(new T.OctahedronGeometry(.013).scale(1,1.55,1),a.metal,s*.111,.057,-.017);
+        }
+        if(a.earrings==='Studs')oval(a.metal,s*.113,.098,-.014,.007,.007,.006);
       }
       const x=s*.044;
-      oval(0xfff0de,x,.147,-.115,.014,.012,.006);
-      oval(a.eyes,x,.147,-.12,.0108,.012,.0048);
-      oval(black,x,.147,-.123,.006,.008,.003);
+      oval(0xfff0de,x,eyes.position.y,-.115,.014,.012,.006);
+      oval(a.eyes,x,eyes.position.y,-.12,.0108,.012,.0048);
+      oval(black,x,eyes.position.y,eyes.position.z,.006,.008,.003);
       oval(0xfffaf0,x-.003,.152,-.126,.0027,.0027,.002);
       box(brow,x,.159,-.118,.026,.003,.004,s*.055);
       const arch=a.brows==='Arched',bold=a.brows==='Bold',y=arch?.181:.175;
@@ -45,29 +53,45 @@ export function studentHead(head,a){
         oval(tint(skin,.52),s*u,v,-z,.0022,.0021,.0022);
     }
     if(a.beard!=='None'){
-      for(const s of [-1,1])
-        add(new T.SphereGeometry(1,12,6).scale(.021,.007,.006).rotateZ(-s*.19).rotateY(-s*.24),hair,s*.016,.096,-.124);
-      if(a.beard!=='Moustache'){
-        oval(hair,0,.051,-.102,.043,.026,.02);
+      const beard=a.matchBeard?hair:a.beardColour;
+      if(a.beard==='Chin strap'){
+        for(const s of [-1,1]){
+          const path=[[.099,.138,-.036],[.094,.092,-.048],[.073,.058,-.081],[.045,.041,-.098],[0,.036,-.108]];
+          add(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(([x,y,z])=>new T.Vector3(s*x,y,z))),12,.012,8),beard);
+        }
+      }else for(const s of [-1,1])
+        add(new T.SphereGeometry(1,12,6).scale(.021,.007,.006).rotateZ(-s*.19).rotateY(-s*.24),beard,s*.016,.096,-.124);
+      if(a.beard==='Van Dyke'){
+        add(loft([[-.008,.003,.005,-.11],[.047,.037,.026,-.101],[.069,.012,.011,-.12]]),beard);
+      }else if(['Goatee','Beard'].includes(a.beard)){
+        oval(beard,0,.051,-.102,.043,.026,.02);
         if(a.beard==='Beard'){
-          add(loft([[.014,.038,.041,-.055],[.036,chin+.025,.069,-.046],[.066,jaw+.009,.087,-.033]],.85,16),hair);
+          add(loft([[.014,.038,.041,-.055],[.036,chin+.025,.069,-.046],[.066,jaw+.009,.087,-.033]],.85,16),beard);
           for(const s of [-1,1]){
-            add(new T.SphereGeometry(1,14,8).scale(.024,.056,.035).rotateZ(-s*.48).rotateY(-s*.61),hair,s*(jaw+.003),.083,-.057);
-            oval(hair,s*.034,.075,-.112,.011,.023,.009);
-            oval(hair,s*.056,.064,-.095,.026,.022,.019);
-            oval(hair,s*.098,.118,-.03,.013,.036,.017);
+            add(new T.SphereGeometry(1,14,8).scale(.024,.056,.035).rotateZ(-s*.48).rotateY(-s*.61),beard,s*(jaw+.003),.083,-.057);
+            oval(beard,s*.034,.075,-.112,.011,.023,.009);
+            oval(beard,s*.056,.064,-.095,.026,.022,.019);
+            oval(beard,s*.098,.118,-.03,.013,.036,.017);
           }
         }
       }
     }
-    if(a.headwear==='None')hairstyle(add,oval,a.hair,hair);
+    if(a.headwear==='None')hairstyle(add,oval,a);
     else headwear(add,oval,a,hair);
     if(a.glasses!=='None'){
       const frames=a.frames,sun=a.glasses==='Shades',round=a.glasses==='Round';
       box(frames,0,.151,-.145,.026,.004,.005);
       for(const s of [-1,1]){
         const x=s*.047;
-        if(round)add(new T.TorusGeometry(.034,.003,6,24),frames,x,.146,-.144);
+        if(a.glasses==='Aviators'||a.glasses==='Hexagonal'){
+          const aviator=a.glasses==='Aviators';
+          add(new T.TorusGeometry(.034,.003,6,aviator?24:6).scale(1.1,.89,1).rotateZ(-s*.13),frames,x,.146,-.144);
+          if(aviator){
+            box(frames,0,.17,-.144,.055,.004,.005);
+            oval(0x253345,x,.146,-.144,.036,.03,.003);
+            box(0x506580,x-.007,.156,-.148,.027,.004,.002,.41);
+          }
+        }else if(round)add(new T.TorusGeometry(.034,.003,6,24),frames,x,.146,-.144);
         else{
           for(const v of [-1,1]){
             box(frames,x,.146+v*.025,-.144,.073,.006,.006);
@@ -82,7 +106,8 @@ export function studentHead(head,a){
       }
     }
   });
-  if(a.hair==='Ponytail'&&a.headwear==='None')return ponytail(head,hair);
+  const tail=a.hair==='Ponytail'&&a.headwear==='None'?ponytail(head,hair):null;
+  return {eyes,tail};
 }
 
 // A cut-away shell follows the temples and nape, leaving the face open.
@@ -98,11 +123,13 @@ function back(add,colour,length,radius=.12){
   g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setIndex(indices);
   add(g,colour);
 }
-function hairstyle(add,oval,style,base){
+function hairstyle(add,oval,a){
+  const style=a.hair,base=a.hairColour;
   if(style==='Bald')return;
-  const highlight=tint(base,1.38),low=tint(base,.73);
+  const highlight=a.highlights?a.streakColour:tint(base,1.38),low=tint(base,.73);
   add(loft([[.064,.055,.057,.062],[.134,.108,.088,.044],[.184,.109,.102,.026],
     [.208,.114,.126,.005],[.251,.097,.109],[.284,.073,.081],[.297,.027,.039]],1,16),base);
+  if(sculptHair(add,oval,a,highlight))return;
   if(style==='Buzz cut'||style==='Fade'){
     for(const side of [-1,1]){
       add(loft([[.133,.012,.024,-.035],[.174,.022,.07,.002],[.215,.028,.074,.001]],1,10),
@@ -168,30 +195,109 @@ function hairstyle(add,oval,style,base){
   }
 }
 
+// Sew adjacent closed contours into a single continuous fabric surface.
+// The face opening expands outwards, while the shoulder wrap runs downwards.
+function fabric(rows,reverse=false){
+  const n=40,points=[],triangles=[];
+  rows.forEach((row,j)=>{
+    for(let i=0;i<n;i++){
+      const u=2*pi*i/n;
+      points.push(...row(Math.sin(u),Math.cos(u),u));
+      if(!j)continue;
+      const a=(j-1)*n+i,b=(j-1)*n+(i+1)%n;
+      if(reverse)triangles.push(a,a+n,b,b,a+n,b+n);
+      else triangles.push(a,b,a+n,b,b+n,a+n);
+    }
+  });
+  const surface=new T.BufferGeometry();
+  surface.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  surface.setIndex(triangles);
+  return surface;
+}
+
+function hijab(add,a){
+  const c=a.hatColour;
+  // Shape the turned edge around the temples and under the chin. Successive
+  // contours travel over the crown and close at the tucked back of the scarf.
+  const rim=(r,lift,z)=>(s,k)=>[
+    s*(.088+.008*k)*r,.12+(.098*k+.005*s)*r+lift,
+    -.084-.035*k*k+z-.004*s];
+  const edge=rim(1.025,.003,-.003);
+  add(fabric([rim(.94,0,.024),rim(.97,0,.002),edge],true),tint(c,.66));
+  const arch=(width,centre,rise,z,sweep)=>(s,k,u)=>[
+    width*s,centre+rise*k+.005*s,z-sweep*k+.003*Math.sin(3*u)];
+  add(fabric([edge,rim(1.07,.006,-.006),rim(1.125,.009,-.002),
+    arch(.111,.145,.124,-.066,.044),arch(.12,.15,.14,-.042,.039),
+    arch(.124,.159,.147,.002,.028),arch(.124,.16,.149,.048,.02),
+    arch(.119,.159,.142,.085,.01),arch(.101,.153,.121,.121,0),
+    arch(.071,.146,.085,.146,-.008),arch(.036,.14,.045,.16,-.005),
+    arch(.001,.14,.001,.165,0)],true),c);
+
+  // The lining runs from the chin into the neck. Keep this attached
+  // to the head, even while it turns independently of the shoulder folds.
+  add(loft([[-.057,.093,.096,-.01],[.014,.102,.117,-.006],
+    [.031,.096,.114,-.006],[.058,.087,.093,-.012],[.079,.087,.076]],1,28),tint(c,.82));
+}
+
+// Cut on the bias. These contours run down the shoulders in torso space
+// so the asymmetric hem rests over the straps even on a wider jacket.
+export function shoulderWrap(add,a){
+  const c=a.hatColour,width=a.build/100,depth=Math.sqrt(width);
+  const wrap=(rx,rz,y,dip,tilt,pleat=0,fit=0)=>(s,k,u)=>{
+    const front=Math.max(0,k);
+    const fold=pleat*(Math.cos(6*u+.6)+.45*Math.sin(9*u));
+    const xScale=1+(width-1)*fit,zScale=1+(depth-1)*fit;
+    return [(rx+fold)*s*xScale,.565+y-dip*front*front+s*tilt*(.5+front)+fold,
+      (-(rz+fold)*k-.012*front)*zScale];
+  };
+  add(fabric([
+    wrap(.097,.095,.114,.065,.006),
+    wrap(.116,.111,.093,.062,.013),
+    wrap(.121,.127,.074,.062,.018),
+    wrap(.117,.13,.051,.057,.019),
+    wrap(.109,.123,.039,.06,.021),
+    wrap(.128,.14,.028,.065,.027),
+    wrap(.135,.145,.008,.072,.021),
+    wrap(.137,.139,.001,.06,.014),
+    wrap(.151,.153,-.009,.071,.012,.002,.33),
+    wrap(.178,.17,-.02,.083,.013,.002,.72),
+    wrap(.208,.18,-.036,.099,.014,.003,1),
+    wrap(.224,.172,-.057,.113,.019,.004,1),
+    wrap(.234,.156,-.084,.126,.027,.005,1),
+    wrap(.226,.152,-.088,.124,.026,.004,1),
+    wrap(.174,.116,-.09,.11,.026,.004,1)
+  ]),c);
+  // The outer turn crosses the folds below the chin at a different angle.
+  add(fabric([
+    wrap(.112,.118,.058,.069,-.023),
+    wrap(.124,.14,.046,.065,-.026),
+    wrap(.13,.148,.023,.071,-.028),
+    wrap(.135,.153,.005,.071,-.031),
+    wrap(.137,.155,-.009,.076,-.032),
+    wrap(.129,.141,-.015,.074,-.032)
+  ]),tint(c,1.14));
+}
+
 function headwear(add,oval,a,hair){
   const c=a.hatColour,shade=tint(c,.72),light=tint(c,1.19);
-  if(a.headwear==='Hijab'){
-    back(add,c,-.056,.147);
-    oval(c,0,.233,.013,.134,.088,.144);
-    oval(c,0,.085,.076,.135,.176,.084);
-    for(const s of [-1,1]){
-      oval(c,s*.11,.111,-.036,.029,.134,.054);
-      add(new T.SphereGeometry(1,16,10).scale(.119,.039,.063).rotateZ(s*.28),s===1?c:shade,s*.018,.013,-.063);
-    }
-    add(loft([[-.084,.179,.159,-.014],[-.05,.157,.148,-.017],[.015,.12,.116]]),c);
-    oval(light,0,-.044,-.105,.136,.034,.057);
-    return;
-  }
+  if(a.headwear==='Hijab')return hijab(add,a);
   if(a.headwear==='Turban'){
-    oval(c,0,.241,.02,.143,.114,.156);
-    for(let i=0;i<4;i++)for(const s of [-1,1])
-      add(new T.SphereGeometry(1,20,9).scale(.098,.036,.141).rotateZ(s*.44),i%2?c:light,
-        s*.061,.211+i*.023,-.002+s*.004);
+    oval(c,0,.243,.023,.14,.113,.154);
+    // Bias each fold towards the crown and tuck it beneath the next
+    // layer. The centre front dips to a point above the brows.
+    for(let i=0;i<5;i++){
+      const r=[.125,.139,.144,.14,.129][i];
+      const layer=(dr,dy)=>(s,k)=>[
+        (r+dr)*s,.197+i*.023+dy+.039*Math.abs(s)*Math.max(k,0)+.008*s*(i%2?1:-1),
+        .006-(r+.014+dr)*k];
+      add(fabric([layer(-.014,0),layer(0,.005),layer(.003,.018),layer(0,.033),layer(-.009,.039)],true),
+        i%2?c:light);
+    }
     return;
   }
   if(a.hair!=='Bald'){
     oval(hair,0,.156,.062,.111,.09,.067);
-    if(['Straight','Bob','Locs','Twists'].includes(a.hair)){
+    if(['Straight','Bob','Locs','Twists','Waves','Mullet'].includes(a.hair)){
       const end=['Bob','Twists'].includes(a.hair)?.04:-.055;
       back(add,hair,end,.132);
       for(let i=-6;i<=6;i++){
@@ -201,7 +307,22 @@ function headwear(add,oval,a,hair){
       }
     }
   }
-  if(a.headwear==='Cap'){
+  if(a.hair==='Braids')for(const s of [-1,1]){
+    for(let j=0;j<13;j++)oval(hair,s*(.117+.009*(j%2)),.168-j*.024,-.032-j*.011,.022,.026,.019);
+    oval(gold,s*.116,-.134,-.168,.019,.009,.018);
+  }
+  if(a.headwear==='Bucket hat'){
+    add(loft([[.216,.13,.143],[.302,.115,.122],[.313,.11,.12]],1,24),c);
+    add(loft([[.226,.13,.145],[.255,.127,.139]],1,24),shade);
+    add(loft([[.18,.174,.188],[.189,.175,.189],[.228,.13,.143]],1,28),c);
+    add(loft([[.179,.175,.189],[.184,.176,.19]],1,28),light);
+    for(const s of [-1,1])oval(gold,s*.122,.27,.018,.006,.008,.008);
+  }else if(a.headwear==='Beret'){
+    add(loft([[.197,.117,.132],[.231,.123,.142]],1,24),shade);
+    add(new T.SphereGeometry(1,24,12).scale(.155,.071,.152).rotateZ(.21),c,-.014,.264,0);
+    oval(shade,-.019,.336,0,.011,.016,.012);
+    oval(gold,.078,.24,-.121,.017,.017,.008);
+  }else if(a.headwear==='Cap'){
     add(loft([[.196,.119,.129],[.259,.118,.128],[.301,.079,.088],[.315,.038,.041]],1,20),c);
     oval(shade,0,.201,-.113,.116,.012,.104);
     oval(light,0,.315,0,.014,.006,.014);

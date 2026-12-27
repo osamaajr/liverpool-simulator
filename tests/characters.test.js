@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Box3} from 'three';
-import {appearance,looks,options,randomLook} from '../src/appearance.js';
+import {appearance,looks,options,randomLook,tryOutfit} from '../src/appearance.js';
 import {createAvatar} from '../src/avatar.js';
 
 test('saved looks are validated without changing the starter or accepting extra fields',()=>{
@@ -17,6 +17,21 @@ test('saved looks are validated without changing the starter or accepting extra 
     assert.deepEqual(restored,style);
     assert.notEqual(restored,style);
   }
+});
+
+test('trying on an outfit keeps the current face, hair, headwear, proportions and jewellery',()=>{
+  const original=appearance({hair:'Waves',headwear:'Turban',height:93,eyes:'#738842',wrist:'Watch',highlights:true});
+  const changed=tryOutfit(original,looks.find(l=>l.name==='Ellis').style);
+  assert.deepEqual(changed,{...original,jacket:'Rugby',top:'#1a5649',pants:'Shorts',bag:'None',
+    shoes:'Runners',shoeTrim:'#d06f54'});
+  assert.equal(original.jacket,'Varsity');
+  assert.deepEqual(appearance(JSON.parse(JSON.stringify(changed))),changed);
+});
+
+test('saved headwear stays available without being applied by a starter or shuffle',()=>{
+  assert.equal(appearance({headwear:'Turban',hair:'Locs'}).headwear,'Turban');
+  for(const style of [...looks.map(l=>l.style),...Array.from({length:50},randomLook)])
+    assert.notEqual(style.headwear,'Turban');
 });
 
 test('starter and custom rigs stay grounded, animate and release their geometry',()=>{

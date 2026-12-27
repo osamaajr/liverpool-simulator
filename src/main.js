@@ -1,3 +1,5 @@
+import {court} from './quad-plan.js';
+import {portraitLens} from './portrait-lens.js';
 import {terraceLevel} from './landmarks/dif-plan.js';
 import {hartPaving} from './landmarks/hart-plan.js';
 import {brownlowTrees} from './landmarks/brownlow-street-plan.js';
@@ -97,6 +99,7 @@ async function start(){
   // Decrease only the 3D render scale on slow displays. DOM labels and radar stay sharp.
   let scale=1,elapsed=0,samples=0;
   const resize=()=>{
+    if(canvas.parentElement!==document.body)return;
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1920/innerWidth)*scale);
     renderer.setSize(innerWidth,innerHeight,false);
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -160,7 +163,7 @@ async function start(){
   const walkingSurface=(x,z,feet)=>villageFloor(x,z)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
     peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
-  const avatar=createCharacterPicker(renderer);
+  const avatar=createCharacterPicker(renderer,quadrangleView);
   const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -300,6 +303,53 @@ async function start(){
     }
     const fc=window.toolkit.freeCam;
     if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
+    renderCampus(camera);
+  };
+  // The studio borrows the campus canvas and scene. Only the camera orbits.
+  // The gameplay rig keeps its location, seat, vehicle and camera state.
+  function quadrangleView(host){
+    const anchor=new T.Group(),contact=shadow.clone();
+    anchor.name='Quadrangle fitting spot';
+    const x=19.8,z=-19.75;
+    anchor.position.set(x,walkingSurface(x,z)+court.paving,z);
+    anchor.rotation.y=-.285;
+    contact.material=shadow.material.clone();
+    contact.material.opacity=1;
+    contact.position.y=.005;
+    contact.scale.setScalar(1);
+    const fill=new T.PointLight(0xfff4ec,3.2,4);
+    fill.position.set(.95,2.12,-1.58);
+    anchor.add(contact,fill);
+    const home=canvas.parentNode,next=canvas.nextSibling;
+    let visible,lens;
+    return {
+      anchor,
+      open(){
+        lens=portraitLens(renderer);
+        visible=player.rig.visible;
+        player.rig.visible=false;
+        host.append(canvas);
+        scene.add(anchor);
+      },
+      resize(w,h){
+        renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1920/Math.max(w,h)));
+        renderer.setSize(w,h,false);
+      },
+      render(view,changed,distance,zoom){
+        if(changed)renderer.shadowMap.needsUpdate=true;
+        lens.draw(view,distance,zoom,renderCampus);
+      },
+      close(){
+        scene.remove(anchor);
+        lens.dispose();
+        player.rig.visible=visible;
+        renderer.shadowMap.needsUpdate=true;
+        home.insertBefore(canvas,next);
+        resize();
+      }
+    };
+  }
+  function renderCampus(camera){
     // Refresh the daylight shadow map only as the player enters another block.
     const {x,z}=camera.position;
     if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
@@ -329,7 +379,7 @@ async function start(){
       m.visible=b.center.distanceTo(camera.position)<b.radius+m.userData.limit;
     }
     vehicles.userData.update(camera.position);sky.update(camera.position);trees.update(camera.position);renderer.render(scene,camera);
-  };
+  }
   installDebug({renderer,frame,player,heightAt:walkingSurface,info:{parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;

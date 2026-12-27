@@ -2,7 +2,8 @@
 import * as T from 'three';
 import {appearance} from './appearance.js';
 import {group,batch,loft,tint} from './avatar-geometry.js';
-import {studentHead} from './avatar-head.js';
+import {studentHead,shoulderWrap} from './avatar-head.js';
+import {outerwear,sleeveDetails,wristwear,footwear} from './wardrobe.js';
 
 const ivory=0xf4e9d1,gold=0xd48b30,leather=0x753d26,strap=0x43281f;
 function zipJacket(add,box,oval,wine){
@@ -30,8 +31,8 @@ function zipJacket(add,box,oval,wine){
 function satchel(add,box,a){
   const canvas=a.bagColour,saddle=0x90432a;
   for(const side of [-1,1]){
-    add(loft([[.081,.015,.034],[.23,.019,.096],[.412,.023,.117],[.5,.022,.1],[.525,.018,.068]],.64),saddle,side*.14);
-    box(gold,side*.14,.29,-.106,.046,.032,.014);
+    add(loft([[.081,.015,.034],[.23,.019,.112],[.412,.023,.134],[.5,.022,.1],[.525,.018,.068]],.64),saddle,side*.14);
+    box(gold,side*.14,.29,-.123,.046,.032,.014);
   }
   // Flap-top book bag, contrasting base, webbing, buckles and side pockets
   const panel=(rows,color,z)=>add(loft(rows,.5,16),color,0,0,z);
@@ -55,8 +56,8 @@ function satchel(add,box,a){
 
 function rucksack(add,box,colour){
   for (const s of [-1,1]) {
-    add(loft([[.086,.014,.019],[.18,.018,.082],[.37,.026,.118],[.478,.026,.1],[.526,.025,.057]],.7), strap,.149*s,0,.007);
-    box(leather,s*.148,.275,-.099,.048,.052,.02);
+    add(loft([[.086,.014,.019],[.18,.018,.105],[.37,.026,.143],[.478,.026,.122],[.526,.025,.057]],.7), strap,.149*s,0,.007);
+    box(leather,s*.148,.275,-.122,.048,.052,.02);
   }
   // Rucksack, roll seam, front pocket, leather base and diamond lash tab
   add(loft([[.045,.136,.064],[.078,.164,.09],[.364,.161,.082],[.435,.13,.069],[.453,.084,.044]],.55),colour,0,0,.198);
@@ -72,6 +73,7 @@ function rucksack(add,box,colour){
 
 function shirt(add,box,oval,a){
   if(a.jacket==='Zip jacket')return zipJacket(add,box,oval,a.top);
+  if(!['Varsity','T-shirt','Sweatshirt','Hoodie','Polo'].includes(a.jacket))return outerwear(add,box,oval,a);
   const navy=a.top,ink=tint(navy,.52);
   add(loft([[-.016,.18,.129],[.041,.185,.13],[.09,.202,.14],[.21,.18,.124],
     [.38,.213,.142],[.464,.226,.128],[.513,.166,.11],[.535,.088,.088]]), navy);
@@ -116,8 +118,8 @@ function shirt(add,box,oval,a){
 export function createAvatar(character='male'){
   const a=appearance(character),skin=a.skin,denim=a.bottom,seam=tint(denim,.67);
   const height=a.height/100,width=a.build/100,depth=Math.sqrt(width);
-  const jacket=['Varsity','Zip jacket'].includes(a.jacket),short=['T-shirt','Polo'].includes(a.jacket);
-  const sleeve=jacket?a.sleeves:a.top,cuff=tint(a.top,.52);
+  const jacket=['Varsity','Zip jacket'].includes(a.jacket),short=['T-shirt','Polo','Football'].includes(a.jacket);
+  const sleeve=jacket||a.jacket==='Denim'?a.sleeves:a.top,cuff=tint(a.top,.52);
   const rig=new T.Group();
   rig.name=typeof character==='string'?character:'custom';
   rig.scale.y=height;
@@ -133,7 +135,8 @@ export function createAvatar(character='male'){
     if(a.bag==='Rucksack')rucksack(add,box,a.bagColour);
   });
   batch(torso,add=>add(loft([[.51,.072,.065],[.62,.065,.067]]),skin));
-  const tail=studentHead(head,a);
+  if(a.headwear==='Hijab')batch(torso,add=>shoulderWrap(add,a));
+  const {eyes,tail}=studentHead(head,a);
   head.scale.y/=height;
   const limbs=[-1,1].map(side=>{
     const shoulder=(a.jacket==='Zip jacket'?.198:.218)*width*a.shoulders/100;
@@ -150,6 +153,7 @@ export function createAvatar(character='male'){
         if(jacket)for(const [y,c] of [[-.154,a.jacket==='Zip jacket'?gold:0xb93833],[-.125,a.top]])
           add(loft([[y,.083,.086],[y+.016,.083,.086]]),c);
       }
+      sleeveDetails(add,a,false);
       oval(short?skin:sleeve,0,-.30,0,.064,.065,.065);
     });
     batch(forearm,(add,box,oval)=>{
@@ -158,7 +162,9 @@ export function createAvatar(character='male'){
         add(loft([[-.262,.048,.053],[-.203,.065,.07],[-.09,.067,.071],[0,.065,.066]]),sleeve);
         add(loft([[-.285,.045,.045],[-.225,.057,.061]]),cuff);
         if(jacket)add(loft([[-.257,.054,.056],[-.247,.055,.058]]),ivory);
+        sleeveDetails(add,a,true);
       }
+      if(side===-1&&a.wrist!=='None')wristwear(add,box,oval,a);
       oval(skin,0,-.333,0,.043,.079,.05);
       oval(skin,-side*.028,-.32,-.04,.018,.04,.022);
     });
@@ -167,6 +173,13 @@ export function createAvatar(character='male'){
     thigh.scale.set(fit,1,depth);
     shoe.scale.set(1/fit,1,1/depth);
     batch(thigh,(add,box,oval)=>{
+      if(a.pants==='Shorts'){
+        add(loft([[-.44,.068,.074],[-.295,.078,.084]]),skin);
+        oval(skin,0,-.435,0,.069,.072,.074);
+        add(loft([[-.344,.093,.101],[-.14,.094,.105],[.012,.091,.112]]),denim);
+        add(loft([[-.344,.095,.103],[-.317,.095,.103]]),seam);
+        return;
+      }
       add(loft([[-.452,.075,.079],[-.352,.083,.089],[-.14,.091,.105],[.012,.091,.112]]),denim);
       oval(denim,0,-.435,0,.075,.079,.081);
       if(sport)add(new T.BoxGeometry(.008,.339,.022).rotateZ(-side*.05),ivory,side*.088,-.2,0);
@@ -177,18 +190,34 @@ export function createAvatar(character='male'){
       }
     });
     batch(calf,(add,box)=>{
-      const r=wide?.078:sport?.046:.057;
+      if(a.pants==='Shorts'||a.pants==='Turn-ups'){
+        add(loft([[-.42,.05,.054],[-.231,.06,.065]]),a.socks);
+        if(a.pants==='Shorts'){
+          add(loft([[-.273,.054,.061],[-.14,.068,.077,.007],[0,.067,.072]]),skin);
+          for(const y of [-.27,-.25])add(loft([[y,.061,.066],[y+.01,.062,.067]]),a.bottom);
+        }else{
+          add(loft([[-.317,.069,.076],[-.154,.076,.08,.008],[0,.074,.077]]),denim);
+          add(loft([[-.33,.076,.083],[-.266,.078,.084]]),tint(denim,1.55));
+        }
+        return;
+      }
+      const r=wide?.078:sport?.046:a.pants==='Flares'?.095:.057;
       add(loft([[-.409,r,r+.009],[-.357,r,r+.008],[-.154,.076,.08,.008],[0,.074,.077]]),denim);
       add(loft([[-.419,r+.003,r+.012],[sport?-.355:-.389,r+.004,r+.012]]),seam);
       if(sport)box(ivory,side*.075,-.092,0,.007,.174,.022);
     });
     batch(shoe,(add,box)=>{
+      if(['Loafers','Runners','Skate shoes'].includes(a.shoes))return footwear(add,box,a);
       const boot=a.shoes==='Boots',high=a.shoes==='High tops';
       const upper=a.shoeColour;
       add(loft([[-.092,.066,.149,-.056],[-.058,.069,.151,-.056]],.53),boot?0x272427:ivory);
       add(loft([[-.058,.067,.147,-.056],[-.024,.066,.143,-.056],[.028,.066,.084,.002],
         [boot?.135:high?.106:.052,.066,.076,.004]],.65),upper);
-      if(boot||high)add(loft([[.078,.069,.079],[boot?.131:.101,.069,.079]]),boot?tint(upper,.47):ivory);
+      if(boot||high){
+        const rx=(wide?.083:.072)*fit,rz=(wide?.094:.086)*depth;
+        add(loft([[.026,.071,.086],[.072,rx,rz],[boot?.135:.106,rx,rz]]),upper);
+        add(loft([[.078,rx+.003,rz+.003],[boot?.139:.11,rx+.003,rz+.003]]),boot?tint(upper,.47):ivory);
+      }
       if(!boot)for(const s of [-1,1])box(a.top,s*.065,-.018,-.032,.01,.024,.105);
       for(let i=0;i<3;i++)box(boot?0x2b2421:ivory,0,.021-i*.013,-.092-i*.026,.077,.009,.014);
       box(boot?leather:a.top,0,.005,.081,.083,.035,.009);
@@ -280,5 +309,5 @@ export function createAvatar(character='male'){
   function dispose(){
     rig.traverse(part=>part.geometry?.dispose());
   }
-  return {rig,pose,dispose,eyeHeight:1.515*height+.147};
+  return {rig,pose,dispose,eyes,eyeHeight:1.515*height+.147};
 }

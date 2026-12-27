@@ -122,29 +122,33 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
 #studio #shuffle:hover{background:#324b68}
 #studio #shuffle svg{transform:rotate(-16deg);color:var(--accent);width:20px}
 #stage{
-  position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:0;
-  background:radial-gradient(ellipse at 50% 97%,#395d7e 0%,transparent 42%),
-    radial-gradient(ellipse at 50% 45%,#6996b7,#3f6a92 41%,#23446b 72%,#172d4b 100%)
+  display:grid;grid-template-rows:minmax(0,1fr) auto;
+  min-width:0;min-height:0;overflow:hidden;background:#0b182b
 }
-#stage::before,#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
-#stage::before{background:radial-gradient(#d1ecff4a 1px,transparent 1.3px) 0 0 / 10px 10px;mask-image:linear-gradient(115deg,#0008,transparent 38% 67%,#0007)}
-#stage::after{background:linear-gradient(119deg,transparent 17%,#a2cffe0a 17% 26%,transparent 26% 27%,#a2cffe0b 27% 27.5%,transparent 27.5% 78%,#9bd2ff09 78% 85%,transparent 85%),linear-gradient(transparent 71%,#08172c22 82%,#08172c75)}
-#stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#studio #stage canvas:focus-visible{outline-offset:-4px}
-#stage canvas:active{cursor:grabbing}
-.camera-mode,.stage-tools,.zoom,.turn{display:flex;align-items:center}
-.camera-mode,.turn,.zoom{padding:4px;gap:2px;border-radius:10px;background:#0a1930b8;border:1px solid #ffffff28;backdrop-filter:blur(12px)}
-.camera-mode{position:absolute;top:clamp(15px,3vh,32px);left:50%;transform:translateX(-50%);white-space:nowrap}
-#studio .camera-mode button{border-radius:7px;color:#c4d5e4;padding:8px 15px;font-size:14px}
-#studio .camera-mode button[aria-pressed=true]{background:#eff6fc;color:#142940}
-#studio .camera-mode svg{width:18px;height:18px}
-.stage-tools{position:absolute;bottom:clamp(14px,3vh,34px);width:100%;justify-content:center;gap:clamp(9px,1.8vw,30px)}
-.stage-tools span{font-size:14px;color:#ddeaf7;text-shadow:0 1px 3px #0a1930}
-#studio .stage-tools button{height:35px;width:36px;border-radius:7px}
-#studio [data-view="front"] svg{width:29px;height:29px;color:var(--accent)}
+#stage .orbit{min-width:0;min-height:0;touch-action:none;cursor:grab}
+#stage #view{position:static;display:block;pointer-events:none}
+#studio #stage .orbit:focus-visible{outline:2px solid white;outline-offset:-4px}
+#stage .orbit:active{cursor:grabbing}
 #studio input[type=range]{min-width:0;width:100%;cursor:pointer;accent-color:var(--accent);margin:0;height:24px}
-#studio .zoom input{width:clamp(54px,6vw,110px)}
-.wardrobe{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper);min-height:0;min-width:0;box-shadow:-8px 0 32px #0a193028;z-index:1}
+.camera-mode,.stage-tools,.turn{display:flex;align-items:center;justify-content:center}
+.stage-tools{
+  padding:clamp(13px,2.3vh,26px) var(--space);border-top:1px solid var(--edge);
+  gap:clamp(12px,2vw,36px);background:#0e1c30
+}
+.camera-mode{gap:clamp(10px,1.5vw,24px)}
+#studio .camera-mode input{width:clamp(65px,9vw,168px)}
+#studio .camera-mode button{
+  height:clamp(44px,6.4vh,62px);padding:0 14px;color:var(--muted);font-size:15px;
+  border:1px solid transparent;border-radius:8px;white-space:nowrap
+}
+#studio .camera-mode button[aria-pressed=true]{color:var(--accent);background:#ffcd4512;border-color:#ffcf4b70}
+.turn{padding-left:clamp(12px,2vw,36px);border-left:1px solid var(--edge)}
+#studio .turn button{height:38px;width:36px;border-radius:6px;color:#d7e2ef}
+#studio [data-view=front] svg{width:29px;height:29px}
+.wardrobe{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--paper);min-height:0;min-width:0;box-shadow:-8px 0 32px #0a193028;z-index:1}
+#studio-groups:not(:empty){display:flex;gap:3px;background:#0b1729;border:1px solid var(--edge);border-radius:10px;padding:4px;margin:clamp(9px,2vh,20px) var(--space) 0}
+#studio #studio-groups button{flex:1;min-width:0;color:var(--muted);border-radius:6px;font-size:clamp(12px,1.2vw,15px);min-height:clamp(32px,4vh,42px)}
+#studio #studio-groups [aria-pressed=true]{background:#304868;color:#fff}
 #categories{display:flex;border-bottom:1px solid var(--edge);background:#101e32;padding-inline:calc(var(--space) * .48)}
 #studio #categories button{border:0;border-radius:0;flex:1;flex-direction:column;gap:7px;min-width:0;font-size:14px;padding:clamp(12px,1.8vh,22px) 0;color:#abbdd0;position:relative}
 #studio #categories button[aria-selected=true]{color:var(--accent);background:linear-gradient(transparent 18%,#ffcb4315)}
@@ -157,19 +161,27 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
 #settings fieldset+fieldset{margin-top:25px}
 #settings legend{float:left;width:100%;padding:0;display:flex;align-items:center;justify-content:space-between;font-size:19px;margin-bottom:13px}
 #settings output{font-size:14px;letter-spacing:.045em;color:var(--muted)}
-#settings fieldset[data-key=looks] legend{font:normal clamp(29px,3.7vh,44px)/1 Display,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-bottom:6px}
+#settings :is([data-key=looks],[data-key=outfits]) legend{font:normal clamp(29px,3.7vh,44px)/1 Display,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-bottom:6px}
 #settings p{clear:both;font-size:15px;color:var(--muted);margin:0 0 clamp(14px,2.4vh,24px)}
-#settings .hair-note{color:var(--accent)}
+#studio .hair-note{color:var(--accent);font-size:14px;letter-spacing:0;padding:6px 10px;border:1px solid #ffcf4b66;border-radius:7px;background:#ffcf4b0a;margin-left:auto}
+#studio .hair-note[hidden]{display:none}
+#settings .hair-note:not([hidden])+output{display:none}
 .choices{display:flex;gap:9px;flex-wrap:wrap;clear:both}
 #studio .option{font-size:14px;min-height:44px;border:1px solid #3d5068;background-color:#1c2e46;padding:9px 14px;border-radius:8px;flex:auto}
 #studio .option[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background-color:#383932;box-shadow:inset 0 0 0 1px var(--accent)}
 #studio .option:hover{border-color:#a6b6c8}
 .choices.looks,.choices.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.35vh,16px)}
 .choices.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-[data-key=jacket] .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:991px){
+  .choices.looks{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #studio .choices.looks canvas{height:clamp(72px,11.25vh,146px)}
+}
+#settings :is([data-key=jacket],[data-key=pants],[data-key=shoes],[data-key=bag],[data-key=beard],[data-key=glasses]) .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 #studio .tile{position:relative;flex-direction:column;font-size:14px;overflow:hidden;gap:0;padding:0 0 7px;line-height:1.12;border-radius:10px;border:2px solid #2a3b53;background:#243651;min-width:0}
-#studio .tile canvas{display:block;width:100%;min-height:0;height:clamp(68px,min(10vh,7.3vw),120px);margin-bottom:7px;object-fit:contain;background:radial-gradient(ellipse at top,#ffffff4d,transparent 84%),var(--card)}
+#studio .tile canvas{display:block;width:100%;min-height:0;height:clamp(68px,min(10vh,7.3vw),120px);margin-bottom:7px;object-fit:contain;background:radial-gradient(ellipse at 43% 18%,#ffffff66,transparent 75%),linear-gradient(135deg,transparent 52%,#17284227),var(--card)}
 #studio .looks canvas{height:clamp(75px,min(12.65vh,10.6vw),168px)}
+#studio .tile:hover{border-color:#9aacbf}
+#studio .tile[aria-pressed=true]:hover{border-color:var(--accent)}
 #studio .tile[aria-pressed=true]{background:var(--accent);color:#162134;border-color:var(--accent);box-shadow:none}
 #studio .tile svg{display:none;position:absolute;right:6px;top:6px;background:var(--accent);border-radius:50%;color:#0d1c2e;stroke-width:3;padding:3px;width:21px;height:21px}
 #studio .tile[aria-pressed=true] svg{display:block}
@@ -189,23 +201,41 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
 #studio #save-look{flex:1;background:var(--accent);color:#112139;letter-spacing:.09em;text-transform:uppercase}
 #studio #save-look:hover{background:#ffe08a}
 #studio #save-look svg{stroke-width:2.6}
+@media(max-width:1120px){
+  #studio .camera-mode button{font-size:14px;padding:0 9px;gap:5px}
+  #studio .turn button{width:29px}
+  .turn{padding-left:10px}
+  .stage-tools{gap:10px;padding-inline:9px}
+  .camera-mode{gap:8px}
+}
+@media(max-width:900px){
+  #studio .camera-mode button{font-size:13px}
+  #studio .camera-mode button svg{display:none}
+  #studio .camera-mode input{width:clamp(42px,11vw,95px)}
+}
+@media(max-width:760px) and (orientation:portrait),(max-height:650px){
+  #studio .stage-tools{padding:6px 4px}
+  #studio .camera-mode button,#studio .turn button{height:34px}
+}
+@media(max-width:660px) and (orientation:landscape),(max-width:355px){
+  #studio .camera-mode button{font-size:0;gap:0;padding:0 5px}
+  #studio .camera-mode button svg{display:block}
+  #studio .camera-mode input{width:46px}
+  #studio .turn button{width:26px}
+  .turn{padding-left:3px}
+  .stage-tools,.camera-mode{gap:4px}
+}
 @media(max-width:990px){
   #studio{grid-template-columns:1fr 44%;--space:18px}
   #studio .tile{font-size:13px}
   #studio #categories button{font-size:12px}
-  .stage-tools span{display:none}
 }
 @media(max-width:760px) and (orientation:portrait){
-  #studio{grid-template-columns:1fr;grid-template-rows:58px 38dvh minmax(0,1fr);--space:16px}
+  #studio{grid-template-columns:1fr;grid-template-rows:58px 42dvh minmax(0,1fr);--space:16px}
   #studio-title{font-size:clamp(20px,5.9vw,31px)}
   .studio-top{gap:7px}
   #studio .studio-top button{height:34px;width:31px}
   #studio #shuffle{width:34px;padding:0;font-size:0;gap:0}
-  #studio .camera-mode{left:10px;top:10px;transform:none;flex-direction:column}
-  #studio .camera-mode button{padding:7px;font-size:0;gap:0}
-  .stage-tools{justify-content:space-between;padding:0 10px;bottom:10px}
-  #studio .stage-tools button{width:27px;height:28px}
-  #studio .zoom input{width:40px}
   #studio #categories button{padding:9px 0;gap:3px;font-size:12px}
   #studio #categories svg{height:20px}
   #settings{padding-block:16px}
@@ -226,41 +256,27 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
   #studio #categories svg{height:19px}
   .commit{padding-block:8px}
   #studio .commit button{height:39px;font-size:13px}
-  .camera-mode{top:6px;padding:2px}
-  #studio .camera-mode button{padding:5px 10px;font-size:12px}
-  .stage-tools{bottom:7px}
-  #studio .stage-tools button{height:28px;width:30px}
   #settings{padding-block:14px}
 }
 @media(max-width:760px) and (orientation:portrait) and (max-height:650px){
   #studio{grid-template-rows:48px 33dvh minmax(0,1fr)}
   #studio-title{font-size:18px}
-  #studio .camera-mode button{font-size:0;padding:4px}
-  .zoom input{display:none}
 }
 @media(max-width:660px) and (orientation:landscape){
   #studio{grid-template-columns:43% 57%;--space:10px}
-  #studio .stage-tools input{display:none}
   #studio .tile{font-size:12px}
   #studio .commit{gap:4px}
 }
 @media(prefers-reduced-motion:reduce){#studio *{transition:none!important}}
 #studio .tile[aria-pressed=true]:hover{background-color:var(--accent)}
-#studio .camera-mode button[aria-pressed=true]:hover{background-color:#eff6fc}
 #studio .palette button:focus-visible,#studio .custom-colour:focus-within{outline:3px solid white;outline-offset:3px}
-#studio [data-key=headwear] .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-height:780px) and (min-width:1000px){
   #studio .looks canvas{height:11.9vh}
   #settings{padding-block:19px}
 }
-@media(max-height:500px) and (orientation:landscape){
-  .camera-mode{left:7px;top:7px;transform:none;flex-direction:column}
-  #studio .camera-mode button{padding:5px;gap:0;font-size:0}
-  .stage-tools{padding-inline:9px;justify-content:space-between}
-  .stage-tools span{display:none}
-}
 @media(max-width:530px){
   #studio [data-key=headwear] .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #studio [data-key=hair] .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .characters label{font-size:13px}
   .characters canvas{width:27px}
   .characters input{width:12px;height:12px}

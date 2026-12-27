@@ -9,15 +9,21 @@ function studio(){
   return scene;
 }
 
-// Use the same geometry and lighting in the picker, the look tiles and the editor.
+// The picker and option tiles share the same portrait lighting.
 export function portrait(renderer,canvas,style,background=null,framing='head'){
   const avatar=createAvatar(style),scene=studio();
   if(background)scene.background=new T.Color(background);
   scene.add(avatar.rig);
-  const torso=framing==='torso',h=avatar.eyeHeight*(torso?.78:1);
-  const r=torso?.48:.284;
+  const scale=avatar.rig.scale.y;
+  const [h,r,x,z]=({
+    full:[.93*scale,1.06*scale,.4,-1.8],
+    torso:[1.21*scale,.45*Math.max(1,scale,style.build/121),.48,-1.8],
+    legs:[.48*scale,.54*scale,.85,-1.8],
+    feet:[.125*scale,.27,1.45,-1.25],
+    back:[1.21*scale,.47*Math.max(1,scale),-.83,1.8]
+  })[framing]||[avatar.eyeHeight,.30,.59,-1.8];
   const camera=new T.OrthographicCamera(-r,r,r,-r,.01,5);
-  camera.position.set(.59,h+.09,-1.8);
+  camera.position.set(x,h+(framing==='feet'?.53:.09),z);
   camera.lookAt(0,h,0);
   const previous=renderer.getViewport(new T.Vector4());
   const size=Math.min(164,previous.z,previous.w);
@@ -30,27 +36,17 @@ export function portrait(renderer,canvas,style,background=null,framing='head'){
   avatar.dispose();
 }
 
-export function createPreview(stage){
-  const canvas=stage.querySelector('canvas'),zoom=stage.querySelector('input');
-  // One small independent context keeps the campus framebuffer and shadow maps intact.
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
-  const scene=studio(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,20);
-  const spin=new T.Group();
-  scene.add(spin);
-  const c=document.createElement('canvas');c.width=c.height=128;
-  const g=c.getContext('2d'),gradient=g.createRadialGradient(64,64,0,64,64,64);
-  gradient.addColorStop(0,'#071122bf');gradient.addColorStop(.52,'#07112250');gradient.addColorStop(1,'#07112200');
-  g.fillStyle=gradient;g.fillRect(0,0,128,128);
-  const shade=new T.Mesh(new T.PlaneGeometry(1.32,.74).rotateX(-Math.PI/2),
-    new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));
-  shade.position.z=.016;
-  scene.add(shade);
-  const ringMat=new T.MeshBasicMaterial({color:0xace0ff,transparent:true,opacity:.54,side:T.DoubleSide});
-  for(const radius of [.68,.708]){
-    const ring=new T.Mesh(new T.RingGeometry(radius,radius+(radius<.7?.004:.0018),100).rotateX(-Math.PI/2),ringMat);
-    scene.add(ring);
-  }
-  let avatar,style,pending,angle=.22,frame=0,dirty=false,showBag=false;
+export function createPreview(stage,quadrangleView){
+  const host=stage.querySelector('.orbit'),zoom=stage.querySelector('input');
+  const world=quadrangleView(host),camera=new T.PerspectiveCamera(60,1,.06,9000);
+  const {anchor}=world;
+  const eyes=new T.Vector3();
+  // Thumbnail draws must never clear the live campus canvas.
+  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
+  renderer.setSize(164,164,false);
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let avatar,style,pending,angle=0,frame=0,dirty=false;
+  let progress=0,transition=null;
   const pointers=new Map();
   function request(){
     if(!frame&&pending)frame=requestAnimationFrame(render);
@@ -58,64 +54,81 @@ export function createPreview(stage){
   function render(){
     frame=0;
     if(!pending)return;
-    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const w=host.clientWidth,h=host.clientHeight;
     if(!w||!h)return;
     // A colour picker or slider can send several updates within a single frame.
-    if(pending!==style){
-      if(avatar){spin.remove(avatar.rig);avatar.dispose()}
+    const changed=pending!==style;
+    if(changed){
+      if(avatar){anchor.remove(avatar.rig);avatar.dispose()}
       style=pending;
-      avatar=createAvatar(style);spin.add(avatar.rig);
+      avatar=createAvatar(style);anchor.add(avatar.rig);
+      avatar.eyes.getWorldPosition(eyes);
+      avatar.rig.traverse(part=>{
+        if(part.isMesh){part.castShadow=true;part.receiveShadow=true}
+      });
     }
-    if(dirty){
-      renderer.setPixelRatio(Math.min(2,devicePixelRatio,1800/Math.max(w,h)));
-      renderer.setSize(w,h,false);dirty=false;
+    if(dirty){world.resize(w,h);dirty=false}
+    if(transition){
+      const elapsed=Math.min(1,(performance.now()-transition.start)/230);
+      progress=T.MathUtils.lerp(transition.from,zoom.valueAsNumber/100,elapsed*elapsed*(3-2*elapsed));
+      if(elapsed<1)request();
+      else transition=null;
     }
-    const aspect=w/h,t=Number(zoom.value)/100;
-    // Zoom in towards the eyes while keeping the crown inside the frame.
-    const compact=h<500&&w>=h;
-    const buffer=compact?Math.min(.24,60/h):.105;
-    const body=Math.max(1.255,(avatar.eyeHeight+.27)/(2-4*buffer),.57/aspect);
-    const half=T.MathUtils.lerp(body,Math.max(compact?.403:.34,.26/aspect),t);
-    const focus=T.MathUtils.lerp(Math.max(.974,(avatar.eyeHeight+.27)*.5),avatar.eyeHeight-.016,t);
-    camera.left=-half*aspect;camera.right=half*aspect;
-    camera.top=half;camera.bottom=-half;
-    camera.position.set(0,focus+1.18-.91*t,-6.4);
-    camera.lookAt(0,focus,0);camera.updateProjectionMatrix();
-    spin.rotation.y=angle;
+    // Keep the lens level with the pupils throughout the zoom. Shift the
+    // frame down to include the shoes without looking up at the face.
+    const aspect=w/h,t=progress,focus=eyes.y-anchor.position.y;
+    const centre=(focus+.16)*.5;
+    const body=Math.max((centre+.04)*1.31,.57/aspect);
+    const close=Math.max(.305,.268/aspect);
+    const half=T.MathUtils.lerp(body,close,t);
+    const frameCentre=T.MathUtils.lerp(centre,focus,t);
+    const bearing=anchor.rotation.y-angle;
+    const distance=T.MathUtils.lerp(3.45,1.7,t);
+    camera.fov=T.MathUtils.radToDeg(2*Math.atan(half/distance));
+    camera.position.set(-Math.sin(bearing)*distance,focus,-Math.cos(bearing)*distance).add(anchor.position);
+    camera.rotation.set(0,Math.PI+bearing,0);
+    camera.setViewOffset(w,h,0,h*(focus-frameCentre)/(2*half),w,h);
     const degrees=T.MathUtils.euclideanModulo(Math.round(T.MathUtils.radToDeg(angle)),360);
-    canvas.setAttribute('aria-description',`Rotation ${degrees} degrees. Zoom ${Math.round(t*100)}%.`);
-    renderer.render(scene,camera);
+    if(!transition)host.setAttribute('aria-description',`Rotation ${degrees} degrees. Zoom ${Math.round(t*100)}%. Focus ${focus.toFixed(2)} metres above ground.`);
+    world.render(camera,changed,distance,t);
+    if(!transition)host.removeAttribute("aria-busy");
   }
   function clear(){
-    style=pending=null;
-    if(avatar){spin.remove(avatar.rig);avatar.dispose();avatar=null}
+    world.close();
+    style=pending=transition=null;
+    if(avatar){anchor.remove(avatar.rig);avatar.dispose();avatar=null}
     cancelAnimationFrame(frame);frame=0;pointers.clear();
   }
   function update(next){
     pending=next;request();
   }
-  function adjust(value){
+  function adjust(value,animate=false){
+    angle=0;
     zoom.value=String(value);
-    stage.querySelector('[data-view="out"]').disabled=zoom.valueAsNumber===0;
-    stage.querySelector('[data-view="in"]').disabled=zoom.valueAsNumber===100;
+    const target=zoom.valueAsNumber;
+    host.setAttribute('aria-busy','true');
+    transition=animate&&!reducedMotion.matches&&target!==progress*100
+      ?{from:progress,start:performance.now()}:null;
+    if(!transition)progress=target/100;
     for(const el of stage.querySelectorAll('[aria-pressed]'))
-      el.setAttribute('aria-pressed',String(zoom.valueAsNumber===(el.dataset.view==='face'?100:0)));
+      el.setAttribute('aria-pressed',String(target===(el.dataset.view==='face'?100:0)));
     request();
   }
   function action(key){
     if(key==='left'||key==='right')angle+=(key==='left'?-1:1)*Math.PI/6;
-    if(key==='front'){angle=0;showBag=false}
-    if(key==='full'||key==='face')adjust(key==='face'?100:0);
+    if(key==='front')angle=0;
+    if(key==='full'||key==='face')adjust(key==='face'?100:0,true);
     if(key==='in'||key==='out')adjust(zoom.valueAsNumber+(key==='in'?10:-10));
     request();
   }
   for(const b of stage.querySelectorAll('[data-view]'))b.onclick=()=>action(b.dataset.view);
   zoom.oninput=()=>adjust(zoom.valueAsNumber);
-  canvas.onwheel=e=>{
+  host.onwheel=e=>{
+    if(!e.deltaY)return;
     e.preventDefault();
     adjust(zoom.valueAsNumber-e.deltaY*(e.deltaMode?3:e.ctrlKey?1:.135));
   };
-  canvas.onkeydown=e=>{
+  host.onkeydown=e=>{
     const key={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'in',ArrowDown:'out',Home:'front','+':'in','-':'out'}[e.key];
     if(key){e.preventDefault();action(key)}
   };
@@ -123,32 +136,30 @@ export function createPreview(stage){
     const [a,b]=pointers.values();
     return Math.hypot(b.x-a.x,b.y-a.y);
   };
-  canvas.onpointerdown=e=>{
+  host.onpointerdown=e=>{
     if(e.button!==0)return;
-    canvas.setPointerCapture(e.pointerId);
+    host.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,e);
   };
-  canvas.onpointermove=e=>{
+  host.onpointermove=e=>{
     const last=pointers.get(e.pointerId);
     if(!last)return;
     const before=pointers.size===2?span():0;
     pointers.set(e.pointerId,e);
     if(before)adjust(zoom.valueAsNumber+(span()-before)*.42);
-    else angle+=(e.clientX-last.clientX)*Math.PI*2/Math.max(245,canvas.clientWidth*.78);
-    request();
+    else if(pointers.size===1&&e.clientX!==last.clientX){
+      angle+=(e.clientX-last.clientX)*Math.PI*2/Math.max(245,host.clientWidth*.78);
+      request();
+    }
   };
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
+  host.onpointerup=host.onpointercancel=host.onlostpointercapture=e=>pointers.delete(e.pointerId);
   const resize=()=>{dirty=true;request()};
-  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(resize).observe(host);
   return {renderer,update,clear,
-    focus(t,back=false){
-      if(back)angle=Math.PI+.28;
-      else if(showBag)angle=.22;
-      showBag=back;
-      adjust(t);
-    },
+    focus(value){adjust(value,true)},
     start(style){
-      angle=.22;dirty=true;showBag=false;update(style);adjust(0);
+      world.open();
+      dirty=true;update(style);adjust(0);
       cancelAnimationFrame(frame);render();
     }};
 }
