@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {inside,toPts} from '../src/geom.js';
 import {paddingtonPlan,villageIds,collegeId,hotelId,heights,garage,smith,plazaSteps,
-  villageFloor,collegePlan,hotelPlan,villageTrees} from '../src/landmarks/paddington-plan.js';
+  villageFloor,onNmrLawn,collegePlan,hotelPlan,villageTrees} from '../src/landmarks/paddington-plan.js';
 
 const source=JSON.parse(readFileSync('data/liverpool.json','utf8'));
 const data=paddingtonPlan(source);
@@ -40,8 +40,18 @@ test('all three plaza staircases match the treads and end at pavement level',()=
   for(const [x,z,a,w,n] of plazaSteps){
     const height=(v,u=0)=>villageFloor(x+Math.sin(a)*v+Math.cos(a)*u,z+Math.cos(a)*v-Math.sin(a)*u);
     assert.equal(height(-1.3),.153*n);
+    const grade=(X,Z)=>.12+.01*(Z-z)+.02*(X-x);
+    for(let j=0;j<n;j++){
+      const v=-.78+.331*j,X=x+Math.sin(a)*v,Z=z+Math.cos(a)*v;
+      assert.ok(Math.abs(villageFloor(X,Z,grade)-grade(X,Z)-.153*(n-j))<1e-8);
+    }
     for(let j=0;j<n;j++)assert.equal(height(-.78+.331*j),.153*(n-j));
     assert.equal(height(-.78+.331*n),undefined);
     assert.equal(height(0,w/2+.01),undefined);
   }
+});
+
+test('The Grove Street diagonal walk stays clear of automatic tree placement',()=>{
+  assert.ok(onNmrLawn(341.76,-3.93));
+  assert.ok(!onNmrLawn(357.45,-95.88));
 });

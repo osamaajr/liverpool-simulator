@@ -1,5 +1,5 @@
 import {line} from './exterior.js';
-import {toPts} from '../geom.js';
+import {inside,toPts} from '../geom.js';
 
 // Metres in the campus projection. The building outlines run clockwise
 // in plan. The road approach and the station on the bend share one datum.
@@ -22,6 +22,9 @@ export const northLawn=[[310,19.96],[316,-3.3],[336,-39.3],[340.8,-87],[360.35,-
   [353.25,-39],[350.38,-7.26],[347.96,15.84],[346.29,18.7],[343.49,19.97]];
 export const refuge=[[359.04,40.59],[360.98,40.63],[360.3,52.7],[359.49,54.18],[358.62,52.8]];
 export const inVillage=(x,z)=>x>346&&x<535&&z> -92&&z<178&&(z<147||x>398);
+// Exclude automatic trees from the NMR lawn, extending west of Grove
+// Street. The adjoining streets retain their lights and benches.
+export const onNmrLawn=(x,z)=>x>310&&x<361&&z> -88&&z<20&&inside([northLawn],x,z);
 export const smithBays=[8.95,18.6,24.35,30.11,40.35,46.26,55.91];
 export const groveX=z=>z<27?361.05-(z-27)*.071:361.05-(z-27)*.062;
 
@@ -84,12 +87,13 @@ export const villageTrees=[
 ];
 
 export const plazaSteps=[[441.13,9.05,-1.219,8.84,6],[453.84,46.2,-.402,8.76,3],[486.52,59.71,-.403,6.51,3]];
-export function villageFloor(x,z){
+export function villageFloor(x,z,heightAt){
   if(x<435||x>493||z<2||z>65)return;
   for(const [X,Z,a,w,n] of plazaSteps){
     const dx=x-X,dz=z-Z,c=Math.cos(a),s=Math.sin(a);
     const u=c*dx-s*dz,v=s*dx+c*dz;
     if(Math.abs(u)>w/2||v< -2.04||v>n*.331-.9455)continue;
-    return .153*(n-Math.max(0,Math.floor((v+.9455)/.331)));
+    // The mesh follows the local slope. Each riser starts at the paved grade.
+    return (heightAt?.(x,z)??0)+.153*(n-Math.max(0,Math.floor((v+.9455)/.331)));
   }
 }
