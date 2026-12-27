@@ -1,8 +1,14 @@
+import {checkGreatNewton} from './newton-browser.js';
+import {checkEngineeringHill} from './engineering-hill-browser.js';
+import {checkEngineering} from './dif-browser.js';
 import {checkBrownlow} from './brownlow-browser.js';
 import {rampApproach,rampStop} from '../src/landmarks/library-entry.js';
 import {plazaApproach} from '../src/landmarks/library-plaza.js';
 import {checkOxford} from './oxford-browser.js';
+import {checkMulberry} from './mulberry-browser.js';
+import {checkDentistry} from './dentistry-browser.js';
 import {checkPembroke} from './pembroke-browser.js';
+import {checkDerby} from './west-derby-browser.js';
 import {checkDover} from './dover-browser.js';
 import {checkAshtonStreet} from './ashton-road-browser.js';
 import {checkQuadrangle} from './quad-browser.js';
@@ -17,8 +23,8 @@ import {track} from '../src/landmarks/chatham-track.js';
 import {approach as cathedralApproach} from '../src/landmarks/pleasant-steps.js';
 import {arcade} from '../src/landmarks/alsop-arcade.js';
 import {hill} from '../src/landmarks/brownlow-east.js';
-import {kerb,hillEnd,gates,crownPoint} from '../src/landmarks/crown-plan.js';
-import {lab,lifeDoor,bioDoor} from '../src/landmarks/life-plan.js';
+import {kerb,hillEnd,crownPoint} from '../src/landmarks/crown-plan.js';
+import {lab,lifeDoor,bioDoor,rossDoor,duncanDoor} from '../src/landmarks/life-plan.js';
 import {checkMyrtle} from './myrtle-browser.js';
 import {checkSouthWalk} from './south-browser.js';
 import {checkBeach} from './beach-browser.js';
@@ -221,10 +227,16 @@ try {
   await checkQuadrangle(page,openAtlas,checkLocation,checkWalk);
   await checkSports(page,openAtlas,checkLocation,checkWalk);
   await checkOxford(page,openAtlas,checkLocation,checkWalk);
+  await checkGreatNewton(page,openAtlas,checkLocation,checkWalk);
+  await checkEngineeringHill(page,openAtlas,checkLocation,checkWalk);
+  await checkEngineering(page,openAtlas,checkLocation,checkWalk);
   await checkDover(page,openAtlas,checkLocation,checkWalk);
   await checkBrownlow(page,openAtlas,checkLocation,checkWalk);
   await checkAshtonStreet(page,openAtlas,checkLocation,checkWalk);
+  await checkMulberry(page,openAtlas,checkLocation,checkWalk);
+  await checkDentistry(page,openAtlas,checkLocation,checkWalk);
   await checkPembroke(page,openAtlas,checkLocation,checkWalk);
+  await checkDerby(page,checkWalk,checkLocation,openAtlas);
   await openAtlas();
   await page.fill('#search','Barbara Hepworth');
   await page.keyboard.press('Enter');
@@ -328,7 +340,7 @@ try {
     await checkLocation(x,z,.07);
   }
   for(const name of ['Brownlow Hill · Peach Street','Alsop Arcade','Crown Place','Subway · Crown Place','Caffè Nero','Crown Place · Reception',
-    'Life Sciences','Biosciences Building','Crown Street']){
+    'Life Sciences','Biosciences Building','Crown Street','Ronald Ross Building','William Henry Duncan Building']){
     const [,x,z]=[...stops,...more].find(([label])=>label===name);
     await openAtlas();
     await page.fill('#search',name==='Alsop Arcade'?'Oven Door Bakery':name);
@@ -402,26 +414,36 @@ try {
   }
   await checkWalk('Garden gate',reception,[[terrace.gate,7.36],[terrace.gate,10.18]]);
   const world={xy:(x,z)=>[x,z]};
-  const crownStations=[-14,-7,0,6,14,22,29,35,40,44,48,52,56,60,64,69,74,80,87,94,100,105,110,114,118,121,124,hillEnd];
+  const crownStations=[-100,-88,-70,-54,-45,-37,-20,-14,-7,0,6,14,22,29,35,40,44,48,52,56,60,64,69,74,80,87,94,100,105,110,114,118,121,124,hillEnd];
   for(const side of [-1,1]){
     const footway=crownStations.map(s=>kerb(s,side,1.36));
     await checkWalk('Crown Street pavement '+side,world,footway);
     await checkWalk('Crown Street return '+side,world,footway.slice().reverse());
   }
   await checkWalk('Crown Street to Brownlow Hill',world,crownStations.map(s=>crownPoint(s)));
-  const southGate=line(gates[1].at,gates[1].to);
   for(const [name,route] of [
-    ['South gate, theatre side',[[-4,4.04],[-1,3.97],[.25,3.79],[.69,3.5],[1.9,1.78],[5,0],[11,-1.5],[16,-.2]]],
-    ['South gate, street side',[[-2,-4.24],[1.4,-4.22],[4,-2.7],[10,-1.96],[16,-.2]]]
+    ['Duncan side of the entrance',[[4,2.3],[4,6.27],[6.4,8.39],[8,10.49],[13,12.08],[16,13.1]]],
+    ['Theatre side of the entrance',[[29,2.34],[28,6.07],[26,8.71],[24,10.65],[20,11.96],[16,13.1]]]
   ]){
-    await checkWalk(name,southGate,route);
-    await checkWalk(name+' return',southGate,route.slice().reverse());
+    const path=route.map(([s,d])=>kerb(s,1,d));
+    await checkWalk(name,world,path);
+    await checkWalk(name+' return',world,path.slice().reverse());
   }
   await checkWalk('West car park drive',world,[[204,-48.2],[213,-49.12],[221,-50.44],[225,-52]]);
   await checkWalk('Life Sciences loading drive',world,[kerb(108,1,1.24),[279.77,-9.1],[314.32,-5.81],[317,-26.25]]);
   await checkWalk('Life Sciences card door',lifeDoor,[[-1.36,8],[-1.36,.8],[-1.36,8]]);
+  await checkWalk('North theatre overhang',lab,[[-20,-9.93],[-10,-9.93]]);
+  await checkWalk('South theatre overhang',lab,[[-16,15.93],[-7,16.6]]);
   await checkWalk('Laboratory footpath',lab,[[3,-1.9],[49,-1.9]]);
-  const fromCrown=[[212,-80.7],[220,-78.3],[236,-76],[247,-74],lifeDoor.xy(0,12.95),lifeDoor.xy(0,1.01)];
+  const researchWalk=[[229.8,-78],[231,-95],[232,-104],[233,-115],[233.73,-125],[230,-132]];
+  for(const [name,points] of [
+    ['Crown Street to Ronald Ross',[...researchWalk,rossDoor.xy(0,1.96)]],
+    ['Crown Street to William Henry Duncan',[...researchWalk,[225,-139],duncanDoor.xy(0,7),duncanDoor.xy(0,1.96)]]
+  ]){
+    await checkWalk(name,world,points);
+    await checkWalk(name+' return',world,points.slice().reverse());
+  }
+  const fromCrown=[[16.83,2.71],[16.83,5],[16.83,10],[19,12.66]].map(([s,d])=>kerb(s,1,d)).concat([[236,-76],[247,-74],lifeDoor.xy(0,12.95),lifeDoor.xy(0,1.01)]);
   const betweenLabs=[lifeDoor.xy(0,.85),lifeDoor.xy(0,13.92),[277,-71.9],[294,-69.5],bioDoor.xy(0,9.25),bioDoor.xy(0,1.85)];
   for(const [name,path] of [['Crown Street to Life Sciences',fromCrown],['Life Sciences to Biosciences',betweenLabs]]){
     await checkWalk(name,world,path);
@@ -449,8 +471,8 @@ try {
     await checkLocation(x,z,.05);
   }
   for(const [name,points] of [
-    ['Dover reception',[[-209.73,-176.94],[-209.16,-177.02]]],
-    ['Great Newton pavement',[[-209.73,-176.94],[-203.15,-122.5],[-199.27,-98.44],[-198.16,-97.39],[-196.12,-97.18],[-186.87,-98.04]]],
+    ['Dover reception',[[-209.14,-172.85],[-208.63,-172.93]]],
+    ['Great Newton pavement',[[-209.14,-172.85],[-202.91,-122.5],[-199.27,-98.44],[-198.16,-97.39],[-196.12,-97.18],[-186.87,-98.04]]],
     ['Pembroke corner',[[-202.8,-92.3],[-186.2,-94.3],[-180.1,-99.6],[-177.1,-132]]],
     ['Veterinary lane',[[-180.1,-99.6],[-178.7,-89.4],[-177,-76.5],[-171.85,-40.7],[-171.17,-33.5]]],
     ['Laboratory walk',[[-181.63,-99.63],[-176.8,-100.15],[-168.39,-98.61],[-161.57,-100.86],[-155.34,-100.14],[-150.83,-97.1],[-110.9,-93.4]]]

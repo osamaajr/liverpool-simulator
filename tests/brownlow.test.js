@@ -6,7 +6,10 @@ import {exterior} from '../src/landmarks/exterior.js';
 import {bridgeInset} from '../src/landmarks/victoria.js';
 import {victoriaGround,victoriaPiers} from '../src/landmarks/gallery.js';
 import {mechanical,activeLab} from '../src/landmarks/active-lab.js';
-import {hillFront,labPlan,walkerPlan,toStreet,tower,boards,boardHeight,cases,
+import {engineeringRoofs} from '../src/landmarks/engineering-roofs.js';
+import {parkingAreas} from '../src/parking.js';
+import {hillFront,labPlan,walkerPlan,toStreet,tower,boards,boardHeight,cases,westBays,
+  westCars,westGround,hillPosition,loadingBay,
   sections,busStops,linkStart,shelterWidth,kerbAt,lampSites} from '../src/landmarks/brownlow-plan.js';
 
 const [X,Z]=hillFront.xy(0,0),c=Math.cos(hillFront.angle),s=Math.sin(hillFront.angle);
@@ -63,4 +66,50 @@ test('Brownlow Hill shelters sit inside their own bays, clear of traffic and the
     assert.ok((kerbAt(x,side)-z)*side>.92);
   }
   for(const [x,z,side] of lampSites)assert.ok((kerbAt(x,side)-z)*side>.22);
+});
+
+test('The west court rows stay within the wall and leave the entrance and shutter clear',()=>{
+  assert.deepEqual(westBays.map(b=>b.cars.length),[9,7,5,5]);
+  assert.equal(westCars.length,21);
+  for(const [x,z,a,i] of westCars){
+    const half=i%3===0?1.95:2.215;
+    for(const u of [-half,half])for(const v of [-.91,.91]){
+      const X=x+u*Math.cos(a)+v*Math.sin(a),Z=z+v*Math.cos(a)-u*Math.sin(a);
+      assert.ok(inside([westGround],X,Z),'car beyond wall '+[X,Z]);
+      assert.ok(!(X> -8&&X< -3&&Z< -11),'gate aisle');
+      assert.ok(!(X> -12.9&&Z> -10.47-.023*(X+12.89)&&Z< -7.36-.023*(X+12.89)),'hatching');
+      assert.ok(!(X> -7.68&&Z> -7.51),'lightwell');
+    }
+    const [u,v]=hillPosition(...hillFront.xy(x,z));
+    assert.ok(Math.hypot(u-x,v-z)<1e-6);
+  }
+  const plans=parkingAreas.filter(area=>inside(area.rings.map(toPts),...hillFront.xy(-16,-15)));
+  assert.equal(plans.length,1);
+  assert.deepEqual(plans[0].rings[0],toStreet(westGround));
+});
+
+test('The two types of façade glass are paired and the roof covering stops at the plant well',()=>{
+  const mat=Object.fromEntries(['paint','frit','mirror','glazing','gravel','slates','walkerBrick'].map(k=>[k,new T.MeshBasicMaterial()]));
+  const m=exterior(T,{grid:{add(){}}},mat);
+  activeLab(m,mat);
+  m.finish('glass');
+  const meshFor=material=>m.root.children.find(o=>o.material===material);
+  const panel=new T.BoxGeometry();
+  for(const material of [mat.frit,mat.mirror]){
+    const geo=meshFor(material).geometry;
+    assert.equal(geo.index.count/panel.index.count,413);
+  }
+  engineeringRoofs(T,m,mat);
+  const down=new T.Vector3(0,-1,0);
+  const cover=(x,z)=>new T.Raycaster(new T.Vector3(x,35,z),down).intersectObject(meshFor(mat.gravel));
+  for(const [x,z] of [[4,-22],[21,-1],[26,-2],[41,-16],[45,-2],[52,-22],[58,-22],[62,-1],[75,-9],[109,-2]]){
+    assert.ok(cover(x,z).length,'missing roof surface at '+[x,z]);
+  }
+  assert.equal(cover(43,-10).length,0);
+});
+
+test('The loading recess fits between the crypt stop and the end of the taper',()=>{
+  const [a,b]=loadingBay;
+  assert.ok(a>busStops[1].to&&b<busStops[0].from);
+  for(let u=a;u<=b;u+=.25)assert.ok(kerbAt(u,-1)-2.19-kerbAt(u,1)>6.5);
 });

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inside,toPts,area,closest} from '../src/geom.js';
 import {stops,more} from '../src/map.js';
-import {lab,lifeDoor,bioDoor,lifeLevel,landing,lifeRings,lightwell,
-  northHall,southHall,crownTrees,courtCars,courtBays,court} from '../src/landmarks/life-plan.js';
+import {lab,lifeDoor,bioDoor,duncanDoor,rossDoor,formA,rossBays,gateSetts,innerDrive,entranceLane,lifeLevel,landing,lifeRings,lightwell,
+  northHall,southHall,lifeVolumes,crownTrees,courtCars,courtBays,court} from '../src/landmarks/life-plan.js';
 
 const rings=lifeRings.map(toPts);
 test('Car Park 18 paving stays outside the Crown Street kerb through the bend',()=>{
@@ -30,8 +30,9 @@ test('The two Crown Street theatres and lower wing leave the lightwell open',()=
     assert.ok(inside(rings,...lab.xy(x,z)));
 });
 
-test('Both directory stops face their own entrance across car park 18',()=>{
-  for(const [name,frame] of [['Life Sciences',lifeDoor],['Biosciences Building',bioDoor]]){
+test('All four directory stops face their entrance across Car Park 18',()=>{
+  for(const [name,frame] of [['Life Sciences',lifeDoor],['Biosciences Building',bioDoor],
+      ['William Henry Duncan Building',duncanDoor],['Ronald Ross Building',rossDoor]]){
     const [a,b]=frame.xy(0,0);
     const [,x,z,yaw]=[...stops,...more].find(([n])=>n===name);
     const d=Math.hypot(x-a,z-b);
@@ -62,4 +63,56 @@ test('Cars and trunks leave the full length of the laboratory footpath clear',()
     for(const [a,b] of crownTrees)assert.ok(Math.hypot(a-X,b-Z)>1);
     for(const [a,b] of courtCars)assert.ok(Math.hypot(a-X,b-Z)>3);
   }
+});
+
+test('Research entrances and the walk past Form A stay on the continuous paved court',()=>{
+  for(const door of [rossDoor,duncanDoor]){
+    for(let i=1;i<=9;i++)assert.ok(inside([court],...door.xy(0,i)));
+  }
+  for(const [x,z] of [formA,[231,-99],[232,-113],[229,-125],[233,-125],[230,-132],[224,-147]]){
+    assert.ok(inside([court],x,z));
+    for(const [a,b] of [...courtCars,...crownTrees])assert.ok(Math.hypot(a-x,b-z)>2.5);
+  }
+});
+test('The Ross row faces across its bays and the Duncan terrace stays clear',()=>{
+  for(const [x,z] of courtCars)assert.ok(x<212||x>230||z< -105||z> -87);
+  const frame=rossBays,n=7,step=2.68,v=2.52,count=5;
+  {
+    let used=0;
+    for(let i=0;i<n;i++){
+      const [x,z]=frame.xy((i+.5)*step,v);
+      const at=courtCars.filter(([a,b])=>Math.hypot(a-x,b-z)<1);
+      assert.ok(at.length<=1);
+      for(const [a,b,yaw] of at){
+        assert.ok(Math.hypot(a-x,b-z)<.01);
+        assert.ok(Math.abs(Math.cos(frame.angle-yaw))<.001);
+        used++;
+      }
+      for(const u of [-1.24,1.24])for(const d of [-2.4,2.4])
+        assert.ok(inside([court],...frame.xy((i+.5)*step+u,v+d)));
+    }
+    assert.equal(used,count);
+  }
+});
+
+test('Granite and warm paving partition the original entrance without overlapping',()=>{
+  assert.equal(gateSetts.filter(p=>innerDrive.includes(p)).length,2);
+  const surface=r=>Math.abs(area(r));
+  assert.ok(Math.abs(surface(entranceLane)-surface(gateSetts)-surface(innerDrive))<1e-6);
+  for(let x=229;x<250;x+=.25)for(let z=-85;z< -69;z+=.33){
+    const occupied=Number(inside([gateSetts],x,z))+Number(inside([innerDrive],x,z));
+    assert.equal(occupied,Number(inside([entranceLane],x,z)));
+  }
+});
+
+test('Walking under the lecture theatres and rear wing follows the recessed brickwork',()=>{
+  const occupied=(x,z,y)=>lifeVolumes.some(({rings,h,minHeight=0})=>
+    y>=minHeight&&y<h&&inside(rings.map(toPts),...lab.xy(x,z)));
+  for(const [x,z] of [[-16,-9.95],[-11,16.2],[11,40.41]]){
+    assert.equal(occupied(x,z,1),false);
+    assert.equal(occupied(x,z,5),true);
+  }
+  for(const [x,z] of [[-13,-3],[-10,11],[-10,3],[3,7],[12,31]])
+    assert.equal(occupied(x,z,1),true);
+  for(const y of [1,5,14])assert.equal(occupied(27,22,y),false);
 });

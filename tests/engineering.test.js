@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {toPts,inside} from '../src/geom.js';
+import {labPlan,toStreet} from '../src/landmarks/brownlow-plan.js';
 import {line} from '../src/landmarks/exterior.js';
-import {whelan,thompsonGround,arch,courtPlanting,engineeringCars,brodieEast,canopyReach,entryCentre,approach,yard} from '../src/landmarks/engineering-plan.js';
+import {whelan,thompsonGround,arch,courtPlanting,engineeringCars,brodieEast,canopyReach,entryCentre,approach,yard,workshopCourt} from '../src/landmarks/engineering-plan.js';
 
 const buildings=JSON.parse(readFileSync(new URL('../data/liverpool.json',import.meta.url))).buildings;
 const footprint=id=>toPts(buildings.find(b=>b.id===id).rings[0]);
 const tower=footprint('w42733258'),thompson=toPts(thompsonGround);
-const walls=[whelan,thompson,tower,footprint('w264210365'),footprint('w1037383969')];
+const walls=[whelan,thompson,tower,footprint('w264210365'),footprint('w1037383969'),toPts(toStreet(labPlan))];
 const free=(x,z)=>walls.every(w=>!inside([w],x,z));
 
 test('The Whelan link leaves a continuous opening between the two ground footprints',()=>{
@@ -20,7 +21,7 @@ test('The Whelan link leaves a continuous opening between the two ground footpri
   assert.equal(inside([thompson],-34,-30),true);
 });
 
-test('Engineering car bays and garden trees are outside the five surrounding buildings',()=>{
+test('Engineering car bays and garden trees are outside the surrounding buildings',()=>{
   const spaces=engineeringCars.map(([x,z,a,i])=>{
     const r=i%3===0?1.94:2.21;
     return [[-r,-.91],[r,-.91],[r,.91],[-r,.91]].map(([u,v])=>
@@ -28,7 +29,7 @@ test('Engineering car bays and garden trees are outside the five surrounding bui
   });
   for(const [i,car] of spaces.entries())for(const [x,z] of car){
     assert.ok(free(x,z),'Bay '+i+' clear of walls');
-    assert.ok(inside([approach],x,z)||inside([yard],x,z),'Bay '+i+' on paving');
+    assert.ok(inside([approach],x,z)||inside([yard],x,z)||inside([workshopCourt],x,z),'Bay '+i+' on paving');
     for(const [j,other] of spaces.entries())if(j!==i)assert.ok(!inside([other],x,z));
   }
   for(const [x,z] of courtPlanting)assert.ok(free(x,z));

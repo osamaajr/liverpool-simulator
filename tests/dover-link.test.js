@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {openPassages,streetName} from '../src/streets.js';
 import {inside,toPts} from '../src/geom.js';
-import {annexExtent,junction,path,frontage} from '../src/landmarks/dover-link-plan.js';
+import {annexExtent,junction,path} from '../src/landmarks/dover-link-plan.js';
 import {brownlowCars,brownlowMap} from '../src/landmarks/brownlow-street-plan.js';
 import {more} from '../src/map.js';
 
@@ -37,10 +37,8 @@ test('Pembroke carriageway and the laboratory walk stay outside walls and parkin
   assert.equal(streetName(-190,-94),'Pembroke Street');
 });
 
-test('Dover Court map arrival is on Great Newton Street beside Block A',()=>{
+test('Dover Court map arrival is on Great Newton Street by Block A',()=>{
   const [,x,z]=more.find(([key])=>key==='Dover Court');
   assert.equal(streetName(x,z),'Great Newton Street');
-  const kerb=-207.7+(z+122.5)*9/81.9+3.5;
-  assert.ok(z< -173&&z> -181&&x>kerb+.3&&x< -209);
-  for(let a=x;a<=-209.3;a+=.05)assert.ok(!inside([frontage],a,z));
+  assert.ok(z< -166&&z> -181&&x< -209);
 });

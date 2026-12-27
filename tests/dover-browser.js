@@ -1,4 +1,3 @@
-import {rear} from '../src/landmarks/dif-plan.js';
 import {along,crossing} from '../src/landmarks/dover-plan.js';
 import {plantDrive} from '../src/landmarks/waterhouse-plan.js';
 import {more} from '../src/map.js';
@@ -14,16 +13,15 @@ export async function checkDover(page,openAtlas,checkLocation,checkWalk){
   }
   const world={xy:(x,z)=>[x,z]};
   const routes=[
-    ['Whelan garden',[[-39.95,-76],[-39.86,-66],[-39.23,-52],[-38.7,-39],[-37.7,-20]]],
-    ['Cross path',[[-30,-65.25],[-39.7,-66.02],[-50.96,-66.92],[-55.26,-67.29]]],
-    ['Brodie lane',[[-71.46,-17.12],[-73.05,-21.41],[-75.36,-23.57],[-74.91,-28.01],[-74.99,-33.1],
-      [-74.4,-38.29],[-74.06,-43.5],[-74.94,-52.15],[-75,-58]]],
-    ['DIF ramp',[[2.16,9.45],[2.16,6.76],[7.49,6.76],[7.49,5.11],[2.13,5.11],[2.13,2.49]].map(p=>rear.xy(...p))],
     ['Bend',[[56.6,-89],[55.5,-84],[48.2,-82.43],[40,-80.55],along(12),along(-31)]],
     ['Zebra',[crossing.xy(-1,0),crossing.xy(crossing.len+.48,0)]],
     ['Granite setts',[[32.76,-85.51],[32.78,-72.03]]],
     ['Pavement behind parking bays',[[29,-71.35],[13,-73.19],[-4,-74.32]]],
     ['Veterinary entrance',[along(-38.98,-3.5),along(-38.98,3.2),[-39,-74],[-38,-65.21],[-29.54,-64.46]]],
+    ['Whelan garden',[along(-38.98,3.2),[-39.92,-76],[-39.74,-66.9],[-40.43,-61.72],[-38.84,-37.2],[-37.55,-17]]],
+    ['Front Runner',[[-40.13,-59.52],[-43.64,-59.66],[-44.34,-62.52],[-48.73,-62.87],[-48.36,-57.07],[-40.21,-57.17]]],
+    ['Cross path',[[-30,-65.25],[-39.7,-66.02],[-50.96,-66.92],[-55.26,-67.29]]],
+    ['DIF garden wall',[[-39.7,-66.22],[-50.96,-67.12],[-55.26,-67.53],[-61.77,-67.92]]],
     ['Laboratory walk',[[-38,-64.71],[-32.71,-64.36],[-33.12,-56.2],[-33.72,-46.96]]],
     ['Johnston service court',[[8.61,-69.41],[-3.32,-69.97],[-4.47,-66.51],[-8.47,-65.66],[-9.72,-51.34]]],
     ['Energy Centre drive',[plantDrive(0,1),plantDrive(0,39)]],
@@ -31,11 +29,6 @@ export async function checkDover(page,openAtlas,checkLocation,checkWalk){
     ['George Holt service lane',[[57.7,-67.5],[31,-66.91],[13,-65.56],[13.05,-57]]],
     ['Ashton Street to the precinct',[[57.6,-82.1],[58.75,-59.5]]]
   ];
-  const stairs=[[-.89,9.43,-.89,2.17],[.39,9.43,.39,2.17],[-10,1.43,-3,1.43]];
-  for(const [u,v,x,z] of stairs){
-    await checkWalk('DIF ascent '+u,rear,[[u,v],[x,z]],Array(5).fill(16),true);
-    await checkWalk('DIF descent '+u,rear,[[x,z],[u,v]],Array(5).fill(-16),true);
-  }
   for(const [name,path] of routes){
     await checkWalk('Dover Street · '+name,world,path);
     await checkWalk('Dover Street · '+name+' return',world,[...path].reverse());

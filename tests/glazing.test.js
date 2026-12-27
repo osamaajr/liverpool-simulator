@@ -41,7 +41,7 @@ test('blinds and clear panes can share a program without sharing their finish',(
   assert.notEqual(sash.customProgramCacheKey(),clearGlass(T).customProgramCacheKey());
 });
 
-test('panes compiled before capture share four views, reusing the street and library',()=>{
+test('panes compiled before capture share five views, reusing the street and library',()=>{
   const {uniforms}=compile(clearGlass(T));
   const street=new T.CubeTexture(),library=new T.CubeTexture(),captures=[];
   class Probe extends T.CubeCamera {
@@ -51,10 +51,10 @@ test('panes compiled before capture share four views, reusing the street and lib
     }
   }
   captureGlazing({...T,CubeCamera:Probe},null,null,{update(){}},street,library);
-  assert.equal(captures.length,2);
+  assert.equal(captures.length,3);
   assert.equal(uniforms.glazingReady.value,true);
   assert.equal(uniforms.streetView.value,street);
   assert.equal(uniforms.libraryView.value,library);
-  assert.deepEqual(new Set([uniforms.quadView.value,uniforms.courtView.value]),new Set(captures));
+  assert.deepEqual(new Set([uniforms.quadView.value,uniforms.doverView.value,uniforms.courtView.value]),new Set(captures));
   assert.equal(compile(reflectPanes(new T.MeshLambertMaterial())).uniforms.quadView,uniforms.quadView);
 });
