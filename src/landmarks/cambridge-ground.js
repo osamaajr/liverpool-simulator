@@ -59,7 +59,8 @@ export function cambridgeGround(m){
   for(const [a,b] of [[-65.34,-46.46],[-42.68,-10.04],[7.41,27.58]])stripe([73.93,a],[73.93,b],.155,stone);
   for(let i=0;i<7;i++){
     box(63.29+i*.82,.068,5.39,.428,.014,2.16,white);
-    box(76.15,.068,-2.48+i*.82,2.18,.014,.415,white);
+    box(60.91,.068,-2.48+i*.82,1.31,.014,.415,white);
+    box(63.51+i*1.056,.068,-4.37,.368,.014,.65,white);
   }
   // Leave the four-metre gap aligned to the garden's west gate.
   flags(68.93,-46.46,76.28,-42.71);
@@ -70,7 +71,7 @@ export function cambridgeGround(m){
   });
   for(const [x,z] of parallel){
     for(const s of [-1,1])box(x,.068,z+s*2.502,2.064,.015,.077,white);
-    for(let j=-2;j<=2;j++)box(x+(x<=0?-1.085:1.088)*(x<10?1:-1),.067,z+j,.079,.012,.544,white);
+    for(let j=-2;j<=2;j++)box(x+(x>10?1.086:-1.086),.067,z+j,.079,.012,.544,white);
   }
   for(const [x,X] of [[88.53,123.5],[132.39,167.54]]){
     stripe([x,-6.47],[X,-6.47],.151,stone);
@@ -111,10 +112,6 @@ export function cambridgeGround(m){
   patch([[-12.09,113],[-13.64,125.71],[-17.95,152.17],[-7.96,152.17],[-5.52,144.71],[-5.59,115.37]],.059,mat.asphalt,0xbab9b5);
   patch([[-10.94,103.71],[-18.58,157.13],[-16.26,157.41],[-9.11,104.41]],.061,mat.flags,0xe1d7c9);
   patch([[-2.94,106.04],[-2.94,154.2],[-1.43,154.2],[-1.43,106.04]],.058,mat.asphalt,0xc59082);
-  for(let j=0;j<4;j++){
-    const x=-9.96-j*1.56,z=112.76+j*10.82;
-    bed(x,z,1.45,2.39,.58,true);
-  }
   const cycleDraw=bicycle(T,m);
   for(let i=0;i<8;i++){
     const z=139.41+i*1.367;

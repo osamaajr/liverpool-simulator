@@ -50,6 +50,7 @@ export function cambridgeBuilding(b){
   if(b.id===ids[0])return plan(house,12.38,{minHeight:2.48});
   if(b.id===ids[1])return plan([pub[0],press[1],press[2],...pub.slice(2)],10.82);
   if(b.id===ids[2])return {...b,h:14.92};
+  if(b.id===ids[3])return {...b,h:17.96};
   if(b.id===schoolId){
     const p=fromMap(Array.from({length:12},(_,i)=>b.rings[0].slice(2*i,2*i+2)));
     // The original simplified way intruded into the parallel parking.

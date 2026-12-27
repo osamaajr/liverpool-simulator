@@ -27,7 +27,27 @@ export function southHub(T,buildings,points){
     box(center,H-.12,.063,w+.4,.37,.39,concrete);
     box(center,H+.1,.07,w+.58,.1,.54,0x706960);
     box(center,3.91,.16,w+.26,.5,.58,concrete);
-    if(entry){
+    if(i===3){
+      // Car park elevation. Deep white fins carry round the upper floors,
+      // over a recessed band of dark high-level windows and a clipped hedge.
+      box(center,1.919,.01,w,3.82,.13,0xb2a58c,art.brick);
+      for(let j=0;j<7;j++){
+        const u=(j+.5)*w/7;
+        lite(u,2.42,w/7-.39,1.49,.122,0x697274);
+        for(const d of [-1,0,1])box(u+d*.896,2.42,.18,.049,1.51,.07,rail);
+        box(u,1.614,.15,w/7-.34,.084,.287,light);
+        box(j*w/7+.09,1.86,.181,.236,3.69,.322,concrete);
+      }
+      for(let j=0;j<34;j++){
+        const u=center+((j+.5)/34-.5)*(w-.49);
+        for(const y of [5.54,8.46])lite(u,y,(w-.49)/34,2.89,.064,0xc4d5d3);
+        box(u,7.06,.333,.14,5.96,.637,light);
+      }
+      for(const y of [4.08,10.059])box(center,y,.295,w+.14,.39,.84,light);
+      const bush=new T.IcosahedronGeometry(1,0);
+      for(let j=0;j<59;j++)solid(bush,.43+j*(w-1.01)/58,.414,1.05,.484,.46+.072*Math.sin(j),.511,0x85a354,art.shrub);
+      obstacle(center,1.05,w-.2,.894,.82);
+    }else if(entry){
       // The paired doors line up with the transverse path to Law.
       const x=16.55;
       for(const s of [-1,1]){
@@ -61,12 +81,12 @@ export function southHub(T,buildings,points){
       }
       for(const y of [4.24,10.086])box(center,y,.193,w-.76,.21,.702,light);
     }else{
-      const n=i===3?6:7;
+      const n=7;
       for(let k=0;k<n;k++){
         const u=(k+.5)*w/n;
         for(let j=0;j<3;j++){
           const y=[2.38,5.72,8.62][j];
-          if(!j&&(k===0||k===n-1||i===3))continue;
+          if(!j&&(k===0||k===n-1))continue;
           for(const s of [-1,0,1])lite(u+s*.99,y,.985,1.79,.027,j===1?0xd5d3c7:0xbcc8ca);
           box(u,y-.96,.101,3.16,.155,.251,concrete);
           box(u,y+.93,.1,3.16,.102,.255,0x847269);

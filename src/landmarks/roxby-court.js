@@ -3,7 +3,7 @@ import {lot,tennis,banks,refuges,service} from './myrtle-gate-plan.js';
 
 // The low return at the foot of the tower, its service apron and the
 // small paved court between the shrub beds share the car park bearing.
-export function roxbyCourt(T,m,mat,{patch,edge,run}){
+export function roxbyCourt(T,m,mat,{patch,edge}){
   const {local,box,post,rod,solid,obstacle,finish,contact}=m;
   const iron=0x394246,aluminium=0xb5b8b3,slate=0x626467;
   const random=rng(86127525);
@@ -102,7 +102,7 @@ export function roxbyCourt(T,m,mat,{patch,edge,run}){
       for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
         const u=(a+.36+random()*.27)*w/nx,v=(b+.36+random()*.27)*d/nz;
         const g=(island?.52:.87)*(.68+.23*Math.sin(u*1.56+v*.95)+random()*.48);
-        const c=[0x5a813d,0x738e47,0x72893d,0x456736,0x4c773f][Math.floor(random()*5)];
+        const c=[0x86a364,0x8cad61,0x9fad67,0x5e894f,0x699457][Math.floor(random()*5)];
         solid(bush,u,.1+g*.34,v,.55,g*.59,.56,c,mat.shrub);
         if(random()<.5)solid(bush,u+.145,.1+g*.56,v-.092,.344,g*.54,.388,0x8f9f48,mat.shrub);
       }
@@ -119,6 +119,15 @@ export function roxbyCourt(T,m,mat,{patch,edge,run}){
       }
     });
   }
-  run([117.19,569.33],[121.76,574.02],w=>box(0,.07,0,w,.066,.128,0xbdb6a9));
+  local(...lot.xy(0,0),lot.angle,()=>{
+    const corner=[[-4.49,-14.52],[.43,-10.33],[3.8,-10.33],[3.8,-9.93],[-4.49,-9.93]];
+    patch(corner,.059,mat.chip,0x845e43);
+    edge(corner[0],corner[1],.133,0xbdb6a9,.076);
+    for(let i=0;i<55;i++){
+      const u=-4.21+random()*4.61,v=-10.09-random()*(.44-u*.78);
+      solid(bush,u,.29,v,.46,.32+random()*.28,.43,i%3?0x829b4b:0x96ad6e,mat.shrub);
+    }
+    for(const [u,v,w] of [[-3.53,-11.29,1.69],[-1.49,-10.65,2.39]])obstacle(u,v,w,1.51,.6);
+  });
   finish('Roxby · mixed border and planted crossing refuges',183);
 }
