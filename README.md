@@ -10,13 +10,27 @@ Explore the University of Liverpool’s city-centre campus on foot in this unoff
 
 Use a desktop browser with WebGL 2, a keyboard and a mouse. No installation is needed.
 
-1. Pick **Female** or **Male**, then choose **Play** or press **Enter** to start in the Quadrangle.
+1. Pick **Frankie**, **Alex** or **Customize character**, then choose **Play** or press **Enter** to start in the Quadrangle.
 2. Walk along the right side of the lawn, past Harrison Hughes. Go through Victoria Arch to reach Brownlow Hill.
 3. Press **M**, type **Cathedral Steps** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.
 
 Press **V** to switch characters without moving, or press **Esc** to choose a portrait and resume. Your browser remembers your choice when local storage is available.
 
 Want to start somewhere else? Choose **Campus map** on the title screen. Pick a marker or search by name to jump straight there.
+
+## Character studio
+
+Choose **Customize character** or press **U** while exploring. Start from your current character or one of 12 looks. **Outfits only** lets you try each look’s clothes, shoes and bag while keeping your character’s face, body, hair, headwear and jewellery.
+
+![The character studio showing a full-body 3D preview and 12 starting looks](character-studio.jpg)
+
+- **Hair** has 24 [hairstyles](character-hair.jpg), highlights and separate facial hair colours. Use the removal button in **Hair** or **Extras → Headwear** to uncover your current hairstyle. Picking a hairstyle also takes off headwear.
+- **Outfit** lets you mix tops, bottoms and shoes. Depending on the item, you can colour contrasting panels, socks and shoe trim. The multicoloured swatch opens a custom colour picker.
+- **Extras** has headwear, glasses, jewellery, wristwear and bags. Turn the preview to see how the bag sits on your back.
+
+**Full body** and **Face** give straight-on views in the Quadrangle. Scroll, pinch or use the slider to zoom towards your character’s face from anywhere on the preview. Drag sideways to check an outfit from another angle. With the preview focused, use the arrow keys to orbit and zoom, or press **Home** to face forward.
+
+**Save character** replaces the single **Custom** portrait and selects it for play. The browser stores the look locally when storage is available. **Reset** restores the look you opened with. The back arrow or **Esc** discards the session's edits.
 
 ## Controls
 
@@ -31,6 +45,7 @@ Want to start somewhere else? Choose **Campus map** on the title screen. Pick a 
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |
 | Switch character | V |
+| Open character studio | U |
 | Open the campus map | M |
 | Close the map or pause | Esc |
 | Return to the Quadrangle | R |

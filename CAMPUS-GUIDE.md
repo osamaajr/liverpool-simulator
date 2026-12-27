@@ -24,6 +24,10 @@ For the other direction, choose **Victoria Arch · street** and look [west along
 
 Choose **Engineering Posters** for the [view from the cathedral steps](Engineering%20Posters.jpg) or **Mechanical Engineering** for the [glass lab above the posters](Mechanical%20Engineering.jpg). The [westbound shelter](Crypt%20Bus%20Stop.jpg) is beside the smaller flight of steps at the west end of the crypt.
 
+Search **Active Learning Lab** to see the glass screen from across the road. Continue west along the lab pavement to the university sign and campus map. At **Great Newton Street**, turn right around the [curved wall](Great%20Newton%20Street.jpg) and follow it to the gate. The lane leads back to the workshops. **Engineering · west court** takes you [inside the wall](Engineering%20West%20Court.jpg), facing the folding shutter.
+
+In flight, follow the silver pipes across the [workshop roofs](Engineering%20Roofs.jpg) to the green strip beside the glass lab. Look down between Walker’s two slate ridges to see the roof lantern behind the gables.
+
 Search **Metropolitan Cathedral** for the [view from Brownlow Hill](Cathedral%20Brownlow%20Hill.jpg) or **Cathedral Steps** to start at the foot of the [staircase](Cathedral%20Steps.jpg). Walk up to the central landing, turn left and climb between the coloured glass panels. Cross the [rooftop piazza](Cathedral%20Piazza.jpg) to the [outdoor altar](Cathedral%20Altar.jpg). Both side flights lead back down to the street.
 
 Search **West Garden** for the [view between the cathedral and Liverpool Science Park](Cathedral%20West%20Garden.jpg). Follow the black railings to the [steps down to the crypt](Cathedral%20West%20Steps.jpg). At the far door, a path curves back towards the gated drive. The other path climbs through the trees.
@@ -60,15 +64,75 @@ Search **Pembroke Place · westbound** for the [street view](Pembroke%20Place%20
 
 Past the trees and cycle racks, turn left into [Pembroke Street](Pembroke%20Street.jpg) to walk under the glazed bridge. Return to Pembroke Place and follow the white columns past [LSTM Reception](LSTM%20Reception.jpg). Cross at the lights for the [Wolfson Building](Wolfson%20Building.jpg). Follow the curved wall round to [Anson Street](Anson%20Street.jpg) and look back up the hill.
 
-For Dentistry, turn right at the bottom of Ashton Street. Follow the trees to the [lights by Sherrington](Pembroke%20Place%20Crossing.jpg), cross towards [Clatterbridge Cancer Centre](Clatterbridge%20Cancer%20Centre.jpg) and turn left. Walk past the hospital driveway to the [School of Dentistry](School%20of%20Dentistry.jpg). Search **322** to line up with the four entrance steps. The [Dental Hospital](Liverpool%20Dental%20Hospital.jpg) has its own green canopy farther west. To try either step-free approach, search **Dentistry · ramp** or **Hospital · ramp** and walk straight ahead.
+### School of Dentistry and Dental Hospital
+
+For Dentistry, turn right at the bottom of Ashton Street. Follow the trees to the [lights by Sherrington](Pembroke%20Place%20Crossing.jpg), cross towards [Clatterbridge Cancer Centre](Clatterbridge%20Cancer%20Centre.jpg) and turn left. Walk past the hospital driveway to the [School of Dentistry](School%20of%20Dentistry.jpg). Search **322** to line up with the [four entrance steps](Dentistry%20Entrance%20Steps.jpg). The [Dental Hospital](Liverpool%20Dental%20Hospital.jpg) has its own green canopy farther west. To try either step-free approach, search [**Dentistry · ramp**](Dentistry%20Ramp.jpg) or **Hospital · ramp** and walk straight ahead.
+
+Compare the [flight view](Dentistry%20Flight.jpg) with the [view from the service yard](Dentistry%20Rear%20Court.jpg). Search **Dentistry · Pembroke Place** to look up at the [crest on the auditorium](Dentistry%20Frontage.jpg). From [**Dentistry · East court**](Dentistry%20East%20Court.jpg), follow the pavement between the school and the [ambulance barrier](Dentistry%20Ambulance%20Entrance.jpg). Pass the metal escape stair and the glazed corner to reach the [Edwards Building](Edwards%20East%20Face.jpg). Stay to the left of the railings, then turn towards the [link road behind the hospital](Dental%20Hospital%20Link%20Road.jpg).
+
+Search **Dental Hospital · Link road** to face the service yard. Follow the row of parked cars west towards Daulby Street, or search **Dentistry · Daulby Street** for the [brick bays and screened staircase](Dentistry%20Daulby%20Street.jpg).
+
+### From Pembroke Place to Kaplan
+
+Search **Pembroke Place · eastbound** for the [crossing by Clatterbridge](West%20Derby%20Eastbound.jpg). Turn down **Elizabeth Street** to see [Sherrington courtyard from above](West%20Derby%20Flight.jpg), or head straight past Crown Street onto West Derby Street. The [Royal entrance](West%20Derby%20Royal%20entrance.jpg) is on the left. Press **E** beside either bus shelter seat to sit down.
+
+### Elizabeth Street and the Crown Street fork
+
+Start at **Crown Street · refuges** for the two islands between the William Henry Duncan Building and the cycle peninsula. Walk between the guardrails and follow the buff paving to the campus directory. Search **Elizabeth Street · cycle stands** to start beside the bike racks and green scooters. Press **E** to ride or park one.
+
+At **Elizabeth Street**, take the pavement past the car park barriers. The glazed curve of the Sherrington lecture theatres is on your right. Continue to the staff court or search **Magnetic Resonance Research Centre** for the covered entrance on your left.
+
+At **Low Hill**, follow the crossing islands to **Grove Street · north crossing**. Walk south and turn left into the square for **Kaplan Living · Entrance**. To look back towards Dentistry, search **West Derby Street · westbound**. The grey skyline behind the hospital marks the edge of the playable area.
+
+[Explore the route in pictures](West%20Derby%20Street%20Walk.html) · [Find the map stops and references](WEST-DERBY-STREET.md)
+
+### From Anson Street to London Road
+
+From **Anson Street**, walk downhill with the Wolfson Building behind you. On the left, pass the Bullring Bar and try either flight up to the black door at [Lower Gill Street](Lower%20Gill%20Street.jpg). The next block is [Pembroke Studios](Pembroke%20Studios.jpg). Follow the gold fins from Our Barber to Charcoal Grill at the [Moor Place junction](Moor%20Place.jpg). Look left between the corner buildings to see [Copperas House](Moor%20Place%20South.jpg).
+
+Across the yellow box, the south side starts with [Bêkas Cafê and the shop row](London%20Road%20Shops.jpg). Continue past Subway to [Windsor Court](Windsor%20Court.jpg). On the other side of the road, the shutters of [Monument Buildings](Monument%20Buildings.jpg) turn the corner into the market square. Follow the trees behind the yellow seats to the [George III Monument](George%20III%20Monument.jpg).
+
+Search **London Road** to face downhill toward the [bus stops and clock tower](London%20Road.jpg). You can sit at all five shelters. Compare the [view back towards the university](London%20Road%20East.jpg) with the [flight view above the cycle box](London%20Road%20Flight.jpg) and the [overhead view of Monument Place](Monument%20Place%20Aerial.jpg).
+
+### Great Newton Street and the Engineering yard
+
+Search **Great Newton Street** on the map to start at Brownlow Hill. Walk north past the open gate. **Newton Way** is on the left, between two terraces. Further on, the **Veterinary School** stop faces the entrance on Pembroke Street. The ramp and the steps lead to the same landing.
+
+At **Dansie Street**, turn north along the garden wall of **Dover Court**. The glazed corner overlooks the crossing. Reception is further downhill, opposite **Great Newton House**. For the return to the workshops, choose **Engineering · access road** and follow the marked lane east to the pale paving below the Active Learning Lab.
 
 ### Dover Street and George Holt
 
 Search **Dover Street · crossing** for the [diagonal crossing](Dover%20Street%20Crossing.jpg) beside the Energy Centre. From the [junction](Dover%20Street%20Junction.jpg), follow the trees past the campus directory and turn along the brick wall. The gap between the two planted islands leads over the granite setts. The pavement continues behind the parked cars.
 
+Search **Thompson Yates · Veterinary Science** for the [glass entrance beside the lawn](Dover%20Street%20Museum.jpg). Walk towards Dover Street to see the stone front of the former medical museum. Across the road, [Waterhouse Block A](Dover%20Street%20Block%20A.jpg) has a pair of slate towers. The drive on its right leads past the Energy Centre.
+
+Search **Johnston · Dover Street** to reach the [laboratory service court](Dover%20Street%20Laboratories.jpg). The low wall separates it from the pavement behind the parking bays. The [view from above](Dover%20Street%20Aerial.jpg) shows how the court connects back to George Holt.
+
 Search **George Holt · Dover Street** to see the [service lane and arched windows](George%20Holt%20Dover%20Street.jpg). For the [three gables on Ashton Street](George%20Holt%20Ashton%20Street.jpg), head back towards the yellow box and turn right into the pedestrian precinct. The arch beyond the gables leads into the Quadrangle.
 
 For the engineering buildings, turn left at **Dover Street** near the top of the slope. The **Digital Innovation Facility** faces the red-brick Waterhouse buildings. Search **233** to see [Brodie Tower](Brodie%20Tower.jpg), **234** for Mechanical Engineering, **237** for Walker and **238** for Harrison Hughes.
+
+### Brownlow Street from Pembroke Place
+
+Search **Brownlow Street** on the map to start at the [ticket barriers](Brownlow%20Street%20Gate.jpg). Either pavement takes you past the gates. The Foresight Centre steps and ramp are on the left. Beyond the zebra crossing, look for the [round ward of the former Royal Infirmary](Waterhouse%20Round%20Ward.jpg) on the left and the [Jane Herdman Laboratories](Jane%20Herdman%20Building.jpg) on the right.
+
+Search **Waterhouse · Block D** to find the [shared entrance](Waterhouse%20Approach.jpg). Eight steps lead up from the parking area. You can also reach the landing from the side drive by Block C. In flight mode, look behind the ward for the [garden](Waterhouse%20Garden.jpg) or fly back towards Pembroke Place for a [view of the whole street](Brownlow%20Street.jpg).
+
+At the [orange panels and silver fins of the Joseph Proudman Building](Joseph%20Proudman%20Building.jpg), the laboratory delivery court is around the corner on the right. Turn left at the junction for Dover Street or [continue south](Brownlow%20Street%20South.jpg) past Hartley and the [Derby Building](Derby%20Building.jpg). Turn left at the end of Brodie to return to the Quadrangle.
+
+### The lane to Brodie Tower
+
+From the Quadrangle, take the [lane between Harrison Hughes and Whelan](Engineering%20Lane.jpg). Look for the copper spire above the arch on the right. The doors to Whelan and Thompson Yates face each other [inside the passage](Whelan%20Passage.jpg). Walk through to the garden and turn around for a view of the [glazed link](Whelan%20Arch.jpg).
+
+Back on the lane, follow the railings around the end of the [Whelan Building](Whelan%20Building.jpg). The [entrance to Brodie](Brodie%20Entrance.jpg) is under the canopy beneath the [engineers’ names](Brodie%20East%20Wall.jpg). In flight mode you can see [the service yard](Brodie%20Yard.jpg) between the tower and the long roof of the Digital Innovation Facility.
+
+### West along Dover Street and behind Engineering
+
+Press **M** and search **Dover Street · west**. From the [Brownlow Street end of Dover](Dover%20Street%20and%20Engineering.jpg), follow the grass strip and the bollards to the [glazed entrance opposite Block C](Dover%20Street%20West%20Entrance.jpg). The **Digital Innovation Facility** map stop faces the revolving door.
+
+To reach the other side, follow the passage around the west end or search **DIF · rear terrace**. Walk up the [steps beside the brick wall or take the turning ramp](DIF%20Rear%20Terrace.jpg). From the foot of the steps, turn towards **Brodie · service court**. The path between the black fence and Whelan leads to the Brodie canopy.
+
+At **Engineering Lane**, walk west to the white crossing. Turn left and follow the double yellow lines. The [workshop yard](Engineering%20Workshop%20Yard.jpg) opens on your left. The [parking row beneath the long strip of windows](Engineering%20Workshop%20Approach.jpg) is on your right. Search **Engineering · workshop yard** to go straight to the yard. Press **E** near a bench or table to sit and press it again to stand.
 
 ## Brownlow Hill from Alsop to Crown Place
 
@@ -98,11 +162,13 @@ For the longer loop, follow [the tree-lined fork](Grove%20Street%20Lawn.jpg) alo
 
 ## Life Sciences and Biosciences on Crown Street
 
-Press **M**, search **Crown Street** and press **Enter**. Walk round the [blue and white barriers](Crown%20Street%20Gates.jpg) with the two brick lecture theatres on your right. In [Car Park 18](Life%20Sciences%20Court.jpg), the cycle shelter is on the left and the [tree-lined laboratories](Life%20Sciences%20Labs.jpg) are on the right. Look for the [Life Sciences canopy](Life%20Sciences%20Entrance.jpg) just past the first theatre. Search **215** to go straight there.
+Press **M**, search **Crown Street** and press **Enter**. You arrive on the pavement by the Duncan terrace. Look [north towards the yellow bus shelters](Crown%20Street%20North.jpg) or [south towards the lecture theatres](Crown%20Street%20South.jpg). The two [red and white barriers](Crown%20Street%20Gates.jpg) share an island. Walk past the blue Duncan sign and around the left end of the barrier to enter the court. In [Car Park 18](Life%20Sciences%20Court.jpg), the cycle shelter is on the left and the [tree-lined laboratories](Life%20Sciences%20Labs.jpg) are on the right. Look for the [Life Sciences canopy](Life%20Sciences%20Entrance.jpg) just past the first theatre. Search **215** to go straight there.
 
 Continue past the parked cars to the [terracotta sign](Biosciences%20Sign.jpg) on the curved silver building. The [Biosciences doors](Biosciences%20Entrance.jpg) are just around the sign. Search **216** for this entrance. Both buildings are exterior models. On the lawn opposite the labs, press **E** by a picnic bench to sit and **E** again to stand.
 
-For a street-level walk, leave the car park by the [south gate](Crown%20Street%20South%20Gate.jpg) and turn left. Follow the pavement around [the bend by the theatres](Crown%20Street%20Bend.jpg) towards Brownlow Hill. For the [view over Crown Street](Life%20Sciences%20Overhead.jpg), press **F** and climb with **Space**. Fly round to Grove Street to see the [three service towers](Biosciences%20Towers.jpg) above the curved façade.
+For the [research buildings](Crown%20Street%20Approach.jpg), keep left and follow the passage beside the cycle shelter. Follow the paving between the silver buildings to [Susan Forsyth’s *Form A*](Crown%20Street%20Plaza.jpg). From here the low [striped entrance to Ronald Ross](Ronald%20Ross%20Entrance.jpg) is on your right. Continue towards West Derby Street for the blue canopy of **William Henry Duncan Building** on the left. Search either building by name to go straight to its entrance.
+
+For a street-level walk, leave the car park past the [southern barrier arm](Crown%20Street%20South%20Gate.jpg) and turn left. Follow the pavement around [the bend by the theatres](Crown%20Street%20Bend.jpg) towards Brownlow Hill. For the [view over Crown Street](Life%20Sciences%20Overhead.jpg), press **F** and climb with **Space**. Fly round to Grove Street to see the [three service towers](Biosciences%20Towers.jpg) above the curved façade.
 
 ## Alsop Bridge and Peach Street
 
@@ -173,6 +239,12 @@ Press **M**, search **Mount Pleasant** and press **Enter** to face [down the str
 Continue past the [Guild cycle stands](Guild%20Cycle%20Stands.jpg) and the [Mountford Hall stop](Mount%20Pleasant%20South.jpg). The pub garden is on the left. Search **502 service entrance** to face the [drive beside the garden](502%20Service%20Entrance.jpg). Take the footway to the left of the barriers for Teaching Hub 502.
 
 Search **Visitor parking** to find the [campus map board](Mount%20Pleasant%20Visitor%20Parking.jpg). Walk past the three bollards and turn left towards the [arched cycle store](Mount%20Pleasant%20Cycle%20Store.jpg).
+
+For [the view over both car parks](Mulberry%20Court%20Flight.jpg), fly to **X 44.2 Y 69.3 Z 208.9** and look down towards Mulberry Court with the cathedral on your right. Search **Mount Pleasant · West bays** to walk the [visitor row](Mount%20Pleasant%20West%20Bays.jpg). Continue straight across the [service lane](Mount%20Pleasant%20Parking%20Aerial.jpg) to the [east bays beside 502](502%20East%20Bays.jpg).
+
+Search **Mulberry Court** to start on the [lawn behind the trees](Mulberry%20Court.jpg). Walk through the [gap between the halls](Mulberry%20Court%20Halls.jpg) to the [courtyard garden](Mulberry%20Court%20Garden.jpg). From **Mulberry Court · Garden**, look back across the lawn to see the [scaffolding and printed covers](Mulberry%20Court%20Works.jpg).
+
+Choose **Mulberry Court · Crossing** for the [zebra beside the Sports Centre](Mulberry%20Court%20Crossing.jpg). Follow the double yellow lines to the [bollards at Oxford Street](Mulberry%20Court%20Lane.jpg), then turn right for the [blue shutters and bus stop](Mulberry%20Court%20Oxford%20Street.jpg).
 
 Across the road, search **Cathedral House** to face the [three steps beside the stone wall](Cathedral%20House%20Steps.jpg). Follow the path to the cathedral side doors or turn left onto the stairs to the upper terrace.
 
@@ -274,19 +346,55 @@ Search **Grove Street Car Park** for the [zebra crossing and barrier islands](Gr
 
 The [photo and map guide](SYDNEY-JONES-REAR.md) links each part of the walk to street-level photographs, university galleries, aerial views and mapped paths.
 
+## Behind Abercromby Square
+
+Press **M** and search **Behind Abercromby Square**. Follow the [lane from Chatham Street](Abercromby%20Rear%20Walk.jpg) with the Law School on your left. Turn right at the teal banners for the [Garstang Museum entrance](Garstang%20Museum%20Entrance.jpg). Press **E** beside a bench to sit or stand.
+
+Continue west and turn left between Law and Rendall. Turn right at the flower beds and walk through the [covered passage](Rendall%20East%20Passage.jpg) into [Rendall Courtyard](Rendall%20Inner%20Garden.jpg). To see the other side, search **Rendall Building** for the [Bedford Street South entrance](Rendall%20Bedford%20Street.jpg).
+
+[Explore the 15 viewpoints](Rendall%20Walk.html) · [Photo and map guide](RENDALL.md) · [Flight view](Rendall%20Flight.jpg)
+
+## Bedford Street South and Mulberry Place
+
+Press **M** and search **Music · Bedford Street South** for the studios at 86–87. Walk south past the end of the parking bays. Go between the black bollards and follow the [diagonal path across the green](Bedford%20Street%20South%20Path.jpg) to Eleanor Rathbone. Search **School of Music** to start at the five steps outside number 82 instead.
+
+For [the other side of the terrace](Back%20Bedford%20Street.jpg), search **Back Bedford Street**. The red paving leads past the Maths School and the [Music gardens](Music%20Rear%20Garden.jpg). Head south through the [open gates](Back%20Bedford%20Street%20Gates.jpg) and follow the bend to [Mulberry Place Car Park](Mulberry%20Place%20Car%20Park.jpg). The footway beside the [five accessible bays](Mulberry%20Place%20Bays.jpg) takes you past the vehicle barrier towards Myrtle Street.
+
+## Eleanor Rathbone Green
+
+Press **M** and search **Rathbone Garden** to start near Roxby. Walk west along the [grey path](Eleanor%20Rathbone%20Green%20Walk.jpg) with the [picnic tables on your left and orange loungers on your right](Eleanor%20Rathbone%20Study%20Garden.jpg). Press **E** beside a seat to sit down and again to stand up.
+
+Take any of the three short paths on the left to reach the forecourt. Follow it west to the [green canopy over the main doors](Eleanor%20Rathbone%20North%20Entrance.jpg). The [view from above Rendall](Eleanor%20Rathbone%20Green%20Flight.jpg) shows how the garden joins Bedford Street South. In flight mode, look for [two open light wells](Eleanor%20Rathbone%20Light%20Wells.jpg) on either side of the raised roof.
+
 ## Law, Chatham Street and Vine Court
 
 Press **M** and search **Law and Social Justice** for the [bronze façade and Liverpool skyline](School%20of%20Law%20and%20Social%20Justice.jpg). Turn around to see the [Chatham Building](Chatham%20Building.jpg), the former Welsh chapel with three red doors. You can climb the steps at either end of its terrace. The [view from above](Law%20and%20Chatham%20Overhead.jpg) shows how the chapel connects to the Management School. Choose **Management School** to see the [Grove Wing entrance](Management%20School.jpg).
 
 Walk south along [Chatham Street](Chatham%20Street%20South.jpg) with Law on your right. Turn right after the skyline windows to visit the [Justice Garden](Justice%20Garden.jpg) beside the South Campus Teaching Hub. Across the street, choose **Bertie & Bella’s** on the map to face the [restaurant entrance](Bertie%20and%20Bellas.jpg). Look for the cream sign with red lettering above the closed glass doors and the Liver birds on the windows. Follow the [covered corner](Bertie%20and%20Bellas%20Courtyard.jpg) towards the courtyard.
 
-**Vine Court West** faces the [courtyard behind the chapel](Vine%20Court%20West.jpg). Follow the path past the gates and turn south between [the two halls](Vine%20Court%20Overhead.jpg). The [tree-lined walk](Vine%20Court%20Walk.jpg) leads to [reception on Myrtle Street](Vine%20Court%20Myrtle%20Entrance.jpg). Both courtyards are open to explore. The student rooms, shops and academic buildings along this route have closed doors.
+Choose **Vine Court West** or **Vine Court East** on the map to start inside the gates. In the [west court](Vine%20Court%20West.jpg), follow the clear lane between the long cycle shelter and the planted island. In the [east court](Vine%20Court%20East.jpg), walk around the planting to the paired shelters at the far end. Both gates stay open in the simulator. The timber seats are outside the gates, near the café and Management School. Press **E** to sit or stand.
+
+From West, leave through the gate beside the [chapel garden](Vine%20Court%20Chapel%20Garden.jpg) and turn right. Follow the [passage behind the halls](Vine%20Court%20Overhead.jpg) to the Management School lawn. The [tree-lined walk](Vine%20Court%20Walk.jpg) to your right leads to [reception on Myrtle Street](Vine%20Court%20Myrtle%20Entrance.jpg). Continue past the lawn to reach the east gate or follow the bend by the [Grove Wing living wall](Vine%20Court%20Grove%20Wing.jpg) to Grove Street. The rooms, shops and teaching buildings have closed doors.
+
+Search **Vine Street** for the [view across Myrtle Street](Vine%20Street%20Corner.jpg) opposite the halls. Walk east under the trees towards Grove Street or follow the pavement south beside the brick piers and iron railings.
+
+## The Myrtle gate and Eleanor Rathbone
+
+Press **M** and search **Chatham Street · Myrtle gate**. For the [view from the junction](Myrtle%20Gate%20Approach.jpg), press **C** while on foot. Walk past the barrier on the Vine Court side. The Teaching Hub is on your left. You can also cross the [car park on the paved path](Myrtle%20Gate%20Campus.jpg) from the break in the trees on Myrtle Street.
+
+For a quieter route, take the tree-lined path between the car park and Eleanor Rathbone. Turn left at the north corner of the building and follow the windows to the [green canopy](Rathbone%20North%20Door.jpg). Search **Rathbone Garden** to start beside the [picnic tables and orange seats](Rathbone%20Study%20Walk.jpg). Press **E** near a seat to sit down, then **E** again to stand. Beyond the garden, Bedford Street South leads past the [School of Music](Bedford%20Music%20Front.jpg).
+
+On the other side of Myrtle Street, look for [Tesco and the separate drive in front of the shops](Myrtle%20Gate%20Parade.jpg). Follow Chatham Street south a short distance to see the [Georgian terrace](Chatham%20Georgian%20Terrace.jpg). For the [overhead view](Myrtle%20Gate%20Flight.jpg), use flight mode at X 188.8, Y 42.8, Z 586.2 and look southwest.
 
 ## Myrtle Street
 
 Press **C** on foot for an eye-level view. Press it again to return to third person. Open the map with **M**, search **Royal Liverpool Philharmonic Hall** and follow Myrtle Street east with [the hall](Myrtle%20Street%20Philharmonic.jpg) on your right.
 
-Continue past the [Arts Centre zebra crossing](Myrtle%20Street%20Arts%20Centre.jpg). At the bend into Catharine Street, take the narrower road on the left. Pass the post box and continue across Bedford Street to [Myrtle Parade](Myrtle%20Parade.jpg). The shop pavement runs behind the parking bays.
+Continue past the [Arts Centre zebra crossing](Myrtle%20Street%20Arts%20Centre.jpg). At the bend into Catharine Street, take the narrower road on the left. Pass the post box and continue across Bedford Street to [Myrtle Parade](Myrtle%20Chaiiwala.jpg). The shop pavement runs behind the parking bays.
+
+Search **Myrtle Street · west walk** to start opposite the shops. Follow the [tree-lined pavement towards Bedford Street South](Myrtle%20West%20Walk.jpg). Look for the gold panel over the [Eleanor Rathbone entrance](Myrtle%20Rathbone%20Entrance.jpg). You can sit on either side of the path with **E**.
+
+Across the road, walk between the planted islands and cross the shop drive. Look for the [kettle above Chaiiwala](Myrtle%20Chaiiwala.jpg) and the orange awnings at Sweet Time Bakery. You can also search **Chawla** to go straight to the café. Continue past the supermarket and [turn left into Bedford Street South](Myrtle%20Bedford%20Corner.jpg) to reach **Bedford Close**.
 
 To start at [Vine Court](Myrtle%20Street.jpg), search **Myrtle Street**. Walk east from [Subway](Myrtle%20Street%20Subway.jpg) past the cycle racks to [reception](Vine%20Court%20Myrtle%20Entrance.jpg). Continue past the courtyard to [Chemist Cares](Chemist%20Cares.jpg), or search **pharmacy** to go straight there.
 
