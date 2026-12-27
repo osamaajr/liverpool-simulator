@@ -109,21 +109,33 @@ export function rathboneWalk(T,data,buildings){
   patch(drive,.035,mat.asphalt,0xe1e0db);
   patch([[173,585.8],[178.8,586.3],[178,594],[166.9,593.8],[167.8,589.5],[173,589.8]],.029);
   patch([[175.5,587.6],[180.6,588.1],[177.45,622.6],[173.36,622.11],[174.4,606.6],[167.3,605],[167.8,596.6],[175,597.4]],.024,mat.asphalt,0xfaf8f4);
+  const slab=mat.canvas(512,512);
+  slab.fillStyle='#8b887f';slab.fillRect(0,0,512,512);
+  for(let j=0;j<10;j++)for(let i=-1;i<6;i++){
+    const x=(i+j%2*.5)*512/6,y=j*51.2,v=191+Math.sin(i*19+j*593)*8;
+    slab.fillStyle='rgb('+[v+4,v+2,v-6]+')';
+    slab.fillRect(x+.5,y+.5,84.45,50.4);
+  }
+  const paving=new T.MeshLambertMaterial({map:mat.texture(slab),vertexColors:true});
+  paving.map.repeat.setScalar(.185);
+  paving.map.rotation=-lot.angle;
+  paving.userData.uv=true;
   const surfaces={
     flag:[.038,mat.flags,0xeee8df],tar:[.043,mat.asphalt,0xfaf9f4],
-    apron:[.049,mat.flags,0xe5e2df],terrace:[.052,mat.flags,0xffdfb6],
-    walk:[.055,mat.flags,0xfffdf0]
+    apron:[.049,mat.asphalt,0xfbfaf4],terrace:[.052,paving,0xffdfb6],
+    walk:[.055,paving,0xf0f0ec]
   };
   for(const [p,t] of paths)patch(p,...surfaces[t]);
   // Shallow tread bands between Roxby and the cycleway. The central
   // walking surface stays flush at both landings.
-  run([119.1,566.6],[119.3,560.8],()=>{
+  run([117.58,565.76],[117.91,561.93],()=>{
     for(const d of [-1,1]){
-      for(const u of [-2.5,0,2.5])post(u,.518,1.17*d,.033,.98,iron);
-      rod(-2.69,1,1.17*d,2.69,1,1.17*d,.038,iron);
-      obstacle(0,1.17*d,5.35,.08,1.05);
+      for(const u of [-1.69,0,1.69])post(u,.518,.71*d,.033,.98,iron);
+      rod(-1.79,1,.71*d,1.79,1,.71*d,.038,iron);
+      obstacle(0,.71*d,3.59,.08,1.05);
     }
-    for(let j=0;j<10;j++)box((j-4.5)*.438,.053,0,.058,.017,2.26,0x908d82);
+    box(0,.052,0,3.82,.027,1.46,0xaea99f);
+    for(let j=0;j<9;j++)box((j-4)*.382,.068,0,.051,.012,1.37,0x625e56);
   });
   local(...lot.xy(0,0),lot.angle,()=>{
     for(const [a,b] of [[[0,0],[0,26.44]],[[0,0],[17.08,0]],[[20.72,0],[46.8,0]],
@@ -173,7 +185,7 @@ export function rathboneWalk(T,data,buildings){
       const d=(b-a)/5;
       for(let j=0;j<5;j++)patch([[crossing-footWidth/2,a+j*d],[crossing+footWidth/2,a+j*d],
         [crossing+footWidth/2,a+(j+1)*d],[crossing-footWidth/2,a+(j+1)*d]],.059,
-        j%2?mat.flags:mat.asphalt,j%2?0xfbf8ed:0xf4f2f0);
+        j%2?paving:mat.asphalt,j%2?0xfbf8ed:0xf4f2f0);
       for(const z of [a-.36,b+.36])for(const x of [-.91,.91])
         solid(plane,crossing+x,.065,z,1.82,1,.72,0xffe8c3,mat.decals,mat.art.tactile);
     }
@@ -210,8 +222,8 @@ export function rathboneWalk(T,data,buildings){
     box(-5.3,1.239,-.42,1.161,1.58,.091,navy);
     face(-5.3,1.239,-.368,1.14,1.552,s.tiles.parking);obstacle(-5.3,-.42,1.16,.134,2.06);
   });
-  for(const [x,z] of [[174.85,619.7],[186,586.7],[169.2,647.1]])bin(x,z);
-  for(const [x,z] of [[117.87,562],[115.69,585],[114.46,605.1],[129.45,583.7],[160.3,614.6],
+  for(const [x,z] of [[173.47,617.61],[186,586.7],[169.2,647.1]])bin(x,z);
+  for(const [x,z] of [[119.02,560.52],[115.69,585],[114.46,605.1],[129.45,583.7],[160.3,614.6],
     [174.1,595],[176.47,611.97],[142.98,574.5]])lamp(x,z);
   racks(180.83,582.1,3,pi/2-.08);
   racks(170.45,651.6,2,pi/2-.09);

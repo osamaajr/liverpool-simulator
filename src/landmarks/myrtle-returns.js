@@ -15,7 +15,9 @@ export function gateStreet(T,m,mat,api){
   for(const s of [-1,1]){
     const side=[[6.16,3.42],[5.14,3.81],[4.48,4.46],[4.06,5.31],[3.94,6.37],[3.94,14.82]]
       .map(([x,v])=>road(s*x,-v));
-    flags([...side,road(6.22*s,-14.82),road(6.22*s,-3.42)],.035);
+    const returnWalk=[...side,road(6.22*s,-14.82),road(6.22*s,-3.42)];
+    if(s<0)tarmac(returnWalk,.044,0xf6f6f1);
+    else flags(returnWalk,.044);
     tarmac([...side,road(0,-14.82),road(0,-3.42)],.048);
     for(let i=1;i<side.length;i++)edge(side[i-1],side[i],.144,kerb,.052);
     for(let i=1;i<side.length;i++)run(side[i-1],side[i],L=>{

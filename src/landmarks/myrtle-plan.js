@@ -65,9 +65,10 @@ export const coffeeLane=[[202.2,section(202.2)[1]+6.12],[205,section(205)[1]+7.1
   [241.38,section(241.38)[1]+7.16],[244.46,section(244.46)[1]+6.06],[244.12,642.34],
   [242.51,coffeeEdge(242.51)-.87],[205.34,coffeeEdge(205.34)-.87],[201.64,639.57]];
 export const coffeeBays=[209.8,213.96,218.12,222.28,226.44,230.6,234.76,238.92];
-export const coffeeTrees=[211,221,232,241.05].map(x=>[x,section(x)[1]+6.43]);
+export const coffeeRow=x=>section(x)[1]+9.31;
+export const coffeeTrees=[210.5,219.91,225.31,227.91,234.74,240.66].map(x=>[x,section(x)[1]+6.43]);
 export const myrtleCars=[
-  ...coffeeBays.flatMap((x,i)=>i===2||i===5?[]:[[x,coffeeEdge(x)-2.83,.592,[6,0,0,3,6,3,0,3][i]]]),
+  ...coffeeBays.flatMap((x,i)=>i===2||i===5?[]:[[x,coffeeRow(x),.592+(i===3||i===7?Math.PI:0),[6,0,0,3,6,3,0,3][i]]]),
   ...paradeBays.flatMap(([a,n,v,w],i)=>Array.from({length:n},(_,j)=>
     [...bayPoint(a+(j+.5)*w,v),(j%4?1:-1)*Math.PI/2-.058,(j*2+3*i)%9]
   ).filter((_,j)=>!vacant[i].includes(j))),

@@ -472,8 +472,24 @@ export function myrtleParade(T,data,buildings){
   // The café doorway is under the last stack of balconies. A full-height
   // brick pier separates it from the much wider corner display.
   const threshold=w-4.4-1.5*(w-4.4)/16;
-  panel((threshold-1.6)/2,2.17,threshold-1.6,4.34);
-  for(let x=1.88;x<threshold-2.53;x+=3.23)windowBay(x,2.02,1.15,2.78);
+  // The apartment entrance breaks the run of low plant grilles and
+  // paired ground-floor windows behind the angled resident parking.
+  for(const [a,b] of [[0,21.54],[24.65,threshold-1.6]]){
+    panel((a+b)/2,2.17,b-a,4.34);
+    const count=a?5:6,bay=(b-a)/count;
+    for(let j=0;j<count;j++){
+      const x=a+(j+.5)*bay,wide=j%3===1;
+      windowBay(x,2.35,wide?2.08:1.08,2.29);
+      box(x,.619,.025,wide?2.15:1.11,.561,.065,0x25292f);
+      for(let k=0;k<6;k++)box(x,.392+k*.09,.073,wide?2.17:1.13,.033,.074,0x404148);
+    }
+  }
+  front(21.54,24.65,7,23.05,3.84);
+  panel(23.095,4.097,3.11,.489);
+  for(const x of [21.32,24.86]){
+    box(x,1.37,.071,.224,.392,.151,black);
+    box(x,2.72,.104,.31,.23,.197,steel);
+  }
   portal(threshold-1.6,threshold+1.6,3,.72,3.04);
   box(threshold,3.66,-.635,3.24,1.32,.2,black);
   face(threshold,3.66,-.524,3.15,1.28,signs.coffee);

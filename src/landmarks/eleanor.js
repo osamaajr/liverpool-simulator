@@ -5,7 +5,7 @@ import {rathbonePlant,roxbyPlant,roofFelt} from './rathbone-roofs.js';
 import {crossingArt} from './crossing-art.js';
 import {entrance as entryFrame} from './myrtle-gate-plan.js';
 
-const H=roofLevel+.34,ink=0x282b31,graphite=0x50505b,anodisedGold=0xc8a460,steel=0x9b9d98;
+const H=roofLevel+.34,ink=0x282b31,graphite=0x6e7786,anodisedGold=0xc8a460,steel=0x9b9d98;
 const name='Eleanor Rathbone Building';
 
 export function rathbone(T,data,buildings){
@@ -47,7 +47,7 @@ export function rathbone(T,data,buildings){
     }
     for(const y of [3.51,6.69])box(L/2,y,.024,L,.052,.079,0x65595a);
     for(const x of cols){
-      box(x,5.28,-.1,.396,11.17,.453,0x504e59,mat.brick);
+      box(x,5.28,-.1,.396,11.17,.453,0x636b79,mat.brick);
     }
     for(let j=0;j<n;j++){
       const x=(cols[j]+cols[j+1])/2,w=cols[j+1]-cols[j]-.365;

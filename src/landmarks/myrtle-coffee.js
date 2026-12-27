@@ -1,6 +1,6 @@
 import {rng} from '../geom.js';
 import {bicycle} from './bicycle.js';
-import {section,coffeeEdge,coffeeLane,coffeeBays,coffeeTrees} from './myrtle-plan.js';
+import {section,coffeeRow,coffeeLane,coffeeBays,coffeeTrees} from './myrtle-plan.js';
 
 // Between Chatham and Vine there are three distinct parallel surfaces.
 // The through footway and the shop drive join only at the dropped kerbs.
@@ -15,7 +15,7 @@ export function coffeeFront(T,m,mat,{patch,run,strip,stripe}){
   patch(coffeeLane,.051,mat.flags,0xb2b2b4);
   for(let i=2;i<coffeeLane.length-1;i++)stripe(coffeeLane[i],coffeeLane[i+1],.137,ash,.061);
   for(const x of [coffeeBays[0]-2.08,...coffeeBays.map(x=>x+2.08)]){
-    local(x,coffeeEdge(x)-2.83,.592,()=>{
+    local(x,coffeeRow(x),.592,()=>{
       for(let j=-2;j<=2;j++)box(j*.89,.057,0,.397,.006,.078,0xbcb6ab);
     });
   }

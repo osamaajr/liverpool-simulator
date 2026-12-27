@@ -106,20 +106,25 @@ export function avenue(T,m,mat,api){
       });
     }
   });
-  // The access gate and dark blue return panels are stowed alongside
-  // the cycle path to leave its through route open in play.
-  local(110.92,613.27,-.079,()=>{
-    for(const d of [-1,1]){
-      const x=d*1.815;
-      for(const z of [-2.26,0])post(x,1.173,z,.066,2.32,dark);
-      for(const y of [.132,1.199,2.218])box(x,y,-1.129,.053,.062,2.31,dark);
-      for(let i=1;i<20;i++)box(x,1.177,-.114*i,.019,2.06,.019,0x373e40);
-      obstacle(x,-1.106,.112,2.34,2.3);
-      box(d*2.29,1.091,0,.893,2.145,.12,0x20304a);
-      obstacle(d*2.29,0,.972,.145,2.18);
-    }
-    face(2.29,1.418,.068,.733,.852,tiles.campus);
-  });
+  // Service covers set into the uninterrupted dark footway. The modules
+  // follow the kerb through the shallow bend west of the entrance.
+  for(const x of [38.84,56.1,69.04,77.44,94.5,115.6,123,148.1,161.23]){
+    const [,z,n]=section(x);
+    local(x,z-n-1.14,-.072,()=>{
+      box(0,.048,0,1.42,.012,.73,0x454649);
+      for(const u of [-.345,.345]){
+        box(u,.054,0,.676,.012,.697,0x91918b);
+        for(const t of [-1,1])box(u,.062,.27*t,.109,.008,.023,0x4b4b49);
+      }
+    });
+  }
+  // The open asphalt path runs beside the clipped edge of the lawn.
+  // Blue construction screens seen during the tower works were temporary.
+  for(const x of [109.08,112.72]){
+    post(x,.61,604.73,.065,1.17,silver);
+    post(x,1.079,604.73,.071,.092,0xe3e2da);
+    obstacle(x,604.73,.138,.138,1.19);
+  }
   finish('Eleanor Rathbone · Myrtle entrance and study benches',190);
   plantedVerge(T,m,mat,api);
 }
@@ -167,10 +172,13 @@ function plantedVerge(T,m,mat,{patch,edge,run}){
       for(let j=0;j<2;j++)mass(x,z+.71+r()*(depth-1.42),h*(.52+r()*.56),.347+.189*r(),.081);
     }
   }
-  for(const [a,b,d] of [[52,65.12,7.36],[73.5,83.62,7.24],[112.88,134.14,9.21],[139.19,164.24,9.14]]){
+  for(const [a,b,d] of [[52,65.12,7.36],[73.5,83.62,7.24],[112.88,134.14,9.21],[139.19,173.69,9.14]]){
     for(let x=a;x<b;x+=.38){
       const z=section(x)[1]-d;
-      if(x>112)mass(x,z-.16-r()*.4,.29+r()*.64,.297+.27*r(),.017);
+      if(x>112){
+        mass(x,z-.16-r()*.4,.35+r()*.57,.297+.27*r(),.017);
+        if(x>164)for(let j=1;j<4;j++)mass(x,z-.72*j-r()*.29,.53+r()*.54,.43+r()*.18,.021);
+      }
       if(x>112||x>61&&x<77)tuft(x,z-.97+r()*.369,.234+r()*.346,.024);
     }
   }
