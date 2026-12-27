@@ -9,6 +9,7 @@ import {streetPoint,eastFlare} from '../src/landmarks/pleasant-road.js';
 import {at} from '../src/landmarks/brownlow-street-plan.js';
 import {inside} from '../src/geom.js';
 import {vernonStreet,vernonPads} from '../src/landmarks/vernon-road.js';
+import {crossings,north,west,east,hotel} from '../src/landmarks/lowhill-plan.js';
 import {ashtonGrade} from '../src/landmarks/ashton-grade.js';
 import {vernonRoad,refuges,southKerb,greenKerb} from '../src/landmarks/vernon-plan.js';
 
@@ -124,5 +125,25 @@ test('Hillside paving and foot height follow the steep Irvine Street crossing',(
   for(let i=0;i<p.count;i++){
     const y=p.getY(i)-heightAt(p.getX(i),p.getZ(i));
     assert.ok(y>.027&&y<.166);
+  }
+});
+
+test('Grove Street north crossing has no step at the back of the flags',()=>{
+  const {heightAt}=ashtonGrade(),walks=pavements(heightAt);
+  const drop=walks.landings(crossings.flat(),2.33);
+  for(const edge of [north,west,east,hotel])
+    walks.add(edge,[north,east].includes(edge)?-1:1,{width:2.36,road:.046,base:.059,drop,fitTerrain:true});
+  const path=[[342.86,-114.22],[349.44,-110.42],[356.32,-100.36],[371.29,-99.77],
+    [371.21,-96.4],[384.67,-95.1],[391,-90.3]];
+  const height=(x,z)=>walks.level(x,z,heightAt(x,z));
+  for(let i=1;i<path.length;i++){
+    const [x,z]=path[i-1],[X,Z]=path[i];
+    const frames=Math.ceil(Math.hypot(X-x,Z-z)*60/3.45);
+    let h=height(x,z);
+    for(let j=1;j<=frames;j++){
+      const next=height(x+(X-x)*j/frames,z+(Z-z)*j/frames);
+      assert.ok(Math.abs(next-h)<.05);
+      h=next;
+    }
   }
 });

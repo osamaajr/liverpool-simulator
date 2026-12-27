@@ -151,6 +151,9 @@ export function pavements(ground){
         const floor=fitTerrain?0:grade(x,z);
         return [x,floor+(y-floor)*ramp,z];
       });
+      // The adjoining hillside paths follow the bare terrain in physics.
+      // Ease off the back of the flags over a foot's length, as at the toe.
+      if(fitTerrain)walk.push(point(width+.24,0));
       if(last){
         for(let k=0;k<rows.length;k++)slabs.join(last.rows[k],rows[k],side);
         for(let k=1;k<walk.length;k++){
