@@ -161,7 +161,8 @@ export function researchCourt(T,buildings,m){
         const x=(j+.5)*pitch,key=i*7+j;
         const atrium=!ross&&(i===18||(i===0&&x>w-8.6)||i===17&&x<4.4);
         const name=!ross&&i===16&&j===Math.floor(count/2);
-        const glazed=atrium||!name&&(ross?[1,0,1,1,0,1,0,0,1][key%9]:
+        const corner=!ross&&(i===16||i===15&&x<10.18);
+        const glazed=atrium||corner&&!name&&(i===16?j<2:j<5)||!name&&(ross?[1,0,1,1,0,1,0,0,1][key%9]:
           [0,1,0,0,1,1,0,1,0,1,1,0,0][key%13]);
         const depth=.105+.027*((key*5)%3);
         for(let level=0;level<4;level++){
@@ -178,13 +179,27 @@ export function researchCourt(T,buildings,m){
         }
         box(x,h-.804,depth*.5,pitch-.027,1.553,depth,metal[(key+3)%6]);
         if(glazed)box(j*pitch,h*.494,.076,.045,h*.966,.125,atrium?coal:silver);
+        if(corner){
+          // Exposed lower plinth on the descent to the Crown Street fork.
+          const f=line(r[i+1],r[i]),level=buildings.heightAt(...f.xy(x,.26))-pad;
+          box(x,level/2+.08,.168,pitch-.017,.32-level,.14,0x62676a);
+          box(x,.229,.198,pitch,.081,.154,trim);
+          if(glazed&&level<-.63){
+            pane(6,x,(level+.34)/2,.247,pitch-.064,-level-.13);
+            box(x-pitch/2,level/2,.258,.049,.41-level,.083,silver);
+          }
+        }
         if(name){
+          // Fin above the recessed base. Return the cladding around both edges.
+          box(x,(h+1.06)/2,.37,pitch-.021,h-1.06,.671,0xf3f2ee);
+          for(const side of [-1,1])box(x+side*(pitch/2-.028),(h+1.06)/2,.43,.051,h-1.06,.618,silver);
+          for(let y=2.56;y<h;y+=1.51)box(x,y,.713,pitch-.051,.018,.012,0xbdbdbb);
           const c=mat.canvas(128,2048);
           c.fillStyle='#f4f3ef';c.fillRect(0,0,128,2048);
           c.fillStyle='#182944';c.font='48px Arial';c.textAlign='center';
           for(const [n,ch] of Array.from('WILLIAM HENRY DUNCAN BUILDING').entries())
             c.fillText(ch,64,74+n*68);
-          m.solid(new T.PlaneGeometry(),x,11.26,.182,.93,13.38,1,0xffffff,
+          m.solid(new T.PlaneGeometry(),x,11.26,.732,.93,13.38,1,0xffffff,
             new T.MeshLambertMaterial({map:mat.texture(c)}),m.full);
         }
       }
