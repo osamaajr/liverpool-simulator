@@ -28,10 +28,7 @@ function clinicalArt(T){
   tile('tech2',0,98,480,105,'#00000000',['BUILDING']);
   tile('park',0,204,344,296,'#18326b',['UNIVERSITY OF','LIVERPOOL','P    Staff parking','Permit holders','only']);
   tile('elizabeth',347,205,676,103,'#272e37',['ELIZABETH STREET']);
-  tile('six',486,99,84,104,'#00000000',['6']);
-  tile('eight',580,99,84,104,'#00000000',['8']);
   tile('tech3',346,310,675,111,'#1d3364',['Research Technology Building']);
-  tile('ross',346,424,675,74,'#152665',['RONALD ROSS BUILDING']);
   tile('mri',0,515,734,80,'#152d61',['Magnetic Resonance Research Centre']);
   tile('faculty',0,602,697,88,'#00000000',['Faculty of Medicine']);
   tile('sherrington',0,696,697,88,'#00000000',['The Sherrington Buildings']);
@@ -104,13 +101,6 @@ export default function clinicalFront(T,data,buildings,heightAt){
     matrix.identity();
   }
   function curb(a,b){mark(a,b,.161,stone,.07,.082)}
-  function bollard(x,z,yaw=0){
-    place(x,z,yaw,y=>{
-      box(0,.48,0,.11,.97,.11,iron);
-      for(const h of [.816,.874])box(0,h,0,.113,.025,.113,white);
-      obstacle(0,0,.15,.15,y+.99,y);
-    });
-  }
   const street={patch,mark,curb,place,sign,art,heightAt};
   crownFork(T,m,street);
   elizabethGround(T,m,mat,street);
@@ -122,7 +112,7 @@ export default function clinicalFront(T,data,buildings,heightAt){
   matrix.identity();
   m.finish('Elizabeth Street · Sherrington bays and cycle island',203);
   researchTechnology(T,m,mat,buildings,heightAt,sign);
-  clinicalLabs(m,mat,buildings,heightAt,patch,bollard,sign,art.flags);
+  clinicalLabs(m,mat,heightAt,patch,art.flags);
   registerPaving(buildings,patches);
   return m.root;
 }
