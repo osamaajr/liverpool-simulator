@@ -3,6 +3,7 @@ import {exterior,line} from './exterior.js';
 import {campusArt} from './campus-art.js';
 import {crownArt} from './crown-art.js';
 import {crownGardens} from './crown-gardens.js';
+import {groveFacade} from './crown-corner.js';
 import {crownGlass} from './crown-glass.js';
 import {cafeTable,menuBoard} from './alsop-arcade.js';
 
@@ -73,10 +74,11 @@ export default function crownPlace(T,data,buildings){
   const {root,orient,box,solid,glass,face,overhang,contact,finish,label,rod,post,local,slab,obstacle}=model;
   const uni=campusArt(T),sheet=new T.PlaneGeometry(),rand=rng(2014);
   const plane=(x,y,z,w,h,c)=>solid(sheet,x,y,z,w,h,1,c,paint);
-  const crest=(x,H)=>solid(sheet,x,H-.842,.184,4.21,.944,1,stone,uni.decals,uni.art.alsopBrand);
+  const crest=(x,H)=>solid(sheet,x,H-.842,.368,4.21,.944,1,stone,uni.decals,uni.art.alsopBrand);
   const tilt=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.34);
   const roomY=k=>plinth+pitch*(k+.52);
   const tower=crownGlass(T,model,mats,{plinth,pitch,roof,roomY,windowBay});
+  const east=groveFacade(T,model,art,uni,sheet,{plinth,pitch,roof,windowBay,plane});
   function windowBay(x,y,w,h,z,type,open=false){
     face(x,y,z,w,h,art.windows[type]);
     box(x,y-h/2,z+.037,w+.066,.071,.163,ink);
@@ -98,9 +100,14 @@ export default function crownPlace(T,data,buildings){
     const bays=centres??Array.from({length:count},(_,i)=>a+(i+.52)*w/count);
     const light=grey?0xc1c4c6:stone;
     box(x,plinth+h/2,.036,w,h,.123,0x74787a);
-    box(x,plinth+h-.666,.072,w,1.318,.161,light);
-    box(x,plinth-.095,.07,w,.192,.204,light);
-    overhang(x,plinth-.19,.038,w,.46);
+    // The joints expose a continuous dark back panel. Each cassette
+    // returns to the window plane at the jambs, head and sill.
+    const skin=.344;
+    const clad=(x,y,w,h,tint)=>box(x,y,(skin+.083)/2,w,h,skin-.083,tint);
+    clad(x,plinth+h-.655,w,1.31,light);
+    box(x,plinth+h,.18,w,.081,.429,coal);
+    box(x,plinth-.095,.151,w,.192,.383,light);
+    overhang(x,plinth-.19,.038,w,.64);
     for(let k=0;k<n;k++){
       const y=roomY(k),mid=plinth+pitch*(k+.5);
       let left=a;
@@ -108,7 +115,7 @@ export default function crownPlace(T,data,buildings){
         const c=bays[j],right=j===bays.length-1?b:(c+bays[j+1])/2;
         const accent=rand(),side=(j+k)%3===1?-1:1;
         const color=rand()>.8?(grey?0xb2b9bd:0xe4e4e2):light;
-        const panel=(l,r,tint)=>plane((l+r)/2,mid,.152,r-l-.025,pitch-.028,tint);
+        const panel=(l,r,tint)=>clad((l+r)/2,mid,r-l-.025,pitch-.028,tint);
         for(const s of [-1,1]){
           const end=c+s*.547;
           const L=s<0?left:end,R=s<0?end:right;
@@ -117,12 +124,13 @@ export default function crownPlace(T,data,buildings){
             panel(Math.min(split,end),Math.max(split,end),accent<.174?0xe69130:0xb3b6b7);
             if(R-L>.93)panel(s<0?L:split,s<0?split:R,color);
           }else panel(L,R,color);
-          box(end,y,.126,.046,2.321,.061,0x9c9b99);
+          box(end,y,.193,.038,2.321,.206,0x45464b);
         }
-        plane(c,mid+1.364,.152,1.092,.265,color);
-        plane(c,mid-1.31,.152,1.092,.376,color);
+        clad(c,mid+1.364,1.092,.265,color);
+        clad(c,mid-1.31,1.092,.376,color);
         windowBay(c,y,1.074,2.302,.114,Math.floor(rand()*8),rand()<.086);
-        if((j+3*k)%4===1)plane(c-.816,y+.873,.162,.155,.093,coal);
+        box(c,y-1.154,.241,1.098,.068,.254,ink);
+        if((j+3*k)%4===1)plane(c-.816,y+.873,skin+.009,.155,.093,coal);
         left=right;
       }
     }
@@ -401,7 +409,7 @@ export default function crownPlace(T,data,buildings){
       for(const x of [4.821,6.939,8.421])louvres(x-.144,x+.144,1.936,.291);
       camera(.498,3.686);
       shop(w*.534,w,art.display[2],[4],true);
-      crest(2.8,roof(n));return;
+      crest(4.82,roof(n));return;
     }
     if(i===6){
       ribbon(w-1.83,3.66,2);
@@ -548,43 +556,49 @@ export default function crownPlace(T,data,buildings){
     }else commons(0,w,n);
     if(w>6.21)service(w);
   }
-  function grove(i,w,n){
-    if((i===0||i===1)&&n===9){
-      // A single dark bay turns the corner, with one steel surround every
-      // two storeys. The two white frames and university marks face out.
-      const corner=i===0?1.788:w-1.788;
-      const start=i===0?w-9.83:0,mid=start+4.915,H=roof(n);
-      for(const x of [start+1.044,start+8.786])
-        box(x,(plinth+H)/2,.174,2.086,H-plinth,.35,stone);
-      lantern(start+2.084,start+7.746,n);
-      box(mid,H-.843,.166,9.83,1.643,.384,stone);
-      solid(sheet,mid,H-.819,.409,4.995,1.127,1,0x8b90a1,uni.decals,uni.art.alsopBrand);
-      for(let k=0;k<n;k++){
-        const y=roomY(k);
-        box(corner,y-.045,.271,3.61,pitch,.53,coal);
-        windowBay(corner,y,3.35,2.748,.547,10+k%2);
-        for(const s of [-1,1])box(corner+s*1.752,y,.467,.129,pitch+.005,.97,ink);
-        if(k%2===0)box(corner,y-1.545,.462,3.879,.152,1.26,ink);
-        if(i===1)windowBay(start+10.97,y,1.402,.284,.056,8);
-      }
-      box(corner,H-.688,.408,3.627,1.41,.831,ink);
-      box(corner,H-.993,.83,3.459,1.387,.117,0x20345c);
-      const [u,v,s,t]=uni.art.brand;
-      solid(sheet,corner,H-.971,.9,.904,1.094,1,stone,uni.decals,[u,v,s*.191,t]);
-      box(mid,plinth-.193,.15,9.83,.387,.328,stone);
-      for(let j=0;j<4;j++)windowBay(start+1.41+j*2.146,2.21,1.27,2.923,.046,j);
-      return;
+  function loadingScreen(w){
+    // The long screened opening beside the loading bay is framed
+    // separately from the dark brick return at the corner.
+    box(w/2,2.321,.034,w,4.638,.099,ink);
+    const edge=.48,span=w-2*edge,bays=Math.round(span/1.61);
+    for(let i=0;i<bays;i++){
+      const x=edge+span*(i+.5)/bays;
+      windowBay(x,2.499,span/bays-.049,3.41,.102,1+i%5);
+      box(x-span/bays*.5,2.481,.293,.069,3.524,.118,coal);
     }
+    // Fine vertical outer screen over recessed louvres. Deep silver
+    // jambs and the dark projecting head frame the whole opening.
+    for(let j=0;j<22;j++)box(w/2,.873+j*.153,.277,span,.046,.107,0x373b40);
+    const fins=Math.floor(span/.128);
+    for(let j=1;j<fins;j++){
+      const x=edge+span*j/fins;
+      box(x,2.416,.409,.043,3.651,.109,0x72797d);
+    }
+    for(let i=1;i<bays;i++)box(edge+i*span/bays,2.419,.459,.061,3.674,.147,0x34383c);
+    for(const x of [edge-.099,w-edge+.099])box(x,2.389,.329,.206,4.041,.654,metal);
+    for(const y of [.55,4.372])box(w/2,y,.324,span,.194,.658,0xb3b5b3);
+    box(w/2,4.535,.348,w,.259,.762,0x48484b);
+    box(w/2,4.671,.632,w,.053,.286,0x878a8b);
+    box(w/2,2.18,.492,span,.053,.067,0x444a4b);
+  }
+  function grove(i,w,n){
+    // Build the two faces of the high corner together once both wall
+    // directions are available. Leave the brick plinth continuous below.
+    if((i===0||i===1)&&n===9)return;
     if(i===0){
-      panels(0,w,n);
-      box(w/2,2.321,.034,w,4.638,.099,ink);
-      for(let x=.05;x<w;x+=.171)box(x,2.32,.115,.053,4.628,.146,0x5f6064);
-      for(const y of [.22,2.161,4.346])box(w/2,y,.197,w,.101,.064,coal);
+      const end=w-4.32;
+      panels(0,end,n);
+      loadingScreen(end);
+      commons(end,w,n);
+      louvres(end+.92,w-.92,2.067,2.861);
       return;
     }
     if(w<2.63)return;
     if(i===8){
-      panels(0,3.988,n);lantern(3.988,9.944,n);panels(9.944,w,n);
+      // The white south wing folds back to the pavement. Its narrower
+      // stair screen repeats the glazing detail from the tall corner.
+      panels(0,3.988,n);east.stair(3.988,9.944,n);panels(9.944,w,n);
+      box(6.966,roof(n)-.655,.154,5.956,1.31,.38,stone);
       service(w);return;
     }
     if(i===5)commons(0,w,n);
@@ -631,7 +645,8 @@ export default function crownPlace(T,data,buildings){
       orient(frame);
       const sill=index===0&&n===6&&(i===13||i===14)?4.46:0;
       const entrance=index===0&&(i===5||i===6||i===7||i===8)||index===1&&(i===14||i===15);
-      box(w/2,(h+sill)/2,-.114,w+.008,h-sill,.228,entrance?0x484550:masonry,brick);
+      const wallTone=index===2?0x48454c:entrance?0x484550:masonry;
+      box(w/2,(h+sill)/2,-.114,w+.008,h-sill,.228,wallTone,brick);
       box(w/2,h,-.015,w+.056,.116,.466,metal);
       box(w/2,.118,.016,w,.225,.069,coal);
       if(blocks[index].plant.includes(i)&&w>13.5)plant(w,h);
@@ -646,6 +661,10 @@ export default function crownPlace(T,data,buildings){
         }else if(i===1||i===2)shop(0,w,art.foyer,[2],true);
         else service(w);
       }
+    }
+    if(index===2){
+      const high=i=>walls.find(w=>w.i===i&&w.rows===blocks[index].high).frame;
+      east.corner(high(0),high(1),blocks[index].high);
     }
     finish('Crown Place · '+blocks[index].name);
   }
