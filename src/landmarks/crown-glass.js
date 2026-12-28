@@ -102,9 +102,13 @@ export function crownGlass(T,m,mat,{plinth,pitch,roof,roomY,windowBay}){
     box(w/2,4.424,.063,w,.781,.15,0x544f4f,brick);
     box(1.32,2.042,.064,2.66,4.081,.172,0x574d4d,brick);
     lobby(2.64,w);
-    face(x,3.504,.219,6.72,1.026,art.entrance);
-    for(const u of [x-3.35,x-1.628,x,x+1.628,x+3.34])box(u,3.506,.235,.045,1.038,.064,iron);
-    label('CROWN PLACE',x,4.419,.212,3.795,.432,pale);
+    // Stand the entrance graphic clear of the lobby glazing bars. The
+    // top and bottom rails connect the four panes above the two doors.
+    const span=6.68;
+    face(x,3.487,.269,span,1.032,art.entrance);
+    for(let i=-2;i<=2;i++)box(x+i*span/4,3.487,.284,.047,1.046,.092,iron);
+    for(const y of [2.97,4.008])box(x,y,.267,span+.055,.062,.149,iron);
+    label('CROWN PLACE',x,4.419,.212,3.795,.506,pale);
     box(x-.215,4.746,.303,.706,.119,.342,iron);
     box(x-.215,4.688,.417,.629,.029,.156,pale);
     for(const u of [x+2.143,x+2.422]){

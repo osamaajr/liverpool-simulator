@@ -7,7 +7,7 @@ import {rng} from '../geom.js';
 let materials;
 export function crownArt(T){
   if(materials)return materials;
-  const {a,art,tile,rect,word,decals}=atlas(T,9),rand=rng(200);
+  const {a,art,tile,rect,word,decals}=atlas(T,9);
   const text=(s,x,y,h,w,c='#fff',font='bold @px Arial')=>word(s,x,y,h,w,c,font,'center');
   const oval=(x,y,w,h,c)=>{
     a.fillStyle=c;a.beginPath();a.ellipse(x,y,w,h,0,0,Math.PI*2);a.fill();
@@ -57,14 +57,28 @@ export function crownArt(T){
     text('CAFFÈ',137,81,53,219,'#101621');text('NERO',137,144,74,224,'#0e1221');
     text('ESPRESSO BAR',137,246,20,224,'#efdfb9');
   });
+  // Four transom panes. Keep the centre mullion between R and A.
   art.entrance=tile(1128,151,630,119,(w,h)=>{
-    fade(w,h,'#e7cd92','#ffebbb','#edb843');
-    for(const s of [0,1])for(let i=0;i<21;i++){
-      const x=10+rand()*83+527*s,y=25+rand()*55;
-      const c=['#352c52aa','#f9f9f9c0','#cd723097','#497076bf'][i%4];
-      oval(x,y,7,8,c);rect(x-8,y+9,16,55,c);
+    const fleck=rng(200);
+    fade(w,h,'#dfc796','#ffedbb','#e9c98c');
+    for(let i=0;i<380;i++){
+      oval(fleck()*w,fleck()*h,3+fleck()*12,3+fleck()*14,i%2?'#fffbe71a':'#bf875311');
     }
-    text('ENTRANCE',315,65,99,278,'#302934','@px Barlow Condensed, Arial');
+    for(const off of [0,w*.75]){
+      rect(off,0,w/4,h,'#fff9e378');
+      for(let j=0;j<9;j++){
+        const x=off+12+j*16,y=24+fleck()*43;
+        const tint=['#343042ac','#66647699','#a24c44ab','#495a79bf','#ebe3d5eb'][j%5];
+        oval(x,y,7,9,tint);oval(x,y+36,13,25,tint);
+        rect(x-10,y+43,7,52,tint);rect(x+3,y+43,7,52,tint);
+      }
+    }
+    for(const [i,letters] of ['ENTR','ANCE'].entries()){
+      a.save();a.translate(w*(.375+i*.25),h*.477);
+      a.font='100px Arial';a.scale(132/a.measureText(letters).width,1.012);
+      a.fillStyle='#302b33';a.textBaseline='middle';a.textAlign='center';
+      a.fillText(letters,0,0);a.restore();
+    }
   });
   // Beside the bus flag on the shared sheet. These shallow views through
   // glass show the orange counter, wall mural and the suspended lights.
@@ -117,6 +131,7 @@ export function crownArt(T){
   // Alternating packets, bottles, baskets and wrapped rolls. Each window
   // spans several bays so mullions cross one continuous shop display.
   const packet=['#e23c39','#225799','#ffe151','#3a9254','#f4eee1','#ab5a93','#f79236'];
+  const rand=rng(0xd244052c); // Keep the shop displays independent of the reception artwork.
   function stock(w,y,h,n,bread){
     for(let i=0;i<n;i++){
       const d=w/n,x=i*d,k=h*(.58+.39*rand());
