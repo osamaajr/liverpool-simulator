@@ -259,7 +259,9 @@ function plantRoom({m,mat,solid},w){
   }
   box(w/2,9.365,-2.66,w+.241,.127,5.68,slate);
   for(let j=0;j<8;j++)box(w/2,9.452,-.285-j*.696,w,.053,.071,steel);
-  for(const x of [-.34,1.53]){
+  // Both guards sit within the plant room frontage, behind the clear
+  // walking line along the Great Newton Street side of the corner.
+  for(const x of [.47,2.34]){
     post(x,.495,.567,.084,1.115,graphite);
     post(x,.842,.567,.09,.136,0xe5bd43);
     solid(x,.567,.17,.17,1.055);
