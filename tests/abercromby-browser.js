@@ -14,7 +14,8 @@ export async function checkAbercromby(page,openAtlas,checkLocation,checkWalk){
     ['north gate',[[1.29,-37.58],[1.29,-5.15]]],
     ['south gate',[[1.29,40.5],[1.29,1.04]]],
     ['northeast gate',[[52.6,-27.3],[45,-27.6],[39.6,-27.3]]],
-    ['southeast gate',[[52.6,20.3],[44,20.1],[38.7,20.3]]]
+    ['southeast gate',[[52.6,20.3],[44,20.1],[38.7,20.3]]],
+    ['east pavement',[[52.74,22],[52.74,37]]]
   ];
   for(const [key,path] of routes){
     await checkWalk('Abercromby '+key,{xy:plant},path);

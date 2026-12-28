@@ -120,7 +120,8 @@ export function libraryWalk(T,m,materials,paving,aggregate){
     box(-6.3+side,.067,-66,.12,.133,2.09,ash);
     box(-6.3,.067,-66+side,1.93,.133,.12,ash);
   }
-  for(const [x,z] of [[-13.19,-4.63],[-10.34,-61.26]]){
+  // Tuck the south bin behind the drainage strip at the bend in the square railings.
+  for(const [x,z] of [[-14.86,1.86],[-10.34,-61.26]]){
     post(x,.52,z,.293,1.01,rail);post(x,1.024,z,.302,.052,0x505857);
     post(x,1.055,z,.21,.019,0x101614);obstacle(x,z,.58,.58,1.06);
   }
