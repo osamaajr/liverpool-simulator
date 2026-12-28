@@ -37,6 +37,30 @@ function carDetails(T,car){
   };
 }
 
+// Only the active cycle needs joints. Parked cycles still share one mesh.
+export function movingBicycle(T,paint){
+  const model=exterior(T,null,{paint}),parts={};
+  bicycle(T,model,(name,x,y)=>{
+    model.finish(name);
+    const mesh=model.root.children.at(-1);
+    mesh.geometry.translate(-x,-y,0);
+    mesh.position.set(x,y,0);
+    parts[name]=mesh;
+  })();
+  model.finish('Bicycle frame');
+  const {frontWheel,rearWheel,crank,leftPedal,rightPedal}=parts;
+  crank.attach(leftPedal);
+  crank.attach(rightPedal);
+  function animate({roll,phase,steer}){
+    rearWheel.rotation.z=frontWheel.rotation.z=-roll;
+    frontWheel.rotation.y=steer*.32;
+    crank.rotation.z=-phase*2*Math.PI;
+    // The pedals orbit with the crank but remain flat under the shoes.
+    leftPedal.rotation.z=rightPedal.rotation.z=-crank.rotation.z;
+  }
+  return {bike:model.root,animate};
+}
+
 export function motorPool(T,root,buildings,paint){
   const grid=buildings.grid,rides=buildings.rides=[];
   const axis=new T.Matrix4().makeRotationY(Math.PI/2),angles=new T.Euler();
@@ -50,17 +74,7 @@ export function motorPool(T,root,buildings,paint){
     lamp.position.set(0,.675,.637*sign);
     lights.add(lamp);
   }
-  // Only the active bike needs articulated parts. All others share one draw.
-  const model=exterior(T,null,{paint}),parts=[];
-  bicycle(T,model,(name,x,y)=>{
-    model.finish(name);
-    const mesh=model.root.children.at(-1);
-    mesh.geometry.translate(-x,-y,0);
-    mesh.position.set(x,y,0);
-    parts.push(mesh);
-  })();
-  model.finish('Green bicycle');
-  const bike=model.root;
+  const {bike,animate}=movingBicycle(T,paint);
   for(const object of [bike,car]){
     object.traverse(o=>{o.userData.mobile=true});
     object.matrixAutoUpdate=false;
@@ -121,11 +135,7 @@ export function motorPool(T,root,buildings,paint){
         details(length,state);
         lights.visible=state.braking||state.speed<-.02;
         lamps.color.setHex(state.braking?0xff251c:0xfff7dd);
-      }else{
-        parts[0].rotation.z=parts[1].rotation.z=-state.roll;
-        parts[2].rotation.z=-state.phase*2*Math.PI;
-        parts[1].rotation.y=state.steer*.32;
-      }
+      }else animate(state);
     }
     function park(){
       moving.visible=ride.active=false;

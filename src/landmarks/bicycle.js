@@ -14,17 +14,22 @@ export function bicycle(T,{solid,rod,box,storeBike},part){
         const a=i*pi/5;
         rod(x,.365,0,x+.292*Math.sin(a),.365+.292*Math.cos(a),0,.0047,silver);
       }
-      part?.('wheel',x,.365);
+      part?.(s<0?'rearWheel':'frontWheel',x,.365);
     }
-    for(const s of [-1,1]){
-      rod(s*.533,.365,s*.038,s<0?-.136:.376,.839,s*.029,.021,paint);
-      rod(-.533,.365,s*.055,.009,.302,s*.064,.016,paint);
-    }
-    for(const s of [-1,1]){
-      rod(0,.321,.12*s,0,.321+.138*s,.12*s,.01,silver);
-      box(0,.321+.138*s,.159*s,.106,.026,.094,black);
-    }
+    // Finish each moving part before adding any of the rigid frame tubes.
+    rod(0,.321,-.126,0,.321,.126,.019,steel);
+    for(const s of [-1,1])rod(0,.321,.12*s,0,.321+.138*s,.12*s,.012,silver);
     part?.('crank',0,.321);
+    for(const s of [-1,1]){
+      const y=.321+.138*s;
+      box(0,y,.159*s,.106,.026,.094,black);
+      part?.(s<0?'leftPedal':'rightPedal',0,y);
+    }
+    for(const s of [-1,1]){
+      rod(-.533,.365,s*.038,-.136,.809,s*.018,.021,paint);
+      rod(.533,.365,s*.038,.38,.834,s*.018,.021,paint);
+      rod(-.533,.365,s*.055,0,.302,s*.024,.016,paint);
+    }
     rod(0,.302,0,.405,.759,0,.032,paint);
     rod(0,.302,0,-.183,.975,0,.023,paint);
     rod(-.13,.809,0,.38,.834,0,.021,paint);
@@ -32,6 +37,7 @@ export function bicycle(T,{solid,rod,box,storeBike},part){
     rod(.399,.731,0,.324,1.029,0,.018,silver);
     rod(.324,1.024,-.292,.324,1.024,.292,.018,steel);
     for(const s of [-1,1])rod(.324,1.024,.174*s,.304,1.039,.302*s,.025,black);
-    box(-.313,.806,0,.039,.061,.048,0xb72d24);
+    rod(-.16,.886,0,-.231,.886,0,.013,steel);
+    box(-.235,.886,0,.039,.061,.048,0xb72d24);
   }
 }
