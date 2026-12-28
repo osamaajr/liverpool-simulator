@@ -296,9 +296,30 @@ export default function terraces(T,data,buildings){
       for(let j=-3;j<=3;j++)box(x+j*.126,.653,.22,.02,.471,.046,stone);
     }
     drain(5.201,H);drain(L-.18,H);
-    // South-facing black door inside the white surround, with seven risers.
-    const landing=1.096;
-    box(1.7,2.839,.734,.143,3.42,1.483,0x211e20);
+    // The steps run along the wall. Close the projecting porch back into
+    // the brickwork, stopping short of the first barred window.
+    const landing=1.096,front=1.68,back=2.36,mid=(front+back)/2,depth=back-front;
+    box(mid,2.74,.719,depth,3.38,1.522,paint);
+    box(mid,.515,.719,depth,1.13,1.522,plinth);
+    box(mid,.158,.729,depth+.054,.24,1.558,0x494a49);
+    box(mid,1.196,.731,depth+.05,.161,1.554,stone);
+    // Recessed painted panels on the street face and the north return.
+    for(const [y,h] of [[2.55,2.25],[3.97,.34]]){
+      box(mid+.05,y,1.488,.384,h,.028,0xb7afa2);
+      box(mid+.05,y,1.506,.322,h-.07,.019,paint);
+      for(const z of [.417,1.055]){
+        box(back+.009,y,z,.028,h,.534,0xb7afa2);
+        box(back+.027,y,z,.019,h-.07,.47,paint);
+      }
+    }
+    box(mid,4.35,.731,depth+.074,.158,1.594,trim);
+    box(1.89,4.52,.755,1.269,.194,1.724,paint);
+    box(1.89,4.695,.755,1.447,.192,1.819,stone);
+    box(1.89,4.811,.768,1.38,.048,1.748,0x64666a);
+    collide((1.387+back)/2,.75,back-1.387,1.51,4.835);
+
+    // South-facing panelled door and a continuous stone threshold.
+    box(1.7,2.815,.734,.143,3.42,1.483,0x211e20);
     for(const z of [.067,1.403])box(1.6,2.843,z,.426,3.54,.197,paint);
     for(const z of [.454,1.017])for(const y of [1.883,3.118]){
       box(1.61,y,z,.068,1.033,.492,0x403c38);
@@ -306,9 +327,11 @@ export default function terraces(T,data,buildings){
     }
     box(1.603,3.945,.736,.113,.127,1.166,paint);
     box(1.593,4.193,.736,.112,.36,1.163,0x405662);
-    box(1.729,4.52,.755,.947,.194,1.724,paint);
-    box(1.729,4.695,.755,1.125,.192,1.819,stone);
-    box(1.211,.53,.697,1.162,1.09,1.393,plinth);
+    box(1.603,2.499,.735,.064,.106,.37,brass);
+    box(1.569,2.499,.735,.01,.04,.304,black);
+    piece(bush,1.577,2.49,1.226,.151,.113,.113,brass);
+    box(1.18,.509,.723,1.1,1.134,1.446,plinth);
+    box(1.18,landing-.018,.741,1.056,.078,1.496,stone);
     for(let j=0;j<7;j++){
       const y=landing-j*.15,x=.546-j*.269;
       box(x,(y-.055)/2,.732,.288,y+.055,1.46,0x716f67);
@@ -318,7 +341,7 @@ export default function terraces(T,data,buildings){
     for(const x of [-1.087,.71])box(x,x<0?.549:1.008,1.479,.24,x<0?1.107:2.036,.279,paint);
     box(.998,1.814,1.479,1.196,.131,.151,paint);
     box(-.186,1.362,1.479,2.072,.119,.158,paint,atlas.white,0,0,.51);
-    collide(.259,.782,3.043,1.598,1.864);
+    collide(.062,.782,2.65,1.598,1.864);
     plane(.84,5.854,.079,1.367,.396,0xffffff,atlas.streetName);
     box(.94,4.08,.341,.08,.069,.681,black);
     box(.94,3.903,.589,.206,.402,.212,0xfdf0c6);
