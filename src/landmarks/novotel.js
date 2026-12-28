@@ -43,7 +43,7 @@ export function novotel(T,m,materials,footprint,h,around){
   // Mount Vernon Road, east stair, south return and Grove Street. The
   // short slot over the western cantilever stops three storeys early.
   const north=[.111,.198,.284,.371,.458,.545,.632,.739,.894];
-  const slots=[north,[.55],[.105,.195,.282,.371,.458,.545,.632,.719,.806,.893],[.16,.38,.60,.82]];
+  const slots=[north,[.55],[.105,.195,.282,.371,.458,.545,.632,.719,.806,.893],[.152,.303,.5,.697,.848]];
   const floors=13,pitch=2.935,head=deck+floors*pitch;
   around(tower,(w,i)=>{
     const width=i%2?1.55:1.63;
@@ -65,7 +65,7 @@ export function novotel(T,m,materials,footprint,h,around){
     pier(0,w,head,h,2);
     box(w/2,h+.017,.015,w+.21,.12,.24,0x5d3529);
     if(i===0)logo(w-9.09,h-1.54,.253,14.19,2.23);
-    if(i===3)logo(w-4.81,h-1.72,.253,3.09,3.19,true);
+    if(i===3)logo(w-4.21,h-1.72,.253,3.09,3.19,true);
   });
 
   function glazedBay(x,w,lo,hi,split){
@@ -197,3 +197,47 @@ export function novotel(T,m,materials,footprint,h,around){
     face(sign,.93,1.598,.821,1.849,art.directory);
     obstacle(sign,1.501,.823,.174,1.86);
   });
+
+  orient(axis);
+  local(0,17.3,0,()=>pier(0,l,podium,deck,1,34));
+  // The deep soffit turns down at both exposed edges. Thin dark joints
+  // separate its four rows of perforated copper-coloured cassettes.
+  for(let i=0;i<13;i++)for(let j=0;j<4;j++){
+    box((j+.5)*1.275,deck-.446,(i+.5)*17.3/13,1.255,.064,17.3/13-.02,
+      (i+j)%3?0xb36337:0xba6a3a);
+  }
+  box(2.55,deck-.24,-.02,5.11,.48,.13,0xad6039);
+  box(.012,deck-.24,8.65,.188,.48,17.3,0xab5c34);
+  const fan=new T.CylinderGeometry(1,1,1,12);
+  // Roof plant follows the long central duct visible from above. The
+  // pale access hatch, fan banks and branch runs leave a perimeter walk.
+  for(const z of [.23,17.07])box(l/2,h+.311,z,l,.632,.225,0x9b5637);
+  for(const x of [.154,l-.154])box(x,h+.311,8.65,.221,.632,17.3,0x9b5637);
+  for(const [x,z,w,d] of [[7.14,6.55,3.79,4.3],[22.68,4.36,11.44,3.4],[34.23,4.65,6.82,3.82],
+    [8.14,12.92,10.27,3.02],[22.17,13.5,11.36,2.43],[36.48,13.4,7.42,2.42]]){
+    box(x,h+.91,z,w,1.82,d,0x686d72);
+    box(x,h+1.86,z,w+.129,.108,d+.129,0xb6b7b4);
+    for(let k=1;k<w-.8;k+=1.91){
+      solid(fan,x+k-w/2,h+1.924,z,.771,.066,.771,0x343d45);
+      solid(fan,x+k-w/2,h+1.967,z,.241,.042,.241,0x888e91);
+    }
+  }
+  box(24.77,h+.77,8.28,32.8,1.168,1.72,0xcac8be);
+  for(const x of [11.11,14.36,29.72,31.28,40.1])box(x,h+.742,8.98,1.44,1.116,6.82,0xb5b8b9);
+
+  // Three dark inset bays, light maintenance strips and an uncovered
+  // sedum bed at the eastern end of the lower roof.
+  box(23.48,podium+.042,23.69,38.31,.084,10.68,0xaca99d);
+  for(const [x,width] of [[10.46,8.18],[19.18,7.26],[28.39,9.22],[37.48,7.51]]){
+    box(x,podium+.14,23.98,width,.145,8.67,x>35?0x748741:0x1f3043);
+    if(x>35)continue;
+    for(let j=1;j<5;j++)box(x,podium+.22,19.65+j*1.732,width,.029,.038,0x667380);
+    for(let j=1;j<7;j++)box(x+(j/7-.5)*width,podium+.22,23.98,.033,.029,8.67,0x667380);
+  }
+  orient(line(ground[4],ground[3]));
+  m.local(3.99,.09,0,()=>{
+    glass(0,podium+.999,0,7.96,1.248,0x9cb7c9);
+    box(0,podium+1.635,0,7.994,.052,.065,steel);
+  });
+  m.finish('Novotel · projecting weathering steel tower and restaurant');
+}

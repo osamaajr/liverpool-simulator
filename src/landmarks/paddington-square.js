@@ -133,14 +133,19 @@ export function villageDetails(T,m,mat,surfaces){
 
   // Silver slatted seat modules along the curve. The backs of the
   // shorter seats face the pavement, so they look out across the square.
-  function bench(x,z,a,w=2.29,back=true){
+  function bench(x,z,a,w=2.29,back=true,wood=false){
     local(x,z,a,()=>{
-      box(0,.244,0,w-.21,.375,.571,0x484b4d);
-      for(let j=0;j<6;j++)box(0,.487,(j-2.5)*.103,w,.069,.085,silver);
-      for(let j=0;j<4;j++)box(0,.141+j*.091,.301,w,.062,.055,galv);
-      if(back)for(let j=0;j<4;j++)box(0,.566+j*.095,-.309,w,.072,.061,galv);
+      const slat=j=>wood?[0xf4e2d5,0xfff6eb,0xedd4bb][j%3]:[silver,galv,0xbdbdb7][j%3];
+      const timber=wood?mat.timber:undefined;
+      box(0,.244,0,w-.21,.375,.56,0x484b4d);
+      for(let j=0;j<6;j++)box(0,.487,(j-2.5)*.103,w,.069,.085,slat(j),timber);
+      for(const s of [-1,1])for(let j=0;j<4;j++)
+        box(0,.141+j*.091,.301*s,w,.065,.055,slat(j),timber);
+      if(back)for(let j=0;j<4;j++)box(0,.566+j*.095,-.309,w,.072,.061,slat(j),timber);
       for(const s of [-1,1]){
         const u=s*(w*.5-.177);
+        if(back)box(u,.68,-.346,.055,.438,.044,steel);
+        box(s*(w*.5-.064),.269,0,.043,.428,.57,steel);
         rod(u,.51,-.277,u,.703,-.26,.028,steel);
         rod(u,.703,-.26,u,.703,.224,.028,steel);
         rod(u,.703,.224,u,.51,.249,.028,steel);
@@ -150,15 +155,20 @@ export function villageDetails(T,m,mat,surfaces){
     });
   }
   squareSeats.forEach(([x,z],i)=>bench(x,z,i===4?-1.05:-.389,2.27,false));
-  bench(389.2,4.37,1.803,2.36);
-  bench(393.74,7.74,pi-.07,2.51);
+  bench(388.52,4.15,1.975,2.36,true,true);
+  bench(393.74,7.97,pi-.07,2.51,true,true);
   const lip=line(squareBeds[0][0],squareBeds[0][1]);
-  bench(...lip.xy(lip.len/2,-.372),lip.angle+pi,4.84);
+  bench(...lip.xy(lip.len/2,-.411),lip.angle+pi,4.84,true,true);
   bench(431.65,-31.65,pi/2,2.37);
   for(const [x,z] of [[402.51,8.42],[407.23,10.01],[411.77,11.52]]){
     post(x,.092,z,.35,.115,0x48443e);
-    post(x,.302,z,.405,.329,0xada698);
-    post(x,.493,z,.425,.072,0x565454);
+    post(x,.302,z,.405,.329,0x8b8b85);
+    post(x,.463,z,.422,.035,0x5d5c59);
+    post(x,.496,z,.417,.047,0xc7b294);
+    for(let j=-4;j<=4;j++){
+      const v=j*.087;
+      box(x,.523,z+v,2*Math.sqrt(.417**2-(Math.abs(v)+.04)**2),.011,.078,0xffeddb,mat.timber);
+    }
     contact(x,.044,z-.066,.805,.621);
     sit(x,.529,z);obstacle(x,z,.769,.769,.529);
   }
@@ -206,13 +216,6 @@ export function villageDetails(T,m,mat,surfaces){
     contact(f.len/2,.054,w*.46,f.len,.757);
     orient(world);
   }
-  // The hedged granite planter wraps round the south-west corner.
-  bed([386.01,.69],[387.44,6.7],2.54,.38);
-  bed([387.47,6.72],[391.41,9.72],2.52,.38);
-  bed([391.12,9.64],[398.21,10.04],2.36,.38);
-  hedge([386.12,.58],[387.87,6.46],1.42,1.61);
-  hedge([387.9,6.51],[391.07,8.99],1.42,1.61);
-  hedge([391.11,8.98],[397.96,9.47],1.39,1.66);
   squareGardens(T,m,shrub);
   bed([458.81,47.49],[462.64,49.16],1.36,.26);
   bed([466.57,46.82],[474.14,50.01],1.84,.25);
@@ -220,7 +223,6 @@ export function villageDetails(T,m,mat,surfaces){
   bed([495.86,61.6],[506.11,65.62],1.44,.27);
   bed([377.14,-76.79],[382.67,-81.85],2.44,.38);
   bed([384.51,-83.33],[393.38,-84.68],2.63,.52);
-  bed([391.78,-56.4],[390.77,-48.2],1.55,.311);
   bed([394.84,-47.03],[403.82,-45.48],1.98,.467);
   bed(...garageBed,1.28,.3);
   // Open grilles around the smaller trees leave the pedestrian line clear.
@@ -237,8 +239,6 @@ export function villageDetails(T,m,mat,surfaces){
   hedge([344.83,44.22],[344.38,61.03],1.24,1.454);
   hedge([344.32,63.38],[345.89,86.5],1.24,1.48);
   hedge([345.94,86.5],[346.48,100.64],1.22,1.44);
-  fence([386.32,-69.17],[384.01,-51.59],1.09);
-  fence([383.99,-51.44],[385.31,-51.44],1.08);
   fence([439.78,-77.68],[401.2,-84.09],1.09);
   fence([439.81,-77.68],[436.11,-52.71],1.127);
   // Each flight continues through a flat landing to a sloping apron.
@@ -251,7 +251,7 @@ export function villageDetails(T,m,mat,surfaces){
         box(0,(h-.044)/2,v,w,h-.044,.331,0x898780);
         for(let k=0;k<bays;k++)
           box(((k+.5)/bays-.5)*w,h-.021,v,w/bays-.012,.046,.331,
-            [0xaaa9a2,0xa2a199,0xb3aea4][(j+k)%3]);
+            [0x858680,0x81817e,0x8d8c89][(j+k)%3]);
         box(0,h+.005,v+.13,w,.012,.048,0xeee7d3);
       }
       box(0,top/2,-(landingDepth+.9455)/2,w,top,landingDepth-.9455,0xaaa79c);

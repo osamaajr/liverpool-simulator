@@ -36,30 +36,53 @@ export function squareGardens(T,m,shrub){
   const {slab,box,local,solid,obstacle,contact,sit}=m;
   const tuft=grassClump(T),bush=new T.IcosahedronGeometry(1,0),rand=rng(4932);
   const greens=[0x70843c,0x506c34,0x799549,0x668248,0x90a14e];
-  for(const [i,outline] of squareBeds.entries()){
+  // The planting at the café turns twice. One footprint keeps the soil
+  // continuous round the bends and leaves both recessed seats accessible.
+  const corner=[[384.68,2.04],[387.13,2.49],[388.67,6.09],[391.65,8.29],
+    [398.42,8.79],[398.23,11.32],[390.62,10.79],[386.33,7.5]];
+  for(const [i,outline] of [...squareBeds,corner].entries()){
     const xs=outline.map(p=>p[0]),zs=outline.map(p=>p[1]);
     const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
-    const body=obstacle((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,.57);
+    const body=obstacle((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,i===2?1.58:.57);
     body.rings=[outline];
-    slab(outline,.388,.361,0x746b61);
+    slab(outline,.388,.361,0x827e77);
     slab(outline,.414,.028,0x594738);
     // Cut the top course into individual coping stones along each face.
     for(const [j,a] of outline.entries()){
-      const f=line(a,outline[(j+1)%outline.length]),n=Math.ceil(f.len/1.45);
+      const f=line(a,outline[(j+1)%outline.length]),n=Math.ceil(f.len/1.38);
       local(...a,f.angle,()=>{
-        for(let k=0;k<n;k++)
-          box((k+.5)*f.len/n,.456,.076,f.len/n-.009,.135,.214,0xbdb5a4);
+        for(let k=0;k<n;k++){
+          const u=(k+.5)*f.len/n,w=f.len/n-.011;
+          box(u,.269,.037,w,.397,.117,[0xb4afa5,0xaca99f,0xb1ada6][(k+j)%3]);
+          box(u,.479,.106,w,.088,.294,[0xc5bfb0,0xbfbbae,0xc4bdaf][k%3]);
+        }
         local(f.len/2,0,Math.PI,()=>contact(0,.044,0,f.len,.43));
       });
     }
     // Leave the stone nose and the recess for the long bench unplanted.
-    const soil=i?[outline.slice(0,3).concat([outline[4]])]:[outline];
+    const soil=i===1?[outline.slice(0,3).concat([outline[4]])]:[outline];
     for(let x=x0+.27;x<x1;x+=.49)for(let z=z0+.25;z<z1;z+=.48){
       const u=x+.2*rand(),v=z+.2*rand();
       if(![-.32,.32].every(d=>inside(soil,u+d,v)&&inside(soil,u,v+d)))continue;
-      const size=.27+rand()*.18,h=.17+.21*rand();
+      const size=.27+rand()*.18,h=.19+.21*rand();
       solid(bush,u,.449+h*.44,v,size,h,size*.93,greens[Math.floor(rand()*greens.length)],shrub);
-      if(rand()<.47)solid(tuft,u,.455,v,.31,.49+.33*rand(),.32,rand()<.4?0xc2ad69:0x96ab52);
+      const drift=Math.sin(.97*u+.62*v);
+      if(rand()<.56+.23*drift)
+        local(u,v,rand()*6.28,()=>solid(tuft,0,.455,0,.32,.54+.35*rand()+.17*drift,.32,
+          drift>.4?0xc2b476:drift<-.3?0x85964f:0x9bab62));
+    }
+    if(i===2){
+      const centre=[[386.12,2.6],[387.69,6.58],[391.31,9.25],[397.77,9.75]];
+      for(let j=1;j<centre.length;j++){
+        const f=line(centre[j-1],centre[j]),n=Math.ceil(f.len/.49);
+        local(...centre[j-1],f.angle,()=>{
+          for(let k=0;k<n;k++){
+            const u=f.len*(k+.5)/n,h=.93+rand()*.133;
+            box(u,.493+h/2,0,f.len/n+.025,h,1.13+rand()*.09,0x718a43,shrub);
+            solid(bush,u,.501+h,rand()*.4-.2,.49,.128,.59,greens[k%5],shrub);
+          }
+        });
+      }
     }
   }
   const nose=squareBeds[1].slice(2);

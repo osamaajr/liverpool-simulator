@@ -13,6 +13,8 @@ import {squarePaving} from './paddington-paving.js';
 import {crossingArt} from './crossing-art.js';
 import {surface} from '../garden.js';
 import {villageDetails} from './paddington-square.js';
+import {hotelId} from './paddington-plan.js';
+import {hotelArrival} from './paddington-arrival.js';
 
 const world=line([0,0],[1,0]),pi=Math.PI;
 const cream=0xe5e1d3,yellow=0xe1bf59,edge=0xb6b4ac,asphalt=0xb8b9bf;
@@ -138,6 +140,7 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
   kerb([[390.82,-71.6],[385.73,-40.84],[431.12,-34.26]]);
   kerb([[380.41,-41.28],[386.12,-76.83]]);
   kerb([[380.32,-35.26],[430.51,-27.59]]);
+  hotelArrival(T,m,buildings.records.find(b=>b.id===hotelId).rings[0],{patch,flags,flat,shrub});
   patch([[364.9,5.21],[373.1,5.72],[372.76,10.52],[364.67,10.17]],.046,flags,0xe0cfaf);
   for(const [l,r] of [[-6.53,-5.96],[-3.26,-2.84],[2.86,2.46],[6.41,5.8]])
     broken(at(-83,l),at(4.2,r),3,2);

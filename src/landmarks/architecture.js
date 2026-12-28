@@ -79,24 +79,14 @@ function surfaces(T){
 }
 
 function makeDirectory(T){
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=640;
+  const canvas=document.createElement('canvas');canvas.width=200;canvas.height=320;
   const g=canvas.getContext('2d');
-  g.fillStyle='#14285d';g.fillRect(0,0,1024,320);
-  g.fillStyle='#f6f8f5';g.font='23px Arial';
-  const rows=[['Sports and Fitness Centre','502 Teaching Hub','University Square','Harold Cohen Library'],
-    ['School of Architecture','Abercromby Square','Sydney Jones Library','Management School']];
-  rows.forEach((labels,i)=>labels.forEach((name,j)=>{
-    const x=i*512,y=55+j*77;
-    g.fillText(i?'→':'←',x+23,y);
-    g.fillText(name,x+76,y,409);
-    g.fillRect(x+20,y+22,472,1);
-  }));
   // Small wayfinding plaque on the right-hand jamb.
-  g.fillStyle='#82382c';g.fillRect(0,320,200,320);
-  g.fillStyle='#f6eedc';g.font='bold 31px Arial';g.fillText('LSA',15,353);
+  g.fillStyle='#82382c';g.fillRect(0,0,200,320);
+  g.fillStyle='#f6eedc';g.font='bold 31px Arial';g.fillText('LSA',15,33);
   const floors=['Studios','Studios','Gallery','Entrance'];
   floors.forEach((name,i)=>{
-    const y=368+i*68;
+    const y=48+i*68;
     g.fillStyle='#eee7d7';g.fillRect(0,y,200,62);
     g.fillStyle='#453a35';g.font='bold 26px Arial';g.fillText(['2','1','G','→'][i],12,y+40);
     g.font='23px Arial';g.fillText(name,52,y+40);
@@ -276,7 +266,7 @@ export function architecture(T,data,buildings){
   box(door+1.49,.58,.88,.183,1.16,.176,0x632f23);
   obstacle(door+1.49,.88,.18,.18,1.16);
   box(lobby-.5,1.46,.19,.79,1.51,.12,0x5e4a3e);
-  solid(board,lobby-.5,1.46,.259,.71,1.41,1,white,directory,[.001,.002,.193,.496]);
+  solid(board,lobby-.5,1.46,.259,.71,1.41,1,white,directory,full);
 
   // Close the high studio behind the lower glazed link. The brick cheek
   // and the dark clerestory continue above the lobby roof.
@@ -509,16 +499,6 @@ export function architecture(T,data,buildings){
   matrix.identity();
 
   slab([[99,252.3],[99.17,248.28],[121.05,249.31],[120.83,254.2]],.028,.046,0xcabdac);
-  // Two blue fingerboards beside the Leverhulme planting bed.
-  local(89.7,289.1,-1.45,()=>{
-    post(0,1.62,0,.059,3.24,0xb7bab9);
-    obstacle(0,0,.16,.16,3.23);
-    for(const s of [-1,1]){
-      box(s*.877,2.58,0,1.62,1.027,.078,0x1a305d);
-      solid(board,s*.877,2.58,.046,1.608,1.01,1,white,directory,
-        [s<0?0:.5,.501,.5,.499]);
-    }
-  });
   const bed=[91.9,269.7];
   const island=Array.from({length:28},(_,i)=>[bed[0]+2.52*Math.cos(i*Math.PI/14),bed[1]+4.3*Math.sin(i*Math.PI/14)]);
   slab(island,.068,.08,0x74513a);
