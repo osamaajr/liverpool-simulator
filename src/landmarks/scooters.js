@@ -1,3 +1,4 @@
+import {seatFrame} from '../relief.js';
 import {entryScooters} from './chatham-lane-plan.js';
 import {crossing,flagsY,scooters as oxfordScooters} from './oxford-plan.js';
 import {streetPoint} from './pleasant-road.js';
@@ -128,7 +129,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   bikes.userData.mobile=shadows.userData.mobile=true;
   function scooter(index,matrix){
     const point=new T.Vector3();
-    const body={};
+    const body={absolute:true};
     // Move the original instance and its shadow together, even far from the rack.
     function place(transform){
       point.setFromMatrixPosition(transform);
@@ -153,7 +154,17 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
     }
     function ride(pos,yaw){
       frame.makeRotationY(yaw+Math.PI/2);
-      frame.setPosition(pos.x-.12*Math.sin(yaw),pos.y,pos.z-.12*Math.cos(yaw));
+      const x=pos.x-.12*Math.sin(yaw),z=pos.z-.12*Math.cos(yaw);
+      frame.setPosition(x,pos.y,z);
+      if(buildings.surface){
+        const dx=.45*frame.elements[0],dz=.45*frame.elements[2];
+        const front=buildings.surface(x+dx,z+dz,pos.y),rear=buildings.surface(x-dx,z-dz,pos.y);
+        // Do not follow the far end of a drop while jumping off a kerb.
+        if(Math.abs(front-rear)<.27&&Math.abs(pos.y-(front+rear)*.5)<.15){
+          frame.elements[1]=(front-rear)/.9;
+          frame.elements[13]=(front+rear)*.5;
+        }
+      }
       place(frame);
     }
     // Seat both tyres and the contact shadow at the raised rack level.
@@ -161,6 +172,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
       const {x,y,z}=point.setFromMatrixPosition(matrix);
       matrix=matrix.clone().setPosition(x,buildings.walks.level(x,z,y),z);
     }
+    seatFrame(matrix,buildings.shift,.45,.15);
     place(matrix);
     park();
     (buildings.interactions??=[]).push({kind:'scooter',point,pickup,ride,park});

@@ -34,7 +34,7 @@ export function libraryGlass(T){
 export function captureLibrary(T,renderer,scene,sky){
   const {target,clear,reflective}=libraryGlass(T),hidden=[];
   const camera=new T.CubeCamera(.18,9000,target);
-  camera.position.set(197,4.6,445);
+  camera.position.set(197,4.6+(scene?.userData?.shift?.(197,445)??0),445);
   scene.traverse(o=>{
     if(o.visible&&(o.material===clear||o.material===reflective)){
       hidden.push(o);o.visible=false;

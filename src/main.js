@@ -1,3 +1,5 @@
+import {campusRelief,liftSurface} from './relief.js';
+import {fitCampus} from './relief-mesh.js';
 import {inLane,laneCut} from './landmarks/chatham-grade.js';
 import {greatNewton} from './landmarks/great-newton.js';
 import {newtonIds,gnsTrees,inNewton,vetLevel} from './landmarks/newton-plan.js';
@@ -127,8 +129,10 @@ async function start(){
   };
   resize();addEventListener('resize',resize);
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
+  const terrain=campusRelief(hill),{shift}=terrain;
+  scene.userData.shift=shift;
   const ground=paintGround({...data,areas:[...data.areas,...lowhillPaving,...[derbyExtent,royalVerge].map(r=>({k:'paving',rings:[r.flat()]})),...southPaving,...rathbonePaving,...bedfordPaving,...cambridgePaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,...hartPaving,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
-  const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,laneCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,field);
+  const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,laneCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,{...field,hill:terrain});
   const ids=['w44722593','w1509755885','w1509755886','w1509755888','w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264212452','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',...cornerHouses,
@@ -139,7 +143,7 @@ async function start(){
   const plot=data.buildings.find(b=>b.id==='w44722328');
   plot.h=podium;
   const custom=new Set(ids);
-  const buildings=buildBuildings(data,heightAt,custom);
+  const buildings=buildBuildings(data,heightAt,custom,shift);
   buildings.bikes=[];
   const walks=buildings.walks=pavements(heightAt);
   campusFootways(data,walks);
@@ -149,7 +153,7 @@ async function start(){
   const roadZones=[derbyExtent,eastTurn,clinicalExtent,royalVerge];
   const inHospitalStreet=(x,z)=>onApproach(x,z)||(x>397&&x<700&&z> -127&&z< -65)||(x>=395&&x<555&&z< -109&&z> -198)||(x>70&&x<370&&z< -83&&z> -265&&roadZones.some(r=>inside([r],x,z)));
   const decor=details(data,buildings,custom,[...roadZones,libraryCourt,precinct,southExtent,yardExtent,myrtleExtent,campusExtent,bedfordExtent,cambridgeExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,fixedTrees:[...royalTrees,...clinicalTrees,...lowHillTrees,...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...yardTrees,...cambridgeTrees,...bedfordTrees,...rathboneTrees,...groveTrees,...myrtleTrees,...closeTrees,...crownTrees,...villageTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees,...courtPlanting,...brownlowTrees,...gnsTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inNewton(x,z)&&!inNewtonJunction(x,z)&&!(data.northMask&&inside([data.northMask],x,z))&&!inHospitalStreet(x,z)&&!inLondonStreet(x,z)&&!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!onNmrLawn(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([yardExtent],x,z)&&!inside([campusExtent],x,z)&&!inside([cambridgeExtent],x,z)&&!inside([bedfordExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>cathedralHouseFloor(x,z)??(eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inside([cambridgeExtent],x,z)||inside([bedfordExtent],x,z)||inside([campusExtent],x,z)||inside([yardExtent],x,z)||inHospitalStreet(x,z)||inLondonStreet(x,z)||inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
+  const trees=buildTrees({...data,fixedTrees:[...royalTrees,...clinicalTrees,...lowHillTrees,...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...yardTrees,...cambridgeTrees,...bedfordTrees,...rathboneTrees,...groveTrees,...myrtleTrees,...closeTrees,...crownTrees,...villageTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees,...courtPlanting,...brownlowTrees,...gnsTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inNewton(x,z)&&!inNewtonJunction(x,z)&&!(data.northMask&&inside([data.northMask],x,z))&&!inHospitalStreet(x,z)&&!inLondonStreet(x,z)&&!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!onNmrLawn(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([yardExtent],x,z)&&!inside([campusExtent],x,z)&&!inside([cambridgeExtent],x,z)&&!inside([bedfordExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>mountFloor(x,z,heightAt)??cathedralHouseFloor(x,z)??(eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inside([cambridgeExtent],x,z)||inside([bedfordExtent],x,z)||inside([campusExtent],x,z)||inside([yardExtent],x,z)||inHospitalStreet(x,z)||inLondonStreet(x,z)||inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
   const sky=buildSky();
   scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -170,7 +174,8 @@ async function start(){
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   const vehicles=parking(T,data,buildings);
   features.add(vehicles);
-  scene.add(walks.finish());
+  const footways=walks.finish();
+  scene.add(footways);
   // The sun map lasts for an entire block. Moving scooters have contact
   // shadows of their own and must not leave a silhouette at their old rack.
   features.traverse(o=>{
@@ -182,6 +187,7 @@ async function start(){
   features.updateMatrixWorld(true);
   // Keep the local transforms of spinning wheels, pedals and lights live.
   features.traverse(o=>{if(!o.userData.mobile)o.matrixAutoUpdate=false});
+  fitCampus(T,terrain,buildings,floor,footways,features,trees.group);
   road.visible=false;
   const streetView=captureStreet(T,renderer,scene,sky);
   road.visible=true;
@@ -191,8 +197,9 @@ async function start(){
   const underlyingSurface=(x,z,feet)=>mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
     cambridgeLevel(x,z)??bedfordLevel(x,z)??peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
-  const walkingSurface=(x,z,feet)=>walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet));
+  const modelSurface=(x,z,feet)=>walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet));
   const avatar=createCharacterPicker(renderer,quadrangleView);
+  const walkingSurface=buildings.surface=liftSurface(shift,modelSurface);
   const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);
   const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -315,7 +322,7 @@ async function start(){
         shadow.position.y=.056-air;
         shadow.material.opacity=1-air*.53;
         shadow.scale.setScalar(1+air*.32);
-        if(arch(camera.position.x,camera.position.z))camera.position.y=Math.min(camera.position.y,3.6);
+        if(arch(camera.position.x,camera.position.z))camera.position.y=Math.min(camera.position.y,3.6+shift(camera.position.x,camera.position.z));
         if(player.state.atEdge){edgeUntil=now+1400;$('limit').hidden=false}
       }
       if(now>next){
@@ -397,11 +404,12 @@ async function start(){
     const {x,z}=camera.position;
     // Keep millimetre differences between surfacing, paint and tactile
     // paving visible at flying height. Preserve the close walking camera.
-    const clearance=camera.position.y-heightAt(x,z);
+    const clearance=camera.position.y-terrain.heightAt(x,z);
     const near=(window.toolkit.freeCam||player.state.flying)&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
-      sun.position.set(x-47,84,z-43);sun.target.position.set(x,0,z);
+      const y=terrain.heightAt(x,z);
+      sun.position.set(x-47,84+y,z-43);sun.target.position.set(x,y,z);
       renderer.shadowMap.needsUpdate=true;
     }
     for(const {m,b} of distant)m.visible=b.center.distanceTo(camera.position)<b.radius+(m.userData.limit??365);

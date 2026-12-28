@@ -9,6 +9,7 @@ import {inGrove} from './landmarks/grove-plan.js';
 import {onApproach} from './landmarks/west-derby-plan.js';
 import {inCrown} from './landmarks/life-plan.js';
 import {inVillage} from './landmarks/paddington-plan.js';
+import {mountFloor} from './landmarks/paddington-mount.js';
 import {seating} from './interactions.js';
 import {inGarden} from './landmarks/xjtlu.js';
 import {inSchoolCourt} from './landmarks/architecture.js';
@@ -237,8 +238,9 @@ export function details(data,buildings,custom,lowerCourts=[]){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }
-        set(Xp,Zp,a);
-        const height=main?6.8:4.3,base=buildings.heightAt(Xp,Zp);
+        const height=main?6.8:4.3;
+        const base=mountFloor(Xp,Zp,buildings.heightAt)??buildings.heightAt(Xp,Zp);
+        set(Xp,Zp,a,base);
         const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[Xp+u*.076,Zp+v*.076]);
         buildings.grid.add({rings:[ring],base,top:base+height},Xp-.08,Zp-.08,Xp+.08,Zp+.08);
         box(0,height/2,0,.103,height,.103,charcoal);

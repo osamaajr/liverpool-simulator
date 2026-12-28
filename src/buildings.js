@@ -118,7 +118,7 @@ function pitchedRoof(B, box, shape, eave, rise, wallCol, roofCol, base) {
   }
 }
 
-export function buildBuildings(data, heightAt, skip = new Set()) {
+export function buildBuildings(data, heightAt, skip = new Set(), shift) {
   const chunks = new Map(), grid = new Grid(16), records = [];
   let extruded = 0;
   const masonry = ['#b9826c','#9b5340','#bc8d73','#8e5549','#bcaf99','#a46b57'];
@@ -128,20 +128,41 @@ export function buildBuildings(data, heightAt, skip = new Set()) {
   for (const b of data.buildings) {
     const rings = b.rings.map(toPts), outer = rings[0];
     // level pad: median ground along the outline (sampled every ~4 m)
-    const g = [];
+    const g = [], surveyed = [];
     for (let i = 0; i < outer.length; i++) {
       const p = outer[i], q = outer[(i + 1) % outer.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 4));
-      for (let k = 0; k < n; k++) g.push(heightAt(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n));
+      for (let k = 0; k < n; k++) {
+        const x=p[0]+(q[0]-p[0])*k/n,z=p[1]+(q[1]-p[1])*k/n,y=heightAt(x,z);
+        g.push(y);
+        if(shift)surveyed.push(y+shift(x,z));
+      }
     }
     g.sort((x, y) => x - y);
-    const base = g[g.length >> 1], foot = g[0] - 0.6, top = base + b.h;
+    let base = g[g.length >> 1], foot = g[0] - 0.6, top = base + b.h;
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (const [x, z] of outer) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
     const rec = { id: b.id, name: b.name, rings, pad:base, base:g[0], top, h: b.h, box: [x0, z0, x1, z1] };
     records.push(rec);
     if (b.minHeight != null) rec.base = base + b.minHeight;
     grid.add(rec, x0, z0, x1, z1);
-    if (skip.has(b.id)) continue;
+    if (skip.has(b.id)) {
+      if(shift){
+        // Landmarks already have their own floors. Retain the median
+        // correction, independent of the existing foundation depth.
+        const offsets=outer.map(([x,z])=>shift(x,z)).sort((a,b)=>a-b);
+        rec.roofLift=offsets[offsets.length>>1];
+      }
+      continue;
+    }
+    // Keep roofs level. The wall skirt reaches the lowest point of the
+    // surveyed outline even when the door is on the uphill side.
+    if(shift){
+      surveyed.sort((a,b)=>a-b);
+      rec.lift=surveyed[surveyed.length>>1]-base;
+      base+=rec.lift;top+=rec.lift;
+      foot=surveyed[0]-.6;
+      if(b.minHeight==null)rec.base=foot-rec.lift;
+    }
     extruded++;
 
     const key = `${Math.floor((x0 + x1) / 2 / CHUNK)},${Math.floor((z0 + z1) / 2 / CHUNK)}`;
@@ -185,7 +206,7 @@ export function buildBuildings(data, heightAt, skip = new Set()) {
   const material = buildingMaterial(), group = new THREE.Group();
   let triangles = 0;
   for (const B of chunks.values()) { const m = B.mesh(material); triangles += B.P.length / 9; group.add(m); }
-  return { group, grid, records, heightAt, material, stats: { buildings: extruded, chunks: chunks.size, drawCalls: chunks.size, triangles } };
+  return { group, grid, records, heightAt, shift, material, stats: { buildings: extruded, chunks: chunks.size, drawCalls: chunks.size, triangles } };
 }
 
 // The ONE material for every extruded building. Restyle the facade here (window shapes, bands, glass) or add more

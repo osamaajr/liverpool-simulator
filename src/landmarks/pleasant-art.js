@@ -133,7 +133,7 @@ export function pleasantArt(T){
 export function captureStreet(T,renderer,scene,sky){
   const {target,mirror}=pleasantArt(T);
   const camera=new T.CubeCamera(.16,9000,target),hidden=[];
-  camera.position.set(43,4.1,68);
+  camera.position.set(43,4.1+(scene?.userData?.shift?.(43,68)??0),68);
   scene.traverse(o=>{
     if(o.visible&&o.material===mirror){hidden.push(o);o.visible=false}
   });

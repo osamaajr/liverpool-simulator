@@ -1,3 +1,4 @@
+import {bodyLift,bodyTop} from './relief.js';
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
 import {driving} from './driving.js';
@@ -6,6 +7,7 @@ import { inside, closest } from './geom.js';
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
 export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar }) {
+  const shift=buildings.shift??(()=>0);
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, firstPerson:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const drive=driving(buildings,edge,heightAt,pos,st);
@@ -52,7 +54,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
       if(Math.abs(y-pos.y)>.38 || (edge && !inside(edge,x,z)))continue;
       let clear=true;
       for(const b of near(x,z)){
-        if(y>=b.top || y+1.8<b.base)continue;
+        const localY=y-bodyLift(buildings,b,x,z);
+        if(localY>=b.top || localY+1.8<b.base)continue;
         const radius=R+inset(b,x,z);
         if(inside(b.rings,x,z)||b.rings.some(r=>r.some((v,i)=>
           closest(x,z,...v,...r[(i+1)%r.length])[2]<radius*radius))){
@@ -147,7 +150,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
       pos.copy(eye);
       pos.y=Math.max(eye.y-EYE,heightAt(eye.x,eye.z,eye.y));
       for(const b of buildings.grid.at(eye.x,eye.z)){
-        if(b.top>pos.y && b.base<=eye.y && inside(b.rings,eye.x,eye.z))pos.y=b.top;
+        const lift=bodyLift(buildings,b,eye.x,eye.z);
+        const roof=bodyTop(buildings,b,eye.x,eye.z);
+        if(roof>pos.y && b.base+lift<=eye.y && inside(b.rings,eye.x,eye.z))pos.y=roof;
       }
       st.yaw=st.camYaw;
       st.camPitch=THREE.MathUtils.clamp(st.camPitch,-1.14,.99);
@@ -223,7 +228,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   }
   function collide() {
     for (const b of near(pos.x, pos.z)) {
-      if (pos.y >= b.top || pos.y + 1.8 < b.base) continue;
+      const localY=pos.y-bodyLift(buildings,b,pos.x,pos.z);
+      if (pos.y >= bodyTop(buildings,b,pos.x,pos.z) || localY + 1.8 < b.base) continue;
       let best = null;
       for (const r of b.rings) for (let i = 0; i < r.length; i++) {
         const c = closest(pos.x, pos.z, ...r[i], ...r[(i + 1) % r.length]);
@@ -239,7 +245,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   }
   function solid(x,y,z) {
     for (const b of buildings.grid.at(x,z)) {
-      if(y >= b.top+.12 || y <= b.base-.15)continue;
+      const localY=y-bodyLift(buildings,b,x,z);
+      if(y >= bodyTop(buildings,b,x,z)+.12 || localY <= b.base-.15)continue;
       if(inside(b.rings,x,z))return true;
       const pad=inset(b,x,z);
       if(pad && (inside(b.rings,x-pad,z)||inside(b.rings,x+pad,z)||
@@ -330,7 +337,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     st.vy -= 16 * dt;
     let ground = heightAt(pos.x, pos.z, prevY);
     for (const b of buildings.grid.at(pos.x,pos.z)) {
-      if (prevY >= b.top && b.top > ground && inside(b.rings,pos.x,pos.z)) ground = b.top;
+      const top=bodyTop(buildings,b,pos.x,pos.z);
+      if (prevY >= top && top > ground && inside(b.rings,pos.x,pos.z)) ground = top;
     }
     // Stay planted on the next tread or a descending ramp. A slow frame
     // at sprint speed can cross two treads. Jumps still use the full arc.
@@ -366,25 +374,26 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     }
     // camera: orbit the pivot, pull in when blocked
     // Cap the shoulder drop on elevated plazas so the lens stays above the paving.
-    const pivotY = drivingNow()?pos.y+(st.activity==='car'?-.32:-.35):current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(pos.y,0)*.32);
+    const datum=shift(pos.x,pos.z),localY=pos.y-datum;
+    const pivotY = drivingNow()?pos.y+(st.activity==='car'?-.32:-.35):current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(localY,0)*.32);
     const pivot = new THREE.Vector3(pos.x, pivotY + EYE, pos.z);
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
     const want = drivingNow()?(st.activity==='car'?6.9:4.55)+.048*Math.abs(st.speed):DIST * (st.sprint ? 1.12 : 1);
     let free = want;
-    for (let t = 0.3; t <= want; t += 0.25) { if (solid(pivot.x+t*dir.x, Math.max(pivot.y+t*dir.y,Math.min(0,pos.y)+.48), pivot.z+t*dir.z)) { free = Math.max(0.3, t - 0.3); break; } }
+    for (let t = 0.3; t <= want; t += 0.25) { if (solid(pivot.x+t*dir.x, Math.max(pivot.y+t*dir.y,Math.min(datum,pos.y)+.48), pivot.z+t*dir.z)) { free = Math.max(0.3, t - 0.3); break; } }
     // Raise the chase view if backing towards a wall or a parked car.
     if(drivingNow()&&free<3.4)dir.y=Math.max(dir.y,(2.8-free)*.68+.38);
     st.camDist = free < st.camDist ? free : st.camDist + (free - st.camDist) * Math.min(1, dt * 3);
     camera.position.copy(pivot).addScaledVector(dir, st.camDist);
     // On the descent the steps behind the player rise into the follow camera.
     // Limit the probe to the flight being used so it can still pass underneath.
-    if(pos.y>0 && buildings.cathedralFloor(pos.x,pos.z,pos.y)>0){
-      const floor=buildings.cathedralFloor(camera.position.x,camera.position.z,pos.y+st.camDist*.58);
+    if(localY>0 && buildings.cathedralFloor(pos.x,pos.z,localY)>0){
+      const floor=shift(camera.position.x,camera.position.z)+buildings.cathedralFloor(camera.position.x,camera.position.z,localY+st.camDist*.58);
       camera.position.y=Math.max(camera.position.y,floor+.42);
     }
     rig.visible = st.activity!=='car' && st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
     // Keep the camera above ground even when looking up the clock tower.
-    if(st.camPitch>.28||pos.y<0){
+    if(st.camPitch>.28||localY<0){
       camera.position.y=Math.max(camera.position.y,pivotY+.48,heightAt(camera.position.x,camera.position.z,pos.y)+.22);
       camera.lookAt(camera.position.clone().sub(dir));
     }else camera.lookAt(pivot);

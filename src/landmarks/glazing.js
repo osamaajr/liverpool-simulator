@@ -9,7 +9,7 @@ export function captureGlazing(T,renderer,scene,sky,street,library){
   function capture(x,y,z){
     const target=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
     const camera=new T.CubeCamera(.25,9000,target);
-    camera.position.set(x,y,z);
+    camera.position.set(x,y+(scene?.userData?.shift?.(x,z)??0),z);
     sky.update(camera.position);
     camera.update(renderer,scene);
     return target.texture;

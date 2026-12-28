@@ -1,3 +1,4 @@
+import {seatFrame} from './relief.js';
 // Parking uses +X for the nose. The player and camera use -Z for forward.
 import {exterior} from './landmarks/exterior.js';
 import {bicycle} from './landmarks/bicycle.js';
@@ -100,12 +101,13 @@ export function motorPool(T,root,buildings,paint){
     // Some racks are built in a local frame, then lifted with the courtyard.
     if(Math.abs(e[13]-base)>.65)e[13]=base;
     e[13]=buildings.walks.level(e[12],e[14],e[13]);
-    show(i,frame);
     register('bike',frame,body,i,.855,.16);
+    show(i,frame);
   }
 
   function register(kind,frame,body,asset,length,width){
     const isCar=kind==='car',moving=isCar?car:bike;
+    seatFrame(frame,buildings.shift,length*.65,width);
     const point=new T.Vector3().setFromMatrixPosition(frame);
     const ride={kind,point,length,width,frame,body,active:false,
       yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
@@ -146,7 +148,7 @@ export function motorPool(T,root,buildings,paint){
         return [p.x,p.z];
       });
       const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
-      ride.body={rings:[ring],base:point.y-.08,top:point.y+(isCar?1.55:1.07)};
+      ride.body={absolute:true,rings:[ring],base:point.y-.08,top:point.y+(isCar?1.55:1.07)};
       grid.add(ride.body,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
     }
     return ride;

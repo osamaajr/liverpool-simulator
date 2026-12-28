@@ -1,3 +1,4 @@
+import {bodyLift} from './relief.js';
 import {streetPoint} from './landmarks/pleasant-road.js';
 import {hill} from './landmarks/brownlow-east.js';
 import {inside} from './geom.js';
@@ -46,7 +47,8 @@ export function driving(buildings,edge,heightAt,pos,st){
       for(let j=Math.floor((z-dz)/grid.cell);j<=Math.floor((z+dz)/grid.cell);j++)
         for(const b of grid.at((i+.5)*grid.cell,(j+.5)*grid.cell))near.add(b);
     for(const b of near){
-      if(b===target.body||b.base>y+(car?1.62:1.89)||b.top<=y+.12)continue;
+      const localY=y-bodyLift(buildings,b,x,z);
+      if(b===target.body||b.base>localY+(car?1.62:1.89)||b.top<=localY+.12)continue;
       if(hits(b.rings,x,z,c,s,w,l))return false;
     }
     return true;
@@ -63,8 +65,8 @@ export function driving(buildings,edge,heightAt,pos,st){
       const d=u*u+v*v;
       if(d>=distance||d>(car?1.12:1.24)**2)continue;
       // Don't reach through a building to a vehicle on the other side.
-      if(grid.at(pos.x-dx*.5,pos.z-dz*.5).some(b=>b!==target.body&&b.id&&b.top>pos.y+.9&&
-        b.base<pos.y+1.7&&inside(b.rings,pos.x-dx*.5,pos.z-dz*.5)))continue;
+      if(grid.at(pos.x-dx*.5,pos.z-dz*.5).some(b=>b!==target.body&&b.id&&b.top+bodyLift(buildings,b,pos.x,pos.z)>pos.y+.9&&
+        b.base+bodyLift(buildings,b,pos.x,pos.z)<pos.y+1.7&&inside(b.rings,pos.x-dx*.5,pos.z-dz*.5)))continue;
       best=target;distance=d;
     }
     return best;
