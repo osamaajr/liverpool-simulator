@@ -155,7 +155,7 @@ export function kaplan(m,p,materials,entrance,T){
   // Glazed recess below the projecting brick blade at the tip.
   across(p[29],p[28],w=>{
     tower(w,4,1.13,11.41);
-    emblem(art.kaplan,w-2.97,13.45,.419,4.39,2.13);
+
     for(let j=0;j<4;j++){
       const x=1.19+j*2.412;
       masonry(x,base/2,-.39,.88,base,1.36);
@@ -170,16 +170,41 @@ export function kaplan(m,p,materials,entrance,T){
     face(w*.5,1.55,.126,1.74,.35,art.text('K A P L A N'),0xf4f4fa);
   });
 
-  across(p[30],p[29],w=>{
-    glazing(w/2,w,.047,base);
-    for(let j=0;j<2;j++){
-      masonry(.52+j*(w-1.03),base/2,-.09,1.02,base,.828);
+  // The square elevation (CPMG / LDG) has brick down to pavement,
+  // with studio lights continuing past the canopy and a blank end pier.
+  across(join,p[29],w=>{
+    const from=1.57,to=w-3.65,pitch=(to-from)/7;
+    tower(w,7,from,to);
+    masonry(w-4,base/2,-.176,8,base,.306);
+    for(let j=5;j<7;j++){
+      const u=from+pitch*(j+.5);
+      reveal(u,5.38,9.36,1.43,false);
+      for(const sign of [-1,1])masonry(u+sign*(pitch/4+.361),base/2,.09,
+        pitch/2-.722,base,.4);
     }
+    masonry(w-1.83,base/2,.09,3.67,base,.4);
+    masonry(w-4.93,.34,.09,2.61,.68,.4);
+    masonry(w-4.93,10.18,.09,2.61,.38,.4);
+    emblem(art.kaplan,w-1.86,4.55,.343,2.99,1.41);
   });
   orient(world);
   slab(high,base,.32,edge);slab(high,top,.21,0xb4a58e);
-  for(const [a,b,n] of [[join,p[29],7],[end,join,7],[p[14],end,3]])
-    across(a,b,w=>tower(w,n,1.17,w-1.15,a===join?0:w-.66));
+  across(p[14],end,w=>tower(w,3,3.22,w-1.06));
+  across(end,join,w=>tower(w,7,1.08,w-1.63));
+  // Both halves of the stair glazing meet at the fold. Full-width
+  // spandrels would interrupt the visible half-landings here.
+  for(const [a,b,left] of [[end,join,false],[join,p[29],true]]){
+    across(a,b,w=>{
+      const u=left ? .79 : w-.79,h=(top-base)/20;
+      box(u,(top+base)/2,.34,1.58,top-base,.079,edge);
+      for(let j=0;j<20;j++){
+        const y=base+(j+.5)*h;
+        glass(u,y,.391,1.49,h-.053,0x6d889d);
+        box(u,y,.384,1.5,h-.05,.011,0x406480);
+        box(u,y-h/2,.408,1.58,.07,.069,bronze);
+      }
+    });
+  }
   finish('Kaplan Living · three folded bays and bronze stair tower');
 
   const roof=11.63;
@@ -188,12 +213,45 @@ export function kaplan(m,p,materials,entrance,T){
     const a=low[i],b=low[(i+1)%low.length];
     if(i===13||i===14||i===15||i===16)continue;
     across(b,a,w=>{
+      // The teaching wing faces the pedestrian spine with four deep,
+      // two-storey recesses. The heavy piers carry the continuous fascia.
+      if(i===23){
+        const pitch=w/4;
+        masonry(w*.5,roof-.721,-.83,w,1.442,1.94);
+        box(w*.5,roof+.063,0,w+.086,.159,.473,bronze);
+        for(let j=0;j<=4;j++){
+          const u=j*pitch;
+          masonry(u,5.096,-.81,1.19,10.192,1.91);
+          if(j===4)break;
+          const bay=u+pitch/2;
+          box(bay,5.07,-1.71,pitch,10.14,.18,bronze);
+          for(let k=-1;k<=1;k++){
+            const x=bay+k*(pitch-1.21)/3;
+            for(const y of [2.66,7.42]){
+              const [a,b,c,d]=art.window[2];
+              face(x,y,-1.606,(pitch-1.5)/3,3.73,[a,b,c,d/3],0xbcc9ca);
+            }
+            box(x,10.171,-.83,.17,.055,.17,0xfff7db);
+          }
+          overhang(bay,10.16,-1.57,pitch-1.15,2.18);
+          contact(bay,.043,-1.62,pitch-1.19,1.79);
+        }
+        return;
+      }
       masonry(w*.5,roof*.5,-.14,w+.055,roof,.3);
       box(w/2,roof+.064,0,w+.086,.159,.473,bronze);
       if(i===7)emblem(art.college,w/2,8.69,.107,w*.83,2.48);
-      if(i===5||i===20||i===23){
-        const n=i===5?2:Math.max(2,Math.floor(w/4.09));
+      if(i===5){
+        const n=2;
         for(let j=0;j<n;j++)reveal((j+.5)*w/n,5.72,9.17,w/n*.64,true);
+      }else if(i===0){
+        const u=w*.235;
+        emblem(art.college,w*.746,9.27,.112,3.99,1.66);
+        box(u,5.85,.044,3.51,8.7,.084,bronze);
+        for(const y of [3.68,7.72])for(const x of [-1.11,0,1.11]){
+          const [a,b,c,d]=art.window[1];
+          face(u+x,y,.1,1.02,2.8,[a,b,c,d/3]);
+        }
       }else if(i<=2&&w>6){
         glazing(w/2,w-1.05,.042,9.83);
         if(i===1)entrance(w*.5,.21,3.66);
@@ -223,8 +281,10 @@ export function kaplan(m,p,materials,entrance,T){
     for(const u of [w*.17,w*.66])entrance(u,.211,4.09);
     face(w*.17,3.404,.249,4.58,.4,art.text('INTERNATIONAL COLLEGE'),0xfff8e7);
     face(w*.66,3.404,.249,3.32,.392,art.text('KAPLAN LIVING'),0xfff8e7);
+    // The two deep bronze supports touch the sloped underside.
     for(const u of [w*.346,w*.83]){
-      box(u,5.46,.29,.73,10.92,.67,aluminium);obstacle(u,.31,.76,.67,10.92);
+      const h=10.16+(w*.5-u)*.046;
+      box(u,h/2,3.894,.73,h,.73,bronze);obstacle(u,3.894,.76,.76,h);
     }
     for(const k of [.17,.66]){
       const u=w*k;
@@ -250,7 +310,7 @@ export function kaplan(m,p,materials,entrance,T){
     }
     for(let i=0;i<14;i++){
       const u=(i+.48)*w/14;
-      for(const d of [1.29,3.626])box(u,10.11+(w*.5-u)*.046,d,.259,.05,.286,0xfff2c4);
+      for(const d of [1.29,3.626])box(u,10.14+(w*.5-u)*.046,d,.259,.05,.286,0xfff2c4);
     }
     overhang(w/2,10.13,.19,w,2.57);
     contact(w/2,.059,.01,w,2.52);
