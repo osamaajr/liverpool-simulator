@@ -60,9 +60,10 @@ export function hospitalGround(T,m,mat,heightAt){
     post(x,.568,0,.042,1.169,0xe5ad27);
     for(const h of [.364,.821])post(x,h,0,.044,.094,red);
   }
-  box(0,.984,0,8.49,.114,.091,white);
-  for(let j=-5;j<=5;j++)box(j*.744,.984,0,.369,.116,.096,red);
-  block(0,0,8.375,.105,1.07);
+  local(4.183,0,pi,()=>m.barrierArm(.984,8.343,matrix.elements[13]-.23,box=>{
+    box(4.183,0,0,8.49,.114,.091,white);
+    for(let j=-5;j<=5;j++)box(4.183+j*.744,0,0,.369,.116,.096,red);
+  }));
   place(ambulance,4.23,-2.383,.07);
   post(0,1.728,-.093,.047,3.422,grey);block(0,0,.116,.116,3.47);
   for(const [i,s] of ['No Parking','Ambulances','Only'].entries()){
@@ -205,6 +206,6 @@ export function hospitalGround(T,m,mat,heightAt){
   // Inside the blue panels, clear of the stacked offices and spoil.
   place(dental,39.5,-74.1,-.024,.012);siteVehicle(T,m,'dumper');
   place(dental,12.6,-80.4,-.16,.012);siteVehicle(T,m,'loader');
-  place(dental,79.7,-42.5,.08,.012);excavator(T,m);
+  place(dental,87.4,-44.4,.08,.012);excavator(T,m);
   finish('Royal Liverpool · works beyond the link road',301);
 }

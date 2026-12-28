@@ -1,0 +1,199 @@
+import {line} from './exterior.js';
+import {hotelPlan} from './paddington-plan.js';
+import {novotelArt} from './novotel-art.js';
+import {rng} from '../geom.js';
+
+const ink=0x22272d,steel=0x626e77,bronze=0x483835,fold=0x854527;
+const deck=11.06,podium=8.84;
+
+export function novotel(T,m,materials,footprint,h,around){
+  const {orient,slab,box,glass,solid,local,obstacle}=m;
+  const {axis,tower,ground,l}=hotelPlan(footprint);
+  const sheet=new T.PlaneGeometry(),art=novotelArt(T,materials),random=rng(819);
+  const pick=tiles=>tiles[Math.floor(random()*tiles.length)];
+  function face(x,y,z,w,h,tile,tint=0xffffff){
+    solid(sheet,x,y,z,w,h,1,tint,art.material,tile);
+  }
+  function logo(x,y,z,w,h,stacked=false){
+    const tile=stacked?art.logo:art.name;
+    face(x-w*.009,y-h*.035,z-.046,w,h,tile,0x342d2c);
+    face(x,y,z,w,h,tile);
+  }
+  // Steel cassettes sit proud of a dark backing. Return the edges into
+  // the slots so the glass disappears behind the piers at grazing angles.
+  function panels(a,b,lo,hi,n,rows=1){
+    const pitch=(b-a)/n,dy=(hi-lo)/rows;
+    for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
+      face(a+(i+.5)*pitch,lo+(j+.5)*dy,.112,pitch-.018,dy-.019,pick(art.steel));
+    }
+  }
+  function pier(a,b,lo,hi,rows=1,n=Math.max(1,Math.round((b-a)/1.26))){
+    box((a+b)/2,(lo+hi)/2,-.056,b-a,hi-lo,.304,fold);
+    panels(a,b,lo,hi,n,rows);
+  }
+  function jambs(x,w,lo,hi){
+    for(const side of [-1,1]){
+      box(x+side*(w/2-.038),(lo+hi)/2,-.023,.076,hi-lo,.245,0x3b302d);
+    }
+  }
+  orient(line([0,0],[1,0]));
+  slab([ground[4],tower[2],ground[2],ground[3]],podium,.34,0x85857f);
+  slab(tower,deck,.42,0x3a302f);slab(tower,h,.2,0x5b5451);
+
+  // Mount Vernon Road, east stair, south return and Grove Street. The
+  // short slot over the western cantilever stops three storeys early.
+  const north=[.111,.198,.284,.371,.458,.545,.632,.739,.894];
+  const slots=[north,[.55],[.105,.195,.282,.371,.458,.545,.632,.719,.806,.893],[.16,.38,.60,.82]];
+  const floors=13,pitch=2.935,head=deck+floors*pitch;
+  around(tower,(w,i)=>{
+    const width=i%2?1.55:1.63;
+    box(w/2,(h+deck)/2,-.32,w,h-deck,.26,0x392721);
+    let edge=0;
+    slots[i].forEach((fraction,j)=>{
+      const x=w*fraction,first=i===0&&j===8?3:0,base=deck+pitch*first;
+      pier(edge,x-width/2,deck,head,floors);
+      if(first)pier(x-width/2,x+width/2,deck,base,first,1);
+      jambs(x,width,base,head);
+      for(let k=first;k<floors;k++){
+        const y=deck+k*pitch;
+        face(x,y+pitch/2,-.128,width-.139,pitch,pick(art.rooms),i===1?0x94a2ac:0xe7f1f6);
+        box(x,y+.062,-.019,width,.121,.254,0x915033);
+      }
+      edge=x+width/2;
+    });
+    pier(edge,w,deck,head,floors);
+    pier(0,w,head,h,2);
+    box(w/2,h+.017,.015,w+.21,.12,.24,0x5d3529);
+    if(i===0)logo(w-9.09,h-1.54,.253,14.19,2.23);
+    if(i===3)logo(w-4.81,h-1.72,.253,3.09,3.19,true);
+  });
+
+  function glazedBay(x,w,lo,hi,split){
+    jambs(x,w,lo,hi);
+    const [u,v,s,t]=art.lobby;
+    face(x,(lo+hi)/2,-.125,w-.135,hi-lo,[u+random()*s*.75,v,s*.24,t]);
+    glass(x,(lo+hi)/2,-.079,w-.151,hi-lo,0x91b7cf);
+    if(split)box(x,split,-.02,w,.074,.116,ink);
+    box(x,lo+.04,0,w,.08,.206,0x483532);
+  }
+  around(ground,(w,i)=>{
+    const top=i===2||i===3?podium:deck;
+    if(i!==1)box(w/2,top/2,-.338,w,top,.274,i===5?bronze:ink);
+    if(i===0){
+      // Eight lower slots align with the hotel rooms. The middle six
+      // open into one highly glazed strip along the conference level.
+      const xs=north.slice(0,8).map(v=>l*v),ww=1.64;
+      let edge=0;
+      xs.forEach((x,k)=>{
+        const mid=k>0&&k<7;
+        const a=x-ww/2,b=x+ww/2;
+        if(k>1&&k<7){
+          pier(edge,a,0,6.72,3);
+        }else pier(edge,a,0,deck,5);
+        if(mid)glazedBay(x,ww,0,6.72,3.17);
+        else{
+          jambs(x,ww,0,deck);
+          for(let j=0;j<3;j++)face(x,(j+.5)*deck/3,-.116,ww-.14,deck/3,pick(art.rooms));
+        }
+        edge=b;
+      });
+      pier(edge,w,0,deck,5);
+      const a=xs[1]-ww/2,b=xs[6]+ww/2;
+      glazedBay((a+b)/2,b-a,6.72,10.27);
+      for(let j=1;j<11;j++)box(a+(b-a)*j/11,8.495,.04,.084,3.55,.182,ink);
+      pier(a,b,10.27,deck);
+      return;
+    }
+    if(i===1||i===3){
+      // This edge runs from south to north at the service end, so the
+      // low wing comes first. The gable below the stair is solid.
+      const low=i===1?w-17.3:w,bay=low/7;
+      if(i===1)pier(low,w,0,deck,5);
+      for(let j=0;j<7;j++){
+        const x=(j+.5)*bay;
+        if(j%2===0)pier(j*bay,(j+1)*bay,0,podium,4,1);
+        else{
+          if(i===3)glazedBay(x,bay,0,3.54,1.98);
+          else pier(j*bay,(j+1)*bay,0,3.54,2,1);
+          pier(j*bay,(j+1)*bay,3.54,4.45,1,1);
+          glazedBay(x,bay,4.45,7.17);
+          pier(j*bay,(j+1)*bay,7.17,podium,1,1);
+        }
+      }
+      box(low/2,podium+.205,-.065,low,.45,.27,0xa95b35);
+      return;
+    }
+    if(i===2){
+      // Restaurant glazing returns towards The Spine. Solid back-of-house
+      // bays and louvred service doors are at the east end of the lane.
+      const n=18,d=w/24;
+      for(let j=0;j<n;j++){
+        const x=(j+.5)*d;
+        const [u,v,s,t]=art.lobby;
+        face(x,4.02,-.12,d,8.04,[u+j%8*s/8,v,s/8,t]);
+        box(x-d/2,4.02,-.019,.127,8.04,.246,ink);
+      }
+      for(const y of [3.34,4.38,7.92])box(n*d/2,y,.055,n*d,.106,.126,ink);
+      pier(0,n*d,8.04,podium+.42);
+      pier(n*d,w,0,podium+.42,4);
+      for(const x of [20*d,22.65*d]){
+        box(x,1.53,.15,2.52,3.06,.112,ink);
+        face(x,1.54,.218,2.38,2.89,art.fins);
+        box(x,1.53,.249,.069,3.06,.094,steel);
+      }
+      return;
+    }
+    if(i===4){
+      pier(0,w,0,deck,5);
+      return;
+    }
+    // Outer bronze-panel return, fire doors and double-height lobby.
+    const left=8.28,u=(w+left)/2,pane=(w-left)/4;
+    for(let j=0;j<6;j++)for(let k=0;k<5;k++){
+      const y=(k+.5)*deck/5;
+      box((j+.5)*1.38,y,-.063,1.365,deck/5-.018,.295,k===4?0x473636:j%2?0x68504a:0x624a45);
+    }
+    box(5.51,1.28,.096,2.75,2.56,.034,ink);
+    for(const s of [-1,1]){
+      box(5.51+s*.686,1.271,.131,1.345,2.523,.054,0x604843);
+      for(const y of [.24,1.25,2.34])box(5.51+s*1.33,y,.17,.031,.122,.024,steel);
+    }
+    face(u,5.29,-.15,w-left,10.58,art.lobby);
+    for(let j=0;j<4;j++){
+      const x=left+(j+.5)*pane;
+      glass(x,5.296,.022,pane-.048,10.59,0x9bc3df);
+      box(x-pane/2,5.3,.046,.078,10.6,.164,ink);
+      const [a,b,c,d]=art.rooms[(j+1)%7];
+      face(x,9.19,-.086,pane-.04,2.76,[a,b+d*.28,c,d*.65],0xdaf2fb);
+    }
+    box(u,7.21,-.025,w-left,1.18,.068,0x4a657c);
+    for(const y of [3.84,4.81,6.61,7.81,9.07,10.51])box(u,y,.085,w-left,.078,.102,ink);
+    // Individual white letters fixed on rails, clear back to the glass.
+    for(const y of [3.87,4.30])box(u,y,.198,4.98,.061,.099,ink);
+    logo(u,4.157,.334,5.06,.737);
+    // Slim glass box. Two automatic sliding leaves between fixed
+    // sidelights, with an inner header, manifestation marks and sensors.
+    box(u,3.099,.582,4.74,.079,1.133,ink);
+    box(u,2.742,.943,4.56,.182,.222,0xbac3c2);
+    box(u,2.699,1.077,.253,.096,.053,ink);
+    for(const s of [-1,1]){
+      local(u+s*2.337,.591,s*Math.PI/2,()=>glass(0,1.525,0,1.05,3.05,0xa1b8be));
+      box(u+s*2.333,1.55,1.103,.071,3.1,.074,ink);
+      box(u+s*2.097,1.33,.923,.123,2.66,.11,0xc0cbca);
+      box(u+s*1.109,1.34,1.096,.049,2.68,.061,steel);
+      for(const d of [.55,1.71]){
+        const x=u+s*d;
+        glass(x,1.365,1.093,1.131,2.73,0x92bfc3);
+        for(const y of [.915,1.47])for(const t of [-.285,0,.285])box(x+t,y,1.128,.047,.031,.015,0xe5eadf);
+      }
+      box(u+s*.921,1.42,1.125,.119,.153,.029,0xf2f0e5);
+      box(u+s*.921,1.43,1.143,.086,.021,.012,steel);
+    }
+    box(u,1.335,1.105,.046,2.67,.064,steel);
+    box(u,.041,.652,4.696,.059,1.32,0x393d40);
+    obstacle(u,.575,4.75,1.15,3.2);
+    const sign=left+pane*.55;
+    box(sign,.93,1.501,.823,1.86,.174,0xf1efea);
+    face(sign,.93,1.598,.821,1.849,art.directory);
+    obstacle(sign,1.501,.823,.174,1.86);
+  });

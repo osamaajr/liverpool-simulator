@@ -4,7 +4,7 @@ export function bicycle(T,{solid,rod,box,storeBike},part){
   const pi=Math.PI,steel=0x616f78,black=0x21282c,silver=0xbcc2bf;
   const tyre=new T.TorusGeometry(.319,.024,5,24);
   const rim=new T.TorusGeometry(.292,.012,4,24);
-  return storeBike||function cycle(paint=cycleGreen){
+  return storeBike||function cycle(paint=cycleGreen,accessories){
     for(const s of [-1,1]){
       const x=s*.533;
       solid(tyre,x,.365,0,1,1,1,black);
@@ -39,5 +39,6 @@ export function bicycle(T,{solid,rod,box,storeBike},part){
     for(const s of [-1,1])rod(.324,1.024,.174*s,.304,1.039,.302*s,.025,black);
     rod(-.16,.886,0,-.231,.886,0,.013,steel);
     box(-.235,.886,0,.039,.061,.048,0xb72d24);
+    accessories?.({box,rod});
   }
 }

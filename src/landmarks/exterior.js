@@ -112,10 +112,10 @@ export function exterior(T,buildings,materials,ground){
   // Bikes placed by the courtyard builders become movable instances.
   // Keep the original rack and transfer any separate bike collider.
   let lastBike;
-  function storeBike(){
+  function storeBike(colour,accessories){
     const frame=matrix.clone(),e=frame.elements;
     if(ground)e[13]+=ground(e[12],e[14]);
-    lastBike={frame};
+    lastBike={frame,accessories};
     buildings.bikes.push(lastBike);
   }
   function obstacle(x,z,w,d,h,base=0){
@@ -126,7 +126,7 @@ export function exterior(T,buildings,materials,ground){
     const y=ground?.((X[0]+X[2])/2,(Z[0]+Z[2])/2)??0;
     const body={base:base+y,top:h+y,rings:[outline]};
     buildings.grid.add(body,Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
-    if(lastBike&&x===0&&z===0&&w>=1.6&&w<=1.85&&d<.6&&
+    if(lastBike&&x===0&&z===0&&w>=1.56&&w<=1.89&&d<.6&&
       lastBike.frame.elements[12]===matrix.elements[12]&&lastBike.frame.elements[14]===matrix.elements[14]){
       lastBike.body=body;
       lastBike=null;

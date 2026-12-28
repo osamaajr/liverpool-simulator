@@ -194,10 +194,11 @@ function barrier(m,x,art){
       const u=s*.44;
       box(u,.73,0,.43,1.12,.394,navy);
       box(u,1.269,0,.454,.136,.419,steel);
-      box(u,1.085,s*1.784,.084,.119,2.975,white);
-      for(let j=0;j<6;j++)box(u,1.085,s*(.57+j*.473),.09,.124,.241,red);
+      local(u,s*.296,-s*pi/2,()=>m.barrierArm(1.085,2.975,.99,box=>{
+        box(1.488,0,0,2.975,.119,.084,white);
+        for(let j=0;j<6;j++)box(.274+j*.473,0,0,.241,.124,.09,red);
+      }));
       box(u,1.085,s*.247,.177,.174,.112,iron);
-      obstacle(u,1.8*s,.105,3,1.15,.99);
       const reader=s*1.34;
       box(reader,.82,0,.406,1.3,.52,0x265880);
       box(reader,1.49,0,.429,.128,.55,0x579cc0);

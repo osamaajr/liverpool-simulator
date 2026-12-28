@@ -142,9 +142,10 @@ export function bedfordGround(T,m,mat,{patch,edge,run,lamp,bollard,tiles,signs:d
       post(u,1.371,20.47,.075,.165,0xe6982a);
       obstacle(u,20.47,.4,.484,1.41);
     }
-    box(7.98,1.043,20.47,4.1,.133,.091,paint);
-    for(let i=-3;i<=3;i++)box(7.98+i*.571,1.043,20.47,.286,.14,.097,0xc83538);
-    obstacle(7.98,20.47,4.23,.15,1.12);
+    local(5.93,20.47,0,()=>m.barrierArm(1.043,4.1,0,box=>{
+      box(2.05,0,0,4.1,.133,.091,paint);
+      for(let i=-3;i<=3;i++)box(2.05+i*.571,0,0,.286,.14,.097,0xc83538);
+    }));
     for(const u of [1.14,3.05,4.56,11.56,13.51])bollard(u,20.47);
     hatch(10.36,22.32,14.39,27.92,1.29);
     patch(rect(10.31,28.25,14.66,32.12),.053,mat.flags,0xd7ccc3);

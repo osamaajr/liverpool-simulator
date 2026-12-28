@@ -197,10 +197,10 @@ export function crownVerges(T,m,{obstacle,patch,segment,mark,height}){
     for(const y of [.46,1.03])box(0,y,0,w,.047,.048,iron);
     obstacle(0,0,w,.071,1.065);
   });
-  entrance(m,{street,patch,obstacle,segment,mark});
+  entrance(m,{street,patch,obstacle,segment,mark,height});
 }
 
-function entrance(m,{street,patch,obstacle,segment,mark}){
+function entrance(m,{street,patch,obstacle,segment,mark,height}){
   const {local,post,rod,box,graphic}=m;
   const facet=(a,b,w,h,c)=>segment(a,b,l=>box(0,h/2,0,l+.017,h,w,c));
   for(const [j,run] of returns.entries()){
@@ -268,9 +268,12 @@ function entrance(m,{street,patch,obstacle,segment,mark}){
       box(x,1.34,-d,.498,.08,.547,0x8c9093);
       box(x,1.068,-d+.273,.329,.18,.044,iron);
       box(x,1.086,-d+.301,.112,.034,.013,0xace495);
-      box(x+side*len/2,1.125,-d,len,.105,.09,white);
-      for(let k=.42;k<len-.19;k+=.68)box(x+side*k,1.126,-d,.366,.054,.099,0xc3493c);
-      obstacle(x+side*len/2,-d,len+.18,.49,1.351);
+      obstacle(x,-d,.49,.53,1.38);
+      const base=height(x,-d);
+      local(x,-d,side===1?0:pi,()=>m.barrierArm(base+1.125,len,base,box=>{
+        box(len/2,0,0,len,.105,.09,white);
+        for(let k=.42;k<len-.19;k+=.68)box(k,.001,0,.366,.054,.099,0xc3493c);
+      }));
       const u=x-side*.306,z=-d+(j?1.68:-1.68);
       box(u,.719,z,.156,1.159,.145,0x787768);
       box(u,1.31,z,.239,.319,.239,iron);

@@ -71,7 +71,7 @@ export const stall=(i,d)=>angled.xy(i*2.6+d*.17,d);
 export const visitors=[3,5,-1,0,1,-1,4,7,6,3,2];
 // Short parallel bays use the west wall and the return to the gate.
 export const wallBays=[
-  line([-180.56,10.34],[-179.11,21.92]),
+  line([-180.47,10.34],[-178.56,21.92]),
   line([-176.58,24.78],[-165.18,23.55])
 ];
 export const gnsCars=[

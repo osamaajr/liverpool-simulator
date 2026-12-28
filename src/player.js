@@ -26,7 +26,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(parked&&parked.kind!=='car'&&pos.distanceToSquared(parked.point)<1.35**2)return parked;
     if(parked?.kind==='car'){
       const dx=pos.x-parked.point.x,dz=pos.z-parked.point.z;
-      const c=Math.cos(st.yaw),s=Math.sin(st.yaw);
+      const c=Math.cos(parked.yaw),s=Math.sin(parked.yaw);
       if(Math.abs(dx*c-dz*s)<parked.width+.82&&Math.abs(dx*s+dz*c)<parked.length+.82&&
         Math.abs(pos.y-parked.point.y)<1.05)return parked;
     }

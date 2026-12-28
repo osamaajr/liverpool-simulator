@@ -243,7 +243,7 @@ export function monumentPlace(T,m,mat,helpers){
   on(7.8,-3.87);
   matrix.elements[1]=(heightAt(...road(11,-3.87))-heightAt(...road(4.6,-3.87)))/6.4;
   m.parkVehicle({name:'bus',length:6.04,width:1.31,height:3.34,axle:3.24,
-    speed:11,turnRadius:9.3,lights:[1.041,.78]},parts=>londonBus(T,parts,art));
+    speed:11,turnRadius:9.3,lights:[1.041,.78,5.945]},parts=>londonBus(T,parts,art));
   monument(T,m,on,heightAt,barrier,shrub);
 }
 

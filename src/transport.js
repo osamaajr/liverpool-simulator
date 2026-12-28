@@ -102,12 +102,24 @@ export function motorPool(T,root,buildings,paint){
     bikes.instanceMatrix.needsUpdate=true;
     bikes.boundingSphere=null;
   }
-  for(const [i,{frame,body}] of racks.entries()){
+  for(const [i,{frame,body,accessories}] of racks.entries()){
     const e=frame.elements,base=buildings.heightAt(e[12],e[14]);
     // Some racks are built in a local frame, then lifted with the courtyard.
     if(Math.abs(e[13]-base)>.65)e[13]=base;
     e[13]=buildings.walks.level(e[12],e[14],e[13]);
-    register('bike',frame,body,i,.855,.16);
+    const ride=register('bike',frame,body,i,.855,.16);
+    // Hire baskets and wheel guards travel with their own bike.
+    if(accessories){
+      const trim=exterior(T,null,{paint});
+      accessories(trim);
+      trim.finish('Hire bike fittings');
+      const fittings=trim.root.children[0];
+      fittings.matrixAutoUpdate=false;
+      fittings.matrix=frame;
+      fittings.userData.mobile=true;
+      root.add(fittings);
+      ride.fittings=fittings;
+    }
     show(i,frame);
   }
 
@@ -120,10 +132,10 @@ export function motorPool(T,root,buildings,paint){
     shade.position.set(spec.contactX??0,.042,0);
     model.add(shade);
     if(spec.lights){
-      const [z,y]=spec.lights,brakes=new T.Group();
+      const [z,y,rear=spec.length+.035]=spec.lights,brakes=new T.Group();
       for(const side of [-1,1]){
         const light=new T.Mesh(new T.BoxGeometry(.026,.116,.16),lamps);
-        light.position.set(-spec.length-.035,y,side*z);
+        light.position.set(-rear,y,side*z);
         brakes.add(light);
       }
       brakes.visible=false;
@@ -175,7 +187,10 @@ export function motorPool(T,root,buildings,paint){
         else moving.userData.animate?.(state);
         if(brakes)brakes.visible=state.braking||state.speed<-.02;
         lamps.color.setHex(state.braking?0xff251c:0xfff7dd);
-      }else animate(state);
+      }else{
+        if(ride.fittings)ride.fittings.matrixWorldNeedsUpdate=true;
+        animate(state);
+      }
     }
     function park(){
       ride.active=false;

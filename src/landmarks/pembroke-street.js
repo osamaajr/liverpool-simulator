@@ -179,7 +179,7 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
   ].entries()){
     park(u,d,a,i>=2);
     m.parkVehicle({name:'panel van',length:2.32,width:.97,height:i?1.94:2.24,axle:1.53,
-      speed:13,lights:[.84,1.35]},m=>{
+      speed:13,lights:[.827,1.35,2.29]},m=>{
       const {box,solid}=m;
       m.profile([[-2.24,.23],[-2.27,1.67],[-2.17,1.94],[.65,1.94],[.86,1.87],[1.59,1.15],[2.15,.965],[2.231,.701],[2.23,.28]],-.91,1.82,body);
       box(0,.219,0,4.29,.167,1.8,ink);

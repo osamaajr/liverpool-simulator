@@ -204,28 +204,49 @@ export function parkingScreen(T){
 }
 
 export function spineSkin(T){
-  const {canvas,texture}=surfaces(T),g=canvas(1536,1856),r=rng(5025);
+  // Unroll the four elevations starting at the west jamb of the stair.
+  // The pattern continues around the corners. One panel is 32 by 72 px.
+  const {canvas,texture}=surfaces(T),g=canvas(2560,1344),r=rng(5025);
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-  const gradient=g.createLinearGradient(0,0,0,1536);
-  gradient.addColorStop(0,'#49677e');gradient.addColorStop(.7,'#32566a');gradient.addColorStop(1,'#203e47');
-  // Clip each Voronoi cell to the perpendicular bisectors of its neighbours.
-  // The glass frit has rounded corners and different opacity on the two faces.
-  rect(0,0,1536,1536,gradient);
-  for(let x=0;x<1536;x+=51.2){
-    for(let y=0;y<1536;y+=128){
-      rect(x,y,51.2,128,r()>.45?'#fff1':'#1112');
-      rect(x,y,51.2,17,'#122b38a0');rect(x,y,51.2,2,'#203945');
-      if(r()>.67)rect(x+1,y+17,49,16+r()*51,'#a1b5c13a');
-      if(r()>.6)rect(x+8,y+25,26,2,'#fbedc288');
+  const gradient=g.createLinearGradient(0,0,0,864);
+  gradient.addColorStop(0,'#62849f');gradient.addColorStop(.63,'#35526a');gradient.addColorStop(1,'#203849');
+  rect(0,0,2560,864,gradient);
+  for(let i=0;i<80;i++){
+    const x=i*32;
+    for(let j=0;j<12;j++){
+      const y=j*72;
+      rect(x,y,32,72,r()>.5?'#c5edff12':'#05142027');
+      rect(x,y,32,11,'#0e1c27bd');
+      rect(x,y+11,32,1.6,'#acbcc460');
+      if(r()>.71)rect(x+1,y+13,30,10+r()*39,'#c5d0d646');
+      if(r()>.5)rect(x+6,y+19,19,1.5,'#ffe1adc2');
+      if(r()>.72)rect(x+2,y+55,15,15,'#0813218d');
+      if(i%5===3)rect(x+21,y+12,9,60,'#b6b8ad47');
+      rect(x,y+67,32,5,'#111e2990');
     }
-    rect(x,0,2,1536,'#21373f');
   }
-  const points=[];
-  for(let j=-1;j<=16;j++)for(let i=-1;i<=16;i++)points.push([(i+r()*.9+.05)*106,(j+r()*.9+.05)*106]);
+  // The planted double-height rooms are inside the curtain wall.
+  for(const [x,y] of [[874,0],[1570,0],[1180,648]]){
+    rect(x,y,155,144,'#19303dbd');
+    for(let j=0;j<7;j++){
+      const u=x+12+j*22,h=37+r()*48;
+      rect(u,y+141-h,2,h,'#8f745b');
+      for(let k=0;k<59;k++){
+        g.fillStyle=['#24463a','#49633a','#5f7c45','#385751'][k%4];
+        g.beginPath();g.ellipse(u+28*r()-14,y+144-h+r()*32-17,2,5,4*r(),0,7);g.fill();
+      }
+    }
+    rect(x,y+133,155,11,'#8c7a65');
+  }
+  // Clip a jittered Voronoi diagram into a single path, rounding only
+  // the junctions. The frit changes density with the solar exposure.
+  const points=[],pitch=91;
+  for(let j=-1;j<=10;j++)for(let i=-1;i<=29;i++)points.push([(i+r()*.88+.06)*pitch,(j+r()*.88+.06)*pitch]);
+  g.beginPath();g.lineJoin='round';
   for(const [x,y] of points){
-    let p=[[-60,-60],[1600,-60],[1600,1600],[-60,1600]];
+    let p=[[-130,-130],[2690,-130],[2690,994],[-130,994]];
     for(const [a,b] of points){
-      const u=a-x,v=b-y;if((!u&&!v)||u*u+v*v>320*320)continue;
+      const u=a-x,v=b-y;if((!u&&!v)||u*u+v*v>280*280)continue;
       const side=([s,t])=>(s-(x+a)/2)*u+(t-(y+b)/2)*v;
       const q=[];
       for(let j=0;j<p.length;j++){
@@ -235,48 +256,75 @@ export function spineSkin(T){
       }
       p=q;
     }
-    if(p.length<3)continue;
-    g.beginPath();
-    // Most of each printed edge is straight. Round only the junctions,
-    // leaving the fine branching silhouette visible from street level.
     for(let j=0;j<p.length;j++){
-      const [a,b]=p[(j+p.length-1)%p.length],[x,y]=p[j],[c,d]=p[(j+1)%p.length];
-      if(!j)g.moveTo(.85*x+.15*a,.85*y+.15*b);
-      else g.lineTo(.85*x+.15*a,.85*y+.15*b);
-      g.quadraticCurveTo(x,y,.85*x+.15*c,.85*y+.15*d);
+      const [a,b]=p[(j+p.length-1)%p.length],[s,t]=p[j],[c,d]=p[(j+1)%p.length];
+      if(!j)g.moveTo(.84*s+.16*a,.84*t+.16*b);
+      else g.lineTo(.84*s+.16*a,.84*t+.16*b);
+      g.quadraticCurveTo(s,t,.84*s+.16*c,.84*t+.16*d);
     }
-    g.closePath();g.lineJoin='round';
-    for(const [w,c] of [[28,'#c7dfea23'],[18,'#e5f4ff5b'],[10,'#eaf4f8c9']]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+    g.closePath();
   }
-
-  // The black aluminium mullions run in front of the printed frit.
-  for(let i=0;i<=30;i++)rect(i*51.2-1,0,2.5,1536,'#1d2a32');
-  for(let i=0;i<=12;i++)rect(0,i*128-1,1536,3.2,'#1d2a32');
-  // The two-storey public base is clear glazing, without the white frit.
-  // Reserve a continuous strip below the office glass in the same atlas.
-  const lobby=g.createLinearGradient(0,1536,0,1856);
-  lobby.addColorStop(0,'#223840');lobby.addColorStop(.3,'#69868a');
-  lobby.addColorStop(.48,'#29434a');lobby.addColorStop(.78,'#788e90');lobby.addColorStop(1,'#344546');
-  rect(0,1536,1536,320,lobby);
-  for(let i=0;i<30;i++){
-    const x=i*51.2;
-    rect(x,1536,51.2,320,r()>.5?'#06162220':'#adced41c');
-    for(const y of [1547,1711]){
-      rect(x,y,51.2,18,'#13212784');
-      if(i%3!==0)rect(x+8,y+12,31,2,'#ffe4a7ad');
-      if(i%5===1)rect(x+13,y+18,15,126,'#c2b8a07c');
-    }
-    if(i%6<3){
-      rect(x+4,1811,44,39,'#353e3c');
-      for(let j=0;j<54;j++){
-        g.fillStyle=['#416447','#4b7250','#7a9558','#223f33'][j%4];
-        g.beginPath();g.ellipse(x+25+r()*39-19,1768+r()*47,4,10,r()*3,0,Math.PI*2);g.fill();
-      }
-    }else{
-      rect(x,1799,51.2,7,'#a78662');rect(x+5,1806,5,39,'#3d3f3e');
-    }
+  // A dappled edge with a more nearly solid centre, as seen from the
+  // square. Use a reusable stipple instead of drawing millions of dots.
+  const dots=canvas(64,64);
+  for(let j=0;j<24;j++)for(let i=0;i<24;i++){
+    dots.fillStyle='#eff6ff';
+    dots.beginPath();
+    dots.arc((i+.28+r()*.43)*64/24,(j+.26+r()*.48)*64/24,.54+r()*.76,0,7);
+    dots.fill();
   }
-  rect(0,1687,1536,17,'#243239');
+  const stipple=g.createPattern(dots.canvas,'repeat');
+  // AHR's target glass coverage as reported in RIBA Journal, July 2022.
+  const widths=coverage=>pitch*(1-Math.sqrt(1-coverage));
+  const print=(scale,ink)=>{
+    const weight=g.createLinearGradient(0,0,2560,0);
+    for(const [start,end,f] of [[0,8,.25],[8,26,.32],[26,54,.39],[54,72,.32],[72,80,.25]]){
+      const value='rgba(238,246,252,'+ink*widths(f)/widths(.39)+')';
+      weight.addColorStop(start/80,value);weight.addColorStop(end/80,value);
+    }
+    g.lineWidth=scale*widths(.39);g.strokeStyle=weight;g.stroke();
+  };
+  print(1.47,.17);print(1.04,.44);
+  g.lineWidth=widths(.39)*1.25;g.strokeStyle=stipple;g.globalAlpha=.78;g.stroke();g.globalAlpha=1;
+  print(.53,.72);
+  // Interior panels behind the public glass and along the side returns.
+  rect(0,864,2560,256,'#262e30');
+  for(let j=0;j<2;j++)for(let i=0;i<56;i++){
+    const x=i*46,y=864+j*125;
+    rect(x,y+11,45,112,r()>.55?'#574b3e':'#455455');
+    rect(x,y+34,44,77,r()>.55?'#818e89':'#697878');
+    rect(x,y+86,44,2,'#24363c');rect(x+7,y+19,32,3,'#ffe2b6');
+    rect(x,y+104,46,7,'#9c7352');
+    if(r()>.4)rect(x+7,y+88,24,16,'#1e2b2e');
+  }
+  // Planting and a timber gallery behind reception.
+  rect(879,864,431,127,'#71472d');
+  for(let j=0;j<85;j++)rect(881+5*j,864,2,127,'#bd925f');
+  rect(879,991,431,129,'#1e3924');
+  for(let j=0;j<2600;j++){
+    g.fillStyle=['#304c24','#42622a','#4a7737','#16382c','#6b9231','#23472d'][j%6];
+    g.beginPath();g.ellipse(880+429*r(),995+118*r(),1.3+3*r(),2+5*r(),3*r(),0,7);g.fill();
+  }
+  // Sign faces are outside the reflected part of the texture. Hand-draw
+  // the faceted mark on the right of the word and the white RCP shield.
+  const white='#fffefa';
+  rect(0,1120,2560,224,'#282e34');
+  g.fillStyle=white;g.font='bold 154px Arial';g.fillText('Spine',10,1271,398);
+  g.strokeStyle=white;g.lineWidth=5;
+  const mark=[[421,1191],[480,1151],[551,1183],[541,1256],[482,1300],[439,1254],[489,1210]];
+  for(const [i,j] of [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[1,6],[3,6],[4,6],[2,6]]){
+    g.beginPath();g.moveTo(...mark[i]);g.lineTo(...mark[j]);g.stroke();
+  }
+  for(const p of mark){g.beginPath();g.arc(...p,7,0,7);g.fill()}
+  g.lineWidth=9;g.beginPath();g.moveTo(608,1143);g.lineTo(766,1143);
+  g.lineTo(766,1230);g.quadraticCurveTo(762,1286,687,1324);
+  g.quadraticCurveTo(612,1286,608,1230);g.closePath();g.stroke();
+  rect(610,1201,153,16,white);rect(679,1142,16,65,white);
+  for(const x of [642,731]){
+    g.beginPath();g.arc(x,1172,13,0,7);g.stroke();
+  }
+  for(const x of [661,713]){rect(x-14,1233,28,10,white);rect(x-4,1235,8,44,white)}
   const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
-  mat.userData.uv=true;return reflectPanes(mat,[],.2,2.3);
+  mat.userData.uv=true;
+  return reflectPanes(mat,[[0,0,2560,865],[0,866,2560,252,.35]],.23,2.25);
 }
