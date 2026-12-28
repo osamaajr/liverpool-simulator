@@ -5,6 +5,8 @@ import {area,Grid,inside,toPts} from '../src/geom.js';
 import {arcade,arcadeTables} from '../src/landmarks/alsop-arcade.js';
 import {alsopGround} from '../src/landmarks/alsop.js';
 import {crownLawns,crownPaths} from '../src/landmarks/crown-garden-plan.js';
+import {crownGlass} from '../src/landmarks/crown-glass.js';
+import {groveFacade} from '../src/landmarks/crown-corner.js';
 import {crownPlan,crownIds} from '../src/landmarks/crown-place.js';
 import {exterior,line} from '../src/landmarks/exterior.js';
 import {stops,more} from '../src/map.js';
@@ -76,4 +78,55 @@ test('The Brownlow Hill stop accounts for the third-person camera offset',()=>{
   const d=4.15*Math.cos(pitch);
   assert.ok(Math.hypot(x+d*Math.sin(yaw)-142.1433,z+d*Math.cos(yaw)-42.2503)<.06);
   assert.ok(Math.abs(-yaw*180/Math.PI-112.99)<.03);
+});
+
+test('Crown Place entrance lettering clears the door drum and the glazing bars',()=>{
+  const wall=crownPlan(0,toPts(data.buildings.find(b=>b.id===crownIds[0]).rings[0]))
+    .walls.find(w=>w.i===13&&w.rows===8);
+  const material=new T.MeshBasicMaterial(),tile=[0,0,1,1];
+  const art={entrance:[0,0,.25,.5],windows:Array(12).fill(tile),foyer:tile,text:()=>tile};
+  const mats={art,paint:material,brick:material,panes:material,decals:material,soft:material};
+  const model=exterior(T,{grid:new Grid()},mats);
+  const panes=[],frames=[],labels=[];
+  const front=crownGlass(T,{...model,
+    face:(x,y,z,w,h,t)=>{if(t===art.entrance)panes.push({x,y,z,w,h})},
+    box:(x,y,z,w,h,d)=>frames.push({x,y,z,w,h,d}),
+    label:(name,x,y)=>labels.push({name,x,y})
+  },mats,{plinth:4.83,pitch:3.025,roof:()=>33,roomY:k=>6.4+3.025*k,windowBay:()=>{}});
+  front.front(wall.frame.len,wall.rows);
+  assert.equal(panes.length,1);
+  const [sign]=panes,drum=labels.find(l=>l.name==='RECEPTION'),name=labels.find(l=>l.name==='CROWN PLACE');
+  assert.equal(sign.x,drum.x);
+  assert.ok(sign.y-sign.h/2>drum.y+.24&&sign.y+sign.h/2<name.y-.2);
+  const bars=frames.filter(f=>Math.abs(f.y-sign.y)<f.h/2&&f.z+f.d/2>sign.z&&Math.abs(f.x-sign.x)<sign.w*.49);
+  assert.equal(bars.length,3);
+  for(const i of [-1,0,1])assert.ok(bars.some(f=>Math.abs(f.x-sign.x-i*sign.w/4)<.01));
+});
+
+test('Grove Street and Brownlow Hill glazing meet beyond the brick corner on every floor',()=>{
+  const {walls}=crownPlan(2,toPts(data.buildings.find(b=>b.id===crownIds[2]).rings[0]));
+  const sides=[0,1].map(i=>walls.find(w=>w.i===i&&w.rows===9).frame);
+  const panes=[[],[]],hoods=[[],[]];
+  let side;
+  const noop=()=>{},m={
+    orient:f=>{side=sides.indexOf(f)},overhang:noop,solid:noop,glass:noop,
+    face:(x,y,z,w)=>panes[side].push({x,y,z,w}),
+    box:(x,y,z,w,h,d)=>{if(w>3&&d>1.2&&h<.4)hoods[side].push(y)}
+  };
+  const facade=groveFacade(T,m,{windows:Array(12).fill([])},{art:{brand:[0,0,1,1]}},null,
+    {plinth:4.83,pitch:3.025,roof:()=>33.365,windowBay:noop,plane:noop});
+  facade.corner(...sides,9);
+  for(const i of [0,1]){
+    assert.equal(panes[i].length,27);
+    assert.equal(hoods[i].length,6);
+    for(let j=1;j<5;j++)assert.ok(Math.abs(hoods[i][j]-hoods[i][j-1]-6.05)<.01);
+  }
+  for(let k=0;k<9;k++){
+    const [[x,z],[a,b]]=sides.map((f,i)=>{
+      const p=panes[i][k*3];
+      assert.ok(p.z>.5);
+      return f.xy(p.x+(i?1:-1)*p.w/2,p.z);
+    });
+    assert.ok(Math.hypot(x-a,z-b)<.04,'open corner on floor '+(k+1));
+  }
 });
