@@ -1,5 +1,5 @@
 import {quadSeats} from './quad-seats.js';
-import {cycleGreen} from './bicycle.js';
+import {bicycle} from './bicycle.js';
 // Courtyard furniture follows the axes of the four surrounding façades.
 // Local +z points into the court. Keep the approaches to the two vaults free.
 import {exterior,line} from './exterior.js';
@@ -25,7 +25,7 @@ export function quadCourt(T,buildings,turf){
     obstacle(x,z,w,.092,1.13);
   }
   function cycles(x,z,n,bike=false){
-    const tyre=new T.TorusGeometry(.326,.024,5,22);
+    const cycle=bicycle(T,model);
     for(let i=0;i<n;i++)local(x+i*.951,z,pi/2,()=>{
       for(const s of [-1,1]){
         post(.38*s,.407,0,.027,.791,silver);
@@ -35,19 +35,7 @@ export function quadCourt(T,buildings,turf){
       obstacle(0,0,.84,.09,.83);
       if(!bike||i!==n-1)return;
       local(.05,.157,.08,()=>{
-        for(const u of [-.543,.543]){
-          solid(tyre,u,.369,0,1,1,1,iron);
-          for(let j=0;j<9;j++){
-            const a=j*pi/9,dx=.313*Math.cos(a),dy=.313*Math.sin(a);
-            rod(u-dx,.369-dy,0,u+dx,.369+dy,0,.004,silver);
-          }
-        }
-        const frame=[[-.543,.369],[-.074,.347],[.409,.878],[-.229,.858],[-.543,.369]];
-        for(let j=1;j<frame.length;j++)rod(...frame[j-1],0,...frame[j],0,.022,cycleGreen);
-        rod(-.074,.347,0,-.255,1.013,0,.024,iron);
-        rod(.543,.369,0,.376,1.131,0,.021,silver);
-        box(-.239,1.022,0,.236,.072,.129,iron);
-        box(.376,1.121,0,.047,.048,.491,iron);
+        cycle();
         obstacle(0,0,1.76,.32,1.14);
       });
     });

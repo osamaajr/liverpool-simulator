@@ -1,5 +1,6 @@
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
+import {driving} from './driving.js';
 import { inside, closest } from './geom.js';
 
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
@@ -7,14 +8,16 @@ const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar }) {
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, firstPerson:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
+  const drive=driving(buildings,edge,heightAt,pos,st);
+  const drivingNow=()=>st.activity==='car'||st.activity==='bike';
   const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
   let current=null, parked=null;
   function nearest(){
     if(!st.ground || st.flying)return null;
-    // Let E remount the same scooter when a rack or seat is beside the exit.
-    if(parked && pos.distanceToSquared(parked.point)<1.35**2)return parked;
+    // Let E remount the same vehicle when a rack or seat is beside the exit.
+    if(parked && pos.distanceToSquared(parked.point)<(parked.kind==='car'?1.69:1.35)**2)return parked;
     parked=null;
     let best=null, distance=1.45**2;
     for(const target of buildings.interactions??[]){
@@ -25,14 +28,26 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
         distance=d;
       }
     }
-    return best;
+    return drive.nearest(best,distance);
   }
   let rideSpeed=0, blockedExit=false;
   function stepOff(){
-    // Try each side first, then behind/in front, avoiding adjacent scooters.
-    for(const angle of [Math.PI/2,-Math.PI/2,Math.PI,0,2.2,-2.2,.94,-.94]){
-      const a=st.yaw+angle, distance=Math.abs(Math.sin(angle))>.99?.76:1.13;
-      const x=current.point.x+distance*Math.sin(a),z=current.point.z+distance*Math.cos(a);
+    // Doors first, then the other side or past a bumper in a tight bay.
+    const candidates=[];
+    if(drivingNow()){
+      for(const s of [1,-1]){
+        for(const v of [0,.7,-.7])candidates.push([s*(current.width+.56),v]);
+      }
+      for(const s of [1,-1])for(const u of [0,.65,-.65])candidates.push([u,s*(current.length+.52)]);
+    }else{
+      for(const angle of [Math.PI/2,-Math.PI/2,Math.PI,0,2.2,-2.2,.94,-.94]){
+        const distance=Math.abs(Math.sin(angle))>.99?.76:1.13;
+        candidates.push([distance*Math.sin(angle),distance*Math.cos(angle)]);
+      }
+    }
+    for(const [u,v] of candidates){
+      const x=current.point.x+u*Math.cos(st.yaw)+v*Math.sin(st.yaw);
+      const z=current.point.z-u*Math.sin(st.yaw)+v*Math.cos(st.yaw);
       const y=heightAt(x,z,pos.y);
       if(Math.abs(y-pos.y)>.38 || (edge && !inside(edge,x,z)))continue;
       let clear=true;
@@ -50,7 +65,18 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   }
   function leave(travelling=false){
     if(!current)return;
-    if(current.kind==='scooter'){
+    if(drivingNow()){
+      const centre=pos.clone();
+      if(!travelling&&!stepOff()){blockedExit=true;return}
+      const exit=pos.clone();
+      pos.copy(centre);
+      drive.park();
+      pos.copy(exit);
+      st.sprint=blockedExit=false;
+      parked=travelling?null:current;
+      rig.rotation.set(0,st.yaw,0);
+      keys.clear();
+    }else if(current.kind==='scooter'){
       if(!travelling && (!st.ground || !stepOff())){
         blockedExit=true;
         return;
@@ -71,6 +97,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     if(current){leave();return true}
     const target=nearest();
     if(!target)return false;
+    if(target.kind==='car'||target.kind==='bike'){
+      const spawn=drive.start(target);
+      if(spawn)mount(target,spawn);
+      return true;
+    }
     jumpQueued=false;
     st.sprint=st.atEdge=false;
     st.vy=0;
@@ -86,6 +117,22 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
       st.yaw=target.yaw;
       pos.copy(target.point);
     }
+    return true;
+  }
+  function mount(target,spawn){
+    jumpQueued=blockedExit=st.sprint=st.atEdge=false;
+    keys.clear();
+    parked=null;
+    current=target;
+    drive.enter(target,spawn);
+  }
+  function startRide(kind){
+    if(current?.kind===kind)return true;
+    const choice=drive.quickStart(kind);
+    if(!choice)return false;
+    leave(true);
+    st.flying=false;
+    mount(choice.target,choice.spawn);
     return true;
   }
   function fly(enabled){
@@ -156,6 +203,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   addEventListener('mousemove', e => {
     if (!dragging && document.pointerLockElement !== dom) return;
     travel += Math.abs(e.movementX) + Math.abs(e.movementY);
+    if(drivingNow())drive.orbit();
     st.camYaw -= e.movementX * 0.003;
     st.camPitch = THREE.MathUtils.clamp(st.camPitch-e.movementY*.003,st.flying?-1.56:-1.14,st.flying?1.56:.99);
   });
@@ -205,12 +253,23 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
     const riding=st.activity==='scooter';
     // Keep collision steps shorter than the player radius at boost speed.
-    if(riding && dt>.021){
+    if((riding||drivingNow()) && dt>.021){
       const n=Math.ceil(dt/.02);
       for(let i=0;i<n;i++)update(dt/n);
       return;
     }
     st.camYaw += (Number(keys.has('KeyQ')) - Number(keys.has('KeyE') || keys.has('KeyX'))) * dt * 2.15;
+    if(drivingNow()){
+      drive.update(dt,keys);
+      if(st.speed)blockedExit=false;
+      if(st.activity==='bike'){
+        rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
+        rig.position.set(0,.013,.174).applyEuler(rig.rotation).add(pos);
+        pose(dt,st.phase,Math.abs(st.speed)/10,st.sprint,0,'bike');
+      }
+      follow(dt,Math.abs(st.speed)*dt);
+      return;
+    }
     fwd.set(-Math.sin(st.camYaw), 0, -Math.cos(st.camYaw)); right.set(-fwd.z, 0, fwd.x);
     if(st.flying){
       camera.rotation.set(st.camPitch,st.camYaw,0,'YXZ');
@@ -307,12 +366,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     }
     // camera: orbit the pivot, pull in when blocked
     // Cap the shoulder drop on elevated plazas so the lens stays above the paving.
-    const pivotY = current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(pos.y,0)*.32);
+    const pivotY = drivingNow()?pos.y+(st.activity==='car'?-.32:-.35):current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(pos.y,0)*.32);
     const pivot = new THREE.Vector3(pos.x, pivotY + EYE, pos.z);
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
-    const want = DIST * (st.sprint ? 1.12 : 1);
+    const want = drivingNow()?(st.activity==='car'?6.9:4.55)+.048*Math.abs(st.speed):DIST * (st.sprint ? 1.12 : 1);
     let free = want;
     for (let t = 0.3; t <= want; t += 0.25) { if (solid(pivot.x+t*dir.x, Math.max(pivot.y+t*dir.y,Math.min(0,pos.y)+.48), pivot.z+t*dir.z)) { free = Math.max(0.3, t - 0.3); break; } }
+    // Raise the chase view if backing towards a wall or a parked car.
+    if(drivingNow()&&free<3.4)dir.y=Math.max(dir.y,(2.8-free)*.68+.38);
     st.camDist = free < st.camDist ? free : st.camDist + (free - st.camDist) * Math.min(1, dt * 3);
     camera.position.copy(pivot).addScaledVector(dir, st.camDist);
     // On the descent the steps behind the player rise into the follow camera.
@@ -321,7 +382,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
       const floor=buildings.cathedralFloor(camera.position.x,camera.position.z,pos.y+st.camDist*.58);
       camera.position.y=Math.max(camera.position.y,floor+.42);
     }
-    rig.visible = st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
+    rig.visible = st.activity!=='car' && st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
     // Keep the camera above ground even when looking up the clock tower.
     if(st.camPitch>.28||pos.y<0){
       camera.position.y=Math.max(camera.position.y,pivotY+.48,heightAt(camera.position.x,camera.position.z,pos.y)+.22);
@@ -331,13 +392,18 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
 
   return {
     get prompt(){
-      if(blockedExit)return 'Move to clear ground to dismount';
+      if(blockedExit)return 'Move to a clear space first';
+      if(drivingNow())return st.activity==='car'?'Exit car':'Dismount';
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';
       const target=nearest();
+      if(target?.kind==='car'||target?.kind==='bike'){
+        if(!drive.start(target))return '';
+        return target.kind==='car'?'Drive car':'Ride bike';
+      }
       return !target?'':target.kind==='scooter'?'Ride scooter':'Sit down';
     },
     get flightSpeed(){return flightSpeed()},
-    rig, get pos(){return st.flying?eye:pos}, state: st, update, fly,
+    rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},
     setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
     go(x, z) { leave(true); parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },

@@ -1,0 +1,145 @@
+// Parking uses +X for the nose. The player and camera use -Z for forward.
+import {exterior} from './landmarks/exterior.js';
+import {bicycle} from './landmarks/bicycle.js';
+
+// One set of moving details is shared between the different body styles.
+function carDetails(T,car){
+  const wheels=[],rims=new T.MeshLambertMaterial({color:0xc8d1d6});
+  const spoke=new T.BoxGeometry(.394,.04,.012);
+  for(const side of [-1,1])for(const end of [-1,1]){
+    const wheel=new T.Group();
+    for(let i=0;i<3;i++){
+      const bar=new T.Mesh(spoke,rims);
+      bar.rotation.z=i*Math.PI/3;
+      wheel.add(bar);
+    }
+    wheel.position.set(end,.332,.936*side);
+    car.add(wheel);
+    wheels.push({wheel,end});
+  }
+  const canvas=document.createElement('canvas');
+  canvas.width=384;canvas.height=90;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#ffcd44';ctx.fillRect(0,0,384,90);
+  ctx.fillStyle='#121c23';ctx.font='bold 75px sans-serif';ctx.textAlign='center';
+  ctx.fillText('LV26 UOL',192,72,340);
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  const plate=new T.Mesh(new T.PlaneGeometry(.485,.118),new T.MeshBasicMaterial({map}));
+  plate.rotation.y=-Math.PI/2;
+  car.add(plate);
+  return (length,state)=>{
+    plate.position.set(-length-.052,.484,0);
+    for(const {wheel,end} of wheels){
+      wheel.position.x=end*(length-.62);
+      wheel.rotation.z=-state.roll;
+    }
+  };
+}
+
+export function motorPool(T,root,buildings,paint){
+  const grid=buildings.grid,rides=buildings.rides=[];
+  const axis=new T.Matrix4().makeRotationY(Math.PI/2),angles=new T.Euler();
+  const pool={dirty:false,car:(frame,body,mesh,trim)=>register('car',frame,body,mesh,trim===0?1.94:2.21,.91)};
+  const car=new T.Group(),lights=new T.Group(),lamps=new T.MeshBasicMaterial({color:0xff2920});
+  const shell=new T.Mesh(undefined,paint);
+  car.add(shell,lights);
+  const details=carDetails(T,car);
+  for(const sign of [-1,1]){
+    const lamp=new T.Mesh(new T.BoxGeometry(.02,.106,.41),lamps);
+    lamp.position.set(0,.675,.637*sign);
+    lights.add(lamp);
+  }
+  // Only the active bike needs articulated parts. All others share one draw.
+  const model=exterior(T,null,{paint}),parts=[];
+  bicycle(T,model,(name,x,y)=>{
+    model.finish(name);
+    const mesh=model.root.children.at(-1);
+    mesh.geometry.translate(-x,-y,0);
+    mesh.position.set(x,y,0);
+    parts.push(mesh);
+  })();
+  model.finish('Green bicycle');
+  const bike=model.root;
+  for(const object of [bike,car]){
+    object.traverse(o=>{o.userData.mobile=true});
+    object.matrixAutoUpdate=false;
+    object.visible=false;
+    root.add(object);
+  }
+  const staticBike=exterior(T,null,{paint});
+  bicycle(T,staticBike)();
+  staticBike.finish('Cycle');
+  const racks=buildings.bikes??[];
+  const bikes=new T.InstancedMesh(staticBike.root.children[0].geometry,paint,racks.length);
+  bikes.name='Campus · bicycles';
+  bikes.userData.mobile=true;
+  root.add(bikes);
+  const hidden=new T.Matrix4().makeScale(0,0,0);
+  function show(index,frame){
+    bikes.setMatrixAt(index,frame);
+    bikes.instanceMatrix.needsUpdate=true;
+    bikes.boundingSphere=null;
+  }
+  for(const [i,{frame,body}] of racks.entries()){
+    const e=frame.elements,base=buildings.heightAt(e[12],e[14]);
+    // Some racks are built in a local frame, then lifted with the courtyard.
+    if(Math.abs(e[13]-base)>.65)e[13]=base;
+    e[13]=buildings.walks.level(e[12],e[14],e[13]);
+    show(i,frame);
+    register('bike',frame,body,i,.855,.16);
+  }
+
+  function register(kind,frame,body,asset,length,width){
+    const isCar=kind==='car',moving=isCar?car:bike;
+    const point=new T.Vector3().setFromMatrixPosition(frame);
+    const ride={kind,point,length,width,frame,body,active:false,
+      yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
+    rides.push(ride);
+    function pickup(){
+      if(ride.body){
+        const xs=ride.body.rings[0].map(p=>p[0]),zs=ride.body.rings[0].map(p=>p[1]);
+        grid.remove(ride.body,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
+      }
+      ride.active=true;
+      if(isCar){
+        shell.geometry=asset;
+        lights.position.x=-length-.04;
+        pool.dirty=true;
+      }else show(asset,hidden);
+      moving.visible=true;
+    }
+    function place(pos,yaw,state){
+      ride.yaw=yaw;
+      point.copy(pos);
+      frame.makeRotationFromEuler(angles.set(state.pitch,yaw,state.bank,'YXZ'));
+      frame.multiply(axis);
+      frame.setPosition(pos.x,pos.y+(isCar?.046:.013),pos.z);
+      moving.matrix.copy(frame);
+      moving.matrixWorldNeedsUpdate=true;
+      if(isCar){
+        details(length,state);
+        lights.visible=state.braking||state.speed<-.02;
+        lamps.color.setHex(state.braking?0xff251c:0xfff7dd);
+      }else{
+        parts[0].rotation.z=parts[1].rotation.z=-state.roll;
+        parts[2].rotation.z=-state.phase*2*Math.PI;
+        parts[1].rotation.y=state.steer*.32;
+      }
+    }
+    function park(){
+      moving.visible=ride.active=false;
+      if(isCar)pool.dirty=true;
+      else show(asset,frame);
+      const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
+        const p=new T.Vector3(u*length,0,v*width).applyMatrix4(frame);
+        return [p.x,p.z];
+      });
+      const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
+      ride.body={rings:[ring],base:point.y-.08,top:point.y+(isCar?1.55:1.07)};
+      grid.add(ride.body,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
+    }
+    return ride;
+  }
+  return pool;
+}

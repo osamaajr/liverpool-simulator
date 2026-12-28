@@ -23,6 +23,7 @@ import {bedfordCars} from './landmarks/rendall-plan.js';
 import {groveCars,streetCars} from './landmarks/grove-plan.js';
 import {courtLot,courtCars as dentalCars} from './landmarks/dental-plan.js';
 import {lotCars,laneCars} from './landmarks/mulberry-plan.js';
+import {motorPool} from './transport.js';
 import {lots} from './parking-sites.js';
 import {exterior,line} from './landmarks/exterior.js';
 import {Grid,toPts,inside,rng,closest} from './geom.js';
@@ -55,7 +56,8 @@ export function vehicle(T,paint,colour,type){
       solid(wheel,x,.332,s*.806,.334,.334,.223,black);
       solid(wheel,x,.332,s*.922,.222,.222,.019,silver);
       solid(wheel,x,.332,s*.936,.114,.114,.022,0x535a63);
-      box(t*(L-.043),.675,s*.637,.085,.116,.416,t===1?0xe1edf3:0x981018);
+      box(t*(L-.01),.683,s*.637,.082,.155,.421,t===1?0xe1edf3:0x9e1424);
+      box(t*(L+.033),.653,s*.588,.008,.031,.235,t===1?0xfff5cd:0xffbcb0);
     }
     box(s*L,.451,0,.04,.222,s>0?1.33:.64,black);
     box(s*(L-.073),.269,0,.14,.073,1.61,black);
@@ -85,6 +87,11 @@ export function parking(T,data,buildings){
   const variants=[0x34496a,0xd8d6cf,0x262933,0x949ca2,0x891f28,0x414c52,0xf4f3ec,0x1b242c,0x426079].map((c,i)=>({
     geometry:vehicle(T,paint,c,i%3),matrices:[]
   }));
+  const pool=motorPool(T,root,buildings,paint);
+  function store(i,body){
+    const variant=variants[i];
+    variant.matrices.push(pool.car(draw.matrix.clone(),body,variant.geometry,i%3));
+  }
   for(const [id,flat] of activeLots){
     if(id===courtLot){stats.push([id,dentalCars.length]);continue}
     if(id===westLot){
@@ -178,8 +185,7 @@ export function parking(T,data,buildings){
       if(count&&random()<.24)continue;
       local((random()-.5)*.14,(random()-.5)*.18,(random()<.51?1:-1)*Math.PI/2,()=>{
         const i=Math.floor(random()*variants.length);
-        variants[i].matrices.push(draw.matrix.clone());
-        obstacle(0,0,i%3===0?3.9:4.43,1.82,y+1.51,y);
+        store(i,obstacle(0,0,i%3===0?3.9:4.43,1.82,y+1.51,y));
       });
       count++;
     }
@@ -195,8 +201,7 @@ export function parking(T,data,buildings){
   function parked(x,z,a,i){
     local(x,z,a,()=>{
       draw.matrix.elements[13]=.044;
-      variants[i].matrices.push(draw.matrix.clone());
-      obstacle(0,0,i%3===0?3.9:4.43,1.82,1.57);
+      store(i,obstacle(0,0,i%3===0?3.9:4.43,1.82,1.57));
     });
   }
   smithBays.forEach((u,j)=>parked(u,-4.29,0,[4,1,0,5,3,1,2][j]));
@@ -217,14 +222,12 @@ export function parking(T,data,buildings){
   for(const [u,i] of [[10.25,5],[16.69,1],[23.11,4],[42.41,0]]){
     local(u,5.173,Math.PI,()=>{
       draw.matrix.elements[13]=.036;
-      variants[i].matrices.push(draw.matrix.clone());
-      obstacle(0,0,i%3===0?3.9:4.43,1.815,1.58);
+      store(i,obstacle(0,0,i%3===0?3.9:4.43,1.815,1.58));
     });
   }
   draw.orient(peach);
   for(const [x,z,yaw,i] of peachCars)local(x,z,yaw,()=>{
-    variants[i].matrices.push(draw.matrix.clone());
-    obstacle(0,0,i%3===0?3.9:4.43,1.82,1.51);
+    store(i,obstacle(0,0,i%3===0?3.9:4.43,1.82,1.51));
   });
   draw.matrix.identity();
   for(const [row,offset] of [[terraceCars,4.051],[gnsCars,.057],[courtCars,null],[derbyCars,.024],[clinicalCars,.038],[doverFleet,.024],[boilerCars,.033],...Array.from(brownlowLots.values(),row=>[row,.038])])for(const [x,z,yaw,i] of row)local(x,z,yaw,()=>{
@@ -234,27 +237,29 @@ export function parking(T,data,buildings){
     const {elements:e}=draw.matrix,dx=e[0],dz=e[2];
     const rise=(u,v)=>(buildings.heightAt(x+u,z+v)-buildings.heightAt(x-u,z-v))*.5;
     e[1]=rise(dx,dz);e[9]=rise(-dz,dx);
-    variants[i].matrices.push(draw.matrix.clone());
     const base=row===terraceCars?y+4:y;
-    obstacle(0,0,i%3===0?3.9:4.43,1.82,base+1.56,base);
+    store(i,obstacle(0,0,i%3===0?3.9:4.43,1.82,base+1.56,base));
   });
   finish('Parking bay markings');
   const fleets=[];
   for(const {geometry,matrices} of variants){
     const cars=new T.InstancedMesh(geometry,paint,matrices.length);
     fleets.push({cars,matrices});
+    cars.userData.mobile=true;
     cars.frustumCulled=false;
     cars.name='Parked vehicles';root.add(cars);
   }
   // Refresh only when the camera has moved a block. Keep the foreground
   // and the shadow camera covered without drawing every campus car.
-  const last=new T.Vector3(Infinity,0,0),pos=new T.Vector3();
+  const last=new T.Vector3(Infinity,0,0);
   root.userData.update=camera=>{
-    if(last.distanceToSquared(camera)<25*25)return;
+    if(!pool.dirty&&last.distanceToSquared(camera)<25*25)return;
+    pool.dirty=false;
     last.copy(camera);
     for(const {cars,matrices} of fleets){
       let n=0;
-      for(const m of matrices)if(pos.setFromMatrixPosition(m).distanceToSquared(camera)<250*250)cars.setMatrixAt(n++,m);
+      for(const car of matrices)if(!car.active&&car.point.distanceToSquared(camera)<250*250)
+        cars.setMatrixAt(n++,car.frame);
       cars.count=n;cars.instanceMatrix.needsUpdate=true;
     }
   };

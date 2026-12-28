@@ -139,6 +139,7 @@ async function start(){
   plot.h=podium;
   const custom=new Set(ids);
   const buildings=buildBuildings(data,heightAt,custom);
+  buildings.bikes=[];
   const walks=buildings.walks=pavements(heightAt);
   campusFootways(data,walks);
   const plaza=data.areas.find(a=>a.k==='paving' && inside([toPts(a.rings[0])],10.5,-5.2));
@@ -178,7 +179,8 @@ async function start(){
   });
   scene.add(features);
   features.updateMatrixWorld(true);
-  features.traverse(o=>{o.matrixAutoUpdate=false});
+  // Keep the local transforms of spinning wheels, pedals and lights live.
+  features.traverse(o=>{if(!o.userData.mobile)o.matrixAutoUpdate=false});
   road.visible=false;
   const streetView=captureStreet(T,renderer,scene,sky);
   road.visible=true;
@@ -251,6 +253,11 @@ async function start(){
   $('play').onclick=()=>toggle(false);
   $('open-map').onclick=openMap;
   $('close-map').onclick=()=>closeMap(menu);
+  for(const button of $('transport').querySelectorAll('button')){
+    button.onclick=()=>{
+      if(player.startRide(button.dataset.kind)){edgeUntil=0;closeMap(false)}
+    };
+  }
   addEventListener('keydown',e=>{
     if(avatar.editing||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
     if(reading){
@@ -313,12 +320,21 @@ async function start(){
       if(now>next){
         atlas.draw();
         const verb=player.prompt;
-        $('action').hidden=!verb;
+        $('action').hidden=!verb||Math.abs(player.state.speed)>.5;
         if($('verb').textContent!==verb)$('verb').textContent=verb;
         let help=walkHelp;
         if(flying)help=inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
+        else if(player.state.activity==='car')help='W  Accelerate　 S  Brake / reverse　 A D  Steer　 Space  Brake　 E  Exit';
+        else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S / Space  Brake　 Shift  Sprint　 E  Dismount';
         else if(player.state.activity==='scooter')help='WASD  Ride　 Shift  Boost　 E  Dismount';
         else if(player.state.activity)help='Mouse  Look　 E  Stand up';
+        const {activity,speed}=player.state;
+        const meter=$('speed');
+        meter.hidden=activity!=='car'&&activity!=='bike';
+        if(!meter.hidden){
+          meter.dataset.mode=activity==='bike'?'BIKE':speed<-.05?'R':'D';
+          meter.textContent=String(Math.round(Math.abs(speed)*2.23694));
+        }
         if($('help').textContent!==help)$('help').textContent=help;
         $('place').textContent=flying
           ? 'Flight  ·  '+Number(player.flightSpeed.toFixed(2))+' m/s  ·  X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)

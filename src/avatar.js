@@ -232,6 +232,31 @@ export function createAvatar(character='male'){
     for(const {side,thigh} of limbs)thigh.position.x=side*stanceWidth;
     if(activity){
       air=run=speed=0;
+      if(activity==='bike'){
+        // The seat is 174 mm behind the crank. Match the feet to the two
+        // opposing pedals and solve knee flexion in avatar-local space.
+        const spin=phase*2*Math.PI,lean=.39;
+        hips.position.y=1.065/height;
+        torso.rotation.set(-lean,0,-.027*effort*Math.sin(spin));
+        head.rotation.set(lean*.87,0,0);
+        if(tail)tail.rotation.set(-.24,0,0);
+        for(const {side,arm,forearm,thigh,calf,shoe} of limbs){
+          thigh.position.x=side*.144;
+          const drop=(1.065-.321-.105-side*.138*Math.cos(spin))/height;
+          const reach=.174-.065+side*.138*Math.sin(spin);
+          const knee=Math.acos(Math.min(1,Math.hypot(drop,reach)/.87));
+          thigh.rotation.x=Math.atan2(reach,drop)+knee;
+          calf.rotation.x=-2*knee;
+          shoe.rotation.x=knee-Math.atan2(reach,drop);
+          const down=.44*Math.cos(lean)+(1.065-1.039)/height;
+          const forward=.48-.44*Math.sin(lean);
+          const elbow=Math.acos(Math.min(1,Math.hypot(down,forward)/.633));
+          arm.rotation.set(lean+Math.atan2(forward,down)-elbow,0,
+            side*(.242-Math.abs(arm.position.x))/.58);
+          forearm.rotation.x=2*elbow;
+        }
+        return;
+      }
       if(activity==='scooter'){
         // Weight over the deck, staggered feet and both hands on the grips.
         hips.position.y=.95+.158/height;

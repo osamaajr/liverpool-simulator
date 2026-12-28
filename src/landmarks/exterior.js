@@ -108,13 +108,29 @@ export function exterior(T,buildings,materials,ground){
       b.i.push(base,base+1,base+4,base,base+4,base+5,a,a+5,a+4,a,a+4,a+1);
     }
   }
+  // Bikes placed by the courtyard builders become movable instances.
+  // Keep the original rack and transfer any separate bike collider.
+  let lastBike;
+  function storeBike(){
+    const frame=matrix.clone(),e=frame.elements;
+    if(ground)e[13]+=ground(e[12],e[14]);
+    lastBike={frame};
+    buildings.bikes.push(lastBike);
+  }
   function obstacle(x,z,w,d,h,base=0){
     const outline=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>{
       v.set(x+w*s/2,0,z+d*t/2).applyMatrix4(matrix);return [v.x,v.z];
     });
     const X=outline.map(a=>a[0]),Z=outline.map(a=>a[1]);
     const y=ground?.((X[0]+X[2])/2,(Z[0]+Z[2])/2)??0;
-    buildings.grid.add({base:base+y,top:h+y,rings:[outline]},Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
+    const body={base:base+y,top:h+y,rings:[outline]};
+    buildings.grid.add(body,Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z));
+    if(lastBike&&x===0&&z===0&&w>=1.6&&w<=1.85&&d<.6&&
+      lastBike.frame.elements[12]===matrix.elements[12]&&lastBike.frame.elements[14]===matrix.elements[14]){
+      lastBike.body=body;
+      lastBike=null;
+    }
+    return body;
   }
   // Sections in elevation (x,y) extrude towards the viewer.
   function profile(points,z,depth,col,holes=[]){
@@ -139,6 +155,6 @@ export function exterior(T,buildings,materials,ground){
       p.y+=ground(p.x,p.z);
     }
   }
-  return {root,matrix,walks:buildings?.walks,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
+  return {root,matrix,storeBike:buildings?.bikes?storeBike:null,walks:buildings?.walks,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
     glass,label,rod,post,ellipse,arc,obstacle,profile,slab};
 }
