@@ -127,7 +127,11 @@ export function paintGround(data, field, renderer) {
     return finishes[px[4*(j*m.width+i)+1]];
   }
   const paving=new THREE.DataTexture(courses,m.width,m.height,THREE.RGFormat);
-  paving.minFilter=paving.magFilter=THREE.LinearFilter;
+  // Average fine edges in distant paving. The grass vertex shader
+  // still reads the full-resolution mask at each blade's root.
+  paving.generateMipmaps=true;
+  paving.minFilter=THREE.LinearMipmapLinearFilter;
+  paving.magFilter=THREE.LinearFilter;
   paving.needsUpdate=true;
   return { texture: tex, blocked, city, paving, finishAt };
 }

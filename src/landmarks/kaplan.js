@@ -265,7 +265,7 @@ export function kaplan(m,p,materials,entrance,T){
     m.post(x,5.58,.129,.116,.111,0x60615d);
     m.post(x,5.51,.129,.102,.032,0xe1ded4);
   }
-  orient(world);slab(low,roof,.26,0xaa8c72);
+  orient(world);slab(low,roof+.025,.285,0xaa8c72);
   for(let i=0;i<low.length;i++){
     const a=low[i],b=low[(i+1)%low.length];
     if(i===13||i===14||i===15||i===16)continue;

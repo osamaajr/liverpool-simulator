@@ -87,6 +87,25 @@ test('rotated pavement, asphalt and markings stay together through a grade chang
   }
 });
 
+test('short covers and thin paint follow the kerb across each survey crease',()=>{
+  // A 40 cm cover used to bridge each crease in a single plane.
+  for(const [x,z,edge] of [[5,2,x=>x-5],[2,5,(_,z)=>z-5],[3,2,(x,z)=>x+z-5]]){
+    const shift=(x,z)=>-.1*Math.abs(edge(x,z));
+    const m=new T.Matrix4().makeRotationY(.26).setPosition(x,.009,z);
+    const plane=new T.PlaneGeometry(.4,.32).rotateX(-Math.PI/2);
+    fitGeometry(T,plane,m,{shift,original:()=>0,step:5});
+    const p=plane.attributes.position,I=plane.index.array;
+    assert.ok(p.count>4);
+    assert.equal(plane.attributes.uv.count,p.count);
+    for(let i=0;i<I.length;i+=3){
+      const q=new T.Vector3();
+      for(let j=i;j<i+3;j++)q.add(new T.Vector3().fromBufferAttribute(p,I[j]));
+      q.divideScalar(3).applyMatrix4(m);
+      close(q.y,shift(q.x,q.z)+.009);
+    }
+  }
+});
+
 test('cornices stay level while foundations and doors meet the ground',()=>{
   const rise=x=>x*.055;
   const roof=roofPads({x0:-20,z0:-20,x1:20,z1:20,shift:rise},

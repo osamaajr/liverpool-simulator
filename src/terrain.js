@@ -63,12 +63,20 @@ export function buildTerrain(field, groundTex) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...U, uMap: { value: groundTex }, uRect: { value: new THREE.Vector4(x0, z0, W, D) }, uEdge: { value: new THREE.Color(palette.ground) } },
     vertexShader: /* glsl */`
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       varying vec3 vWorld, vN;
-      void main() { vWorld = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`,
+      void main() {
+        vWorld = position; vN = normal;
+        gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+      }`,
     fragmentShader: /* glsl */`${LIGHT}${FOG}
+      #include <logdepthbuf_pars_fragment>
       uniform sampler2D uMap; uniform vec4 uRect; uniform vec3 uEdge;
       varying vec3 vWorld, vN;
       void main() {
+        #include <logdepthbuf_fragment>
         vec2 uv = (vWorld.xz - uRect.xy) / uRect.zw;
         bool off = any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)));
         vec3 albedo = off ? uEdge : texture2D(uMap, vec2(uv.x, 1.0 - uv.y)).rgb;

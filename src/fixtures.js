@@ -113,6 +113,8 @@ export function lampGlows(geometry,brightness){
   const mat=new T.ShaderMaterial({
     uniforms:{pixelHeight,brightness},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       attribute vec3 tint;
       attribute float diameter,profile;
       uniform float pixelHeight,brightness;
@@ -124,6 +126,7 @@ export function lampGlows(geometry,brightness){
         float depth=max(.1,-p.z);
         p.xyz-=normalize(p.xyz)*min(.28,depth*.08);
         gl_Position=projectionMatrix*p;
+        #include <logdepthbuf_vertex>
         float size=.5*pixelHeight*projectionMatrix[1][1]*diameter/depth;
         gl_PointSize=clamp(size,4.,190.);
         // Keep the hot centre at least a pixel wide as the camera moves.
@@ -132,9 +135,11 @@ export function lampGlows(geometry,brightness){
         fade=brightness*(1.-smoothstep(110.,265.,depth))*smoothstep(.2,1.,depth);
       }`,
     fragmentShader:`
+      #include <logdepthbuf_pars_fragment>
       varying vec3 light;
       varying float style,core,fade;
       void main(){
+        #include <logdepthbuf_fragment>
         float r=length(gl_PointCoord-.5)*2.;
         float glow=.91*(1.-smoothstep(.025,core,r))+.27*exp(-5.6*r)+.033*exp(-1.8*r);
         if(style>.5)glow=.45*(1.-smoothstep(.04,.32,r))+.08*exp(-4.*r);

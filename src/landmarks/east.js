@@ -55,7 +55,7 @@ export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>
   around(garage,(w,i)=>{
     const t=i===7?5.06:4.3;
     box(w*.5,t/2,-.16,w,t,.294,ink);
-    box(w/2,H*.5,-.41,w,H,.33,steel);
+    box(w/2,(H-.04)/2,-.41,w,H-.04,.33,steel);
     solid(sheet,w/2,(H+t)*.5,0,w,H-t,1,0xffffff,mesh,[0,0,w/53.9,1]);
     box(w/2,H-.13,.034,w,.253,.271,0xaca084);
     if(i===0){
@@ -114,7 +114,7 @@ export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>
   orient(world);slab(health,height,.19,0x8e8d83);
   around(health,(w,i)=>{
     const front=i===11||i===13,publicSide=front||i===14;
-    box(w/2,height/2,-.175,w,height,.35,0xb79a7d,materials.brick);
+    box(w/2,(height-.04)/2,-.175,w,height-.04,.35,0xb79a7d,materials.brick);
     box(w/2,height,.025,w+.1,.37,.46,0x555b5d);
     box(w/2,.34,.014,w,.66,.09,0x5e6363);
     if(publicSide){

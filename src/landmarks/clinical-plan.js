@@ -67,8 +67,10 @@ export const badgePitch=badge.width+badge.access;
 export const badgeSlots=Math.ceil((badgePitch*badge.count+badge.access)/pitch);
 export const courtLawn=[[113.81,-188.04],[125.29,-189.49],[134.99,-171.68],
   [139.14,-165.02],[128.67,-164.33],[124.44,-162.58],[116.34,-161.89]];
-export const verge=[...Array.from({length:50},(_,i)=>kerb(northEnd+i*1.05,-1,3.09)),
-  [165.7,-128.29],[138.64,-125.9],[134.5,-164.68],[139.4,-165.69]];
+// Both returns must meet the kerb without folding the grass back
+// across the paving at the ends of the taper.
+export const verge=[...Array.from({length:44},(_,i)=>kerb(northEnd+(i+6)*1.05,-1,3.09)),
+  [138.64,-125.9],[134.5,-164.68]];
 export const cars=[];
 for(const [i,{f,sides}] of rows.entries()){
   for(const side of sides)for(let j=0;j<11;j++){

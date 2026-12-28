@@ -19,16 +19,16 @@ function excludeGrass(image,field,x,z,X,Z,a,b,det){
 
 // Share the triangle index between shoe contact and footstep sounds.
 // A texture can identify a finish without changing the collision surface.
-export function pavingLevel(root,ground,paving,field){
+export function pavingLevel(root,ground,paving,field,footways){
   const cells=new Grid(5),point=new Vector3();
   // One shoe length across the edge of a thin surface. Do not bridge
   // stair flights, sunken passageways, rail cuttings or raised platforms.
   const reach=.26,maxLift=.112;
   root.updateWorldMatrix(true,true);
-  root.traverse(mesh=>{
+  function indexMesh(mesh,maskOnly=false){
     if(!mesh.isMesh||mesh.isInstancedMesh)return;
     const tag=mesh.material.map?.userData;
-    if(!tag?.paving&&!tag?.footing)return;
+    if(!maskOnly&&!tag?.paving&&!tag?.footing)return;
     const {attributes:{position},index}=mesh.geometry;
     const vertex=i=>point.fromBufferAttribute(position,index?index.getX(i):i)
       .applyMatrix4(mesh.matrixWorld).toArray();
@@ -36,8 +36,14 @@ export function pavingLevel(root,ground,paving,field){
       const [x,y,z]=vertex(i),[X,Y,Z]=vertex(i+1),[a,b,c]=vertex(i+2);
       const dx=X-x,dz=Z-z,ex=a-x,ez=c-z,det=dx*ez-dz*ex;
       if(Math.abs(det)<.001)continue;
+      // The street network already has its own precise kerb and ramp
+      // heights. Only share its footprint with the vegetation mask.
+      if(maskOnly){
+        excludeGrass(paving.image,field,x,z,X,Z,a,c,det);
+        continue;
+      }
       const h=y-ground(x,z),H=Y-ground(X,Z),k=b-ground(a,c);
-      if(paving&&tag.paving&&Math.min(h,H,k)<.12&&Math.max(h,H,k)>-.9)
+      if(paving&&(tag.paving||tag.footing!=='grass')&&Math.min(h,H,k)<.24&&Math.max(h,H,k)>-.9)
         excludeGrass(paving.image,field,x,z,X,Z,a,c,det);
       // Follow the hillside under level finishes. Inclines and kerbs
       // retain the explicit collision geometry supplied by their builders.
@@ -48,7 +54,12 @@ export function pavingLevel(root,ground,paving,field){
         Math.min(x,X,a)-reach,Math.min(z,Z,c)-reach,
         Math.max(x,X,a)+reach,Math.max(z,Z,c)+reach);
     }
-  });
+  }
+  root.traverse(indexMesh);
+  if(footways&&paving){
+    footways.updateWorldMatrix(true,true);
+    footways.traverse(mesh=>indexMesh(mesh,true));
+  }
   if(paving)paving.needsUpdate=true;
   function dist2(x,z,dx,dz){
     const t=Math.min(1,Math.max(0,(x*dx+z*dz)/(dx*dx+dz*dz)));

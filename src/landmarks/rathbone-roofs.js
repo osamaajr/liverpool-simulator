@@ -39,7 +39,7 @@ function cabinet(m,x,z,y,w,d,h,fans=2){
 function trunk(m,deck,x,z,w,d,h=.64){
   const {box,obstacle}=m;
   box(x,deck+.15,z,w*.91,.3,d*.91,0x404547);
-  box(x,deck+h*.5+.092,z,w,h-.12,d,0x969e9d);
+  box(x,deck+h*.5+.064,z,w,h-.16,d,0x969e9d);
   box(x,deck+h,z,w+.053,.064,d+.053,0xc1c6c3);
   const n=Math.floor(Math.max(w,d)/1.42);
   for(let i=1;i<n;i++){

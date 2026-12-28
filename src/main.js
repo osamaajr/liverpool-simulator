@@ -136,7 +136,9 @@ import {campusSound} from './sound.js';
 import {soundMap} from './sound-map.js';
 const $=id=>document.getElementById(id);
 async function start(){
-  const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  // Preserve the millimetres between kerbs, road paint and paving from
+  // walking height to high flight without jumping the near clipping plane.
+  const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
   const data=openPassages(window.campusData ?? await (await fetch('./data/liverpool.json')).json());
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,1,.09,9000);
   // Decrease only the 3D render scale on slow displays. DOM labels and radar stay sharp.
@@ -213,7 +215,7 @@ async function start(){
   tintCity([features,trees.group,footways],data.edge,field,ground.city,buildings.material);
   // Keep the local transforms of spinning wheels, pedals and lights live.
   features.traverse(o=>{if(!o.userData.mobile)o.matrixAutoUpdate=false});
-  const pavingTop=pavingLevel(features,heightAt,ground.paving,field);
+  const pavingTop=pavingLevel(features,heightAt,ground.paving,field,footways);
   fitCampus(T,terrain,buildings,floor,footways,features,trees.group);
   // Install the surface shaders before the first render. Capture the daytime
   // probes only once, even if the last session ended after dark.
@@ -274,7 +276,11 @@ async function start(){
     resumed(){last=performance.now();next=0}
   });
   const distant=[];
-  for(const group of [...districts,east,buildings.group,crypt,roofs]){
+  // Cull the central streets by their own bounds as well. Hiding whole
+  // blocks by the camera's quadrant made them flash on shadow updates
+  // and cut off the ends of streets when looking through an arch.
+  for(const group of [...districts,east,buildings.group,crypt,roofs,
+      retail,road,streetTrees,lawn,surrounding,museum]){
     group.traverse(m=>{
       if(!m.isMesh || m.userData.mobile)return;
       const bounds=m.isInstancedMesh?m:m.geometry;
@@ -282,7 +288,6 @@ async function start(){
       distant.push({m,b:bounds.boundingSphere.clone().applyMatrix4(m.matrixWorld)});
     });
   }
-  const forward=new T.Vector3();
   const frame=(dt,seconds=dt)=>{
     if(menus.screen==='map'||menus.screen==='studio')return;
     if(menus.screen==='pause'){
@@ -406,32 +411,16 @@ async function start(){
     // Anchor the approach to the avatar, even if the follow camera has
     // swung out across the line. Inspection flight follows the lens.
     boundary.update(aerial||menus.screen==='title'||avatar.editing?camera.position:player.pos,aerial?clearance:0);
-    // Keep millimetre differences between surfacing, paint and tactile
-    // paving visible at flying height. Preserve the close walking camera.
     // The elevated match camera sits in the trees behind the east court.
     // Clip the foreground canopy while retaining the entire playing deck.
     const match=player.state.activity==='padel'&&!aerial&&!avatar.editing&&menus.screen!=='title';
-    const near=match?6.25:aerial&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
+    const near=match?6.25:.09;
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     lighting.updateShadows(renderer.shadowMap,x,z);
     for(const {m,b} of distant)m.visible=inRange(camera.position,b,m.userData.limit??365,range);
-    // The shops can be seen from deep in the Quadrangle through the wider vault.
-    retail.visible=true;
-    const outside=renderer.shadowMap.needsUpdate||z>15||x<-20||x>28||camera.position.y>8;
+    grass.material.uniforms.clearance.value=clearance;
     grass.visible=clearance<7&&!(x>-155&&x<112&&z>-64&&z<90)&&!(x>0&&x<83&&z>75&&z<163);
-    road.visible=true;
-    east.visible=outside||z<-16;
-    streetTrees.visible=outside;
-    crypt.visible=outside;
-    lawn.visible=z<52||camera.position.y>8;
-    lawn.userData.grass.visible=Math.hypot(x-7,z)<35;
-    const lookingSouth=camera.getWorldDirection(forward).z>Math.sin(Math.atan(camera.aspect*Math.tan(camera.fov*Math.PI/360)));
-    surrounding.visible=z<52||camera.position.y>8||x<-8||!lookingSouth;
-    museum.visible=z<49||camera.position.y>8||!lookingSouth;
-    if(!aerial&&Math.hypot(x,z)>395){
-      retail.visible=surrounding.visible=museum.visible=east.visible=road.visible=lawn.visible=streetTrees.visible=false;
-    }
-    crypt.visible=crypt.visible&&Math.hypot(x+102,z-188)<Math.max(425,range+80);
+    lawn.userData.grass.visible=Math.hypot(x-7,z,clearance)<35;
     for(const m of decor.group.children) {
       const b=m.geometry.boundingSphere;
       m.visible=inRange(camera.position,b,m.userData.limit,range);

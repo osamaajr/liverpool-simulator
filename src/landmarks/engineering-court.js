@@ -84,7 +84,8 @@ export function engineeringCourt(T,buildings){
   }
   function gable(x,y,w,h,z,d){
     const a=[x-w/2,y],b=[x,y+h],c=[x+w/2,y];
-    profile([a,b,c],z-d,d,brown);
+    // Recess the masonry under the slates. Keep both eaves seated.
+    profile([a,[x,y+h-.06],c],z-d,d,brown);
     for(const s of [-1,1]){
       const e=s===1?c:a;
       beam(e,b,z,.15,.33,clay);

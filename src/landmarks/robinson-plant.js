@@ -70,8 +70,10 @@ export function robinsonPlant(T,m,cabinet){
     });
   }
   function deck(a,b,c,d,y){
-    box((a+b)/2,y-.018,(c+d)/2,b-a-.59,.036,d-c-.59,0x898f8e);
-    for(let i=a+1.33;i<b-.36;i+=1.38)box(i,y+.007,(c+d)/2,.021,.012,d-c-.68,lead);
+    // The structural slab ends at y. Lay the sheet above it, below the
+    // maintenance walks, with the seams on top.
+    box((a+b)/2,y+.008,(c+d)/2,b-a-.59,.016,d-c-.59,0x898f8e);
+    for(let i=a+1.33;i<b-.36;i+=1.38)box(i,y+.022,(c+d)/2,.021,.012,d-c-.68,lead);
   }
   local(...labFrame.xy(0,0),labFrame.angle,()=>{
     deck(start,well,0,back,ends);deck(well,endWell,2.62,back,upper);

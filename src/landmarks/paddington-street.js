@@ -230,7 +230,7 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
   kerb(green.slice(0,11));
   // Beyond the southern turn the carriageway narrows between the
   // car park and the service entrance. The tree belt hides the city edge.
-  patch([[447,170],[488,165],[492,190],[475,198],[451,186]],.022,flags,0xdfddd6);
+  patch([[447,170],[488,165],[492,190],[475,198],[451,186]],.0256,flags,0xdfddd6);
   patch([[367.75,54.54],[369.6,45.61],[373.35,39.77],[388,42.91],[389.33,55.8]],.029,tar,0xe4dfd8);
 
   patch([[345.6,-92.4],[395.32,-101.77],[448.56,-88.44],[440.31,-76.15],[357,-83.02]],.0156,flags,0xd5d1c7);

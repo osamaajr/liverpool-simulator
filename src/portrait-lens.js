@@ -27,7 +27,11 @@ export function portraitLens(renderer){
       varying vec2 tex;
       float blur(vec2 p){
         float depth=texture2D(depthMap,p).x;
+        #ifdef USE_LOGDEPTHBUF
+        float z=exp2(depth*log2(range.y+1.))-1.;
+        #else
         float z=range.x*range.y/mix(range.y,range.x,depth);
+        #endif
         return smoothstep(.48,3.8,z-range.z);
       }
       void main(){

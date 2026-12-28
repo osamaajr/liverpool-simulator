@@ -5,7 +5,17 @@ import {kerb,northEnd} from '../src/landmarks/crown-plan.js';
 import {derby} from '../src/landmarks/west-derby-plan.js';
 import {crownWest,crownEast,gate,gateIsland,serviceRoad,junction,fork,refuge,
   splitter,cycleScooters,cyclePosts,dockPad,gateMouth,gateArms,gateNotice,returns,rows,badge,badgePitch,badgeSlots,pitch,cars,parking,
-  courtLawn,mapAreas} from '../src/landmarks/clinical-plan.js';
+  courtLawn,mapAreas,verge} from '../src/landmarks/clinical-plan.js';
+
+test('the Elizabeth Street grass verge has no folds at either kerb return',()=>{
+  const side=([x,z],[u,v],[a,b])=>(u-x)*(b-z)-(v-z)*(a-x);
+  for(let i=0;i<verge.length;i++)for(let j=i+2;j<verge.length;j++){
+    const a=verge[i],b=verge[i+1],c=verge[j],d=verge[(j+1)%verge.length];
+    assert.ok(side(a,b,c)*side(a,b,d)>=0||side(c,d,a)*side(c,d,b)>=0,
+      'crossing edges '+i+' and '+j);
+  }
+  assert.ok(inside([verge],144,-144));
+});
 
 test('Crown Street fans out between the existing kerbs with two separate pedestrian islands',()=>{
   for(const [edge,u,side] of [[crownWest,0,-1],[crownEast,34.5,1]]){

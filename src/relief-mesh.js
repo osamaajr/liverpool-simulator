@@ -113,8 +113,12 @@ export function fitGeometry(T,geometry,matrix,{shift,original,step,roof},floor=f
     const a=src?src[j]:j,b=src?src[j+1]:j+1,c=src?src[j+2]:j+2;
     if(level[a]>1.25||level[b]>1.25||level[c]>1.25)continue;
     const u=X[a],v=X[b],w=X[c],r=Z[a],s=Z[b],t=Z[c];
+    // A short marking can bridge a survey crease too. Keep the fast
+    // path for tiny upright or raised fittings away from the pavement.
     if(!floor&&Math.max(Math.abs(u-v),Math.abs(u-w),Math.abs(v-w),
-                        Math.abs(r-s),Math.abs(r-t),Math.abs(s-t))<.65)continue;
+                       Math.abs(r-s),Math.abs(r-t),Math.abs(s-t))<.65&&
+       (Math.min(level[a],level[b],level[c])>.25||
+        Math.abs((v-u)*(t-r)-(w-u)*(s-r))<.0001))continue;
     if(!crosses(u,v,w)&&!crosses(r,s,t)&&!crosses(u+r,v+s,w+t))continue;
     keep(j);cut([a,b,c],0);cursor=j+3;
   }

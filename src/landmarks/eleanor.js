@@ -40,7 +40,7 @@ export function rathbone(T,data,buildings){
     }
     // Three courses of windows. Facing brick stands proud of the
     // recessed gold anodised aluminium windows, with a narrow lip over each opening.
-    box(L/2,5.1,-.39,L,11.04,.2,ink);
+    box(L/2,5.08,-.39,L,11,.2,ink);
     for(const [a,b] of [[-.42,.07],[3.01,4.65],[6.1,7.77],[9.22,H]]){
       box(L/2,(a+b)/2,-.128,L,b-a,.27,graphite,mat.brick);
       if(a>0)box(L/2,a+.019,.017,L,.039,.076,0x312d32);

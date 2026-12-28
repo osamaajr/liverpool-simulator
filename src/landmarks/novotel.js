@@ -47,7 +47,7 @@ export function novotel(T,m,materials,footprint,h,around){
   const floors=13,pitch=2.935,head=deck+floors*pitch;
   around(tower,(w,i)=>{
     const width=i%2?1.55:1.63;
-    box(w/2,(h+deck)/2,-.32,w,h-deck,.26,0x392721);
+    box(w/2,(h+deck-.04)/2,-.32,w,h-deck-.04,.26,0x392721);
     let edge=0;
     slots[i].forEach((fraction,j)=>{
       const x=w*fraction,first=i===0&&j===8?3:0,base=deck+pitch*first;

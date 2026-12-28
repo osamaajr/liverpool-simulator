@@ -96,6 +96,8 @@ export function solidMaterial() {
     uniforms: { ...U },
     vertexColors: true,
     vertexShader: /* glsl */`
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       varying vec3 vCol, vN, vWorld;
       #ifdef USE_INSTANCING_COLOR
       attribute float aTint; // how much the per-instance colour applies (trees: crown 1, trunk 0)
@@ -112,10 +114,13 @@ export function solidMaterial() {
         vec4 wp = m * vec4(position, 1.0); vWorld = wp.xyz;
         vN = normalize(mat3(m) * normal);
         gl_Position = projectionMatrix * viewMatrix * wp;
+        #include <logdepthbuf_vertex>
       }`,
     fragmentShader: /* glsl */`${LIGHT}${FOG}
+      #include <logdepthbuf_pars_fragment>
       varying vec3 vCol, vN, vWorld;
       void main() {
+        #include <logdepthbuf_fragment>
         gl_FragColor = vec4(fog(twoTone(vCol, normalize(vN), 1.0), vWorld), 1.0);
         #include <colorspace_fragment>
       }`,

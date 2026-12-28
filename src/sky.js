@@ -15,7 +15,11 @@ export function buildSky() {
     uniforms: { ...U, noiseMap:{value:noise} },
     vertexShader: /* glsl */`
       varying vec3 vDir;
-      void main() { vDir = position; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }`,
+      void main() {
+        vDir = position;
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+        gl_Position.z = gl_Position.w;
+      }`,
     fragmentShader: /* glsl */`${LIGHT}${FOG}
       uniform sampler2D noiseMap;
       uniform vec3 uSkyTop, uSkyMid, uSunColor;

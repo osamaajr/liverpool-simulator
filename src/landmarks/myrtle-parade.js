@@ -77,7 +77,7 @@ export function myrtleParade(T,data,buildings){
       const w=side(6);
       // The high street wing ends short of the two rear wings.
       box(w/2,h-.09,-7.745,w,.18,15.49,0x424249);
-      box(w/2,(low+h)/2,-15.35,w,h-low,.28,c,brick);
+      box(w/2,(low+h-.04)/2,-15.35,w,h-low-.04,.28,c,brick);
       m.local(w,-15.52,pi,()=>{
         for(let j=0;j<18;j++)for(let k=0;k<3;k++){
           const u=(j+.5)*w/18,y=18.06+k*3.045;
@@ -101,8 +101,10 @@ export function myrtleParade(T,data,buildings){
       // Keep the ground floor backing behind the deep entrance returns.
       const base=4.35;
       box(w/2,base/2-.06,i<2?-.39:-1.43,w,base+.12,.24,c,brick);
-      box(u,(roof+base)/2,-.39,w-cut,roof-base,.24,c,brick);
-      if(split)box(lowEnd?w-cut/2:cut/2,(low+base)/2,-.39,cut,low-base,.24,c,brick);
+      // Stop the brick backing inside the deck so the top of the
+      // wall stays hidden under the roof felt.
+      box(u,(roof+base-.04)/2,-.39,w-cut,roof-base-.04,.24,c,brick);
+      if(split)box(lowEnd?w-cut/2:cut/2,(low+base-.04)/2,-.39,cut,low-base-.04,.24,c,brick);
       if(i===5&&(e===5||e===7)){
         const span=w-15.49;
         box(e===5?w-span/2:span/2,roof-.06,-.09,span,.14,.26,black);

@@ -319,10 +319,12 @@ export function grassPatch(texture,field,paving){
   hills.needsUpdate=true;
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,vertexColors:true,
-    uniforms:{night:U.uNight,hills:{value:hills},ground:{value:texture},paving:{value:paving},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
+    uniforms:{night:U.uNight,clearance:{value:0},hills:{value:hills},ground:{value:texture},paving:{value:paving},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
     vertexShader:`
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       uniform sampler2D ground, hills, paving;
-      uniform float night;
+      uniform float night,clearance;
       float terrain(vec2 p){
         vec2 q=(p-vec2(${x0}.0,${z0}.0))/${step}.0;
         if(any(lessThan(q,vec2(0.)))||any(greaterThanEqual(q,vec2(${nx-1}.0,${nz-1}.0))))return 0.;
@@ -345,16 +347,20 @@ export function grassPatch(texture,field,paving){
         vec3 s=texture2D(ground,vec2(uv.x,1.-uv.y)).rgb;
         vec2 paved=texture2D(paving,uv).rg;
         float lawn=step(s.r*1.12,s.g)*step(s.b*1.6,s.g)*(1.-smoothstep(.09,.42,max(paved.r,paved.g)));
-        float growth=lawn*(1.-smoothstep(6.,15.,distance(p,cameraPosition.xz)));
+        float growth=lawn*(1.-smoothstep(6.,15.,distance(p,cameraPosition.xz)))
+          *(1.-smoothstep(3.5,7.,clearance));
         p+=(position.xz-root)*growth;
         float y=terrain(p)+position.y*growth;
         rgb=color*mix(.83,1.06,s.g)*mix(vec3(1.),vec3(.061,.098,.168),night);
         gl_Position=projectionMatrix*viewMatrix*vec4(p.x,y-.001,p.y,1.);
+        #include <logdepthbuf_vertex>
       }
     `,
     fragmentShader:`
+      #include <logdepthbuf_pars_fragment>
       varying vec3 rgb;
       void main(){
+        #include <logdepthbuf_fragment>
         gl_FragColor=vec4(rgb,1.);
         #include <colorspace_fragment>
       }

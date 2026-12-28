@@ -229,18 +229,23 @@ function buildingMaterial() {
     vertexColors: true,
     uniforms: { ...U, ...glazingUniforms, uBrick: {value:bricks}, uTrim: { value: new THREE.Color(palette.trim) }, uBase: { value: new THREE.Color(palette.base) }, uGlass: { value: new THREE.Color(palette.glass) } },
     vertexShader: /* glsl */`
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       attribute vec4 aFac, aStyle;
       varying vec3 vWorld, vN, vCol; varying vec4 vFac, vStyle;
       void main() {
         vWorld = position; vN = normal; vCol = color; vFac = aFac; vStyle = aStyle;
         gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
       }`,
     fragmentShader: /* glsl */`${LIGHT}${FOG}
+      #include <logdepthbuf_pars_fragment>
       uniform sampler2D uBrick;
       uniform vec3 uTrim, uBase, uGlass;
       ${glazingShader}
       varying vec3 vWorld, vN, vCol; varying vec4 vFac, vStyle;
       void main() {
+        #include <logdepthbuf_fragment>
         vec3 n = normalize(vN), col = vCol;
         vec3 occupied=vec3(0.);
         float u = vFac.x, v = vFac.y, top = vFac.z, kind = vFac.w;

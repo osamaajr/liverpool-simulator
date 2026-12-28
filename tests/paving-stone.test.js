@@ -75,6 +75,28 @@ test('Diagonal paths keep grass off the flags and leave both the lawn and map jo
   }
 });
 
+test('street kerbs and asphalt mask grass without adding another collision ramp',()=>{
+  const root=new T.Group(),street=new T.Group();
+  function slab(parent,x,tag){
+    const map=new T.Texture();
+    Object.assign(map.userData,tag);
+    const tile=new T.Mesh(new T.PlaneGeometry(1.8,1.8).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map}));
+    tile.position.set(x,.08,2);
+    parent.add(tile);
+  }
+  slab(root,1,{footing:'asphalt'});
+  slab(root,3,{footing:'grass'});
+  slab(street,1,{paving:true});
+  street.position.x=4;
+  const bytes=new Uint8Array(2*6*4);
+  const mask=new T.DataTexture(bytes,6,4,T.RGFormat);
+  const top=pavingLevel(root,()=>0,mask,{x0:0,z0:0},street);
+  assert.deepEqual([1,3,5].map(x=>bytes[(x+6)*2+1]),[255,0,255]);
+  assert.equal(top(5,2,0),0);
+  assert.equal(top.finishAt(5,2),undefined);
+  assert.equal(top.finishAt(1,2),'asphalt');
+});
+
 function sample(){
   const root=new T.Group(),frame=new T.Group();
   frame.position.set(12,0,24);

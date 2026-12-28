@@ -82,17 +82,22 @@ export function campusBoundary(edge,level){
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,uniforms,
     vertexShader:`
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       varying vec2 point, metres;
       void main(){
         point = position.xz;
         metres = uv;
         gl_Position = projectionMatrix * viewMatrix * vec4(position,1.);
+        #include <logdepthbuf_vertex>
       }`,
     fragmentShader:`
+      #include <logdepthbuf_pars_fragment>
       varying vec2 point, metres;
       uniform vec2 focus;
       uniform float reach, scaleY;
       void main(){
+        #include <logdepthbuf_fragment>
         float dist = distance(point,focus);
         float fade = 1. - smoothstep(reach*.38,reach,dist);
         float y = metres.y/scaleY;
