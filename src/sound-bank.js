@@ -1,6 +1,7 @@
-// Short mono buffers synthesised once on demand. Web Audio resamples and
+// Short mono buffers built once on demand. Web Audio resamples and
 // pans them during play. A private seed keeps audio out of the game's RNG.
 import {rng,hash} from './geom.js';
+import {trainers,cabin,door,starter,chain,freehub,stand} from './foley.js';
 
 export const rate=24000;
 const tau=2*Math.PI;
@@ -8,16 +9,54 @@ const steps={stone:.21,asphalt:.23,grass:.275,gravel:.264,sand:.29,step:.19,rubb
 const lengths={
   ...steps,
   cloth:.36,seat:.43,
-  door:.42,starter:.65,stand:.32,unlock:.28,brake:.41,bump:.24,impact:.45,
+  bikeBrake:.22,unlock:.28,brake:.41,bump:.24,impact:.45,
   horn:.39,bell:1.12,servo:.88,latch:.17,
   dribble:.31,swish:.35,rim:.5,squeak:.19,throw:.18,punch:.33,plates:.46,grip:.21,strap:.35,
   strike:.135,floor:.155,glass:.21,mesh:.26,net:.18,
   call:.93,warble:1.28,cricket:1.42,clock:4.8
 };
-const loops={engine:1.5,sport:1.5,diesel:2,tyres:1.5,electric:.86,wheels:1.73,chain:1,ratchet:1,tracks:1};
-export const cueNames=[...Object.keys(lengths),...Object.keys(loops)];
+const loops={electric:.86,wheels:1.73,tracks:1};
+const clips={door,chain,freehub,stand};
+const engines=['engine','sport','diesel'];
+export const cueNames=[...Object.keys(lengths),...Object.keys(loops),...engines,...Object.keys(clips),'starter'];
+
+// Bring the embedded mono recordings up to the mixer rate. Interpolate
+// through the wrap point too, so sustained sounds have no edge click.
+function recording(encoded){
+  const bytes=atob(encoded),pcm=new Float32Array(bytes.length);
+  for(let i=0;i<bytes.length;i+=2){
+    const word=bytes.charCodeAt(i)|(bytes.charCodeAt(i+1)<<8);
+    pcm[i]=(word>=32768?word-65536:word)/32768;
+  }
+  for(let i=1;i<pcm.length;i+=2)pcm[i]=(pcm[i-1]+pcm[(i+1)%pcm.length])*.5;
+  return pcm;
+}
+
+function motor(name){
+  const pcm=recording(cabin);
+  if(name==='engine')return pcm;
+  // Use the same firing pattern across the fleet. Lift the upper engine
+  // harmonics on sports cars and favour the low end on heavy vehicles.
+  const sport=name==='sport';
+  let low=0;
+  for(let i=-512;i<pcm.length;i++){
+    const x=pcm[i<0?pcm.length+i:i];
+    low+=.031*(x-low);
+    if(i>=0)pcm[i]=sport?Math.tanh(1.36*x+.65*(x-low)):Math.tanh(.72*x+.85*low);
+  }
+  return pcm;
+}
 
 export function renderCue(name,variant=0){
+  if(engines.includes(name))return motor(name);
+  if(Object.hasOwn(clips,name))return recording(clips[name]);
+  if(name==='starter'){
+    // Leave room for the door closing before the ignition catches.
+    const turn=recording(starter),delay=Math.round(.18*rate);
+    const pcm=new Float32Array(delay+turn.length);
+    pcm.set(turn,delay);
+    return pcm;
+  }
   const random=rng(Math.floor(hash(name+variant)*2**32));
   const duration=lengths[name]??loops[name];
   if(!duration)throw Error('Unknown sound '+name);
@@ -72,70 +111,28 @@ export function renderCue(name,variant=0){
     }
   }
   function footfall(){
-    const soft=['grass','mulch','sand'].includes(name);
-    const heel=.01+random()*.012,toe=heel+.047+random()*.032;
-    const cut=(soft?175:name==='rubber'?213:265)*(.85+random()*.3);
-    // A short brush before contact, weight on the heel and a softer,
-    // independent roll onto the ball of the foot. Avoid resonant tones.
-    rub(0,heel+.032,380,1850,.12,heel*.74,2.8);
-    rub(heel,.106,54,cut,.78,soft?.016:.008,4.5);
-    rub(toe,.109,77,cut*1.31,.31+.25*random(),.009,4.4);
-    rub(toe+.008,.104,340,1620,.09+.08*random(),.023,3.3);
-    switch(name){
-      case 'stone':case 'step':{
-        const stair=name==='step';
-        rub(heel,stair?.04:.068,220,stair?1270:926,.34,.004,4.3);
-        rub(toe,.06,330,1320,stair?.29:.2,.004,5);
-        rub(toe+.01,.099,700,2840,stair?.041:.072,.02,3.1);
-        break;
-      }
-      case 'asphalt':
-        rub(heel,.106,190,700,.29,.01,4.5);
-        rub(heel,.13,520,2260,.14,.013,3.9);
-        scatter(toe,16,.094,.057,710,3250);
-        break;
-      case 'rubber':
-        rub(heel,.095,130,540,.32,.01,5);
-        break;
-      case 'grass':
-        rub(.002,.152,480,2550,.16,.033,3.3);
-        rub(toe,.167,880,3510,.106,.042,3.2);
-        scatter(heel,25,.149,.053,1070,4160);
-        break;
-      case 'sand':
-        rub(.004,.202,120,710,.37,.041,3);
-        rub(toe,.192,425,1970,.145,.06,2.85);
-        scatter(toe,44,.16,.023,980,3400);
-        break;
-      case 'mulch':case 'gravel':{
-        const chips=name==='mulch';
-        rub(.008,.16,210,chips?900:1610,.22,.018,3.3);
-        // Loose grains crunch in two clusters, with a few settling late.
-        for(const t of [heel,toe]){
-          scatter(t,chips?9:19,.089,chips?.135:.153,chips?390:660,chips?1850:3720);
-          rub(t+random()*.02,.047,240,1150,.23,.003,4.7);
-        }
-        scatter(.132,7,.089,.058,630,chips?1800:3350);
-        break;
-      }
+    const sole=recording(trainers[variant%trainers.length]);
+    // Soft ground absorbs the leading tap. Keep the textures short and
+    // behind the shoe, including on a flight of hard steps.
+    const cutoff={stone:1840,step:1390,asphalt:1230,rubber:820,grass:540,sand:375,gravel:960,mulch:690}[name];
+    const a=1-Math.exp(-tau*cutoff/rate);
+    let tap=0;
+    for(let i=0;i<sole.length;i++){
+      tap+=a*(sole[i]-tap);
+      samples[i]=tap;
+    }
+    if(name==='grass')rub(.009,.155,480,2180,.24,.025,3);
+    if(name==='sand')rub(.012,.195,180,960,.28,.036,2.8);
+    if(name==='asphalt')rub(.025,.087,420,1480,.105,.017,3);
+    if(name==='mulch'||name==='gravel'){
+      const gravel=name==='gravel';
+      rub(.016,.145,245,gravel?1420:780,.23,.017,3);
+      scatter(.02,gravel?21:12,.117,gravel?.13:.09,gravel?570:320,gravel?2750:1250);
     }
   }
   if(loops[name]){
     const span=samples.length/rate;
-    if(name==='engine'||name==='diesel'||name==='sport'){
-      // Uneven combustion pulses, intake rasp and the slower crankshaft.
-      const heavy=name==='diesel',sport=name==='sport',hz=heavy?23:sport?40:32;
-      let hiss=0;
-      for(let i=0;i<samples.length;i++){
-        const t=i/rate,p=tau*hz*t+.1*Math.sin(4*t)+.04*Math.sin(16*t);
-        const pulse=Math.pow(.5+.5*Math.cos(p),6);
-        hiss+=.25*(random()*2-1-hiss);
-        samples[i]=.55*Math.sin(p)+.48*Math.sin(2*p+.74)+.25*Math.sin(3*p)+
-          .31*Math.sin(1.5*p)+.23*Math.sin(4*p+.45)+.12*Math.sin(5.5*p)+
-          pulse*(.2*Math.sin(8*p)+hiss*(heavy?2.8:1.35))+.21*hiss;
-        if(sport)samples[i]+=.45*Math.sin(3*p+.43)+.27*Math.sin(4.5*p)+.16*Math.sin(6*p+.3);
-      }
-    }else if(name==='wheels'||name==='electric'){
+    if(name==='wheels'||name==='electric'){
       // Small rubber tyres over imperfections. The short, low hub vibration
       // is mixed separately and only under acceleration.
       const hub=name==='electric';
@@ -150,17 +147,13 @@ export function renderCue(name,variant=0){
         rub(t,.046,117,740,level,.003,3.6);
         rub(t+.087,.053,99,640,level*.71,.004,4);
       }
-    }else if(name==='chain'||name==='ratchet'||name==='tracks'){
-      const heavy=name==='tracks',n=heavy?9:name==='chain'?26:17;
+    }else if(name==='tracks'){
+      const n=9;
       for(let j=0;j<=n+1;j++){
         const at=(j+.03*random())/n,amp=.28+random()*.44;
-        noise(at,heavy?.095:.021,heavy?140:1700,heavy?2700:7700,amp);
-        tone(at,heavy?.117:.018,heavy?179:name==='chain'?825:2900,amp*.22);
+        noise(at,.095,140,2700,amp);
+        tone(at,.117,179,amp*.22);
       }
-    }else if(name==='tyres'){
-      noise(0,span,48,410,1,0);
-      noise(0,span,260,2900,.38,0);
-      noise(0,span,2200,6000,.036,0);
     }
     // Equal-power splice across the seam of every sustained sound.
     for(let i=0;i<overlap;i++){
@@ -174,14 +167,8 @@ export function renderCue(name,variant=0){
       // fall through
     case 'cloth':
       noise(0,.29,380,4100,.55,3,.064);noise(.092,.22,780,6000,.36,4,.053);break;
-    case 'starter':
-      for(let i=0;i<6;i++){tap(i*.061,117,.36);noise(i*.061,.068,55,940,.91)}
-      tone(.06,.55,67,.2,132,1,6,.1);noise(.32,.32,50,280,1.24,3,.067);break;
-    case 'door':
-      tap(0,610,.4);tap(.072,320,.31);noise(.061,.24,49,1250,1.6);
-      tone(.066,.31,103,.8,61);tone(.076,.23,180,.3,149);tap(.147,535,.24);break;
-    case 'stand':
-      tap(.008,430,.54);tap(.072,800,.49);tone(.072,.24,1350,.11);break;
+    case 'bikeBrake':
+      rub(0,.215,650,1560,.63,.058,3.6);break;
     case 'unlock':
       tap(0,660,.33);tone(.022,.19,1280,.38,1510,3,0,.01);break;
     case 'brake':
@@ -269,7 +256,7 @@ export function renderCue(name,variant=0){
   }
   // Match the weight of successive steps. Peak normalisation alone
   // makes a broad, soft scuff louder than a short heel contact.
-  const gain=steps[name]?Math.min(.92/peak,.115/Math.sqrt(energy/frames)):.92/peak;
+  const gain=steps[name]?Math.min(.9/peak,.084/Math.sqrt(energy/frames)):.92/peak;
   const result=samples.subarray(0,frames);
   for(let i=0;i<frames;i++)result[i]*=gain;
   return result;

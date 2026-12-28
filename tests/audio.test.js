@@ -61,13 +61,31 @@ test('footfalls alternate takes, keep soft terrain on a slope and soften ordinar
   });
   for(let i=0;i<12;i++)sound.step({x:0,z:0},false,i%2?1:-1,0);
   calls.forEach(([,name,gain,pitch,pan,variant],i)=>{
-    assert.equal(name,'stone');assert.ok(gain>0&&gain<.22);
+    assert.equal(name,'stone');assert.ok(gain>0&&gain<.021);
     assert.ok(pitch>.9&&pitch<1.1);
     if(i){assert.notEqual(variant,calls[i-1][5]);assert.equal(pan,-calls[i-1][4])}
   });
   sound.step({x:0,z:0},false,1,.14);
   sound.step({x:1,z:0},true,-1,-.14);
   assert.deepEqual(calls.slice(-2).map(c=>c[1]),['step','sand']);
+});
+
+test('even sprinting and landing keep trainer contacts quiet on every surface',()=>{
+  const surfaces=['stone','asphalt','rubber','grass','sand','gravel','mulch','step'];
+  const calls=[];
+  const sound=campusSound(volumes,{surface:x=>surfaces[x]},{
+    enabled:()=>true,hit:(bus,name,gain)=>calls.push({name,gain})
+  });
+  for(const [x,name] of surfaces.entries()){
+    sound.step({x,z:0},true,1,0,1.75);
+    assert.equal(calls[x].name,name);
+    assert.ok(calls[x].gain>0&&calls[x].gain<.027,name);
+    for(let take=0;take<6;take++){
+      const pcm=renderCue(name,take);
+      const rms=Math.sqrt(pcm.reduce((sum,v)=>sum+v*v,0)/pcm.length);
+      assert.ok(rms>0&&rms<.085,name);
+    }
+  }
 });
 
 test('quiet streets, intermittent daytime birds and night crickets follow live lighting changes',()=>{
@@ -192,6 +210,7 @@ test('movement, speed, braking and parking select the right effects',()=>{
   assert.equal(loops.get('drive').name,'tracks');
   move(bike,4);
   assert.equal(loops.get('drive').name,'chain');
+  assert.ok(!loops.has('rolling'));
   move(scooter,5);
   assert.equal(loops.get('motor').name,'electric');
   assert.equal(loops.get('rolling').name,'wheels');
@@ -209,6 +228,87 @@ test('movement, speed, braking and parking select the right effects',()=>{
   assert.equal(hits.at(-1),'bell');
 });
 
+test('bicycle chain follows the pedals, with a quiet hub only when freewheeling',()=>{
+  const loops=new Map(),hits=[],bike={kind:'bike'};
+  const sound=campusSound(volumes,{},{
+    running:true,enabled:bus=>bus==='vehicles',stop:slot=>loops.delete(slot),
+    hit:(bus,name,gain)=>hits.push({name,gain}),
+    loop:(slot,bus,name,gain,pitch)=>loops.set(slot,{name,gain,pitch})
+  });
+  function ride(speed,key,phase=0,ground=true){
+    const st={activity:'bike',speed,phase,ground,braking:key==='Space'};
+    sound.update(1/60,{x:0,y:0,z:0},st,bike,speed,new Set([key]));
+    assert.deepEqual([...loops.keys()],speed>.2&&ground?['drive']:[]);
+    return loops.get('drive');
+  }
+  ride(0);
+  const slow=ride(2,'KeyW'),fast=ride(10.4,'ArrowUp'),stroke=ride(10.4,'ArrowUp',.25);
+  assert.equal(slow.name,'chain');
+  assert.equal(fast.name,'chain');
+  assert.ok(slow.pitch<fast.pitch&&fast.pitch<1.12);
+  assert.ok(slow.gain<fast.gain&&fast.gain<stroke.gain&&stroke.gain<.022);
+  const coast=ride(9);
+  assert.equal(coast.name,'freehub');
+  assert.ok(coast.gain>0&&coast.gain<fast.gain);
+  assert.ok(ride(7,'Space').gain<coast.gain);
+  ride(6,'Space');ride(0);ride(-1,'KeyS');ride(5,'KeyW',0,false);
+  assert.deepEqual(hits.map(h=>h.name),['stand','bikeBrake']);
+  assert.ok(hits[1].gain<.025);
+  // Do not reintroduce sharp, isolated clicks in the cyclic samples.
+  for(const name of ['chain','freehub']){
+    const a=renderCue(name),energy=a.reduce((s,x)=>s+x*x,0);
+    const changes=a.reduce((s,x,i)=>s+(x-a.at(i-1))**2,0);
+    assert.ok(changes<energy*.2&&Math.abs(a[0]-a.at(-1))<.08,name);
+  }
+});
+
+test('cars shift under load, coast down smoothly and never start a tyre hiss loop',()=>{
+  const loops=new Map(),pos={x:0,y:0,z:0};
+  const sound=campusSound(volumes,{},{
+    running:true,enabled:bus=>bus==='vehicles',hit(){},stop:slot=>loops.delete(slot),
+    loop:(slot,bus,name,gain,pitch)=>loops.set(slot,{name,gain,pitch})
+  });
+  assert.ok(!cueNames.includes('tyres'));
+  for(const [name,speed,cue] of [
+    ['car',15.6,'engine'],['van',15.6,'engine'],['sports coupé',22,'sport'],
+    ['roadster',19,'sport'],['luxury saloon',18.5,'engine'],['luxury SUV',16.5,'engine'],
+    ['lorry',13,'diesel']
+  ]){
+    const ride={kind:'car',name,speed};
+    function drive(fraction,power=true){
+      const state={activity:'car',speed:speed*fraction,braking:false};
+      sound.update(1/60,pos,state,ride,state.speed,new Set(power?['KeyW']:[]));
+      assert.deepEqual([...loops.keys()],['motor'],name);
+      const motor=loops.get('motor');
+      assert.equal(motor.name,cue);
+      assert.ok(motor.pitch>.4&&motor.pitch<1.55&&motor.gain<.16,name);
+      return motor;
+    }
+    const run=Array.from({length:101},(_,i)=>drive(i/100));
+    assert.equal(run.filter((r,i)=>i&&r.pitch<run[i-1].pitch-.1).length,3,name);
+    assert.ok(run[100].gain<run[80].gain,name);
+    let previous=drive(1,false);
+    assert.ok(previous.gain<run[100].gain,name);
+    for(let i=99;i>=0;i--){
+      const next=drive(i/100,false);
+      assert.ok(next.pitch<=previous.pitch,name);
+      previous=next;
+    }
+    const before=drive(.35),after=drive(.37);
+    assert.ok(drive(.35).pitch<=after.pitch&&after.pitch<before.pitch,name);
+  }
+});
+
+test('engine loops have smooth seams and little high-frequency energy',()=>{
+  for(const cue of ['engine','diesel','sport']){
+    const pcm=renderCue(cue);
+    assert.ok(Math.abs(pcm.at(-1)-pcm[0])<.02,cue);
+    const energy=pcm.reduce((sum,v)=>sum+v*v,0);
+    const changes=pcm.reduce((sum,v,i)=>sum+(v-pcm.at(i-1))**2,0);
+    assert.ok(changes<energy*.005,cue);
+  }
+});
+
 test('padel contact and live footsteps share the sports mix and respect the court toggle',()=>{
   const hits=[],court=padelSound({hit:(...args)=>hits.push(args)});
   const player={x:2,z:6,vx:0,vz:6};
@@ -219,5 +319,6 @@ test('padel contact and live footsteps share the sports mix and respect the cour
   court.play('strike',player);court.footwork(.3,[player],'live');
   assert.deepEqual(hits.map(a=>a.slice(0,2)),[['sports','strike'],['sports','glass'],['sports','rubber']]);
   assert.ok(hits[0][4]>0&&hits[1][4]<0);
+  assert.ok(hits[2][2]<.02);
   assert.ok(!court.toggle());
 });
