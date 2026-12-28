@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as T from 'three';
+import {makeHeightField} from '../src/terrain.js';
+import {campusFloor} from '../src/landscape.js';
+import {ashtonGrade} from '../src/landmarks/ashton-grade.js';
+import {bankCut} from '../src/landmarks/precinct-plan.js';
+import {walkCuts} from '../src/landmarks/chatham-plan.js';
+import {cuts} from '../src/landmarks/mount-pleasant.js';
+import {peachCuts} from '../src/landmarks/peach-plan.js';
+import {alsopCut} from '../src/landmarks/alsop-passage.js';
+import {laneCut,grade} from '../src/landmarks/chatham-grade.js';
+import {mountFloor} from '../src/landmarks/paddington-mount.js';
+import {campusRelief,liftSurface,bodyTop,bodyLift,seatFrame} from '../src/relief.js';
+import {fitGeometry,roofPads} from '../src/relief-mesh.js';
+
+const hill=ashtonGrade(),terrain=campusRelief(hill),{heightAt,shift,datum}=terrain;
+const close=(a,b,tol=.0001)=>assert.ok(Math.abs(a-b)<tol,`${a} vs ${b}`);
+
+test('campus relief covers every playable district and preserves survey control points',()=>{
+  const {nx,nz,h}=terrain;
+  assert.equal(h.length,311*331);
+  for(let i=0;i<nx*nz;i++){
+    assert.ok(Number.isFinite(h[i]));
+    if(i%nx)assert.ok(Math.abs(h[i]-h[i-1])<1);
+    if(i>=nx)assert.ok(Math.abs(h[i]-h[i-nx])<1);
+  }
+  // ODN metres from the source raster. The east and north roads already
+  // had grades before this survey was applied.
+  for(const [x,z,y] of [[0,0,50.3],[45,-150,48.38],[45,-225,45.72],
+    [-200,-350,39.8],[450,-300,63.7],[350,500,47.4],[100,300,47.8],
+    [50,650,48.2],[-190,400,45.1]]){
+    close(datum+heightAt(x,z),y,.45);
+  }
+  // A bridge must not descend into the underlying railway cutting.
+  assert.ok(datum+heightAt(-150,0)>44);
+  assert.ok(datum+heightAt(500,200)>48);
+  assert.ok(heightAt(450,-300)-heightAt(-200,-350)>22);
+});
+
+test('Crown Place, the library and the school terrace keep separate levels',()=>{
+  const lane=liftSurface(shift,(x,z)=>grade(z-32,1.36));
+  close(lane(243,42)-lane(243,64),grade(10,1.36)-grade(32,1.36),.01);
+  close(shift(190,435),shift(205,443));
+  const terrace=liftSurface(shift,(x,z)=>mountFloor(x,z,hill.heightAt));
+  close(terrace(480,-145)-heightAt(480,-145),4.04);
+  const under=liftSurface(shift,(x,z,feet)=>feet==null||feet<2?-.8:4);
+  const h=shift(-110,190);
+  close(under(-110,190),h-.8);
+  close(under(-110,190,h+1.9),h-.8);
+  close(under(-110,190,h+3),h+4);
+});
+
+test('every campus floor triangle agrees with the walking lattice at its centre',()=>{
+  const data=JSON.parse(readFileSync(new URL('../data/liverpool.json',import.meta.url)));
+  const field={...makeHeightField(data.terrain),hill};
+  const floor=campusFloor(new T.Texture(),field,[bankCut,...cuts,alsopCut,laneCut,...peachCuts,...walkCuts]);
+  fitGeometry(T,floor.geometry,new T.Matrix4(),terrain,true);
+  const {position:p,uv}=floor.geometry.attributes,index=floor.geometry.index.array;
+  assert.equal(uv.count,p.count);
+  assert.ok(index.length>500000);
+  let max=0;
+  for(let j=0;j<index.length;j+=3){
+    const a=index[j],b=index[j+1],c=index[j+2];
+    const x=(p.getX(a)+p.getX(b)+p.getX(c))/3;
+    const y=(p.getY(a)+p.getY(b)+p.getY(c))/3;
+    const z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;
+    max=Math.max(max,Math.abs(y-heightAt(x,z)));
+  }
+  assert.ok(max<.001,`largest discrepancy ${max} m`);
+});
+
+test('rotated pavement, asphalt and markings stay together through a grade change',()=>{
+  const matrix=new T.Matrix4().makeRotationY(.21).setPosition(126,0,270);
+  for(const lift of [0,.014,.123]){
+    const plane=new T.PlaneGeometry(42,33).rotateX(-Math.PI/2).translate(0,lift,0);
+    fitGeometry(T,plane,matrix,terrain);
+    const {position:p,uv}=plane.attributes;
+    assert.ok(p.count>100);
+    assert.equal(p.count,uv.count);
+    for(let i=0;i<p.count;i++){
+      const q=new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(matrix);
+      close(q.y,shift(q.x,q.z)+lift);
+      close(uv.getX(i),p.getX(i)/42+.5);
+    }
+  }
+});
+
+test('cornices stay level while foundations and doors meet the ground',()=>{
+  const rise=x=>x*.055;
+  const roof=roofPads({x0:-20,z0:-20,x1:20,z1:20,shift:rise},
+    [{box:[-8,-7,8,7],h:12,roofLift:.13,rings:[[[-8,-7],[8,-7],[8,7],[-8,7]]]}]);
+  const g=new T.BoxGeometry(16,12,14).translate(0,6,0);
+  fitGeometry(T,g,new T.Matrix4(),{original:()=>0,step:5,shift:rise,roof});
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    if(p.getY(i)>10)close(p.getY(i),12.13);
+    else close(p.getY(i),rise(p.getX(i)));
+  }
+});
+
+test('parking, collision and re-parking use the survey only once',()=>{
+  const rise=(x,z)=>.04*x-.07*z-6;
+  const frame=new T.Matrix4().makeRotationY(.37).setPosition(12,.02,-27);
+  seatFrame(frame,rise,1.55,.8);
+  for(const x of [-1.55,1.55])for(const z of [-.8,.8]){
+    const wheel=new T.Vector3(x,0,z).applyMatrix4(frame);
+    close(wheel.y,rise(wheel.x,wheel.z)+.02);
+  }
+  const b={shift:rise};
+  close(bodyLift(b,{},12,-27),rise(12,-27));
+  close(bodyTop(b,{top:11,roofLift:-2},12,-27),9);
+  close(bodyTop(b,{top:11,lift:4},12,-27),15);
+  close(bodyTop(b,{top:1.6,absolute:true},12,-27),1.6);
+});
