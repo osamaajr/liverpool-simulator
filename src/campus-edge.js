@@ -7,7 +7,7 @@ import {hospitalKerb} from './landmarks/lowhill-north.js';
 import {hotelBend,southKerb} from './landmarks/vernon-plan.js';
 import {siteFront} from './landmarks/paddington-site.js';
 import {hillFront,newtonCentre} from './landmarks/brownlow-plan.js';
-import {point as newton,southEnd} from './landmarks/newton-plan.js';
+import {point as newton,northEnd,southEnd} from './landmarks/newton-plan.js';
 import {road as pembroke} from './landmarks/pembroke-plan.js';
 import {smith} from './landmarks/smithdown-plan.js';
 import {front as labs,nurseryDrive} from './landmarks/donnan-plan.js';
@@ -15,10 +15,10 @@ import {lennon} from './landmarks/lennon-plan.js';
 import {frame as mulberry} from './landmarks/cambridge-plan.js';
 
 const newtonJunction=[
-  // Leave Great Newton House in bounds, then follow the pavement
-  // between the corner shops and Great Newton Street.
-  [-265.1,-199.9],[-261.28,-204.31],[-262.21,-212.68],
-  [-250.24,-214.72],[-232.13,-217.92],[-224.35,-219.6],
+  // Follow the west pavement along the railings, keeping all four
+  // wings of Great Newton House and the courtyard in the backdrop.
+  newton(-163.21,-5.4),newton(-204.4,-5.4),newton(northEnd,-5.4),
+  [-224.35,-219.6],
   // Follow the shop wall. Its brick return is only 1.1 m from the
   // kerb at the alley, so the boundary must not take up the pavement.
   [-224.94,-222.4],[-228.84,-252.9],
@@ -159,9 +159,7 @@ const scienceParkEdge=[
   // just in front of it, clear of both walking routes.
   newton(southEnd,-7.25),newton(8.1,-5.39),newton(1.8,-5.39),
   newton(-17.2,-5.39),newton(-29.13,-5.39),
-  newton(-87,-5.65),newton(-111,-5.4),newton(-122.5,-5.8),
-  // Turn through the gap between the last houses and Great Newton House.
-  newton(-161.7,-6.3),[-259.5,-156.6],[-266,-176]
+  newton(-87,-5.65),newton(-111,-5.4),newton(-122.5,-5.8)
 ];
 export const campusEdge=[
   ...hospital,...villageEdge,...groveEdge,...myrtleSouth,

@@ -248,11 +248,11 @@ test('Oxford Street and the cathedral forecourt stay open in front of the grey t
 
 test('The west boundary follows the Science Park side of LJMU and the Great Newton pavement',()=>{
   const byId=new Map(buildings.map(b=>[b.id,b]));
-  for(const id of [artSchoolId,'w277508502','w270881043','w270881007','w270880984'])
+  for(const id of [artSchoolId,'w277508502','w270881043','w270881007','w270880984','w208567934'])
     assert.ok(byId.get(id)?.backdrop,id);
   for(const id of ['w270880982','w270881004','w277508487','w277508496'])
     assert.ok(!byId.has(id),id);
-  for(const id of ['w208567934','w310720831','w237524390'])
+  for(const id of ['w310720831','w237524390'])
     assert.ok(byId.has(id)&&!byId.get(id).backdrop,id);
   for(const p of [[-215.3,225],[-216,208.7],[-199.1,160.2],[-193.6,139.2],[-198.5,83.2],[-179,74]])
     assert.ok(playable(...p),String(p));
@@ -260,7 +260,7 @@ test('The west boundary follows the Science Park side of LJMU and the Great Newt
     assert.ok(!playable(...p),String(p));
   // The hanging bay overhangs the footprint at the bend in Duckinfield Street.
   assert.ok(!playable(-197.18,107.43)&&playable(-195.98,107.43));
-  for(let z=-160;z<68;z++){
+  for(let z=-213;z<68;z++){
     for(const offset of [-4.66,0,4.66])assert.ok(playable(...newton(z,offset)),String(z));
     assert.ok(!playable(...newton(z,-8)),String(z));
   }
@@ -272,11 +272,11 @@ test('Pembroke Place ends at the Anson and Great Newton junction, clear of both 
   for(const id of ['w270881035','w270881017','w1040780161','w444302609','w1013285341',
     'w270880973','w270881015','w270880975','w270881016','w1178122532','w420087196',
     'w1178122531','w1178122533','w1178122534','w1178122535','w1178122536',
-    'w208567245','w444302633','w270881018','w596647462']){
+    'w208567245','w444302633','w270881018','w596647462','w208567934']){
     const b=byId.get(id);
     assert.ok(b?.backdrop&&b.rings[0].length>=6,id);
   }
-  for(const id of ['w364433125','w84039668','w208567934','w310720831']){
+  for(const id of ['w364433125','w84039668','w310720831']){
     const b=byId.get(id);
     assert.ok(b&&!b.backdrop&&!b.silhouette,id);
   }

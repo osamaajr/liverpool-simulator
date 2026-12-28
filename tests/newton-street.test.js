@@ -52,18 +52,18 @@ test('All six raised tables cover both lanes and leave the kerb channels and par
 
 test('The perimeter warns at the western footway without obscuring the street',()=>{
   const {mesh,update}=campusBoundary(campusEdge,()=>0);
-  for(const [x,z] of [approach(18),approach(24),point(-135),point(-61),point(-10)]){
+  for(const [x,z] of [approach(18),approach(24),point(-188),point(-135),point(-61),point(-10)]){
     update({x,z});assert.equal(mesh.visible,false);
   }
-  for(const [x,z] of [approach(18,-4),point(-10,-4.7),road(-224,7.2),road(-224,0)]){
+  for(const [x,z] of [approach(18,-4),point(-188,-4.66),point(-10,-4.7),road(-224,7.2),road(-224,0)]){
     update({x,z});assert.equal(mesh.visible,true);
   }
 });
 
-test('The Great Newton House map stop faces the railings from the west pavement',()=>{
+test('The Great Newton House map stop looks across the road from the east pavement',()=>{
   const [,x,z,yaw]=[...more,...stops].find(([key])=>key==='Great Newton House');
   const offset=x-point(z)[0];
-  assert.ok(offset< -3.8&&offset> -5&&Math.sin(yaw)>.8);
+  assert.ok(offset>3.8&&offset<5&&Math.sin(yaw)>.8);
 });
 
 test('School lamp columns and the parking sign leave the shop walking route clear',()=>{

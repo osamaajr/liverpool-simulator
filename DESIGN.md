@@ -561,7 +561,7 @@ New outlines use [OpenStreetMap contributors’ data](https://www.openstreetmap.
 
 The [roofs around Anson Street](https://www.google.com/maps/@53.4092783,-2.9697065,128m/data=!3m1!1e3) guide the continuous hip across Monument Buildings, the shorter roof sections on the return and the narrow ribbed link in the service court. Across the road the rooflights follow the individual shop plots. The rear elevations, shutter widths and mechanical details are inferred where the imagery is obscured.
 
-The playable edge wraps Great Newton House, runs alongside the corner shop and crosses Pembroke Place just west of the Great Newton Street and Anson Street junction. It follows Anson Street to the back of the Wolfson car park. The Bullring, Pembroke Studios, London Road and Monument Place remain visible in grey beyond the boundary. The map offers arrivals up to the junction. Browser tests check the approach on foot along both pavements and the carriageway.
+The playable edge follows the railings in front of Great Newton House and the corner shop, then crosses Pembroke Place just west of the Great Newton Street and Anson Street junction. It follows Anson Street to the back of the Wolfson car park. Great Newton House and its courtyard appear in grey beyond the boundary, along with the Bullring, Pembroke Studios, London Road and Monument Place. The Great Newton House map stop faces the building from the opposite pavement. Browser tests check the approach on foot along both pavements and the carriageway.
 
 ### Buildings and entrances
 
