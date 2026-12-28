@@ -181,7 +181,11 @@ test('missing audio hardware never prevents play',()=>{
   assert.ok(!mixer.running);
 });
 
-test('movement, speed, braking and parking select the right effects',()=>{
+test('barrier arms and brakes have no sound effects',()=>{
+  for(const cue of ['servo','latch','brake','bikeBrake'])assert.ok(!cueNames.includes(cue),cue);
+});
+
+test('movement and parking keep their effects while braking stays silent',()=>{
   const hits=[],loops=new Map();
   const sound=campusSound(volumes,{surface:()=>'sand'},{
     running:true,enabled:bus=>bus!=='ambience',
@@ -199,10 +203,11 @@ test('movement, speed, braking and parking select the right effects',()=>{
   move(car,4);
   assert.ok(loops.get('motor').pitch>idle.pitch);
   move(car,3,true);move(car,2.5,true);
+  assert.deepEqual([...loops.values()].map(v=>v.name),['engine']);
   sound.horn(car);sound.horn(car);
   move(null,0);
   assert.equal(loops.size,0);
-  assert.deepEqual(hits,['sand','sand','door','starter','brake','horn','door']);
+  assert.deepEqual(hits,['sand','sand','door','starter','horn','door']);
   move({kind:'car',name:'sports coupé'},4);
   assert.equal(loops.get('motor').name,'sport');
   move({kind:'car',name:'excavator',tracked:true},2);
@@ -238,7 +243,7 @@ test('bicycle chain follows the pedals, with a quiet hub only when freewheeling'
   function ride(speed,key,phase=0,ground=true){
     const st={activity:'bike',speed,phase,ground,braking:key==='Space'};
     sound.update(1/60,{x:0,y:0,z:0},st,bike,speed,new Set([key]));
-    assert.deepEqual([...loops.keys()],speed>.2&&ground?['drive']:[]);
+    assert.deepEqual([...loops.keys()],speed>.2&&ground&&!st.braking?['drive']:[]);
     return loops.get('drive');
   }
   ride(0);
@@ -250,10 +255,9 @@ test('bicycle chain follows the pedals, with a quiet hub only when freewheeling'
   const coast=ride(9);
   assert.equal(coast.name,'freehub');
   assert.ok(coast.gain>0&&coast.gain<fast.gain);
-  assert.ok(ride(7,'Space').gain<coast.gain);
+  assert.equal(ride(7,'Space'),undefined);
   ride(6,'Space');ride(0);ride(-1,'KeyS');ride(5,'KeyW',0,false);
-  assert.deepEqual(hits.map(h=>h.name),['stand','bikeBrake']);
-  assert.ok(hits[1].gain<.025);
+  assert.deepEqual(hits.map(h=>h.name),['stand']);
   // Do not reintroduce sharp, isolated clicks in the cyclic samples.
   for(const name of ['chain','freehub']){
     const a=renderCue(name),energy=a.reduce((s,x)=>s+x*x,0);
@@ -286,9 +290,14 @@ test('cars shift under load, coast down smoothly and never start a tyre hiss loo
     }
     const run=Array.from({length:101},(_,i)=>drive(i/100));
     assert.equal(run.filter((r,i)=>i&&r.pitch<run[i-1].pitch-.1).length,3,name);
-    assert.ok(run[100].gain<run[80].gain,name);
+    const cruise=run[100];
+    assert.ok(cruise.gain<run[80].gain*.25&&cruise.pitch<run[80].pitch,name);
+    // Holding the accelerator through small speed fluctuations must not
+    // bring back acceleration audio, even after several seconds at the cap.
+    for(let i=0;i<300;i++)assert.deepEqual(drive(1-(i%4)*.01),cruise,name);
     let previous=drive(1,false);
-    assert.ok(previous.gain<run[100].gain,name);
+    assert.ok(previous.gain<cruise.gain,name);
+    assert.equal(previous.pitch,cruise.pitch,name);
     for(let i=99;i>=0;i--){
       const next=drive(i/100,false);
       assert.ok(next.pitch<=previous.pitch,name);
@@ -296,6 +305,20 @@ test('cars shift under load, coast down smoothly and never start a tyre hiss loo
     }
     const before=drive(.35),after=drive(.37);
     assert.ok(drive(.35).pitch<=after.pitch&&after.pitch<before.pitch,name);
+  }
+});
+
+test('the engine recording itself stays level through a complete loop',()=>{
+  const window=Math.round(rate*.1);
+  for(const cue of ['engine','sport','diesel']){
+    const pcm=renderCue(cue),levels=[];
+    for(let start=0;start<pcm.length;start+=rate/100){
+      let power=0;
+      for(let i=0;i<window;i++)power+=pcm[(start+i)%pcm.length]**2;
+      levels.push(power/window);
+    }
+    const swing=10*Math.log10(Math.max(...levels)/Math.min(...levels));
+    assert.ok(swing<1,cue+' volume swings by '+swing+' dB at fixed speed');
   }
 });
 

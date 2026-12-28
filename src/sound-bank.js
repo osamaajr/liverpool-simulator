@@ -9,8 +9,8 @@ const steps={stone:.21,asphalt:.23,grass:.275,gravel:.264,sand:.29,step:.19,rubb
 const lengths={
   ...steps,
   cloth:.36,seat:.43,
-  bikeBrake:.22,unlock:.28,brake:.41,bump:.24,impact:.45,
-  horn:.39,bell:1.12,servo:.88,latch:.17,
+  unlock:.28,bump:.24,impact:.45,
+  horn:.39,bell:1.12,
   dribble:.31,swish:.35,rim:.5,squeak:.19,throw:.18,punch:.33,plates:.46,grip:.21,strap:.35,
   strike:.135,floor:.155,glass:.21,mesh:.26,net:.18,
   call:.93,warble:1.28,cricket:1.42,clock:4.8
@@ -167,12 +167,8 @@ export function renderCue(name,variant=0){
       // fall through
     case 'cloth':
       noise(0,.29,380,4100,.55,3,.064);noise(.092,.22,780,6000,.36,4,.053);break;
-    case 'bikeBrake':
-      rub(0,.215,650,1560,.63,.058,3.6);break;
     case 'unlock':
       tap(0,660,.33);tone(.022,.19,1280,.38,1510,3,0,.01);break;
-    case 'brake':
-      noise(0,.38,610,4100,.56,3,.04);tone(.014,.34,1420,.1,780,2.8,43,.06);break;
     case 'impact':
       noise(.025,.38,55,1900,1.44);scatter(.04,24,.21,.38,350,5900);tap(.059,210,.44);
       // fall through
@@ -188,10 +184,6 @@ export function renderCue(name,variant=0){
         for(const [f,a] of [[1760,.44],[1773,.21],[4358,.17],[6514,.089]])tone(t,1,f,a);
       }
       break;
-    case 'servo':
-      tone(.01,.81,294,.18,325,.34,3,.075);tone(.01,.81,567,.09,630,.76,3,.06);
-      noise(.005,.81,180,1660,.48,.38,.056);tap(0,184,.42);break;
-    case 'latch':tap(0,330,.49);tap(.029,189,.48);break;
     case 'dribble':
       noise(0,.073,200,2800,1.5);tone(0,.24,182,.61,109);tone(.004,.21,331,.23,291);
       tone(.006,.15,693,.16,508);noise(.015,.22,100,840,.58);break;

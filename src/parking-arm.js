@@ -25,7 +25,7 @@ export function liftingArm(arm,body,length){
       Math.abs(u*s+v*c)<=l+length/2*Math.abs(s);
   }
 
-  return function update(dt,pos,state,ride,sound){
+  return function update(dt,pos,state,ride){
     const driving=state.activity==='car';
     if(!driving && !progress)return;
 
@@ -46,8 +46,6 @@ export function liftingArm(arm,body,length){
     hold=approach||occupant||crossing ? .55 : Math.max(0,hold-dt);
     const next=hold ? Math.min(1,progress+dt/.85) : Math.max(0,progress-dt/1.15);
     if(next===progress)return;
-    if(progress===0||progress===1)sound?.at('vehicles','servo',arm.position,.21,hold?1:.76,8);
-    if(next===0||next===1)sound?.at('vehicles','latch',arm.position,.27,hold?1.15:.9,8);
     progress=next;
     const angle=progress*progress*(3-2*progress)*Math.PI/2;
     arm.rotation.z=angle;

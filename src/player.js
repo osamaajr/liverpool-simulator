@@ -356,7 +356,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       for(let i=0;i<n;i++)integrate(dt/n);
       return;
     }
-    if(buildings.parkingArms)for(const lift of buildings.parkingArms)lift(dt,pos,st,current,sound);
+    if(buildings.parkingArms)for(const lift of buildings.parkingArms)lift(dt,pos,st,current);
     if(looseBall?.update(dt)){
       looseBall.stop();
       looseBall=null;

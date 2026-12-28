@@ -107,8 +107,9 @@ export function audioMixer(settings,create=()=>new AudioContext()){
       v=start(bus,name,gain,pitch,pan,true,variant);
       loops.set(slot,v);
     }
-    if(v.gain!==gain)glide(v.level.gain,gain,.05);
-    if(v.pitch!==pitch)glide(v.source.playbackRate,pitch,slot==='motor'&&name!=='electric' ? .115 : .044);
+    const engine=slot==='motor'&&name!=='electric';
+    if(v.gain!==gain)glide(v.level.gain,gain,engine&&gain<v.gain ? .17 : .05);
+    if(v.pitch!==pitch)glide(v.source.playbackRate,pitch,engine ? .115 : .044);
     if(v.stereo&&v.pan!==pan)glide(v.stereo.pan,pan,.055);
     v.gain=gain;v.pitch=pitch;v.pan=pan;
   }

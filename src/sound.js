@@ -13,13 +13,14 @@ const footLevel={stone:.018,step:.017,asphalt:.017,rubber:.014,grass:.014,sand:.
 // Normalised road speeds. Separate downshift points prevent gear hunting
 // when creeping over a bump or hovering just below a shift.
 const up=[.36,.59,.82],down=[.27,.49,.71],ratios=[3.4,2.12,1.53,1.08];
+const lastShift=up[up.length-1],cruiseSpeed=.96;
 
 export function campusSound(settings,map,mix=audioMixer(settings)){
   const random=rng(2107);
   const afterDark=()=>settings.time<SUNRISE||settings.time>=SUNSET;
   let listener,yaw=0,time=0,nextCall=2,night=afterDark(),quarter;
   let lastFoot=0,nextContact=0,rollingSurface;
-  let lastRide,previousSpeed=0,gear=0,braking=false,nextHorn=0,nextImpact=0,nextBump=0;
+  let lastRide,previousSpeed=0,gear=0,nextHorn=0,nextImpact=0,nextBump=0;
   function hit(bus,name,gain,pitch=1,pan=0){
     mix.hit(bus,name,gain,pitch,pan);
   }
@@ -103,8 +104,7 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     const roll=clamp(speed/11);
     mix.loop('rolling','vehicles','wheels',roll*(soft ? .029 : rough ? .085 : .054),
       (soft ? .55 : rough ? .91 : .7)+.035*speed);
-    // The hub falls silent at steady speed and on release. Coasting
-    // doesn't trigger the car's brake squeal.
+    // The hub falls silent at steady speed and on release.
     if(acceleration>.6)
       mix.loop('motor','vehicles','electric',.044*clamp(acceleration/14)*clamp(speed/2),.8+.035*speed);
     else mix.stop('motor');
@@ -112,18 +112,18 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
   function bicycle(state,throttle){
     // Backing up is done on foot. A rolling bike either drives the chain
     // or freewheels, with no motor or continuous road noise underneath.
-    if(state.speed<=.2||state.ground===false){
+    if(state.braking||state.speed<=.2||state.ground===false){
       mix.stop('drive');
       return;
     }
     const speed=state.speed,pace=clamp(speed/10.4);
     const gain=clamp((speed-.2)/2.6);
-    if(throttle&&!state.braking){
+    if(throttle){
       // Two gentle increases in chain tension per turn of the cranks.
       const stroke=1-.09*Math.cos(4*Math.PI*(state.phase??0));
       mix.loop('drive','vehicles','chain',.019*gain*stroke,.7+.38*pace);
     }else{
-      mix.loop('drive','vehicles','freehub',gain*(state.braking ? .005 : .01),.62+.46*pace);
+      mix.loop('drive','vehicles','freehub',.01*gain,.62+.46*pace);
     }
   }
   function rideAudio(ride,state,scooterSpeed,keys,dt){
@@ -141,36 +141,34 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
         else hit('vehicles','stand',.054,.92);
       }
       lastRide=ride;
-      previousSpeed=0; gear=0; braking=false; nextContact=0;
+      previousSpeed=0; gear=0; nextContact=0;
     }
     if(!ride||!mix.enabled('vehicles'))return;
     if(ride.kind==='scooter')return scooter(state.ground===false?0:scooterSpeed,dt);
     const throttle=keys.has('KeyW')||keys.has('ArrowUp');
-    const speed=Math.abs(state.speed),brake=state.braking;
-    if(brake&&!braking&&speed>2.1){
-      if(car)hit('vehicles','brake',.08+.2*clamp(speed/10),.76);
-      else if(state.ground!==false)hit('vehicles','bikeBrake',.011+.012*clamp(speed/10));
-    }
-    braking=brake;
     if(bike)return bicycle(state,throttle);
     if(car){
       const diesel=heavy.has(ride.name),sport=sportsCars.has(ride.name),quiet=luxuryCars.has(ride.name);
       const limit=ride.speed??15.6;
-      const powered=!brake&&(throttle||keys.has('KeyS')||keys.has('ArrowDown'));
-      const rev=clamp(speed/limit);
-      // Machinery and reverse stay in one low gear. At cruising speed the
-      // engine settles even if the player keeps holding the accelerator.
+      const powered=!state.braking&&(throttle||keys.has('KeyS')||keys.has('ArrowDown'));
+      const rev=clamp(Math.abs(state.speed)/limit);
+      // Machinery and reverse stay in one low gear.
       const single=limit<7||state.speed<0;
       if(single)gear=0;
       else{
         while(gear<up.length&&rev>=up[gear])gear++;
         while(gear>0&&rev<down[gear-1])gear--;
       }
-      const load=powered?1-.78*clamp((rev-.84)/.16):0;
-      // Ease back towards idle when coasting, without revving up at every downshift.
-      const rate=single||!powered ? .6+.42*rev : Math.max(.6,rev*ratios[gear]);
-      const pitch=(rate+.075*load)*(sport ? 1.12 : diesel ? .88 : quiet ? .94 : 1);
-      const volume=(.067+.057*load+.025*rev)*(quiet ? .72 : sport ? .97 : 1);
+      // After the last shift, blend out the pull of the engine. Leave a flat
+      // band at the limiter so small speed changes cannot kick the revs back up.
+      const t=clamp((rev-lastShift)/(cruiseSpeed-lastShift));
+      const load=powered ? 1-t*t*(3-2*t) : 0;
+      const pull=single ? .6+.42*rev : Math.max(.6,rev*ratios[gear]);
+      const coast=.6+.24*Math.min(rev,cruiseSpeed);
+      const rate=coast+(pull+.075-coast)*load;
+      const gain=powered ? .027+(.097+.025*rev)*load : .02+.047*clamp(1-2*rev);
+      const pitch=rate*(sport ? 1.12 : diesel ? .88 : quiet ? .94 : 1);
+      const volume=gain*(quiet ? .72 : sport ? .97 : 1);
       mix.loop('motor','vehicles',diesel?'diesel':sport?'sport':'engine',volume,pitch);
       if(ride.tracked||ride.name==='roller'){
         const track=clamp(rev+(ride.tracked?Math.abs(state.steer)*.6:0));
