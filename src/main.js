@@ -434,7 +434,7 @@ async function start(){
     }
     vehicles.userData.update(camera.position,range);sky.update(camera.position);trees.update(camera.position,range);renderer.render(scene,camera);
   }
-  installDebug({renderer,frame,player,heightAt:walkingSurface,info:{parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
+  installDebug({renderer,frame,player,heightAt:walkingSurface,shift,info:{parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
   renderer.setAnimationLoop(t=>{

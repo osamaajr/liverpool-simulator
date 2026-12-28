@@ -212,7 +212,11 @@ try {
     const result=await page.evaluate(([[x,z],...path])=>{
       const p=window.toolkit.player,steps=[];
       p.go(x,z);
-      const startY=p.pos.y;
+      // A level landing follows the survey. Check the constructed grade
+      // relative to it, but keep measuring actual step heights in world space.
+      const grade=()=>p.pos.y-window.toolkit.shift(p.pos.x,p.pos.z);
+      const startY=grade();
+      let previous=startY;
       let airborne=false,error=0,vertical=0;
       for(const [X,Z] of path){
         const dx=p.pos.x-X,dz=p.pos.z-Z;
@@ -222,14 +226,16 @@ try {
         for(let i=0;i<frames;i++){
           const y=p.pos.y;
           p.update(1/60);
-          vertical+=Math.abs(p.pos.y-y);
+          const current=grade();
+          vertical+=Math.abs(current-previous);
+          previous=current;
           if(!p.state.ground)airborne=true;
           if(Math.abs(p.pos.y-y)>.05)steps.push(Math.round(100*(p.pos.y-y)));
         }
         dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
         error=Math.max(error,Math.hypot(X-p.pos.x,Z-p.pos.z));
       }
-      return {steps,airborne,error,reversal:vertical-Math.abs(p.pos.y-startY)};
+      return {steps,airborne,error,reversal:vertical-Math.abs(previous-startY)};
     },points.map(([u,d])=>frame.xy(u,d)));
     if(monotone)assert.ok(result.reversal<.001,name+' reverses grade '+result.reversal);
     assert.deepEqual(result.steps,expected,name);
