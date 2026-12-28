@@ -5,6 +5,8 @@ import * as T from 'three';
 import {makeHeightField} from '../src/terrain.js';
 import {campusFloor} from '../src/landscape.js';
 import {ashtonGrade} from '../src/landmarks/ashton-grade.js';
+import {approach} from '../src/landmarks/pleasant-steps.js';
+import {stairFoot,turn,head} from '../src/landmarks/cathedral-east.js';
 import {bankCut} from '../src/landmarks/precinct-plan.js';
 import {walkCuts} from '../src/landmarks/chatham-plan.js';
 import {cuts} from '../src/landmarks/mount-pleasant.js';
@@ -50,6 +52,24 @@ test('Crown Place, the library and the school terrace keep separate levels',()=>
   close(under(-110,190),h-.8);
   close(under(-110,190,h+1.9),h-.8);
   close(under(-110,190,h+3),h+4);
+});
+
+test('cathedral stairs gain their height only from the built risers',()=>{
+  const base=shift(-110,190);
+  for(const offset of [-10,0,10]){
+    for(let i=0;i<=100;i++)assert.equal(shift(...approach.xy(i/4,offset)),base);
+  }
+  for(const p of [stairFoot,turn,head,[-82.34,241.26]])close(shift(...p),base);
+  // The lower street steps have their own landing, above the garage.
+  const pavement=shift(-36.54,216.99);
+  assert.ok(pavement>base);
+  close(shift(-37.36,216.74),pavement);
+  for(let i=0;i<terrain.h.length;i++){
+    const x=terrain.x0+i%terrain.nx*terrain.step;
+    const z=terrain.z0+Math.floor(i/terrain.nx)*terrain.step;
+    if(x< -205||x>5||z<155||z>340)continue;
+    for(const j of [i-1,i-terrain.nx])assert.ok(Math.abs(terrain.h[i]-terrain.h[j])<.621);
+  }
 });
 
 test('every campus floor triangle agrees with the walking lattice at its centre',()=>{

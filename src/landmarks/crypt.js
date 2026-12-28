@@ -55,6 +55,11 @@ export function cathedral(plot,buildings){
   const record=buildings.records.find(b=>b.id===plot.id);
   const garage=garagePlan(outline);
   record.rings[0]=garage.recess;
+  // The footprint includes the lower garden. Its median is above the
+  // stair landing, which would leave a solid lip across all three lanes.
+  // Anchor the mesh and collision top to the interior of the upper deck.
+  const datum=buildings.shift?.(-110,190)??0;
+  record.roofLift=datum;
   slab(garage.recess,podium,podium-lower+.12,0xebe8e2);
   eastPodium(T,m,mat,stairs,ring,garage,podium);
   finish('Metropolitan Cathedral · car park and east staircase');
@@ -98,7 +103,10 @@ export function cathedral(plot,buildings){
     const h=stairs.heightAt(x,z);
     // The outer flights bridge a usable space at pavement level.
     if(h)return h<=feet+.62?h:0;
-    if(feet>=podium-.62&&inside([outline],x,z))return podium;
+    if(inside([outline],x,z)){
+      const deck=podium+datum-(buildings.shift?.(x,z)??0);
+      if(feet>=deck-.62)return deck;
+    }
     return gardenFloor(x,z,feet);
   };
   return root;
