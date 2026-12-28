@@ -44,7 +44,7 @@ test('Cars and bikes pitch over separate axles and return to road level',()=>{
 });
 
 test('Full-width tables slow fast riders across both lanes and leave the edges clear',()=>{
-  const b=newtonBumps[0];
+  const b=newtonBumps.find(b=>!b.cushion);
   function cross(u,speed,n){
     const direction=Math.sign(speed);
     const sample=i=>b.xy(u,direction*4*(1-2*i/n));
@@ -58,4 +58,13 @@ test('Full-width tables slow fast riders across both lanes and leave the edges c
   assert.equal(cross(0,2,50),2);
   assert.ok(cross(0,9,100)<7&&cross(0,-9,100)>-7);
   assert.ok(Math.abs(cross(0,9,50)-cross(0,9,200))<.08);
+});
+
+test('Paired Great Newton cushions leave the centre channel clear',()=>{
+  const pair=newtonBumps.filter(b=>b.cushion);
+  assert.ok(pair.length>=2);
+  for(const b of pair){
+    assert.equal(bumpRise(...b.xy(-b.side*(b.w+.25),0)),0);
+    assert.ok(bumpRise(...b.xy(0,0))>0);
+  }
 });

@@ -19,8 +19,14 @@ function hump(a,b,length,base,cushion=false){
   return {x,z,w,l,edge,base,cushion,height,xy:(u,d)=>f.xy(w+u,d),angle:f.angle};
 }
 
-export const newtonBumps=tables.map((section,i)=>
-  hump(section(-3.08,0),section(3.08,0),3.83,i===5?.039:.055));
+export const newtonBumps=tables.flatMap((section,i)=>{
+  if(i===3||i===5)return [hump(section(-3.08,0),section(3.08,0),3.83,i===5?.039:.055)];
+  // Leave a half-metre channel between the paired cushions.
+  return [-1,1].map(side=>{
+    const x=side*1.54;
+    return {...hump(section(x-1.28,0),section(x+1.28,0),3.81,.055,true),side};
+  });
+});
 for(const u of [9.25,-12])newtonBumps.push(hump(across.xy(u,-2.97),across.xy(u,2.97),3.6,.083));
 export const doverBump=hump(along(33.08,-2.94),along(32.56,2.98),2.52,.021);
 
@@ -50,10 +56,10 @@ export function crossBump(speed,x,z,yaw,X,Z,nextYaw,axle,track=0,offset=0){
 }
 
 export function drawBump(p,b){
-  const {w,l,edge,xy,angle,base,height,cushion}=b,granite=b===doverBump;
+  const {w,l,edge,xy,angle,base,height,cushion,side}=b,granite=b===doverBump;
   const top=(x,z)=>base+.004+height(x,z);
   const paint=(x,z)=>top(x,z)+.005;
-  const centres=cushion?[0]:[-2.16,-.89,.89,2.16];
+  const centres=cushion?[-.476,.476]:[-2.16,-.89,.89,2.16];
   for(const k of [-1,1]){
     const pt=(x,t)=>xy(x,k*l*(1-t));
     for(let i=0;i<steps;i++){
@@ -66,7 +72,7 @@ export function drawBump(p,b){
       surface([...bevel,pt(k*A,2-a)]);
       if(granite||i===0||i===steps-1)continue;
       for(const u of centres){
-        if(!cushion&&u*k>0)continue;
+        if((cushion?side:u)*k>0)continue;
         const half=t=>.46*(steps-1-t)/(steps-2),da=half(i),db=half(i+1);
         const ring=[pt(u-da,a),pt(u+da,a),pt(u+db,b)];
         if(db>0)ring.push(pt(u-db,b));
