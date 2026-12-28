@@ -1,0 +1,65 @@
+import {streetPoint} from '../src/landmarks/pleasant-road.js';
+import {hill} from '../src/landmarks/brownlow-east.js';
+import assert from 'node:assert/strict';
+
+// Run on the actual map and parking layout, including the active collision grid.
+export async function checkTransport(page){
+  // Use the ordinary E interaction at real parking spaces before testing
+  // the map shortcuts. Neither vehicle has been entered or moved yet.
+  for(const [kind,point] of [['car',hill.xy(16.69,3.64)],['bike',streetPoint(56.65,-7)]]){
+    const result=await page.evaluate(point=>{
+      const p=window.toolkit.player;
+      p.go(...point);
+      p.update(1/60);
+      const prompt=p.prompt;
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}));
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyE'}));
+      p.update(1/60);
+      const activity=p.state.activity;
+      p.go(0,0);
+      return {prompt,activity};
+    },point);
+    assert.deepEqual(result,{prompt:kind==='car'?'Drive car':'Ride bike',activity:kind});
+  }
+  for(const kind of ['car','bike']){
+    await page.keyboard.press('m');
+    await page.click('#transport [data-kind="'+kind+'"]');
+    const result=await page.evaluate(kind=>{
+      const p=window.toolkit.player;
+      function press(code,n=1){
+        dispatchEvent(new KeyboardEvent('keydown',{code}));
+        for(let i=0;i<n;i++)p.update(1/60);
+        dispatchEvent(new KeyboardEvent('keyup',{code}));
+      }
+      const start=p.pos.clone(),activity=p.state.activity;
+      press('KeyW',92);
+      const moved=p.pos.distanceTo(start),rider=p.rig.visible;
+      const yaw=p.state.yaw;
+      press('KeyD',10);
+      const turn=p.state.yaw-yaw;
+      press('Space',90);
+      const braked=p.state.speed;
+      press('KeyS',22);
+      const reverse=p.state.speed;
+      press('Space',45);
+      const stop=p.pos.clone();
+      press('KeyE');
+      const off=p.state.activity,exit=p.pos.distanceTo(stop),verb=p.prompt;
+      press('KeyE');
+      const back=p.state.activity;
+      p.go(0,0);
+      p.update(1/60);
+      return {activity,moved,rider,turn,braked,reverse,off,exit,verb,back,reset:p.state.activity};
+    },kind);
+    const info=JSON.stringify(result);
+    assert.equal(result.activity,kind,info);
+    assert.ok(result.moved>3.8&&result.turn<-.01,info);
+    assert.equal(result.rider,kind==='bike',info);
+    assert.equal(result.braked,0,info);
+    assert.ok(kind==='car'?result.reverse<0:result.reverse===0,info);
+    assert.ok(!result.off&&result.exit>.5,info);
+    assert.equal(result.verb,kind==='car'?'Drive car':'Ride bike',info);
+    assert.equal(result.back,kind,info);
+    assert.equal(result.reset,null,info);
+  }
+}

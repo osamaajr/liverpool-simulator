@@ -1,3 +1,4 @@
+import {checkTransport} from './transport-browser.js';
 import {checkResearch} from './research-browser.js';
 import {checkGreatNewton} from './newton-browser.js';
 import {checkEngineeringHill} from './engineering-hill-browser.js';
@@ -549,8 +550,9 @@ try {
   assert.equal(interactions.parked,'Ride scooter');
   assert.equal(interactions.remounted,'scooter');
   assert.equal(interactions.reset,null);
+  await checkTransport(page);
   assert.deepEqual(errors, []);
-  console.log('Startup, rendering, map travel, reset, Law, Chatham, beach volleyball, Vine Court, Myrtle Street, Peach Street, Chadwick, Sherrington, Guild Shop, Sphinx, 502, seating and scooters passed.');
+  console.log('Startup, rendering, map travel, reset, Law, Chatham, beach volleyball, Vine Court, Myrtle Street, Peach Street, Chadwick, Sherrington, Guild Shop, Sphinx, 502, seating, scooters, driving and cycling passed.');
 } finally {
   await browser.close();
 }
