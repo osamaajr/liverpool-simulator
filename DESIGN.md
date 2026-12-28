@@ -806,7 +806,7 @@ The pavilion proportions, paving connections along the south and east sides, pla
 
 ## Myrtle Street from Hope Street to Crown Street
 
-The street runs past the Philharmonic Hall, turns at Catharine Street, passes the shopping parade and Vine Court, then crosses Grove Street. At Brampton Drive the motor road turns south. The pedestrian and cycle route continues to Crown Street.
+The street runs past the Philharmonic Hall, turns at Catharine Street, passes the shopping parade and Vine Court, then crosses Grove Street. The playable boundary crosses Myrtle Street just beyond the east signals, between the back of Melville Grove and the site hoarding. The continuation towards Brampton Drive and the cycle route to Crown Street are grey city scenery.
 
 - The road stations, crossings, buildings and path use [OpenStreetMap contributors’ data](https://www.openstreetmap.org/copyright). Examples include the [Myrtle Street cycle track](https://www.openstreetmap.org/way/24269396) and the [corner railing](https://www.openstreetmap.org/way/1012909430). [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) informed the setbacks, tree cover, access roads and route past the houses. The game draws its own materials and lettering.
 - The west end uses photographs of the [Philharmonic Hall](https://www.geograph.org.uk/photo/8200739), [infirmary](https://www.geograph.org.uk/photo/5028618), [Arts Centre crossing](https://www.geograph.org.uk/photo/2075770) and [Myrtle Street shop row](https://commons.wikimedia.org/wiki/File:Myrtle_STreet,_Liverpool,_Dec_2015_%282%29.JPG). The former Mulberry’s corner follows [archive photography](https://www.geograph.org.uk/photo/5110688). Its redevelopment status is uncertain.
@@ -816,7 +816,7 @@ The street runs past the Philharmonic Hall, turns at Catharine Street, passes th
 
 The playable edge turns through the alley beyond Mr Zhang’s shop row and follows the pavement beside the Arts Centre. Maple House, the college and the route west to Philharmonic Hall remain visible in grey. Catharine Street and Caledonia Street connect the shops to the university’s [Philharmonic Court residence](https://www.liverpool.ac.uk/accommodation/find-accommodation/philharmonic-court/).
 
-The on-foot camera uses a 1.65 m eye height above the player’s feet. The movement test in `tests/myrtle-browser.js` follows the pavement from Catharine Street, crosses Grove between the barriers and reaches the far side of the Crown Street crossing. Shorter tests cover the route to the residence, the shops, the pharmacy, the entrance to Vine Court and the border at the alley and college crossing.
+The on-foot camera uses a 1.65 m eye height above the player’s feet. The movement test in `tests/myrtle-browser.js` follows the pavement from Catharine Street, crosses Grove between the barriers and checks the eastern crossing and boundary. Shorter tests cover the route to the residence, the shops, the pharmacy, the entrance to Vine Court and the border at the alley and college crossing.
 
 ## Myrtle Parade and the south door of Eleanor Rathbone
 
@@ -826,9 +826,11 @@ The [September 2026 view from 24 Myrtle Street](https://www.google.com/maps/@?ap
 - [Chaiiwala lists Unit 3](https://www.chaiiwala.co.uk/locations/liverpool/myrtle-parade). The [lease plan](https://www.carpenterinvestments.co.uk/s/CARPENTERINVESTMENTS-UNIT3MyrtleStreetParadeBrochureJune2022002.pdf) gives the proportions of the three units. The [current café photo](https://www.menuradar.uk/restaurant/liverpool/chaiiwala-myrtle-parade) and [Sweet Time Bakery photographs](https://www.restaurantji.co.uk/merseyside/liverpool/sweet-time-bakery-/) show the kettle, the awning, tables and cut steel posts. The older [apartment photograph](https://urbansleeplettings.co.uk/myrtle-st-apartments) still has the previous tenant. It informed the paving, window spacing and the recessed western frontage.
 - The corner uses the [earlier west row photograph](https://commons.wikimedia.org/wiki/File:Myrtle_STreet,_Liverpool,_Dec_2015_%282%29.JPG) for the sash windows and stonework. [Bedford Street South halls](https://www.liverpool.ac.uk/media/livacuk/accommodation/halls/universityapproved/Bedford-Street-South.jpg) and the [listed pair beyond](https://historicengland.org.uk/listing/the-list/list-entry/1068370) inform the next block.
 
-These are exterior models. The rear elevations, exact tree spread, minor signs and window displays are estimates. Distant blocks past Bedford Close provide the view along the street. The walking boundary stays close to campus.
+These are exterior models. The rear elevations, exact tree spread, minor signs and window displays are estimates. The boundary follows the hedge and gate on the south side of Bedford Close, crosses Bedford Street South beyond the junction and runs between the silver-roofed halls and the first pair of houses. Bedford Walk and its flats form the grey backdrop.
 
 ## Chatham Street at Myrtle Street
+
+The southern boundary follows the rear of the shops between Myrtle Parade and 92 Degrees. It crosses Vine Street at the woodland railings and Grove Street beyond the signals. The Georgian terraces and the residential courts to the south remain visible as grey scenery. Both pavements of Bedford Close and the service path back to the shops stay open.
 
 The [campus plan](https://www.liverpool.ac.uk/media/livacuk/maps/campus-map.pdf) and [university directions](https://www.liverpool.ac.uk/media/livacuk/law/4-liverpool-law-clinic/Directions%2Cto%2Cthe%2CLiverpool%2CLaw%2CClinic.pdf) place the entrance to Chatham Street between Vine Court and the Teaching Hub, opposite Tesco. The following references informed the model.
 

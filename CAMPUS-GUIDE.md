@@ -198,6 +198,8 @@ Press **M**, search **Grove Street** and press **Enter** for [the view east from
 
 Search **The Spine · Entrance** to face the [two revolving doors](docs/images/Spine%20Revolving%20Doors.jpg). Walk across the glass frontage to see the timber stair behind the columns. Search **Novotel · Entrance** for [the hotel forecourt](docs/images/Novotel%20Forecourt.jpg). You can walk beneath the projecting rooms up to the glass doors. Both interiors are visible from outside.
 
+From Grove Street, turn into the [service drive between Novotel and The Spine](docs/images/Grove%20Street%20Service%20Gate.jpg). The striped barrier lifts automatically when you approach in a car from either direction. On foot, use the paving beside the gate.
+
 Follow the [silver benches](docs/images/Paddington%20Village.jpg) between the two towers. Press **E** beside one to sit and **E** again to stand. Keep Kaplan on your right and follow the paving round the corner. Under the [shared canopy](docs/images/Kaplan%20Entrance.jpg), the International College doors are on the left and Kaplan Living is on the right. The walk stops at the glass. You can also search **Kaplan** for the street view or **Kaplan Living · Entrance** for the doors.
 
 For the longer loop, follow [the tree-lined fork](docs/images/Grove%20Street%20Lawn.jpg) along [Smithdown Lane](docs/images/Smithdown%20Lane.jpg). The [multi-storey car park](docs/images/Smithdown%20Lane%20Boundary.jpg) is grey because it sits outside campus. The [boundary lights up](docs/images/Smithdown%20Lane%20Edge.jpg) along the pavement and crosses the lane just past the blue gate.
@@ -354,7 +356,11 @@ For an [aerial view](docs/images/Sports%20Centre%20Overhead.jpg), press **F** an
 
 ### Playing padel
 
-Search **Padel courts** on the map to arrive at the gate beside the outdoor gym. Press **E** at either court to join a doubles match with a computer partner and two opponents. Your player has a gold ring underfoot. Before your first serve, press **T** to switch between a best-of-three match and a quick tie-break to seven, won by two clear points.
+Search **Padel courts** on the map to arrive at the gate beside the outdoor gym. Press **E** at either court to join a [doubles match](docs/images/Padel%20Doubles.jpg) with a computer partner and two opponents. Your player has a gold ring underfoot.
+
+[How to play](docs/images/Padel%20Guide.jpg) opens the first time you join after loading the game. Press **Enter** to continue. Press **H** at any time to open or close the guide. The match pauses while you read.
+
+Before your first serve, press **T** to switch between a best-of-three match and a quick tie-break to seven, won by two clear points.
 
 Aim the white circle with the mouse or arrow keys. Serve diagonally into the opposite service box with **Space** or a click. A red circle warns that the serve is aimed outside the box. The player drops the ball and serves underarm. You have a second attempt after a fault.
 
@@ -470,7 +476,7 @@ Choose **Vine Court West** or **Vine Court East** on the map to start inside the
 
 From West, leave through the gate beside the [chapel garden](docs/images/Vine%20Court%20Chapel%20Garden.jpg) and turn right. Follow the [passage behind the halls](docs/images/Vine%20Court%20Overhead.jpg) to the Management School lawn. The [tree-lined walk](docs/images/Vine%20Court%20Walk.jpg) to your right leads to [reception on Myrtle Street](docs/images/Vine%20Court%20Myrtle%20Entrance.jpg). Continue past the lawn to reach the east gate or follow the bend by the [Grove Wing living wall](docs/images/Vine%20Court%20Grove%20Wing.jpg) to Grove Street. The rooms, shops and teaching buildings have closed doors.
 
-Search **Vine Street** for the [view across Myrtle Street](docs/images/Vine%20Street%20Corner.jpg) opposite the halls. Walk east under the trees towards Grove Street or follow the pavement south beside the brick piers and iron railings.
+Search **Vine Street** for the [view across Myrtle Street](docs/images/Vine%20Street%20Corner.jpg) opposite the halls. Walk east under the trees towards Grove Street. The iron railings behind the trees mark the edge of the playable area.
 
 ## The Myrtle gate and Eleanor Rathbone
 
@@ -480,7 +486,7 @@ From the [gap between the two halves of Vine Court](docs/images/Myrtle%20Vine%20
 
 For a quieter route, take the [tree-lined path beside Eleanor Rathbone](docs/images/Rathbone%20East%20Walk.jpg). Turn left at the north corner of the building and follow the windows to the [green canopy](docs/images/Rathbone%20North%20Door.jpg). Search **Rathbone Garden** to start beside the [picnic tables and orange seats](docs/images/Rathbone%20Study%20Walk.jpg). Press **E** near a seat to sit down, then **E** again to stand. Beyond the garden, Bedford Street South leads past the [School of Music](docs/images/Bedford%20Music%20Front.jpg).
 
-On the other side of Myrtle Street, look for [Tesco and the separate drive in front of the shops](docs/images/Myrtle%20Gate%20Parade.jpg). Follow Chatham Street south a short distance to see the [Georgian terrace](docs/images/Chatham%20Georgian%20Terrace.jpg). For the [overhead view](docs/images/Myrtle%20Gate%20Flight.jpg), use flight mode at X 188.8, Y 42.8, Z 586.2 and look southwest.
+On the other side of Myrtle Street, look for [Tesco and the separate drive in front of the shops](docs/images/Myrtle%20Gate%20Parade.jpg). Chatham Street stays open to the back of the shops. The Georgian terrace beyond the boundary is visible in grey. For the [overhead view](docs/images/Myrtle%20Gate%20Flight.jpg), use flight mode at X 188.8, Y 42.8, Z 586.2 and look southwest.
 
 ## Myrtle Street
 
@@ -492,9 +498,11 @@ Search **Myrtle Street · west walk** to start opposite the shops. Follow the [t
 
 Across the road, walk between the planted islands and cross the shop drive. Look for the [kettle above Chaiiwala](docs/images/Myrtle%20Chaiiwala.jpg) and the orange awnings at Sweet Time Bakery. You can also search **Chawla** to go straight to the café. Continue past the supermarket and [turn left into Bedford Street South](docs/images/Myrtle%20Bedford%20Corner.jpg) to reach **Bedford Close**.
 
+Follow Bedford Close behind the shops to the service path at the far end. The hedge and iron gate mark the campus boundary. The flats along Bedford Walk are visible in grey beyond it.
+
 To start at [Vine Court](docs/images/Myrtle%20Street.jpg), search **Myrtle Street**. Walk east from [Subway](docs/images/Myrtle%20Street%20Subway.jpg) past the cycle racks to [reception](docs/images/Vine%20Court%20Myrtle%20Entrance.jpg). Continue past the courtyard to [Chemist Cares](docs/images/Chemist%20Cares.jpg), or search **pharmacy** to go straight there.
 
-Cross Grove Street through the gaps in the railings. Where the road turns right into Brampton Drive, continue straight along the pavement beside the [red cycle track](docs/images/Myrtle%20Street%20Cycle%20Path.jpg) to Crown Street.
+Cross Grove Street through the gaps in the railings. The playable area ends just past the traffic lights on the east side of the junction. Turn left for Melville Grove or cross Myrtle Street to follow the pavement south.
 
 ## More places to explore
 
