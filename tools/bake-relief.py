@@ -1,0 +1,111 @@
+"""Bake the EA 2022 1 m DTM into the simulator's 5 m triangle lattice."""
+import base64
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from pyproj import Transformer
+from scipy.ndimage import gaussian_filter, map_coordinates, median_filter
+
+ROOT = Path(__file__).resolve().parents[1]
+ODN = 50.3  # centre of the Quadrangle
+z, x = np.mgrid[-700:951:5, -700:851:5]
+
+
+def survey(path):
+    # tools/fetch_campus.py uses a local equirectangular projection.
+    lat, lon = json.loads((ROOT / 'data/liverpool.json').read_text())['center']
+    east, north = Transformer.from_crs(4326, 27700).transform(
+        lat - z/110574, lon + x/(111320 * math.cos(math.radians(lat))))
+    with Image.open(path) as tile:
+        pixels = np.asarray(tile, dtype=float)
+        if (pixels.shape != (1800, 1800) or pixels.min() < 0 or
+                not np.isfinite(pixels).all() or pixels.max() > 100):
+            raise ValueError('Expected complete Liverpool DTM in metres. See TERRAIN.md')
+    # Centres of the north-first raster cells, with a small anti-alias filter.
+    rows, cols = 391200 - north - .5, east - 335000 - .5
+    assert min(rows.min(), cols.min()) > 5 and max(rows.max(), cols.max()) < 1794
+    return map_coordinates(gaussian_filter(pixels, 1.35), [rows, cols], order=1)
+
+
+def existing():
+    # These grades are already built into the northern roads, meshes and walls.
+    script = """
+      import {ashtonGrade} from './src/landmarks/ashton-grade.js';
+      import {mountFloor} from './src/landmarks/paddington-mount.js';
+      const {heightAt}=ashtonGrade(), samples=[],zero=()=>0;
+      for(let z=-700;z<=950;z+=5)for(let x=-700;x<=850;x+=5)samples.push([heightAt(x,z),mountFloor(x,z,zero)??0]);
+      process.stdout.write(JSON.stringify(samples));
+    """
+    return np.array(json.loads(subprocess.check_output(
+        ['node', '--import', './tests/import-map.js', '--input-type=module', '-e', script],
+        cwd=ROOT))).T.reshape((2, *x.shape))
+
+
+def relief(samples, base):
+    # The railway floor, light wells and decks aren't street level. Reconstruct
+    # the continuous street envelope here. Detailed cuts are applied in game.
+    typical = median_filter(samples, 11)
+    good = abs(samples - typical) < 1.45
+    street = np.where(good, samples, typical)
+    street = gaussian_filter(street, 1.4)
+    delta = street - ODN - base
+
+    def level(x0, x1, z0, z1, height, apron):
+        dx = np.maximum(0, np.maximum(x0-x, x-x1))
+        dz = np.maximum(0, np.maximum(z0-z, z-z1))
+        t = np.minimum(1, np.hypot(dx, dz) / apron)
+        delta[:] += (height - delta) * (1-t)**2 * (1+2*t)
+
+    # Cadastral breaks with their own modelled steps/ramps. Tie them to
+    # the adjoining street once, not the surveyed top of a raised deck.
+    level(-35, 50, -50, 30, 0, 28)             # Quadrangle and arch
+    level(-155, -55, 105, 235, -3.15, 43)     # Metropolitan Cathedral
+    level(220, 265, 30, 110, -1.47, 25)       # Crown Place, lane has its own profile
+    level(155, 245, 390, 475, -3.02, 32)      # Sydney Jones, steps and bridges
+    # Keep the measured Dover to Pembroke fall and its change of grade.
+    level(40, 52, -230, -80, 50.79-ODN, 24)
+    # Two basketball pads set off the long path by Sport Liverpool.
+    level(65, 85, 280, 295, -1.98, 13)
+    level(70, 85, 310, 330, -2.38, 13)
+
+    # Smooth out sudden changes across interpolated building footprints and
+    # constrain isolated cliff edges without flattening the rest of the map.
+    ground = gaussian_filter(delta, 1.05) + base
+    # Alternate odd and even neighbours so each pair shares the excess
+    # equally. Stop only when both axes meet the limit, including the
+    # wider cuttings just beyond the walkable boundary.
+    for _ in range(800):
+        for axis in (ground, ground.T):
+            for start in (0, 1):
+                a, b = axis[start:-1:2], axis[start+1::2]
+                excess = (b-a) - np.clip(b-a, -.60, .60)
+                a += .5 * excess
+                b -= .5 * excess
+        if max(abs(np.diff(ground, axis=i)).max() for i in range(2)) < .62:
+            break
+    else:
+        raise ValueError('DTM still contains steep cell edges')
+    # Smooth absolute levels first. Filtering the difference would bring
+    # the old steep return to zero back along the east edge of the hill.
+    return gaussian_filter(ground, .72) - base
+
+
+if __name__ == '__main__':
+    # Remove the school terrace before smoothing the adjoining road.
+    # The retaining wall and raised paving put it back in the scene.
+    base, terrace = existing()
+    offsets = relief(survey(sys.argv[1]) - terrace, base)
+    cm = np.rint(offsets*100).astype('<i2')
+    encoded = base64.b64encode(cm.tobytes()).decode('ascii')
+    lines = '\n'.join(encoded[i:i+120] for i in range(0, len(encoded), 120))
+    (ROOT / 'src/campus-survey.js').write_text(
+        '// Generated by tools/bake-relief.py. Signed little-endian centimetres.\n'
+        '// Contains public sector information licensed under the Open Government Licence v3.0.\n'
+        '// Environment Agency copyright and/or database right 2022. See TERRAIN.md.\n'
+        f'export const grid={{x0:-700,z0:-700,step:5,nx:{x.shape[1]},nz:{x.shape[0]},datum:{ODN}}};\n'
+        f'export const samples=`\n{lines}\n`;\n')
