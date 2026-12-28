@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ashtonGrade} from '../src/landmarks/ashton-grade.js';
-import {newtonIds,point,spine,gnsCars,gnsTrees,vetFront,vetLevel} from '../src/landmarks/newton-plan.js';
+import {newtonIds,point,spine,gnsCars,gnsTrees,vetEntry,vetLevel} from '../src/landmarks/newton-plan.js';
 import {inside,toPts} from '../src/geom.js';
 import {openPassages,streetName} from '../src/streets.js';
 import {more,stops} from '../src/map.js';
@@ -36,14 +36,15 @@ test('Great Newton map stops are on open ground away from the parked cars',()=>{
 
 test('Veterinary ramp rises from Pembroke Street to the same level as the top tread',()=>{
   const {heightAt}=ashtonGrade();
-  const level=(u,d)=>vetLevel(...vetFront.xy(u,d),heightAt)??heightAt(...vetFront.xy(u,d));
-  let y=level(14,6.3);
-  for(let i=1;i<=140;i++){
-    const next=level(14-.05*i,6.3);
+  const level=(u,d)=>vetLevel(...vetEntry.xy(u,d),heightAt)??heightAt(...vetEntry.xy(u,d));
+  let y=level(6.25,7);
+  for(let i=1;i<=220;i++){
+    const next=level(6.25,7-.05*i);
     assert.ok(next>=y-.01&&next-y<.02);
     y=next;
   }
-  assert.ok(Math.abs(y-level(4,5.5))<.02);
-  assert.ok(Math.abs(y-level(7,4.56))<.02);
-  for(let i=1;i<6;i++)assert.ok(Math.abs(level(4,5.48+.34*(i-1))-level(4,5.48+.34*i)-.148)<.001);
+  assert.ok(Math.abs(y-level(1,1.5))<.02);
+  assert.ok(Math.abs(y-level(7,-4))<.02);
+  for(let i=0;i<6;i++)assert.ok(Math.abs(level(1,1.53+.35*i)-level(1,1.88+.35*i)-.15)<.001);
+  for(let i=0;i<4;i++)assert.ok(Math.abs(level(7.11+.355*i,-4)-level(7.465+.355*i,-4)-.16)<.001);
 });

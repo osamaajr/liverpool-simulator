@@ -42,7 +42,7 @@ export const iq='w208567934',dover='w310720831',vet='w237524390';
 export const newtonHeights={
   ...Object.fromEntries(terraces.map(([id])=>[id,5.97])),
   ...Object.fromEntries(pairs.map(([id])=>[id,7.83])),
-  [iq]:17.16,[vet]:9.24,[dover]:22.6
+  [iq]:17.16,[vet]:10.05,[dover]:22.6
 };
 export const newtonIds=Object.keys(newtonHeights);
 export function inNewton(x,z){
@@ -86,16 +86,35 @@ export const gnsCars=[
   [-221.96,-215.5,1.682,6],[...point(-182.5,2.46),-1.46,4]
 ];
 export const gnsLot=264210366;
-export const vetTreeSites=[[-195.68,-80.02,0,.69,.78],[-192.25,-84.3,0,.62,.77],[-187.69,-85.05,0,.74,.82]];
 export const vetFront=line([-178.3,-76.5],[-194.3,-74.2]);
-const cos=Math.cos(vetFront.angle),sin=Math.sin(vetFront.angle);
+export const vetTreeSites=[[15.32,6.25],[14.79,10.04],[12.35,12.29]]
+  .map(([u,d],i)=>[...vetFront.xy(u,d),0,i===1?.67:.56,i===1?.94:.82]);
+// The projecting lobby, stair and ramp face diagonally across the forecourt.
+// The origin is the centre of the sliding doors, positive d towards Pembroke.
+const entryPoint=u=>vetFront.xy(4.55+u*Math.cos(.22),6.2+u*Math.sin(.22));
+export const vetEntry=line(entryPoint(0),entryPoint(1));
+export const landing=.62;
+export const mainFlight={start:1.7,count:6,tread:.35,rise:.15,width:4.32};
+export const sideFlight={start:7.3,count:4,tread:.355,rise:.16,width:2.1};
+export const vetRamp={start:-3.25,end:6.58,left:5.2,right:7.3};
+export function rampTop(d,heightAt){
+  const {start,end,left,right}=vetRamp;
+  const foot=heightAt(...vetEntry.xy((left+right)/2,end));
+  return landing+(foot-landing)*(d-start)/(end-start);
+}
+const [ox,oz]=vetEntry.xy(0,0),cos=Math.cos(vetEntry.angle),sin=Math.sin(vetEntry.angle);
 export function vetLevel(x,z,heightAt){
-  if(x< -196||x> -178||z< -86||z> -77)return;
-  const u=(x+178.3)*cos-(z+76.5)*sin,d=(x+178.3)*sin+(z+76.5)*cos;
-  const base=heightAt(...vetFront.xy(vetFront.len/2,0));
-  if(u>=.96&&u<=10.42&&d>=3.2&&d<=5.313)return base+.794;
-  if(u>=1.96&&u<6.24&&d>=5.313&&d<7.353)return base+.78-.148*Math.floor((d-5.313)/.341);
-  if(u>=6.2&&u<=13.74&&d>=5.212&&d<=7.41)return base+.78-.1475*Math.max(0,u-7.93);
+  if(x< -196||x> -178||z< -91||z> -74)return;
+  const u=(x-ox)*cos-(z-oz)*sin,d=(x-ox)*sin+(z-oz)*cos;
+  const r=vetRamp,f=mainFlight,s=sideFlight;
+  if(d<r.start-s.width||u< -f.width/2)return;
+  if(d<r.start){
+    if(u<=s.start)return landing;
+    if(u<s.start+s.count*s.tread)return landing-s.rise*(1+Math.floor((u-s.start)/s.tread));
+  }else if(u>=r.left&&u<=r.right&&d<=r.end)return rampTop(d,heightAt);
+  else if(u<r.left&&d<f.start)return landing;
+  else if(Math.abs(u)<=f.width/2&&d<f.start+f.count*f.tread)
+    return landing-f.rise*(1+Math.floor((d-f.start)/f.tread));
 }
 export const gnsTrees=[
   ...[-163,-157.2,-150.5,-143.1,-136.6,-129.5,-124.4].map((z,i)=>[...point(z,6.76),0,i<4?.644:.79,i<4?1.23:1.04]),

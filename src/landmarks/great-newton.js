@@ -4,7 +4,8 @@ import {campusArt} from './campus-art.js';
 import {doverSurfaces} from './dover-surfaces.js';
 import {newtonRoad} from './newton-road.js';
 import {housing} from './newton-housing.js';
-import {residences,teachingSuite} from './newton-campus.js';
+import {residences} from './newton-campus.js';
+import {teachingSuite} from './veterinary-suite.js';
 import {brownlowCutting} from './brownlow-cutting.js';
 import {engineeringAccess} from './newton-access.js';
 
@@ -12,16 +13,45 @@ const coal=0x272831,trim=0xddd9cb;
 function artwork(mat){
   const {tile,rect,word,a,art}=mat;
   // Artwork lives in the offline scene, with no requests for external assets.
-  art.university=tile(0,0,748,144,()=>{
-    a.fillStyle='#212939';a.beginPath();a.moveTo(8,12);a.lineTo(113,12);
-    a.quadraticCurveTo(112,101,61,135);a.quadraticCurveTo(9,101,8,12);a.fill();
-    word('✦ ✦',60,39,32,96,'white','@px Georgia','center');
-    word('⚓',60,84,53,70,'white','@px Georgia','center');
-    word('U N I V E R S I T Y   O F',141,29,35,567,'#212939','@px Georgia');
-    rect(141,56,583,3,'#212939');
-    word('LIVERPOOL',139,102,86,590,'#212939','@px Georgia');
+  function university(){
+    const ink='#191f28',paper='#f5f5ef';
+    a.fillStyle=ink;a.beginPath();a.moveTo(20,28);a.lineTo(168,28);
+    a.quadraticCurveTo(171,174,94,207);a.quadraticCurveTo(17,174,20,28);a.fill();
+    for(const [x,y] of [[62,58],[125,58],[95,153]]){
+      a.fillStyle=paper;a.beginPath();
+      for(const [u,v] of [[-23,-7],[-9,-4],[2,10],[11,6],[10,-9],[18,-14],[25,-11],[16,-9],[15,10],[4,18],[-12,18],[-20,11],[-9,11]])
+        a.lineTo(x+u,y+v);
+      a.fill();rect(x-3,y+15,3,9,paper);
+    }
+    for(const x of [61,96]){
+      rect(x,94,32,27,paper);
+      for(let y=100;y<117;y+=5)rect(x+5,y,22,1,ink);
+    }
+    word('U N I V E R S I T Y   O F',194,69,43,522,ink,'bold @px Georgia');
+    rect(195,98,521,4,ink);
+    word('LIVERPOOL',189,148,94,537,ink,'@px Georgia');
+  }
+  art.university=tile(0,0,748,237,()=>{
+    rect(0,0,748,237,'#f5f5ef');university();
   });
-  art.directory=tile(0,166,350,620,()=>{
+  art.vetDirectory=tile(670,935,444,554,()=>{
+    rect(0,0,444,554,'#1b2449');rect(0,0,444,286,'#e0e1da');
+    a.save();a.translate(18,11);a.scale(.29,.29);university();a.restore();
+    word('401',413,50,32,85,'#273356','bold @px Arial','right');
+    word('Great Newton',25,161,53,395,'#242a48');
+    word('Street',25,221,53,395,'#242a48');
+    word('School of Veterinary Sciences',22,323,27,400);
+    word('Veterinary Teaching Suite',22,365,31,399);
+    rect(22,405,396,2,'#adb0cb');
+    word('Deliveries   ←',23,439,26,390);
+    word('N O R T H   C A M P U S',23,523,16,382,'#b6c3d3');
+  });
+  art.vetWarning=tile(1150,935,132,180,()=>{
+    rect(0,0,132,180,'#f7f6ef');rect(24,72,81,10,'#1f262b');
+    a.strokeStyle='#ba2c2b';a.lineWidth=11;a.beginPath();a.arc(66,66,50,0,Math.PI*2);
+    a.moveTo(30,30);a.lineTo(102,102);a.stroke();word('No smoking',9,150,21,114,'#252735');
+  });
+  art.directory=tile(0,257,350,620,()=>{
     rect(0,0,350,620,'#242043');rect(0,0,350,215,'#ededdf');
     word('UNIVERSITY OF',16,42,18,297,'#162038');
     word('LIVERPOOL',14,71,28,300,'#162038','@px Georgia');
@@ -30,7 +60,7 @@ function artwork(mat){
     rect(22,370,294,69,'#484f89');word('A     B     C     D',29,405,29,278);
     word('NORTH CAMPUS',53,563,22,251);
   });
-  art.iq=tile(365,165,182,925,()=>{
+  art.iq=tile(365,257,182,925,()=>{
     rect(0,0,182,925,'#2a293c');a.fillStyle='#c6d746';a.beginPath();a.arc(90,98,71,0,Math.PI*2);a.fill();
     word('iQ',90,95,78,113,'#252839','bold @px Arial','center');
     a.translate(91,192);a.rotate(Math.PI/2);word('Great Newton House',0,0,76,692);

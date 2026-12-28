@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {campusEdge,edgeDistance} from '../src/campus-edge.js';
 import {more,stops} from '../src/map.js';
-import {point,across,vetFront,way,spine} from '../src/landmarks/newton-plan.js';
+import {point,across,vetEntry,way,spine} from '../src/landmarks/newton-plan.js';
 
 export async function checkGreatNewton(page,openAtlas,checkLocation,checkWalk){
   const frame={xy:(x,z)=>[x,z]};
@@ -18,12 +18,16 @@ export async function checkGreatNewton(page,openAtlas,checkLocation,checkWalk){
     ['Newton east footway',spine.map(([,z])=>point(z,4.66))],
     ['Dansie Street junction',[across.xy(4.15,0),across.xy(-18,0)]],
     ['Newton Way junction',[way.xy(-10,-.75),way.xy(-1,-.75)]],
-    ['Veterinary ramp',[vetFront.xy(14.63,6.3),vetFront.xy(7.01,6.3),vetFront.xy(7.01,4.54)]],
+    ['Veterinary ramp',[[6.25,7.7],[6.25,-4.3],[2.93,-4.3],[2.93,.81],[1,.81]].map(p=>vetEntry.xy(...p))],
     ['West gate',[[-174,29.3],[-119.5,23.47],[-104,18]]],
     ['Workshop apron',[[-104,18],[-85,23],[-64,26],[-52,30]]]
   ];
-  await checkWalk('Veterinary steps down',vetFront,[[4,4.4],[4,8.6]],[-15,-15,-15,-15,-15,-21]);
-  await checkWalk('Veterinary steps up',vetFront,[[4,8.6],[4,4.4]],[21,15,15,15,15,15]);
+  for(const u of [-1,1]){
+    await checkWalk('Veterinary steps down',vetEntry,[[u,.8],[u,5]],Array(6).fill(-15));
+    await checkWalk('Veterinary steps up',vetEntry,[[u,5],[u,.8]],Array(6).fill(15));
+  }
+  await checkWalk('Great Newton side steps down',vetEntry,[[6.3,-4.3],[9.7,-4.3]],Array(4).fill(-16));
+  await checkWalk('Great Newton side steps up',vetEntry,[[9.7,-4.3],[6.3,-4.3]],Array(4).fill(16));
   for(const [name,path] of paths)for(const route of [path,[...path].reverse()])await checkWalk(name,frame,route);
   // The boundary should be visible on the pavement before the avatar
   // reaches the railway parapet. Keep the lower HUD free for actions.
