@@ -1,27 +1,27 @@
 # Yoko Ono Lennon Centre and the Grove Street walk
 
-![The rebuilt corner in Liverpool Simulator, looking southwest from the original flight position](Yoko%20Ono%20Lennon%20Centre.jpg)
+![The rebuilt corner in Liverpool Simulator, looking southwest from the original flight position](docs/images/Yoko%20Ono%20Lennon%20Centre.jpg)
 
-[Explore ten viewpoints on the interactive map](Lennon%20Centre%20Map.html) to compare the game with photographs and Street View. The [view from the service road](Lennon%20Centre%20South.jpg) looks back along the whole park.
+[Explore ten viewpoints on the interactive map](Lennon%20Centre%20Map.html) to compare the game with photographs and Street View. The [view from the service road](docs/images/Lennon%20Centre%20South.jpg) looks back along the whole park.
 
-[Open Liverpool Simulator](Liverpool%20Simulator.html) and press **M**. Search **Yoko Ono Lennon Centre** to start between the two staircases and the crossings. The [view from above](Lennon%20Centre%20Overview.jpg) shows how the brick walk wraps around the concert hall. For the flight comparison, use **X 339.4, Y 21.9, Z 381.4**, looking southwest at about 230° and down about 23°.
+[Open Liverpool Simulator](Liverpool%20Simulator.html) and press **M**. Search **Yoko Ono Lennon Centre** to start between the two staircases and the crossings. The [view from above](docs/images/Lennon%20Centre%20Overview.jpg) shows how the brick walk wraps around the concert hall. For the flight comparison, use **X 339.4, Y 21.9, Z 381.4**, looking southwest at about 230° and down about 23°.
 
 ## Four places to start
 
 | Map search | X, Z in metres | Route |
 | --- | --- | --- |
-| Yoko Ono Lennon Centre | 321.91, 385.09 | Look towards the [round planted corner](Lennon%20Centre%20Steps.jpg). The near flight from Oxford Street has 11 steps. The flight facing the park has 13. Both lead to the same upper walk. |
-| Tung Auditorium · Oxford Street | 310.99, 400.64 | Follow the railing under the overhang to the [upper doors](Tung%20Auditorium%20Approach.jpg). To go down without stairs, follow the [brick ramp](Lennon%20Centre%20Ramp.jpg) parallel to Oxford Street and double back at the level turn. |
-| Lennon Centre · Plaza | 275.70, 413.54 | Stand between Brett and the [recessed west entrance](Lennon%20Centre%20Plaza.jpg). Follow the colonnade north to the [12 steps and poster wall](Lennon%20Centre%20Oxford%20Street.jpg). The shorter five steps beside the posters meet the ramp halfway along. |
-| Grove Street · Linear Park | 317.99, 430.81 | Walk north to the [cycle stands](Lennon%20Centre%20Cycle%20Stands.jpg) and [lower doors](Lennon%20Centre%20Lower%20Court.jpg). Head south along the [red path](Grove%20Street%20Linear%20Park.jpg) to the [Sydney Jones crossing](SYDNEY-JONES-REAR.md). Press **E** beside any of the seven benches to sit or stand. |
+| Yoko Ono Lennon Centre | 321.91, 385.09 | Look towards the [round planted corner](docs/images/Lennon%20Centre%20Steps.jpg). The near flight from Oxford Street has 11 steps. The flight facing the park has 13. Both lead to the same upper walk. |
+| Tung Auditorium · Oxford Street | 310.99, 400.64 | Follow the railing under the overhang to the [upper doors](docs/images/Tung%20Auditorium%20Approach.jpg). To go down without stairs, follow the [brick ramp](docs/images/Lennon%20Centre%20Ramp.jpg) parallel to Oxford Street and double back at the level turn. |
+| Lennon Centre · Plaza | 275.70, 413.54 | Stand between Brett and the [recessed west entrance](docs/images/Lennon%20Centre%20Plaza.jpg). Follow the colonnade north to the [12 steps and poster wall](docs/images/Lennon%20Centre%20Oxford%20Street.jpg). The shorter five steps beside the posters meet the ramp halfway along. |
+| Grove Street · Linear Park | 317.99, 430.81 | Walk north to the [cycle stands](docs/images/Lennon%20Centre%20Cycle%20Stands.jpg) and [lower doors](docs/images/Lennon%20Centre%20Lower%20Court.jpg). Head south along the [red path](docs/images/Grove%20Street%20Linear%20Park.jpg) to the [Sydney Jones crossing](SYDNEY-JONES-REAR.md). Press **E** beside any of the seven benches to sit or stand. |
 
 ## Street views and photographs
 
-The images below open at their sources. The game draws the buildings, paths, plants and furniture locally and works offline. Use the [north-up game view](Lennon%20Centre%20Plan.jpg) to locate each reference.
+The images below open at their sources. The game draws the buildings, paths, plants and furniture locally and works offline. Use the [north-up game view](docs/images/Lennon%20Centre%20Plan.jpg) to locate each reference.
 
 | Part of the site | Street-level comparison | What shaped the model |
 | --- | --- | --- |
-| [Oxford Street and Grove Street](Oxford%20Street%20and%20Grove%20Street.jpg) | [Looking southwest](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40305863,-2.96196195&heading=231&pitch=6&fov=89) · [Looking northeast](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40305863,-2.96196195&heading=34&pitch=1&fov=110) | Railings around the kerb returns, crossing gaps, red tactile paving, control cabinet and trees opposite |
+| [Oxford Street and Grove Street](docs/images/Oxford%20Street%20and%20Grove%20Street.jpg) | [Looking southwest](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40305863,-2.96196195&heading=231&pitch=6&fov=89) · [Looking northeast](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40305863,-2.96196195&heading=34&pitch=1&fov=110) | Railings around the kerb returns, crossing gaps, red tactile paving, control cabinet and trees opposite |
 | Auditorium corner | [From Oxford Street](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40309897,-2.96220305&heading=207&pitch=6&fov=96) · [Elevated view](https://brickability.co.uk/uploads/images/_636x414_fit_center-center_none/Yoko-Ono-Centre-47-of-49-edit.jpg) · [Paired flights](https://brickability.co.uk/uploads/images/_864x560_crop_center-center_none/Yoko-Ono-Centre-10-of-49.jpg) · [Looking up the steps](https://brickability.co.uk/uploads/images/_636x414_fit_center-center_none/Yoko-Ono-Centre-36-of-49.jpg) | Curved planting bed, triple handrails, low kerbs and inset fluted base |
 | Ramp | [Across the planted bank](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40311742,-2.96254963&heading=166&pitch=4&fov=103) · [End of the upper railing](https://d23z90m210izbx.cloudfront.net/uploads/yoko-4.jpeg) | Two legs with a flat turn, metal guard on the upper walk and a planted strip between the paths |
 | Brett approach | [Along the poster wall](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40313550,-2.96289622&heading=150&pitch=3&fov=94) · [Facing the steps](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.40313550,-2.96289622&heading=179&pitch=0&fov=91) | Glass edge above the posters, three bollards, campus map and concrete columns |

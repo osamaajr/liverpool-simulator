@@ -65,7 +65,7 @@ footer a{color:inherit}
 <div class="spread">
   <div class="map">
     <nav id="plan" class="plan" aria-label="Camera positions">
-      <img src="Rendall%20Plan.jpg" alt="North-up game plan with the south terrace across the top, Rendall to the west and Chatham Street at the right.">
+      <img src="docs/images/Rendall%20Plan.jpg" alt="North-up game plan with the south terrace across the top, Rendall to the west and Chatham Street at the right.">
       <span class="north">↑ N</span><span class="distance">30 m</span>
     </nav>
     <p class="hint">Select a numbered viewpoint or use the arrow keys. Open a game image at full size or follow its link to the source.</p>
@@ -125,7 +125,7 @@ function show(i){
   const [title,file,x,z,caption,label,url]=views[selected];
   pins.forEach((pin,j)=>pin.setAttribute('aria-current',j===selected?'true':'false'));
   el('number').textContent=String(selected+1).padStart(2,'0')+' / '+views.length+'   ·   X '+x.toFixed(1)+'   Z '+z.toFixed(1);
-  el('scene').src=el('full').href=encodeURI(file+'.jpg');
+  el('scene').src=el('full').href=encodeURI('docs/images/'+file+'.jpg');
   el('scene').alt=title+' in Liverpool Simulator';
   el('name').textContent=title;
   el('caption').textContent=caption;

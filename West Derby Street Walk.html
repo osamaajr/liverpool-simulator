@@ -76,7 +76,7 @@ footer a{color:inherit}
 <div class="spread">
   <div class="map">
     <nav id="plan" class="plan" aria-label="Camera positions">
-      <img src="West%20Derby%20Route%20Plan.jpg" alt="North-up plan with the Royal above West Derby Street and Minshull Street running south from Low Hill.">
+      <img src="docs/images/West%20Derby%20Route%20Plan.jpg" alt="North-up plan with the Royal above West Derby Street and Minshull Street running south from Low Hill.">
       <span class="north">↑ N</span><span class="distance">100 m</span>
     </nav>
     <p class="hint">Choose a pin or use the arrow keys. The red pointer shows which way the camera faces where a bearing is available. Select the image to open it at full size.</p>
@@ -171,7 +171,7 @@ function show(i){
   pins.forEach((pin,j)=>pin.setAttribute('aria-current',j===selected?'true':'false'));
   el('number').textContent=String(selected+1).padStart(2,'0')+' / '+views.length+'   ·   X '+x.toFixed(1)+'   Z '+z.toFixed(1);
   el('full').setAttribute('aria-label','Open full-size view of '+title);
-  el('scene').src=el('full').href=encodeURI(file+'.jpg');
+  el('scene').src=el('full').href=encodeURI('docs/images/'+file+'.jpg');
   el('scene').alt=title+' in Liverpool Simulator';
   el('name').textContent=title;
   el('caption').textContent=caption;

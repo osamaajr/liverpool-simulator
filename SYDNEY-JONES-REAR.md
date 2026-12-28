@@ -1,10 +1,10 @@
 # Behind Sydney Jones
 
-![Game view from above the drive by the Lennon Centre](Sydney%20Jones%20Rear%20Overhead.jpg)
+![Game view from above the drive by the Lennon Centre](docs/images/Sydney%20Jones%20Rear%20Overhead.jpg)
 
 [Open the game](Liverpool%20Simulator.html) and press **M**. Search **Behind Sydney Jones** to stand on the path between the hedges and the parking bays. The bronze block straight ahead is the Management School extension. Follow the bend to the right, then turn left on the broad path for Grove Street. The white stripes on the road at the other end of the path lead to the Yoko Ono Lennon Centre.
 
-[View from the original flight position](Sydney%20Jones%20Rear.jpg) · [North-up overview](Sydney%20Jones%20Grove%20Wing%20Plan.jpg) · [Path to the Management School](Sydney%20Jones%20Rear%20Walk.jpg)
+[View from the original flight position](docs/images/Sydney%20Jones%20Rear.jpg) · [North-up overview](docs/images/Sydney%20Jones%20Grove%20Wing%20Plan.jpg) · [Path to the Management School](docs/images/Sydney%20Jones%20Rear%20Walk.jpg)
 
 ## Comparing the game with the site
 
@@ -12,17 +12,17 @@ The original camera was at **X 275.0, Y 18.0, Z 453.9**. The matching preview lo
 
 | Map search | Position in the game | What to look for |
 | --- | --- | --- |
-| Behind Sydney Jones | 303.02, 474.65 | [Projecting brick panels](Sydney%20Jones%20Grove%20Wing.jpg) above the Grove Wing lawn, the diagonal path and the bronze entrance beyond the cars |
-| Grove Street Car Park | 314.78, 460.48 | [Two sets of barriers](Grove%20Street%20Barriers.jpg), the zebra, ticket readers, bollards and [three marked bays](Grove%20Street%20Accessible%20Bays.jpg) |
-| Melville Grove · Gate | 331.26, 469.91 | [Stone entrance](Melville%20Grove%20Gate.jpg) and the glazed passage through to the halls |
-| ADHD Foundation Garden | 258.50, 445.68 | [Copper umbrellas](ADHD%20Foundation%20Garden.jpg), woven screen and three benches. Use **E** to sit or stand. |
+| Behind Sydney Jones | 303.02, 474.65 | [Projecting brick panels](docs/images/Sydney%20Jones%20Grove%20Wing.jpg) above the Grove Wing lawn, the diagonal path and the bronze entrance beyond the cars |
+| Grove Street Car Park | 314.78, 460.48 | [Two sets of barriers](docs/images/Grove%20Street%20Barriers.jpg), the zebra, ticket readers, bollards and [three marked bays](docs/images/Grove%20Street%20Accessible%20Bays.jpg) |
+| Melville Grove · Gate | 331.26, 469.91 | [Stone entrance](docs/images/Melville%20Grove%20Gate.jpg) and the glazed passage through to the halls |
+| ADHD Foundation Garden | 258.50, 445.68 | [Copper umbrellas](docs/images/ADHD%20Foundation%20Garden.jpg), woven screen and three benches. Use **E** to sit or stand. |
 
 ## Images and plans by location
 
 ### The drive and the two entrances
 
-- Compare [the view into campus](Grove%20Street%20Entrance.jpg) with [Grove Street looking west](https://www.google.com/maps/@?api=1&map_action=pano&pano=ZkUtE9lQsu4NoGXYDxGNFA&viewpoint=53.4023124,-2.9620897&heading=254&pitch=-5&fov=90). The double yellow lines bend around the mouth of the drive. The give-way lines and triangle sit on the outbound side.
-- From [inside the drive looking west](https://www.google.com/maps/@?api=1&map_action=pano&pano=TtQKFGZKXWqn6OUiLqh3gA&viewpoint=53.4023221,-2.9623534&heading=254&pitch=-5&fov=75), the zebra leads to the library path. Turn [towards the car park](https://www.google.com/maps/@?api=1&map_action=pano&pano=TtQKFGZKXWqn6OUiLqh3gA&viewpoint=53.4023221,-2.9623534&heading=151.05&pitch=-5&fov=75) to see why the [second barrier island](Grove%20Street%20Car%20Park.jpg) sits at right angles to the first.
+- Compare [the view into campus](docs/images/Grove%20Street%20Entrance.jpg) with [Grove Street looking west](https://www.google.com/maps/@?api=1&map_action=pano&pano=ZkUtE9lQsu4NoGXYDxGNFA&viewpoint=53.4023124,-2.9620897&heading=254&pitch=-5&fov=90). The double yellow lines bend around the mouth of the drive. The give-way lines and triangle sit on the outbound side.
+- From [inside the drive looking west](https://www.google.com/maps/@?api=1&map_action=pano&pano=TtQKFGZKXWqn6OUiLqh3gA&viewpoint=53.4023221,-2.9623534&heading=254&pitch=-5&fov=75), the zebra leads to the library path. Turn [towards the car park](https://www.google.com/maps/@?api=1&map_action=pano&pano=TtQKFGZKXWqn6OUiLqh3gA&viewpoint=53.4023221,-2.9623534&heading=151.05&pitch=-5&fov=75) to see why the [second barrier island](docs/images/Grove%20Street%20Car%20Park.jpg) sits at right angles to the first.
 - The [Grove Street view towards Myrtle Street](https://www.google.com/maps/@?api=1&map_action=pano&pano=E_aF3r7BNa0gpSSBR_Ehwg&viewpoint=53.402131,-2.9621186&heading=151&pitch=-5&fov=75) and [view towards the hedge](https://www.google.com/maps/@?api=1&map_action=pano&pano=E_aF3r7BNa0gpSSBR_Ehwg&viewpoint=53.402131,-2.9621186&heading=250&pitch=-5&fov=80) show the bus stop, rail and tree line. The [southern opening](https://www.google.com/maps/@?api=1&map_action=pano&pano=XZCUTM52n003d0rCnGT9og&viewpoint=53.4017723,-2.962181&heading=250.75&pitch=3&fov=90) shows the paired bollards and the path to the Management School.
 - [AccessAble's Management School survey](https://www.accessable.co.uk/university-of-liverpool/access-guides/management-school) identifies Car Park 2 and three Blue Badge bays. The reconstruction uses its example dimensions of 2.4 by 4.3 metres with 1.3 metres of marked space at the sides and rear. The survey notes some variation between bays.
 

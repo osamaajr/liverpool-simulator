@@ -45,9 +45,9 @@ Cars, temporary buildings and plants are approximate snapshots. The highway sign
 
 ## Additional views
 
-From the [Clatterbridge crossing](West%20Derby%20Eastbound.jpg), look for the [splayed white columns and clinic sign](West%20Derby%20Clatterbridge.jpg). The [view above Pembroke Place](West%20Derby%20Flight.jpg) shows where the Elizabeth Street entrance sits in relation to Crown Street. Further east, the [hospital crossing](West%20Derby%20Crossing.jpg) leads to the taxi loop.
+From the [Clatterbridge crossing](docs/images/West%20Derby%20Eastbound.jpg), look for the [splayed white columns and clinic sign](docs/images/West%20Derby%20Clatterbridge.jpg). The [view above Pembroke Place](docs/images/West%20Derby%20Flight.jpg) shows where the Elizabeth Street entrance sits in relation to Crown Street. Further east, the [hospital crossing](docs/images/West%20Derby%20Crossing.jpg) leads to the taxi loop.
 
-Look into the [Research Technology Building courtyard](West%20Derby%20research%20courtyard.jpg) and along the [Royal taxi loop](West%20Derby%20taxi%20loop.jpg). The [university frontage at number 8](West%20Derby%20number%20eight.jpg) faces the hospital. From Low Hill, compare the [return towards Dentistry](West%20Derby%20Westbound.jpg) with the [view north across the boundary](West%20Derby%20boundary.jpg).
+Look into the [Research Technology Building courtyard](docs/images/West%20Derby%20research%20courtyard.jpg) and along the [Royal taxi loop](docs/images/West%20Derby%20taxi%20loop.jpg). The [university frontage at number 8](docs/images/West%20Derby%20number%20eight.jpg) faces the hospital. From Low Hill, compare the [return towards Dentistry](docs/images/West%20Derby%20Westbound.jpg) with the [view north across the boundary](docs/images/West%20Derby%20boundary.jpg).
 
 ## How the references fit together
 

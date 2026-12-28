@@ -2,7 +2,7 @@
 
 [**Play Liverpool Simulator**](https://liverpool-simulator.vercel.app/) · [Campus walks with screenshots](CAMPUS-GUIDE.md) · [Design and sources](DESIGN.md)
 
-[![Play Liverpool Simulator. A student looks across the Quadrangle towards the red-brick Victoria clock tower.](campus-banner.jpg)](https://liverpool-simulator.vercel.app/)
+[![Play Liverpool Simulator. A student looks across the Quadrangle towards the red-brick Victoria clock tower.](docs/images/campus-banner.jpg)](https://liverpool-simulator.vercel.app/)
 
 Explore the University of Liverpool’s city-centre campus on foot in this unofficial 3D game. Walk under the umbrellas in University Square, find the cafés on Mount Pleasant or climb to the cathedral piazza.
 
@@ -22,9 +22,9 @@ Want to start somewhere else? Choose **Campus map** on the title screen. Pick a 
 
 Choose **Customize character** or press **U** while exploring. Start from your current character or one of 12 looks. **Outfits only** lets you try each look’s clothes, shoes and bag while keeping your character’s face, body, hair, headwear and jewellery.
 
-![The character studio showing a full-body 3D preview and 12 starting looks](character-studio.jpg)
+![The character studio showing a full-body 3D preview and 12 starting looks](docs/images/character-studio.jpg)
 
-- **Hair** has 24 [hairstyles](character-hair.jpg), highlights and separate facial hair colours. Use the removal button in **Hair** or **Extras → Headwear** to uncover your current hairstyle. Picking a hairstyle also takes off headwear.
+- **Hair** has 24 [hairstyles](docs/images/character-hair.jpg), highlights and separate facial hair colours. Use the removal button in **Hair** or **Extras → Headwear** to uncover your current hairstyle. Picking a hairstyle also takes off headwear.
 - **Outfit** lets you mix tops, bottoms and shoes. Depending on the item, you can colour contrasting panels, socks and shoe trim. The multicoloured swatch opens a custom colour picker.
 - **Extras** has headwear, glasses, jewellery, wristwear and bags. Turn the preview to see how the bag sits on your back.
 
