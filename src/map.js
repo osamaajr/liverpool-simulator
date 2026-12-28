@@ -58,6 +58,7 @@ import {hubWest,hubEast,hubDoors} from './landmarks/hub-502.js';
 import {hillFront,sections,busStops,shelterWidth} from './landmarks/brownlow-plan.js';
 import {newtonMap} from './landmarks/engineering-west.js';
 import {crownLawns,crownPaths} from './landmarks/crown-garden-plan.js';
+import {kioskMap} from './landmarks/peach-plan.js';
 import {crownLane} from './landmarks/crown-plan.js';
 import {kerb as crownKerb} from './landmarks/crown-plan.js';
 import {lifeApproach,bioApproach,rossApproach,duncanApproach,crownPaving,lawn as lifeLawn,approaches} from './landmarks/life-plan.js';
@@ -388,6 +389,7 @@ function plan(data,{left,top,W,H}){
   for(const bed of lawns)polygon({rings:[rectangle(...bed).flatMap(p=>chathamWalk.xy(...p))]},'#88ad83');
   polygon({rings:[vineWood.flat()]},'#9f9e7f');
   for(const [ring,col] of vineMap)polygon({rings:[ring.flatMap(p=>chathamWalk.xy(...p))]},col);
+  for(const [ring,col] of kioskMap)polygon({rings:[ring.flat()]},col);
   for(const [type,,ring] of crownPaths)polygon({rings:[ring.flat()]},type==='asphalt'?'#c7c6c0':type==='grey'?'#e3e0d4':'#fffdf1');
   for(const ring of crownLawns)polygon({rings:[ring.flat()]},'#88ad83');
   polygon({rings:[northLawn.flat()]},'#88ad83');

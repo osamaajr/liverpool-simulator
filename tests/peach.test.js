@@ -3,7 +3,10 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {inside,toPts} from '../src/geom.js';
 import {more} from '../src/map.js';
+import {kiosk,world as chathamWorld} from '../src/landmarks/chatham-plan.js';
+import {crownPaths} from '../src/landmarks/crown-garden-plan.js';
 import {peach,world,across,along,apron,bridge,ramp,peachLevel,peachCuts,peachCars,
+  kioskRow,kioskCars,kioskParking,kioskCourt,kioskDrive,kioskBed,hubVerge,kioskTrees,
   theatreGround,streetExtent,fromPeach,southPeach,onSouthPeach,gardenStreetExtent,gardenTrees} from '../src/landmarks/peach-plan.js';
 
 const level=(x,z,feet)=>peachLevel(...peach.xy(x,z),feet);
@@ -57,6 +60,38 @@ test('The undercroft is open at ground level and keeps the cycle shelter anchors
   }
   assert.ok(inside([toPts(footprint)],...peach.xy(15,45)));
   assert.ok(!inside([toPts(footprint)],...peach.xy(13.2,50.3)));
+});
+
+test('The six Chatham bays fit across the row and leave the Bikiosk and both aisles clear',()=>{
+  const {west,east,start,pitch,count}=kioskRow;
+  const hut=chathamWorld(kiosk),used=new Set();
+  assert.equal(count,6);
+  for(const [x,z,yaw,model] of kioskCars){
+    const i=Math.floor((z-start)/pitch);
+    assert.ok(!used.has(i)&&i>=0&&i<count);
+    used.add(i);
+    close(Math.sin(yaw),0);
+    close(z,start+(i+.5)*pitch);
+    for(const s of [-1,1])for(const t of [-1,1]){
+      const u=x+s*(model%3===0?1.95:2.22),d=z+t*.92;
+      assert.ok(inside([kioskParking],u,d));
+      assert.ok(!inside([hut],...peach.xy(u,d)));
+    }
+  }
+  assert.equal(used.size,5);
+  assert.ok(!used.has(2));
+  assert.ok(west-50.65>2.8);
+  for(const [x] of kioskTrees)assert.ok(x-east>5);
+});
+
+test('The cutting footway meets the sandstone plaza and the Chatham Street apron without turf gaps',()=>{
+  const plaza=crownPaths.filter(([type])=>type==='sand').map(([,,ring])=>ring);
+  for(let z=21.6;z<34;z+=.25)for(let x=52.5;x<69.5;x+=.25)
+    assert.ok(inside([kioskCourt],x,z),'missing paving at '+[x,z]);
+  for(let z=24;z<47.5;z+=.25){
+    assert.ok(plaza.some(r=>inside([r],...peach.xy(60,z)))||inside([kioskDrive],60,z));
+    for(const ring of [kioskParking,kioskBed,hubVerge])assert.ok(!inside([ring],60,z));
+  }
 });
 
 test('Peach Street meets the garden footways and the Chesnut Street junction',()=>{

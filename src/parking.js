@@ -25,7 +25,7 @@ import {hill} from './landmarks/brownlow-east.js';
 import {courtCars} from './landmarks/life-plan.js';
 import {derbyCars} from './landmarks/west-derby-plan.js';
 import {cars as clinicalCars} from './landmarks/clinical-plan.js';
-import {peach,peachCars,southPeach} from './landmarks/peach-plan.js';
+import {peach,peachCars,southPeach,kioskLot,kioskCars,kioskParking,world as peachWorld} from './landmarks/peach-plan.js';
 import {worksCars} from './landmarks/beach-plan.js';
 import {cambridgeLot,parkCars,cambridgeCars} from './landmarks/cambridge-plan.js';
 import {rathboneLot,rathboneCars} from './landmarks/bedford-plan.js';
@@ -42,7 +42,12 @@ import {Grid,toPts,inside,rng,closest} from './geom.js';
 
 // The Brett courtyard is now a garden. Car park 2 has surveyed rows.
 const activeLots=lots.filter(([id])=>id!==264339740)
-  .map(lot=>lot[0]===mathsLot?[mathsLot,mathsParkingRing]:lot[0]===westLot?[westLot,toStreet(westGround)]:lot);
+  .map(lot=>{
+    if(lot[0]===mathsLot)return [mathsLot,mathsParkingRing];
+    if(lot[0]===westLot)return [westLot,toStreet(westGround)];
+    if(lot[0]===kioskLot)return [kioskLot,peachWorld(kioskParking).flat()];
+    return lot;
+  });
 export const parkingAreas=activeLots.map(([,r])=>({k:'parking',rings:[r]}));
 
 // A single reusable mesh per trim. The nose points along +x.
@@ -140,6 +145,7 @@ export function parking(T,data,buildings){
     variant.matrices.push(pool.car(frame,body,variant.detail,type));
   }
   for(const [id,flat] of activeLots){
+    if(id===kioskLot){stats.push([id,kioskCars.length]);continue}
     if(id===collegeLot){stats.push([id,collegeCars.length]);continue}
     if(id===mathsLot){stats.push([id,mathsCars.length]);continue}
     if(id===yardLot){stats.push([id,yardCars.length]);continue}
@@ -310,6 +316,7 @@ export function parking(T,data,buildings){
   draw.orient(southPeach);
   for(const car of mathsCars)parked(...car);
   draw.orient(peach);
+  for(const car of kioskCars)parked(...car);
   for(const [x,z,yaw,i] of peachCars)local(x,z,yaw,()=>{
     store(i,obstacle(0,0,i%3===0?3.9:4.43,1.82,1.51));
   });

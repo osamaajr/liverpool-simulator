@@ -1,4 +1,5 @@
-import {aisle,apron,front,back,bridge,ramp,peach} from './peach-plan.js';
+import {aisle,apron,front,back,bridge,ramp,peach,kioskCourt,kioskKerb,kioskDrive,kioskTrees,
+  kioskParking,kioskRow,kioskEnd} from './peach-plan.js';
 import {axis} from './chatham-plan.js';
 import {campusArt} from './campus-art.js';
 
@@ -22,7 +23,68 @@ function cladding(T,m,mat){
   m.orient(peach);
 }
 
-export function northEntrance(T,m,mat,{rail,bollard}){
+// The lane under the bridge stops at a dropped kerb. A strip of granite
+// setts runs around the corner between the theatre and the parked cars.
+function kioskApproach(m,mat,{patch,print,bollard}){
+  const {box,post,face,local,obstacle}=m;
+  const {west,east,start,pitch,count}=kioskRow;
+  const {flags,asphalt,art}=mat;
+  const kerb=0xbdb8ac,ochre=0xdab95c;
+  const strip=(a,b,z,Z,h,tint)=>patch([[a,z],[b,z],[b,Z],[a,Z]],h,flags,tint);
+  patch(kioskCourt,.026,flags,0xd9d7ce);
+  patch([[kioskKerb,front],[west,front],[west,apron.z],[kioskKerb,apron.z]],.032,flags,0xb3b3af);
+  strip(50.37,west,apron.z,kioskEnd,.034,0xebe1cb);
+  for(let i=0;i<=count;i++){
+    const z=start+i*pitch;
+    strip(50.4,west,z-.098,z+.098,.041,0xaaa396);
+  }
+  // Carry the single yellow lines through the change in surfacing.
+  for(const [x,z,X,Z] of [[apron.end,front+.24,west-.21,front+.24],
+    [apron.end,apron.z-.24,kioskKerb,apron.z-.24],[west-.21,front+.24,west-.21,kioskEnd]]){
+    box((x+X)/2,.049,(z+Z)/2,X-x+.071,.008,Z-z+.071,ochre);
+  }
+  box(kioskKerb,.026,(front+apron.z)/2,.22,.027,apron.z-front,kerb);
+  box((west+apron.end)/2,.031,front,west-apron.end,.116,.164,kerb);
+  box((50.37+apron.end)/2,.026,apron.z,50.37-apron.end,.057,.18,kerb);
+  print(49.54,28.53,.33,.54,art.drain,.037);
+  print(52.86,33.12,.31,.49,art.drain,.048);
+
+  // Keep a full-width passing lane on the Chatham side of the row.
+  patch(kioskDrive,.035,asphalt,0xf6f3eb);
+  patch(kioskParking,.043,asphalt,0xd0ced0);
+  const width=east-west,depth=kioskEnd-start;
+  box(west,.049,start+depth/2,.128,.057,depth,kerb);
+  for(let i=0;i<=count;i++)
+    box((west+east)/2,.051,start+i*pitch,width-.19,.008,.075,0xe3dfce);
+  for(const z of [start+.42,kioskEnd-.42])print(east+.24,z,.3,.46,art.drain,.05);
+  // Flush drainage courses and the keep-clear hatch by the Hub ramp.
+  strip(64.37,64.64,34.06,47.66,.04,0xb3b4ae);
+  strip(east,64.64,47.46,47.68,.041,0xb3b4ae);
+  box(69.11,.04,38.47,7.88,.012,.076,ochre);
+  box(69.11,.04,40.55,7.88,.012,.076,ochre);
+  for(const x of [65.17,73.05])box(x,.04,39.51,.076,.012,2.15,ochre);
+  for(let i=0;i<4;i++)for(const side of [-1,1])
+    local(66.155+i*1.97,39.51,side*Math.atan2(2.08,1.97),()=>box(0,.04,0,2.86,.012,.074,ochre));
+  for(const [x,z] of kioskTrees){
+    strip(x-.71,x+.71,z-.82,z+.82,.044,0xaaa797);
+    box(x,.048,z,1.25,.027,1.43,0x494846);
+    for(const s of [-1,1]){
+      for(let i=-8;i<=8;i++)box(x+i*.069,.066,z+s*.405,.036,.018,.53,0x292d2e);
+      box(x+s*.366,.066,z,.44,.018,.277,0x292d2e);
+    }
+  }
+  // Low stainless posts at the cycle stands, clear of the kiosk shutter.
+  for(const x of [50.94,52.69])bollard(x,47.06);
+  local(56.44,31.66,Math.PI/2,()=>{
+    post(0,1.085,0,.045,2.105,0x666d70);
+    box(0,1.8,.065,.79,.68,.069,0x61696c);
+    face(0,1.8,.103,.765,.656,art.permit);
+    obstacle(0,0,.15,.15,2.14);
+  });
+}
+
+export function northEntrance(T,m,mat,helpers){
+  const {rail,bollard}=helpers;
   const {box,face,glass,post,obstacle,profile,local,rod,solid,overhang,label}=m;
   const iron=0x292f36,silver=0x9ea6a6,white=0xe2e3df,blue=0x162b62;
   const {x,half,start,landing,end}=bridge,uni=campusArt(T);
@@ -50,8 +112,9 @@ export function northEntrance(T,m,mat,{rail,bollard}){
     }else rod(a,y+.021,curb,b,Y+.021,curb,.028,0xdab95c);
   }
   // The cycle shelter stays at pavement level.
-  plane(apron.x,51,apron.z,36.01,.016,.016,true,mat.flags,0xd6d6d3);
-  plane(apron.end,51,front,apron.z,.017,.017,true,mat.asphalt,0xc8c6c5);
+  plane(apron.x,50.63,apron.z,36.01,.016,.016,true,mat.flags,0xd6d6d3);
+  plane(apron.end,kioskKerb,front,apron.z,.017,.017,true,mat.asphalt,0xbec0c3);
+  kioskApproach(m,mat,helpers);
   for(const [a,b,z] of [[7,apron.end,front],[7,apron.x,back],[apron.x,apron.end,apron.z]]){
     box((a+b)/2,-1.44,z,b-a,2.94,.16,0x67544c,mat.brick);
     box((a+b)/2,.043,z,b-a,.116,.212,0xaaa99e);

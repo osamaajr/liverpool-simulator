@@ -1,7 +1,7 @@
 import {rng} from '../geom.js';
 import {surface} from '../garden.js';
 import {line,exterior} from './exterior.js';
-import {peach,theatreBays,front,cutting,pits} from './peach-plan.js';
+import {peach,theatreBays,front,cutting,pits,kioskBed,hubVerge} from './peach-plan.js';
 import {crossingArt} from './crossing-art.js';
 import {gardenStreet} from './peach-garden.js';
 import {northEntrance} from './chadwick-north.js';
@@ -150,7 +150,7 @@ export function peachCrossing(T,buildings){
   finish('Peach Street · car park gates',130);
   gardens(T,m,mat,{patch,border,bollard,lamp,bin,grass,run});
   finish('Peach Street · terrace and gardens',188);
-  northEntrance(T,m,mat,{rail,bollard});
+  northEntrance(T,m,mat,{rail,bollard,patch,print});
   finish('Chadwick · north entrance and parking aisle',205);
   buildings.mathsParkingFloor=gardenStreet(T,m,mat,{patch,lamp,bin,grass,run});
   return root;
@@ -279,8 +279,9 @@ function gardens(T,m,mat,{patch,border,bollard,lamp,bin,grass,run}){
     [52.6,27.72],[7,front],[7,10.65],[5.36,8.71]],.031,flags,0xe4e1dc);
   patch([[5.33,-3.18],[12.8,-2.39],[36.66,-2.82],[67.9,4.15],[67.32,10.49],
     [36.71,2.46],[20.7,2.41],[5.32,4.46]],.034,flags,0xf1f1ed);
-  patch([[12.43,4.77],[18.76,2.61],[26.71,18.79],[51.95,22.98],[51.49,27.16],
+  patch([[12.43,4.77],[18.76,2.61],[26.71,18.79],[39.58,20.93],[39.37,24.75],
     [21.62,23.49]],.037,flags,0xfde2c9);
+  patch([[39.58,20.93],[57.98,24.06],[57.04,27.29],[39.37,24.75]],.038,flags,0xbabec0);
   // The raised beds run along the cutting and the gated residents' court.
   const beds=[[[14.84,-5.27],[20.29,-4.16],[20.4,-2.71],[15.13,-.81],[14.49,-3.02]],
     [[28.79,-6.9],[35.78,-5.94],[36.46,-2.94],[29.33,-2.87],[28.4,-4.41]],
@@ -328,7 +329,26 @@ function gardens(T,m,mat,{patch,border,bollard,lamp,bin,grass,run}){
   patch(lawn,.044,grass,0xd4e5c6);
   patch([[7.27,11.62],[10.49,10.36],[15.97,22.12],[7.09,24.21]],.071,chip,0xe9dedd);
   patch([[5.79,18.1],[7.31,11.43],[7.02,27.77],[5.32,27.77],[5.77,26.18]],.048,mat.asphalt);
-  patch([[30.83,24.21],[39.37,24.75],[52.53,26.62],[52.55,27.77],[30.91,27.77]],.043,grass);
+  // Continue the planted strip beyond the last railing, then return it
+  // around the head of the parking row. Leave the cycle apron open.
+  for(const island of [kioskBed,hubVerge]){
+    patch(island,.073,grass,0xd9e7c6);
+    border(island,.113,.124,0xbdb7a7);
+  }
+  lamp(65.83,27.14,5.68);
+  lamp(52.81,47.97,5.34);
+  for(const [x,z] of [[65.86,30.67],[66.56,30.61]]){
+    box(x,.077,z,.52,.041,.56,0xa29e8e);
+    box(x,.097,z,.422,.016,.471,0x706e62);
+  }
+  shrubs(41.59,26.61,2.95,.58,.64,24);
+  shrubs(49.96,27.11,2.82,.24,.52,16);
+  shrubs(54.94,28.49,1.21,.94,.82,21);
+  shrubs(54.86,30.97,.95,.86,.62,17);
+  for(const x of [42.35,44.16,51.27,54.72])tussock(x,27.15,.59);
+  obstacle(41.59,26.64,5.9,1.13,.68);
+  obstacle(50,27.15,5.56,.74,.53);
+  obstacle(54.98,29.7,2.52,4.56,.82);
   seat([11.86,13.51],[15.82,22.01]);seat([16.39,22.32],[19.73,21.08],true);
   bin(11.19,11.55);bollard(23.11,25.15);bollard(23.97,25.22);
   // The verge wraps around the last parking bay, leaving the route

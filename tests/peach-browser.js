@@ -46,6 +46,8 @@ export async function checkPeachStreet(page,checkWalk,checkLocation,openAtlas){
   await checkWalk('Under north doors',peach,[[5,30],[51.63,30],[5,30]]);
   // Walk sideways through both former handrails, then up to the sill.
   await checkWalk('Chadwick cycle apron',peach,[[45.67,26.52],[45.7,34.94],[48.32,34.94],[43.7,34.94],[45.7,34.94],[45.7,35.01]]);
+  await checkWalk('Cutting to Bikiosk via Chatham Street',peach,[[46,24],[58.95,25.8],[60.45,29.1],[60.45,53.15],[60.45,25.8]]);
+  await checkWalk('Chadwick setts and empty permit bay',peach,[[45.7,30],[51.82,30],[51.82,47.4],[51.82,38.42],[61,38.42]]);
   await checkWalk('Maths footway',peach,[[.1,8],[.1,16.1],[-4,16.1],[-4,35.2]]);
   await checkWalk('Maths rear steps',peach,[[-4.27,40],[-4.27,49]],Array(5).fill(16));
   await checkWalk('Theatre footway',peach,[[6.36,11.1],[6.36,28.1]]);

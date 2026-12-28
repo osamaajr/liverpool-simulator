@@ -41,11 +41,25 @@ export function chadwickCycleBay(T,buildings,a,b){
   });
   contact(13.2,.036,.28,6.4,4.42);
   const cycle=bicycle(T,model);
-  for(const [i,x] of [11.34,12.54,14.76].entries())local(x,1.88,1.42,()=>{
-    cycle();
-    obstacle(0,0,1.78,.46,1.06);
-  });
-  local(7,2.58,1.48,()=>{cycle();obstacle(0,0,1.78,.45,1.1)});
+  // Individual Sheffield stands stay attached to the apron when a bike
+  // is taken. Keep the sill and the way out around the last railing free.
+  function stand(x,z,angle,occupied){
+    local(x,z,angle,()=>{
+      local(0,.28,0,()=>{
+        for(const side of [-1,1]){
+          const u=side*.405;
+          box(u,.034,0,.136,.044,.129,iron);
+          rod(u,.04,0,u,.746,0,.031,steel);
+          rod(u,.746,0,side*.33,.824,0,.031,steel);
+        }
+        rod(-.33,.824,0,.33,.824,0,.032,steel);
+        obstacle(0,0,.87,.077,.86);
+      });
+      if(occupied){cycle();obstacle(0,0,1.78,.45,1.1)}
+    });
+  }
+  for(const x of [11.34,12.54,13.65,14.76,15.85])stand(x,1.88,1.42,x!==13.65&&x!==15.85);
+  stand(7,2.58,1.48,true);
   model.finish('Chadwick · north windows and cycle shelter');
   return model.root;
 }

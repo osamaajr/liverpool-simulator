@@ -83,6 +83,16 @@ export function crossingArt(T){
     for(let i=0;i<13;i++)rect(12+random()*134,124+random()*136,15,53,['#f7d789','#cf6a55','#619d9f'][i%3]);
     word('LIVERPOOL',16,313,23,170);
   });
+  art.permit=tile(1264,1132,406,348,(w,h)=>{
+    rect(0,0,w,h,blue);
+    rect(14,14,w-28,55,white);
+    word('UNIVERSITY OF LIVERPOOL',25,43,24,w-50,blue);
+    rect(25,88,122,124,'#245e9d');
+    word('P',49,157,117,88);
+    word('13.2',170,154,96,213);
+    rect(25,237,w-50,3,white);
+    word('Permit holders only',25,288,41,w-50);
+  });
   art.drain=tile(1053,986,170,264,(w,h)=>{
     rect(0,0,w,h,'#363c40');rect(8,8,w-16,h-16,'#191d20');
     for(let i=0;i<12;i++)rect(11,13+i*21,w-22,6,'#5c5957');
