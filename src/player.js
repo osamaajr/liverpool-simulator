@@ -1,3 +1,4 @@
+import {walkStride,runStride} from './gait.js';
 import {bodyLift,bodyTop} from './relief.js';
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
@@ -214,6 +215,17 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   }
 
   const {rig, pose} = avatar;
+  // Feet may straddle a kerb or two stair treads. Sample in the direction
+  // the avatar is facing, leaving collision and camera height at the root.
+  const footing={
+    turn:0,
+    rise(right,forward){
+      if(!st.ground)return 0;
+      const c=Math.cos(st.yaw),s=Math.sin(st.yaw);
+      const rise=heightAt(pos.x+right*c-forward*s,pos.z-right*s-forward*c,pos.y)-pos.y;
+      return Math.abs(rise)<=.22?rise:0;
+    }
+  };
   let dragging = false, travel = 0;
   let jumpQueued = false, active = false;
   let cruiseSpeed=12;
@@ -469,7 +481,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(edge && !inside(edge,pos.x,pos.z)) {pos.x=x0;pos.z=z0;st.atEdge=true}
     const moved = Math.hypot(pos.x - x0, pos.z - z0);
     const phase=st.phase;
-    st.phase = (phase + moved / (st.sprint ? 3.58 : 1.86)) % 1;
+    st.phase = (phase + moved / (st.sprint ? runStride : walkStride)) % 1;
     // A riser often falls between two foot contacts. Remember the largest
     // single change during the stride, discounting the surveyed hillside.
     if(riding||!wasGrounded||!st.ground||!moved)strideRise=0;
@@ -499,7 +511,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       rig.rotation.set(pitch,st.yaw,0,'YXZ');
       rig.position.y=current.point.y-.12*Math.sin(pitch);
     }
-    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6),st.activity??looseBall?.followThrough);
+    footing.turn=dt>0?(st.yaw-yaw0)/(dt*8):0;
+    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint,
+      st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6),st.activity??looseBall?.followThrough,footing);
 
     follow(dt,moved);
   }

@@ -1,3 +1,4 @@
+import {createGait} from './gait.js';
 import {createDriver} from './driver.js';
 // Articulated student in metres. Forward is -Z, the student's right is +X.
 import * as T from 'three';
@@ -233,23 +234,27 @@ export function createAvatar(character='male'){
   });
 
   const drive=createDriver({hips,torso,head,tail,limbs,pack,height});
-  let speed = 0, run = 0, clock = 0, air = 0;
+  const gait=createGait({hips,trousers,torso,head,tail,pack,limbs,stanceWidth,height});
+  let clock=0;
   function pose(dt, phase, effort, sprint, jump=0, activity=null, foot=null) {
     clock += dt;
-    hips.position.z=0;
+    hips.position.x=hips.position.z=0;
+    trousers.rotation.set(0,0,0);
+    pack.position.y=0;
     torso.scale.y=1;
     pack.visible=true;
     for(const {side,thigh,shoe,arm,forearm,glove} of limbs){
       forearm.rotation.set(0,0,0);
       if(glove)glove.visible=false;
       arm.scale.set(depth,1,depth);
-      thigh.position.x=side*stanceWidth;
-      thigh.rotation.z=shoe.rotation.z=0;
+      thigh.position.set(side*stanceWidth,0,0);
+      thigh.rotation.z=0;
+      shoe.rotation.set(0,0,0);
     }
     // A moving action can layer its gesture over the normal foot cycle.
     const gesture=typeof activity==='function';
     if(activity&&!gesture){
-      air=run=speed=0;
+      gait.reset();
       if(activity==='car'&&foot){drive(foot,effort);return}
       if(activity==='bike'){
         // Slide forward clear of the saddle before lowering the right foot.
@@ -318,49 +323,7 @@ export function createAvatar(character='male'){
       }
       return;
     }
-    air = T.MathUtils.damp(air,jump,19,dt);
-    speed = T.MathUtils.damp(speed, effort, 17, dt);
-    run = T.MathUtils.damp(run, sprint ? 1 : 0, 10, dt);
-    const twist = speed*Math.cos(phase*2*Math.PI);
-    const bounce = Math.sin(phase*2*Math.PI)**2;
-    // A shallower ankle arc and less vertical travel soften walking contacts.
-    const rise = speed*(-.068 + (.049+.070*run)*bounce);
-    hips.position.y = .95 + rise - .075 * air;
-    torso.rotation.set(-.026-.11*air-speed*(.045+run*.17), -.12*twist, .025*twist);
-    torso.scale.y = 1 + .003*Math.sin(clock*3.2);
-    head.rotation.set(-.74*torso.rotation.x, .09*twist, -.016*twist);
-    if(tail){
-      const swing=.12*twist+.022*Math.sin(clock*2.2);
-      const lift=.1*air+speed*(.09+.13*run+.14*bounce);
-      tail.rotation.z=T.MathUtils.damp(tail.rotation.z,swing,14,dt);
-      tail.rotation.x=T.MathUtils.damp(tail.rotation.x,-lift,16,dt);
-    }
-    for (const {side,arm,forearm,thigh,calf,shoe} of limbs) {
-      // The stance foot travels rearward at walking speed. Recover on a
-      // higher curve, solving both leg segments for the target ankle.
-      const p = (phase + (side < 0 ? .5 : 0)) % 1;
-      const stance = .5 - .215*run, stride = (.93+.86*run)*stance;
-      const t = Math.max(0,(p-stance)/(1-stance));
-      const reach = speed*stride*(t>0 ? -Math.cos(Math.PI*t) : 1-2*p/stance);
-      const lift = speed*(.082+.363*run)*Math.sin(Math.PI*t)**2;
-      const drop = .858+rise-lift;
-      const bend = Math.acos(Math.min(1,Math.hypot(drop,reach)/.87));
-      thigh.rotation.x = Math.atan2(reach,drop)+bend;
-      calf.rotation.x = -2*bend;
-      shoe.rotation.x = -(thigh.rotation.x + calf.rotation.x) - lift * .95 - .066*(1-run)*speed*Math.sin(2*Math.PI*t);
-      arm.rotation.set(-.12-side*twist*(.43+.32*run)-.13*speed*run,0,side*(.11+.04*speed));
-      forearm.rotation.x = .23+speed*(.18+.78*run)-side*twist*.13;
-      // One knee leads the leap while the opposite arm drives forward.
-      if(air>.001){
-        const mix = T.MathUtils.lerp;
-        thigh.rotation.x=mix(thigh.rotation.x,side>0 ? 1.13 : .21,air);
-        calf.rotation.x=mix(calf.rotation.x,side>0 ? -1.33 : -.99,air);
-        shoe.rotation.x=mix(shoe.rotation.x,.08,air);
-        arm.rotation.x=mix(arm.rotation.x,-.17-side*.87,air);
-        arm.rotation.z+=side*.42*air;
-        forearm.rotation.x=mix(forearm.rotation.x,.92,air);
-      }
-    }
+    gait.pose(dt,phase,effort,sprint,jump,gesture,foot,clock);
     if(gesture)activity({hips,torso,head,limbs,height,pack,tail});
   }
   pose(0,0,0,false);
