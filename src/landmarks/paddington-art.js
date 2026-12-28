@@ -98,8 +98,21 @@ export function villageArt(T){
     a.fillStyle=ivory;a.beginPath();a.moveTo(10,103);a.lineTo(134,14);a.lineTo(100,86);a.quadraticCurveTo(212,86,212,197);
     a.lineTo(212,425);a.lineTo(162,425);a.lineTo(162,213);a.quadraticCurveTo(162,126,100,126);a.lineTo(138,191);a.fill();
   });
-  art.stacked=tile(490,1032,260,454,()=>{
-    ['NO','VO','TE','L'].forEach((s,i)=>word(s,120,69+105*i,106,215,ivory,undefined,'center'));
+  // The actual west-end sign has three left-aligned lines, as does
+  // the smaller white hotel directory beside the glass entrance.
+  function novotel(x,y,size,col){
+    ['NO','VO','TEL'].forEach((row,i)=>{
+      for(let j=0;j<row.length;j++)word(row[j],x+j*size*.81,y+i*size*.91,size,size*.76,col,'@px Arial');
+    });
+  }
+  art.stacked=tile(490,1032,260,291,()=>novotel(5,51,105,ivory));
+  art.directory=tile(490,1326,143,160,()=>{
+    a.scale(1,.5);
+    rect(0,0,143,320,ivory);
+    novotel(6,19,31,navy);
+    word('Liverpool',8,118,12,121,navy);
+    word('Paddington Village',8,132,12,122,navy);
+    word('Welcome',8,149,10,119,navy,'@px Arial');
   });
   art.hoard=tile(915,1024,1130,288,()=>{
     rect(0,0,1130,288,'#17242a');
@@ -152,17 +165,18 @@ export function parkingScreen(T){
 }
 
 export function spineSkin(T){
-  const {canvas,texture}=surfaces(T),g=canvas(1536,1536),r=rng(5025);
+  const {canvas,texture}=surfaces(T),g=canvas(1536,1856),r=rng(5025);
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   const gradient=g.createLinearGradient(0,0,0,1536);
-  gradient.addColorStop(0,'#82aec8');gradient.addColorStop(.7,'#395f72');gradient.addColorStop(1,'#203e42');
+  gradient.addColorStop(0,'#49677e');gradient.addColorStop(.7,'#32566a');gradient.addColorStop(1,'#203e47');
   // Clip each Voronoi cell to the perpendicular bisectors of its neighbours.
   // The glass frit has rounded corners and different opacity on the two faces.
   rect(0,0,1536,1536,gradient);
   for(let x=0;x<1536;x+=51.2){
     for(let y=0;y<1536;y+=128){
       rect(x,y,51.2,128,r()>.45?'#fff1':'#1112');
-      rect(x,y,51.2,15,'#14344550');rect(x,y,51.2,2,'#203945');
+      rect(x,y,51.2,17,'#122b38a0');rect(x,y,51.2,2,'#203945');
+      if(r()>.67)rect(x+1,y+17,49,16+r()*51,'#a1b5c13a');
       if(r()>.6)rect(x+8,y+25,26,2,'#fbedc288');
     }
     rect(x,0,2,1536,'#21373f');
@@ -193,12 +207,37 @@ export function spineSkin(T){
       g.quadraticCurveTo(x,y,.85*x+.15*c,.85*y+.15*d);
     }
     g.closePath();g.lineJoin='round';
-    for(const [w,c] of [[25,'#c7dfea31'],[17,'#e5f4ff89'],[10,'#f6fdfff2']]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+    for(const [w,c] of [[28,'#c7dfea23'],[18,'#e5f4ff5b'],[10,'#eaf4f8c9']]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}
   }
 
   // The black aluminium mullions run in front of the printed frit.
   for(let i=0;i<=30;i++)rect(i*51.2-1,0,2.5,1536,'#1d2a32');
   for(let i=0;i<=12;i++)rect(0,i*128-1,1536,3.2,'#1d2a32');
+  // The two-storey public base is clear glazing, without the white frit.
+  // Reserve a continuous strip below the office glass in the same atlas.
+  const lobby=g.createLinearGradient(0,1536,0,1856);
+  lobby.addColorStop(0,'#223840');lobby.addColorStop(.3,'#69868a');
+  lobby.addColorStop(.48,'#29434a');lobby.addColorStop(.78,'#788e90');lobby.addColorStop(1,'#344546');
+  rect(0,1536,1536,320,lobby);
+  for(let i=0;i<30;i++){
+    const x=i*51.2;
+    rect(x,1536,51.2,320,r()>.5?'#06162220':'#adced41c');
+    for(const y of [1547,1711]){
+      rect(x,y,51.2,18,'#13212784');
+      if(i%3!==0)rect(x+8,y+12,31,2,'#ffe4a7ad');
+      if(i%5===1)rect(x+13,y+18,15,126,'#c2b8a07c');
+    }
+    if(i%6<3){
+      rect(x+4,1811,44,39,'#353e3c');
+      for(let j=0;j<54;j++){
+        g.fillStyle=['#416447','#4b7250','#7a9558','#223f33'][j%4];
+        g.beginPath();g.ellipse(x+25+r()*39-19,1768+r()*47,4,10,r()*3,0,Math.PI*2);g.fill();
+      }
+    }else{
+      rect(x,1799,51.2,7,'#a78662');rect(x+5,1806,5,39,'#3d3f3e');
+    }
+  }
+  rect(0,1687,1536,17,'#243239');
   const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
   mat.userData.uv=true;return reflectPanes(mat,[],.2,2.3);
 }

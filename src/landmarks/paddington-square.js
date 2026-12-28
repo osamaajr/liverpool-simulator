@@ -1,6 +1,6 @@
 import {rng} from '../geom.js';
 import {line} from './exterior.js';
-import {groveX,plazaSteps} from './paddington-plan.js';
+import {groveX,plazaSteps,collegeFlight,collegeApron} from './paddington-plan.js';
 
 const pi=Math.PI,world=line([0,0],[1,0]);
 const black=0x20272c,steel=0x70787a,galv=0xb1b8b5,silver=0xc2c1b9,cream=0xe8e3cf,ochre=0xd79935;
@@ -213,10 +213,9 @@ export function villageDetails(T,m,mat,surfaces){
   bed([466.57,46.82],[474.14,50.01],1.84,.25);
   bed([483.97,54.18],[489.91,56.72],1.98,.32);
   bed([495.86,61.6],[506.11,65.62],1.44,.27);
-  bed([450.31,52],[477.27,63.52],.72,.24);
   bed([377.14,-76.79],[382.67,-81.85],2.44,.38);
   bed([384.51,-83.33],[393.38,-84.68],2.63,.52);
-  bed([389.63,-49.42],[387.36,-45.68],1.69,.311);
+  bed([391.78,-56.4],[390.77,-48.2],1.55,.311);
   bed([394.84,-47.03],[403.82,-45.48],1.98,.467);
   bed([433.39,117.97],[438.4,114.87],1.646,.3);
   // Open grilles around the smaller trees leave the pedestrian line clear.
@@ -245,7 +244,8 @@ export function villageDetails(T,m,mat,surfaces){
   fence([439.81,-77.68],[436.11,-52.71],1.127);
   // The forecourt steps beside the service access are short flights with
   // a flush route to either side, outside the main line to Kaplan.
-  for(const [x,z,a,w,n] of plazaSteps){
+  for(const flight of plazaSteps){
+    const [x,z,a,w,n]=flight;
     local(x,z,a,()=>{
       for(let j=0;j<n;j++){
         const h=.153*(n-j);
@@ -253,7 +253,26 @@ export function villageDetails(T,m,mat,surfaces){
         box(0,h,-.637+j*.331,w,.012,.044,0xe4ddca);
       }
       box(0,n*.0765,-1.492,w,n*.153,1.09,0xaaa79c);
-      obstacle(0,-2.016,w,.08,n*.153);
+      if(flight===collegeFlight){
+        const top=.153*n;
+        local(0,0,-pi/2,()=>{
+          m.profile([[-collegeApron,0],[-2.036,0],[-2.036,top]],-w/2,w,0xaaa79c);
+        });
+        for(const s of [-1,1]){
+          const u=s*(w/2-.068);
+          rod(u,top+.974,-.9,u,top+.974,-2.036,.041,steel);
+          rod(u,top+.974,-2.036,u,.974,-collegeApron,.041,steel);
+          for(let j=0;j<7;j++){
+            const d=-2.036-(collegeApron-2.036)*j/6;
+            rod(u,top*(1-j/6),d,u,top*(1-j/6)+.974,d,.031,steel);
+          }
+          obstacle(u,-(collegeApron+2.036)/2,.092,collegeApron-2.036,top+1);
+          for(let i=1;i<=12;i++){
+            const t=i/13;
+            rod(u,.03,-.9+t*n*.331,u,top*(1-t)+.95,-.9+t*n*.331,.015,steel);
+          }
+        }
+      }else obstacle(0,-2.016,w,.08,n*.153);
       for(const side of [-1,1]){
         const u=side*(w/2-.068);
         obstacle(u,-1.52+n*.1655,.09,1.81+n*.331,1.2+n*.153);

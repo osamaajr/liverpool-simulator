@@ -24,15 +24,29 @@ export function collegeApproach(T,m,p){
     for(let j=0;j<20;j++)box(u,.065,.328+j*.082,4.31,.012,.022,metal);
   }
   // Three smooth pebble seats in a group at the teaching block end.
-  for(const [u,d,a,w,h,r] of [[1.39,5.6,.34,.658,.49,.438],[3.53,5.78,-.51,.764,.53,.484],
-    [2.74,7.469,1.15,.617,.485,.552],[23.98,5.91,.12,.821,.496,.481]]){
+  for(const [u,d,a,w,h,r] of [[5.12,5.84,.34,.792,.455,.516],[7.89,5.17,-.51,.921,.467,.528],
+    [6.57,7.469,1.15,.671,.456,.552]]){
     local(u,d,a,()=>{
-      solid(pebble,0,.048,0,w,h,r,0x86878c);
+      solid(pebble,0,.048,0,w,h,r,0x525862);
       contact(0,.055,-r,w*1.927,r*2.073);
       sit(0,h+.047,0,w*.94);
       obstacle(0,0,w*1.73,r*1.64,h+.055);
     });
   }
+  // Blue entrance totem between the canopy supports, and the inset
+  // garden beside the brick stair drum in the architect's forecourt view.
+  box(15.97,.951,5.07,.416,1.836,.23,0x15275a);
+  m.label('Kaplan',15.97,1.62,5.196,.343,.106);
+  obstacle(15.97,5.07,.415,.236,1.875);
+  box(1.28,.039,6.48,3.19,.044,1.43,soil);
+  for(let i=0;i<18;i++){
+    solid(bush,.06+(i%6)*.49,.142+rand()*.18,6.05+Math.floor(i/6)*.419,
+      .238+rand()*.11,.198+rand()*.122,.268,green[i%5],shrub);
+  }
+  post(.29,2.38,7.65,.065,4.76,rail);
+  post(.29,4.74,7.65,.343,.143,rail);
+  post(.29,4.648,7.65,.301,.044,0xfff6cf);
+  obstacle(.29,7.65,.139,.139,4.82);
   // Short hoops and a bicycle at the west return of the sheltered pavement.
   const wheel=new T.TorusGeometry(.325,.021,5,20);
   local(26.53,4.64,Math.PI*.494,()=>{
@@ -67,20 +81,37 @@ export function collegeApproach(T,m,p){
     for(const x of [-.476,.476])post(x,1.708,0,.128,.086,rail);
     obstacle(0,0,2.53,2.53,1.71);
   });
-  // Raised planters in the deeper recesses beside the college. The low
-  // planting follows the frontage, leaving the neighbouring passage clear.
+  // Four narrow upright trees in a continuous low bed within the
+  // recessed teaching wing. Keep the path and stair toe unobstructed.
   const f=line(p[38],p[37]);
   orient(f);
-  for(const u of [3.17,10.17,17.21,23.12]){
-    const w=u>20?4.29:5.73;
-    box(u,.318,1.51,w,.564,1.38,0x77716a);
-    box(u,.629,1.51,w+.04,.106,1.418,stone);
-    box(u,.684,1.51,w-.326,.045,1.084,soil);
-    obstacle(u,1.51,w,1.41,.699);
-    for(let z=-1;z<2;z++)for(let x=.29;x<w-.24;x+=.49){
-      solid(bush,u-w/2+x,.766+rand()*.143,1.51+z*.316,
-        .266+rand()*.22,.225+rand()*.211,.269,green[Math.floor(rand()*5)],shrub);
+  const start=3.54,end=f.len-.46,w=end-start;
+  box(start+w/2,.149,.61,w,.207,1.35,stone);
+  box(start+w/2,.255,.61,w-.19,.031,1.12,soil);
+  obstacle(start+w/2,.61,w,1.33,.269);
+  for(let j=0;j<3;j++)for(let x=start+.27;x<end-.17;x+=.549){
+    solid(bush,x,.452+rand()*.14,.212+j*.399,.319+rand()*.128,.243+rand()*.16,.279,
+      green[Math.floor(rand()*5)],shrub);
+  }
+  for(let i=0;i<4;i++){
+    const x=4.02+i*6.227;
+    post(x,2.23,.617,.099,4.19,0x695443);
+    for(let k=0;k<4;k++){
+      const y=2.29+k*.958,dx=.286*Math.sin(k*2.4),dz=.26*Math.cos(k*2.4);
+      rod(x,y-1.27,.617,x+dx,y,.617+dz,.046,0x635744);
+      solid(bush,x+dx,y+.42,.617+dz,.54+.22*rand(),1.441,.62,green[(i+k)%5],shrub);
     }
+  }
+  // Slab bands run along the path, under the banks of silver lamps.
+  for(const v of [1.64,5.74]){
+    box(f.len*.5+1.8,.036,v,f.len-3.6,.013,.38,0xa9a5a0);
+    for(let j=4;j<26;j++)box(j,.045,v,.012,.007,.39,0x777370);
+  }
+  for(const u of [4.67,16.9]){
+    post(u,2.827,1.85,.081,5.654,metal);
+    post(u,5.731,1.85,.437,.13,metal);
+    post(u,5.657,1.85,.359,.051,0xfff8de);
+    obstacle(u,1.85,.17,.17,5.83);
   }
   // Mixed shrubs around the service enclosure. The open lawn is left
   // between the two lines of trees and the tip at Brownlow Hill.

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {inside,toPts} from '../src/geom.js';
-import {paddingtonPlan,villageIds,collegeId,hotelId,heights,garage,smith,plazaSteps,
+import {paddingtonPlan,villageIds,collegeId,hotelId,heights,garage,smith,plazaSteps,collegeFlight,collegeApron,
   villageFloor,onNmrLawn,collegePlan,hotelPlan,villageTrees} from '../src/landmarks/paddington-plan.js';
 
 const source=JSON.parse(readFileSync('data/liverpool.json','utf8'));
@@ -36,7 +36,7 @@ test('Kaplan’s glazed corner and the Novotel overhang allow walking underneath
   assert.ok(inside(hotel.rings.map(toPts),...axis.xy(8,8)));
 });
 
-test('all three plaza staircases match the treads and end at pavement level',()=>{
+test('plaza staircases match the treads and end at pavement level',()=>{
   for(const [x,z,a,w,n] of plazaSteps){
     const height=(v,u=0)=>villageFloor(x+Math.sin(a)*v+Math.cos(a)*u,z+Math.cos(a)*v-Math.sin(a)*u);
     assert.equal(height(-1.3),.153*n);
@@ -54,4 +54,14 @@ test('all three plaza staircases match the treads and end at pavement level',()=
 test('The Grove Street diagonal walk stays clear of automatic tree placement',()=>{
   assert.ok(onNmrLawn(341.76,-3.93));
   assert.ok(!onNmrLawn(357.45,-95.88));
+});
+
+test('the Kaplan landing descends to the eastern path and leaves a level bypass',()=>{
+  const [x,z,a,w,n]=collegeFlight;
+  const at=(d,u=0)=>villageFloor(x+Math.cos(a)*u-Math.sin(a)*d,z-Math.sin(a)*u-Math.cos(a)*d)??0;
+  for(let i=0;i<=20;i++){
+    const d=2.04+(collegeApron-2.04)*i/20;
+    assert.ok(Math.abs(at(d)-.153*n*(1-i/20))<1e-8);
+    assert.equal(at(d,-w/2-.5),0);
+  }
 });

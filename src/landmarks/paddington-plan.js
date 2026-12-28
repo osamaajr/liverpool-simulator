@@ -86,13 +86,22 @@ export const villageTrees=[
   [512,122,0,1.31,1.42],[518,128,0,1.22,1.51],[507,113,2,1.24,1.27],
 ];
 
-export const plazaSteps=[[441.13,9.05,-1.219,8.84,6],[453.84,46.2,-.402,8.76,3],[486.52,59.71,-.403,6.51,3]];
+// Flight alongside the college piers. The broad landing falls away to
+// the service pavement on the east, with a level bypass to the north.
+export const collegeFlight=[477.74,56.19,-1.9742,5.75,7];
+export const collegeApron=10.74;
+export const plazaSteps=[[441.13,9.05,-1.219,8.84,6],collegeFlight];
 export function villageFloor(x,z,heightAt){
   if(x<435||x>493||z<2||z>65)return;
-  for(const [X,Z,a,w,n] of plazaSteps){
+  for(const flight of plazaSteps){
+    const [X,Z,a,w,n]=flight;
     const dx=x-X,dz=z-Z,c=Math.cos(a),s=Math.sin(a);
     const u=c*dx-s*dz,v=s*dx+c*dz;
-    if(Math.abs(u)>w/2||v< -2.04||v>n*.331-.9455)continue;
+    if(Math.abs(u)>w/2||v>n*.331-.9455)continue;
+    if(v< -2.04){
+      if(flight!==collegeFlight||v< -collegeApron)continue;
+      return (heightAt?.(x,z)??0)+.153*n*(collegeApron+v)/(collegeApron-2.04);
+    }
     // The mesh follows the local slope. Each riser starts at the paved grade.
     return (heightAt?.(x,z)??0)+.153*(n-Math.max(0,Math.floor((v+.9455)/.331)));
   }
