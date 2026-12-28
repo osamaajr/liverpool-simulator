@@ -59,7 +59,7 @@ function waitingBay(T,m,mat){
 
 // Low ashlar piers and cross-braced screens follow the basement lightwell.
 // Keep the west steps clear and bend the railing around the bow window.
-function bankRails(m){
+function basementRails(m){
   const {box,orient,rod,post,obstacle,face}=m;
   const pts=[[-82.54,315.54],[-84.14,315.42],[-84.23,318.41],[-83.7,321.98],
     [-82.79,324.59],[-80.54,326.92],[-77.46,328.33],[-75.42,330.85],[-71.26,331.24],
@@ -88,7 +88,7 @@ function bankRails(m){
 export function mountFront(T,m,mat,flags){
   const {box,orient,rod,post,local,solid,slab,obstacle}=m;
   const wheel=bicycle(T,m),random=rng(128);
-  // Fill the triangular forecourt right up to the bank and the return
+  // Fill the triangular forecourt right up to No. 126 and the return
   // wall, with a different paving bond inside its brick edge.
   const apron=[[-65.21,286.09],[-59.12,279.45],[-56.29,279.77],[-56.15,295.1],[-71.47,294.4]];
   m.matrix.identity();
@@ -114,7 +114,7 @@ export function mountFront(T,m,mat,flags){
     for(let i=0;i<9;i++){
       const a=i*2.4,b=r*(.27+.481*random());
       solid(leaf,x+b*Math.cos(a),.465+random()*.15,z+b*Math.sin(a),r*.542,.23+random()*.149,r*.499,
-        [0x596833,0x647039,0x879447,0x445533][Math.floor(random()*4)]);
+        [0xadc180,0xcadb96,0xb3c790,0x97b274][Math.floor(random()*4)],mat.shrub);
     }
   }
   orient(rail128);
@@ -131,7 +131,7 @@ export function mountFront(T,m,mat,flags){
       wheel();obstacle(0,0,1.742,.298,1.09);
     });
   });
-  bankRails(m);
+  basementRails(m);
   m.finish('Mount Pleasant · entrance garden, bicycles and basement railings',175);
 }
 

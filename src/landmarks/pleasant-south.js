@@ -3,8 +3,8 @@ import {mulberryCourt} from './mulberry-court.js';
 import {pleasantSite} from './pleasant-site.js';
 import {exterior} from './exterior.js';
 import {surface} from '../garden.js';
-import {surfaces} from './surfaces.js';
-import {mountPleasantBank} from './mount126-house.js';
+import {campusArt} from './campus-art.js';
+import {mountPleasantHouse} from './mount126-house.js';
 
 // OSM building parts within w1509755888. The lower north annex and
 // rounded corner must not inherit the tall Mount Pleasant parapet.
@@ -35,12 +35,11 @@ const parts={
   1509755891:[-76.62,326.05,-77.85,326.15,-79.04,325.86,-80.09,325.23,-80.89,324.3,
     -81.37,323.17,-81.48,321.97,-81.2,320.78,-80.57,319.72],
 };
-const pi=Math.PI;
 
 export function pleasantSouth(T,buildings,data){
-  const mat=surfaces(T),ctx=mat.canvas(1024,256);
-  const names=['126 Mount Pleasant','128 Mount Pleasant','UNIVERSITY OF LIVERPOOL','Oxford Street','Mount Pleasant',
-    'LIVERPOOL SAVINGS BANK','126','MOUNT PLEASANT'];
+  const mat=campusArt(T),ctx=mat.canvas(1024,256);
+  const names=['126 Mount Pleasant','128 Mount Pleasant','','Oxford Street','Mount Pleasant',
+    '','126','MOUNT PLEASANT'];
   ctx.fillStyle='#fff';ctx.font='bold 44px Arial';ctx.textBaseline='middle';ctx.textAlign='center';
   names.forEach((s,i)=>ctx.fillText(s,256+i%2*512,32+Math.floor(i/2)*64,484));
   const decals=new T.MeshLambertMaterial({map:mat.texture(ctx),vertexColors:true,alphaTest:.45});
@@ -51,13 +50,13 @@ export function pleasantSouth(T,buildings,data){
   flags.vertexColors=flags.userData.uv=true;
   function pave(points,y=.039){
     const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));
-    solid(new T.ShapeGeometry(shape).rotateX(-pi/2),0,y,0,1,1,1,0xedeae3,flags);
+    solid(new T.ShapeGeometry(shape).rotateX(-Math.PI/2),0,y,0,1,1,1,0xedeae3,flags);
   }
-  pave([[-56.26,274.32],[-66.51,286.98],[-85.61,308.17],[-89.61,319.3],[-91.47,332.5],
-    [-63,335.24],[-53,336.16],[9,342.03],[9,326],[-47,324],[-76,322],[-76,303],[-52,289]]);
+  pave([[-49.45,267.84],[-54.69,274.21],[-61.19,282.87],[-66.51,286.98],[-85.61,308.17],[-89.61,319.3],[-91.47,332.5],
+    [-63,335.24],[-53,336.16],[9,342.03],[9,326],[-47,324],[-76,322],[-76,303],[-52,289],[-48.48,271.22]]);
   pave([[-103.41,301.44],[-102.72,311.4],[-103.91,328.86],[-152.19,324.97],
     [-143.67,300.97],[-134.84,307.21],[-116.25,300.81]],.035);
-  mountPleasantBank(T,m,mat,parts);
+  mountPleasantHouse(T,m,mat,parts);
   finish('Mount Pleasant · 126 and 128');
   mulberryCourt(T,buildings,data,root,parts);
   pleasantSite(T,m,mat);

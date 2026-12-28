@@ -19,6 +19,7 @@ import {derbyName} from './landmarks/west-derby-plan.js';
 import {dentalName} from './landmarks/dental-plan.js';
 import {mulberryName,hallHeight,lawnStop} from './landmarks/mulberry-plan.js';
 import {pleasantDrives} from './landmarks/pleasant-drives.js';
+import {pavingMaterial} from './paving-stone.js';
 import {pleasantFurniture,stopsAlongHill} from './landmarks/pleasant-furniture.js';
 import {lifeVolumes,roof,crownPaving} from './landmarks/life-plan.js';
 import {londonPlan,londonName} from './landmarks/london-plan.js';
@@ -489,6 +490,16 @@ export function streets(buildings,data){
   const {position:roadPos,uv:roadUV}=carriageway.attributes;
   for(let i=0;i<roadPos.count;i++)roadUV.setXY(i,roadPos.getX(i)*.22,-roadPos.getZ(i)*.22);
   road.push(carriageway);
+  // The block-paved bend at 126 follows the same curve as the paint.
+  const setts=ribbon(248.45,oxford-4.16,0,8.17,.038);
+  const {position:stones,uv:joints}=setts.attributes;
+  for(let i=0;i<stones.count;i++)joints.setXY(i,stones.getX(i),-stones.getZ(i));
+  const granite=pavingMaterial('blocks');
+  granite.color.setHex(0x878995);
+  const bend=new T.Mesh(setts,granite);
+  bend.name='Mount Pleasant · stone setts';
+  group.add(bend);
+  for(const d of [248.45,263.22,oxford-4.34])strip(d,d+.18,0,8.17,.043,0x98999d);
   for(let k=start+21;k<oxford-7;k+=6)strip(k-1,k+1,0,.105,.049,cream);
   for(const side of [-1,1]){
     // Pave both footways as one continuous ribbon through each bend.
@@ -530,8 +541,7 @@ export function streets(buildings,data){
   for(let i=0;i<11;i++)strip(2.156+1.65*i,3.126+1.65*i,-1.54,.112,.044,yellow);
   for(const x of [1.94,20.186])strip(x-.055,x+.055,-2.738,2.421,.044,yellow);
   const {art,decals}=pleasantArt(T);
-  function busLettering(d,side){
-    const mark=ribbon(d-2.49,d+2.49,side*2.635,1.587,.054);
+  function busLettering(d,side,mark=ribbon(d-2.49,d+2.49,side*2.635,1.587,.054)){
     const {uv}=mark.attributes,[u,v,uw,vh]=art.stop;
     const rgb=new Float32Array(uv.count*3),inkColor=new T.Color(yellow);
     for(let j=0;j<uv.count;j++){
@@ -557,6 +567,14 @@ export function streets(buildings,data){
     for(const x of [a,b])strip(x-.055,x+.055,2.74,2.42,.052,yellow);
     busLettering(d+2.85,1);
   }
+  // Eastbound stop on Oxford Street by the arcade.
+  orient(-33.42,342.87,-Math.atan2(22.9,242.7));
+  line(0,-2.66,17.8,2.47,0x815044,.041);
+  line(0,-3.86,17.8,.138,yellow,.053);
+  for(let k=-8.15;k<8.42;k+=1.62)line(k,-1.49,.98,.11,yellow,.053);
+  for(const x of [-8.84,8.84])line(x,-2.68,.116,2.46,yellow,.053);
+  busLettering(0,-1,new T.PlaneGeometry(4.98,1.587).rotateX(-Math.PI/2)
+    .translate(0,.056,-2.637).applyMatrix4(face));
   group.add(pleasantFurniture(T,buildings));
   orient(47.31,70.93,1.487);
   for(const z of [-1.12,-.49]){

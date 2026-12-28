@@ -25,6 +25,7 @@ export function courtGarden(T,m,mat,ground){
   patch(northHall,[[32.21,1.15],[43.71,1.15],[43.55,14],[30.51,14]],0xd8cbb4);
   patch(northHall,[[34.34,1.44],[37.02,1.44],[37.02,-8.86],[35.05,-10.34]],0xd9d4c5);
   patch(northHall,[[-10.4,-2.42],[2.64,-2.42],[2.64,14.94],[-3.04,14.94],[-3.04,3.58],[-11.27,3.58]],0xd3cabb);
+  patch(northHall,[[-5,-.61],[-2.6,-1.99],[34.7,-1.99],[34.7,-.49]],0xada897,mat.flags,.063);
   patch(eastHall,[[32,-8],[36.9,-8],[36.9,12.38],[32,15.43]],0xd8cebc);
   // The radius of the lawn is visible even through the gap in the wings.
   for(let j=0;j<garden.length;j++){

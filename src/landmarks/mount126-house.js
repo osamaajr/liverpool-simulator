@@ -4,10 +4,10 @@ import {toPts} from '../geom.js';
 const stone=0xd4c1a6,cap=0xe5d4b8,base=0xada492,clay=0xc16950,red=0x895047;
 const iron=0x302e2d,ivory=0xeeeae0,slate=0x52565c,pi=Math.PI;
 
-// The west portico belongs to the former bank. Its two spreads of four
+// The west portico belongs to the former City Analyst’s Laboratories. Its two spreads of four
 // arches turn separately towards the north entrance and Oxford Street.
 // Coordinates follow the numbered OSM building parts at the bend.
-export function mountPleasantBank(T,m,mat,parts){
+export function mountPleasantHouse(T,m,mat,parts){
   const {matrix,box,profile,piece,orient,local,post,solid,glass,face,overhang,obstacle,slab}=m;
   const half=new T.CircleGeometry(1,18,0,pi);
   const letter=(slot,x,y,z,w,h,c=ivory)=>{
@@ -103,10 +103,12 @@ export function mountPleasantBank(T,m,mat,parts){
     box(x,4.94,.441,11.72,.348,.947,cap);
     box(x,8.943,.394,11.68,.289,1.081,stone);
     box(x,16.734,.382,11.689,.812,1.067,stone);
-    letter(5,x,16.715,.934,8.56,.407,0x746456);
+    // Fine inset border on the stone frieze above the columns.
+    for(const y of [16.48,16.975])box(x,y,.922,10.72,.049,.044,base);
+    for(const side of [-1,1])box(x+side*5.34,16.727,.922,.049,.493,.044,base);
     box(x,17.171,.34,11.953,.19,1.39,cap);
   }
-  function bank(w,i){
+  function laboratories(w,i){
     const front=i===7,side=i===3||i===8,x=w/2;
     const n=front?3:w<4?1:4,d=w/n;
     box(x,2.411,.118,w+.023,4.822,.245,stone);
@@ -204,7 +206,7 @@ export function mountPleasantBank(T,m,mat,parts){
     box(w/2,16.152,.091,w+.109,.266,.324,iron);
   }
 
-  // The part outline is shared by the old bank and the later, higher
+  // The part outline is shared by No. 126 and the later, higher
   // density wing. Separate roof planes leave the lightwell open to sky.
   const outer=toPts(parts[42731751]),well=[[-69.43,301.16],[-59.54,302.01],[-59.96,307.43],
     [-57.69,307.62],[-58.58,317.95],[-61.76,317.67],[-62.1,321.33],[-70.91,320.57],
@@ -226,7 +228,7 @@ export function mountPleasantBank(T,m,mat,parts){
         const n=Math.floor(w/2.24);
         for(let k=0;k<n;k++)for(let j=0;j<3;j++)
           casement((k+.5)*w/n,6.784+3.648*j,1.163,1.838,.098,iron,k+j);
-      }else if([3,4,6,7,8,9].includes(i))bank(w,i);
+      }else if([3,4,6,7,8,9].includes(i))laboratories(w,i);
       else if(i===5){
         for(const y of [10.956,14.554])for(const x of [w*.25,w*.75])casement(x,y,1.776,1.932);
         box(w/2,16.64,.164,w,.644,.355,stone);
@@ -252,15 +254,12 @@ export function mountPleasantBank(T,m,mat,parts){
     }
   });
   // Front roof slope over the wider return at 128.
-  orient(line(outer[13],outer[12]));
-  profile([[0,16.815],[1.315,18.929],[5.7,19.39],[10.3,18.929],[11.508,16.815]],-10.83,10.795,slate);
-  local(11.509,0,pi/2,()=>{
-    for(let i=0;i<4;i++){
-      const x=1.517+i*2.63;
-      box(x,17.434,-.399,1.368,1.656,1.254,slate);
-      box(x,18.314,-.391,1.577,.156,1.432,iron);
-      casement(x,17.456,1.027,1.319,.212,iron,i,false);
-    }
+  orient(line(outer[13],outer[14]));
+  profile([[0,16.815],[1.315,18.929],[5.7,19.39],[10.3,18.929],[11.508,16.815]],0,11.32,slate);
+  for(let i=0;i<4;i++)local(.25,1.36+i*2.86,-pi/2,()=>{
+    box(0,17.601,-.459,1.368,1.656,1.254,slate);
+    box(0,18.481,-.451,1.577,.156,1.432,iron);
+    casement(0,17.623,1.027,1.319,.212,iron,i,false);
   });
   // Low plant and hatches on the flat membrane. Locations are estimated.
   matrix.identity();
@@ -289,8 +288,12 @@ export function mountPleasantBank(T,m,mat,parts){
     for(const a of [-.782,0,.782])local(0,0,a,()=>local(0,r-.204,0,()=>{
       arch(0,1.614);casement(0,6.552,1.587,2.047,.235,ivory,1);
     }));
-    box(0,4.621,r+.169,2.048,.523,.068,0x163454);
-    letter(2,0,4.633,r+.227,1.877,.371);
+    for(let k=2;k<10;k++){
+      const y=.333+k*.448;
+      m.arc(0,0,r+.012,1.251,y,y+.018,.091,0x988a78);
+    }
+    m.arc(0,0,r+.177,.348,4.23,5.014,.295,0xf2efe4);
+    m.arc(0,0,r+.189,.338,4.27,4.97,.018,0xffffff,mat.decals,mat.art.brand);
   });
 
   const annex=toPts(parts[1509755889]);

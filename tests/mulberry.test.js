@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 import {inside,toPts} from '../src/geom.js';
 import {openPassages,streetName} from '../src/streets.js';
 import {sportsTrees} from '../src/landmarks/sports-ground.js';
-import {lotCars,laneCars,aisle,mulberryTrees,mulberryStops,garden,hallHeight} from '../src/landmarks/mulberry-plan.js';
+import {streetPoint} from '../src/landmarks/pleasant-road.js';
+import {lotCars,laneCars,aisle,mulberryTrees,mulberryStops,garden,hallHeight,flowerbed,
+  oxfordFront,kerbTrees,frontBeds,lawnStop,shelters} from '../src/landmarks/mulberry-plan.js';
 
 const plan=openPassages(JSON.parse(readFileSync('data/liverpool.json')));
 const cars=[...lotCars.get(42729334),...lotCars.get(24729848),...laneCars];
@@ -46,4 +48,31 @@ test('No two parked bodies overlap in the opposing or angled rows',()=>{
       assert.equal(others.length,0,`Vehicle ${j} overlaps ${JSON.stringify(others)}`);
     }
   }
+});
+
+test('The two entrance courts and the Student Homes arcade have distinct arrivals',()=>{
+  for(const [title,label] of [
+    ['128 Mount Pleasant','128 Mount Pleasant'],
+    ['126 Mount Pleasant · Entrance','126 Mount Pleasant'],
+    ['Liverpool Student Homes','Liverpool Student Homes'],
+    ['Mulberry Court · Oxford Street stop','Mulberry Court · Oxford Street']
+  ]){
+    const [,x,z]=mulberryStops.find(([name])=>name===title);
+    assert.equal(streetName(x,z),label);
+    assert.equal(inside([flowerbed],x,z),false);
+    for(const [a,b] of mulberryTrees)assert.ok(Math.hypot(a-x,b-z)>1,title);
+  }
+});
+test('The shelters face the footway and the square tree pits fit between Oxford Street planters',()=>{
+  const [lawn,arcade]=shelters;
+  const [x,z]=streetPoint(lawnStop,-4.125);
+  const [u,v]=lawn.xy(0,.59);
+  assert.ok(Math.abs(Math.hypot(u-x,v-z)-.335)<.01);
+  for(const tree of kerbTrees){
+    for(const [centre,width] of frontBeds)
+      assert.ok(Math.abs(tree-centre)>width/2+.51,'tree pit at '+tree);
+  }
+  const [a,b]=arcade.xy(0,-.34);
+  const [c,d]=oxfordFront.xy(13.75,5.19);
+  assert.ok(Math.hypot(a-c,b-d)>2.7);
 });

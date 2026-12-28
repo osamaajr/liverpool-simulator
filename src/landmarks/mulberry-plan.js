@@ -8,7 +8,7 @@ export const northHall=line([-44.1,266.3],[-11.7,269.1]);
 export const eastHall=line([8.8,267.9],[5.9,300.1]);
 export const hallHeight=14.34;
 // Keep the public footway, trees, shelter footprints and atlas in the same
-// frames as the surveyed walls. East of the bank +z faces Oxford Street.
+// frames as the surveyed walls. East of No. 126 +z faces Oxford Street.
 export const oxfordFront=line([-46.34,327.5],[3.1,331.64]);
 export const forecourt=line([-56.95,294.57],[-71.24,293.36]);
 export const rail128=line([-58.99,280.35],[-59.91,291.58]);
@@ -68,9 +68,9 @@ export const mulberryMap=[
 export const mulberryStops=[
   ['Mulberry Court',-35.26,253.94,-2.54,.27,'Chestnut and Vine House halls north block Mount Pleasant'],
   ['128 Mount Pleasant',-63.65,286.96,-1.79,.24,'Mulberry Court entrance cycle racks'],
-  ['126 Mount Pleasant · Entrance',-63.35,290.46,.61,.16,'Confucius Institute north doors Mount Pleasant'],
-  ['Liverpool Student Homes',...oxfordFront.xy(8.21,2.72),.08,.109,'Oxford Street Mulberry Court arcade'],
-  ['Mulberry Court · Oxford Street stop',...oxfordFront.xy(16.34,6.17),1.91,.048,'bus shelter'],
+  ['126 Mount Pleasant · Entrance',-63.79,289.56,2.55,.16,'Confucius Institute north doors Mount Pleasant'],
+  ['Liverpool Student Homes',...oxfordFront.xy(11.97,6.42),.78,.109,'Oxford Street Mulberry Court arcade'],
+  ['Mulberry Court · Oxford Street stop',...oxfordFront.xy(17.89,6.98),1.92,.048,'bus shelter'],
   ['Mulberry Court · Garden',...northHall.xy(18.49,36.54),.1,.175,'lawn courtyard Walnut Cypress'],
   ['Mulberry Court · Crossing',...xy(.36,44.71),2.61,.068,'Sports Centre service lane zebra'],
   ['Mount Pleasant · West bays',...xy(-29,0),-1.68,.08,'visitor parking carers'],
@@ -78,6 +78,9 @@ export const mulberryStops=[
   ['Oxford Street · Mulberry Court',12.76,339.79,.65,.116,'service road Liverpool Student Homes']
 ];
 export const mulberryTrees=[
+  // Scattered trees on the open lawn between the stop and Chestnut House.
+  [-39.9,260.05,0,1.48,1.78],[-34.17,258.05,0,1.25,1.72],[-28.32,260.2,0,1.47,1.93],
+  [-18.31,257.08,0,1.55,1.92],[-42.07,255.51,0,1.16,1.58],
   // Regular double belt between the parked cars and the halls.
   ...[[-38,17.43,1.56],[-34.3,17.45,1.58],[-30.3,17.1,1.99],[-25.38,17.61,1.47],
     [-20.69,17,1.58],[-16.43,17.49,1.82],[-11.25,16.93,1.67],[-6.93,17.21,1.51],
@@ -95,7 +98,8 @@ export function mulberryName(x,z){
   if(x> -72&&x< -56&&z>274&&z<295&&x+z>220)return z>289&&x< -61?'126 Mount Pleasant':'128 Mount Pleasant';
   if(x> -86&&x< -59&&z>303&&z<333)return '126 Mount Pleasant';
   if(x> -46&&x<7&&z>327.5+.084*(x+46)&&z<337+.094*(x+46))
-    return x< -36?'Liverpool Student Homes':'Mulberry Court · Oxford Street';
+    // The three white bays at the west end belong to Student Homes.
+    return x<oxfordFront.xy(oxfordFront.len*.3,4.5)[0]?'Liverpool Student Homes':'Mulberry Court · Oxford Street';
   if(z<214||z>342||x< -46||x>79)return;
   const a=Math.cos(aisle.angle),b=Math.sin(aisle.angle);
   const u=(x-24)*a-(z-229.9)*b,d=(z-229.9)*a+(x-24)*b;

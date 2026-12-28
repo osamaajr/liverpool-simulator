@@ -95,7 +95,7 @@ export function oxfordYard(T,m,mat,parts,pane){
   }
   orient(front);
   const w=front.len;
-  // Short return between the former bank and the shops. The narrow
+  // Short return between No. 126 and the shops. The narrow
   // windows sit in a precast bay over the recessed white service door.
   const white=0xecece6;
   box(-2.248,6.246,-4.951,4.528,12.59,3.058,0x784940,brick);
@@ -166,5 +166,5 @@ export function oxfordYard(T,m,mat,parts,pane){
   box(w/2,3.746,.359,w,.29,1.419,brickTone,brick);
   box(w/2,3.916,1.03,w,.087,.162,sill);
   overhang(w/2,3.598,.432,w,1.94);
-  finish('Oxford Street · Mulberry Court and former bank',198);
+  finish('Oxford Street · Mulberry Court and 126 Mount Pleasant',198);
 }
