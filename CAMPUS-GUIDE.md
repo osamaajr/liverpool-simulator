@@ -32,7 +32,7 @@ Search **Metropolitan Cathedral** for the [view from Brownlow Hill](docs/images/
 
 Search **West Garden** for the [view between the cathedral and Liverpool Science Park](docs/images/Cathedral%20West%20Garden.jpg). Follow the black railings to the [steps down to the crypt](docs/images/Cathedral%20West%20Steps.jpg). At the far door, a path curves back towards the gated drive. The other path climbs through the trees.
 
-Choose **IC2** for the [Science Park entrance](docs/images/Liverpool%20Science%20Park.jpg) or **John Lennon** for the [art school across Duckinfield Street](docs/images/John%20Lennon%20Art%20and%20Design.jpg).
+Choose **IC2** for the [Science Park entrance](docs/images/Liverpool%20Science%20Park.jpg) or **Duckinfield Street** for the corner of Brownlow Hill. The LJMU art school across the street is outside the playable area.
 
 ## Ashton Street and the Victoria Gallery
 
@@ -64,6 +64,8 @@ Search **Pembroke Place · westbound** for the [street view](docs/images/Pembrok
 
 Past the trees and cycle racks, turn left into [Pembroke Street](docs/images/Pembroke%20Street.jpg) to walk under the glazed bridge. Return to Pembroke Place and follow the white columns past [LSTM Reception](docs/images/LSTM%20Reception.jpg). Cross at the lights for the [Wolfson Building](docs/images/Wolfson%20Building.jpg). Follow the curved wall round to [Anson Street](docs/images/Anson%20Street.jpg) and look back up the hill.
 
+In flight, look west from above the Old School for the [view along Pembroke Place](docs/images/Pembroke%20Place%20West%20Aerial.jpg). Look for four exhaust stacks behind the solar panels. Across the street, two rows of cars sit inside the bend of the Wolfson Building.
+
 ### School of Dentistry and Dental Hospital
 
 For Dentistry, turn right at the bottom of Ashton Street. Follow the trees to the [lights by Sherrington](docs/images/Pembroke%20Place%20Crossing.jpg), cross towards [Clatterbridge Cancer Centre](docs/images/Clatterbridge%20Cancer%20Centre.jpg) and turn left. Walk past the hospital driveway to the [School of Dentistry](docs/images/School%20of%20Dentistry.jpg). Search **322** to line up with the [four entrance steps](docs/images/Dentistry%20Entrance%20Steps.jpg). The [Dental Hospital](docs/images/Liverpool%20Dental%20Hospital.jpg) has its own green canopy farther west. To try either step-free approach, search [**Dentistry · ramp**](docs/images/Dentistry%20Ramp.jpg) or **Hospital · ramp** and walk straight ahead.
@@ -82,17 +84,19 @@ At **Low Hill**, follow the crossing islands to **Minshull Street · north cross
 
 ### Elizabeth Street and the Crown Street fork
 
-Start at **Crown Street · refuges** for the [two islands](docs/images/Crown%20Street%20Refuges.jpg) between the William Henry Duncan Building and the [cycle peninsula](docs/images/Elizabeth%20Street%20Flight.jpg). Walk between the guardrails and follow the buff paving to the campus directory. Search **Elizabeth Street · cycle stands** to start beside the [bike racks and green scooters](docs/images/Elizabeth%20Street%20Cycles.jpg). Press **E** to ride or park one.
+From [Pembroke Place](docs/images/Elizabeth%20Street%20from%20Pembroke.jpg), look for the white crest high on the brick tower and the long silver canopy above the curved glass wall.
+
+Start at **Crown Street · refuges** for the [two islands](docs/images/Crown%20Street%20Refuges.jpg) between the William Henry Duncan Building and the [cycle peninsula](docs/images/Elizabeth%20Street%20Flight.jpg). Walk between the guardrails and follow the buff paving to the campus directory. Search **Elizabeth Street · cycle stands** to start beside the [cycle dock, stainless stands and green scooters](docs/images/Elizabeth%20Street%20Cycles.jpg). Press **E** to ride or park one.
 
 At **Elizabeth Street**, take the pavement past the [car park barriers](docs/images/Elizabeth%20Street%20Gates.jpg). The [glazed curve of the Sherrington lecture theatres](docs/images/Sherrington%20Elizabeth%20Street.jpg) is on your right. Continue to the [staff court](docs/images/Sherrington%20Staff%20Court.jpg) or search **Magnetic Resonance Research Centre** for the [covered entrance](docs/images/Research%20Technology%20MRI.jpg) on your left.
 
-### From Anson Street to London Road
+### Western boundary at Anson Street
 
-From **Anson Street**, walk downhill with the Wolfson Building behind you. On the left, pass the Bullring Bar and try either flight up to the black door at [Lower Gill Street](docs/images/Lower%20Gill%20Street.jpg). The next block is [Pembroke Studios](docs/images/Pembroke%20Studios.jpg). Follow the gold fins from Our Barber to Charcoal Grill at the [Moor Place junction](docs/images/Moor%20Place.jpg). Look left between the corner buildings to see [Copperas House](docs/images/Moor%20Place%20South.jpg).
+Search **Anson Street** and face downhill. The [blue boundary](docs/images/Anson%20Street%20Junction.jpg) crosses Pembroke Place just beyond the junction. You can turn north beside Wolfson or south along Great Newton Street towards the residences. In the [flight view](docs/images/Pembroke%20Place%20Boundary.jpg), London Road and the market are grey scenery. You can fly over them and return to the junction to land.
 
-Across the yellow box, the south side starts with [Bêkas Cafê and the shop row](docs/images/London%20Road%20Shops.jpg). Continue past Subway to [Windsor Court](docs/images/Windsor%20Court.jpg). On the other side of the road, the shutters of [Monument Buildings](docs/images/Monument%20Buildings.jpg) turn the corner into the market square. Follow the trees behind the yellow seats to the [George III Monument](docs/images/George%20III%20Monument.jpg).
+Earlier views show the buildings beyond this boundary in colour. [Lower Gill Street](docs/images/Lower%20Gill%20Street.jpg) and [Pembroke Studios](docs/images/Pembroke%20Studios.jpg) lead to [Moor Place](docs/images/Moor%20Place.jpg) and [Copperas House](docs/images/Moor%20Place%20South.jpg). The [shop row](docs/images/London%20Road%20Shops.jpg) and [Windsor Court](docs/images/Windsor%20Court.jpg) face [Monument Buildings](docs/images/Monument%20Buildings.jpg) near the [George III Monument](docs/images/George%20III%20Monument.jpg).
 
-Search **London Road** to face downhill toward the [bus stops and clock tower](docs/images/London%20Road.jpg). You can sit at all five shelters. Compare the [view back towards the university](docs/images/London%20Road%20East.jpg) with the [flight view above the cycle box](docs/images/London%20Road%20Flight.jpg) and the [overhead view of Monument Place](docs/images/Monument%20Place%20Aerial.jpg).
+Compare the [view downhill](docs/images/London%20Road.jpg) with the [view towards the university](docs/images/London%20Road%20East.jpg). The [cycle box](docs/images/London%20Road%20Flight.jpg), [market square](docs/images/Monument%20Place%20Aerial.jpg) and [joined roofs](docs/images/Monument%20Buildings%20Roofs.jpg) are easiest to spot from above.
 
 ### Great Newton Street and the Engineering yard
 
@@ -106,11 +110,19 @@ Search **Dover Street · crossing** for the [diagonal crossing](docs/images/Dove
 
 Search **Thompson Yates · Veterinary Science** for the [glass entrance beside the lawn](docs/images/Dover%20Street%20Museum.jpg). Walk towards Dover Street to see the stone front of the former medical museum. Across the road, [Waterhouse Block A](docs/images/Dover%20Street%20Block%20A.jpg) has a pair of slate towers. The drive on its right leads past the Energy Centre.
 
-Search **Johnston · Dover Street** to reach the [laboratory service court](docs/images/Dover%20Street%20Laboratories.jpg). The low wall separates it from the pavement behind the parking bays. The [view from above](docs/images/Dover%20Street%20Aerial.jpg) shows how the court connects back to George Holt.
+Search **Dover Street · laboratory yard** to stand by the grass behind the low wall. Follow the passage around the [store and work area](docs/images/Dover%20Street%20Laboratories.jpg) towards Thompson Yates. For the other yard, search **George Holt · light well** and walk under the [ventilation ducts](docs/images/George%20Holt%20Light%20Well.jpg).
+
+Compare the [view from Dover Street](docs/images/Dover%20Laboratory%20Flight.jpg) with the [north-up roof plan](docs/images/Dover%20Laboratory%20Roofs.jpg). The light grey roof in the middle belongs to Johnston. The glazed strips on the former medical museum mark the Thompson Yates end of the row.
 
 Search **George Holt · Dover Street** to see the [service lane and arched windows](docs/images/George%20Holt%20Dover%20Street.jpg). For the [three gables on Ashton Street](docs/images/George%20Holt%20Ashton%20Street.jpg), head back towards the yellow box and turn right into the pedestrian precinct. The arch beyond the gables leads into the Quadrangle.
 
 For the engineering buildings, turn left at **Dover Street** near the top of the slope. The **Digital Innovation Facility** faces the red-brick Waterhouse buildings. Search **233** to see [Brodie Tower](docs/images/Brodie%20Tower.jpg), **234** for Mechanical Engineering, **237** for Walker and **238** for Harrison Hughes.
+
+Search **Great Newton Street · railway bridge** and press **F** to fly above the [sandstone parapet](docs/images/Great%20Newton%20Rail%20Bridge.jpg). Look east along the [railway cutting](docs/images/Great%20Newton%20Cutting.jpg) towards Brownlow Street. The narrow bridge beside the car park carries services across the [four tracks](docs/images/Lime%20Street%20Approach.jpg). To walk around the block, stay on Great Newton Street and turn right onto Pembroke Street at the Veterinary Teaching Suite.
+
+For the [view over the cutting and Derby](docs/images/Derby%20Railway%20Flight.jpg), fly to X −108.4, Y 51.4, Z 10.4 and look north-west. The [south wall](docs/images/Derby%20South%20Return.jpg) overlooks the service lane.
+
+For the [view over the veterinary roof](docs/images/Derby%20West%20Elevation.jpg), fly to X −232.6, Y 48.3, Z −87.1 and face east-south-east. From the Dover Street side, look south-west over [Hartley and the works compound](docs/images/Hartley%20and%20Derby.jpg). The path beside the blue fence leads back to the laboratory court.
 
 ### Brownlow Street from Pembroke Place
 
@@ -152,9 +164,31 @@ Search **Crown Place · Gardens** and follow the [diagonal path](docs/images/Cro
 
 The [photo guide](CROWN-PLACE.md) includes aerial views and a look behind the gates of the residents’ courtyards. The lobby and bedrooms are closed to players.
 
+## Grove Walk and Chemistry Garden
+
+Press **M**, search **Grove Street · Chemistry gate** and press **Enter**. At [the entrance](docs/images/Grove%20Chemistry%20Gate.jpg), keep the yellow hatching on your left. Walk between the silver bollards. The pink paving leads past the brick service building towards Crown Place.
+
+Search **Crown Place · Grove Walk** to follow the [grey diagonal path](docs/images/Grove%20Court%20Overhead.jpg) between the two triangular lawns. At the far end, turn left and follow the lane between the Teaching Hub and the laboratories. Take the opening on your left into the garden. Search **Chemistry Garden** to go straight to the [round tables](docs/images/Chemistry%20Garden.jpg). Press **E** beside a seat to sit down and again to get up.
+
+## CTL East Garden and Chemistry South Court
+
+Press **M** and search **CTL East Garden**. Follow the [winding path](docs/images/CTL%20East%20Garden.jpg) past the two curved benches. Walk up to a [red lounger](docs/images/CTL%20Loungers.jpg) and press **E** to sit. Press **E** again to stand up. The straight path beside the flower beds takes you to the [railings and bicycle racks](docs/images/Chemistry%20Cycle%20Gate.jpg). Search **Chemistry · Cycle racks** to start at the gate to the picnic tables.
+
+Search **Chemistry · South Court** for the [lawn between the laboratories and the Materials Innovation Factory](docs/images/Regius%20Laboratory.jpg). Follow the glass wall west to find the [paved corner where both walks meet](docs/images/Chemistry%20South%20Court.jpg).
+
+## Robert Robinson and Donnan Laboratories
+
+Press **M** and search **Robert Robinson · Grove Street**. From the opposite pavement, look for the [nine recessed windows](docs/images/Robert%20Robinson%20Grove%20Street.jpg) on each floor between the two projecting ends. Cross over and follow the black railings north. The [steps on the corner](docs/images/Robert%20Robinson%20North%20Entrance.jpg) lead to a closed service door. Press **F** to fly above the [roof ducts and Chemistry Garden](docs/images/Robert%20Robinson%20Roof.jpg).
+
+Press **M** and search **Grove Street · Laboratories** to face the [brick laboratory wing](docs/images/Grove%20Street%20Laboratories.jpg). Follow the railings south towards the tall blank gable. The canopy turns into the [service yard](docs/images/Donnan%20Service%20Yard.jpg). Search **Donnan Laboratories · Service yard** to start beside the barrier.
+
+Search **Kids in Bloom** for the [nursery frontage](docs/images/Kids%20in%20Bloom.jpg). Walk south along Grove Street towards Oxford Street. The [boundary lights up beside the pavement](docs/images/Grove%20Street%20Edge.jpg) where the nursery fence ends. The [field and trees beyond it](docs/images/Grove%20Street%20Boundary.jpg) appear in grey. You can still fly over the field for a [view of all three wings](docs/images/Donnan%20Laboratories.jpg).
+
 ## From Low Hill to Crown Place
 
-Press **M** and search **Low Hill · hospital approach**. Follow the twin lamps downhill to the signals. **Mount Vernon Road** gives you a view along the red sandstone wall. Cross towards the university side and follow Minshull Street past the trees and the laboratories. The diagonal path near the NMR centre takes you towards Brownlow Hill.
+Press **M** and search **Low Hill · hospital approach**. Follow the twin lamps downhill to the [junction with Mount Vernon Road](docs/images/Low%20Hill%20Junction%20Aerial.jpg). The [blue boundary](docs/images/Low%20Hill%20Boundary.jpg) appears as you approach the retaining wall. The pitch, buildings and car park above it stay visible in grey.
+
+Cross towards the university side and follow Minshull Street past the trees and the laboratories. The diagonal path near the NMR centre takes you towards Brownlow Hill.
 
 For the college entrance, cross towards The Spine and follow the square to **Kaplan Living · Entrance**. For Crown Place, head west on Brownlow Hill past the bus stop and turn right at **Crown Street**.
 
@@ -164,7 +198,27 @@ Press **M**, search **Grove Street** and press **Enter** for [the view east from
 
 Follow the [silver benches](docs/images/Paddington%20Village.jpg) between the two towers. Press **E** beside one to sit and **E** again to stand. Keep Kaplan on your right and follow the paving round the corner. Under the [shared canopy](docs/images/Kaplan%20Entrance.jpg), the International College doors are on the left and Kaplan Living is on the right. The walk stops at the glass. You can also search **Kaplan** for the street view or **Kaplan Living · Entrance** for the doors.
 
-For the longer loop, follow [the tree-lined fork](docs/images/Grove%20Street%20Lawn.jpg) along [Smithdown Lane](docs/images/Smithdown%20Lane.jpg) to the [gold car park](docs/images/Paddington%20Car%20Park.jpg). Turn left onto [Elm Grove](docs/images/Elm%20Grove.jpg) to see the other side of the college. On the way back, pass The Spine to find [Novotel](docs/images/Novotel.jpg), or turn west to [look back down Brownlow Hill](docs/images/Grove%20Street%20West.jpg). Press **F** and climb with **Space** for the [overhead view](docs/images/Paddington%20Overhead.jpg).
+For the longer loop, follow [the tree-lined fork](docs/images/Grove%20Street%20Lawn.jpg) along [Smithdown Lane](docs/images/Smithdown%20Lane.jpg). The [multi-storey car park](docs/images/Smithdown%20Lane%20Boundary.jpg) is grey because it sits outside campus. The [boundary lights up](docs/images/Smithdown%20Lane%20Edge.jpg) along the pavement and crosses the lane just past the blue gate.
+
+Turn left at the junction onto [Elm Grove](docs/images/Elm%20Grove.jpg) to see the other side of the college. On the way back, pass The Spine to find [Novotel](docs/images/Novotel.jpg), or turn west to [look back down Brownlow Hill](docs/images/Grove%20Street%20West.jpg). Press **F** and climb with **Space** for the [overhead view](docs/images/Paddington%20Overhead.jpg).
+
+From the steps beside The Spine, follow the [blue boundary along the hoardings](docs/images/Paddington%20Central%20Boundary.jpg) to the planters at the east end of the International College. The [blue line turns here towards Elm Grove](docs/images/Paddington%20East%20Boundary.jpg). The [diagnostic centre and its drop-off lane](docs/images/Paddington%20Clinic%20Boundary.jpg) and the [construction site](docs/images/Paddington%20Works%20Aerial.jpg) appear in grey. Search **Irvine Street** for the [junction with Mount Vernon Road](docs/images/Irvine%20Street%20Junction.jpg).
+
+### The fork by the veterinary practice
+
+[From above](docs/images/Smithdown%20Lane%20Flight.jpg), the two rows of parked cars mark Smithdown Lane. Grove Street is the wider road with a hatched centre. Press **M** and search **Grove Street · Brownlow Hill stop** for the shelter on the Crown Place side. The other shelter, **Grove Street · Smithdown Lane stop**, is by the [timber front of the practice](docs/images/Grove%20Street%20Practice.jpg).
+
+To find the car park on foot, follow the [parking bays opposite Kaplan](docs/images/Smithdown%20Lane%20Bays.jpg) past the [Elm Grove junction](docs/images/Elm%20Grove%20Junction.jpg). Look for the open green gates on the practice side of Smithdown Lane. Turn through them and follow the [curved drive](docs/images/Veterinary%20Drive.jpg) towards reception. You can also search **Veterinary Practice · Car Park**.
+
+Press **M** and search **University Veterinary Practice** to arrive outside the [glazed entrance](docs/images/Veterinary%20Practice%20Entrance.jpg). Walk past the cycle stands towards the doors and look through the corner windows to see the seats and reception counter. The doors stay closed. **Veterinary Practice · Forecourt** faces the [two accessible bays](docs/images/Veterinary%20Practice%20Bays.jpg).
+
+For the [view over Grove Street](docs/images/Veterinary%20Practice%20Flight.jpg), press **F** and fly up to the south-west of the building. Follow the [parking court](docs/images/Veterinary%20Practice%20Forecourt.jpg) around the right-hand end of the practice to see the [screened service area](docs/images/Veterinary%20Practice%20Service%20Court.jpg). The path along the railway wall continues east to Smithdown Lane.
+
+## Brownlow Hill at Crown Street
+
+Press **M** and search **laboratory lawn** to face the long glazed front of Life Sciences. Turn right for the yellow shelter at **Brownlow Hill · Crown Street stop**. Walk behind the shelter and follow the red brick path across the lawn to Grove Street. For the crossing, stay on Brownlow Hill past the street nameplate and follow the curved pavement to the signals. The loading bay sits across the road in front of the silver grille at Crown Place.
+
+Search **NMR Centre** to reach the smaller building behind the trees. Its entrance faces the service yard. **IT Services** takes you to the centre doors of the tiled building on the other side of Crown Street.
 
 ## Life Sciences and Biosciences on Crown Street
 
@@ -200,6 +254,8 @@ Search **Peach Street Car Park** to face the [glazed stairwell at the corner of 
 
 Search **Maths** to face the [Mathematical Sciences Building](docs/images/Maths%20Building.jpg) on University Place. Hold **W** to walk past the [metal screen and cycle store](docs/images/Maths%20Gateway.jpg) and follow the [covered path](docs/images/Maths%20Courtyard.jpg) to the glass doors. Search **Peach Street** to visit the [rear entrance](docs/images/Maths%20Peach%20Street.jpg) by the steps and ramp.
 
+Search **Mathematics car park** for the [route from Peach Street to University Place](docs/images/Mathematics%20Car%20Park.jpg). Walk between the two rows of cars and pass the folding bollard on your left. At University Place, turn left for the outdoor gym and the padel courts.
+
 Search **CTH** to face the [Central Teaching Hub](docs/images/Central%20Teaching%20Hub.jpg). Walk between the lawns and past the blue sign to reach the doors. Look up under the [projecting lecture theatres](docs/images/Teaching%20Hub%20Forecourt.jpg) or follow the sculpted panels to the right for the side ramp.
 
 ## Harold Cohen Library and Electrical Engineering
@@ -207,6 +263,10 @@ Search **CTH** to face the [Central Teaching Hub](docs/images/Central%20Teaching
 Search **HCL** to face [Harold Cohen Library](docs/images/Harold%20Cohen%20Front.jpg) from Ashton Street. Walk straight up the [curved steps](docs/images/Harold%20Cohen%20Library.jpg) or take the ramp on the left. Follow the [glazed south wing](docs/images/Harold%20Cohen%20Wing.jpg) on the right to the [secure cycle pod](docs/images/Harold%20Cohen%20Cycle%20Pod.jpg) beside Electrical Engineering. The path ends at the [gate](docs/images/Harold%20Cohen%20Cycle%20Gate.jpg).
 
 Search **EEE** or **235** to reach the [Electrical Engineering and Electronics entrance](docs/images/EEE%20Entrance.jpg) on Ashton Street. Hold **W** to climb the steps and cross the [raised landing](docs/images/EEE%20Landing.jpg). The [curved ramp](docs/images/EEE%20Ramp.jpg) starts to the left of the blue lecture theatre sign.
+
+Search **Electrical Engineering · Link** to stand on Brownlow Hill facing [the glazed bridge](docs/images/EEE%20Link.jpg). Walk underneath it to reach the car park, then turn right along the back of [Block B](docs/images/EEE%20Block%20B.jpg). **Electrical Engineering · Rear** faces the short ramp. **Electronics · Service Lane** looks down the lane between the labs and [the fenced yard](docs/images/EEE%20Service%20Yard.jpg).
+
+Search **Brownlow Hill · Posters** to see [the seven panels beside IT Services](docs/images/EEE%20Posters.jpg). Follow the pavement west past the mast and red-framed windows to return to the bridge.
 
 ## Guild Walk and University Square
 
@@ -254,6 +314,8 @@ Search **Mulberry Court** to start on the [lawn behind the trees](docs/images/Mu
 
 Choose **Mulberry Court · Crossing** for the [zebra beside the Sports Centre](docs/images/Mulberry%20Court%20Crossing.jpg). Follow the double yellow lines to the [bollards at Oxford Street](docs/images/Mulberry%20Court%20Lane.jpg), then turn right for the [blue shutters and bus stop](docs/images/Mulberry%20Court%20Oxford%20Street.jpg).
 
+From **Oxford Street · Mulberry Court**, face south towards [the corner of Mulberry Street](docs/images/Oxford%20Street%20Edge.jpg). The [campus boundary](docs/images/Oxford%20Street%20Boundary.jpg) follows the far pavement towards the cathedral. The buildings beyond it stay visible in grey.
+
 Across the road, search **Cathedral House** to face the [three steps beside the stone wall](docs/images/Cathedral%20House%20Steps.jpg). Follow the path to the cathedral side doors or turn left onto the stairs to the upper terrace.
 
 Search **Cathedral car park** to see the [frontage from Mount Pleasant](docs/images/Cathedral%20Mount%20Pleasant%20Frontage.jpg). The [open drive](docs/images/Cathedral%20Car%20Park.jpg) curves into the first garage bay. The blue site fence continues downhill past the [yellow bus shelter](docs/images/Cathedral%20Bus%20Shelter.jpg).
@@ -280,7 +342,9 @@ For the gym, search **calisthenics**. Start at the [bench and low bars](docs/ima
 
 Press **M** and choose **Sports and Fitness Centre** for the [main entrance](docs/images/Sports%20Centre.jpg). Turn left at the round stair tower for the [outdoor facilities](docs/images/Sports%20Centre%20Courts.jpg). Search **Basketball and table tennis** to start at the [hoop beside the tower](docs/images/Sports%20Centre%20Basketball.jpg). Follow the hedge towards the [blue table](docs/images/Sports%20Centre%20Table%20Tennis.jpg) and the [running loop](docs/images/Sports%20Centre%20Loop.jpg).
 
-Choose **Container gym** for the [outdoor weights](docs/images/Container%20Gym.jpg). Press **E** by the weight bench or the courtside bench to sit, then press **E** again to stand. Continue south to [Oxford Street basketball](docs/images/Oxford%20Street%20Basketball.jpg), or search for it directly. You can walk through the courts and around the equipment. The sports and exercise equipment are static.
+Choose **Container gym** for the [outdoor weights](docs/images/Container%20Gym.jpg). Press **E** beside the weight bench to bench press, or beside the hanging bag to box. At **Outdoor gym** near Teaching Hub 502, the two blue machines on the gold pad offer seated chest presses and standing shoulder presses. Each exercise repeats and counts your reps or hits until you press **E** again.
+
+You can still sit on the courtside bench with **E**. Continue south to [Oxford Street basketball](docs/images/Oxford%20Street%20Basketball.jpg), or search for it directly.
 
 For an [aerial view](docs/images/Sports%20Centre%20Overhead.jpg), press **F** and hold **Space** to climb. The [padel courts](docs/images/Padel%20Courts.jpg) are just beyond the car park to the north.
 
@@ -368,7 +432,7 @@ Press **M** and search **Bedford House** to start at the [nine steps on Oxford S
 
 Choose **Cambridge Street Car Park** to see [the walled gardens and the car park](docs/images/Cambridge%20Street.jpg). Walk through the gates and follow the driving aisle under Bedford House. Back on Cambridge Street, look across the road for [The Cambridge Hotel and Liverpool University Press](docs/images/The%20Cambridge.jpg). The red paving beside the Press leads into Back Bedford Street. The [low studio roof and planted courtyard](docs/images/Gordon%20Stephenson.jpg) on the other side of the lane belong to **Gordon Stephenson Building**.
 
-Follow Back Bedford Street south to the [green glass entrance](docs/images/Maths%20School%20Entrance.jpg), or search **University of Liverpool Maths School**. To see the other side of the same building, search **Sir Alastair Pilkington · Mulberry Street**. Look for the [bricked-up arch](docs/images/Maths%20School%20Mulberry.jpg) and the sign pointing back to the entrance. Across the road, **Arts Centre · Mulberry Street** takes you to [the college’s curved windows and raised link](docs/images/Arts%20Centre%20Link.jpg).
+Follow Back Bedford Street south to the [green glass entrance](docs/images/Maths%20School%20Entrance.jpg), or search **University of Liverpool Maths School**. To see the other side of the same building, search **Sir Alastair Pilkington · Mulberry Street**. Look for the [bricked-up arch](docs/images/Maths%20School%20Mulberry.jpg) and the sign pointing back to the entrance. Across the road, the college’s curved windows and raised link are visible in grey beyond the pavement.
 
 ## Bedford Street South and Mulberry Place
 
@@ -406,9 +470,9 @@ On the other side of Myrtle Street, look for [Tesco and the separate drive in fr
 
 ## Myrtle Street
 
-Press **C** on foot for an eye-level view. Press it again to return to third person. Open the map with **M**, search **Royal Liverpool Philharmonic Hall** and follow Myrtle Street east with [the hall](docs/images/Myrtle%20Street%20Philharmonic.jpg) on your right.
+Open the map with **M** and search **Mr Zhang** to start opposite the restaurant and red post box. Press **C** on foot for an eye-level view. Walk west past Kimos and the barber to see the [boundary beside the shops](docs/images/Myrtle%20Street%20Edge.jpg). From [above Myrtle Street](docs/images/Myrtle%20Street%20Boundary.jpg), you can see the grey Arts Centre and Maple House on either side of the crossing.
 
-Continue past the [Arts Centre zebra crossing](docs/images/Myrtle%20Street%20Arts%20Centre.jpg). At the bend into Catharine Street, take the narrower road on the left. Pass the post box and continue across Bedford Street to [Myrtle Parade](docs/images/Myrtle%20Chaiiwala.jpg). The shop pavement runs behind the parking bays.
+To reach **Philharmonic Court**, follow Catharine Street south at the junction and turn right onto Caledonia Street. For [Myrtle Parade](docs/images/Myrtle%20Chaiiwala.jpg), head east from the post box across Bedford Street South. The shop pavement runs behind the parking bays.
 
 Search **Myrtle Street · west walk** to start opposite the shops. Follow the [tree-lined pavement towards Bedford Street South](docs/images/Myrtle%20West%20Walk.jpg). Look for the gold panel over the [Eleanor Rathbone entrance](docs/images/Myrtle%20Rathbone%20Entrance.jpg). You can sit on either side of the path with **E**.
 

@@ -23,6 +23,14 @@ The left column opens a full-size game screenshot. The right column opens photog
 | [Grove Street corner](docs/images/Crown%20Place%20Grove%20Street.jpg) | The black corner windows wrap around both faces. Projecting horizontal frames group the windows in pairs. The long wing steps down towards the south. | [Elevated view](https://www.plfltd.co.uk/wp-content/uploads/2026/11/309565c8b86dc08e29125fe590970f5a-scaled.jpeg) · [Stair screen](https://media.alumetltd.co.uk/uploads/2024/07/DSCF2372.jpg) · [Corner bays](https://media.alumetltd.co.uk/uploads/2024/07/DSCF2369.jpg) · [South wing](https://media.alumetltd.co.uk/uploads/2024/07/DSCF2371.jpg) |
 | [All four wings](docs/images/Crown%20Place%20Aerial.jpg) and [roof plan](docs/images/Crown%20Place%20Roofs.jpg) | Compare the diagonal block, the green sections of the lower roofs, the open courts and the railway cutting to the south-west. | [Esri World Imagery](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-2.96496067,53.40512060,-2.96155508,53.40646811&bboxSR=4326&imageSR=3857&size=1200,790&format=jpg&f=image) · [Satellite view](https://www.google.com/maps/@53.405805,-2.96324,19z/data=!3m1!1e3) |
 
+## Chatham Street beside reception
+
+[View from above](docs/images/Crown%20Place%20Chatham%20Lane.jpg) · [Walk from reception](docs/images/Crown%20Place%20Chatham%20Bollards.jpg) · [Brownlow Hill entrance](docs/images/Crown%20Place%20Chatham%20Gates.jpg)
+
+From **Crown Place · Reception**, walk past the revolving door on your left and between the four bollards. The chequered paving meets the drop-off area on a diagonal. The covered cycle stands are on the left and the parking bays are on the right. Follow the path behind the planting to pass the barriers and reach Brownlow Hill.
+
+The [aerial view of the lane](https://www.google.com/maps/@?api=1&map_action=map&center=53.405730,-2.963452&zoom=20&basemap=satellite) and [OpenStreetMap parking aisle](https://www.openstreetmap.org/way/857870998) informed the layout. The [closer aerial view](https://www.google.com/maps/@?api=1&map_action=map&center=53.405557,-2.963474&zoom=21&basemap=satellite) shows how the bays end at the forecourt. The [Teaching Hub panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.4051152,-2.9637189&heading=37&pitch=2&fov=31) shows the approach from the south. Bay widths, signs, gate hardware and the layout behind the east lobby glass are estimates.
+
 ## The walk back to Chadwick
 
 From **Crown Place · Reception**, face the tower and go left along the brick wing. Keep the wall around the railway cutting on your left. Follow it around to the south side and cross the [footbridge](docs/images/Chadwick%20North%20Entrance.jpg). Both **Chadwick Building** and **Chadwick North Entrance** take you to this bridge. On the [cycle bay side](docs/images/Chadwick%20Building.jpg), a continuous window sill now runs above the brickwork.
@@ -31,7 +39,7 @@ The [Peach Street crossing](docs/images/Peach%20Street%20Crossing.jpg) and [Math
 
 ## How closely the views match
 
-Press **M** and search for **Crown Place Car Park** to start at the Brownlow Hill entrance. Follow the handrail on your right, then bear right around the planting to reach reception. The vehicle barriers stay closed.
+Press **M** and search for **Crown Place Car Park** to start at the Brownlow Hill entrance. On foot, follow the handrail on your right, then bear right around the planting to reach reception. In a car, approach either barrier to lift it automatically. Each arm stays up until the car has cleared the lane.
 
 The drive drops about 85 cm from the street to the parking bays in the game. The slope follows the [Environment Agency’s 1 m terrain model](https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc), with the kerbs and transitions estimated from street photos. Contains Environment Agency information © Environment Agency 2022, licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 

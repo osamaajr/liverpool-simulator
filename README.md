@@ -14,9 +14,19 @@ Use a desktop browser with WebGL 2, a keyboard and a mouse. No installation is n
 2. Walk along the right side of the lawn, past Harrison Hughes. Go through Victoria Arch to reach Brownlow Hill.
 3. Press **M**, type **Cathedral Steps** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.
 
-Press **V** to switch characters without moving, or press **Esc** to choose a portrait and resume. Your browser remembers your choice when local storage is available.
+Press **V** to switch characters without moving, or choose **Main menu** from the pause menu to select a portrait. Your browser remembers your choice when local storage is available.
 
 Want to start somewhere else? Choose **Campus map** on the title screen. Pick a marker or search by name to jump straight there.
+
+The dashed turquoise line on both maps marks the playable boundary. The city beyond it is grey. As you approach, a translucent barrier appears along the same line. Turn back or press **M** to travel elsewhere on campus.
+
+## Pause and settings
+
+Press **Esc** to pause. Switching tabs or leaving the window also pauses the game. Press **Esc** again or choose **Resume** to continue from the same spot. If the mouse pointer stays visible, click the campus to capture it or drag to look around.
+
+Use **↑** and **↓** to move through the pause menu and **Enter** to select. **Esc** backs out of a submenu. **Campus map** and **Character studio** return here when opened from pause. Picking a destination or starting a ride takes you straight into play.
+
+**Settings** saves mouse sensitivity, vertical inversion, field of view, render resolution, minimap and control hints in this browser when storage is available. **Auto** adjusts resolution as you play. **Performance** reduces the 3D resolution and **High** keeps it at full game resolution. **Controls** shows the keys for each activity.
 
 ## Character studio
 
@@ -43,13 +53,13 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Switch between first and third person | C while on foot |
 | Sit down or stand up | E near a seat |
 | Drive a car | Press E beside a parked car or open the map with M and select **Drive a car**. W accelerates, A and D steer, S brakes then reverses, and Space stops the car. Press E to park and exit. |
-| Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and S or Space brakes. Press E to dismount. |
+| Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and Space brakes. Hold S or ↓ to slow to a stop and push backwards with one foot. Press E to dismount. |
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |
 | Switch character | V |
 | Open character studio | U |
 | Open the campus map | M |
-| Close the map or pause | Esc |
+| Pause, resume or go back | Esc |
 | Return to the Quadrangle | R |
 
 ## Play offline
