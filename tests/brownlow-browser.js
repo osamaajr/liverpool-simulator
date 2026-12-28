@@ -25,8 +25,8 @@ export async function checkBrownlow(page,openAtlas,checkLocation,checkWalk){
     ['South lane',[[-117.88,-7.21],[-119.58,23.46],[-175.38,29.51]]],
     ['Derby service apron',[[-118.34,-8.83],[-128.55,-13.12],[-143.4,-18.6],[-157.9,-21.7]]],
     ['West of Dover',[[-110.9,-93.4],[-129,-94.8],[-154,-97.26]]],
-    // Relative to the terrain. The first change also includes the paving.
-    ['Jane Herdman steps',[[-111.29,-163],[-116.38,-163.18]],[18,14,14,14,14,14],[-14,-14,-14,-14,-14,-17]],
+    // Relative to the terrain. The first 14 cm rise includes the 3.2 cm paving lip.
+    ['Jane Herdman steps',[[-111.29,-163],[-116.38,-163.18]],[17,14,14,14,14,14]],
     ['Foresight steps',[[-95.74,-230.05],[-96.118,-225.35]],[19,...Array(8).fill(16)]],
     ['Waterhouse steps',[[-99.66,-144.17],[-94.469,-147.185],[-91.36,-149.56]],[19,...Array(7).fill(16)]]
   ];
