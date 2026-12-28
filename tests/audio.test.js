@@ -274,9 +274,9 @@ test('cars shift under load, coast down smoothly and never start a tyre hiss loo
   });
   assert.ok(!cueNames.includes('tyres'));
   for(const [name,speed,cue] of [
-    ['car',15.6,'engine'],['van',15.6,'engine'],['sports coupé',22,'sport'],
+    ['car',15.6,'engine'],['van',13,'engine'],['sports coupé',22,'sport'],
     ['roadster',19,'sport'],['luxury saloon',18.5,'engine'],['luxury SUV',16.5,'engine'],
-    ['lorry',13,'diesel']
+    ['lorry',10,'diesel'],['bus',11,'diesel']
   ]){
     const ride={kind:'car',name,speed};
     function drive(fraction,power=true){
