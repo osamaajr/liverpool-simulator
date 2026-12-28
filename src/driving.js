@@ -3,6 +3,7 @@ import {streetPoint} from './landmarks/pleasant-road.js';
 import {hill} from './landmarks/brownlow-east.js';
 import {inside} from './geom.js';
 import {MathUtils} from 'three';
+import {crossBump} from './landmarks/speed-bumps.js';
 
 const {clamp,damp}=MathUtils;
 const half=Math.PI/2;
@@ -46,7 +47,7 @@ const chasePitch=ride=>ride.height>1.85?-.3:-.24;
 
 export function driving(buildings,edge,heightAt,pos,st){
   const grid=buildings.grid,near=new Set();
-  let vehicle=null,orbit=0;
+  let vehicle=null,orbit=0,axle=0,track=0;
   function clear(target,x,y,z,yaw){
     // On a map switch the outgoing vehicle rejoins the grid after this
     // search. Leave space for it at the point where it will be parked.
@@ -161,14 +162,16 @@ export function driving(buildings,edge,heightAt,pos,st){
   }
 
   function settle(){
-    const car=vehicle.kind==='car',axle=vehicle.axle??(car?vehicle.length-.62:.533);
+    const car=vehicle.kind==='car';
     const c=Math.cos(st.yaw),s=Math.sin(st.yaw);
     const h=(u,v)=>heightAt(pos.x+c*u+s*v,pos.z-s*u+c*v,pos.y);
-    const front=h(0,-axle),back=h(0,axle);
+    // A cushion can support just one tyre, or pass between both tracks.
+    const leftFront=h(-track,-axle),leftRear=h(-track,axle);
+    const rightFront=car?h(track,-axle):leftFront,rightRear=car?h(track,axle):leftRear;
+    const front=(leftFront+rightFront)*.5,back=(leftRear+rightRear)*.5;
     pos.y=(front+back)*.5;
     st.pitch=Math.atan2(front-back,2*axle);
-    const track=vehicle.width*.88;
-    st.bank=car?Math.atan2(h(track,0)-h(-track,0),2*track):st.steer*clamp(st.speed*.026,0,.24);
+    st.bank=car?Math.atan2(rightFront+rightRear-leftFront-leftRear,4*track):st.steer*clamp(st.speed*.026,0,.24);
     if(st.backstep?.amount){
       // Account for crossfall beyond the line between the bike's wheels.
       const v=.174-.24-st.backstep.reach;
@@ -178,6 +181,8 @@ export function driving(buildings,edge,heightAt,pos,st){
   }
   function enter(target,spawn){
     vehicle=target;
+    axle=target.axle??(target.kind==='car'?target.length-.62:.533);
+    track=target.kind==='car'?target.width*.88:0;
     orbit=0;
     target.pickup();
     pos.set(spawn.x,spawn.y,spawn.z);
@@ -231,6 +236,7 @@ export function driving(buildings,edge,heightAt,pos,st){
     const y=heightAt(x,z,pos.y);
     st.atEdge=false;
     if(Math.abs(y-pos.y)<.31&&clear(vehicle,x,y,z,yaw)){
+      st.speed=crossBump(st.speed,pos.x,pos.z,st.yaw,x,z,yaw,axle,track);
       st.yaw=yaw;
       pos.set(x,y,z);
       st.roll=(st.roll+distance/(vehicle.radius??(car?.334:.343)))%(2*Math.PI);

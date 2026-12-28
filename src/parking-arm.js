@@ -12,6 +12,19 @@ export function liftingArm(arm,body,length){
     return across>=-margin && across<=length+margin ? Z*dx-X*dz : Infinity;
   }
 
+  // A turning vehicle can still straddle the arm after its centre has
+  // left the lane. Project the closed span onto the vehicle's two axes
+  // and the vehicle footprint onto the lane, including a little clearance.
+  function underArm(vehicle){
+    const X=vehicle.point.x-x,Z=vehicle.point.z-z;
+    const u=X*dx+Z*dz-length/2,v=Z*dx-X*dz;
+    const angle=(vehicle.yaw??yaw)-yaw,c=Math.cos(angle),s=Math.sin(angle);
+    const w=(vehicle.width??.4)+.1,l=(vehicle.length??2.21)+.55;
+    return Math.abs(v)<=Math.abs(s)*w+Math.abs(c)*l &&
+      Math.abs(u*c-v*s)<=w+length/2*Math.abs(c) &&
+      Math.abs(u*s+v*c)<=l+length/2*Math.abs(s);
+  }
+
   return function update(dt,pos,state,ride){
     const driving=state.activity==='car';
     if(!driving && !progress)return;
@@ -27,8 +40,8 @@ export function liftingArm(arm,body,length){
       approach=Math.abs(gap)<=5+extra+.95*closing;
     }
     // Track just the car under the arm, even if the driver gets out.
-    if(occupant&&Math.abs(laneDistance(occupant.point,.5))>Math.max(2.75,(occupant.length??0)+.55))occupant=null;
-    if(driving && Math.abs(laneDistance(pos,.5))<=2.75+extra)occupant=ride;
+    if(occupant&&!underArm(occupant))occupant=null;
+    if(!occupant && (progress||approach) && driving && ride && underArm(ride))occupant=ride;
     const crossing=progress && !state.flying && Math.abs(laneDistance(pos,.4))<=1.2;
     hold=approach||occupant||crossing ? .55 : Math.max(0,hold-dt);
     const next=hold ? Math.min(1,progress+dt/.85) : Math.max(0,progress-dt/1.15);

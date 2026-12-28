@@ -1,5 +1,8 @@
 import {streetPoint} from '../src/landmarks/pleasant-road.js';
+import {ashtonRoad} from '../src/landmarks/ashton-plan.js';
+import {hillFront} from '../src/landmarks/brownlow-plan.js';
 import {hill} from '../src/landmarks/brownlow-east.js';
+import {hotelDrive} from '../src/landmarks/paddington-plan.js';
 import assert from 'node:assert/strict';
 
 // Run on the actual map and parking layout, including the active collision grid.
@@ -65,7 +68,7 @@ export async function checkTransport(page){
     assert.equal(result.activity,kind,info);
     if(special)assert.ok(result.moved>.9,info);
     else assert.ok(result.moved>3.8&&result.turn<-.01,info);
-    assert.equal(result.rider,kind==='bike',info);
+    assert.equal(result.rider,!special||name==='taxi',info);
     assert.equal(result.braked,0,info);
     assert.ok(result.reverse<0,info);
     assert.ok(!result.off&&result.exit>.5,info);
@@ -73,4 +76,71 @@ export async function checkTransport(page){
     assert.equal(result.back,kind,info);
     assert.equal(result.reset,null,info);
   }
+  await checkParkingArms(page);
+}
+
+// The former permanently upright arms should now block walkers at rest,
+// lift one lane at a time and let a car through without hitting the island.
+export async function checkParkingArms(page){
+  const lanes=[
+    [ashtonRoad,107.54-.259,2.23,1],
+    [ashtonRoad,110.68+.259,-1.32,-1],
+    [hillFront,-28.34,-39.34,1]
+  ];
+  for(const [frame,u,v,dir] of lanes){
+    const result=await page.evaluate(([[x,z],yaw])=>{
+      const {player:p,heightAt}=window.toolkit;
+      const arms=[];
+      p.rig.parent.traverse(o=>{
+        if(o.name==='Car park barrier arm'&&o.parent.name!==o.name&&Math.hypot(o.position.x-x,o.position.z-z)<10)arms.push(o);
+      });
+      const wait=n=>{for(let i=0;i<n;i++)p.update(1/60)};
+      p.go(x,z);p.look(yaw,-.16);
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+      wait(95);
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+      const stop=Math.hypot(p.pos.x-x,p.pos.z-z);
+      if(!p.startRide('car'))throw Error('No car available');
+      p.pos.set(x,heightAt(x,z),z);
+      p.state.yaw=p.state.camYaw=yaw;
+      wait(24);
+      const moving=arms.filter(a=>a.rotation.z>0&&a.rotation.z<Math.PI/2).length;
+      wait(40);
+      const open=arms.filter(a=>a.rotation.z===Math.PI/2).length;
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+      wait(120);
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+      const travel=Math.hypot(p.pos.x-x,p.pos.z-z);
+      p.go(0,0);
+      wait(140);
+      return {stop,moving,open,travel,closed:arms.every(a=>a.rotation.z===0)};
+    },[frame.xy(u-4*dir,v),frame.angle-dir*Math.PI/2]);
+    const info=JSON.stringify({u,v,...result});
+    assert.ok(result.stop>3.4&&result.stop<3.8,info);
+    assert.equal(result.moving,1,info);
+    assert.equal(result.open,1,info);
+    assert.ok(result.travel>9,info);
+    assert.ok(result.closed,info);
+  }
+  // Take the same car through the hotel gate and back, letting the arm
+  // close between passes. A second car would meet the first parked in-lane.
+  const {axis}=hotelDrive;
+  const trip=await page.evaluate(([[x,z],yaw])=>{
+    const {player:p,heightAt}=window.toolkit;
+    if(!p.startRide('car'))throw Error('No car available');
+    p.pos.set(x,heightAt(x,z),z);
+    p.state.yaw=p.state.camYaw=yaw;
+    function drive(code,n){
+      dispatchEvent(new KeyboardEvent('keydown',{code}));
+      for(let j=0;j<n;j++)p.update(1/60);
+      dispatchEvent(new KeyboardEvent('keyup',{code}));
+      return p.pos.x;
+    }
+    const inbound=drive('KeyW',213);
+    drive('Space',180);
+    const outbound=drive('KeyS',640);
+    p.go(0,0);
+    return {inbound,outbound};
+  },[axis.xy(-23,0),axis.angle-Math.PI/2]);
+  assert.ok(trip.inbound>403&&trip.outbound<375,JSON.stringify(trip));
 }

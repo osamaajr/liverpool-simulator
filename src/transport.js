@@ -1,3 +1,4 @@
+import {rollingCabin} from './car-cabin.js';
 import {seatFrame} from './relief.js';
 // Parking uses +X for the nose. The player and camera use -Z for forward.
 import {exterior} from './landmarks/exterior.js';
@@ -69,12 +70,12 @@ export function motorPool(T,root,buildings,paint){
   const pool={dirty:false,models:[],special,
     car:(frame,body,mesh,trim)=>register('car',frame,body,mesh,trim===0?1.94:2.21,.91,{height:[1.48,1.41,1.66][trim]})};
   const car=new T.Group(),lights=new T.Group(),lamps=new T.MeshBasicMaterial({color:0xff2920});
-  const shell=new T.Mesh(undefined,paint);
+  const cabin=rollingCabin(car,paint);
   const {geometry,material}=vehicleShadow(T);
   const shadow=new T.Mesh(geometry,material);
   shadow.name='Driven car shadow';
   shadow.position.y=.042;
-  car.add(shell,lights,shadow);
+  car.add(lights,shadow);
   const details=carDetails(T,car);
   for(const sign of [-1,1]){
     const lamp=new T.Mesh(new T.BoxGeometry(.02,.106,.41),lamps);
@@ -155,6 +156,7 @@ export function motorPool(T,root,buildings,paint){
     seatFrame(frame,buildings.shift,length*.65,width);
     const point=new T.Vector3().setFromMatrixPosition(frame);
     const ride={...spec,kind,point,length,width,frame,body,active:false,
+      cabin:isCar?(custom?asset.userData.cabin:asset.layout):null,
       yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
     rides.push(ride);
     function pickup(){
@@ -165,7 +167,7 @@ export function motorPool(T,root,buildings,paint){
       ride.active=true;
       if(isCar){
         if(!custom){
-          shell.geometry=asset;
+          cabin.load(asset);
           shadow.scale.set(length,1,width);
           lights.position.x=-length-.024;
         }
@@ -183,7 +185,7 @@ export function motorPool(T,root,buildings,paint){
       moving.matrixWorldNeedsUpdate=true;
       if(isCar){
         const brakes=custom?ride.brakes:lights;
-        if(!custom)details(length,state);
+        if(!custom){details(length,state);cabin.steer(state.steer)}
         else moving.userData.animate?.(state);
         if(brakes)brakes.visible=state.braking||state.speed<-.02;
         lamps.color.setHex(state.braking?0xff251c:0xfff7dd);

@@ -1,3 +1,5 @@
+import {buildCar,nearbyCars} from './car-cabin.js';
+import {clearGlass} from './landmarks/glazing.js';
 import {grade,station as carStation} from './landmarks/chatham-grade.js';
 import {chathamCars} from './landmarks/chatham-lane-plan.js';
 import {courtCars as collegeCars,courtLot as collegeLot} from './landmarks/college-court.js';
@@ -108,12 +110,12 @@ export function parking(T,data,buildings){
   const draw=exterior(T,buildings,{paint}),{root,box,finish,local,obstacle}=draw;
   const access=accessGrid(data),stats=[];
   const variants=[0x34496a,0xd8d6cf,0x262933,0x949ca2,0x891f28,0x414c52,0xf4f3ec,0x1b242c,0x426079].map((c,i)=>({
-    colour:c,type:i%3,geometry:vehicle(T,paint,c,i%3),matrices:[]
+    colour:c,type:i%3,geometry:vehicle(T,paint,c,i%3),detail:buildCar(paint,c,i%3,i),matrices:[]
   }));
   const pool=motorPool(T,root,buildings,paint);
   function store(i,body){
     const variant=variants[i];
-    variant.matrices.push(pool.car(draw.matrix.clone(),body,variant.geometry,i%3));
+    variant.matrices.push(pool.car(draw.matrix.clone(),body,variant.detail,i%3));
   }
   // Landmark builders supply the surveyed bay and the original paint.
   // Keep common cars instanced and retain the cab and decals of special models.
@@ -122,10 +124,10 @@ export function parking(T,data,buildings){
     const {colour,type}=spec;
     let variant=variants.find(v=>v.colour===colour&&v.type===type);
     if(!variant){
-      variant={colour,type,geometry:vehicle(T,paint,colour,type),matrices:[]};
+      variant={colour,type,geometry:vehicle(T,paint,colour,type),detail:buildCar(paint,colour,type,variants.length),matrices:[]};
       variants.push(variant);
     }
-    variant.matrices.push(pool.car(frame,body,variant.geometry,type));
+    variant.matrices.push(pool.car(frame,body,variant.detail,type));
   }
   for(const [id,flat] of activeLots){
     if(id===collegeLot){stats.push([id,collegeCars.length]);continue}
@@ -317,37 +319,41 @@ export function parking(T,data,buildings){
   contacts.frustumCulled=false;
   root.add(contacts);
   const frame=new T.Matrix4(),scale=new T.Vector3();
-  const fleets=[];
-  for(const {geometry,matrices} of variants){
+  const fleets=[],windows=clearGlass(T,1,1.4);
+  for(const {geometry,matrices,detail} of variants){
+    if(!matrices.length)continue;
+    const near=nearbyCars(root,paint,windows,detail,matrices.length);
     const cars=new T.InstancedMesh(geometry,paint,matrices.length);
-    fleets.push({cars,matrices});
+    fleets.push({cars,near,matrices});
     cars.userData.mobile=true;
     cars.frustumCulled=false;
     cars.name='Parked vehicles';root.add(cars);
   }
-  // Refresh only when the camera has moved a block. Keep the foreground
-  // and the shadow camera covered without drawing every campus car.
+  // Keep a detailed cabin within walking distance and a lightweight
+  // silhouette beyond it. Refresh on movement or a change of vehicle.
   const last=new T.Vector3(Infinity,0,0);
   let previousRange=0;
   root.userData.update=(camera,range=0)=>{
-    if(!pool.dirty&&last.distanceToSquared(camera)<25*25&&Math.abs(previousRange-range)<25&&!!range===!!previousRange)return;
+    if(!pool.dirty&&last.distanceToSquared(camera)<9*9&&Math.abs(previousRange-range)<25&&!!range===!!previousRange)return;
     previousRange=range;
     const reach=Math.max(250,range)**2;
     pool.dirty=false;
     last.copy(camera);
     let count=0;
-    for(const {cars,matrices} of fleets){
-      let n=0;
+    for(const {cars,near,matrices} of fleets){
+      let n=0,detailed=0;
       for(const car of matrices)if(!car.active){
         const p=car.point;
         const d=range?(p.x-camera.x)**2+(p.z-camera.z)**2:p.distanceToSquared(camera);
         if(d<reach){
-          cars.setMatrixAt(n++,car.frame);
+          if(d<48*48)near.add(detailed++,car.frame);
+          else cars.setMatrixAt(n++,car.frame);
           frame.copy(car.frame).scale(scale.set(car.length,1,car.width));
           frame.elements[13]+=.042;
           contacts.setMatrixAt(count++,frame);
         }
       }
+      near.flush(detailed);
       cars.visible=n>0;cars.count=n;cars.instanceMatrix.needsUpdate=true;
     }
     for(const {model,ride} of pool.models){
