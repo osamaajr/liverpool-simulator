@@ -76,7 +76,7 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
   const eastN=[at(-72,10.34),at(-51,10.18),at(-38,10.2),at(-27,10.5),[371.51,8.12],smithEast[0]];
   patch([[345.48,32.48],[373.07,27.31],[368.98,154.96],[346.21,151.56]],.017,flags,0xc5c5c1);
   patch([[337.13,-88.86],[396,-86.68],[441.74,-83.5],[443.32,3.55],[371.07,37.44],[339.26,29.32]],.0174,flags);
-  patch([[439,-82],[532,-70],[531,61.64],[433,25.17]],.021,tar,0xc6a880);
+
   patch(square,.0263,flags,0xfff9e8);
   patch([[373,24],[404.1,28.3],[421.7,34.6],[440,94.49],[427,111],[388,47]],.0248,flags,0xdedbd3);
   patch([[421,93.94],[474.14,92.4],[474.63,67.03],[492.82,63.22],[508.93,93.33],[522,134],[471,175],[444,142]],.0256,flags,0xe1dcd3);
@@ -198,6 +198,6 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
   broken([148,0],[205,-2.13]);
   orient(world);
   finish('Grove Street, Brownlow Hill and Smithdown Lane · roads and crossings');
-  villageDetails(T,m,mat,{patch,strip,shrub,turf,flags,kerb});
+  villageDetails(T,m,mat,{patch,strip,shrub,turf,flags,tar,kerb});
   return root;
 }

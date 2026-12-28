@@ -9,20 +9,21 @@ export const northLimit=[
   [290.6,-238.2],[312.3,-236.3],[351.4,-233.4],[365,-232.5],
   [365,-260],[367,-261.6],[371.3,-321.2],[372,-335],[403,-335],[430,-282],[498,-282],
   [551,-212],[552,-179],[573,-146],[591,-144],[635,-119],[660,-102],[659,-69],
-  [604,-68],[607,-28],[624,-8],[610,1],[585,-12],[561,-47],[527,-59]
+  [604,-68],[603,-28],[604,6],[602,81],[560,103]
 ];
-const northMask=[...northLimit,[519,-48],[527,39],[527,64],[541,68],[527,93],
-  [523,153],[817,153],[817,-697],[-185,-697],[-185,-421],[-100,-412]];
+const northMask=[...northLimit,[557,159],
+  [817,159],[817,-697],[-185,-697],[-185,-421],[-100,-412]];
 const lowBuildings={w68095088:8.8,w68095193:9.4,w68096175:7.3};
 const hospitalRear=new Set(['w15436159','w596647449','w674518492','w674518493','w1218282719']);
 export function hospitalEdge(data){
   const a=data.edge.findIndex(([x,z])=>x===-43&&z===-436);
-  const b=data.edge.findIndex(([x,z])=>x===469&&z===-99);
+  const b=data.edge.findIndex(([x,z])=>x===463&&z===180);
   if(a<0||b<a)return data;
-  const edge=[...data.edge.slice(0,a),...northLimit,...data.edge.slice(b+2)];
+  const edge=[...data.edge.slice(0,a),...northLimit,[557,159],...data.edge.slice(b)];
   const buildings=data.buildings.map(v=>{
     // The two Mount Vernon wings now stand inside the northern boundary.
     // Keep their modelled roof levels and omit the distant skyline layer.
+    if(v.id==='w842665585')return {...v,backdrop:false,silhouette:false};
     if(v.id==='w68095088'||v.id==='w68095193')
       return {...v,h:lowBuildings[v.id],backdrop:false,silhouette:false};
     const [x,z]=v.rings[0];

@@ -3,7 +3,7 @@ import {line} from './exterior.js';
 // The three pitches in plan have separate arrays and gravel margins.
 // The unobstructed strips between them are the pale roof access paths.
 export function collegeRoofs(m,p,high,low,top,roof){
-  const {orient,local,box,rod,post,finish,slab}=m;
+  const {orient,local,box,post,finish,slab}=m;
   const metal=0xb9bab4,kerb=0x8a8179,deck=0xe2ddd0,frame=0x3e4141;
   function band(a,b,y,w,d,tone){
     const f=line(a,b);orient(f);
@@ -77,7 +77,10 @@ export function collegeRoofs(m,p,high,low,top,roof){
       for(let j=-2;j<=2;j++)box(w*j*.25,roof+.461,0,.065,.051,d+.08,metal);
     });
   }
-  rooflight(462.46,68.79,-.388,5.77,12.97,12);
+  // The eastern rooflight turns to follow the return wall, independently
+  // of the angled plant screen. The smaller light is over the lobby.
+  rooflight(464.86,75.95,-.024,6.37,13.12,12);
+  rooflight(453.28,54.83,-.397,5.18,1.51,2);
   // Low upstands, a steel plant screen and a pair of insulated ducts.
   local(455.91,66.64,-.393,()=>{
     box(0,roof+.129,0,5.22,.32,17.54,0x706b62);
@@ -95,12 +98,18 @@ export function collegeRoofs(m,p,high,low,top,roof){
       }
     }
   });
-  slab([[432.27,62.55],[436.24,71.84],[442.34,68.12],[439.88,62.05]],roof+.27,.39,0x657981);
+  // Keep this trapezoid on the teaching roof, clear of the folded
+  // residential parapet. Glazing bars follow the oblique edges.
+  const light=[[431.15,59.09],[435.79,70.01],[443.78,67.55],[443.41,54.45]];
+  slab(light,roof+.192,.258,kerb);
+  slab(light,roof+.274,.08,0x47647b);
+  const [a,b,c,d]=light;
+  const lerp=(u,v,t)=>[u[0]+t*(v[0]-u[0]),u[1]+t*(v[1]-u[1])];
+  for(let j=0;j<=10;j++)band(lerp(a,b,j/10),lerp(d,c,j/10),roof+.305,.061,.082,metal);
   for(let j=0;j<=6;j++){
-    const t=j/6;
-    rod(432.27+3.97*t,roof+.31,62.55+9.29*t,439.88+2.46*t,roof+.31,62.05+6.07*t,.051,metal);
+    band(lerp(a,d,j/6),lerp(b,c,j/6),roof+.312,.067,.09,metal);
   }
-  for(const [a,b] of [[[440.62,83.36],[455.02,89.32]],[[455.02,89.32],[474.82,62.85]],
+  for(const [a,b] of [[[440.62,83.36],[455.02,89.32]],[[455.02,89.32],[470.09,89.24]],[[470.09,89.24],[470.42,78.49]],[[470.42,78.49],[474.82,62.85]],
     [[474.82,62.85],[453.72,53.86]],[[425.21,39.33],[450.6,59.87]],[[437.89,48.21],[446.02,72.22]]])
     band(a,b,roof+.042,.617,.051,deck);
   finish('Kaplan Living · solar roofs and college rooflights');

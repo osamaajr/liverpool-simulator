@@ -21,7 +21,7 @@ export const smithFootway=[[368.16,48.1],[369.44,40.01],[377.49,36.5],[389.04,41
 export const northLawn=[[310,19.96],[316,-3.3],[336,-39.3],[340.8,-87],[360.35,-83.1],
   [353.25,-39],[350.38,-7.26],[347.96,15.84],[346.29,18.7],[343.49,19.97]];
 export const refuge=[[359.04,40.59],[360.98,40.63],[360.3,52.7],[359.49,54.18],[358.62,52.8]];
-export const inVillage=(x,z)=>x>346&&x<535&&z> -92&&z<178&&(z<147||x>398);
+export const inVillage=(x,z)=>x>346&&x<600&&z> -92&&z<178&&(z<147||x>398);
 // Exclude automatic trees from the NMR lawn, extending west of Grove
 // Street. The adjoining streets retain their lights and benches.
 export const onNmrLawn=(x,z)=>x>310&&x<361&&z> -88&&z<20&&inside([northLawn],x,z);
@@ -48,7 +48,7 @@ export function paddingtonPlan(data){
     const footprint=toPts(b.rings[0]);
     const plan=b.id===collegeId?collegePlan(footprint):b.id===hotelId?hotelPlan(footprint):null;
     const name=b.id===clinicId?'Paddington Community Diagnostic Centre':b.name;
-    return {...b,h:heights[b.id],name,footprint,rings:plan?[plan.ground.flat()]:b.rings};
+    return {...b,backdrop:false,h:heights[b.id],name,footprint,rings:plan?[plan.ground.flat()]:b.rings};
   });
   buildings.push({id:parkingId,name:'Paddington Village Car Park',h:heights[parkingId],rings:[garage.flat()]});
   // Include both pavements of Elm Grove, the clinic approach and the
@@ -56,7 +56,9 @@ export function paddingtonPlan(data){
   const edge=data.edge.flatMap(([x,z])=>x===501&&z===17?
     [[492,-83],[519,-48],[527,39],[527,64],[541,68]]:x===497&&z===114?
     [[527,93],[523,153],[463,180],[415,183]]:x===420&&z===144?[]:[[x,z]]);
-  const areas=[...data.areas,{k:'paving',rings:[square.flat()]},{k:'grass',rings:[green.flat()]},
+  const areas=[...data.areas,
+    {k:'paving',rings:[[428,-35,445,-76,457,-74,448,-13,465,29,522,56,594,65,595,84,524,79,467,52,425,8]]},
+    {k:'grass',rings:[[536,4,552,-2,592,-2,595,11,560,7]]},{k:'paving',rings:[square.flat()]},{k:'grass',rings:[green.flat()]},
     {k:'paving',rings:[smithFootway.flat()]},
     {k:'paving',rings:[[383,30,404,29,432,94,501,92,518,138,470,171,446,160,410,74]]},
     {k:'paving',rings:[[373,19,378,-85,444,-83,436,7,406,20]]}];
@@ -65,6 +67,9 @@ export function paddingtonPlan(data){
 
 // [x,z,species,crown scale,height scale] uses the existing instanced tree LOD.
 export const villageTrees=[
+  [536,79.8,1,.53,.65],[543,82.4,2,.57,.65],[550,85,1,.54,.66],[558,88,2,.5,.65],
+  [569,92,2,.67,.78],[580,94,0,.91,1.07],[588,92,2,.83,.94],
+  [592,3.7,2,.65,.86],[575,4.44,2,.62,.74],[551,3,1,.41,.64],
   ...Array.from({length:12},(_,i)=>[419+16*Math.cos(i*2.23),168+5*i,0,1.07+.29*Math.cos(i),1.23+.25*Math.sin(i)]),
   ...Array.from({length:8},(_,i)=>[516+i*4.11,107+3*Math.sin(i),0,1.23,1.27+.23*Math.cos(i)]),
   ...Array.from({length:11},(_,i)=>[400+7.76*i,-130+1.22*i,2,.9+.16*Math.cos(i),1.03+.11*Math.sin(i)]),
