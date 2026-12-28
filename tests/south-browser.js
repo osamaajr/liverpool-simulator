@@ -71,6 +71,12 @@ export async function checkSouthWalk(page,checkWalk,checkLocation,openAtlas){
   const seats=[...loungers.flatMap(x=>[-1,0,1].map(i=>[x+i*1.75,63.16])),
     ...tableCentres.flatMap(x=>[[x,66.02],[x,69.41]])];
   const report=await page.evaluate(({seats,roof})=>{
+    // The level landmark roof follows the median survey correction at
+    // its footprint vertices, not the terrain under the landing point.
+    const [outline]=window.campusData.buildings.find(b=>b.id==='r1282618').rings;
+    const offsets=[];
+    for(let i=0;i<outline.length;i+=2)offsets.push(window.toolkit.shift(outline[i],outline[i+1]));
+    offsets.sort((a,b)=>a-b);
     const p=window.toolkit.player,missed=[];
     function use(){
       for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'KeyE'}));
@@ -83,9 +89,10 @@ export async function checkSouthWalk(page,checkWalk,checkLocation,openAtlas){
     }
     p.fly(true);p.pos.set(roof[0],16,roof[1]);p.fly(false);
     for(let i=0;i<100;i++)p.update(1/60);
-    return {missed,height:p.pos.y};
+    return {missed,height:p.pos.y,lift:offsets[offsets.length>>1]};
   },{seats:seats.map(p=>rendall.xy(...p)),roof:rendall.xy(-29,96)});
-  assert.deepEqual(report,{missed:[],height:roofLevel});
+  assert.deepEqual(report.missed,[]);
+  assert.equal(report.height,roofLevel+report.lift);
   await checkWalk('Law entrance',walk,[[1.28,3.12],[-10.11,3.12]]);
   await checkWalk('Justice Garden to the teaching hub',walk,[[-1,34.42],[-25.7,34.42],[-25.7,40.27]]);
   for(const [name,route] of [
