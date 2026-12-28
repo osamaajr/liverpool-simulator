@@ -44,3 +44,11 @@ the Campus checks run before merging. The workflow checks JavaScript and
 Python syntax, map data, collision helpers, guide links, bundle freshness,
 browser startup, rendering, map travel and reset. Check changed routes and
 visual details interactively as well.
+
+## Screenshots
+
+Keep test captures and comparisons in the ignored `.snaps/` directory.
+Publish only images used by a guide or walkthrough, under `docs/images/`.
+Use relative paths and encode spaces as `%20`. Stage images and references
+together, then run `node --test tests/documentation.test.js`. Campus checks
+also run this test on pushes and pull requests.

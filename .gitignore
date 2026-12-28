@@ -8,3 +8,12 @@ __pycache__/
 ~$*.docx
 .vercel/
 /node_modules/
+
+# Local screenshots belong in .snaps/. Publish guide images under docs/images/.
+/*.[jJ][pP][gG]
+/*.[jJ][pP][eE][gG]
+/*.[pP][nN][gG]
+/*.[wW][eE][bB][pP]
+/*.[gG][iI][fF]
+/*.[aA][vV][iI][fF]
+/*.[hH][eE][iI][cC]

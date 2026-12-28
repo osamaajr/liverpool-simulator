@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync, existsSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {inside, closest, Grid, toPts} from '../src/geom.js';
 import {stops, more} from '../src/map.js';
 import {openPassages} from '../src/streets.js';
@@ -37,14 +37,4 @@ test('collision grid indexes both sides of the campus origin', () => {
     assert.deepEqual(grid.at(x,z), ['building']);
   }
   assert.deepEqual(grid.at(16,0), []);
-});
-
-test('local guide links and screenshots exist', () => {
-  for (const file of ['README.md', 'CAMPUS-GUIDE.md', 'DESIGN.md']) {
-    const links = readFileSync(file, 'utf8').matchAll(/\]\(([^)]+)\)/g);
-    for (const [, href] of links) {
-      if (/^(?:[a-z]+:|#)/i.test(href)) continue;
-      assert.ok(existsSync(decodeURIComponent(href.split('#')[0])), file + ' → ' + href);
-    }
-  }
 });
