@@ -186,7 +186,7 @@ Search **Kids in Bloom** for the [nursery frontage](docs/images/Kids%20in%20Bloo
 
 ## From Low Hill to Crown Place
 
-Press **M** and search **Low Hill · hospital approach**. Follow the twin lamps downhill to the [junction with Mount Vernon Road](docs/images/Low%20Hill%20Junction%20Aerial.jpg). The [blue boundary](docs/images/Low%20Hill%20Boundary.jpg) appears as you approach the retaining wall. The pitch, buildings and car park above it stay visible in grey.
+Press **M** and search **Low Hill** to start at the West Derby Street fork. The [blue boundary at the junction](docs/images/Low%20Hill%20Cutoff.jpg) follows the hospital pavement and the north side of the hotel. Low Hill north of the junction and Mount Vernon Road appear in grey. You can fly over them and land back on Minshull Street.
 
 Cross towards the university side and follow Minshull Street past the trees and the laboratories. The diagonal path near the NMR centre takes you towards Brownlow Hill.
 
@@ -194,15 +194,17 @@ For the college entrance, cross towards The Spine and follow the square to **Kap
 
 ## From Grove Street to Kaplan Living
 
-Press **M**, search **Grove Street** and press **Enter** for [the view east from Brownlow Hill](docs/images/Grove%20Street%20Junction.jpg). Look for [The Spine](docs/images/The%20Spine.jpg) on the left and the tall, buff brick corner of [Kaplan Living](docs/images/Kaplan%20Living.jpg) on the right. To the left of the yellow box, use the crossing with the central refuge. Turn right on the far pavement, then bear left into the square.
+Press **M**, search **Grove Street** and press **Enter** for [the view east from Brownlow Hill](docs/images/Grove%20Street%20Junction.jpg). Look for [The Spine](docs/images/Spine%20South%20Front.jpg) on the left and the tall, buff brick corner of [Kaplan Living](docs/images/Kaplan%20Living.jpg) on the right. To the left of the yellow box, use the crossing with the central refuge. Turn right on the far pavement, then bear left into the square.
+
+Search **The Spine · Entrance** to face the [two revolving doors](docs/images/Spine%20Revolving%20Doors.jpg). Walk across the glass frontage to see the timber stair behind the columns. Search **Novotel · Entrance** for [the hotel forecourt](docs/images/Novotel%20Forecourt.jpg). You can walk beneath the projecting rooms up to the glass doors. Both interiors are visible from outside.
 
 Follow the [silver benches](docs/images/Paddington%20Village.jpg) between the two towers. Press **E** beside one to sit and **E** again to stand. Keep Kaplan on your right and follow the paving round the corner. Under the [shared canopy](docs/images/Kaplan%20Entrance.jpg), the International College doors are on the left and Kaplan Living is on the right. The walk stops at the glass. You can also search **Kaplan** for the street view or **Kaplan Living · Entrance** for the doors.
 
 For the longer loop, follow [the tree-lined fork](docs/images/Grove%20Street%20Lawn.jpg) along [Smithdown Lane](docs/images/Smithdown%20Lane.jpg). The [multi-storey car park](docs/images/Smithdown%20Lane%20Boundary.jpg) is grey because it sits outside campus. The [boundary lights up](docs/images/Smithdown%20Lane%20Edge.jpg) along the pavement and crosses the lane just past the blue gate.
 
-Turn left at the junction onto [Elm Grove](docs/images/Elm%20Grove.jpg) to see the other side of the college. On the way back, pass The Spine to find [Novotel](docs/images/Novotel.jpg), or turn west to [look back down Brownlow Hill](docs/images/Grove%20Street%20West.jpg). Press **F** and climb with **Space** for the [overhead view](docs/images/Paddington%20Overhead.jpg).
+Turn left at the junction onto [Elm Grove](docs/images/Elm%20Grove.jpg) to see the other side of the college. On the way back, pass The Spine to find [Novotel](docs/images/Novotel%20Minshull%20Street.jpg), or turn west to [look back down Brownlow Hill](docs/images/Grove%20Street%20West.jpg). Press **F** and climb with **Space** for the [overhead view](docs/images/Paddington%20Village%20North.jpg).
 
-From the steps beside The Spine, follow the [blue boundary along the hoardings](docs/images/Paddington%20Central%20Boundary.jpg) to the planters at the east end of the International College. The [blue line turns here towards Elm Grove](docs/images/Paddington%20East%20Boundary.jpg). The [diagnostic centre and its drop-off lane](docs/images/Paddington%20Clinic%20Boundary.jpg) and the [construction site](docs/images/Paddington%20Works%20Aerial.jpg) appear in grey. Search **Irvine Street** for the [junction with Mount Vernon Road](docs/images/Irvine%20Street%20Junction.jpg).
+From the steps beside The Spine, follow the [blue boundary along the hoardings](docs/images/Paddington%20Central%20Boundary.jpg) to the planters at the east end of the International College. The [blue line turns here towards Elm Grove](docs/images/Paddington%20East%20Boundary.jpg). The [diagnostic centre and its drop-off lane](docs/images/Paddington%20Clinic%20Boundary.jpg) and the [construction site](docs/images/Paddington%20Works%20Aerial.jpg) appear in grey.
 
 ### The fork by the veterinary practice
 
@@ -334,7 +336,9 @@ Press **M** and search **502 Teaching Hub** for the [level entrance](docs/images
 
 For the opposite side, choose **502 East Steps** by the [outdoor gym](docs/images/Outdoor%20Gym.jpg). Climb the [nine steps](docs/images/Teaching%20Hub%20502.jpg) or take the ramp on the left, cross the half landing and follow the second slope to the upper deck. Turn back along the windows to reach the doors. Walk south past the [padel courts](docs/images/Padel%20Courts.jpg) and [parking bays](docs/images/Sports%20Centre%20Parking.jpg) to the [Sports and Fitness Centre](docs/images/Sports%20Centre.jpg). Continue towards Oxford Street for the basketball hoops and table tennis.
 
-For the gym, search **calisthenics**. Start at the [bench and low bars](docs/images/Outdoor%20Gym.jpg) near the Guild. Follow the path south past the rings opposite 502, then walk under the overhead ladder to the [blue machines](docs/images/Outdoor%20Gym%20Machines.jpg). Press **E** next to the sit-up bench or the machine with a seat to sit down. Press **E** again to stand.
+Search **calisthenics** on the map. At the [board and bars](docs/images/Outdoor%20Gym.jpg) near the Guild, press **E** for sit-ups. At the three graduated rails, the low bar offers incline push-ups, the middle bar triceps dips and the high bar inverted rows. Both lanes of the parallel bars support dips.
+
+Follow the path south to the rings opposite 502 for L-sit pull-ups. On the monkey bars, each trip across the seven rungs counts as one crossing. Continue to the [blue machines](docs/images/Outdoor%20Gym%20Machines.jpg) for chest and shoulder presses. At each station, press **E** to start, move the mouse to look around and press **E** again to step off where you started.
 
 [View the area from above](docs/images/Guild%20and%20Sports%20Centre.jpg) or [compare the parking on South Campus](docs/images/South%20Campus%20Parking.jpg).
 
@@ -344,9 +348,19 @@ Press **M** and choose **Sports and Fitness Centre** for the [main entrance](doc
 
 Choose **Container gym** for the [outdoor weights](docs/images/Container%20Gym.jpg). Press **E** beside the weight bench to bench press, or beside the hanging bag to box. At **Outdoor gym** near Teaching Hub 502, the two blue machines on the gold pad offer seated chest presses and standing shoulder presses. Each exercise repeats and counts your reps or hits until you press **E** again.
 
-You can still sit on the courtside bench with **E**. Continue south to [Oxford Street basketball](docs/images/Oxford%20Street%20Basketball.jpg), or search for it directly.
+Continue south to [Oxford Street basketball](docs/images/Oxford%20Street%20Basketball.jpg), or search for it directly. On either court, press **E** to shoot. Each set of eight attempts includes a layup, a floater, a free throw, a jump shot and four dunks in random order. Keep looking around with the mouse and hold **WASD** to move as soon as the ball leaves your hands. Press **E** beside the courtside bench to sit down.
 
 For an [aerial view](docs/images/Sports%20Centre%20Overhead.jpg), press **F** and hold **Space** to climb. The [padel courts](docs/images/Padel%20Courts.jpg) are just beyond the car park to the north.
+
+### Playing padel
+
+Search **Padel courts** on the map to arrive at the gate beside the outdoor gym. Press **E** at either court to join a doubles match with a computer partner and two opponents. Your player has a gold ring underfoot. Before your first serve, press **T** to switch between a best-of-three match and a quick tie-break to seven, won by two clear points.
+
+Aim the white circle with the mouse or arrow keys. Serve diagonally into the opposite service box with **Space** or a click. A red circle warns that the serve is aimed outside the box. The player drops the ball and serves underarm. You have a second attempt after a fault.
+
+Move with **WASD** and sprint with **Shift**. The lime circle marks the incoming bounce. Hold **Space** or the left mouse button to prepare a return, **Q** for a lob or **X** for a slice. Holding longer adds power and makes the shot harder to control. Your player adjusts the last few steps when you prepare a shot. Move early for wide balls.
+
+Let a serve bounce before returning it. After that you can volley, take a high ball with **Space** for a smash or **X** for a bandeja, or play the rebound off the glass before the second bounce. Balls that leave the enclosure end the rally. Press **B** to toggle court sounds, **Esc** to pause, or **E** to leave at your starting spot.
 
 ### Oxford Street crossing
 
