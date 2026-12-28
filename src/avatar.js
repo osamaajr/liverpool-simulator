@@ -237,6 +237,7 @@ export function createAvatar(character='male'){
   function pose(dt, phase, effort, sprint, jump=0, activity=null, foot=null) {
     clock += dt;
     hips.position.z=0;
+    torso.scale.y=1;
     pack.visible=true;
     for(const {side,thigh,shoe,arm,forearm,glove} of limbs){
       forearm.rotation.set(0,0,0);

@@ -14,16 +14,18 @@ export function createDriver({hips,torso,head,tail,limbs,pack,height}){
   const crown=new T.Box3().setFromObject(head,true).max.y-(hips.position.y+head.position.y)*height;
   const clearance=head.position.y*height*Math.cos(lean)+crown+.034;
   return ({hip,top,wheelX,wheelY},steer)=>{
-    const seat=Math.min(hip,top-clearance);
+    // Limit compression of the seat cushion. A tall driver in a low
+    // saloon needs a shorter seated posture to keep legs above the floor.
+    const seat=Math.max(hip-.033,Math.min(hip,top-clearance));
     hips.position.set(0,seat/height,0);
-    torso.scale.y=1;
+    torso.scale.y=Math.min(1,(top-seat-.034)/(clearance-.034));
     pack.visible=false;
     torso.rotation.set(lean,0,0);
     head.rotation.set(-lean,steer*.16,0);
     if(tail)tail.rotation.set(-.23,0,0);
     const angle=steeringAngle(steer);
     // Bend the knees towards the footwell without scaling the legs.
-    const drop=(seat-.411)/height,reach=.758;
+    const drop=(seat-.45)/height,reach=.758;
     const bend=Math.acos(Math.min(1,Math.hypot(drop,reach)/.87));
     const leg=Math.atan2(reach,drop);
     for(const {side,arm,forearm,thigh,calf,shoe} of limbs){
@@ -35,7 +37,9 @@ export function createDriver({hips,torso,head,tail,limbs,pack,height}){
       // two arm segments in the vertical plane through the grip.
       const lift=side*grip*Math.sin(angle);
       target.set(side*grip*Math.cos(angle),(wheelY+lift*Math.cos(tilt)-seat)/height,
-        -wheelX-lift*Math.sin(tilt)).applyAxisAngle(right,-lean).sub(arm.position);
+        -wheelX-lift*Math.sin(tilt)).applyAxisAngle(right,-lean);
+      target.y/=torso.scale.y;
+      target.sub(arm.position);
       const scale=Math.max(1,target.length()/.633);
       arm.scale.setScalar(scale);
       target.divideScalar(scale);

@@ -126,7 +126,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   bikes.name='Campus · green scooters';
   const shadows=new T.InstancedMesh(plane,shadow,bikes.count);
   const offset=new T.Matrix4().compose(new T.Vector3(0,.032,0),tilt,new T.Vector3(1.789,.638,1));
-  const frame=new T.Matrix4(),shadeFrame=new T.Matrix4();
+  const frame=new T.Matrix4(),shadeFrame=new T.Matrix4(),slope=new T.Matrix4();
   bikes.userData.mobile=shadows.userData.mobile=true;
   function scooter(index,matrix){
     const point=new T.Vector3();
@@ -153,20 +153,23 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
       const {x,z}=point;
       buildings.grid.remove(body,x-.56,z-.56,x+.56,z+.56);
     }
-    function ride(pos,yaw){
+    function ride(pos,yaw,grounded=true){
       frame.makeRotationY(yaw+Math.PI/2);
       const x=pos.x-.12*Math.sin(yaw),z=pos.z-.12*Math.cos(yaw);
       frame.setPosition(x,pos.y,z);
-      if(buildings.surface){
-        const dx=.45*frame.elements[0],dz=.45*frame.elements[2];
+      let pitch=0;
+      if(grounded&&buildings.surface){
+        const dx=.456*frame.elements[0],dz=.456*frame.elements[2];
         const front=buildings.surface(x+dx,z+dz,pos.y),rear=buildings.surface(x-dx,z-dz,pos.y);
         // Do not follow the far end of a drop while jumping off a kerb.
         if(Math.abs(front-rear)<.27&&Math.abs(pos.y-(front+rear)*.5)<.15){
-          frame.elements[1]=(front-rear)/.9;
+          pitch=Math.atan2(front-rear,.912);
+          frame.multiply(slope.makeRotationZ(pitch));
           frame.elements[13]=(front+rear)*.5;
         }
       }
       place(frame);
+      return pitch;
     }
     // Seat both tyres and the contact shadow at the raised rack level.
     if(buildings.walks){

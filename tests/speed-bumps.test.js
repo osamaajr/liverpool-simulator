@@ -43,23 +43,38 @@ test('Cars and bikes pitch over separate axles and return to road level',()=>{
   }
 });
 
-test('Full-width tables slow fast riders across both lanes and leave the edges clear',()=>{
-  const b=newtonBumps.find(b=>!b.cushion);
-  function cross(u,speed,n){
+test('One tyre climbing the edge lifts only its corner of the car',()=>{
+  const b=doverBump,pos=new Vector3(),st={};
+  const drive=driving({grid:new Grid(16)},null,bumpRise,pos,st);
+  const [x,z]=b.xy(b.w-.3,1.38);
+  drive.enter({kind:'car',length:2,width:.91,pickup(){},place(){}},{x,z,y:0,yaw:b.angle});
+  assert.ok(Math.abs(pos.y-.084/4)<1e-8);
+  assert.ok(st.bank<0&&st.pitch>0);
+  drive.update(1/60,new Set());
+  assert.equal(st.speed,0);
+  assert.ok(Math.abs(pos.y-.084/4)<1e-8);
+});
+
+test('Scooter drag depends on the climb, in either direction and at different frame rates',()=>{
+  const table=newtonBumps.find(b=>!b.cushion);
+  function cross(u,speed,n,b=table){
     const direction=Math.sign(speed);
     const sample=i=>b.xy(u,direction*4*(1-2*i/n));
     for(let i=0;i<n;i++){
-      speed=crossBump(speed,...sample(i),b.angle,...sample(i+1),b.angle,.45,0,-.12);
+      speed=crossBump(speed,...sample(i),b.angle,...sample(i+1),b.angle,.456,0,-.12);
     }
     return speed;
   }
-  assert.equal(cross(b.w+.1,9,100),9);
+  for(const b of newtonBumps.filter(b=>b.cushion)){
+    assert.equal(cross(-b.side*(b.w+.21),9,100,b),9);
+    assert.ok(cross(0,9,100,b)<7);
+  }
+  assert.equal(cross(table.w+.04,9,100),9);
   for(const lane of [-1.48,1.48])assert.ok(cross(lane,9,100)<7);
   assert.equal(cross(0,2,50),2);
   assert.ok(cross(0,9,100)<7&&cross(0,-9,100)>-7);
   assert.ok(Math.abs(cross(0,9,50)-cross(0,9,200))<.08);
 });
-
 test('Paired Great Newton cushions leave the centre channel clear',()=>{
   const pair=newtonBumps.filter(b=>b.cushion);
   assert.ok(pair.length>=2);
