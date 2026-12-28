@@ -1,4 +1,4 @@
-import {derby} from './west-derby-plan.js';
+import {derby,serviceCourt} from './west-derby-plan.js';
 
 // West Derby Street. All plan positions are world metres. The west branch
 // serves the taxi rank, the east branch passes the accessible bays.
@@ -27,8 +27,9 @@ export const beds=[
   [[261.5,-170.38],[267.81,-168.18],[262.35,-167.37]],
   [[269.48,-167.48],[275.26,-165.05],[269.76,-164.4]]
 ];
-export const cabins=[38.02,44.28];
-export const cabinDepth=-13.64;
-export const cabinFootprints=cabins.map(u=>[[u-2.96,-1.65],[u+2.96,-1.65],[u+2.96,1.65],[u-2.96,1.65]]
-  .map(([s,v])=>derby(s,cabinDepth+v)));
-export const mapAreas=[[verge,'#e7e3d9'],[drive,'#bbbaba'],[island,'#eeebe5'],...beds.map(r=>[r,'#83a273']),...cabinFootprints.map(r=>[r,'#abb6bb'])];
+// The pair of short windowed ends flank a single ramp from West Derby Street.
+export const cabinCentre=41.15,cabinDepth=-15.1;
+export const cabins=[cabinCentre-2.6,cabinCentre+2.6];
+export const cabinFootprints=cabins.map(u=>[[-1.65,3],[1.65,3],[1.65,-3],[-1.65,-3]]
+  .map(([s,v])=>derby(u+s,cabinDepth+v)));
+export const mapAreas=[[verge,'#e7e3d9'],[serviceCourt,'#bbbaba'],[drive,'#bbbaba'],[island,'#eeebe5'],...beds.map(r=>[r,'#83a273']),...cabinFootprints.map(r=>[r,'#abb6bb'])];

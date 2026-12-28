@@ -275,15 +275,14 @@ export function roadSurface(T,m,mat,heightAt){
   stripe(road(-234.94,-2.65),road(-234.94,.28),.268);
   stripe(road(-234.89,-2.51),road(-239.17,-6.04),.209);
   stripe(road(-234.83,-2.414),road(-232.81,-4.703),.123);
-  const anson=(x,d)=>road(x+.392*(d+8.71)-1.134,d),newton=(x,d)=>road(x+.224*(d-9.2),d);
-  for(const [axis,a,b,c,d] of [[anson,-227.72,-221.65,-8.68,-35.2],[newton,-227.86,-220.94,9.16,48.1]]){
-    patch(axis,a,b,c,d,.049,0xd9dcde,mat.asphalt);
-    for(const [x,k] of [[a,-1],[b,1]]){
-      patch(axis,x,x+k*3.59,c,d,.044,0xe8e4df,mat.flags);
-      const first=axis===anson&&k===-1?-22.42:c;
-      stripe(axis(x,first),axis(x,d),.24,granite,.061);
-      for(const v of [.26,.436])stripe(axis(x-k*v,first),axis(x-k*v,d),.088,yellow,.057);
-    }
+  // The southern arm, including its crossovers, belongs to newtonRoad.
+  const anson=(x,d)=>road(x+.392*(d+8.71)-1.134,d);
+  patch(anson,-227.72,-221.65,-8.68,-35.2,.049,0xd9dcde,mat.asphalt);
+  for(const [x,k] of [[-227.72,-1],[-221.65,1]]){
+    patch(anson,x,x+k*3.59,-8.68,-35.2,.044,0xe8e4df,mat.flags);
+    const first=k===-1?-22.42:-8.68;
+    stripe(anson(x,first),anson(x,-35.2),.24,granite,.061);
+    for(const v of [.26,.436])stripe(anson(x-k*v,first),anson(x-k*v,-35.2),.088,yellow,.057);
   }
   finish('Pembroke Place · Wolfson approach and north forecourts',211);
   mouth(1,-171.98,-161.48,-169.64,-163.64,8.08,8.08);

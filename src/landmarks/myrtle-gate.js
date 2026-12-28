@@ -209,9 +209,10 @@ export function rathboneWalk(T,data,buildings){
       box(-d*.27,.95,z,.042,.326,.302,0x202a31);
       box(-d*.299,.97,z,.021,.051,.178,0x85d5cf);
       post(0,1.37,z,.075,.129,0xf6ac32);
-      box(d*1.93,1.138,z,3.44,.107,.082,white);
-      for(let j=0;j<6;j++)box(d*(.65+.545*j),1.139,z,.17,.109,.086,0xd86754);
-      obstacle(d*1.93,z,3.44,.12,1.2);
+      local(d*.21,z,d>0?0:pi,()=>m.barrierArm(1.138,3.44,0,box=>{
+        box(1.72,0,0,3.44,.107,.082,white);
+        for(let j=0;j<6;j++)box(.44+.545*j,.001,0,.17,.109,.086,0xd86754);
+      }));
       post(0,.733,d*2.17,.103,1.1,navy);
       for(const y of [.44,1.14])post(0,y,d*2.17,.109,.094,white);
     }

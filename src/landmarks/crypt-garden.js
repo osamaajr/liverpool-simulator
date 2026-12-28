@@ -156,13 +156,17 @@ function access(T,m,mat){
   box(0,.548,0,.45,1.1,.39,red);box(0,1.124,0,.46,.071,.4,0xdbdbd1);
   box(0,.07,0,.61,.14,.62,0x514d45);obstacle(0,0,.48,.4,1.14);
   box(.01,.92,.158,.13,.18,.113,iron);
-  box(2.66,.933,0,5.11,.106,.082,0xeae7dd);
-  for(let k=0;k<6;k++)box(.58+k*.85,.934,0,.421,.105,.093,red);
+  m.local(.105,0,0,()=>m.barrierArm(.933,5.11,0,(box,arm)=>{
+    box(2.555,0,0,5.11,.106,.082,0xeae7dd);
+    for(let k=0;k<6;k++)box(.475+k*.85,.001,0,.421,.105,.093,red);
+    const disc=new T.CircleGeometry(.204,12);
+    for(const s of [1,-1]){
+      if(s<0)disc.rotateY(Math.PI);
+      arm.solid(disc,2.283,-.071,s*.06,1,1,1,0xffffff,mat.decals,mat.art.stop);
+    }
+  }));
   post(5.11,.493,0,.049,1.005,red);
-  const disc=new T.CircleGeometry(.204,12);
-  m.solid(disc,2.388,.862,.06,1,1,1,0xffffff,mat.decals,mat.art.stop);
-  m.solid(disc.clone().rotateY(Math.PI),2.388,.862,-.06,1,1,1,0xffffff,mat.decals,mat.art.stop);
-  obstacle(2.67,0,5.08,.095,1.02);
+  obstacle(5.11,0,.098,.098,1);
   box(-.39,.644,1.04,.078,1.29,.075,metal);
   box(-.39,1.152,1.04,.23,.302,.114,iron);
   // Bollards and a low, covered bike store beside the overhang.

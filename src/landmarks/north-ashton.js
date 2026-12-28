@@ -89,7 +89,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
     });
   }
   // The entry controls stand on a narrow island just downhill of the
-  // crossing. The raised arm leaves the uphill lane and both walks clear.
+  // crossing. The two booms have different spans and opposing hinges.
   const sign=mat.canvas(192,272);
   sign.fillStyle='#f8f8f2';sign.fillRect(0,0,192,272);
   sign.fillStyle='#224e87';sign.fillRect(0,0,192,18);sign.fillRect(37,36,118,118);
@@ -101,7 +101,7 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   for(const [i,u] of [107.54,110.68].entries()){
     const side=i?-1:1;
     model(...main.xy(u,.805),angle,y=>{
-      const x=side*.108,tilt=i?-1.41:0;
+      const x=side*.108;
       matrix.elements[9]=(heightAt(...main.xy(u-1,.805))-heightAt(...main.xy(u+1,.805)))/2;
       box(0,.042,-side*.785,.794,.129,1.57,stone);
       post(0,.042,0,.397,.129,stone);
@@ -114,16 +114,17 @@ export default function ashtonNorth(T,data,buildings,heightAt){
         solid(plaque,0,.691,.033,.441,.643,1,white,badge,m.full);
         box(0,1.266,.009,.21,.043,.029,i?0x85c87c:0xf55941);
       });
-      const arm=(t,w,h,d,col)=>m.piece(x+side*t*Math.cos(tilt),1.158+side*t*Math.sin(tilt),side*.259,w,h,d,col,tilt);
-      const length=i?3.72:2.316;
-      arm(length/2,length,.109,.084,white);
-      for(let j=0;j<5;j++)arm((j+.5)*length/5,length*.124,.069,.091,0xa62d35);
+      const length=i?3.72:2.316,hinge=x+side*.16;
+      box(hinge,1.158,side*.214,.15,.156,.17,black);
+      local(hinge,side*.259,i?pi:0,()=>m.barrierArm(1.158,length,y-.18,box=>{
+        box(length/2,0,0,length,.109,.084,white);
+        for(let j=0;j<5;j++)box((j+.5)*length/5,0,0,length*.124,.069,.091,0xa62d35);
+      }));
       post(-x,.744,-side*.881,.058,1.255,black);
       box(-x,1.232,-side*.881,.216,.342,.201,0x252e3f);
       box(-x,1.235,-side*.776,.164,.249,.024,0x495164);
       box(-x,1.298,-side*.757,.078,.022,.012,0x9ec6a5);
       block(0,-side*.652,.785,2.084,1.45,y);
-      if(!i)block(x+length/2,.259,length,.093,1.21,y);
     });
   }
   for(const [x,z] of [[41.78,-208.8],[49.97,-208.8],[43.54,-189.39]]){

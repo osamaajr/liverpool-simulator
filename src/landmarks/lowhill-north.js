@@ -62,10 +62,8 @@ export const lowHillNorthAreas=[[western,'#ece9df'],[eastern,'#ece9df'],[drive,'
 export const lowHillNorthGround=[western,eastern,drive,road].map(r=>({k:'paving',rings:[r.flat()]}));
 export const lowHillNorthPaving=(x,z)=>z<=-177.2&&z>=-335&&x>at(-z,1)[0]-11.2&&x<(z>=-197?398:wallX(-z))+.24;
 export const lowHillNorthStreet=(x,z)=>lowHillNorthPaving(x,z)?'Low Hill':undefined;
-export const lowHillNorthStops=[
-  ['Low Hill · hospital approach',...at(208,1,-2),-.17,.054,'Royal Liverpool University Hospital service entrance'],
-  ['Low Hill · sandstone wall',...at(284,2,1.22),-2.77,.058,'Kensington Fields school wall']
-];
+// The playable pavement ends level with the hospital car park.
+export const hospitalKerb=[at(320.87,1),...west.slice(0,-1).reverse()];
 
 export function lowHillNorth(T,m,{patch,strip,dash,kerb,symbol,mat,turf}){
   const {box,local,post,obstacle,rod,finish}=m;

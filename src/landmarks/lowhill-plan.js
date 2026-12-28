@@ -1,5 +1,5 @@
-import {mount,vernonRoad,vernonMap,vernonName,vernonStops} from './vernon-plan.js';
-import {lowHillNorthAreas,lowHillNorthGround,lowHillNorthStops,lowHillNorthStreet,lowHillNorthTrees} from './lowhill-north.js';
+import {mount,vernonRoad,vernonMap,vernonName,hotelBend} from './vernon-plan.js';
+import {lowHillNorthAreas,lowHillNorthGround,lowHillNorthStreet,lowHillNorthTrees} from './lowhill-north.js';
 import {groveTrees} from './grove-bank.js';
 import {line} from './exterior.js';
 import {groveX} from './paddington-plan.js';
@@ -17,8 +17,7 @@ export const east=[[392.12,-177.2],[390.83,-162.4],[390.81,-157.75],[391.39,-152
   [392.88,-147.59],[394.78,-143.62],[398.99,-137.48],[404.09,-132.29],[410.2,-128.47],mount.xy(44,-20.5)];
 export const west=[notch(5.5),[300.06,-135.1],[314.42,-128.38],[323.8,-124.05],[340.18,-117.19],
   [345.43,-114.63],[349.32,-112.61],[352.73,-110],[355.72,-106.95],[357.45,-104.13],[359.43,-99.52],g(-94,-10)];
-export const hotel=[g(-72,10.34),[379.97,-78.76],[381.41,-83.5],[383.71,-87.94],[386.42,-91.06],
-  [389.76,-93.63],[394.62,-96.21],[399.43,-97.62],[404.43,-98.01],[410.04,-97.77],mount.xy(44,5.89)];
+export const hotel=[g(-72,10.34),[379.97,-78.76],[381.41,-83.5],[383.71,-87.94],...hotelBend];
 export const islands=[
   [[337.86,-124.25],[356.21,-120.21],[359.88,-119.18],[360.29,-118.57],[360.03,-115.94],[359.25,-114.93],
     [355.4,-115.56],[337.81,-121.65],[337.37,-122.52],[337.44,-123.78]],
@@ -60,9 +59,7 @@ export const trees=[...groveTrees,
 export const stops=[
   ['Low Hill',329.53,-131.16,-1.836,.11,'road fork hospital junction Mount Vernon Road'],
   ['Minshull Street · north crossing',356.28,-100.72,-1.614,.215,'Grove Street traffic signals north pedestrian refuge'],
-  ['Novotel · north corner',390.55,-91.26,-2.236,.374,'Novotel hotel street corner Mount Vernon Road'],
-  ...lowHillNorthStops,...vernonStops,
-  ['Mount Vernon Road',...mount.xy(64,7.6),-1.16,.08,'A5047 sandstone retaining wall Hall Lane'],
+  ['Novotel · north corner',384.4,-77.5,-2.236,.374,'Novotel hotel street corner Mount Vernon Road'],
   ['Minshull Street · laboratory bank',356.84,-47.74,1.55,.12,'Grove Street A5048 NMR Biosciences trees'],
   ['West Derby Street · Biosciences',347.91,-110.27,2.206,.116,'terracotta laboratories road frontage']
 ];

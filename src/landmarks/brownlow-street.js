@@ -59,14 +59,17 @@ export function brownlowStreet(T,buildings,heightAt){
   for(const s of [-1,1])post(0,.105,s*2.81,.457,.201,0xbfb8ab);
   obstacle(0,0,.92,6.15,base+1.39,base-.13);
   for(const s of [-1,1]){
-    const z=s*1.13,end=s*2.67+.34,x=.29*s;
+    const z=s*1.13,end=s>0?3.01:-2.65,x=.29*s;
     box(x,.696,z,.342,1.06,.404,navy);
     box(x,1.219,z,.377,.076,.436,0x1a2431);
-    box((x+end)/2,1.038,z,Math.abs(end-x),.096,.083,milk);
-    for(let i=0;i<4;i++)box(x+(end-x)*(.14+i*.23),1.04,z,.273,.065,.088,red);
+    const length=Math.abs(end-x);
+    m.local(x,z,s>0?0:pi,()=>m.barrierArm(1.038,length,base-.1,box=>{
+      box(length/2,0,0,length,.096,.083,milk);
+      for(let i=0;i<4;i++)box(length*(.14+i*.23),.002,0,.273,.065,.088,red);
+    }));
     post(end,.562,z,.064,1.135,navy);
     for(const h of [.5,.61,.82])post(end,h,z,.066,.06,0xf3be44);
-    obstacle((x+end)/2,z,Math.abs(end-x),.166,base+1.19,base-.1);
+    obstacle(end,z,.132,.132,base+1.13,base-.1);
   }
   for(const [z,s] of [[-2.61,1],[-1.64,-1],[2.41,-1]])m.local(0,z,s*pi/2,()=>{
     box(0,.75,0,.382,1.11,.311,0x172332);

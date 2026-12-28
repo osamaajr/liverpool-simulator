@@ -13,7 +13,9 @@ export async function checkAshtonStreet(page,openAtlas,checkLocation,checkWalk){
   }
   const frame={xy:street},bend=ashtonRoad.len;
   const routes=[
-    ['Dover to Pembroke Place',[[1,-1.56],[bend,-1.56],[mouth,-1.56]]],
+    // Walk via the crossing and pavement beside the two lowered arms.
+    ['Dover to Pembroke Place',[[1,-1.56],[crossingU,-1.56],[crossingU,-4.66],
+      [115,-4.66],[116,-1.56],[bend,-1.56],[mouth,-1.56]]],
     ['West pavement',[[10,-5.4],[95.5,-5.4]]],
     ['Energy Centre doors',[[24.64,-14.41],[24.64,1.56]]],
     ['Behind the parking row',[[9,7.51],[66.61,7.51],[69.8,5.91],[79,5.91],[82,5.77]]],

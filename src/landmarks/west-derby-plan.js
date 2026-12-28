@@ -1,4 +1,5 @@
 import {line} from './exterior.js';
+import {inside} from '../geom.js';
 import {lowHillNorthPaving} from './lowhill-north.js';
 import {pembroke,end,road} from './pembroke-plan.js';
 
@@ -64,6 +65,11 @@ export const derbyStops=[
 // The break between the two north bays is the service entrance. The
 // southern kerb stays clear from Crown all the way up to the signals.
 export const northBays=[[0,4.05],[13.87,35.17]];
+// Road station and lateral offset of the opening between the two hospitals.
+export const courtMouth=[northBays[1][1],55.6];
+export const serviceCourt=[[30.4,-15.6],[courtMouth[0],-9],[courtMouth[0],-5.5],
+  [courtMouth[1],-5.5],[courtMouth[1],-9],[60.4,-15.4],[60.4,-40],[52,-46],
+  [40,-42],[42,-31],[38,-28],[30.4,-28]].map(p=>derby(...p));
 export const taxiBay=[114.6,139.12];
 export const derbyCars=[
   [1.13,-4.28,0,2],[16.71,-4.25,0,3],[22.67,-4.29,0,1],
@@ -71,6 +77,7 @@ export const derbyCars=[
 ].map(([u,d,r,k])=>[...derby(u,d),yaw(u)+r,k]);
 
 export function derbyName(x,z){
+  if(x>150&&x<192&&z< -196&&z> -236&&inside([serviceCourt],x,z))return 'West Derby Street · service court';
   if(x<74||x>296||z< -218||z> -84)return;
   if(x>=103&&x<113&&z> -211&&z< -107)return 'Elizabeth Street';
   if(x>76&&x<111&&z> -160&&z< -102)return 'Sherrington courtyard';

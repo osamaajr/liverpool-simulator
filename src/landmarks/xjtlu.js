@@ -2,7 +2,8 @@ import {exterior,line} from './exterior.js';
 import {crossingArt} from './crossing-art.js';
 import {rng} from '../geom.js';
 
-const pi=Math.PI, pitch=line([104.3,202.1],[145.1,205.4]),garden=line([132.32,232.74],[142.32,233.55]);
+import {padelAxis as pitch,courtRise} from './padel-plan.js';
+const pi=Math.PI,garden=line([132.32,232.74],[142.32,233.55]);
 export const gardenWalk=line([91.78,219.24],[146.06,223.51]);
 const stones=[[125.4,226],[128.6,226.3],[130.1,229.4]];
 const side=[[146.06,223.51],[144.31,246.07],[143.73,253.44],[151.89,254.05]];
@@ -11,7 +12,7 @@ const approach=[[131.99,236.51],[131.35,244.02]];
 const edge=[[98.6,242.85],[143.31,246.01]];
 const hex=radius=>Array.from({length:6},(_,i)=>[Math.cos(i*pi/3)*radius,Math.sin(i*pi/3)*radius]);
 const slate=0x414952,cap=0x303944,ox=0x54201b,red=0x712520,grey=0xb4b1ab,rail=0x4c5153;
-export const courtRise=.7;
+export {courtRise};
 export const gardenPaths=[{k:'path',w:2,p:side.flat()},{k:'path',w:2.3,p:edge.flat()},{k:'path',w:1.17,p:approach.flat()}];
 export const gardenBeds=[hex(4.75).map(v=>garden.xy(...v)).flat(),[98.7,242.8,143.8,246,143,255,98.7,252.1],[102.9,215.5,144,218.6,143.6,223.5,102.5,220.1]].map(r=>({k:'paving',rings:[r]}));
 export function inGarden(x,z){return x>101&&x<148&&z>217&&z<249}

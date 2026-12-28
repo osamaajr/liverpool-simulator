@@ -32,6 +32,31 @@ export function grassClump(T){
   return g;
 }
 
+// The pines around the square have long, visible limbs with tufts at
+// their tips. Keep the same branching pattern when seen from above.
+export function plazaPines(T,m,shrub){
+  const {local,solid,rod}=m,branch=new T.IcosahedronGeometry(1,0);
+  const foliage=[0x5a774f,0x4a7250,0x607b4c,0x537354];
+  return (x,y,z,h,spread)=>{
+    const rand=rng(Math.round(x*100+z*1000));
+    local(x,z,rand()*Math.PI,()=>{
+      rod(0,y,0,.09,y+h*.94,.07,h*.019,0x736250);
+      for(let i=0;i<15;i++){
+        const t=i/15,w=spread*(.59+rand()*.42)*(1-.71*t*t);
+        const rise=y+h*(.34+.6*t),tip=rise+h*(.035+.063*rand());
+        local(0,0,i*2.4,()=>{
+          rod(.03,rise-.17,.03,w,tip,0,.041,0x625340);
+          const r=spread*(.16+.13*rand());
+          for(const s of [-1,1]){
+            solid(branch,w-.12,tip+r*.12,s*r*.64,r*1.46,r*.82,r,foliage[i%4],shrub);
+            solid(branch,w+.08,tip+r*.71,s*r*.69,r*.73,r*.98,r*.73,foliage[(i+1)%4],shrub);
+          }
+        });
+      }
+    });
+  };
+}
+
 export function squareGardens(T,m,shrub){
   const {slab,box,local,solid,obstacle,contact,sit}=m;
   const tuft=grassClump(T),bush=new T.IcosahedronGeometry(1,0),rand=rng(4932);
@@ -85,6 +110,10 @@ export function squareGardens(T,m,shrub){
       }
     }
   }
+  const pine=plazaPines(T,m,shrub);
+  pine(386.84,.39,4.85,3.84,1.24);
+  pine(390.31,.39,8.61,3.32,1.1);
+  pine(396.45,.39,9.41,3.9,1.31);
   const nose=squareBeds[1].slice(2);
   slab(nose,.548,.139,0xd2c9b5);
   const edge=line(nose[2],nose[1]);

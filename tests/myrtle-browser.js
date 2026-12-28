@@ -5,14 +5,12 @@ import {line} from '../src/landmarks/exterior.js';
 import {campusEdge,edgeDistance} from '../src/campus-edge.js';
 
 // A single walk using the normal movement and collision code. Cross Grove
-// between the rail ends, then take the footway beside the cycle track.
+// between the rail ends and finish at the east crossing.
 const promenade=[
   [-29,599.9],[-20,605.4],[-8,605.6],[19,607.6],[48,609.9],[62,613.6],[110,617],
   [175,621.64],[183,621],[192,620.8],[210,622.45],[218,624.3],[235,625.65],
   [241,625.84],[247,626.56],[255,626.85],[260,625.58],[281.4,627.46],[296,628.72],
-  [304,628.79],[310,625.35],[322,625.35],[326.24,628.67],[339,628.9],[352,632.3],
-  [374,636.14],[391,635.7],[410,637.7],[428,640.5],[442,639],[454,642.2],
-  [497,644.6],[547,647.26],[558,649.22],[591,652.23],[597,653.25],[601,657.3],[615,658.5]
+  [304,628.79],[310,625.35],[322,625.35],[326.24,628.67]
 ];
 export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
   const world=line([0,0],[1,0]);
@@ -38,7 +36,8 @@ export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
   });
   assert.deepEqual(view.slice(0,2),[true,false]);
   assert.ok(Math.abs(view[2]-view[3])<1e-6, 'First-person camera must match the avatar eye height');
-  await checkWalk('Catharine Street to Crown Street',world,promenade);
+  await checkWalk('Catharine Street to Grove Street',world,promenade);
+  await checkWalk('Myrtle Street east crossing',world,[[325.4,628.67],[325.4,644.1]]);
   await checkWalk('Vine Court pharmacy',world,[[281.4,627.46],[283.3,625.1]]);
   await checkWalk('Vine Court forecourt',world,[[248,627.36],[248,620.6]]);
   await checkWalk('Grove Street signals',world,[[303.6,628],[303.6,642.1]]);
@@ -65,11 +64,10 @@ export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
   await checkWalk('Myrtle Street via Catharine Street to Philharmonic Court',world,[
     [41,613.95],[17,613.02],[-7.9,610.88],[-16,611.9],[-25.7,614.2],
     [-28.4,625.7],[-41.6,657.4],[-137.2,625.8]]);
-  // Try walking west towards the college crossing and south into the
-  // alley beside the shops. Both approaches should meet the visible edge.
+  // Check the college crossing, the shop alley and the new eastern limit.
   const result=await page.evaluate(()=>{
     const {player:p,step}=window.toolkit;
-    const attempts=[[-24,604,Math.PI/2],[16.45,614,Math.PI]].map(([x,z,yaw])=>{
+    const attempts=[[-24,604,Math.PI/2],[16.45,614,Math.PI],[321,635.9,-Math.PI/2]].map(([x,z,yaw])=>{
       p.go(x,z);p.look(yaw,0);step(1);
       const visible=p.rig.parent.getObjectByName('Campus boundary').visible;
       dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
@@ -77,8 +75,10 @@ export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
       dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
       return {visible,blocked:p.state.atEdge,position:[p.pos.x,p.pos.z]};
     });
-    p.fly(true);p.pos.set(-40,28,551);p.fly(false);
-    const blockedDrop=p.state.flying;
+    const blockedDrop=[[-40,551],[374.7,641.3]].every(([x,z])=>{
+      p.fly(true);p.pos.set(x,28,z);p.fly(false);
+      return p.state.flying;
+    });
     p.go(16.45,614);
     return {attempts,blockedDrop};
   });

@@ -3,7 +3,7 @@ import {magneticCentre} from './magnetic-centre.js';
 import {exterior,line} from './exterior.js';
 import crownPlace,{crownIds} from './crown-place.js';
 import {villageIds,heights,garage,spineId,hotelId,parkingId,collegeId,nmrId,clinicId} from './paddington-plan.js';
-import {spineTower} from './spine.js';
+import {fitSpine,spineTower} from './spine.js';
 import {villageArt,parkingScreen} from './paddington-art.js';
 import {kaplan} from './kaplan.js';
 import {paddingtonStreet} from './paddington-street.js';
@@ -44,7 +44,11 @@ export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>
 
   spineTower(T,m,materials,ring(spineId),heights[spineId],entrance,around);
 
-  novotel(T,m,materials,ring(hotelId),heights[hotelId],around);
+  // The bedrooms project 5.1 m over the entrance. The roof follows the
+  // outer plan while the player can still walk under the cantilever.
+  const hotel=ring(hotelId);
+  buildings.records.find(b=>b.id===hotelId).roofOutline=hotel;
+  novotel(T,m,materials,hotel,heights[hotelId],around);
 
   const mesh=parkingScreen(T),H=heights[parkingId];
   orient(world);slab(garage,H,.32,0x999ea1);
@@ -90,7 +94,13 @@ export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>
     if(i===5){
       box(w*.49,1.74,.028,10,3.47,.22,0x15191e);
       label('P    CAR PARK',w*.49,3.81,.211,6.5,.77,white,false);
-      for(const u of [w*.49-3,w*.49+3])box(u,1.1,.33,3.64,.153,.17,0xf3e9d1);
+      for(const s of [-1,1]){
+        const x=w*.49+s*1.18;
+        box(x,.57,.33,.29,1.13,.36,steel);
+        m.local(x,.33,s<0?Math.PI:0,()=>m.barrierArm(1.1,3.64,0,box=>{
+          box(1.82,0,0,3.64,.153,.17,0xf3e9d1);
+        }));
+      }
     }
   });
   orient(line(garage[7],garage[6]));
@@ -157,7 +167,7 @@ export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>
   for(const mesh of root.children){
     const {name,geometry}=mesh;
     if(name.startsWith('Novotel'))fitBlock(geometry,heightAt,1.87);
-    else if(name.startsWith('The Spine'))fitBlock(geometry,heightAt,.68);
+    else if(name.startsWith('The Spine'))fitSpine(geometry,heightAt);
     else if(name.startsWith('Hall Lane East · retaining'))fitStreet(T,geometry,heightAt);
     else if(name.startsWith('Hall Lane East · parking'))fitStreet(T,geometry,schoolGround);
     else if(name.startsWith('Hall Lane East'))fitBlock(geometry,schoolGround,

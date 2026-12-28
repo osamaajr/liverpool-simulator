@@ -10,13 +10,14 @@ import {ids as parade} from '../src/landmarks/myrtle-parade.js';
 import {ids as west} from '../src/landmarks/myrtle-west.js';
 
 const data=openPassages(JSON.parse(readFileSync('data/liverpool.json','utf8')));
-test('Myrtle Street is open from Catharine Street to Crown Street with the western approach in grey',()=>{
+test('Myrtle Street is open from Catharine Street through the Grove Street crossing, with both approaches in grey',()=>{
   for(let x=approach[0][0];x<=-40;x+=.5)
     assert.ok(!inside([data.edge],x,section(x,approach)[1]),String(x));
   for(const r of [main,walk])for(let x=r[0][0];x<r.at(-1)[0];x+=.5){
     const [,z,n,s]=section(x,r);
-    for(const d of [-n-.83,0,s+.83])assert.ok(inside([data.edge],x,z+d),x+' / '+(z+d));
+    for(const d of [-n-.83,0,s+.83])assert.equal(inside([data.edge],x,z+d),x<329.34,x+' / '+(z+d));
   }
+  for(const [x,z] of myrtleCars)assert.ok(inside([data.edge],x,z),'parked car outside at '+[x,z]);
   assert.equal(streetName(-192,556),'Myrtle Street');
   assert.equal(streetName(115.8,641.25),'Myrtle Parade');
   assert.equal(streetName(280.88,628.7),'Myrtle Street');

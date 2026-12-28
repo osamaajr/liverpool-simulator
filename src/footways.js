@@ -5,7 +5,8 @@ import {inside,closest,toPts,Grid} from './geom.js';
 import {crossing,fromStreet,westEnd,eastEnd,limits,kerb} from './landmarks/oxford-plan.js';
 import {streetPoint,kerbRuns,eastFlare} from './landmarks/pleasant-road.js';
 import {hillFront,sections,kerbAt} from './landmarks/brownlow-plan.js';
-import {point,spine,northEnd,southEnd,across,way} from './landmarks/newton-plan.js';
+import {newtonWalks,verge} from './landmarks/newton-street.js';
+import {northEnd,southEnd,across,way} from './landmarks/newton-plan.js';
 import {at} from './landmarks/brownlow-street-plan.js';
 import {along,bay,bays,outer,inner} from './landmarks/dover-plan.js';
 import {onGrove} from './landmarks/grove-plan.js';
@@ -22,6 +23,7 @@ function stations(a,b,step=1){
 
 export function campusFootways(data,walks){
   const {add}=walks;
+  newtonWalks(walks,city);
   for(const s of sides){
     // Surfaces follow the eastbound bus flare and stop at each driveway.
     for(const [a,b] of kerbRuns(s)){
@@ -47,8 +49,8 @@ export function campusFootways(data,walks){
     }
     const ranges=s<0?[[northEnd,-96.02],[-87.85,southEnd]]:[[northEnd,-97.04],[-89,26.18]];
     for(const [a,b] of ranges){
-      add([a,...spine.map(p=>p[1]).filter(z=>z>a&&z<b),b].map(z=>point(z,s*3.33)),-s,
-        {...city,road:.059,base:.036});
+      add(verge(a,b,s),-s,{...city,road:.059,base:.036,startTaper:a===northEnd?0:1.45,
+        drop:(x,z)=>s>0?Math.max(.09,Math.min(1,(Math.abs(z+202.4)-2.33)/.88)):1});
     }
     for(const [a,b] of [[-24.59,-4.38],[4.38,53.6]])
       add([across.xy(a,s*3.32),across.xy(b,s*3.32)],s,{...city,width:2.05,road:.082,base:.042});

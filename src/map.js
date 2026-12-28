@@ -29,7 +29,8 @@ import {pembrokeMap,pembrokeStops} from './landmarks/pembroke-plan.js';
 import {doverMap} from './landmarks/dover-plan.js';
 import {ashtonStreetMap,street as ashtonPoint} from './landmarks/ashton-street-plan.js';
 import {sportsFront,sportsMap} from './landmarks/sports-plan.js';
-import {square as villageSquare,refuge,northLawn,shortcut} from './landmarks/paddington-plan.js';
+import {padelAxis,padelCourts} from './landmarks/padel-plan.js';
+import {square as villageSquare,refuge,northLawn,shortcut,hotelDrive} from './landmarks/paddington-plan.js';
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
 import {rampApproach,rampStop} from './landmarks/library-entry.js';
@@ -111,8 +112,8 @@ export const more=[
  ['Architecture · Abercromby Square',...northRow.xy(20.67,10.42),northRow.angle,.175,'Georgian terrace 24 25 26 27 Oxford Street'],
  ['25 Abercromby Square',...northRow.xy(terraceDoors[0]+1.35,2.88),northRow.angle+.22,.092,'Architecture entrance Georgian balcony'],
  ['Mathematics car park',151.49,183.21,1.494,.09,'Peach Street University Place padel parking Maths'],
- ['Padel courts',124.3,224,.06,.033,'paddle tennis sport'],
- ['Outdoor gym',100.52,213.81,.76,-.24,'calisthenics gym rings monkey bars pull-up bars parallel bars exercise machines chest press shoulder press 502'],
+ ['Padel courts',...padelAxis.xy(padelCourts[0].mid+.64,11.15),padelAxis.angle,-.14,'play paddle tennis sport doubles outdoor gym 502'],
+ ['Outdoor gym',100.52,213.81,.76,-.24,'calisthenics gym ring pull-ups rings monkey bars pull-up bars parallel bars parallel bar dips sit-ups incline push-ups triceps dips inverted rows exercise machines chest press shoulder press 502'],
  ['Basketball and table tennis',...sportsFront.xy(58.93,8.16),sportsFront.angle+.39,.096,'sport hoops ping pong half court'],
  ['Container gym',...sportsFront.xy(35.23,12.42),sportsFront.angle+.41,.094,'outdoor weights bench press barbell boxing punching bag running loop sled sledge track'],
  ['Oxford Street crossing',...crossing.xy(-.36,6.54),crossing.angle,.12,'University Place Bedford Street North Abercromby Square green scooters Sports Centre'],
@@ -246,7 +247,6 @@ export const more=[
  ['Tesco Express · Myrtle Street',153,641.43,3.04,.08,'Myrtle Parade supermarket'],
  ['92 Degrees · Myrtle Street',192,637.75,3.066,.079,'coffee cafe ninety two degrees'],
  ['Myrtle Street · Grove Street',303.7,628.7,-1.72,.036,'crossing junction'],
- ['Myrtle Street · Crown Street',598,652.8,1.48,.03,'Brampton Drive cycle path'],
  ['Mr Zhang’s Kitchen',35.4,609.34,-2.86,.067,"Mr Zhang's Kitchen Mr Zhang Kitchen Myrtle Street restaurant"],
  ['Myrtle Street · Catharine Street',-16,605.45,1.59,.046,'Mulberry Street junction'],
  ['Vine Street',247.2,630.1,-2.2,.13,'Myrtle Street trees Grove Street'],
@@ -268,6 +268,8 @@ export const more=[
  ['Smithdown Lane',420.19,114.12,-.187,.391,'Kaplan south end Elm Grove'],
  ['Elm Grove',440.52,93.65,-1.81,.177,'College rear service road'],
  ['Novotel',371.32,-85.26,-2.104,.573,'Hotel Kensington Restaurant Paddington Village'],
+ ['Novotel · Entrance',387.1,-66.26,-1.737,.146,'hotel reception forecourt lobby'],
+ ['The Spine · Entrance',409.1,14.29,.168,.154,'Royal College of Physicians lobby revolving doors spiral stair'],
  ['Grove Street · Brownlow Hill stop',348.59,79.08,.17,.05,'bus shelter Crown Place'],
  ['Grove Street · Smithdown Lane stop',365.68,126.68,2.9,.07,'bus shelter University Veterinary Practice'],
  ['Veterinary Practice · Forecourt',380.67,135.63,.284,.059,'Blue Badge bays Vet practice parking cycle stands'],
@@ -294,7 +296,7 @@ export const more=[
  ['Teaching Hub · Living Wall',222.5,165.58,-1.657,.18,'Central Teaching Hub side entrance planted wall'],
  ['Chadwick Lecture Theatres',207.15,165.24,1.481,.077,'east entrance bridge Rotblat Barkla'],['Oliver Lodge Building',...at(2.55,passage.door),axis.angle-pi/2,.046,'Department of Physics 208 Oliver Lodge Laboratory'],
  ['Roxby Building',132,516,3.13,.2,'Geography'],
- ['Veterinary School',-189.4,-86.75,2.67,.16,'Veterinary Teaching Suite Great Newton Street'],
+ ['Veterinary School',-184.98,-89.35,3.02,.12,'Veterinary Teaching Suite Great Newton Street Pembroke Street 401'],
  ['Newton Way',...newton(25.85,3.98),1.25,.115,'Great Newton Street junction'],
  ['Great Newton Street · railway bridge',...newton(-16.2,4.74),-1.45,.19,'Lime Street cutting Engineering Derby Veterinary'],
  ['Dansie Street',...newton(-88,4.96),-.54,.21,'Great Newton Street Pembroke Street'],
@@ -398,6 +400,7 @@ function plan(data,{left,top,W,H}){
   for(const [ring,col] of approachMap)polygon({rings:[ring.flat()]},col);
   polygon({rings:[lifeLawn.flat()]},'#88ad83');
   polygon({rings:[villageSquare.flat()]},'#fffdf1');
+  polygon({rings:[hotelDrive.surface.flat()]},'#fffffb');
   for(const [ring,col] of smithMap)polygon({rings:[ring.flat()]},col);
   for(const [ring,col] of [...groveCourtMap,...groveSouthMap,...eastGardenMap])polygon({rings:[ring.flat()]},col);
   polygon({rings:[refuge.flat()]},'#aaa59a');
@@ -422,6 +425,10 @@ function plan(data,{left,top,W,H}){
   polygon({rings:[labYard.concat([[14,148]]).flatMap(p=>at(...p))]},'#99897d');
   polygon({rings:[artsYard.flatMap(p=>at(...p))]},'#b5afa5');
   for(const [area,col] of sportsMap)polygon(area,col);
+  for(const {mid} of padelCourts)for(const dir of [-1,1]){
+    const a=mid+dir*.16,b=mid+dir*10;
+    polygon({rings:[[[a,1.72],[b,1.72],[b,11.72],[a,11.72]].flatMap(p=>padelAxis.xy(...p))]},'#528ab2');
+  }
   for(const [area,col] of oxfordMap)polygon(area,col);
   for(const [radius,colour] of [[6.86,'#e7dcc8'],[2.62,'#677681']]){
     g.beginPath();g.arc(...gardenPoint(1.29,-1.96),radius,0,Math.PI*2);g.fillStyle=colour;g.fill();

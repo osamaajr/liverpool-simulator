@@ -17,6 +17,6 @@ export const compound=[...divider,...irvine,...clinic];
 // the college. Keep the complete works and compound outlines for scenery.
 // The bevel at the stair return clears the pointed end of the fence.
 const [tipX,tipZ]=hoarding[7];
-export const siteFront=[...irvine.slice().reverse(),divider.at(-1),...mountVernon,
+export const siteFront=[
   ...hoarding.slice(0,4),[445.5,-19.3],[445.5,-10.5],hoarding[5],hoarding[6],
   [tipX,tipZ-.04],[tipX,tipZ+.04],...hoarding.slice(8,12),[496.4,53.97]];

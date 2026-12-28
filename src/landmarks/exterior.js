@@ -137,15 +137,19 @@ export function exterior(T,buildings,materials,ground){
   // lifting it needs just one transform, independent of the fixed cabinet.
   function barrierArm(y,length,base,draw){
     const part=exterior(T,null,{paint});
-    draw(part.box);
+    draw(part.box,part);
     part.finish('Car park barrier arm');
-    const arm=part.root.children[0];
+    // Keep any additional materials, such as the two-sided stop disc,
+    // on this hinge. Only yaw is needed from sloped street frames.
+    const [arm,...attachments]=part.root.children;
+    for(const mesh of attachments)arm.add(mesh);
     arm.position.set(0,y,0).applyMatrix4(matrix);
-    arm.rotation.setFromRotationMatrix(matrix,'YXZ');
-    arm.userData.mobile=true;
+    arm.rotation.y=Math.atan2(-matrix.elements[2],matrix.elements[0]);
+    arm.traverse(o=>{o.userData.mobile=true});
     root.add(arm);
     const body=obstacle(length/2,0,length,.128,arm.position.y+.06,base);
     // Mobile meshes skip terrain fitting. The collider uses bodyLift at query time.
+    arm.position.y+=ground?.(arm.position.x,arm.position.z)??0;
     arm.position.y+=buildings.shift?.(arm.position.x,arm.position.z)??0;
     (buildings.parkingArms??=[]).push(liftingArm(arm,body,length));
   }
@@ -170,6 +174,14 @@ export function exterior(T,buildings,materials,ground){
   function parkCar(colour,type,lift=0){
     parkVehicle({colour,type,lift,length:type===0?1.94:2.21,width:.91,height:[1.48,1.41,1.66][type]});
   }
+  // Fixed bars and hinged machines share the terrain-adjusted workout origin.
+  function workoutStation(id,origin,angle=0,halfLength=0){
+    const point=new T.Vector3(...origin).applyMatrix4(matrix);
+    const yaw=Math.atan2(matrix.elements[8],matrix.elements[10])+angle;
+    const station={kind:'workout',id,point,yaw,halfLength};
+    (buildings.interactions??=[]).push(station);
+    return station;
+  }
   // Batch only the moving part of the station, in its hinge's frame.
   // The contact point is on the right half of the equipment at rest.
   function exercise(id,origin,pivot,contact,draw){
@@ -180,16 +192,15 @@ export function exterior(T,buildings,materials,ground){
     part.finish('Gym · '+id);
     const equipment=part.root.children[0];
     const grip=new T.Vector3(...contact).sub(centre);
-    const point=new T.Vector3(...origin).applyMatrix4(matrix);
-    const yaw=Math.atan2(matrix.elements[8],matrix.elements[10]);
+    const station=workoutStation(id,origin);
     equipment.position.copy(centre).applyMatrix4(matrix);
-    equipment.rotation.set(0,yaw,0,'YXZ');
+    equipment.rotation.set(0,station.yaw,0,'YXZ');
     equipment.userData.mobile=true;
     root.add(equipment);
     // Only the interaction point goes through the terrain pass.
     const p=equipment.position;
     p.y+=buildings.shift?.(p.x,p.z)??0;
-    (buildings.interactions??=[]).push({kind:'workout',id,point,yaw,equipment,grip});
+    Object.assign(station,{equipment,grip});
   }
   // Sections in elevation (x,y) extrude towards the viewer.
   function profile(points,z,depth,col,holes=[]){
@@ -215,5 +226,5 @@ export function exterior(T,buildings,materials,ground){
     }
   }
   return {root,matrix,parkVehicle,parkCar,storeBike:buildings?.bikes?storeBike:null,walks:buildings?.walks,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
-    glass,label,rod,post,ellipse,arc,obstacle,barrierArm,exercise,profile,slab};
+    glass,label,rod,post,ellipse,arc,obstacle,barrierArm,exercise,workoutStation,profile,slab};
 }

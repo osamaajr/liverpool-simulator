@@ -88,19 +88,21 @@ function barrier(T,m,{patch,mark,place,curb,art,sign,way}){
   }
   patch(gateIsland,.157,0xe0daca,art.paving);
   for(const [j,a] of gateIsland.entries())mark(a,gateIsland[(j+1)%gateIsland.length],.114,0xbcb9b0,.114,.117);
-  // Both motors belong on the common concrete island. Only the catch
-  // and raised safety beam sit at the opposite kerb.
+  // Both motors sit on the island, with fixed catches at the opposite kerbs.
   for(const {u,side:s,reader} of gateArms){
     mark(gate.xy(u+s*1.56,s*.62),gate.xy(u+s*1.56,s*2.69),.135,white,.065);
     place(...gate.xy(u,s*.164),gate.angle,y=>{
       box(0,.713,0,.434,1.164,.364,navy);
       box(0,1.329,0,.459,.096,.391,0x476381);
       box(0,.228,0,.454,.167,.38,0x20272d);
-      box(0,1.139,s*1.347,.091,.111,2.434,white);
-      for(let j=0;j<4;j++)box(0,1.139,s*(.43+j*.565),.101,.117,.288,0x9d3032);
+      m.local(0,s*.13,-s*pi/2,()=>m.barrierArm(1.139,2.434,y,box=>{
+        box(1.217,0,0,2.434,.111,.091,white);
+        for(let j=0;j<4;j++)box(.3+j*.565,0,0,.288,.117,.101,0x9d3032);
+      }));
       box(.014,.585,s*2.416,.113,1.074,.126,navy);
       box(.014,1.05,s*2.416,.123,.126,.138,iron);
-      obstacle(0,s*1.184,.473,2.72,y+1.396,y);
+      obstacle(0,0,.459,.391,y+1.396,y);
+      obstacle(.014,s*2.416,.123,.138,y+1.12,y);
     });
     place(...gate.xy(reader,s*.276),gate.angle-pi/2+(s>0?0:pi),y=>{
       post(0,.679,0,.068,1.086,iron);

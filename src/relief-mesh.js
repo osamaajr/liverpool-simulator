@@ -10,10 +10,14 @@ export function roofPads({x0,z0,x1,z1,shift},records){
   for(const b of records){
     const lift=b.lift??b.roofLift;
     if(lift==null||b.h<3)continue;
-    const [,lo,,hi]=b.box;
+    const rings=b.roofOutline?[b.roofOutline]:b.rings;
+    let [,lo,,hi]=b.box;
+    if(b.roofOutline)for(const [,z] of b.roofOutline){
+      lo=Math.min(lo,z);hi=Math.max(hi,z);
+    }
     for(let z=Math.max(z0,Math.ceil(lo));z<=Math.min(z1,hi);z++){
       const edges=[];
-      for(const ring of b.rings){
+      for(const ring of rings){
         let [px,pz]=ring.at(-1);
         for(const [qx,qz] of ring){
           if((qz>z)!==(pz>z))edges.push(px+(qx-px)*(z-pz)/(qz-pz));

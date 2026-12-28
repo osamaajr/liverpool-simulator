@@ -3,13 +3,13 @@ import {line} from './exterior.js';
 
 // The rings face the steps at 502. Local +z follows University Place south.
 // Edges in metres estimated from the aerial view, including the grass breaks.
-const axis=line([97.6,206.62],[107.6,207.43]);
+export const gymAxis=line([97.6,206.62],[107.6,207.43]);
 const pads=[[-14.9,-5.16],[-1.61,1.61],[5,10.04],[14.43,17.59]];
 export const gymPads=pads.map(([a,b])=>({rings:[[
-  ...axis.xy(-2.8,a),...axis.xy(2.8,a),...axis.xy(2.8,b),...axis.xy(-2.8,b)
+  ...gymAxis.xy(-2.8,a),...gymAxis.xy(2.8,a),...gymAxis.xy(2.8,b),...gymAxis.xy(-2.8,b)
 ]]}));
 const trees=[[-1.48,-16.84],[-2,-3.4],[-1.94,3.51],[-1.62,10.86]];
-export const gymTrees=trees.flatMap(p=>axis.xy(...p));
+export const gymTrees=trees.flatMap(p=>gymAxis.xy(...p));
 const pi=Math.PI,black=0x252b31,steel=0xcbd3d3,alloy=0x909ea4,sage=0xb0af8b,blue=0x1654bb;
 const left=-7.44,right=6.02,north=-18.4,south=17.72;
 
@@ -84,11 +84,8 @@ function surfacing(T){
   return new T.MeshLambertMaterial({map,vertexColors:true});
 }
 
-export function calisthenics(T,m){
-  const {orient,solid,box,post,rod,piece,obstacle,local,sit}=m;
-  orient(axis);
-  solid(new T.PlaneGeometry().rotateX(-pi/2),(left+right)/2,.024,(north+south)/2,
-    right-left,1,south-north,0xffffff,surfacing(T),[0,0,1,1]);
+export function bodyweightStations(T,m){
+  const {solid,box,post,rod,piece,obstacle,local,workoutStation}=m;
   const sides=[-1,1];
   // Bent tube sections share the same batch as the straight rails.
   function bend(x,y,z,r,start,arc,thickness=.031){
@@ -130,7 +127,7 @@ export function calisthenics(T,m){
       rod(-.84,.418,s*.16,.78,.399,s*.16,.03,alloy);
     }
     piece(-.03,.451,0,1.68,.076,.428,0xd4d6cb,-.012);
-    sit(.07,.488,.025);
+    workoutStation('sitUps',[0,0,0],pi/2,.72);
     for(const y of [.36,.64]){
       rod(-.84,y,-.3,-.84,y,.3,.033,steel);
       for(const s of sides)rod(-.84,y,s*.058,-.84,y,s*.235,.054,black);
@@ -145,6 +142,7 @@ export function calisthenics(T,m){
     socket(x,y,z,1);socket(x+1.17,y,z,-1);
     rod(x+.078,y,z,x+1.092,y,z,.025,steel);
     obstacle(x+.585,z,1.17,.06,y+.025);
+    workoutStation(['pushUps','triceps','rows'][i],[x+.585,0,z]);
   }
   for(const j of [-1,0,1]){
     const z=-7.42+j*.64;
@@ -156,10 +154,13 @@ export function calisthenics(T,m){
     rod(1.04,1.06,z,1.04,.022,z,.034,steel);
     post(1.04,.04,z,.058,.035,alloy);
     obstacle(0,z,2.12,.07,1.265);
+    // Look in from the open side of each lane, clear of the third rail.
+    if(j<1)workoutStation('dips',[0,0,z+.32],pi/2,.86).viewSide=j===-1?1:-1;
   }
 
   // Isolated rings on the short pad directly opposite the timber entrance.
   local(.18,0,-pi/2,()=>{
+    workoutStation('rings',[0,0,0]);
     const link=new T.TorusGeometry(.011,.0039,4,8);
     for(const s of sides){
       upright(.763*s,0,2.62,s);
@@ -179,6 +180,7 @@ export function calisthenics(T,m){
 
   // Overhead ladder with two low tread blocks. Keep the route below open.
   local(0,7.52,0,()=>{
+    workoutStation('monkeyBars',[0,0,0],-pi/2,3*.329);
     for(const s of sides){
       for(const k of sides){
         upright(s*1.26,k*.5,2.5,s===1&&k===-1?1:0);
@@ -193,6 +195,14 @@ export function calisthenics(T,m){
     for(let i=-3;i<=3;i++)rod(i*.329,2.48,-.5,i*.329,2.48,.5,.023,steel);
     obstacle(0,0,2.38,1.06,2.52,2.3);
   });
+}
+
+export function calisthenics(T,m){
+  const {orient,solid,box,piece,obstacle,local,post,rod}=m;
+  orient(gymAxis);
+  solid(new T.PlaneGeometry().rotateX(-pi/2),(left+right)/2,.024,(north+south)/2,
+    right-left,1,south-north,0xffffff,surfacing(T),[0,0,1,1]);
+  bodyweightStations(T,m);
   resistanceMachines(m);
   // The low brick bed separates the south approach from the car park.
   local(-9.43,18.98,-pi/2,()=>{

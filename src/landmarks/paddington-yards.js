@@ -1,10 +1,26 @@
 import {line} from './exterior.js';
 import {rng} from '../geom.js';
-import {spineSeam,squareLevel} from './paddington-plan.js';
+import {spineSeam,squareLevel,hotelDrive} from './paddington-plan.js';
 import {works,compound} from './paddington-site.js';
 export {works,compound};
 
 const world=line([0,0],[1,0]),steel=0x555b5c,cream=0xe2e1da;
+
+export function hotelGate(m){
+  const {axis}=hotelDrive;
+  m.local(...axis.xy(0,0),axis.angle,()=>{
+    for(const d of [-1,1]){
+      m.box(0,.64,d*3.1,.48,1.28,.43,0x41494e);
+      m.box(0,1.22,d*3.1,.51,.131,.48,0xecad32);
+      m.obstacle(0,d*3.1,.48,.43,1.31);
+    }
+    // Only the boom spans the carriageway. Its collider lifts with it.
+    m.local(0,-2.88,-Math.PI/2,()=>m.barrierArm(.94,5.76,0,box=>{
+      box(2.88,0,0,5.76,.134,.088,cream);
+      for(let j=0;j<10;j++)box(.27+j*.58,0,0,.27,.141,.094,0xb63225);
+    }));
+  });
+}
 
 export function paddingtonYards(T,m,mat,s){
   const {orient,local,box,obstacle,face,finish,solid}=m;
@@ -26,24 +42,32 @@ export function paddingtonYards(T,m,mat,s){
     });
   }
   orient(world);
-  // The hotel service lane is gated to traffic. Keep the footways open.
-  local(395,-36.02,-.152,()=>{
-    for(const d of [-1,1]){
-      box(0,.64,d*3.1,.48,1.28,.43,0x41494e);
-      box(0,1.22,d*3.1,.51,.131,.48,0xecad32);
-      box(0,.86,d*1.63,.088,.134,2.91,cream);
-      for(let j=0;j<5;j++)box(0,.86,d*(.35+j*.55),.094,.141,.27,0xb63225);
-    }
-    obstacle(0,0,.48,6.57,1.31);
-  });
+  hotelGate(m);
   patch([[431,-38],[440,-82],[455,-81],[445,-17],spineSeam[1],spineSeam[0]],squareLevel,flags,0xdbd9cf);
-  for(const [a,b] of [[[443,-66],[442.34,-62]],[[441.4,-59.2],[440,-51.4]],[[439.7,-49],[438.6,-42.58]]]){
-    path([a,b],w=>{
-      box(w/2,.25,0,w,.42,2.67,0x858481);
-      box(w/2,.47,0,w-.22,.04,2.45,0x574a37);
-      obstacle(w/2,0,w,2.67,.58);
+  // The strip of darker setts follows the hoarding. The central bed
+  // steps in on the path side and a diagonal gap separates the last bed.
+  patch([[449.54,-81.37],[453.84,-80.86],[447.41,-41.91],[445.6,-40.6],
+    [444.42,-38.56],[442.36,-39.83]],.043,flags,0x8c8984);
+  for(const [a,b,outline] of [
+    [[443.8,-68.37],[443,-64.93],[[442.46,-69.51],[446.43,-68.85],[445.74,-65.25],[444.9,-64.02],[441.54,-64.52]]],
+    [[442.25,-61.24],[440.19,-52.05],[[441.08,-62.3],[443.53,-61.85],[444.7,-60.49],[443.72,-55.12],
+      [444.36,-53.44],[443.91,-50.15],[439.16,-52.2]]],
+    [[440.31,-49.08],[439.17,-43.05],[[438.82,-50.87],[443.43,-48.27],[442.23,-41.7],[437.4,-42.54]]]
+  ]){
+    m.slab(outline,.395,.373,0x828282);
+    patch(outline,.406,flags,0x594e44);
+    const edge=line(a,b);
+    const xs=outline.map(pt=>pt[0]),zs=outline.map(pt=>pt[1]);
+    const x=Math.min(...xs),z=Math.min(...zs),w=Math.max(...xs)-x,d=Math.max(...zs)-z;
+    obstacle(x+w/2,z+d/2,w,d,.52).rings=[outline];
+    path([...outline,outline[0]],len=>box(len/2,.437,0,len+.08,.091,.134,0x57585b));
+    local(...a,edge.angle,()=>{
+      for(let u=.1;u<edge.len;u+=.64)for(let j=-1;j<=1;j++){
+        const h=.27+rand()*.25;
+        solid(leaf,u,.408+h*.44,j*.77+rand()*.15,.51,h,.55,
+          [0x658242,0x8f9e68,0x587453][j+1],shrub);
+      }
     });
-    bushes(a,b,1.75);
   }
   // Cut and fill, concrete pads and the partially retained slab grid.
   const canvas=document.createElement('canvas');

@@ -1,3 +1,4 @@
+import {line} from './exterior.js';
 import {rng} from '../geom.js';
 
 // The runs of charcoal setts cross the square on one grid. A repeat is
@@ -27,9 +28,17 @@ export function squarePaving(T,{canvas,texture}){
       }
     }
   }
+  // A finer stipple over broad, seamless variations in the granite.
+  // Hairline borders define both edges of the grey bands from eye level.
+  for(const x of [13*tile,16*tile]){
+    g.fillStyle='#514e49';g.fillRect(x-.75,0,1.5,size);
+    g.fillStyle='#e1d9c9';g.fillRect(x+1,0,.85,size);
+  }
   const im=g.getImageData(0,0,size,size);
-  for(let i=0;i<im.data.length;i+=4){
-    const grain=24*(random()-.5);
+  const wave=Float32Array.from({length:size},(_,j)=>Math.sin(j*2*Math.PI/size));
+  for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i+=4){
+    const mineral=wave[(x*7+y*4)%size]*2.8+wave[(x*17+y*23)%size]*1.7;
+    const grain=mineral+19*(random()+random()-1)+(random()<.017?-26:0);
     for(let c=0;c<3;c++)im.data[i+c]+=grain;
   }
   g.putImageData(im,0,0);
@@ -42,4 +51,25 @@ export function squarePaving(T,{canvas,texture}){
   const stone=new T.MeshLambertMaterial({map,vertexColors:true});
   stone.userData.uv=true;
   return stone;
+}
+
+// Align the flush threshold trim and surface drainage with the south
+// glass grid. The return panels pass on either side of each revolving door.
+export function spineApproach(m,ground){
+  const f=line(ground[3],ground[2]),pitch=f.len/28;
+  const {local,arc,box}=m,steel=0x737672,slot=0x454744;
+  local(...ground[3],f.angle,()=>{
+    for(const j of [13,17]){
+      arc(j*pitch,0,pitch+.065,Math.PI/2,.027,.043,.09,steel);
+      arc(j*pitch,0,pitch+.095,Math.PI/2,.027,.041,.03,slot);
+    }
+    const depth=2.16;
+    box(15*pitch,.034,depth,12*pitch,.013,.085,steel);
+    box(15*pitch,.042,depth,12*pitch,.008,.037,slot);
+    for(const j of [9,12,15,18,21]){
+      box(j*pitch,.041,depth,.312,.017,.249,slot);
+      for(let k=-3;k<=3;k++)
+        box(j*pitch+.041*k,.052,depth,.021,.009,.216,steel);
+    }
+  });
 }

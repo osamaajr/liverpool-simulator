@@ -8,7 +8,8 @@ import {squareSeats} from '../src/landmarks/paddington-square.js';
 export async function checkPaddington(page,checkWalk,checkLocation,openAtlas){
   for(const name of ['Grove Street','Kaplan Living','Kaplan Living · Entrance','The Spine','International College',
     'Paddington Village','Smithdown Lane','Elm Grove','Novotel','University Veterinary Practice','Veterinary Practice · Forecourt','Small Animal Practice',
-    'Grove Street · Brownlow Hill stop','Grove Street · Smithdown Lane stop','Veterinary Practice · Car Park']){
+    'Novotel · Entrance','The Spine · Entrance','Grove Street · Brownlow Hill stop',
+    'Grove Street · Smithdown Lane stop','Veterinary Practice · Car Park']){
     const [,x,z]=[...stops,...more].find(([label])=>label===name);
     await openAtlas();
     await page.fill('#search',name==='Kaplan Living'?'Kaplan':name);
@@ -43,6 +44,8 @@ export async function checkPaddington(page,checkWalk,checkLocation,openAtlas){
   await checkWalk('Kaplan east path and return beside the planters',world,
     [[467,44],[479,48.7],[491,54],[491.8,59],[491,54],[479,48.7],[467,44]]);
   await checkWalk('East of The Spine',world,[[434,-19],[433,-9],[432,5],[438,15]]);
+  await checkWalk('Grove Street to the service barrier and back',world,
+    [[372,-38.65],[389.48,-35.94],[393.2,-35.37],[372,-39.55]]);
   await checkWalk('Novotel approach',world,[[379.33,9.17],[378.86,-29.14],[381.76,-50.25],[384.72,-72.52],[397.68,-64.49]]);
   for(const [x,z,a,,n,apron] of plazaSteps){
     const f=line([x,z],[x+Math.cos(a),z-Math.sin(a)]);

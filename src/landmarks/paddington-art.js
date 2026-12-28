@@ -206,27 +206,28 @@ export function parkingScreen(T){
 export function spineSkin(T){
   // Unroll the four elevations starting at the west jamb of the stair.
   // The pattern continues around the corners. One panel is 32 by 72 px.
-  const {canvas,texture}=surfaces(T),g=canvas(2560,1344),r=rng(5025);
+  const {canvas,texture}=surfaces(T),g=canvas(2752,1344),r=rng(5025);
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   const gradient=g.createLinearGradient(0,0,0,864);
-  gradient.addColorStop(0,'#62849f');gradient.addColorStop(.63,'#35526a');gradient.addColorStop(1,'#203849');
-  rect(0,0,2560,864,gradient);
-  for(let i=0;i<80;i++){
+  gradient.addColorStop(0,'#62849f');gradient.addColorStop(.63,'#375a70');gradient.addColorStop(1,'#294356');
+  rect(0,0,2752,864,gradient);
+  for(let i=0;i<86;i++){
     const x=i*32;
     for(let j=0;j<12;j++){
       const y=j*72;
       rect(x,y,32,72,r()>.5?'#c5edff12':'#05142027');
-      rect(x,y,32,11,'#0e1c27bd');
+      rect(x,y,32,11,'#0e1c2788');
       rect(x,y+11,32,1.6,'#acbcc460');
       if(r()>.71)rect(x+1,y+13,30,10+r()*39,'#c5d0d646');
       if(r()>.5)rect(x+6,y+19,19,1.5,'#ffe1adc2');
       if(r()>.72)rect(x+2,y+55,15,15,'#0813218d');
       if(i%5===3)rect(x+21,y+12,9,60,'#b6b8ad47');
       rect(x,y+67,32,5,'#111e2990');
+      if(j===0||j===7||j===11)rect(x,y+1,32,37,'#8cd8c84c');
     }
   }
   // The planted double-height rooms are inside the curtain wall.
-  for(const [x,y] of [[874,0],[1570,0],[1180,648]]){
+  for(const [x,y] of [[970,0],[1666,0],[1276,648]]){
     rect(x,y,155,144,'#19303dbd');
     for(let j=0;j<7;j++){
       const u=x+12+j*22,h=37+r()*48;
@@ -240,11 +241,11 @@ export function spineSkin(T){
   }
   // Clip a jittered Voronoi diagram into a single path, rounding only
   // the junctions. The frit changes density with the solar exposure.
-  const points=[],pitch=91;
-  for(let j=-1;j<=10;j++)for(let i=-1;i<=29;i++)points.push([(i+r()*.88+.06)*pitch,(j+r()*.88+.06)*pitch]);
+  const points=[],pitch=74;
+  for(let j=-1;j<=13;j++)for(let i=-1;i<=38;i++)points.push([(i+r()*.88+.06)*pitch,(j+r()*.88+.06)*pitch]);
   g.beginPath();g.lineJoin='round';
   for(const [x,y] of points){
-    let p=[[-130,-130],[2690,-130],[2690,994],[-130,994]];
+    let p=[[-130,-130],[2882,-130],[2882,994],[-130,994]];
     for(const [a,b] of points){
       const u=a-x,v=b-y;if((!u&&!v)||u*u+v*v>280*280)continue;
       const side=([s,t])=>(s-(x+a)/2)*u+(t-(y+b)/2)*v;
@@ -277,18 +278,18 @@ export function spineSkin(T){
   // AHR's target glass coverage as reported in RIBA Journal, July 2022.
   const widths=coverage=>pitch*(1-Math.sqrt(1-coverage));
   const print=(scale,ink)=>{
-    const weight=g.createLinearGradient(0,0,2560,0);
-    for(const [start,end,f] of [[0,8,.25],[8,26,.32],[26,54,.39],[54,72,.32],[72,80,.25]]){
+    const weight=g.createLinearGradient(0,0,2752,0);
+    for(const [start,end,f] of [[0,11,.25],[11,29,.32],[29,57,.39],[57,75,.32],[75,86,.25]]){
       const value='rgba(238,246,252,'+ink*widths(f)/widths(.39)+')';
-      weight.addColorStop(start/80,value);weight.addColorStop(end/80,value);
+      weight.addColorStop(start/86,value);weight.addColorStop(end/86,value);
     }
     g.lineWidth=scale*widths(.39);g.strokeStyle=weight;g.stroke();
   };
-  print(1.47,.17);print(1.04,.44);
-  g.lineWidth=widths(.39)*1.25;g.strokeStyle=stipple;g.globalAlpha=.78;g.stroke();g.globalAlpha=1;
-  print(.53,.72);
+  print(1.09,.1);print(.69,.28);
+  g.lineWidth=widths(.39)*.94;g.strokeStyle=stipple;g.globalAlpha=.71;g.stroke();g.globalAlpha=1;
+  print(.39,.61);
   // Interior panels behind the public glass and along the side returns.
-  rect(0,864,2560,256,'#262e30');
+  rect(0,864,2752,256,'#262e30');
   for(let j=0;j<2;j++)for(let i=0;i<56;i++){
     const x=i*46,y=864+j*125;
     rect(x,y+11,45,112,r()>.55?'#574b3e':'#455455');
@@ -308,14 +309,15 @@ export function spineSkin(T){
   // Sign faces are outside the reflected part of the texture. Hand-draw
   // the faceted mark on the right of the word and the white RCP shield.
   const white='#fffefa';
-  rect(0,1120,2560,224,'#282e34');
-  g.fillStyle=white;g.font='bold 154px Arial';g.fillText('Spine',10,1271,398);
+  rect(0,1120,2752,224,'#282e34');
+  g.fillStyle=white;g.font='bold 166px Arial';g.fillText('Spine',10,1281,462);
+  g.font='bold 52px Arial';g.fillText('The',118,1183,86);
   g.strokeStyle=white;g.lineWidth=5;
-  const mark=[[421,1191],[480,1151],[551,1183],[541,1256],[482,1300],[439,1254],[489,1210]];
+  const mark=[[478,1172],[511,1151],[542,1168],[546,1208],[516,1225],[483,1204],[513,1186]];
   for(const [i,j] of [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[1,6],[3,6],[4,6],[2,6]]){
     g.beginPath();g.moveTo(...mark[i]);g.lineTo(...mark[j]);g.stroke();
   }
-  for(const p of mark){g.beginPath();g.arc(...p,7,0,7);g.fill()}
+  for(const p of mark){g.beginPath();g.arc(...p,5,0,7);g.fill()}
   g.lineWidth=9;g.beginPath();g.moveTo(608,1143);g.lineTo(766,1143);
   g.lineTo(766,1230);g.quadraticCurveTo(762,1286,687,1324);
   g.quadraticCurveTo(612,1286,608,1230);g.closePath();g.stroke();
@@ -324,7 +326,16 @@ export function spineSkin(T){
     g.beginPath();g.arc(x,1172,13,0,7);g.stroke();
   }
   for(const x of [661,713]){rect(x-14,1233,28,10,white);rect(x-4,1235,8,44,white)}
+  g.font='bold 91px Arial';
+  g.fillText('Royal College',803,1213,563);
+  g.fillText('of Physicians',803,1305,563);
+  rect(1400,1120,560,224,'#19262a');
+  for(let i=0;i<30;i++){
+    rect(1400,1123+i*7.35,560,3,'#485157');
+    rect(1400,1123+i*7.35,560,1,'#727a7e');
+  }
+  g.font='bold 107px Arial';g.fillText('The Base',2000,1265,575);
   const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
   mat.userData.uv=true;
-  return reflectPanes(mat,[[0,0,2560,865],[0,866,2560,252,.35]],.23,2.25);
+  return reflectPanes(mat,[[0,0,2752,865],[0,866,2752,252,.35]],.28,2.25);
 }

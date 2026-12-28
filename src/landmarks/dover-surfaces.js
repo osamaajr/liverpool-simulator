@@ -48,7 +48,7 @@ export function doverSurfaces(T,model,materials,heightAt,exact=false){
     function draw(poly){
       const start=pts.length/3;
       for(const [x,z] of poly){
-        pts.push(x,heightAt(x,z)+y,z);uv.push(x*c-z*s,-x*s-z*c);
+        pts.push(x,heightAt(x,z)+(typeof y==='function'?y(x,z):y),z);uv.push(x*c-z*s,-x*s-z*c);
       }
       for(let i=2;i<poly.length;i++)idx.push(start,start+i,start+i-1);
     }

@@ -100,26 +100,27 @@ export function engineeringAccess({m,p,orient,unit,mat,solid,fence}){
   sandstone([-182.23,3.38],[-137.29,17.48],2.123,.65);
   fence([-137.29,17.48],[-129.3,18.21],2.03,.65,0x795043);
   fence([-129.3,18.21],[-127.68,-6.54],0,2.45);
-  // Open leaves sit parallel to the moving lanes. The up arm shares the
-  // existing island so the delivery route still works in both directions.
+  // The gate leaves sit parallel to the lanes beside the access island.
   const gate=(u,v)=>hillFront.xy(u,v);
-  for(const d of [-40.31,-35.55])fence(gate(-26.16,d),gate(-23.36,d),0,2.41);
+  for(const d of [-40.52,-35.55])fence(gate(-26.16,d),gate(-23.36,d),0,2.41,iron,.09);
   unit(lane(3.42,3.33),access.angle-Math.PI/2);
   post(0,1.38,0,.047,2.76,0x858789);
   box(0,2.591,0,.576,.592,.047,0x474548);
   face(0,2.59,.04,.556,.555,mat.art.speed);
   solid(0,0,.092,.092,2.89);
   // The car park throat sits back from the through lane. Keep its reader
-  // and raised boom on the kerb so the delivery route stays open.
+  // and hinge on the kerb so the delivery route stays open.
   unit(lane(21.04,-3.14),access.angle);
   box(0,.161,0,1.05,.22,1.68,0xaca398);
   box(0,.762,0,.593,1.13,.624,0x43494d);
   box(0,1.379,0,.642,.118,.673,0x74797b);
   box(.332,1.139,0,.092,.271,.29,0x26363a);
-  box(.276,2.969,0,.128,3.46,.144,white);
-  for(let j=0;j<6;j++)box(.276,1.64+.535*j,0,.137,.248,.152,0xb3473d);
+  local(.33,0,0,()=>m.barrierArm(1.14,3.46,m.matrix.elements[13]-.4,box=>{
+    box(1.73,0,0,3.46,.128,.144,white);
+    for(let j=0;j<6;j++)box(.3+.535*j,0,0,.248,.137,.152,0xb3473d);
+  }));
   solid(0,0,1.05,1.64,1.44);
-  for(const x of [18.11,23.75]){
+  for(const x of [18.11,24.8]){
     unit(lane(x,-3.69),access.angle);
     post(0,.583,0,.092,1.116,iron);
     post(0,1.024,0,.096,.082,yellow);

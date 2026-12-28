@@ -62,7 +62,7 @@ test('All sides of the outer campus buildings are in colour, with the city beyon
   for(const p of [[383,-345],[676,-93],[-485,-295],[58,803],[535,427]])assert.ok(!playable(...p));
 });
 
-test('Low Hill and Mount Vernon Road stay open below the grey school grounds and parking terrace',()=>{
+test('Low Hill and Mount Vernon are scenery beyond the Royal and Novotel pavements',()=>{
   for(const id of mountIds){
     const b=buildings.find(item=>item.id===id);
     assert.ok(b?.backdrop&&!b.silhouette&&b.rings[0].length>=6,id);
@@ -70,9 +70,13 @@ test('Low Hill and Mount Vernon Road stay open below the grey school grounds and
   for(const [x,z] of [[402,-298],[400.2,-196.76],[415,-210],[429.28,-221.66],
     [411,-164],[495,-203],[539,-122],[615,-117.6],...terraceCars])
     assert.ok(!playable(x,z),String([x,z]));
-  for(const p of [[346.3,-91.5],[399.1,-308],[396.9,-251],[393.1,-178],[394,-147],
-    [426,-120.5],[476,-112.56],[513,-106.84],[551,-101.09],[565,-99.41],
-    [575,-114],[605,-91.4],...lowHillCrossings.flat()])
+  for(const p of [[383,-318],[381,-230],[380,-180],[376,-145],[393,-130],[412,-112],
+    [399.1,-308],[396.9,-251],[393.1,-178],[394,-147],[426,-120.5],[476,-112.56],
+    [513,-106.84],[551,-101.09],[565,-99.41],[575,-114],[605,-91.4],[588,-70],[598,-20],
+    ...vernonPads.map(p=>p.centre)])assert.ok(!playable(...p),String(p));
+  for(const p of [[346.3,-91.5],[364.1,-111.1],[373.6,-318],[370,-257],[363.7,-178],
+    [359,-153],[390.55,-91.26],[403,-96],[418,-92],[445,-87],[451,-83],
+    ...lowHillCrossings.slice(0,3).flat(),...lowHillCrossings.slice(6,8).flat()])
     assert.ok(playable(...p),String(p));
 });
 
@@ -89,8 +93,7 @@ test('Paddington Central and the roads past the Irvine Street junction are grey 
   for(const p of [[451.9,7.1],[445.72,-12.04],[497,-31],[560,-25],[568,-138],
     [647,-91.2],[616,-14],[602,55],[599,82]])
     assert.ok(!playable(...p),String(p));
-  for(const p of [[434,-19],[438,15],[447.1,9.1],[433.14,28.57],[467,44],
-    [588,-70],[598,-20],...vernonPads.map(p=>p.centre)])
+  for(const p of [[434,-19],[438,15],[447.1,9.1],[433.14,28.57],[467,44]])
     assert.ok(playable(...p),String(p));
 });
 
@@ -145,8 +148,23 @@ test('Grove Street keeps both pavements, the nursery and the halls inside the bo
     for(const d of [17.15,38,61])assert.ok(!playable(...labs.xy(u,d)),String([u,d]));
   }
   for(const p of crossingPoints)assert.ok(playable(...lennon.xy(...p)),String(p));
-  for(const p of [[400.3,379],[390.2,474.6],[385.9,535.5],[374.7,641.3]])
+  for(const p of [[400.3,379],[390.2,474.6],[385.9,535.5],[374.7,599]])
     assert.ok(playable(...p)&&edgeDistance(edge,...p)>5,String(p));
+});
+
+test('The east edge of Myrtle Street clears the signals and separates the halls from the terrace',()=>{
+  for(const [x,z] of [[303.6,635.5],[316.4,625.4],[325.4,635.9],[314.3,649.4],[318.8,659.4]])
+    assert.ok(playable(x,z)&&edgeDistance(edge,x,z)>3,String([x,z]));
+  for(const z of [629,636,643]){
+    assert.ok(playable(328.6,z));
+    assert.ok(!playable(330,z));
+  }
+  for(const id of ['w193386910','w847457142','w250002942','w271431975','w446528834']){
+    const b=buildings.find(b=>b.id===id),campus=id!=='w271431975'&&id!=='w446528834';
+    assert.equal(!b.backdrop,campus,id);
+    for(const [x,z] of toPts(b.rings[0]))assert.equal(playable(x,z),campus,id);
+  }
+  assert.ok(!more.some(([name])=>name==='Myrtle Street · Crown Street'));
 });
 
 test('The Myrtle Street edge separates Mr Zhang’s row and the Maths School from the college',()=>{

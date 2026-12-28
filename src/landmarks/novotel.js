@@ -24,7 +24,7 @@ export function novotel(T,m,materials,footprint,h,around){
   function panels(a,b,lo,hi,n,rows=1){
     const pitch=(b-a)/n,dy=(hi-lo)/rows;
     for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
-      face(a+(i+.5)*pitch,lo+(j+.5)*dy,.112,pitch-.018,dy-.019,pick(art.steel));
+      face(a+(i+.5)*pitch,lo+(j+.5)*dy,.112,pitch-.018,dy-.019,pick(art.steel),0xf5f6f8);
     }
   }
   function pier(a,b,lo,hi,rows=1,n=Math.max(1,Math.round((b-a)/1.26))){
@@ -38,7 +38,7 @@ export function novotel(T,m,materials,footprint,h,around){
   }
   orient(line([0,0],[1,0]));
   slab([ground[4],tower[2],ground[2],ground[3]],podium,.34,0x85857f);
-  slab(tower,deck,.42,0x3a302f);slab(tower,h,.2,0x5b5451);
+  slab(tower,deck,.23,0x643821);slab(tower,h,.2,0x5b5451);
 
   // Mount Vernon Road, east stair, south return and Grove Street. The
   // short slot over the western cantilever stops three storeys early.
@@ -71,25 +71,23 @@ export function novotel(T,m,materials,footprint,h,around){
   function glazedBay(x,w,lo,hi,split){
     jambs(x,w,lo,hi);
     const [u,v,s,t]=art.lobby;
-    face(x,(lo+hi)/2,-.125,w-.135,hi-lo,[u+random()*s*.75,v,s*.24,t]);
+    face(x,(lo+hi)/2,-.125,w-.135,hi-lo,[u+random()*s*.75,v,s*.24,t*.46]);
     glass(x,(lo+hi)/2,-.079,w-.151,hi-lo,0x91b7cf);
     if(split)box(x,split,-.02,w,.074,.116,ink);
     box(x,lo+.04,0,w,.08,.206,0x483532);
   }
   around(ground,(w,i)=>{
     const top=i===2||i===3?podium:deck;
-    if(i!==1)box(w/2,top/2,-.338,w,top,.274,i===5?bronze:ink);
+    if(i!==1&&i!==5)box(w/2,top/2,-.338,w,top,.274,ink);
     if(i===0){
-      // Eight lower slots align with the hotel rooms. The middle six
-      // open into one highly glazed strip along the conference level.
+      // The A5047 elevation has three paired conference windows between
+      // the narrower slots. The solid piers continue up between the pairs.
       const xs=north.slice(0,8).map(v=>l*v),ww=1.64;
       let edge=0;
       xs.forEach((x,k)=>{
         const mid=k>0&&k<7;
         const a=x-ww/2,b=x+ww/2;
-        if(k>1&&k<7){
-          pier(edge,a,0,6.72,3);
-        }else pier(edge,a,0,deck,5);
+        pier(edge,a,0,6.72,3);
         if(mid)glazedBay(x,ww,0,6.72,3.17);
         else{
           jambs(x,ww,0,deck);
@@ -98,10 +96,17 @@ export function novotel(T,m,materials,footprint,h,around){
         edge=b;
       });
       pier(edge,w,0,deck,5);
-      const a=xs[1]-ww/2,b=xs[6]+ww/2;
-      glazedBay((a+b)/2,b-a,6.72,10.27);
-      for(let j=1;j<11;j++)box(a+(b-a)*j/11,8.495,.04,.084,3.55,.182,ink);
-      pier(a,b,10.27,deck);
+      edge=xs[0]+ww/2;
+      for(let j=1;j<7;j++){
+        const x=xs[j],pair=j>=3&&j<=5,width=pair?2.99:1.42;
+        pier(edge,x-width/2,6.72,deck,2);
+        glazedBay(x,width,6.72,10.27);
+        if(pair)box(x,8.495,.04,.084,3.55,.182,ink);
+        pier(x-width/2,x+width/2,10.27,deck,1,1);
+        edge=x+width/2;
+      }
+      pier(edge,xs[7]-ww/2,6.72,deck,2);
+      pier(0,xs[0]-ww/2,6.72,deck,2);
       return;
     }
     if(i===1||i===3){
@@ -149,6 +154,7 @@ export function novotel(T,m,materials,footprint,h,around){
     }
     // Outer bronze-panel return, fire doors and double-height lobby.
     const left=8.28,u=(w+left)/2,pane=(w-left)/4;
+    box(left/2,deck/2,-.338,left,deck,.274,bronze);
     for(let j=0;j<6;j++)for(let k=0;k<5;k++){
       const y=(k+.5)*deck/5;
       box((j+.5)*1.38,y,-.063,1.365,deck/5-.018,.295,k===4?0x473636:j%2?0x68504a:0x624a45);
@@ -158,7 +164,33 @@ export function novotel(T,m,materials,footprint,h,around){
       box(5.51+s*.686,1.271,.131,1.345,2.523,.054,0x604843);
       for(const y of [.24,1.25,2.34])box(5.51+s*1.33,y,.17,.031,.122,.024,steel);
     }
-    face(u,5.29,-.15,w-left,10.58,art.lobby);
+    // Let the camera see past the glass and through the vestibule.
+    // Pale reveals, timber desk and the brass pendants stand forward
+    // of the room painting so their silhouettes move across it.
+    const span=w-left;
+    face(u,3.33,-3.68,span,6.66,art.lobby);
+    box(u,.018,-1.85,span,.065,3.75,0xb5ae9e);
+    box(u,6.66,-1.85,span,.163,3.69,0xd7c1a1);
+    box(u,3.93,-2.6,span,.188,2.16,0xc4ad90);
+    for(const s of [-1,1]){
+      box(u+s*(span/2-.07),3.3,-1.85,.136,6.61,3.69,0xbcaa96);
+      box(u+s*3.36,3.3,-1.32,.52,6.61,.54,0xf5e7d6);
+      box(u+s*3.36,1.7,-1.017,.28,1.48,.066,0xb08057);
+      box(u+s*3.36,1.7,-.963,.134,1.326,.059,0xffdda1);
+    }
+    box(u-1.39,.508,-2.388,3.33,1.016,.765,0xb27143);
+    box(u-1.39,1.054,-2.388,3.47,.093,.88,0xf4ddb8);
+    for(let k=0;k<25;k++)box(u-2.97+k*.132,.544,-1.986,.056,.943,.066,0xdf9856);
+    for(const x of [u-2.26,u-1.02])box(x,1.274,-2.431,.493,.332,.044,0x292a2b);
+    for(const level of [3.82,6.56]){
+      for(const x of [u-2.46,u-.32,u+1.82])box(x,level-.02,-2.48,1.38,.063,.112,0xffe5bf);
+      for(let k=0;k<7;k++){
+        const x=u-2.76+.918*k,drop=.36+.19*(k%3);
+        box(x,level-drop/2,-1.62,.019,drop,.019,bronze);
+        box(x,level-drop-.19,-1.62,.092,.38,.092,0xffe5b2);
+        box(x,level-drop,-1.62,.119,.07,.119,0xb67a41);
+      }
+    }
     for(let j=0;j<4;j++){
       const x=left+(j+.5)*pane;
       glass(x,5.296,.022,pane-.048,10.59,0x9bc3df);
@@ -166,7 +198,7 @@ export function novotel(T,m,materials,footprint,h,around){
       const [a,b,c,d]=art.rooms[(j+1)%7];
       face(x,9.19,-.086,pane-.04,2.76,[a,b+d*.28,c,d*.65],0xdaf2fb);
     }
-    box(u,7.21,-.025,w-left,1.18,.068,0x4a657c);
+    box(u,7.21,-.025,w-left,1.18,.068,0x6489a5);
     for(const y of [3.84,4.81,6.61,7.81,9.07,10.51])box(u,y,.085,w-left,.078,.102,ink);
     // Individual white letters fixed on rails, clear back to the glass.
     for(const y of [3.87,4.30])box(u,y,.198,4.98,.061,.099,ink);
@@ -203,7 +235,7 @@ export function novotel(T,m,materials,footprint,h,around){
   // The deep soffit turns down at both exposed edges. Thin dark joints
   // separate its four rows of perforated copper-coloured cassettes.
   for(let i=0;i<13;i++)for(let j=0;j<4;j++){
-    box((j+.5)*1.275,deck-.446,(i+.5)*17.3/13,1.255,.064,17.3/13-.02,
+    box((j+.5)*1.275,deck-.346,(i+.5)*17.3/13,1.255,.264,17.3/13-.02,
       (i+j)%3?0xb36337:0xba6a3a);
   }
   box(2.55,deck-.24,-.02,5.11,.48,.13,0xad6039);

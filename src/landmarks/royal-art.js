@@ -1,4 +1,5 @@
 import {surfaces} from './surfaces.js';
+import {crossingArt} from './crossing-art.js';
 import {reflectPanes} from './glazing.js';
 import {rng} from '../geom.js';
 
@@ -83,5 +84,5 @@ export function royalArt(T){
     }
   });
   const decals=new T.MeshLambertMaterial({map:mat.texture(a),alphaTest:.37,vertexColors:true,side:T.DoubleSide});
-  return {...mat,stone,facade,tiles,decals};
+  return {...mat,stone,facade,tiles,decals,asphalt:crossingArt(T).asphalt};
 }

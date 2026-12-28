@@ -157,7 +157,7 @@ export function peachCrossing(T,buildings){
 }
 
 // Staggered arms across both lanes. Walkers can use the paths beyond the fences.
-function gates({box,local,obstacle,post,slab,face,rod},mat,rail){
+function gates({box,local,obstacle,post,slab,face,rod,barrierArm},mat,rail){
   const island=[[-.63,-3.21],[-.41,-3.43],[.41,-3.43],[.63,-3.21],
     [.63,3.21],[.41,3.43],[-.41,3.43],[-.63,3.21]];
   const centre=1.19,along=19.08;
@@ -172,10 +172,12 @@ function gates({box,local,obstacle,post,slab,face,rod},mat,rail){
     box(0,1.398,z,.715,.102,.802,0xb8bdbe);
     box(0,1.321,z,.695,.046,.764,s===1?0x609ade:0x91d26c);
     box(.34,.986,z,.115,.16,.25,0xe9a64b);
-    box(.34+length/2,.99,z,length,.104,.083,cream);
-    for(let i=0;i<8;i++)box(.56+i*(length-.33)/8,.99,z,.24,.076,.085,0xdb4846);
+    local(.34,z,0,()=>barrierArm(.99,length,0,box=>{
+      box(length/2,0,0,length,.104,.083,cream);
+      for(let i=0;i<8;i++)box(.22+i*(length-.33)/8,0,0,.24,.076,.085,0xdb4846);
+    }));
     box(length+.34,.523,z,.108,1.02,.119,black);
-    obstacle(length*.5+.24,z,length+.47,.19,1.1);
+    obstacle(length+.34,z,.108,.119,1.04);
     obstacle(0,z,.71,.76,1.44);
     for(const x of [-.14,.14]){
       rod(x,.213,2.36,x,.915,2.36,.061,0x525a60);

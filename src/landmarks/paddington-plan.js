@@ -35,6 +35,18 @@ export const onNmrLawn=(x,z)=>x>310&&x<361&&z> -88&&z<20&&inside([northLawn],x,z
 
 export const groveX=z=>z<27?361.05-(z-27)*.071:361.05-(z-27)*.062;
 
+// Two kerb returns share their endpoints with Grove Street. There is no
+// raised pavement across the service entrance between Novotel and The Spine.
+const northTurn=[[groveX(-45.6)+10.19,-45.6],[376.49,-44.65],[376.9,-43.86],
+  [377.56,-43.27],[378.53,-42.96],[379.3,-42.82]];
+const southTurn=[[380.32,-34.93],[378.61,-35.18],[377.45,-35.13],[376.52,-34.7],
+  [375.96,-33.94],[375.69,-33.12],[groveX(-32.25)+10.36,-32.25]];
+export const hotelDrive={
+  northTurn,southTurn,axis:line([395,-36.02],[405,-34.49]),
+  surface:[...northTurn,[380.85,-42.22],[385.73,-40.84],[434.21,-33.76],[432.89,-27.25],...southTurn],
+  lights:[[389.48,-32.55],[427.14,-27.1]]
+};
+
 // Ground-floor glazing is set back under the north tip. The upper
 // residence follows the outer line of the piers down Smithdown Lane.
 export function collegePlan(p){

@@ -46,11 +46,6 @@ function paving(p){
   const tri=[newton(5.47,.71),newton(5.4,2.71),newton(2.18,1.71)];
   tri.forEach((a,i)=>mark(a,tri[(i+1)%3],.132));
   for(let z=-13;z<=6;z+=4.26)mark(newton(z,0),newton(z+1.53,0),.099);
-  fill([newton(-22.28,-3.15),newton(-22.28,3.15),newton(-18.48,3.15),newton(-18.48,-3.15)],p.tar,.044,0xc4bdbc);
-  for(const s of [-1,1])for(const d of [.87,2.23]){
-    const z=-20.38+1.77*s;
-    fill([newton(z,d*s-.43),newton(z,d*s+.43),newton(z-1.43*s,d*s)],p.paint,.058,white);
-  }
   for(const {point,cars} of westBays){
     for(let j=-.5;j<cars.length;j++)mark(point(j,-2.41),point(j,2.41),.071,0xd6cdb3);
     for(const d of [-2.41,2.41])mark(point(-.5,d),point(cars.length-.5,d),.072,0xd6cdb3);
@@ -142,11 +137,11 @@ export function engineeringWest(T,m,mat,buildings){
     for(const i of [0,1])local(0,0,i*pi,()=>face(0,2.806,.046,.641,.794,mat.art.speed[i]));
     obstacle(0,0,.112,.112,3.23);
   });
-  // A narrow access island, with the barrier raised clear of the two lanes.
-  box(-27.58,.109,-37.96,2.14,.157,.78,coping);
-  box(-28.08,.682,-37.96,.43,1.14,.45,0x364551);
-  box(-28.08,1.244,-37.96,.46,.142,.49,0xeca441);
-  obstacle(-27.58,-37.96,2.14,.78,1.38);
+  // Narrow access island with a lifting arm over the inbound lane.
+  box(-27.58,.109,-37.91,2.14,.157,.68,coping);
+  box(-28.08,.682,-38.01,.43,1.14,.45,0x364551);
+  box(-28.08,1.244,-38.01,.46,.142,.49,0xeca441);
+  obstacle(-27.58,-37.91,2.14,.68,1.38);
   local(-27.03,-37.96,-pi/2,()=>{
     post(0,1.041,0,.052,2.01,metal);
     box(0,1.73,0,.683,.667,.096,0x1f4f83);
@@ -154,8 +149,14 @@ export function engineeringWest(T,m,mat,buildings){
     for(const s of [-1,1])m.piece(s*.095,1.848,.063,.087,.288,.038,white,s*.78);
     obstacle(0,0,.62,.094,2.07);
   });
-  rod(-28.34,1.13,-37.94,-28.34,3.31,-37.91,.063,white);
-  for(let j=0;j<4;j++)post(-28.34,1.45+.466*j,-37.93,.068,.214,0xb72e29);
+  box(-28.32,1.13,-38.19,.16,.19,.26,metal);
+  local(-28.34,-38.25,pi/2,()=>m.barrierArm(1.13,2.18,0,(box,arm)=>{
+    arm.rod(0,0,0,2.18,0,0,.063,white);
+    for(let j=0;j<4;j++){
+      const x=.32+.466*j;
+      arm.rod(x-.107,0,0,x+.107,0,0,.068,0xb72e29);
+    }
+  }));
   for(const x of [-25.51,-22.28,-18.76,-13.58,-11.22,-1.48,1.83]){
     post(x,.424,-34.86,.149,.786,coping);
     post(x,.739,-34.86,.153,.055,iron);

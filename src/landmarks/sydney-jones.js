@@ -3,7 +3,7 @@ import {campusArt} from './campus-art.js';
 import {surface} from '../garden.js';
 import {rng} from '../geom.js';
 
-import {plaza,libraryWalk} from './library-walk.js';
+import {plaza,libraryWalk,chathamFlags} from './library-walk.js';
 import {libraryPlaza,plazaFloor,lower} from './library-plaza.js';
 import {finishMaterial} from './library-steps.js';
 import {planting,libraryGarden} from './library-garden.js';
@@ -11,8 +11,9 @@ import {oxfordBridge,glazedLink} from './library-bridges.js';
 import {libraryFront,libraryGlass} from './library-interior.js';
 export {libraryFloor} from './library-walk.js';
 
-export const libraryPaving=[[0,0],[24,0],[24,17],[19,17],[18,64],[-9,64],[-9,15],[-14.7,15],
-  [-14.7,-72.2],[-9.6,-72.2],[-9.6,-5.15],[0,-5.15]].flatMap(p=>plaza.xy(...p));
+const {west,east,north,turn,gable,south}=chathamFlags;
+export const libraryPaving=[[0,0],[24,0],[24,17],[19,17],[18,64],[-9,64],[-9,south],[gable,south],
+  [gable,turn],[west,turn],[west,north],[east,north],[east,-5.15],[0,-5.15]].flatMap(p=>plaza.xy(...p));
 export const libraryTrees=planting.map(([x,z,...type])=>[...plaza.xy(x,z),...type]);
 
 export function sydneyJones(T,buildings,ring){
@@ -212,10 +213,11 @@ export function sydneyJones(T,buildings,ring){
 
   // The same section controls the rendered landing and the player's feet.
   const flag=surface(false,'granite');flag.vertexColors=true;flag.userData.uv=true;
-  function paving(x,z,w,d,y){
+  function paving(x,z,w,d,y,u=0,v=0){
     box(x,y/2-.012,z,w,y+.02,d,stone);
     const g=new T.PlaneGeometry(w,d),uv=g.attributes.uv;
-    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w,uv.getY(i)*d);
+    // Continue the same granite courses around the terrace corner.
+    for(let i=0;i<uv.count;i++)uv.setXY(i,u+uv.getX(i)*w,v+uv.getY(i)*d);
     solid(g.rotateX(-pi/2),x,y+.003,z,1,1,1,0xfff9ef,flag);
   }
   oxfordBridge(model,brick,pane);

@@ -56,6 +56,7 @@ export const gnsMap=[
   ...railMap
 ];
 export function newtonName(x,z){
+  if(z>=-252.4&&z<=northEnd&&Math.abs(x+223.9-.111*(z+252.55))<5.2)return 'Great Newton Street';
   if(!inNewton(x,z))return;
   const e=x-point(z)[0];
   if(z<27.6&&Math.abs(e)<6.4)return 'Great Newton Street';
@@ -64,7 +65,9 @@ export function newtonName(x,z){
   if(e>5&&z> -90&&z< -73)return 'Veterinary Teaching Suite';
   if(x> -182&&z>2&&z<32)return 'Brownlow Street';
 }
-export const parallel=[[-76,1],[-70.2,4],[-63.97,6],[-57.83,2],[-45.54,0],[-39.4,3],[-32.85,1],[-24.58,4],[-18.67,6]];
+// Short-stay parking by the School, then permit spaces west of
+// the veterinary building. Keep wheels off the raised tables.
+export const parallel=[[-81,1],[-61.83,2],[-52,0],[-44.61,3],[-34.35,1],[-21.46,6],[10.48,4]];
 export const angled=line([-177.4,5.98],[-147.1,15.65]);
 // The bays follow the skew sandstone wall. Long axis is across the row.
 export const stall=(i,d)=>angled.xy(i*2.6+d*.17,d);
@@ -79,7 +82,8 @@ export const gnsCars=[
   ...parallel.map(([z,k],i)=>[...point(z,-2.39),1.723+(i%3?0:Math.PI),k]),
   ...visitors.flatMap((k,i)=>k<0?[]:[[...stall(i+.5,2.74),angled.angle-1.403+(i%3?0:Math.PI),k]]),
   ...[[14,1],[20,6],[35,4],[41,0]].map(([s,k],i)=>[...way.xy(s,i<2?-1.82:1.82),way.angle+(i%2?Math.PI:0),k]),
-  [...point(-196.47,2.42),-1.46,4]
+  [-225.48,-247.4,1.682,0],[-223.69,-228.74,1.682,2],
+  [-221.96,-215.5,1.682,6],[...point(-182.5,2.46),-1.46,4]
 ];
 export const gnsLot=264210366;
 export const vetTreeSites=[[-195.68,-80.02,0,.69,.78],[-192.25,-84.3,0,.62,.77],[-187.69,-85.05,0,.74,.82]];

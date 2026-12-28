@@ -3,8 +3,8 @@
 // The export's older "backdrop" flags predate several of these districts.
 import {inside} from './geom.js';
 import {offsetLine} from './pavements.js';
-import {lowHillNorthWall} from './landmarks/lowhill-north.js';
-import {mountWall,sideWalk,greenBank} from './landmarks/vernon-plan.js';
+import {hospitalKerb} from './landmarks/lowhill-north.js';
+import {hotelBend,southKerb} from './landmarks/vernon-plan.js';
 import {siteFront} from './landmarks/paddington-site.js';
 import {hillFront,newtonCentre} from './landmarks/brownlow-plan.js';
 import {point as newton,southEnd} from './landmarks/newton-plan.js';
@@ -44,18 +44,15 @@ const hospital=[
   [-43,-436],[6,-427],[5,-334],[64,-322],[152,-290],[177,-277],
   [189,-264],[239,-266],[286,-259],[286.84,-241.71],[286,-241],
   [289.4,-237.1],[290.6,-238.2],[359.7,-232.5],[364,-232.8],
-  [365,-260],[367.5,-261.6],[371.6,-321.2],[372,-335],
-  // Stay on the street side of the sandstone wall so the glowing line
-  // follows the pavement at street level, below the raised pitch and car park.
-  ...offsetLine([...lowHillNorthWall.slice(1).reverse(),...mountWall.slice(0,-1)],.7),
-  // Cross the unfinished arms just beyond the signals and cycle boxes
-  // on Mount Vernon Green and North View. Follow Irvine Street to its bend.
-  [533,-106.6],[546,-104.25],...sideWalk.slice(3,-1),[568.12,-117.6],[581.23,-120.8],
-  greenBank[0],greenBank.at(-1),greenBank.at(-2),[611,-98.96],[611,-68.6],
-  [596.1,-68.92],[600.9,-44.69],[603.84,-26.08],[606.17,-19.31],[608.4,-16.96],
-  [593.66,-9.45]
+  [365,-260],[367.5,-261.6],[371.6,-321.2],
+  // Keep the Royal footway up to the Low Hill kerb. Cut across the
+  // junction between the West Derby and Minshull pedestrian crossings.
+  ...hospitalKerb,[363.85,-157.1],[362.12,-152.61],[359.31,-148.34],[356,-144.93],
+  [366.5,-134],[375.4,-119.8],[379.9,-108.6],[386.42,-100.3]
 ];
 const villageEdge=[
+  // Wrap around the north side of the Novotel on the Mount Vernon kerb.
+  ...hotelBend,southKerb[1],[454.2,-87.41],
   // Follow the hoarding past The Spine and across the path east of Kaplan.
   ...offsetLine(siteFront,.64),
   // Follow the paving edge down to Elm Grove. The diagnostic centre,
@@ -79,12 +76,14 @@ const groveEdge=[
   // Use the same survey axes as the Donnan and Oxford Street kerbs.
   labs.xy(57.32,16.34),labs.xy(-21,16.34),lennon.xy(63.42,-45),
   lennon.xy(63.42,-32.16),lennon.xy(66.84,-29.18),
-  // Keep the crossing and hall entrances connected. Follow the east
-  // pavement of Melville Place to the railings along Myrtle Street.
+  // Follow Melville Place, then the gap between the last hall and the
+  // terrace facing Myrtle Street. Keep the whole terrace in the backdrop.
   [362.2,371.14],[400.3,372.32],[406.61,372.83],[406.38,379.54],
-  [396.21,475.1],[391.96,536.02],[382.55,627.66],[385.93,631.88],
-  [442.26,635.7],[451.3,637.16],[460.4,639.83],[496.82,642.03],
-  [552.2,645.06],[565.12,643.7],[577.34,635.21],[587.05,602.07]
+  [396.21,475.1],[391.96,536.02],[384.23,611.14],[352.91,608.77],
+  [348.75,612.28],[328.42,610.51],[328.42,626.27],
+  // Close the east arm just beyond the signal stop line. Turn along
+  // the site hoarding so both Grove Street pavements remain connected.
+  [329.34,627.23],[329.34,646.48],[323.58,646.19],[320.43,679.14]
 ];
 const myrtleEdge=[
   // Bedford Close to the alley at the west gable of Mr Zhang’s row.
@@ -147,9 +146,9 @@ const scienceParkEdge=[
   newton(-161.7,-6.3),[-259.5,-156.6],[-266,-176]
 ];
 export const campusEdge=[
-  ...hospital,...villageEdge,...groveEdge,[604,583],[622,619],
-  // Crown Street path and Myrtle Parade.
-  [639,688],[550,685],[458,682],[432,677],[425,686],[392,684],[352,680],[340,683],[305,695],[295,716],[247,714],[241,736],
+  ...hospital,...villageEdge,...groveEdge,
+  // South end of Grove Street and Myrtle Parade.
+  [305,695],[295,716],[247,714],[241,736],
   [214,740],[197,791],[44,788],...myrtleEdge,...oxfordEdge,...scienceParkEdge,
   ...newtonJunction,...pembrokeRear
 ];

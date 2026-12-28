@@ -1,8 +1,8 @@
 import {line} from './exterior.js';
 import {bicycle} from './bicycle.js';
-import {vehicle} from '../parking.js';
-import {derby,yaw} from './west-derby-plan.js';
-import {drive,verge,island,northKerb,inner,beds,streetTrees,cabins,cabinDepth} from './royal-plan.js';
+import {buildCar,rollingCabin} from '../car-cabin.js';
+import {derby,yaw,serviceCourt} from './west-derby-plan.js';
+import {drive,verge,island,northKerb,inner,beds,streetTrees,cabins,cabinDepth,cabinCentre} from './royal-plan.js';
 import {rng} from '../geom.js';
 
 const blue=0x0964a7,yellow=0xe0b850,white=0xe9e8df,black=0x2e343d,kerb=0xb4ada0;
@@ -34,7 +34,8 @@ export function forecourt(T,m,mat,heightAt){
         tri(a,ab,ca);tri(ab,b,bc);tri(ca,bc,c);tri(ab,bc,ca);return;
       }
       for(const [x,z] of [a,b,c]){
-        p.push(x,heightAt(x,z)+dy,z);uv.push((.93*x+.37*z)/5,(-.37*x+.93*z)/5);
+        const scale=material===mat.asphalt?1:.2;
+        p.push(x,heightAt(x,z)+dy,z);uv.push((.93*x+.37*z)*scale,(-.37*x+.93*z)*scale);
       }
     }
     for(const [a,b,c] of T.ShapeUtils.triangulateShape(poly.map(([x,z])=>new T.Vector2(x,-z)),[]))
@@ -62,63 +63,33 @@ export function forecourt(T,m,mat,heightAt){
     const depth=j===2||j===3?23:13;
     patch([f.xy(-.04,.18),f.xy(w+.04,.18),f.xy(w+.27,-depth),f.xy(-.27,-depth)],.056+j*.002,0xf8f8f8,flags);
   }
-  patch([[154.3,-214],[166,-241],[187.4,-243],[176,-206]],.082,0x747577);
-  patch([[159.48,-213.23],[161.22,-218.32],[174.28,-213.29],[172.52,-208.3]],.091,0x868785);
-  const service=line([159.82,-213.75],[172.41,-208.68]);orient(service);
-  matrix.elements[13]=heightAt(165,-211);
-  for(let k=0;k<9;k++){
-    const x=(k+.5)*1.5;
-    box(x,3.72,0,1.5,1.12,.22,0x858379);
-    box(x,4.25,.08,1.493,.098,.14,white);
-    post(x,.784,-.6,.091,1.51,black);
+  // One continuous surface from the dropped kerb to the link. The older
+  // shelter and its line of posts occupied the same site as the new units.
+  patch(serviceCourt,.094,0xe3e1e1,mat.asphalt);
+  const paint=(a,b,w,col)=>patch(strip(derby(...a),derby(...b),w),.113,col);
+  for(const u of [47.87,50.67,53.47]){
+    paint([u,-10.84],[u,-16.51],.083,0xd1cdbf);
+    paint([u-.31,-10.84],[u+.31,-10.84],.085,0xd1cdbf);
   }
-  box(6.74,3.34,-2.03,13.46,.41,4.12,0x858984);
-  obstacle(6.74,-.61,13.55,.13,matrix.elements[13]+1.62,matrix.elements[13]-.37);
-  // September 2026. The open apron has two low prefabricated units
-  // in front of the canopy and a separate silver-railed access ramp.
-  patch([[32.52,-9.15],[53.12,-9.15],[53.12,-17.83],[32.52,-17.83]].map(p=>derby(...p)),.094,0x88888b);
-  for(const [i,u] of cabins.entries()){
-    const y=at(...derby(u,cabinDepth),yaw(u));
-    box(0,.231,0,5.91,.62,3.24,0x707579);
-    box(0,1.677,0,5.9,2.397,3.26,0xe3e6e2);
-    box(0,2.937,0,6.01,.148,3.354,0xb8bbbc);
-    for(const k of [-1,1]){
-      box(2.914*k,1.64,0,.105,2.653,3.343,0xc8cccb);
-      box(0,1.62,1.638*k,.046,2.26,.035,0xc4c7c7);
-    }
-    const w=i?-1.34:1.32;
-    box(w,1.765,1.671,1.981,1.123,.106,0x61676d);
-    box(w,1.765,1.735,1.862,1.009,.038,0x3c535b);
-    box(w,1.596,1.765,1.862,.661,.033,0xb0c1c4);
-    for(const x of [-.912,0,.912])box(w+x,1.765,1.788,.054,1.052,.052,white);
-    box(w,1.955,1.79,1.877,.043,.056,white);
-    box(-w,1.528,1.66,1.098,2.179,.072,0x969da0);
-    box(-w,1.52,1.71,.971,2.083,.058,white);
-    box(-w+.363,1.43,1.78,.179,.063,.104,black);
-    box(-w,1.923,1.762,.342,.324,.04,0xa92820);
-    for(let k=0;k<3;k++)box(-w,1.976-.046*k,1.786,.28,.021,.014,white);
-    obstacle(0,0,5.94,3.32,y+3.02,y-.21);
+  // Faded red cross-hatching on the old loading pad. End each diagonal
+  // at the same four edges so it never spills onto the public footway.
+  for(const s of [-1,1])for(let i=1;i<13;i++){
+    const p=t=>[32+t,(s>0?-19.25:-27.25)-s*(i*1.6-t)];
+    paint(p(Math.max(0,i*1.6-8)),p(Math.min(12.8,i*1.6)),.078,0x9e6058);
   }
-  const landing=at(...derby(41.15,-11.03),yaw(41));
-  box(1.56,.256,0,9.16,.383,1.86,0xa6a5a0);
-  obstacle(1.56,0,9.16,1.86,landing+.447,landing-.16);
-  m.profile([[-6.13,.066],[-6.13,.102],[-3.02,.447],[-3.02,.066]],-.93,1.86,0xa6a5a0);
-  for(let j=0;j<13;j++){
-    const dy=Math.min(0,(j-3)*.101);
-    post((j-6)*1.006,dy+.972,.897,.034,1.115,0xb7babd);
+  for(const d of [-19.25,-27.25])paint([32,d],[44.8,d],.083,0x9e6058);
+  for(const u of [32,44.8])paint([u,-19.25],[u,-27.25],.083,0x9e6058);
+  for(const u of [46.86,54.01]){
+    const y=at(...derby(u,-16.66),yaw(u));
+    box(0,.109,0,.27,.063,1.06,0x4b4b48);
+    for(let j=-6;j<=6;j++)box(0,.147,j*.077,.245,.018,.023,0x858681);
+    post(0,2.56,-.68,.057,5.14,0x999c9b);
+    box(0,5.08,-.44,.23,.105,.61,0x7f8583);
+    box(0,5.013,-.33,.2,.039,.32,0xfffae6);
+    obstacle(0,-.68,.13,.13,y+5.14,y);
   }
-  for(const h of [.993,1.502]){
-    rod(-6.036,h-.301,.897,-3.018,h,.897,.038,0xb6b9bb);
-    rod(-3.018,h,.897,6.036,h,.897,.038,0xb6b9bb);
-  }
-  obstacle(0,.89,12.138,.095,landing+1.53,landing-.14);
-  const link=line([169.42,-231.64],[184.76,-231.72]);orient(link);
-  matrix.elements[13]=heightAt(176,-231);
-  box(7.67,8.88,0,15.65,4.47,5.89,0x46535a);
-  for(let i=0;i<10;i++){
-    m.glass((i+.5)*1.522,8.88,2.969,1.466,3.75,0x97bac2);
-    box(i*1.522,8.88,2.982,.083,4.49,.123,white);
-  }
+  serviceUnits(m,heightAt);
+  hospitalLink(m,heightAt);
   patch(drive,.091,0x53535a);
   patch(island,.114,0xf3f5f6,flags);
   edge(northKerb);edge(inner);
@@ -151,10 +122,13 @@ export function forecourt(T,m,mat,heightAt){
     if(!taxi)return m.parkCar(col,1,offset);
     m.parkVehicle({name:'taxi',length:2.21,width:.91,height:1.81,lift:offset,lights:[.637,.67]},parts=>{
       const {box}=parts;
-      parts.root.add(new T.Mesh(vehicle(T,mat.paint,col,2),mat.paint));
+      const cab=rollingCabin(parts.root,mat.paint),detail=buildCar(mat.paint,col,2,col%9);
+      cab.load(detail);
+      parts.root.userData.cabin=detail.layout;
       box(-.04,1.724,0,.83,.157,.26,black);
       box(-.04,1.741,0,.758,.121,.293,0xf4bf3c);
       for(const s of [-1,1])box(.06,.718,s*.881,1.21,.377,.022,col===0x322b45?0x78549f:0xe3d7b3);
+      return state=>cab.steer(state.steer);
     });
   }
   car(216.8,-185.06,.55,0x36383c,true);
@@ -213,4 +187,105 @@ export function forecourt(T,m,mat,heightAt){
     obstacle(0,0,.194,.194,y+1.17,y-.11);
   }
   m.finish('Royal Liverpool · taxi loop, ambulance link and approach',240);
+}
+
+// The September 2026 Crown Street view shows the short ends towards the
+// kerb. Doors face one another across a single metal ramp and landing.
+function serviceUnits(m,heightAt){
+  const {matrix,orient,box,obstacle,post,rod,local}=m;
+  const steel=0xa7adae,seam=0x9c9f9b,paint=0xe3e3db;
+  const axis=line(derby(cabinCentre,-9.42),derby(cabinCentre,-17.87));
+  const datum=heightAt(...derby(cabinCentre,cabinDepth)),deck=.49;
+  for(const [i,u] of cabins.entries()){
+    const side=i?-1:1;
+    const [x,z]=derby(u,cabinDepth);
+    matrix.makeRotationY(yaw(u)).setPosition(x,datum,z);
+    box(0,.23,0,3.17,.54,5.87,0x535858);
+    box(0,1.66,0,3.24,2.42,5.94,paint);
+    box(0,2.91,0,3.38,.15,6.09,0xc3c6c4);
+    box(0,3,0,3.25,.049,5.95,0xadb1ad);
+    for(const s of [-1,1]){
+      box(0,.434,2.982*s,3.26,.125,.069,steel);
+      box(s*1.627,.434,0,.055,.125,5.96,steel);
+      for(const k of [-1,1])box(s*1.606,1.643,k*2.951,.111,2.571,.12,0xbbbfbf);
+      for(let j=-2;j<=2;j++)box(s*1.624,1.645,j*.971,.019,2.37,.022,seam);
+      // A dark reveal and a lowered blind in the road-facing window.
+      box(-.59,1.74,s*2.98,1.16,1.38,.087,0x858e8d);
+      box(-.59,1.74,s*3.031,1.017,1.224,.036,0x547479);
+      box(-.59,1.724,s*3.054,.95,1.123,.017,0xb3ccca);
+      for(let j=0;j<9;j++)box(-.59,1.24+j*.12,s*3.066,.947,.013,.011,0x9db9ba);
+      box(-.59,1.062,s*3.042,1.211,.07,.166,steel);
+      box(.49,1.65,s*2.981,.024,2.36,.023,seam);
+    }
+    // Cabinet vents and rainwater outlet on the yard side.
+    box(.973,.91,-2.988,.75,.53,.081,steel);
+    for(let j=0;j<7;j++)box(.973,.725+.06*j,-3.038,.64,.026,.019,0x606965);
+    post(1.438,1.54,-3.055,.052,2.71,steel);
+    for(const h of [.664,2.561])box(1.438,h,-3.041,.14,.045,.17,0x747d7e);
+    local(1.62*side,0,side*Math.PI/2,()=>{
+      box(0,1.541,.022,1.144,2.19,.087,0x697071);
+      box(0,1.537,.076,1.025,2.081,.04,white);
+      box(.377,1.43,.129,.173,.049,.067,black);
+      box(0,1.881,.108,.31,.331,.023,0xb32f23);
+      for(let j=0;j<3;j++)box(0,1.947-j*.057,.125,.23,.019,.013,white);
+    });
+    obstacle(0,0,3.32,6.08,datum+3.03,datum-.22);
+  }
+
+  // Draw and walk on the same two spans. A single box across the ramp
+  // would block its entrance even when the player is at ground level.
+  orient(axis);matrix.elements[13]=datum;
+  const foot=heightAt(...axis.xy(0,0))+.103-datum,landing=4.62;
+  function span(a,b,y,Y){
+    m.profile([[a,y-.093],[b,Y-.093],[b,Y],[a,y]],-.905,1.81,0x939797);
+    const pt=(t,h,d)=>{
+      const [x,z]=axis.xy(t,d);return [x,datum+h,z];
+    };
+    const l=pt(a,y,-.905),r=pt(a,y,.905),L=pt(b,Y,-.905),R=pt(b,Y,.905);
+    m.walks?.triangle(l,r,L);m.walks?.triangle(r,R,L);
+  }
+  span(0,landing,foot,deck);
+  span(landing,axis.len,deck,deck);
+  for(const s of [-1,1]){
+    const d=s*.864;
+    for(let j=0;j<=4;j++){
+      const t=j/4,h=foot+(deck-foot)*t;
+      post(t*landing,h+.482,d,.032,.973,steel);
+      if(j>0)box(t*landing,h/2,d,.09,h,.098,0x64696b);
+    }
+    for(const h of [.067,.52,.975])rod(0,foot+h,d,landing,deck+h,d,.032,steel);
+    obstacle(landing/2,d,landing,.073,datum+deck+1,datum-.07);
+    post(axis.len-.07,deck+.477,d,.032,.975,steel);
+    for(const h of [.066,.52,.975])rod(6.54,deck+h,d,axis.len-.07,deck+h,d,.032,steel);
+    obstacle((6.54+axis.len)/2,d,axis.len-6.54,.073,datum+deck+1,datum-.07);
+  }
+  for(const h of [.066,.52,.975])rod(axis.len-.07,deck+h,-.864,axis.len-.07,deck+h,.864,.032,steel);
+  obstacle(axis.len-.07,0,.077,1.78,datum+deck+1,datum-.07);
+}
+
+// The link has two separate enclosed spans and an open level between
+// them. Its ends bear on the returns of Clatterbridge and the Royal.
+function hospitalLink(m,heightAt){
+  const {orient,matrix,box,obstacle,local}=m;
+  const frame=line([172.16,-223.54],[191.77,-225.69]),w=frame.len;
+  const base=heightAt(176,-225),panel=0xa0a1a3,reveal=0x474e55;
+  orient(frame);matrix.elements[13]=base;
+  for(const [lo,hi,rows] of [[5.52,10.87,1],[13.41,23.7,2]]){
+    const h=hi-lo,mid=(lo+hi)/2;
+    box(w/2,mid,-2.81,w,h,5.62,panel);
+    box(w/2,lo,-2.81,w,.18,5.67,reveal);
+    box(w/2,hi,-2.81,w+.06,.126,5.74,0xbec4c4);
+    obstacle(w/2,-2.81,w,5.62,base+hi+.08,base+lo-.09);
+    for(const s of [-1,1])local(w/2,s<0?-5.62:0,s<0?Math.PI:0,()=>{
+      for(let i=1;i<20;i++)box(w*(i/20-.5),mid,.014,.018,h,.019,0x7d8284);
+      for(let i=0;i<4;i++)for(let j=0;j<rows;j++){
+        const x=w*((i+.5)/4-.5),y=lo+h*(j+.5)/rows;
+        box(x,y,.039,1.39,3.41,.09,reveal);
+        box(x,y,.099,1.2,3.22,.044,0x375657);
+        box(x,y+.74,.134,1.19,1.66,.024,0x638180);
+        box(x,y-.087,.16,1.24,.074,.034,reveal);
+        box(x,y-1.703,.119,1.44,.099,.273,0xbfc6c6);
+      }
+    });
+  }
 }

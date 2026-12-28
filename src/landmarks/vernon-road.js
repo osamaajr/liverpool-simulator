@@ -82,9 +82,13 @@ export function vernonStreet({patch,strip,dash,kerb,symbol,cycleBox,tactile,mat,
   // Drainage strip and the curved cycle bypass on the hotel side.
   // Join the two edges at the same mitres to close the wedge-shaped
   // holes left by rotating each strip independently.
-  const band=(l,r)=>[...offsetLine(serviceEdge,l),...offsetLine(serviceEdge,r).reverse()];
+  const cycle=[[380.35,-72],[382.11,-78.46],[384.05,-82.92],[386.44,-86.49],
+    [389.5,-89.31],[393.08,-92.35],[398.9,-94.62],[404.04,-95.12],[410,-94.48],...serviceEdge];
+  const band=(l,r)=>[...offsetLine(cycle,l),...offsetLine(cycle,r).reverse()];
   patch(band(-1.235,1.235),.049,asphalt,0x989694);
   patch(band(1.202,1.418),.057,flags,0xe5ded1);
+  const walk=cycle.slice(0,11);
+  patch([...offsetLine(walk,1.39),...offsetLine(walk,3.47).reverse()],.045,flags,0xf5f2e9);
   for(const p of vernonPads)tactile(p,.064);
   tactile(refugePad,.079);
 }

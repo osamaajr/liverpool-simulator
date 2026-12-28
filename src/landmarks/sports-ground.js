@@ -2,8 +2,8 @@ import {aisle} from './mulberry-plan.js';
 import {oxfordPaving,inOxford} from './oxford-plan.js';
 import {netMaterial} from './sports-art.js';
 import {clearGlass} from './glazing.js';
-import {courtRise} from './xjtlu.js';
-import {line,exterior} from './exterior.js';
+import {courtRise,padelAxis,padelCourts} from './padel-plan.js';
+import {exterior} from './exterior.js';
 import {calisthenics,gymTrees} from './calisthenics.js';
 
 const dark=0x243139,white=0xf4f1df,steel=0x94a0a2;
@@ -24,15 +24,20 @@ export function sportsGround(T,buildings){
   const paint=new T.MeshLambertMaterial({vertexColors:true});
   const model=exterior(T,buildings,{paint});
   const {root,matrix,box,post,rod,orient,local,solid,finish,obstacle}=model;
-  const pane=clearGlass(T,.245,1.55),mesh=netMaterial(T);
+  const pane=clearGlass(T,.245,1.55),mesh=netMaterial(T,false,6);
+  // Keep the mesh visible at match distance when several wires share a pixel.
+  Object.assign(mesh,{alphaTest:0,transparent:true,depthWrite:false,forceSinglePass:true});
   const sheet=new T.PlaneGeometry();
   // Mapped pair of padel pitches. Keep a full 20 by 10 m inside each enclosure.
-  orient(line([104.3,202.1],[145.1,205.4]));
+  orient(padelAxis);
   matrix.elements[13]=courtRise;
-  function fence(x,y,z,w,h,glass=false){
-    solid(sheet,x,y,z,w,h,1,white,glass?pane:mesh,[0,0,w*13,h*13]);
+  function fence(x,y,z,w,h,glass=false,draw=solid){
+    draw(sheet,x,y,z,w,h,1,white,glass?pane:mesh,[0,0,w*13,h*13]);
   }
-  for(const mid of [10.23,30.77])local(mid,6.72,0,()=>{
+  // The two adjoining ends share a sightline. Hide just the enclosure
+  // between the lens and the baseline during a match, retaining collisions.
+  const ends=Array.from({length:3},()=>exterior(T,buildings,{paint}));
+  for(const {mid,number} of padelCourts)local(mid,6.72,0,()=>{
     box(0,.004,0,20.45,.021,12.94,0x395e68);
     box(0,.015,0,20,.018,10,0x1c77af);
     box(0,.027,0,14.4,.006,.057,white);
@@ -53,17 +58,24 @@ export function sportsGround(T,buildings){
     for(const s of [-1,1]){
       box(s*6.95,.027,0,.055,.006,10,white);
       local(s*10,0,pi/2,()=>{
-        fence(0,1.55,0,10,3,true);fence(0,3.55,0,10,1);
-        for(let j=-5;j<=5;j+=2){
-          box(j,2.05,0,.084,4.1,.087,dark);
-          box(j,.103,0,.177,.171,.179,steel);
-          for(const y of [.41,2.69])box(j,y,0,.175,.073,.136,steel);
+        const end=ends[s<0?number-1:number];
+        end.matrix.copy(matrix);
+        fence(0,1.55,0,10,3,true,end.solid);fence(0,3.55,0,10,1,false,end.solid);
+        for(let j=-3;j<=3;j+=2){
+          end.box(j,2.05,0,.084,4.1,.087,dark);
+          end.box(j,.103,0,.177,.171,.179,steel);
+          for(const y of [.41,2.69])end.box(j,y,0,.175,.073,.136,steel);
         }
-        for(const y of [.072,3.05,4.05])box(0,y,0,10,.07,.07,dark);
+        for(const y of [.072,3.05,4.05])end.box(0,y,0,10,.07,.07,dark);
         obstacle(0,0,10,.08,4+courtRise);
       });
       for(const t of [-1,1]){
         const z=t*5;
+        // Corner uprights also support the side rails when the back wall
+        // is hidden for the match camera.
+        box(s*10,2.05,z,.087,4.1,.084,dark);
+        box(s*10,.103,z,.179,.171,.177,steel);
+        for(const y of [.41,2.69])box(s*10,y,z,.136,.073,.175,steel);
         fence(s*8,1.55,z,4,3,true);fence(s*3.56,1.55,z,4.88,3);
         box(s*5.56,3.05,z,8.88,.068,.08,dark);
         obstacle(s*5.56,z,8.88,.083,3.1+courtRise);
@@ -88,6 +100,11 @@ export function sportsGround(T,buildings){
     }
   });
   finish('Padel courts · University Place',190);
+  buildings.padelEnds=ends.map(end=>{
+    end.finish('Padel end wall',190);
+    root.add(end.root);
+    return end.root;
+  });
   calisthenics(T,model);
   finish('Outdoor gym',125);
   return root;

@@ -30,13 +30,9 @@ export async function checkDerby(page,checkWalk,checkLocation,openAtlas){
     .map(u=>derby(u,u<=135.31?v:atShelter));
   for(const [name,pts] of [
     ['Dentistry to Kaplan Living',route],
-    ['Grove Street climb',[[358,6],[362.5,-51],[366.7,-92],[366,-118],[366,-145],
-      [367.5,-164],[369.7,-197],[373.6,-245],[379.85,-323]]],
-    ['Hospital to Mount Vernon Road',[[368.5,-120],[384,-118.6],[423,-113.4],[478,-104.8],[532,-96.3],[552,-93.52],[579,-91.2],[605,-91.4],[609,-91.2]]],
-    ['North View westbound',[[609,-79],[595,-79.5],[563,-79.54],[526,-84],[476,-90.2],[420,-100.3]]],
-    ['Mount Vernon Green to Irvine Street',[[575,-116],[576,-108],[580,-90],[588,-70],[592,-45],[598,-20]]],
-    ['Mount Vernon north pavement',[[426,-120.5],[476,-112.56],[513,-106.84],[551,-101.09],[565,-99.41]]],
-    ['Low Hill east pavement',[[393.6,-179],[394.6,-202],[396.55,-234],[398.15,-279],[398.7,-321]]],
+    ['Grove Street climb',[[358,6],[362.5,-51],[366.7,-92],[366,-118],[355.6,-130]]],
+    ['Royal footway on Low Hill',[[359.1,-152.5],[361.12,-158],[363.05,-178.2],[366.34,-212],[368.88,-246],[371.6,-281],[373.6,-318]]],
+    ['Novotel north pavement',[[391,-91],[395.2,-93.7],[400,-95.4],[405,-95.4],[411,-94.8],[419,-91.3],[444,-87.1]]],
     ['Diagonal walk at the NMR centre',[[315.1,21.41],[337.04,1],[351.29,-12.4]]],
     ['Grove Street west footway',[[357.45,-95.88],[354.04,-53.47],[349.51,6.12]]],
     ['Brownlow Hill eastbound',[[265.41,29.85],[307,28.07],[340.13,26.84],[365.21,27.22]]],
@@ -78,7 +74,7 @@ export async function checkDerby(page,checkWalk,checkLocation,openAtlas){
   assert.deepEqual(seats,[true,true]);
   const checks=await page.evaluate(()=>{
     const p=window.toolkit.player;
-    return [[174,-268],[198,-255],[381,-323]].map(([x,z])=>{
+    return [[174,-268],[198,-255],[373.6,-309]].map(([x,z])=>{
       p.go(x,z);p.look(0,-.09);
       dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
       let hit=false;
@@ -88,12 +84,12 @@ export async function checkDerby(page,checkWalk,checkLocation,openAtlas){
     });
   });
   for(const [hit,x,z] of checks)assert.ok(hit,'Boundary missed near '+x+', '+z);
-  // Approach the raised terrace and each trimmed arm of the junction.
-  // The grid must be visible before hitting the edge.
+  // Walk out from the hospital, the junction and the hotel. The grid
+  // must appear before the player can enter either grey road.
   const contacts=await page.evaluate(()=>{
     const {player:p,step}=window.toolkit;
-    return [[390,-284,-Math.PI/2],[475,-102,0],[601,-79,-Math.PI/2],
-      [576,-108,0],[598,-20,Math.PI]].map(([x,z,yaw])=>{
+    return [[371.6,-281,-Math.PI/2],[366,-122,0],[373,-111,-Math.PI/2],
+      [403,-90,0],[440,-83,0]].map(([x,z,yaw])=>{
       p.go(x,z);p.look(yaw,-.1);step(1);
       const visible=p.rig.parent.getObjectByName('Campus boundary').visible;
       dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
@@ -104,4 +100,11 @@ export async function checkDerby(page,checkWalk,checkLocation,openAtlas){
   });
   for(const {visible,hit,x,z} of contacts)
     assert.ok(visible&&hit&&edgeDistance(campusEdge,x,z)<.1,'Street boundary near '+[x,z]);
+  const blocked=await page.evaluate(points=>points.map(([x,z])=>{
+    const p=window.toolkit.player;
+    p.fly(true);p.pos.set(x,51,z);p.fly(false);
+    return p.state.flying;
+  }),[[381,-230],[380,-180],[376,-145],[393,-130],[412,-112],[534,-106],[597,-91],
+      [364.1,-111.1],[384.4,-77.5],[412,17.2]]);
+  assert.deepEqual(blocked,[true,true,true,true,true,true,true,false,false,false]);
 }

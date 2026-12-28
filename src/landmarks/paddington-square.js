@@ -3,7 +3,7 @@ import {smithdownSigns} from './smithdown-signs.js';
 import {smith,groveStops,groveLamps,garageBed} from './smithdown-plan.js';
 import {rng} from '../geom.js';
 import {line} from './exterior.js';
-import {groveX,plazaSteps,landingDepth,squareBeds} from './paddington-plan.js';
+import {groveX,plazaSteps,landingDepth,squareBeds,hotelDrive} from './paddington-plan.js';
 import {plazaLight,squareGardens} from './paddington-gardens.js';
 
 const pi=Math.PI,world=line([0,0],[1,0]);
@@ -15,15 +15,6 @@ export function villageDetails(T,m,mat,surfaces){
   const {box,orient,local,post,rod,face,finish,obstacle,solid,contact,sit,slab}=m;
   const {art}=mat,{strip,patch,shrub,turf,flags,kerb,signs}=surfaces;
   const rand=rng(1709),disc=new T.CircleGeometry(1,12),bush=new T.IcosahedronGeometry(1,0);
-  function fence(a,b,h,dark=false){
-    const f=line(a,b),n=Math.ceil(f.len/1.85),colour=dark?0x33483f:steel;
-    orient(f);
-    for(let j=0;j<=n;j++)box(f.len*j/n,h*.5,0,.061,h,.064,colour);
-    for(const y of [.23,h-.09])box(f.len/2,y,0,f.len,.055,.057,colour);
-    for(let j=1;j<n*9;j++)box(f.len*j/(n*9),h*.51,0,.018,h-.07,.028,colour);
-    obstacle(f.len/2,0,f.len,.078,h);
-    orient(world);
-  }
   function lamp(x,z,a,h=9.45){
     local(x,z,a,()=>{
       rod(0,.04,0,0,h,0,.076,black);
@@ -111,7 +102,7 @@ export function villageDetails(T,m,mat,surfaces){
   for(const [x,z,a] of [[376.07,23.41,-.389],[389.43,30.95,-.58],
     [465.81,94.03,.01],[497.92,93.62,-.54],
     [510.23,134.44,-1.31]])lamp(x,z,a,8.49);
-  for(const [x,z] of [[389.48,-35.94],[427.14,-27.91],[470.16,50.36],[501.73,69.22]]){
+  for(const [x,z] of [...hotelDrive.lights,[470.16,50.36],[501.73,69.22]]){
     rod(x,.06,z,x,6.34,z,.074,black);box(x,6.34,z,.42,.17,.421,black);
     box(x,6.17,z,.32,.139,.321,cream);obstacle(x,z,.161,.161,6.49);
   }
@@ -221,8 +212,6 @@ export function villageDetails(T,m,mat,surfaces){
   bed([466.57,46.82],[474.14,50.01],1.84,.25);
   bed([483.97,54.18],[489.91,56.72],1.98,.32);
   bed([495.86,61.6],[506.11,65.62],1.44,.27);
-  bed([377.14,-76.79],[382.67,-81.85],2.44,.38);
-  bed([384.51,-83.33],[393.38,-84.68],2.63,.52);
   bed([394.84,-47.03],[403.82,-45.48],1.98,.467);
   bed(...garageBed,1.28,.3);
   // Open grilles around the smaller trees leave the pedestrian line clear.
@@ -239,8 +228,6 @@ export function villageDetails(T,m,mat,surfaces){
   hedge([344.83,44.22],[344.38,61.03],1.24,1.454);
   hedge([344.32,63.38],[345.89,86.5],1.24,1.48);
   hedge([345.94,86.5],[346.48,100.64],1.22,1.44);
-  fence([439.78,-77.68],[401.2,-84.09],1.09);
-  fence([439.81,-77.68],[436.11,-52.71],1.127);
   // Each flight continues through a flat landing to a sloping apron.
   // Keep the top open and put the barriers along the sides of the drop.
   for(const [x,z,a,w,n,apron] of plazaSteps){
@@ -358,7 +345,7 @@ export function villageDetails(T,m,mat,surfaces){
   orient(world);
   for(let i=0;i<5;i++){
     const u=394.44+i*32.71;
-    lamp(u,[-95.2,-90.2,-84.4,-78,-74.6][i],-pi,10.69);
+    lamp(u,[-95.2,-91.37,-84.4,-78,-74.6][i],-pi,10.69);
   }
   // The buildings across the lane remain visible beyond the car park.
   for(const [x,z,a,w,d,h,col] of [

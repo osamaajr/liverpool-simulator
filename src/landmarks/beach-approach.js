@@ -76,9 +76,10 @@ export function worksEntrance(T,m,mat,{ground,along,kerb}){
   box(34.32,.782,bar,.442,1.22,.449,0x22262c);
   box(34.32,1.329,bar,.458,.066,.464,0xc73132);
   box(34.32,1.432,bar,.446,.122,.449,0x626364);
-  box(31.69,1.079,bar,5.14,.092,.084,0xac2621);
-  for(let j=0;j<16;j++)box(29.29+j*.313,1.084,bar,.143,.051,.089,0xffe8d8);
-  obstacle(31.99,bar,5.79,.116,1.136);
+  local(34.26,bar,pi,()=>m.barrierArm(1.079,5.14,0,box=>{
+    box(2.57,0,0,5.14,.092,.084,0xac2621);
+    for(let j=0;j<16;j++)box(4.97-j*.313,.005,0,.143,.051,.089,0xffe8d8);
+  }));
   obstacle(34.36,bar,1.08,2.61,1.47);
   for(const x of [27.22,28.22]){
     post(x,.379,-32.23,.108,.641,cream);obstacle(x,-32.23,.223,.224,.7);

@@ -6,6 +6,9 @@ import {plazaFloor} from './library-plaza.js';
 export {deck};
 export {lower} from './library-plaza.js';
 export const plaza=line([200.6,443],[270.8,449.6]);
+// The wide strip crosses the mouth of Abercromby Square, then narrows
+// at the cellar railings and follows the gable to the cycle stands.
+export const chathamFlags={west:-14.735,east:-9.605,north:-72.21,turn:16.32,gable:-12.6,south:37.4};
 const cos=Math.cos(plaza.angle),sin=Math.sin(plaza.angle);
 export const westRoute=[...approach,[.65,-39.05],[.68,-.68],[2.56,-.75],[2.94,-.41],[4.23,.61],[12.83,.53],[12.89,.12]];
 export const northRoute=[junction,[.54,-43.54],[.51,-70.04],[7.69,-70.06]];
@@ -103,11 +106,14 @@ export function libraryWalk(T,m,materials,paving,aggregate){
   // bridge. Leave the carriageway and the junction at their original width.
   paving(12.12,-72.33,25.88,3.78,.035);
   paving(15.02,-85.21,34.3,4.16,.035);
-  // Paved Chatham Street beside the garden, lined with drainage channels.
-  paving(-12.17,-28.62,5.13,87.18,.026);
-  for(const x of [-14.41,-10.54]){
-    box(x,.043,-28.62,.17,.04,87.21,ash);
-    box(x,.066,-28.62,.042,.01,87.21,rail);
+  const {west,east,north,turn,gable,south}=chathamFlags;
+  for(const [x,z,end] of [[west,north,turn],[gable,turn,south]]){
+    paving((x+east)/2,(z+end)/2,east-x,end-z,.026,x-west,turn-end);
+  }
+  for(const [x,end] of [[-14.41,turn],[-10.54,south]]){
+    const mid=(north+end)/2;
+    box(x,.043,mid,.17,.04,end-north,ash);
+    box(x,.066,mid,.042,.01,end-north,rail);
   }
   box(-6.3,.038,-66,1.98,.074,1.98,0x60503c);
   for(const side of [-1,1]){

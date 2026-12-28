@@ -1,4 +1,4 @@
-import {derby,signal as C,drop,exit,corner,split,busBays,northBays,taxiBay} from './west-derby-plan.js';
+import {derby,signal as C,drop,exit,corner,split,busBays,northBays,taxiBay,courtMouth} from './west-derby-plan.js';
 
 // Fine strips follow the same ground mesh as the rest of Pembroke Place.
 // Offsets are across the street, so the islands and the kerbs stay parallel
@@ -17,12 +17,12 @@ export function derbySurface(m,mat,{patch,ribbon,stripe}){
   tones.forEach((t,i)=>patch(derby,station(i),station(i+1),-5.56,5.56,.018,t,mat.asphalt));
   for(const s of [-1,1]){
     patch(derby,0,split,5.5*s,9.1*s,.031,0xf2efea,mat.flags);
-    for(const [a,b] of s<0?[[0,4.1],[13.8,C-2],[C+2,drop-1.77],[drop+9.22,exit-9.24],[exit+1.84,split]]:
+    for(const [a,b] of s<0?[[0,4.1],[13.8,courtMouth[0]],[courtMouth[1],C-2],[C+2,drop-1.77],[drop+9.22,exit-9.24],[exit+1.84,split]]:
         [[34.5,C-2],[C+2,split]]){
       band(a,b,s*5.49,.384,grey,.046);
       m.walks?.run(derby,a,b,s*5.45,s,{road:.018,width:2.48,base:.026,rise:.117});
     }
-    for(const [a,b] of s<0?[[northBays[1][1],C-20.28],[exit+2,143.7],[174.5,split]]:
+    for(const [a,b] of s<0?[[courtMouth[1],C-20.28],[exit+2,143.7],[174.5,split]]:
       [[34.5,C-20.28],[C+20.28,100.97],[139.2,142.41]]){
       for(const k of [5.217,5.376])band(a,b,s*k,.082,yellow);
       for(let u=a+1;u<b-.23;u+=3.21)for(const x of [u,u+.17])
@@ -34,7 +34,7 @@ export function derbySurface(m,mat,{patch,ribbon,stripe}){
       for(let j=-4;j<=4;j++)band(u+j*.059-.013,u+j*.059+.013,s*5.175,.318,0x777777,.071);
     }
     for(const u of [15,54,78.34,103.17,145.45,171.7]){
-      if(s>0&&u===15)continue;
+      if(s>0&&u===15||s<0&&u>courtMouth[0]&&u<courtMouth[1])continue;
       const v=s*(u===15?6.63:8.32);
       band(u-.42,u+.42,v,.612,0x49494a,.045);
       band(u-.376,u+.376,v,.535,0x888784,.049);

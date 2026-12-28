@@ -2,8 +2,8 @@
 // Low Hill cross-section and follow each kerb separately through the turn.
 import {line} from './exterior.js';
 export const mount=line([375.9,-106.3],[538.4,-80.8]);
-// Centre of the sandstone coping. The terrace, roadside planting and
-// playable edge share the same bend from Low Hill onto Mount Vernon.
+// Centre of the sandstone coping. The terrace and roadside
+// planting share the same bend from Low Hill onto Mount Vernon.
 export const mountWall=[[398,-197],[397.26,-178],[396.5,-164.4],[397.35,-156.14],[399.3,-149],
   [402.76,-142.16],[409.31,-134.47],[415.93,-129.92],[425,-126.3],[436.1,-122.46],[455,-119.04],
   [511.31,-111.25],[548,-116]];
@@ -34,11 +34,9 @@ export const serviceEdge=[[419.34,-90.64],[450.68,-85.61],[465.16,-83.34],[477.8
 export const vernonMap=[[greenBank,'#88ab6c'],[vernonRoad,'#d1cfc6'],...refuges.map(p=>[p,'#a1acb3'])];
 // Use the raised pedestrian refuges to stay clear of the site fence,
 // the ends of the playable streets and the traffic lanes.
-export const vernonStops=[
-  ['Mount Vernon Green',561.18,-84.12,-.64,.11,'Mount Vernon Road North View signals'],
-  ['Irvine Street',582.3,-69.5,-2.8,.105,'Paddington Village east crossing'],
-  ['North View',595,-87.34,1.73,.12,'Kensington Fields Mount Vernon Green']
-];
+// Shared by the painted carriageway and the playable hotel pavement.
+export const hotelBend=[[386.42,-91.06],[389.76,-93.63],[394.62,-96.21],
+  [399.43,-97.62],[404.43,-98.01],[410.04,-97.77],southKerb[0]];
 export function vernonName(x,z){
   if(x>588&&z> -98&&z< -69)return 'North View';
   if(x>554&&z< -96&&z> -172&&Math.abs(x-580-(z+93)*.24)<7.2)return 'Mount Vernon Green';

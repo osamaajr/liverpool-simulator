@@ -175,6 +175,30 @@ export function clatterbridge(T,m,mat,buildings,heightAt){
     box(2.71+3.86*j,deck-.025,-3.067,3.78,.073,5.93,0x3b4648);
     for(const v of [-1,-4.45])box(2.58+3.86*j,deck-.07,v,.649,.043,.257,0xffffef);
   }
+  // The eastern end of the colonnade is screened by dark brickwork.
+  // Return it into the recessed lobby, leaving the entrance walk clear.
+  const end=f.xy(f.len-.19,-.57),startWall=f.xy(52.85,-.57);
+  for(const side of [line(startWall,end),line(end,lobby.at(-2))]){
+    frameAt(side);
+    const w=side.len,lo=Math.min(...[0,w].map(u=>heightAt(...side.xy(u,0))))-base-.12;
+    box(w/2,(lo+4.12)/2,0,w+.12,4.12-lo,.34,0x47474b,mat.brick);
+    box(w/2,4.16,0,w+.18,.104,.41,0x939897);
+    obstacle(w/2,0,w+.12,.34,base+4.22,base+lo);
+  }
+  // The stair return beside the link has vertical metal panels and a
+  // narrow stack of lights. It is not part of the main curtain wall.
+  const core=line(r.at(-3),r.at(-4));
+  frameAt(core);
+  const w=core.len;
+  box(w/2,13.32,.15,w+.12,20.5,.36,0xaaaeb2);
+  for(let j=1;j<8;j++)box(j*w/8,13.32,.341,.021,20.49,.016,0x747c81);
+  for(const y of [4.43,9.13,13.83,18.53,23.23])box(w/2,y,.348,w+.1,.046,.023,0x797f82);
+  box(1.27,13.67,.379,1.37,18.21,.098,frame);
+  for(let j=0;j<11;j++){
+    box(1.27,5.41+j*1.646,.444,1.18,1.564,.048,j%3?0x738e93:0x4a636b);
+    box(1.27,6.22+j*1.646,.469,1.245,.048,.056,silver);
+  }
+  obstacle(w/2,.17,w+.12,.43,base+23.57,base+3.07);
   const [x,z]=road(69.53,-10.61);
   matrix.makeRotationY(.24).setPosition(x,heightAt(x,z),z);
   box(0,1.926,0,2.331,3.92,.352,0x515c62);

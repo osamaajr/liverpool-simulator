@@ -197,7 +197,7 @@ export function sportsArt(T){
   return {tiles,decals:new T.MeshLambertMaterial({map:texture(T,c),vertexColors:true,alphaTest:.36})};
 }
 
-export function netMaterial(T,holes=false){
+export function netMaterial(T,holes=false,wire=3.7){
   const c=document.createElement('canvas');c.width=c.height=64;
   const {g,fill}=paint(c);
   if(holes){
@@ -208,7 +208,7 @@ export function netMaterial(T,holes=false){
       g.fill();
     }
   }else{
-    fill('#182129',0,0,3.7,64);fill('#182129',0,0,64,3.7);
+    fill('#182129',0,0,wire,64);fill('#182129',0,0,64,wire);
   }
   const map=texture(T,c);map.wrapS=map.wrapT=T.RepeatWrapping;
   return new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:.33});

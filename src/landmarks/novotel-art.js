@@ -52,13 +52,13 @@ export function novotelArt(T,{canvas,texture}){
   // The slatted ceiling, brass pendants, rail and stepped wall continue
   // across the mullions, instead of repeating once in each pane.
   const lobby=tile(0,470,768,332,(w,h)=>{
-    rect(0,0,w,h,fade(0,h,'#3b536a','#819299','#354457','#33393e','#766a55','#37464e'));
+    rect(0,0,w,h,fade(0,h,'#536478','#97a5ac','#3b5166','#605040','#af8052','#484846'));
     for(const y of [0,178]){
-      rect(0,y,w,59,fade(y,59,'#263444','#4f5151','#8d806b'));
+      rect(0,y,w,59,fade(y,59,'#4b4544','#89715b','#d4a570'));
       for(let i=0;i<68;i++)rect(i*12,y,4,58,'#2024255e');
       for(let i=0;i<18;i++){
         const x=i*44;
-        rect(x,y+59,41,72,fade(y+59,72,'#414749','#8a908a','#384c58'));
+        rect(x,y+59,41,72,fade(y+59,72,'#79674e','#c0b2a2','#475f6e'));
         rect(x,y+109,43,3,'#2d3236');rect(x,y+26,21,2,'#fdecc2');
         if(r()<.44){
           rect(x+12,y+6,1,61,'#181e25');rect(x+8,y+64,9,8,'#f2d8a9');
@@ -72,7 +72,7 @@ export function novotelArt(T,{canvas,texture}){
     for(let i=0;i<23;i++)rect(344+i*9,195+i*5,74,6,'#bd945c');
     rect(56,293,146,26,'#594b3b');rect(56,288,146,5,'#dbc4a5');
     for(let j=0;j<16;j++)rect(j*48,0,31,h,'#4559772f');
-    rect(0,0,w,h,fade(0,h,'#78abcb52','#2453774e','#15345044'));
+    rect(0,0,w,h,fade(0,h,'#78abcb31','#24537725','#1534501c'));
   });
   const fins=tile(776,470,248,120,(w,h)=>{
     rect(0,0,w,h,'#1c2228');
@@ -97,6 +97,6 @@ export function novotelArt(T,{canvas,texture}){
     a.font='8px Arial';a.fillText('Welcome',7,95);
   });
   const material=new T.MeshLambertMaterial({map:texture(a),alphaTest:.35,vertexColors:true});
-  reflectPanes(material,[[0,256,1024,206],[0,470,768,332,.8]],.35,2.48);
+  reflectPanes(material,[[0,256,1024,206],[0,470,768,332,.4]],.35,2.48);
   return {material,steel,rooms,lobby,fins,name,logo,directory};
 }

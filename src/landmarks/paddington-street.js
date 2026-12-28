@@ -8,12 +8,11 @@ import {westReturn,westPads,hillCorner,brickWalk} from './hill-corner.js';
 import {offsetLine} from '../pavements.js';
 import {groveCutting} from './grove-cutting.js';
 import {line,exterior} from './exterior.js';
-import {smith,groveX,green,smithFootway,northLawn,shortcut,refuge,square,eastWalk,squareLevel} from './paddington-plan.js';
-import {squarePaving} from './paddington-paving.js';
+import {hotelId,spineId,smith,groveX,green,smithFootway,northLawn,shortcut,refuge,square,eastWalk,squareLevel,hotelDrive} from './paddington-plan.js';
+import {spineApproach,squarePaving} from './paddington-paving.js';
 import {crossingArt} from './crossing-art.js';
 import {surface} from '../garden.js';
 import {villageDetails} from './paddington-square.js';
-import {hotelId} from './paddington-plan.js';
 import {hotelArrival} from './paddington-arrival.js';
 
 const world=line([0,0],[1,0]),pi=Math.PI;
@@ -53,13 +52,17 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
       const e=m.matrix.elements;
       const path=points.map(([x,z])=>[e[0]*x+e[8]*z+e[12],e[2]*x+e[10]*z+e[14]]);
       m.walks.add(path,-side,{width:2.35,road:.034,base:.021,drop});
+      // Use common vertices through the tight turns into the hotel drive.
+      for(const d of [.267,.487]){
+        const stripe=offsetLine(points,d*side);
+        for(let i=1;i<stripe.length;i++)if(i!==bay)strip(stripe[i-1],stripe[i],.083,.054,yellow);
+      }
     }
-    along(points,(w,i)=>{
+    along(points,w=>{
       if(!side){
         box(w/2,.064,0,w+.055,.086,.137,edge);
         for(let x=1.21;x<w;x+=1.21)paint(x,0,.013,.145,.109,0x727273);
       }
-      if(side&&i!==bay)for(const d of [.267,.487])paint(w/2,d*side,w+.097,.083,.054,yellow);
       if(w>8)for(let j=5;j<w;j+=22.8){
         paint(j,side*.336,.449,.388,.057,0x323437);
         for(let k=-3;k<=3;k++)paint(j+k*.055,side*.336,.025,.321,.058,0x686767);
@@ -85,11 +88,14 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
   const westTurn=[[340.98,31.264],[344.42,31.38],[346.88,32.37],[348.94,34.23],[350.04,36.26],[350.3,39.94]];
   const westS=[...westTurn,...westKerb];
   const eastS=[...eastKerb.slice().reverse(),[370.16,44.62],[371.14,42.89],[372.98,41.08],[375.3,40.23],[377.83,40.01],smithWest[0]];
-  const eastN=[at(-72,10.34),at(-51,10.18),at(-38,10.2),at(-27,10.5),[371.51,8.12],smithEast[0]];
+  const {northTurn,southTurn}=hotelDrive;
+  const beforeDrive=[at(-72,10.34),at(-51,10.18)],afterDrive=[at(-27,10.5),[371.51,8.12],smithEast[0]];
+  const eastN=[...beforeDrive,northTurn[0],southTurn.at(-1),...afterDrive];
   patch([[345.48,32.48],[373.07,27.31],[367.81,143.8],[346.21,151.56]],.017,flags,0xc5c5c1);
   patch([[337.13,-88.86],[396,-86.68],[441.74,-83.5],[443.32,3.55],[371.07,37.44],[339.26,29.32]],.0174,flags);
 
   patch(square,squareLevel,squarePaving(T,mat));
+  spineApproach(m,buildings.records.find(b=>b.id===spineId).rings[0]);
   patch(eastWalk,squareLevel,flags,0xfff9e8);
   patch([[373,24],[404.1,28.3],[421.7,34.6],[440,94.49],[427,111],[388,47]],.0248,flags,0xdedbd3);
   patch([[421,93.94],[474.14,92.4],[474.63,67.03],[492.82,63.22],[508.93,93.33],[522,134],[471,175],[444,142]],.0256,flags,0xe1dcd3);
@@ -133,13 +139,14 @@ export function paddingtonStreet(T,buildings,mat,heightAt){
       for(let j=-4;j<=4;j++)paint(u+.051*j,-.26,.024,.322,.056,0x70706e);
     }
   });
-  kerb([...westTurn,...westKerb.slice(0,7)],-1);kerb(westKerb.slice(7),-1);kerb(eastS,-1);kerb(eastN,1);
+  kerb([...westTurn,...westKerb.slice(0,7)],-1);kerb(westKerb.slice(7),-1);kerb(eastS,-1);
+  kerb([...beforeDrive,...northTurn],1);kerb([...southTurn,...afterDrive],1);
   kerb(smithWest,-1);kerb(smithEast,1);
-  path([[374.3,-43.7],[385.44,-40.94],[434.21,-33.76],[432.89,-27.25],[385.49,-34.09],[374.12,-33.69]],.0418);
+  path(hotelDrive.surface,.0418);
   path([[380.57,-37.63],[385.73,-74.46],[391.41,-73.89],[385.82,-36.07]],.0423);
-  kerb([[390.82,-71.6],[385.73,-40.84],[431.12,-34.26]]);
-  kerb([[380.41,-41.28],[386.12,-76.83]]);
-  kerb([[380.32,-35.26],[430.51,-27.59]]);
+  kerb([[390.82,-71.6],[385.73,-40.84],[434.21,-33.76]]);
+  kerb([northTurn.at(-1),[379.96,-42.95],[380.43,-43.45],[380.81,-44.4],[386.12,-76.83]]);
+  kerb([southTurn[0],[432.89,-27.25]]);
   hotelArrival(T,m,buildings.records.find(b=>b.id===hotelId).rings[0],{patch,flags,flat,shrub});
   patch([[364.9,5.21],[373.1,5.72],[372.76,10.52],[364.67,10.17]],.046,flags,0xe0cfaf);
   for(const [l,r] of [[-6.53,-5.96],[-3.26,-2.84],[2.86,2.46],[6.41,5.8]])

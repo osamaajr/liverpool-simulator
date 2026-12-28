@@ -4,6 +4,7 @@ import {surfaces} from './surfaces.js';
 import {ashtonRoad} from './ashton-plan.js';
 import {carriageway,serviceLane,parking,along,outer,inner,pocket,island,garden,crossing,stripes,lane,bay,bays,tangent} from './dover-plan.js';
 import {doverSurfaces} from './dover-surfaces.js';
+import {drawBump,doverBump} from './speed-bumps.js';
 import {doverFurniture} from './dover-furniture.js';
 
 export function doverStreet(T,buildings,heightAt){
@@ -69,7 +70,7 @@ export function doverStreet(T,buildings,heightAt){
     mark(along(x-1.02,j*.84-.09),along(x+1.02,j*.84+.09),.44,white);
   }
   // Keep the granite hump and contrasting shoulders square to Dover.
-  strip(along(33.08,-2.94),along(32.56,2.98),2.52,setts,.033);
+  drawBump(paving,doverBump);
   for(const x of [31.73,34.42])mark(along(x,-2.94),along(x-.52,2.98),.14,0xb89685,.041);
   // Parallel stripes perpendicular to the diagonal walking route.
   for(const u of stripes){
