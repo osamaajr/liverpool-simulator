@@ -19,7 +19,7 @@ test('The Library lawn wraps the projecting wing and the path stops at the west 
     assert.ok(inside([lawn],u,v)&&covered('grass',u,v));
     assert.ok(!covered('paving',u,v));
   }
-  for(const [u,v] of [[-40,13.5],[1,-11],[4,-26],[9,-13],[20,-27]])
+  for(const [u,v] of [[-40,13.5],[1,-11],[4,-26],[9,-13],[20,-27],[12.41,-3.71]])
     assert.ok(covered('paving',u,v),'paving at '+[u,v]);
 });
 

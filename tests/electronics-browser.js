@@ -1,4 +1,5 @@
 import {more} from '../src/map.js';
+import {libraryRear} from '../src/landmarks/cohen-plan.js';
 import {entryU,storeU,frontage} from '../src/landmarks/electronics-plan.js';
 
 export async function checkElectronics(page,openAtlas,checkLocation,checkWalk){
@@ -22,5 +23,13 @@ export async function checkElectronics(page,openAtlas,checkLocation,checkWalk){
   ]){
     await checkWalk('Block B · '+name,frontage,path);
     await checkWalk('Block B · '+name+' return',frontage,path.slice().reverse());
+  }
+  for(const [name,path] of [
+    ['cycle gate',[[-44.5,13.51],[-33.16,13.51]]],
+    ['loading lane',[[8.54,17.5],[8.85,1],[8.87,-8.75],[7.46,-10.17],[7.25,-36.32],[7.36,-44.88]]],
+    ['parking aisle',[[7.84,-27.78],[43,-28.81]]]
+  ]){
+    await checkWalk('Harold Cohen · '+name,libraryRear,path);
+    await checkWalk('Harold Cohen · '+name+' return',libraryRear,path.slice().reverse());
   }
 }
