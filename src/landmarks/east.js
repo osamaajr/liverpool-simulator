@@ -300,18 +300,61 @@ export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>
     }
   });
   finish('Magnetic Resonance Centre · clerestory and copper roof');
+  // The two-level entrance block faces the drop-off lane. The recessed
+  // service court and the blind plant enclosures are separate elevations.
   const health=ring(clinicId),height=heights[clinicId];
-  orient(world);slab(health,height,.14,steel);
+  orient(world);slab(health,height,.19,0x8e8d83);
   around(health,(w,i)=>{
-    box(w/2,height/2,-.1,w,height,.18,i===13||i===12?0xd2c9b8:0xa3a59f);
-    box(w/2,height,.013,w,.312,.5,0x606564);
-    if(w>11){
-      const n=Math.round(w/2.63);
-      for(let j=0;j<n;j++)face((j+.5)*w/n,6.071,.02,w/n-.125,8.71,art.window[j%6],0x889699);
-      if(i===13||i===14)label('Diagnostic Centre',w/2,11.082,.105,11.68,1.21,ink,false);
+    const front=i===11||i===13,publicSide=front||i===14;
+    box(w/2,height/2,-.175,w,height,.35,0xb79a7d,materials.brick);
+    box(w/2,height,.025,w+.1,.37,.46,0x555b5d);
+    box(w/2,.34,.014,w,.66,.09,0x5e6363);
+    if(publicSide){
+      const n=Math.round(w/3.61),bay=w/n;
+      for(let j=0;j<n;j++){
+        const x=(j+.5)*bay;
+        for(const y of [2.64,8.05]){
+          if(i===13&&y<5)continue;
+          box(x,y,.027,bay-.32,3.45,.135,ink);
+          face(x,y,.105,bay-.48,3.29,art.window[(i+j)%7],0x98adb3);
+          box(x,y,.137,.072,3.34,.075,steel);
+          box(x,y-1.74,.104,bay-.21,.14,.31,steel);
+        }
+      }
+    }else if(w>8){
+      face(w/2,height-2.25,.018,w-.9,2.86,art.fins);
+      for(let u=2;u<w;u+=2.82)box(u,height/2,.055,.1,height,.12,steel);
+    }
+    if(i===13){
+      box(w/2,2.38,.03,w-.56,4.76,.22,ink);
+      for(let j=0;j<6;j++)face(2+j*3.04,2.38,.16,2.91,4.58,art.lobby);
+      for(const side of [-1,1]){
+        box(w/2+side*.83,1.53,.222,1.61,3.06,.1,steel);
+        face(w/2+side*.83,1.53,.281,1.49,2.91,art.lobby);
+        box(w/2+side*.81,1.29,.29,1.54,.069,.03,white);
+      }
+      box(w/2,5.03,1.97,w+.32,.47,4.3,steel);
+      for(const x of [.61,w-.61]){
+        box(x,2.41,3.73,.23,4.82,.25,steel);
+        m.obstacle(x,3.73,.26,.26,4.92);
+      }
+      box(w/2,4.07,.29,13.62,1.1,.19,0xe7e8e4);
+      label('Paddington Community Diagnostic Centre',w/2,4.08,.41,12.91,.7,0x1e4779,false);
     }
   });
-  finish('Paddington Community Diagnostic Centre');
+  orient(world);
+  m.local(560,36,-.163,()=>{
+    for(const [x,z,w,d] of [[-14,4,18.5,35],[8,-5,14,12],[17,10,20,10]]){
+      box(x,height+.36,z,w,.71,d,0x555b5f);
+      box(x,height+.73,z,w-.45,.065,d-.45,0x393d3f);
+    }
+    for(let i=-3;i<=3;i++){
+      box(-1.73,height+.83,i*5,4.78,1.66,3.69,0xc3c3b9);
+      for(const u of [-2.74,-.74])m.post(u,height+1.73,i*5,.81,.17,ink);
+    }
+    for(const u of [-4.6,1.1])box(u,height+.43,0,.38,.42,36,0xd6d3c9);
+  });
+  finish('Paddington Community Diagnostic Centre',382);
   mountGrounds(T,m,data,materials);
   for(const mesh of root.children){
     const {name,geometry}=mesh;

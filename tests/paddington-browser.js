@@ -22,6 +22,9 @@ export async function checkPaddington(page,checkWalk,checkLocation,openAtlas){
   await checkWalk('Smithdown Lane',smith,[[.4,0],[140,0],[.4,0]]);
   await checkWalk('Pavement by the parallel bays',smith,[[4.82,-6.83],[61.03,-6.83],[4.82,-6.83]]);
   await checkWalk('Elm Grove',world,[[427.23,102.44],[441,99.9],[489.79,98.93],[497.56,103.68]]);
+  await checkWalk('Kaplan eastern bypass to the diagnostic centre',world,
+    [[467,44],[479,48.7],[491,54],[507,61],[518,65],[528,67],[539,67.8],[540,63]]);
+  await checkWalk('East of The Spine',world,[[434,-19],[433,-9],[432,5],[438,15]]);
   await checkWalk('Novotel approach',world,[[379.33,9.17],[378.86,-29.14],[381.76,-50.25],[384.72,-72.52],[397.68,-64.49]]);
   for(const [x,z,a,,n] of plazaSteps){
     const f=line([x,z],[x+Math.cos(a),z-Math.sin(a)]);

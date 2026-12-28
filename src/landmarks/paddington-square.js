@@ -1,3 +1,4 @@
+import {paddingtonYards} from './paddington-yards.js';
 import {rng} from '../geom.js';
 import {line} from './exterior.js';
 import {groveX,plazaSteps,collegeFlight,collegeApron} from './paddington-plan.js';
@@ -283,34 +284,7 @@ export function villageDetails(T,m,mat,surfaces){
     });
   }
   finish('Paddington Village · granite planters, clipped hedges and railings',191);
-  // Construction plots are closed on the square side. Follow the
-  // angled edge visible in the aerial, keeping the clinic link open.
-  const screen=[[443.36,-78.16],[441.47,-30.85],[441.46,.29],[447.92,18.43],
-    [459.07,24.51],[464.12,40.22],[516.93,62.32],[529.13,60.48],[535.98,5.28],[538.56,-70.82]];
-  for(let i=1;i<screen.length;i++){
-    const f=line(screen[i-1],screen[i]);orient(f);
-    const n=Math.ceil(f.len/10.87),w=f.len/n;
-    box(f.len/2,1.291,0,f.len,2.583,.142,0x343d41);
-    box(f.len/2,2.592,0,f.len+.14,.063,.26,steel);
-    for(let j=0;j<n;j++){
-      const x=w*(j+.5);
-      face(x,1.307,.079,w-.029,2.434,art.hoard,(i+j)%2?0xf0ebe2:0xcbd2d1);
-      box(x-w/2,1.279,.052,.08,2.56,.113,0x515a5c);
-    }
-    obstacle(f.len/2,0,f.len,.175,2.615);
-  }
-  orient(world);
-  // Low works buildings, container, and stacked material behind the hoarding.
-  local(466.94,-4.49,-.178,()=>{
-    box(0,2.79,0,31.41,5.58,8.881,0x8d8176);
-    box(0,5.68,0,31.97,.323,9.431,0xadada9);
-    for(let j=-7;j<=7;j++)box(j*2.002,2.49,4.496,.077,4.977,.129,steel);
-    box(-17.43,3.51,-1.13,4.55,7.02,5.63,0x873d2e);
-    obstacle(0,0,31.4,8.9,5.67);obstacle(-17.43,-1.13,4.55,5.63,7.02);
-    for(let i=0;i<5;i++)for(let j=0;j<2;j++){
-      box(10*i-11,.118,-14-j*11,9.81,.233,10.76,0xb4a491);
-    }
-  });
+  paddingtonYards(T,m,mat,surfaces);
   // Fenced utility building facing the parking bays at the end of Elm Grove.
   local(521.86,92.34,-.386,()=>{
     box(0,3.88,0,22.15,7.76,9.21,0x897864,mat.brick);
