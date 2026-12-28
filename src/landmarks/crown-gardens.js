@@ -1,3 +1,5 @@
+import {approach,laneBeds} from './chatham-lane-plan.js';
+import {chathamLane,entryPaving} from './chatham-lane.js';
 import {rng} from '../geom.js';
 import {surface} from '../garden.js';
 import {line} from './exterior.js';
@@ -86,8 +88,13 @@ export function crownGardens(T,m,mats,uni,roof){
   }
   finish('Crown Place · sedum and service roofs');
   const paving={court,check,sand,grey};
-  for(const [type,y,ring] of crownPaths)patch(ring,paving[type],y);
-  for(const ring of crownLawns)island(ring);
+  for(const path of crownPaths){
+    if(path===approach[1]||path===approach[2]||path===approach[3])continue;
+    const [type,y,ring,tint]=path;
+    patch(ring,paving[type],y,tint);
+  }
+  entryPaving(T,m,{patch,court,check,decals:mats.decals,art:mats.art});
+  for(const ring of crownLawns)if(ring!==laneBeds[0])island(ring);
   finish('Crown Place · granite paths, sandstone and lawns');
 
 
@@ -110,12 +117,6 @@ export function crownGardens(T,m,mats,uni,roof){
     [273.05,118.32],[290.18,123.11],[304.9,130.73],[327.76,134.93],[342.5,131.1],
     [188.95,77.9],[196.74,76.55],[210.16,68.12],[281.88,76.41],[271.55,74.37],
     [272.17,86.06],[280.82,83.82],[284.61,93.84],[313.88,72.38],[321.69,91.31]])lamp(x,z);
-  for(const [x,z] of [[232.77,106.74],[234.54,106.83],[236.32,106.96]]){
-    post(x,.581,z,.082,1.113,0xa8acad);
-    post(x,1.13,z,.086,.032,light);
-    post(x,.868,z,.084,.107,iron);
-    obstacle(x,z,.161,.161,1.14);
-  }
   // Freestanding dark information column and folding board in the plaza.
   local(231.18,107.77,-.28,()=>{
     box(0,.948,0,.552,1.855,.238,iron);
@@ -194,14 +195,15 @@ export function crownGardens(T,m,mats,uni,roof){
   gate([310.2,92.9],[299,97.2]);
   finish('Crown Place · court lighting and street furniture',172);
   const leaf=new T.IcosahedronGeometry(1),flower=new T.OctahedronGeometry(1);
-  function bed(a,b,d,h,bloom=false){
+  function bed(a,b,d,h,bloom=false,levelAt){
     const f=line(a,b);
     local(...a,f.angle,()=>{
-      box(f.len/2,.091,0,f.len,.055,d,0x5c5246);
+      if(!levelAt)box(f.len/2,.091,0,f.len,.055,d,0x5c5246);
       for(let i=0;i<f.len*d*5;i++){
         const u=rand()*f.len,v=(rand()-.5)*d,k=(.52+rand()*.48)*h;
         const col=[0xa9bc75,0x899854,0xaabe89,0xb6c09b,0x8ca87c][i%5];
-        solid(leaf,u,.116+.324*k,v,.199+rand()*.31,.648*k,.253+rand()*.149,col,uni.shrub);
+        const base=levelAt?levelAt(...f.xy(u,v)):.116;
+        solid(leaf,u,base+.324*k,v,.199+rand()*.31,.648*k,.253+rand()*.149,col,uni.shrub);
         if(!bloom||rand()>.45)continue;
         const y=.207+k;
         rod(u,.184,v,u+.055,y,v,.007,0x65763a);
@@ -258,4 +260,5 @@ export function crownGardens(T,m,mats,uni,roof){
     }
   }
   finish('Crown Place · shrubs and flowering borders',114);
+  chathamLane(m,{bed,lamp,art:mats.art});
 }

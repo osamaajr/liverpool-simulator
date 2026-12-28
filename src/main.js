@@ -1,3 +1,4 @@
+import {inLane,laneCut} from './landmarks/chatham-grade.js';
 import {greatNewton} from './landmarks/great-newton.js';
 import {newtonIds,gnsTrees,inNewton,vetLevel} from './landmarks/newton-plan.js';
 import {hartPaving} from './landmarks/hart-plan.js';
@@ -127,7 +128,7 @@ async function start(){
   resize();addEventListener('resize',resize);
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
   const ground=paintGround({...data,areas:[...data.areas,...lowhillPaving,...[derbyExtent,royalVerge].map(r=>({k:'paving',rings:[r.flat()]})),...southPaving,...rathbonePaving,...bedfordPaving,...cambridgePaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,...hartPaving,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
-  const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,field);
+  const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,laneCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,field);
   const ids=['w44722593','w1509755885','w1509755886','w1509755888','w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264212452','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',...cornerHouses,
@@ -190,7 +191,7 @@ async function start(){
   const underlyingSurface=(x,z,feet)=>mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
     cambridgeLevel(x,z)??bedfordLevel(x,z)??peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
-  const walkingSurface=(x,z,feet)=>walks.level(x,z,underlyingSurface(x,z,feet));
+  const walkingSurface=(x,z,feet)=>walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet));
   const avatar=createCharacterPicker(renderer,quadrangleView);
   const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   scene.add(player.rig);

@@ -33,7 +33,8 @@ export function courtFurniture(T,model){
       const c=Math.cos(j*pi/2),s=Math.sin(j*pi/2);
       rod(x+.138*c,h+.008,z+.138*s,x+.239*c,h+.401,z+.239*s,.012,steel);
     }
-    obstacle(x,z,.16,.16,h);
+    const base=model.matrix.elements[13];
+    obstacle(x,z,.16,.16,base+h,base);
   }
   return {seat,lamp};
 }

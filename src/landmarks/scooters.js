@@ -1,3 +1,4 @@
+import {entryScooters} from './chatham-lane-plan.js';
 import {crossing,flagsY,scooters as oxfordScooters} from './oxford-plan.js';
 import {streetPoint} from './pleasant-road.js';
 import {engineeringScooters,hillFront} from './brownlow-plan.js';
@@ -116,7 +117,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
     [...streetPoint(d,-6.41),-.39+.115*Math.cos(3*i)]);
   // Each parking position drives the rendered instance, soft shadow and
   // player collision. The wheel and cable geometry is uploaded only once.
-  const streetParking=[...scooterRow,...cycleScooters,...crownCorner()];
+  const streetParking=[...scooterRow,...cycleScooters,...crownCorner(),...entryScooters];
   const count=fan.length+squareScooters.length+west.length+victoria.length+
     engineeringScooters.length+sphinx.length+oxfordScooters.length+streetParking.length;
   const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,count);

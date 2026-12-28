@@ -1,3 +1,4 @@
+import {chatham as crownDrive} from './landmarks/chatham-lane-plan.js';
 import {plazaStop,approachMap} from './landmarks/research-plan.js';
 import {gnsMap} from './landmarks/newton-plan.js';
 import {hartMap,route as cryptWalk} from './landmarks/hart-plan.js';
@@ -247,6 +248,7 @@ export const more=[
  ['Caffè Nero',165.73,62.934,-2.381,.153,'cafe nero caffe nero Crown Place coffee'],
  ['Subway · Crown Place',192.4,36.42,pi-.055,.137,'sandwiches Brownlow Hill'],
  ['Crown Place · Brownlow Hill',154.58,37.953,-2.173,.29,'Crown Place Brownlow Hill shops'],
+ ['Crown Place Car Park',...crownDrive.xy(5.89,1.325),pi-.093,.041,'Brownlow Hill Chatham Street barriers staff parking and deliveries'],
  ['Crown Place · Reception',233.1,112.15,.672,.184,'Crown Place reception entrance Chatham Street accommodation Ground Place reception'],
  ['Crown Place · Gardens',273.8,121.05,1.36,.123,'Crown Place gardens courtyard benches'],
  ['Crown Place · Grove Street',374.89,15.62,2.361,.329,'Crown Place Grove Street corner'],
@@ -349,7 +351,7 @@ function plan(data){
   for(const bed of lawns)polygon({rings:[rectangle(...bed).flatMap(p=>chathamWalk.xy(...p))]},'#88ad83');
   polygon({rings:[vineWood.flat()]},'#9f9e7f');
   for(const [ring,col] of vineMap)polygon({rings:[ring.flatMap(p=>chathamWalk.xy(...p))]},col);
-  for(const [type,,ring] of crownPaths)polygon({rings:[ring.flat()]},type==='grey'?'#e3e0d4':'#fffdf1');
+  for(const [type,,ring] of crownPaths)polygon({rings:[ring.flat()]},type==='asphalt'?'#c7c6c0':type==='grey'?'#e3e0d4':'#fffdf1');
   for(const ring of crownLawns)polygon({rings:[ring.flat()]},'#88ad83');
   for(const area of crownPaving)polygon(area,'#fffdf1');
   for(const strip of [crownLane,...approaches])polygon({rings:[strip.flat()]},'#fffffb');

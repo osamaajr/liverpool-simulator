@@ -138,12 +138,13 @@ export function pavements(ground){
       const crown=point(.18,h),lip=point(0,h-.013),toe=point(0,road-.018);
       const bevel=point(.018,h),mid=point(width*.49,h+.014*r),back=point(width,base);
       const u=s/3.6;
+      const shade=typeof tint==='function'?tint(x,z):tint;
       const rows=[
         slabs.row(toe,lip,u,.887,.958,0x928d87),
         slabs.row(lip,bevel,u,.958,.969,0xe7dfd1),
         slabs.row(bevel,crown,u,.88,.999,0xcac6bf),
-        slabs.row(crown,mid,u,0,(width*.49-.18)/3.6,tint),
-        slabs.row(mid,back,u,(width*.49-.18)/3.6,(width-.18)/3.6,tint)
+        slabs.row(crown,mid,u,0,(width*.49-.18)/3.6,shade),
+        slabs.row(mid,back,u,(width*.49-.18)/3.6,(width-.18)/3.6,shade)
       ];
       // Finish below the adjoining collision plane at open ends. Many
       // older drives have a paint layer but no separate walking surface.
@@ -200,5 +201,5 @@ export function pavements(ground){
     for(const [u,v] of points)r=Math.min(r,clamp((Math.hypot(x-u,z-v)-radius)/1.4));
     return r;
   };
-  return {add,run,level,stripe,landings,finish};
+  return {add,run,level,stripe,landings,triangle:register,finish};
 }

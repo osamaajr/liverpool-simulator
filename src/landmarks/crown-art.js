@@ -102,12 +102,14 @@ export function crownArt(T){
     text('Mon – Sat',88,23,13,54,'#242633');text('30 min',86,46,15,53,'#242633');
     text('No return',61,89,20,116,'#242633');text('within 1 hour',61,116,17,114,'#242633');
   });
-  art.way=tile(1128,278,308,144,(w,h)=>{
+  art.way=tile(1128,278,232,144,()=>{
+    a.scale(.75,1);const w=308,h=144;
     rect(0,0,w,h,'#f0f0e9');rect(0,63,w,h,'#142e75');
     text('Peach Street Car Park',154,34,23,288,'#192f60');
     text('←    Staff Car Park',154,87,25,292);text('Off-Peak Visitors',158,119,21,260);
   });
-  art.menus=['FISH','PIE'].map((s,i)=>tile(1444+i*156,278,150,144,(w,h)=>{
+  art.menus=['FISH','PIE'].map((s,i)=>tile(1366+i*112,278,107,144,()=>{
+    a.scale(.71,1);const w=150,h=144;
     rect(0,0,w,h,'#242629');text(s,75,32,51,129);
     text('and chips',75,75,18,132,'#fee7a4','italic @px Georgia');
     text(i?'£5.00':'£5.50',75,113,42,132,'#fff','@px Georgia');
@@ -153,7 +155,38 @@ export function crownArt(T){
     text('University',239,57,45,224);text('Brownlow Hill',514,33,37,282,'#15213a');
     text('Bus stop',507,77,26,276,'#17213c');
   });
-  art.stop=tile(1130,430,903,87,()=>text('BUS  STOP',451,48,84,884));
+  art.stop=tile(1130,430,592,87,()=>text('BUS  STOP',296,48,84,580));
+  // The two flanking signs share a letter mask and a separate blue notice.
+  art.crownName=tile(1729,430,201,87,()=>{
+    for(const [line,y] of [['CROWN',23],['PLACE',66]]){
+      text(line,100,y,43,193,'#fff','bold @px Georgia');
+    }
+  });
+  art.blisters=tile(1936,482,106,36,(w,h)=>{
+    rect(0,0,w,h,'#727378');
+    for(let x=6;x<w;x+=12)for(let y=4;y<h;y+=8){
+      oval(x,y,2.3,1.65,'#42454a');oval(x,y-.68,1.73,1.04,'#a2a3a5');
+    }
+  });
+  art.crownNotice=tile(1936,430,106,47,()=>{
+    a.scale(1,.56);const w=106,h=83;
+    rect(0,0,w,h,'#182e78');rect(0,0,w,12,'#ecefe9');
+    text('NOTICE',53,7,11,89,'#142a63');
+    for(let i=0;i<8;i++)rect(9,20+i*7,i%3?87:64,3,'#9aafd1');
+  });
+  art.crownParking=tile(1593,278,167,144,(w,h)=>{
+    a.scale(1.55,1);
+    const navy='#172d72';
+    rect(0,0,108,144,'#dfdfd9');rect(0,73,108,71,navy);
+    word('LIVERPOOL',11,14,8,74,navy,'bold @px Georgia');
+    word('Crown Place',10,36,14,91,navy);
+    word('Car Park',10,53,14,91,navy);
+    text('Staff Parking & Deliveries  →',54,82,8,102);
+    rect(0,90,108,1,'#879fc1');
+    text('Warning',54,101,10,92);text('Parking Restrictions',54,113,8,92);
+    text('in Operation',54,124,8,92);
+    rect(29,135,50,2,'#779ad2');
+  });
   art.display=Array.from({length:4},(_,i)=>tile((i%2)*1024,526+Math.floor(i/2)*329,1018,323,(w,h)=>{
     fade(w,h,'#151d22',i===2?'#966344':'#454846','#1a2029');
     for(let j=0;j<7;j++){

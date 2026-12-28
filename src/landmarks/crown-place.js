@@ -325,6 +325,69 @@ export default function crownPlace(T,data,buildings){
     box(w/2,4.675,.09,w,.196,.318,coal);
     recessedBay(w);
   }
+  // The same cut letters and blue plaque mark both sides of the drive.
+  // The right-hand name faces the lane, the left one faces Brownlow Hill.
+  function arrivalName(x,y,w){
+    face(x+.03,y-.041,.026,w,w*.48,art.crownName,0x151619);
+    face(x,y,.061,w,w*.48,art.crownName,0xf4f3ec);
+    box(x,y-.783,.036,.825,.51,.065,metal);
+    face(x,y-.783,.071,.814,.498,art.crownNotice);
+  }
+  function camera(x,y){
+    box(x,y,.096,.166,.19,.174,stone);
+    post(x,y-.037,.174,.101,.111,stone);
+    post(x,y-.096,.174,.072,.062,ink);
+    box(x,y-.063,.268,.061,.071,.018,ink);
+  }
+  function ribbon(x,w,count){
+    box(x,1.85,.032,w,.688,.116,ink);
+    const d=(w-.068)/count;
+    for(let i=0;i<count;i++){
+      const u=x+(i-(count-1)/2)*d;
+      face(u,1.85,.097,d-.051,.558,art.windows[2],0xa7afb5);
+      glass(u,1.85,.102,d-.052,.554,0x93abb6);
+    }
+    box(x,1.504,.095,w+.048,.067,.183,ink);
+  }
+  function eastRooms(x,n){
+    for(let j=0;j<n;j++){
+      const y=3.551+j*pitch;
+      for(const s of [-1,1])windowBay(x+s*.505,y,.973,1.98,.055,2+(j%2),j===0||j===3);
+      windowBay(x+1.415,y,.781,1.98,.055,j%3);
+      box(x+.393,y-1.004,.088,2.86,.081,.213,ink);
+    }
+  }
+  function eastParkingWall(w,n){
+    eastRooms(2.08,n+1);
+    // Exposed brick plinth below Brownlow Hill pavement level.
+    box(w/2,-.474,-.137,w,.97,.269,0x484550,brick);
+    // Grey service core and staggered top-hung vents above the cycle doors.
+    const a=4.32,b=10.64;
+    box((a+b)/2,roof(n)/2,.046,b-a,roof(n),.121,0x53565b);
+    for(let k=0;k<=n;k++)for(let j=0;j<5;j++){
+      const d=(b-a)/5,x=a+(j+.5)*d;
+      const y=k?roomY(k-1):2.408;
+      plane(x,y,.118,d-.027,k?pitch-.027:4.812,k>2?0xd6d7d7:j%2?0x989ca2:0x85878d);
+      if(k&&j===(k%2?1:3))windowBay(x,y,.98,1.73,.145,k%6,k%2===1);
+    }
+    for(const [x,h] of [[1.36,1.52],[6.21,2.36]]){
+      louvres(x-.85,x+.85,h/2-.42,h+.84);
+      box(x,h/2-.42,.317,.051,h+.84,.069,ink);
+      box(x,h+.223,.249,.4,.097,.143,stone);
+      for(const s of [-1,1])box(x+s*.085,h*.43,.338,.026,.296,.057,metal);
+    }
+    for(let j=0;j<9;j++){
+      const x=12.07+j*2.79;
+      for(let k=0;k<n;k++)windowBay(x,roomY(k),1.12,2.15,.046,(j+3*k)%8,(j+k*3)%7===1);
+      windowBay(x,3.577,1.12,1.934,.046,2+j%5,j%4===2);
+    }
+    louvres(10.68,29.36,.689,3.061);
+    box(30.86,.76,.14,2.67,3.217,.23,ink);
+    louvres(32.29,36.63,.689,3.061);
+    panels(36.7,57.013,n,null,true);
+    lantern(57.013,w,n);chathamLobby(w);
+    for(let j=0;j<4;j++)windowBay(39.2+4.76*j,2.16,3.48,.694,.05,9);
+  }
   function west(i,w,n){
     if(i===0)return peach(w,n);
     if(i===1)return subway(w,n);
@@ -332,14 +395,31 @@ export default function crownPlace(T,data,buildings){
       lantern(0,w,n);shop(0,w,null,[1]);canopy(w/2,w);return;
     }
     if(i===5){
-      panels(0,w-3.527,n);commons(w-3.527,w,n,false);
-      service(w*.534);shop(w*.534,w,art.display[2],[4],true);
+      // Long frosted windows wrap the corner above the parked scooters.
+      commons(0,2.51,n,false);panels(2.51,w-3.527,n);commons(w-3.527,w,n,false);
+      ribbon(2.191,4.38,3);ribbon(5.871,1.212,1);ribbon(11.68,4.353,3);
+      for(const x of [4.821,6.939,8.421])louvres(x-.144,x+.144,1.936,.291);
+      camera(.498,3.686);
+      shop(w*.534,w,art.display[2],[4],true);
       crest(2.8,roof(n));return;
     }
     if(i===6){
-      commons(0,w,n);
-      label('C R O W N',w/2,3.696,.074,3.627,.589);
-      label('P L A C E',w/2,2.93,.074,3.395,.573);
+      ribbon(w-1.83,3.66,2);
+      arrivalName(w-1.73,3.43,2.62);
+      const x=1.26;
+      box(x,(roof(n)+plinth)/2,.028,1.06,roof(n)-plinth,.112,ink);
+      for(let k=0;k<n;k++)windowBay(x,roomY(k),.985,2.83,.099,k%5);
+      box(w-1.46,4.135,.16,.461,.135,.32,ink);
+      return;
+    }
+    if(i===12&&n===6){
+      panels(0,w,n);shop(0,w,art.foyer,[2],true);
+      for(let j=0;j<6;j++)box(w/2,4.392,.29+j*.25,w,.072,.133,ink);
+      for(let i=0;i<=8;i++){
+        const x=.09+i*(w-.18)/8;
+        rod(x,5.127,.162,x,4.427,1.589,.025,ink);
+        box(x,4.347,.826,.064,.088,1.62,ink);
+      }
       return;
     }
     if(i===12&&n===8)return tower.east(w,n);
@@ -392,6 +472,35 @@ export default function crownPlace(T,data,buildings){
     else commons(0,w,n);
     if(w>4.76)service(w);
   }
+  // At the end of the east block, put the door at the open end of
+  // the canopy. The southern lights look out over the angled flower bed.
+  function chathamLobby(w){
+    const x=w-6.38;
+    canopy(w-4.33,8.47);
+    box(w-4.4,1.901,.047,8.8,3.803,.12,ink);
+    for(const u of [w-6.55,w-2.25])face(u,1.823,.119,4.292,3.485,art.foyer,0x9dabb9);
+    glass(w-4.4,1.856,.164,8.67,3.514,0x88a3af);
+    for(const u of [-2.34,-1.04,0,1.04,2.36,3.68,5,6.32])
+      box(x+u,1.886,.206,.079,3.737,.148,ink);
+    for(const y of [.13,2.513,3.661])box(w-4.4,y,.219,8.748,.105,.124,ink);
+    for(let i=0;i<61;i++)box(w-8.7+i*.143,1.391,.191,.046,.052,.014,stone);
+    for(const sign of [-1,1]){
+      const u=x+sign*.145;
+      rod(u,.829,.352,u,1.532,.352,.023,metal);
+      for(const y of [.882,1.479])rod(u,y,.181,u,y,.352,.016,metal);
+      box(x+sign*.528,.261,.23,.96,.168,.048,coal);
+    }
+    box(x,2.591,.299,.753,.128,.105,coal);
+    box(x-1.048,1.17,.326,.148,.229,.092,ink);
+    box(x-1.048,1.239,.374,.094,.043,.012,0x88c3ac);
+    box(x,.058,.96,2.36,.025,1.447,coal);
+    for(let j=0;j<=6;j++){
+      const u=w-8.48+j*1.38;
+      box(u,4.014,.951,.055,.079,2.092,coal);
+      if(j%2===1)post(u,3.852,1.176,.121,.031,0xffefcd);
+    }
+    contact(w-4.4,.073,.19,8.871,1.697);
+  }
   function middle(i,w,n){
     if(i===1&&n===6){
       panels(0,4.96,n);lantern(4.96,10.87,n);
@@ -414,8 +523,11 @@ export default function crownPlace(T,data,buildings){
       return;
     }
     if(i===14){
-      commons(0,22.63,n);panels(22.63,57.013,n,null,true);
-      lantern(57.013,w,n);canopy(w-3.658,6.962);shop(w-8.8,w,null,[3]);service(w-8.804);
+      eastParkingWall(w,n);return;
+    }
+    if(i===15){
+      arrivalName(w-1.33,3.487,1.814);
+      for(let k=0;k<=n;k++)windowBay(.799,3.551+k*pitch,1.366,2.057,.051,k%4,k===2);
       return;
     }
     if(w<3)return;
@@ -518,7 +630,8 @@ export default function crownPlace(T,data,buildings){
       const w=frame.len,h=roof(n);
       orient(frame);
       const sill=index===0&&n===6&&(i===13||i===14)?4.46:0;
-      box(w/2,(h+sill)/2,-.114,w+.008,h-sill,.228,masonry,brick);
+      const entrance=index===0&&(i===5||i===6||i===7||i===8)||index===1&&(i===14||i===15);
+      box(w/2,(h+sill)/2,-.114,w+.008,h-sill,.228,entrance?0x484550:masonry,brick);
       box(w/2,h,-.015,w+.056,.116,.466,metal);
       box(w/2,.118,.016,w,.225,.069,coal);
       if(blocks[index].plant.includes(i)&&w>13.5)plant(w,h);

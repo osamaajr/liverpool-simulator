@@ -1,3 +1,5 @@
+import {lip,laneSurface,grade} from './chatham-grade.js';
+import {chatham,mouth} from './chatham-lane-plan.js';
 import {crownTurn} from './crown-turn.js';
 import {line,exterior} from './exterior.js';
 import {crownArt} from './crown-art.js';
@@ -9,7 +11,6 @@ export const hill=line([112.9,45.7],[267.2,29.8]);
 const grove=line([267.2,29.8],[355.6,26.5]);
 // The tree pits and crossing take over here, just beyond the café.
 const junction=[168.8,40.2],peach=line(junction,[164.68,80.06]);
-const chatham=line([245.3,32],[238.3,107.4]);
 const crown=line([267.2,29.8],[266.1,21.1]);
 export const peachPaving=[
   [116,42,175,35,163,105,158,104,159,82,131,61,114,57],
@@ -18,7 +19,7 @@ export const peachPaving=[
 ];
 export const hillTrees=[
   [186.11,43.411,.89,true,true],[229.42,39.52,.97,true,true],
-  [253.58,38,.88,true,true],[282.32,39.61,.971,true,true],
+  [282.32,39.61,.971,true,true],
   [306.95,37.34,1.055,true,true],[336.58,36.86,1.08,true,true],
   [193.76,68.41,.835,true],[198.05,68.32,.964,true],[207.7,68.12,1.12,true],
   [264.99,65.49,.78,true,true],[264.53,75.4,.84,true,true],[263.91,86.97,.91,true,true],
@@ -40,6 +41,13 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
     const g=new T.ShapeGeometry(s).rotateX(-pi/2).translate(0,h,0);
     const {position:p,uv}=g.attributes;
     for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)*.22,-p.getZ(i)*.22);
+    if(f===chatham){
+      // Match the flat tarmac right up to the first downhill triangle.
+      const vertex=i=>[p.getX(i),h,p.getZ(i)];
+      const idx=g.index.array;
+      for(let i=0;i<idx.length;i+=3)
+        buildings.walks.triangle(vertex(idx[i]),vertex(idx[i+1]),vertex(idx[i+2]),false);
+    }
     road.push(g);
   }
   function stroke(x,z,u,v,tint=yellow,w=.093,h=.05){
@@ -47,12 +55,14 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
     if(d<.012)return;
     add(new T.PlaneGeometry(d,w).rotateX(-pi/2),tint,(x+u)/2,h,(z+v)/2,Math.atan2(z-v,u-x));
   }
+  // Cool grey flags continue around the two dropped returns.
+  const crownFlags=x=>x>229.1&&x<255.3?0xbcbfc3:0xeee6d9;
   function kerb(a,b,z,paint=true,cage=null){
     const x=(a+b)/2,w=b-a;
     const side=Math.sign(z);
     // Crown Street already has its own graded flagstone strips.
     if(frame!==crown)buildings.walks.run(frame.xy,a,b,z-side*.091,side,
-      {road:.036,width:frame===hill||frame===grove?2.69:2.12,tint:0xeee6d9});
+      {road:.036,width:frame===hill||frame===grove?2.69:2.12,tint:frame===hill&&side>0?crownFlags:0xeee6d9});
     else box(x,.052,z,w,.069,.191,0xb7b6b3);
     for(let u=a+5.9;u<b-1;u+=25.2){
       const v=z-.327*Math.sign(z);
@@ -75,7 +85,10 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
   // A shallow parallel parking bay outside the arcade. Keep the yellow
   // lines on the through road either side of the white dashed bay edge.
   set(hill);
-  slab(hill.len/2,2.6,hill.len+.16,20.44,.018);
+  // The normal flagstone backing must stop before the sunken car park.
+  slab(60.46,2.6,121.08,20.44,.018);
+  slab(132,-.26,22,14.72,.018);
+  slab((143+hill.len+.08)/2,2.6,hill.len-143+.08,20.44,.018);
   tar(hill,[[-.11,-4.148],[hill.len+.32,-4.148],[hill.len+.32,4.148],[47.86,4.148],
     [45.62,6.285],[7.03,6.285],[4.73,4.148],[-.11,4.148]],.036);
   kerb(0,148.264,-4.18);kerb(0,4.73,4.18);kerb(7.03,45.62,6.31,false);
@@ -114,15 +127,15 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
   // kerb, including at Peach Street where the junction is oblique.
   function sideStreet(f,width,joins,y,pave=true){
     set(f);
-    const len=f.len,[X,Z]=f.xy(0,0),c=Math.cos(f.angle),s=Math.sin(f.angle);
-    if(pave)slab((len+7)/2,0,len-4,12.38,.021);
+    const len=f===chatham?mouth.end:f.len,[X,Z]=f.xy(0,0),c=Math.cos(f.angle),s=Math.sin(f.angle);
+    if(pave&&f!==chatham)slab((len+7)/2,0,len-4,12.38,.021);
     const points=[];
     for(const [index,[main,station]] of joins.entries()){
-      const sign=index?1:-1,edge=sign*width;
+      const sign=index?1:-1,edge=f===chatham?(index?mouth.west:mouth.east):sign*width;
       const [x,z]=main.xy(station,pave?4.18:-4.18);
       const a=(x-X)*c-(z-Z)*s,b=(z-Z)*c+(x-X)*s;
       const mid=a+(edge-b)/Math.tan(f.angle-main.angle);
-      const end=Math.min(mid+3.412,len-.185);
+      const end=Math.min(mid+3.412,(f===chatham?lip:len)-.185);
       const path=[];
       for(let i=0;i<=12;i++){
         const t=i/12,v=1-t,u=v*v*a+2*t*v*mid+t*t*end,w=edge+v*v*(b-edge);
@@ -130,21 +143,35 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
         path.push([u,w,sign*dw/d,-sign*du/d]);
       }
       const outline=path.map(([u,w])=>[u,w]);
-      outline.push([len,edge]);
+      outline.push([f===chatham?lip:len,edge]);
       points.push(...(index?outline.reverse():outline));
       for(let i=1;i<path.length;i++){
         const [u,v,n,m]=path[i-1],[U,V,N,M]=path[i];
         box((u+U)/2,.052,(v+V)/2,Math.hypot(U-u,V-v)+.034,.069,.19,0xb7b6b3,Math.atan2(v-V,U-u));
         for(const d of [.255,.462])stroke(u+n*d,v+m*d,U+N*d,V+M*d,yellow,.081);
       }
-      kerb(end,len,edge);
+      if(f===chatham){
+        // Paint and dropped stones follow the grade into the entrance.
+        for(const d of [.255,.462]){
+          const v=edge-sign*d;
+          mark((end+lip)/2,v,lip-end,.081,yellow);
+          const g=new T.PlaneGeometry(len-lip,.081).rotateX(-pi/2);
+          const p=g.attributes.position;
+          for(let i=0;i<p.count;i++)p.setY(i,p.getX(i)>0?grade(len,v)-grade(lip,v):0);
+          add(g,yellow,(lip+len)/2,.051,v);
+        }
+        box((end+len)/2,.024,edge,len-end,.058,.185,0xb7b6b3);
+      }else kerb(end,len,edge);
     }
     points.push([3.64,0]);
     tar(f,points,y);
+    // The private entrance has no give-way dashes. Double yellows stop
+    // at the returns and continuous asphalt reaches the drop-off setts.
+    if(f===chatham){road.push(laneSurface(T,buildings.walks,'asphalt'));return}
     for(const x of [5.33,5.747])for(let z=.33;z<width;z+=.82)mark(x,z,.154,.483,ivory);
   }
   sideStreet(peach,2.54,[[hill,61.46],[hill,49.68]],.0377);
-  sideStreet(chatham,2.419,[[hill,138.44],[hill,126.96]],.0381);
+  sideStreet(chatham,(mouth.west-mouth.east)/2,[[hill,138.44],[hill,126.96]],.0381);
   sideStreet(crown,4.118,[[hill,148.264],[grove,6.54]],.0384,false);
   return streetDetails(T,buildings);
 }
@@ -261,8 +288,6 @@ function streetDetails(T,buildings){
   for(const station of [9.7,12.9,16.1,25.74,29.21,39.08])bollard(station,-3.035);
   for(const station of [9.82,13.5,39.39])bollard(station,3.077);
   lamp(22.76,3.212,1,6.321);bin(35.541,-3.246);
-  orient(chatham);
-  for(const station of [10.3,37.15,63.08])lamp(station,-3.09,-1,6.52);
   orient(grove);
   for(const station of [16.7,48.7,72.92])lamp(station,4.963);
   // The Crown Street stop on the north side faces back towards the city.
@@ -280,11 +305,10 @@ function streetDetails(T,buildings){
   }
   // Extend into the covered aisle, stopping short of the lowered pub court.
   patch([[115.18,47.826],[163.74,43.02],[164.41,60.71],[131.6,61.01],[130.83,54.33],[115.77,55.4]],tile,.0231,0xf1edec);
-  for(const r of peachPaving.slice(1)){
-    const points=[];
-    for(let i=0;i<r.length;i+=2)points.push([r[i],r[i+1]]);
-    patch(points,tile,.0236,0xdfe1e5);
-  }
+  // Cut back the two paving sheets either side of the retaining walls.
+  const at=chatham.xy;
+  patch([[168,43],[244,32],at(8.5,4.35),at(72,4.35),[236,112],[221,110],[170,92],[163,87]],tile,.0236,0xdfe1e5);
+  patch([[244,33],[348,28],[346,116],[301,121],[244,110],at(72,-7.7),at(8.5,-7.7)],tile,.0236,0xdfe1e5);
   function lawn(r){
     patch(r,grass,.046,0xe7f0d5);
     r.forEach((a,i)=>{
@@ -321,12 +345,13 @@ function streetDetails(T,buildings){
     [251.51,41.49],[250.8,42.92],[255.03,42.88],[255.26,42.24],[286.33,44.69],[286.27,45.74],[288.95,45.98]]);
   lawn([[340.57,38.57],[304.53,39.01],[301.94,39.55],[301.64,43.88],
     [313.52,44.4],[313.61,42.64],[322.69,40.34],[335.79,39.71]]);
+  hedge([252.73,41.92],[255.25,41.93],.76);
   hedge([255.3,41.93],[272.82,42.99]);hedge([276.363,43.21],[286.38,43.97]);
   hedge([287.14,40.85],[291.86,44.73],.695);
   hedge([291.86,44.73],[291.29,53.94],.695);
   hedge([302.58,40.08],[302.33,43.23],.715);
   hedge([305.31,43.36],[313.11,43.78]);hedge([313.94,42.04],[322.58,39.82],.646);
-  lawn([[248.835,37.596],[264.817,36.06],[264.738,39.52],[250.654,40.247]]);
+  lawn([[254.3,37.18],[264.817,36.06],[264.738,39.52],[255.37,39.92]]);
   lawn([[269.59,36.04],[286.88,35.34],[287.01,39.02],[269.72,39.38]]);
   lawn([[302.01,34.999],[343.78,33.47],[344.04,37.86],[302.01,38.37]]);
   for(const [x,z] of hillTrees.slice(0,2)){

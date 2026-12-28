@@ -1,3 +1,5 @@
+import {grade,station as carStation} from './landmarks/chatham-grade.js';
+import {chathamCars} from './landmarks/chatham-lane-plan.js';
 import {terraceCars} from './landmarks/paddington-mount.js';
 import {gnsCars,gnsLot} from './landmarks/newton-plan.js';
 import {brownlowLots} from './landmarks/brownlow-street-plan.js';
@@ -207,6 +209,15 @@ export function parking(T,data,buildings){
   smithBays.forEach((u,j)=>parked(u,-4.29,0,[4,1,0,5,3,1,2][j]));
   draw.orient(line([0,0],[1,0]));
   for(const cars of lotCars.values())for(const car of cars)parked(...car);
+  for(const [x,z,angle,i] of chathamCars)local(x,z,angle,()=>{
+    const [u,v]=carStation(x,z),y=grade(u,v);
+    // The two parallel cars face uphill, with the nearside wheels
+    // higher than the other pair. Perpendicular bays are level.
+    if(v>0)draw.matrix.multiply(new T.Matrix4().makeRotationX(
+      Math.atan2(grade(u,v+.806)-grade(u,v-.806),1.612)));
+    draw.matrix.elements[13]=y+.003;
+    store(i,obstacle(0,0,i%3===0?3.9:4.43,1.82,y+1.53,y));
+  });
   for(const car of laneCars)parked(...car);
   for(const car of engineeringCars)parked(...car);
   for(const car of myrtleCars)parked(...car);
