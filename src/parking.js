@@ -3,6 +3,7 @@ import {clearGlass} from './landmarks/glazing.js';
 import {grade,station as carStation} from './landmarks/chatham-grade.js';
 import {chathamCars} from './landmarks/chatham-lane-plan.js';
 import {courtCars as collegeCars,courtLot as collegeLot} from './landmarks/college-court.js';
+import {libraryBays,libraryRear,inLibraryCourt} from './landmarks/cohen-plan.js';
 import {electronicsApron,bays as labBays,frontage as labFront} from './landmarks/electronics-plan.js';
 import {yardLot,yardCars,roadCars} from './landmarks/donnan-plan.js';
 import {clinicLot,clinicCars,serviceCars} from './landmarks/grove-court-plan.js';
@@ -186,7 +187,7 @@ export function parking(T,data,buildings){
           if(pembrokeLot&&inPembrokeYards(X,Z))return false;
           // Keep the Nuffield steps, Physiology doors and their approaches
           // clear.
-          if(id===24729742&&electronicsApron(X,Z))return false;
+          if(id===24729742&&(electronicsApron(X,Z)||inLibraryCourt(X,Z)))return false;
           if(id===24729742 && Z< -52 && (Math.abs(X-125)<4 || Math.abs(X-153)<3.5))return false;
           if(!inside([ring],X,Z)||Math.abs(buildings.heightAt(X,Z)-y)>.12)return false;
           for(const t of access.at(X,Z))if(closest(X,Z,t.a,t.b,t.c,t.d)[2]<t.r*t.r)return false;
@@ -239,6 +240,11 @@ export function parking(T,data,buildings){
       count++;
     }
     if(id===24729742){
+      draw.orient(libraryRear);
+      for(const {x,z,angle,model} of libraryBays)if(model!==null){
+        parked(x,z,angle,model);
+        count++;
+      }
       draw.orient(labFront);
       for(const [u,v,dir,i] of labBays)if(i!==null){
         parked(u,v,dir*Math.PI/2,i);

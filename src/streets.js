@@ -1,3 +1,4 @@
+import {lawn,westPath,court as cohenYard,toCampus} from './landmarks/cohen-plan.js';
 import {blockB,electronicsLink,bridge,soffit,rectangle,electronicsRoofs,electronicsMap,localPoint} from './landmarks/electronics-plan.js';
 import {section as groveSection} from './landmarks/smithdown-plan.js';
 import {labs as southLabs,nurseryId,nursery,front as groveFront} from './landmarks/donnan-plan.js';
@@ -16,7 +17,7 @@ import {campusBuildings,northMask} from './campus-edge.js';
 import {hospitalEdge} from './landmarks/hospital-edge.js';
 import {derbyName} from './landmarks/west-derby-plan.js';
 import {dentalName} from './landmarks/dental-plan.js';
-import {mulberryName,hallHeight} from './landmarks/mulberry-plan.js';
+import {mulberryName,hallHeight,lawnStop} from './landmarks/mulberry-plan.js';
 import {pleasantDrives} from './landmarks/pleasant-drives.js';
 import {pleasantFurniture,stopsAlongHill} from './landmarks/pleasant-furniture.js';
 import {lifeVolumes,roof,crownPaving} from './landmarks/life-plan.js';
@@ -173,7 +174,7 @@ export function openPassages(data){
   });
   return {...data,northMask,buildings:campusBuildings(buildings,data.edge),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...[...gnsMap,...brownlowMap].map(([ring])=>({k:'paving',rings:[ring.flat()]})),...crownPaving,...peachPaving.map(r=>({k:'paving',rings:[r]})),{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},{k:'paving',rings:[streetExtent.flat()]},...gardenBeds,...streetAprons,...mathsMap,...medicalPaving,doverPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),...electronicsMap.map(([ring])=>({k:'paving',rings:[ring.flat()]})),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...[towerCourt,artsYard].map(r=>({k:'paving',rings:[world(r).flat()]})),...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    areas:[...[...gnsMap,...brownlowMap].map(([ring])=>({k:'paving',rings:[ring.flat()]})),...crownPaving,...peachPaving.map(r=>({k:'paving',rings:[r]})),{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},{k:'paving',rings:[streetExtent.flat()]},...gardenBeds,...streetAprons,...mathsMap,...medicalPaving,doverPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'grass',rings:[toCampus(lawn).flat()]},...[westPath,cohenYard].map(r=>({k:'paving',rings:[toCampus(r).flat()]})),...electronicsMap.map(([ring])=>({k:'paving',rings:[ring.flat()]})),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...[towerCourt,artsYard].map(r=>({k:'paving',rings:[world(r).flat()]})),...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
     paths:[...data.paths.flatMap(pembrokeEnd).flatMap(ashtonPaths).map(pleasantPath).map(visitorAisle),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
@@ -499,7 +500,7 @@ export function streets(buildings,data){
     for(const [a,b] of kerbRuns(side)){
       // One broad kerbside restriction inside each bus cage. Never
       // print the double yellows through the cage or its end bars.
-      const stops=side<0?[[1.85,20.292]]:stopsAlongHill.map(([d])=>[d-6.1,d+11.8]);
+      const stops=side<0?[[1.85,20.292],[lawnStop-10,lawnStop+6.1]]:stopsAlongHill.map(([d])=>[d-6.1,d+11.8]);
       if(a< -30.7){
         for(const r of [3.71,3.92])strip(side>0?start+r:a,-30.7,side*r,.084,.049,0xe4bf51);
       }
@@ -542,6 +543,13 @@ export function streets(buildings,data){
     group.add(new T.Mesh(mark,decals));
   }
   busLettering(8.368,-1);
+  // The inbound shelter at the north lawn has a worn red bus cage
+  // independent of the stop outside the cathedral on the other side.
+  const lo=lawnStop-10,hi=lawnStop+6.1;
+  strip(lo,hi,-2.745,2.55,.036,0x855247);
+  for(let k=lo+.24;k<hi-.98;k+=1.62)strip(k,k+.974,-1.54,.112,.052,yellow);
+  for(const x of [lo,hi])strip(x-.06,x+.06,-2.73,2.4,.052,yellow);
+  busLettering(lawnStop-1.76,-1);
   for(const [d] of stopsAlongHill){
     const a=d-6.1,b=d+11.8;
     if(d>200)strip(a,b,2.738,2.58,.036,0x995a47);

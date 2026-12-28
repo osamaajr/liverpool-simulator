@@ -42,7 +42,7 @@ test('The campus perimeter is a single simple ring with room for the radar and a
 
 test('All sides of the outer campus buildings are in colour, with the city beyond',()=>{
   for(const id of [collegeId,ic2Id,schoolId,'w44722328',
-    'w214818627','w436060299','w193386912','w271429682','r16220757']){
+    'w214818627','w436060299','w193386912','w596647460','w596647461','r16220757']){
     const b=buildings.find(item=>item.id===id);
     assert.ok(b&&!b.backdrop&&!b.silhouette,id);
   }
@@ -165,6 +165,38 @@ test('The east edge of Myrtle Street clears the signals and separates the halls 
     for(const [x,z] of toPts(b.rings[0]))assert.equal(playable(x,z),campus,id);
   }
   assert.ok(!more.some(([name])=>name==='Myrtle Street · Crown Street'));
+});
+
+test('The south edge keeps the Myrtle shops and woodland but excludes the terraces and flats',()=>{
+  for(const p of [[318.8,659.4],[303.6,645.84],[253.21,647.75],[248,650],
+    [243,636.16],[192,637.75],[177,664],[165.41,647.23]])
+    assert.ok(playable(...p),String(p));
+  for(const p of [[313,665],[278,661],[246,656],[211,695],[176,672],[168,707]])
+    assert.ok(!playable(...p),String(p));
+  for(const id of ['w432318451','w432318463','w271429682','w420087211','w271429720','w271429725','w271429715']){
+    const b=buildings.find(b=>b.id===id);
+    assert.ok(b?.backdrop,id);
+    for(const p of toPts(b.rings[0]))assert.ok(!playable(...p),id+' at '+p);
+  }
+  assert.ok(!more.some(([name])=>name==='Chatham Street · terrace'));
+});
+
+test('Bedford Close stays open up to the gate, with Bedford Walk and the flats in grey',()=>{
+  const byId=new Map(buildings.map(b=>[b.id,b]));
+  for(const id of ['w596647448','w596647454','w596647461','w271429710','w271429728','w271429737'])
+    assert.equal(byId.get(id)?.backdrop,false,id);
+  for(const n of [696,697,683,708,688,727,732,690,734,699,698,718,719,721,693,722,709])
+    assert.equal(byId.get('w271429'+n)?.backdrop,true,String(n));
+  // Check both footways and the lane all the way to the service path.
+  for(let x=55;x<=133.7;x+=.5){
+    const z=682.2+(x-55.4)*6.4/78.3;
+    for(const d of [-5,0,5])assert.ok(playable(x,z+d),String([x,z+d]));
+    assert.ok(!playable(x,z+9),String(x));
+  }
+  for(const p of [[133.7,688.6],[135.5,666.8],[123.7,695.4],[59.33,686.55],[16.9,679]])
+    assert.ok(playable(...p),String(p));
+  for(const p of [[123.7,696.8],[93,696],[90.2,740.7],[127.3,744.1],[54,691],[17,683],[45,772]])
+    assert.ok(!playable(...p),String(p));
 });
 
 test('The Myrtle Street edge separates Mr Zhang’s row and the Maths School from the college',()=>{

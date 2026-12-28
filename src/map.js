@@ -1,5 +1,6 @@
 import {chatham as crownDrive} from './landmarks/chatham-lane-plan.js';
 import {mathsMap,mathsParkingRing} from './landmarks/maths-parking-plan.js';
+import {libraryMap} from './landmarks/cohen-plan.js';
 import {electronicsMap,frontage as labFront} from './landmarks/electronics-plan.js';
 import {hillStopMap,hillStop,hillEast} from './landmarks/hill-stop.js';
 import {smithMap} from './landmarks/smithdown-plan.js';
@@ -213,7 +214,6 @@ export const more=[
  ['Roxby · Table Tennis',134.71,581.42,1.21,.12,'ping pong courtyard South Campus Teaching Hub Chatham Street'],
  ['Chatham Street Car Park',177.04,608.05,1.27,.061,'South Campus Teaching Hub parking Myrtle Street barrier'],
  ['Chatham Street · Myrtle gate',180.12,631.36,-.08,.067,'Vine Court gate'],
- ['Chatham Street · terrace',180.55,669.26,1.13,.12,'142 Chatham Georgian houses'],
  // Frame the entrance with the camera in the gap between the garden piers.
  ['University of Liverpool Maths School',...back.xy(47.46,-1.54),1.815,.155,'ULMaS Pilkington'],
  ['Back Bedford Street',...back.xy(72,0),-.084,.127,'Music gardens Maths School'],
@@ -243,7 +243,7 @@ export const more=[
  ['Sweet Time Bakery',88.14,644.81,3.25,-.054,'Myrtle Parade cake bread tea unit 2'],
  ['Eleanor Rathbone · Myrtle Street',69.02,612.58,-.076,.042,'psychology south door lawn benches'],
  ['Myrtle Street · west walk',117,617.1,2.023,.046,'Chaiiwala campus verge'],
- ['Bedford Close',59.3,682.5,-1.653,.036,'Bedford Street South'],
+ ['Bedford Close',60.3,677.2,-2.18,.036,'Bedford Street South'],
  ['Tesco Express · Myrtle Street',153,641.43,3.04,.08,'Myrtle Parade supermarket'],
  ['92 Degrees · Myrtle Street',192,637.75,3.066,.079,'coffee cafe ninety two degrees'],
  ['Myrtle Street · Grove Street',303.7,628.7,-1.72,.036,'crossing junction'],
@@ -300,7 +300,7 @@ export const more=[
  ['Newton Way',...newton(25.85,3.98),1.25,.115,'Great Newton Street junction'],
  ['Great Newton Street · railway bridge',...newton(-16.2,4.74),-1.45,.19,'Lime Street cutting Engineering Derby Veterinary'],
  ['Dansie Street',...newton(-88,4.96),-.54,.21,'Great Newton Street Pembroke Street'],
- ['Great Newton House',-213.48,-181.48,1.36,.31,'iQ student accommodation'],
+ ['Great Newton House',...newton(-188.65,-4.48),1.15,.31,'iQ student accommodation'],
  ['Engineering · access road',-173.85,29.31,-1.46,.117,'Brownlow Street Great Newton Street car park gate'],['Derby Building',...brownlow(-51,1.3),1.86,.26],
  ['Pembroke Street · Dover link',-181.63,-99.63,-1.63,.12,'Dover Court laboratories Hartley Great Newton Street'],
  ['Hartley Building',-114,-89,2.11,.22],['Dover Court',-209.14,-172.85,-1.428,.18,'Great Newton Street residence entrance'],
@@ -394,7 +394,7 @@ function plan(data,{left,top,W,H}){
   for(const ring of crownLawns)polygon({rings:[ring.flat()]},'#88ad83');
   polygon({rings:[northLawn.flat()]},'#88ad83');
   polygon({rings:[shortcut.flat()]},'#fffdf1');
-  for(const [ring,col] of [...hillStopMap,...electronicsMap])polygon({rings:[ring.flat()]},col);
+  for(const [ring,col] of [...hillStopMap,...libraryMap,...electronicsMap])polygon({rings:[ring.flat()]},col);
   for(const area of crownPaving)polygon(area,'#fffdf1');
   for(const strip of [crownLane,...approaches])polygon({rings:[strip.flat()]},'#fffffb');
   for(const [ring,col] of approachMap)polygon({rings:[ring.flat()]},col);

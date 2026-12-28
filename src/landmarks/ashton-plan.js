@@ -1,3 +1,4 @@
+import {westPath,libraryRear} from './cohen-plan.js';
 import {line} from './exterior.js';
 
 // Same centreline as the 6.6 m carriageway in the campus data. Distances
@@ -30,6 +31,11 @@ export function cedarBoundary(doors){
 // The access lane narrows between the brick return and the projecting
 // welcome panel. Its original full-width stroke ran under the entrance.
 export function ashtonPaths(path){
+  // Only the western gate of the secured cycle store has an approach.
+  if(path.k==='path'&&path.p[0]===64.9&&path.p[1]===4.1){
+    const mid=(westPath[0][1]+westPath[2][1])/2;
+    return {...path,w:2.05,p:[64.9,4.1,...libraryRear.xy(westPath[1][0],mid)]};
+  }
   if(path.k!=='road')return path;
   const [x,z,X,Z]=path.p;
   if(path.name==='Ashton Street'&&Math.abs(Z-z)>Math.abs(X-x))return {...path,w:6.6};

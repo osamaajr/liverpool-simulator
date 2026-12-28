@@ -29,7 +29,10 @@ export function newtonRoad(ctx){
   // and leave the driveway at the north end open for deliveries.
   fill([point(dock[0],3.29),point(dock[1],3.68),point(dock[2],3.68),point(dock[3],3.29)],tar,.064,0xe5e4e0);
   for(const [a,b,s] of [[dock[1],dock[2],1],[-84.14,-6.84,-1],[3.44,17,-1]]){
-    for(let z=a;z<b-.6;z+=1.25)run(z,z+.607,s*1.324,.096,white,.077);
+    for(let z=a;z<b-.6;z+=1.25){
+      if(newtonBumps.some(bump=>Math.abs(z+.304-bump.z)<bump.l+.56))continue;
+      run(z,z+.607,s*1.324,.096,white,.077);
+    }
     for(const z of [a,b])mark(point(z,s*3.19),point(z,s*1.3),.091,white,.078);
   }
   for(const b of newtonBumps)drawBump(p,b);

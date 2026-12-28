@@ -1,3 +1,4 @@
+import {cohenYard} from './cohen-yard.js';
 import {bicycle} from './bicycle.js';
 import {line} from './exterior.js';
 import {rng} from '../geom.js';
@@ -39,19 +40,11 @@ export function cohenCourt(T,model,materials,ring){
     }
     obstacle(0,0,.846,.563,1.22);
   });
+  model.finish('Harold Cohen Library · Ashton Street stands',125);
+  cohenYard(T,model,materials);
   orient(line(ring[0],ring[11]));
-  const grass=materials.canvas(256,256);
-  grass.fillStyle='#799143';grass.fillRect(0,0,256,256);
-  for(let i=0;i<16000;i++){
-    grass.fillStyle=i%2?'#30411960':'#b4ce764d';grass.fillRect(rand()*256,rand()*256,2,3);
-  }
-  const turf=new T.MeshLambertMaterial({map:materials.texture(grass),vertexColors:true});
-  turf.userData.tileSize=[4,4];
-  // The path ends at the west gate. Dimensions estimated from the 5 m
-  // scale on the aerial view, relative to the library's south-west corner.
   const gate=13.05,axis=5.12,length=8.4,width=6.06;
   const half=length/2,side=width/2;
-  solid(new T.PlaneGeometry(34.32,9.04).rotateX(-pi/2),17.45,.024,4.76,1,1,1,0xffffff,turf,[0,0,8,2]);
   const step=(gate-.29)/16;
   for(let i=0;i<16;i++){
     box(.29+(i+.5)*step,.021,axis,step-.009,.046,2.04,i%3?0xc5bfb3:0xbcb7ab);

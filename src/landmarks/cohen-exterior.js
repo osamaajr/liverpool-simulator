@@ -6,7 +6,7 @@ import {rng} from '../geom.js';
 
 const coping=10.82, parapet=14.42;
 const cream=0xede6d8, ashlar=0xdcd4c5, reveal=0xada598, frame=0xe4e5df;
-const metal=0x424d59, dark=0x212935, lead=0x586675;
+const metal=0x424d59, dark=0x212935, lead=0x939ba0;
 
 function finishes(T,{canvas,texture}){
   const rand=rng(1938),stone=canvas(768,768);
@@ -137,6 +137,7 @@ export function cohenExterior(T,model,materials,ring,shape){
       const n=Math.max(1,Math.floor(w/3.022));
       for(let j=0;j<n;j++){
         const x=(j+.5)*w/n;
+        if(i===9&&j===1)continue;
         sash(x,2.05,1.211,2.56);
         sash(x,high?6.28:7.07,high?1.71:1.22,high?5.06:2.04,high);
       }
@@ -145,6 +146,46 @@ export function cohenExterior(T,model,materials,ring,shape){
         rod(x,.12,.323,x,10.64,.323,.065,metal);
         for(let k=0;k<5;k++)box(x,.54+2.32*k,.273,.201,.063,.237,dark);
       }
+    }
+    if(i===8){
+      // The loading door opens onto the low landing between the lightwells.
+      const x=w*2/3;
+      box(x,1.681,.256,1.821,2.743,.131,metal);
+      for(const side of [-1,1]){
+        const u=x+side*.432;
+        box(u,1.644,.335,.802,2.474,.076,0x4f626b);
+        glazing(u,2.079,.382,.61,1.286,0xc2d4d5);
+        box(x+side*.104,1.462,.433,.039,.526,.063,cream);
+      }
+      box(x,3.171,.419,2.093,.183,.746,ashlar);
+      box(x,3.039,.429,.611,.072,.197,0xffeed0);
+      overhang(x,3.09,.427,2.06,.46);
+      for(const t of [.47,12.79,28.8,w-.47]){
+        rod(t,.09,.354,t,14.22,.354,.065,metal);
+        for(let j=0;j<6;j++)box(t,.53+2.52*j,.311,.166,.089,.27,dark);
+        box(t,14.04,.349,.251,.318,.282,lead);
+      }
+      for(const y of [5.14,12.8])box(m,y,.221,w,.158,.263,ashlar);
+    }
+    if(i===9){
+      // The pointed projection on the lawn has two angled faces.
+      const points=[[m-1.294,.207],[m,1.398],[m+1.294,.207]];
+      slab(points,14.28,14.31,reveal);
+      for(const y of [.79,4.81,5.16,11.94,14.39])slab([[m-1.444,.18],[m,1.527],[m+1.444,.18]],y,.158,cream);
+      for(let j=0;j<2;j++){
+        const a=points[j],v=line(a,points[j+1]);
+        local(...a,v.angle,()=>{
+          const u=v.len/2;
+          box(u,7.368,.016,v.len,13.727,.08,ashlar);
+          for(const [y,h] of [[3.31,2.64],[8.861,5.28]]){
+            box(u,y,.082,1.352,h+.201,.093,metal);
+            glazing(u,y,.138,1.211,h,0xd8e1df);
+            box(u,y,.179,.052,h,.047,frame);
+            for(let k=0;k<=h/.66;k++)box(u,y-h/2+k*.66,.172,1.302,.052,.073,frame);
+          }
+        });
+      }
+      model.obstacle(m,.745,1.802,1.24,14.43);
     }
     const wall=new T.ExtrudeGeometry(outline,{depth:.215,bevelEnabled:false});
     solid(wall,0,0,0,1,1,1,0xffffff,stone,[0,0,1/5.76,1/5.76]);

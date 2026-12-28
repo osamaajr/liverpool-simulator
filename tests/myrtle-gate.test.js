@@ -39,6 +39,7 @@ test('South campus map arrivals, planting and cars clear the replacement buildin
   const locations=more.filter(([name])=>/Rathbone|Chatham Street ·|Chatham Street Car Park|Maths School|Music · Bedford/.test(name));
   assert.ok(locations.length>=7);
   for(const [name,x,z] of locations)assert.ok(inside([campus.edge],x,z),name);
+  for(const [x,z] of kerbCars)assert.ok(inside([campus.edge],x,z),'Chatham Street car outside at '+[x,z]);
   const points=[...locations.map(([,x,z])=>[x,z]),...planting,...bedfordTrees,...gateCars,...kerbCars,...myrtleCars];
   for(const [x,z] of points)for(const [id,rings] of wings)
     assert.ok(!inside(rings,x,z),id+' at '+[x,z]);

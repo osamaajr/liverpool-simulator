@@ -163,7 +163,9 @@ function infectiousDiseases(m,{art},record,heightAt){
   box(8.72,4.51,1.04,14.74,.206,2.13,0x788487);
   box(8.72,4.42,2.08,14.74,.217,.112,silver);
   for(const X of [1.64,6.35,11.06,15.77]){
-    box(X,2.38,1.91,.127,4.19,.127,0x485056);
+    const ground=heightAt(...rear.xy(X,1.91));
+    box(X,(ground-base+4.31)/2,1.91,.127,base+4.55-ground,.127,0x485056);
+    obstacle(X,1.91,.14,.14,base+4.43,ground-.12);
     if(X>15)continue;
     box(X+2.35,2.12,.058,4.17,4.21,.147,ink);
     for(let i=0;i<22;i++)box(X+2.35,.62+.16*i,.148,3.91,.139,.043,0x7b8588);

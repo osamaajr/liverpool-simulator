@@ -19,7 +19,9 @@ const newtonJunction=[
   // between the corner shops and Great Newton Street.
   [-265.1,-199.9],[-261.28,-204.31],[-262.21,-212.68],
   [-250.24,-214.72],[-232.13,-217.92],[-224.35,-219.6],
-  pembroke(-221.73,39.35),pembroke(-228.96,9.35),
+  // Follow the shop wall. Its brick return is only 1.1 m from the
+  // kerb at the alley, so the boundary must not take up the pavement.
+  [-224.94,-222.4],[-228.84,-252.9],
   // Cross Pembroke Place just west of the junction. Keep the turn
   // onto Anson Street open without extending down to London Road.
   pembroke(-230.6,7.65),pembroke(-234,5.5),pembroke(-234,-5.5),
@@ -83,11 +85,26 @@ const groveEdge=[
   [348.75,612.28],[328.42,610.51],[328.42,626.27],
   // Close the east arm just beyond the signal stop line. Turn along
   // the site hoarding so both Grove Street pavements remain connected.
-  [329.34,627.23],[329.34,646.48],[323.58,646.19],[320.43,679.14]
+  [329.34,627.23],[329.34,646.48],[323.58,646.19],[321.98,663.36]
+];
+const myrtleSouth=[
+  // Close Grove beyond the crossing rail ends, then follow the iron
+  // fence behind the woodland to the mouth of Vine Street.
+  [305.61,661.92],[306.02,657.71],[250.62,653.68],[243.24,653.1],
+  // Wrap the 92 Degrees block and close Chatham between the last shop
+  // and the first Georgian house. The residential service lane is outside.
+  [241.45,675.14],[183.6,669.72],[164.89,667.17],[151.91,666.33],
+  // Turn down the east side of the service path behind Myrtle Parade.
+  // Follow the iron gate and hedge along the far pavement of Bedford Close.
+  [137.7,666.55],[135.44,695.7],[130.55,696],[126.26,696.31],
+  [121.15,695.92],[119.3,695.47],[60.5,690.09],[48.05,689.04],
+  // Cross Bedford Street South beyond the junction, then pass between
+  // the silver-roofed halls and the first pair of houses.
+  [48.53,683.39],[27.72,681.71],[14.31,680.65]
 ];
 const myrtleEdge=[
-  // Bedford Close to the alley at the west gable of Mr Zhang’s row.
-  [20,769],[-12.9,763],[-11.68,742.15],[9.84,743.96],[14.92,673.51],
+  // Back Mulberry Street to the alley at the west gable of Mr Zhang’s row.
+  [14.92,673.51],
   [16.85,648.88],[17.39,633.44],[17.92,617.99],
   // Follow the pavement past the Ritz, then Catharine and Caledonia
   // streets. Keep a continuous route to the university residence.
@@ -146,10 +163,8 @@ const scienceParkEdge=[
   newton(-161.7,-6.3),[-259.5,-156.6],[-266,-176]
 ];
 export const campusEdge=[
-  ...hospital,...villageEdge,...groveEdge,
-  // South end of Grove Street and Myrtle Parade.
-  [305,695],[295,716],[247,714],[241,736],
-  [214,740],[197,791],[44,788],...myrtleEdge,...oxfordEdge,...scienceParkEdge,
+  ...hospital,...villageEdge,...groveEdge,...myrtleSouth,
+  ...myrtleEdge,...oxfordEdge,...scienceParkEdge,
   ...newtonJunction,...pembrokeRear
 ];
 

@@ -125,8 +125,9 @@ export function campusBoundary(edge,level){
     const scale=1+Math.min(2.25,Math.max(0,altitude-4)/28);
     // Great Newton runs directly beside the perimeter. Warn at the
     // pavement edge without painting a wall across the street view.
-    const roadside=p.x< -173&&p.x> -235&&p.z>=-260&&p.z<74;
-    const reach=(roadside?Math.min(34,2.7+Math.max(0,altitude-4)):34)*scale;
+    const offset=p.x+221.3-.133*(p.z+229);
+    const fade=Math.max(Math.abs(offset)-12,-253-p.z,p.z-58,altitude-4,0);
+    const reach=(2.7+31.3*Math.min(1,fade/22))*scale;
     mesh.visible=distance<reach;
     if(mesh.visible){
       focus.set(p.x,p.z);

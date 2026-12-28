@@ -24,8 +24,8 @@ export const carRows=[
 export const gateCars=carRows.flatMap(([a,v,n,d,empty],row)=>Array.from({length:n},(_,i)=>
   [...lot.xy(a+d*(i+.5),v),lot.angle+((i+row)%3===1?1:-1)*Math.PI/2,[6,5,7,3,2,8,0,1,4][(i+row*4)%9]]
 ).filter((_,i)=>!empty.includes(i)));
-export const kerbCars=[[-22,7.67,7],[-15.5,7.68,6],[-8.8,7.63,2],[6.1,7.71,5],
-  [17.2,7.68,3],[24,7.63,1],[38,7.72,2],[50.8,7.69,0]].map(([u,v,c])=>[...chatham.xy(u,-v),chatham.angle,c]);
+export const kerbCars=[[-22,7.67,7],[-15.5,7.68,6],[-8.8,7.63,2]]
+  .map(([u,v,c])=>[...chatham.xy(u,-v),chatham.angle,c]);
 export const planting=[
   [118.46,575.8],[117.84,586.7],[117.01,597.5],[115.87,607.6],
   [132.36,576.18],[144.94,577.6],[158.7,614.7],[124,611.9],[164.71,587.48],[170.75,609.39],
