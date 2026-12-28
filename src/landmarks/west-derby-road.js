@@ -1,5 +1,5 @@
 import {road} from './pembroke-plan.js';
-import {derby,signal as C,drop,exit,split,busBays,northBays,taxiBay} from './west-derby-plan.js';
+import {derby,signal as C,drop,exit,corner,split,busBays,northBays,taxiBay} from './west-derby-plan.js';
 
 // Fine strips follow the same ground mesh as the rest of Pembroke Place.
 // Offsets are across the street, so the islands and the kerbs stay parallel
@@ -11,7 +11,11 @@ export function derbySurface(m,mat,{patch,ribbon,stripe}){
   const dash=(a,b,d,len=2.91,period=5.98,w=.11,col=white)=>{
     for(let u=a;u<b-.12;u+=period)band(u,Math.min(u+len,b),d,w,col);
   };
-  patch(derby,0,split,-5.56,5.56,.018,0xd8dbe5,mat.asphalt);
+  // Blend the resurfaced approach into the darker Low Hill carriageway.
+  patch(derby,0,corner,-5.56,5.56,.018,0xd8dbe5,mat.asphalt);
+  const tones=[0xd4d7e0,0xd0d2dc,0xccced7,0xc8cad2,0xc4c6cd,0xc0c1c9,0xbcbcc4,0xb8b9bf];
+  const station=i=>corner+(split-corner)*i/tones.length;
+  tones.forEach((t,i)=>patch(derby,station(i),station(i+1),-5.56,5.56,.018,t,mat.asphalt));
   for(const s of [-1,1]){
     patch(derby,0,split,5.5*s,9.1*s,.031,0xf2efea,mat.flags);
     for(const [a,b] of s<0?[[0,4.1],[13.8,C-2],[C+2,drop-1.77],[drop+9.22,exit-9.24],[exit+1.84,split]]:
