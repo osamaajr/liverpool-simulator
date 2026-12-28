@@ -3,6 +3,7 @@ import {padelView} from './padel-view.js';
 import {padelSound} from './padel-sound.js';
 
 const $=id=>document.getElementById(id);
+let showIntro=true;
 function write(el,value){
   if(el.textContent!==String(value))el.textContent=value;
 }
@@ -31,11 +32,23 @@ export function padel(court,avatar,camera,pos,st,buildings,keys){
   const view=padelView(court,avatar,camera,pos,st,buildings,match);
   const hud=$('padel'),board=$('padel-score'),format=$('padel-format'),meter=$('padel-power');
   const rows=[$('padel-home'),$('padel-away')],message=$('padel-call');
+  const guide=$('padel-guide'),help=$('padel-help'),resume=$('padel-continue');
   let muteUntil=-1,muted=false;
   write($('court-number'),'Padel  /  0'+court.number);
   hud.parentElement.classList.add('playing-padel');
   hud.hidden=false;
+  function showGuide(open){
+    keys.clear();
+    guide.hidden=!open;
+    if(open){
+      guide.scrollTop=0;
+      guide.focus({preventScroll:true});
+    }else showIntro=false;
+  }
+  help.onclick=()=>showGuide(true);
+  resume.onclick=()=>showGuide(false);
   function update(dt){
+    if(!guide.hidden)return;
     match.update(dt,keys);
     const state=match.state;
     view.update(dt,state);
@@ -61,14 +74,24 @@ export function padel(court,avatar,camera,pos,st,buildings,keys){
       meter.firstElementChild.style.background=charge>.86?'#ff9052':'var(--aqua)';
     }
   }
+  // Set up the court camera and player positions before freezing the first serve.
   update(0);
+  if(showIntro)showGuide(true);
   return {
-    kind:'padel',update,aim:match.aim,release:match.release,cancel:match.cancel,
+    kind:'padel',update,release:match.release,cancel:match.cancel,
+    aim(x,z){if(guide.hidden)match.aim(x,z)},
     press(code){
-      if(code==='KeyB'){muted=sound.toggle();muteUntil=match.state.time+1.5}
+      if(code==='KeyH')showGuide(guide.hidden);
+      else if(!guide.hidden){
+        // With pointer lock, even a click on Continue goes to the game canvas.
+        if(['Enter','NumpadEnter','Space','Mouse0'].includes(code))showGuide(false);
+      }
+      else if(code==='KeyB'){muted=sound.toggle();muteUntil=match.state.time+1.5}
       else match.press(code);
     },
     stop(){
+      guide.hidden=true;
+      help.onclick=resume.onclick=null;
       hud.hidden=true;
       hud.parentElement.classList.remove('playing-padel');
       sound.stop();

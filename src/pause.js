@@ -34,7 +34,7 @@ const bindings={
     ['Find a car or bike','M']
   ],
   padel:[
-    ['Join or leave','E'],['Move','W A S D'],['Sprint','Shift'],['Aim','Mouse / arrows'],
+    ['Join or leave','E'],['How to play','H'],['Move','W A S D'],['Sprint','Shift'],['Aim','Mouse / arrows'],
     ['Serve or hit','Space / click'],['Lob','Q'],['Slice or bandeja','X'],
     ['Add power','Hold shot'],['Change format before play','T'],['Toggle court sound','B']
   ],

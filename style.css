@@ -455,6 +455,48 @@ aside.playing-padel :is(#place,#action,#speed,#help,#map){display:none}
 #padel-keys span{white-space:nowrap}
 #padel-keys kbd{padding:.12em .42em;background:#203852;color:#fff;border:1px solid #66809c;vertical-align:.05em;margin-right:.18em;border-radius:.26em}
 #help[hidden]~#padel #padel-keys{display:none}
+#padel-help{
+  pointer-events:auto;display:inline;margin:0;padding:0;white-space:nowrap;font:inherit;letter-spacing:normal;
+  text-transform:none;background:none;box-shadow:none;color:var(--aqua);transform:none
+}
+#padel-help:hover,#padel-help:focus-visible{color:var(--yellow)}
+#padel-guide:not([hidden])~*{display:none}
+#padel-guide:not([hidden]){display:flex}
+#padel-guide{
+  position:fixed;inset:0;pointer-events:auto;overflow:auto;outline:none;padding:3vh 3vw;
+  --accent:var(--yellow);background:#0413289e;font-size:clamp(14px,min(1.4vw,2.08vh),19px)
+}
+.padel-panel{
+  margin:auto;flex:none;width:min(100%,44em);padding:2em 2.35em;display:grid;
+  grid-template-columns:minmax(0,1fr) 10.5em;gap:1.45em 2.6em;
+  background:linear-gradient(120deg,#153455,#0b1d34 78%);border:1px solid #89b3cc4a;
+  border-radius:12px;box-shadow:0 14px 50px #03132963
+}
+.padel-panel svg{width:100%;align-self:center}
+.padel-panel .pause-brand{font-size:.79em}
+#padel-title{font-size:3.4em;letter-spacing:-.01em;margin:.12em 0 .3em}
+.padel-lesson h3{margin:.88em 0 .2em;color:var(--aqua);font-size:1.12em}
+.padel-lesson p{margin:0;line-height:1.48;color:#dfebfb}
+#padel-guide kbd{white-space:nowrap;padding:.05em .36em;border-color:#7796b1;background:#203852;color:white}
+.padel-actions{grid-column:1/-1;display:flex;align-items:center;gap:1.55em;border-top:1px solid #ffffff30;padding-top:1.15em}
+.padel-actions span{font-size:.92em;white-space:nowrap;color:#d1e2f5}
+#padel-continue{margin:0 auto 0 0;letter-spacing:normal;text-transform:none;font-size:1.05em;gap:.65em;padding:.72em 1.2em}
+#padel-continue kbd{background:none;color:inherit;border-color:#101b2b96}
+@media(max-width:590px){
+  .padel-panel{grid-template-columns:1fr;padding:1.4em;gap:1em}
+  .padel-panel svg{display:none}
+  .padel-actions{flex-wrap:wrap;justify-content:center;gap:1em}
+  #padel-continue{width:100%}
+}
+@media(max-height:540px){
+  #padel-guide{font-size:clamp(12px,3.05vh,14px);padding:1vh 2vw}
+  .padel-panel{padding:.8em 1.4em;gap:.65em 1.5em}
+  .padel-lesson h3{margin-top:.5em}
+  .padel-lesson p{line-height:1.34}
+  #padel-title{font-size:2.5em;margin-bottom:.1em}
+  .padel-actions{padding-top:.65em}
+  #padel-continue{padding:.5em 1em}
+}
 @media(max-width:660px){
   #padel{font-size:clamp(10px,2.8vw,13px)}
   #padel-score,#padel-call{top:2vh}

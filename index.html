@@ -60,6 +60,44 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
 </main>
 <aside hidden><canvas id="map" width="340" height="340"></canvas><div id="place"></div><div id="help">WASD &nbsp; Walk　 Shift &nbsp; Run　 Space &nbsp; Jump　 Mouse &nbsp; Look　 C &nbsp; View　 M &nbsp; Map　 V &nbsp; Switch　 U &nbsp; Customize　 Esc &nbsp; Pause</div><div id="speed" hidden aria-label="Speed in miles per hour"></div><div id="action" hidden><kbd>E</kbd> <span id="verb"></span></div>
   <div id="padel" hidden>
+    <div id="padel-guide" role="dialog" aria-labelledby="padel-title" tabindex="-1" hidden>
+      <div class="padel-panel">
+        <div class="padel-lesson">
+          <div class="pause-brand">Padel doubles</div>
+          <h2 id="padel-title">How to play</h2>
+          <h3>Serve diagonally</h3>
+          <p>You’re the player with the gold ring. Use the mouse or arrow keys to aim across the net into the diagonal box. When the target turns white, press <kbd>Space</kbd> or click.</p>
+          <h3>Reach the ball</h3>
+          <p>Move with <kbd>WASD</kbd> and sprint with <kbd>Shift</kbd>. The lime ring marks the bounce. Let a serve bounce once. After that, volley or play off the glass before the second bounce.</p>
+          <h3>Choose your shot</h3>
+          <p>Hold <kbd>Space</kbd> as the ball approaches to hit it back. Hold longer for power. Use <kbd>Q</kbd> for a lob or <kbd>X</kbd> for a slice. On high balls, <kbd>Space</kbd> smashes and <kbd>X</kbd> plays a bandeja.</p>
+        </div>
+        <svg viewBox="0 0 168 326" role="img" aria-label="Your gold ring starts on the right. Serve to the highlighted box on the left across the net.">
+          <rect x="4" y="3" width="160" height="320" rx="3" fill="#186699" stroke="#71a7c9" stroke-width="2"/>
+          <path fill="#299ac0" d="M4 52h160v222H4z"/>
+          <path fill="#4acdbf" d="M4 52h80v111H4z"/>
+          <path d="M4 52h160M4 274h160M84 49v228" fill="none" stroke="#d6f5ff" stroke-width="2"/>
+          <path d="M0 166h168" stroke="#0a3252" stroke-width="6"/>
+          <path d="M0 163h168" stroke="white" stroke-width="3"/>
+          <g stroke="#09213e" stroke-width="3">
+            <circle cx="44" cy="30" r="9" fill="#ff794f"/><circle cx="124" cy="30" r="9" fill="#ff794f"/>
+            <circle cx="44" cy="212" r="9" fill="#63e7de"/><circle cx="124" cy="293" r="9" fill="#ffcc43"/>
+          </g>
+          <circle cx="124" cy="293" r="15" fill="none" stroke="#ffcc43" stroke-width="2"/>
+          <text x="100" y="298" text-anchor="end" fill="#ffda63" font-size="14">YOU</text>
+          <g fill="none" stroke="white" stroke-width="2.5">
+            <path d="M117 275 50 99" stroke-dasharray="6 5"/>
+            <path d="m48 112 2-14 11 9"/>
+            <circle cx="44" cy="81" r="10"/>
+          </g>
+          <circle cx="44" cy="81" r="3" fill="white"/>
+        </svg>
+        <div class="padel-actions">
+          <button id="padel-continue" type="button"><kbd>Enter</kbd> Continue</button>
+          <span><kbd>H</kbd> Toggle guide</span><span><kbd>E</kbd> Leave court</span>
+        </div>
+      </div>
+    </div>
     <div id="padel-score" aria-label="Padel score">
       <div><b id="court-number"></b><span>Sets</span><span>Games</span><span>Pts</span></div>
       <div id="padel-home"><b>Your team</b><span></span><span></span><span></span></div>
@@ -69,7 +107,8 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
     <div id="padel-call" role="status"><strong></strong><span></span><div id="padel-power" hidden><i></i></div></div>
     <div id="padel-keys">
       <span><kbd>WASD</kbd> Move</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Mouse</kbd> Aim</span>
-      <span><kbd>Space</kbd> Hit</span><span><kbd>Q</kbd> Lob</span><span><kbd>X</kbd> Slice</span><span><kbd>E</kbd> Leave</span>
+      <span><kbd>Space</kbd> Hit</span><span><kbd>Q</kbd> Lob</span><span><kbd>X</kbd> Slice</span>
+      <button id="padel-help" type="button" aria-controls="padel-guide"><kbd>H</kbd> How to play</button><span><kbd>E</kbd> Leave</span>
     </div>
   </div>
 </aside>

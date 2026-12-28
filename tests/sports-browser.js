@@ -71,6 +71,7 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
   }
   const matches=await page.evaluate(points=>points.map(([x,z],i)=>{
     const p=window.toolkit.player,hud=document.getElementById('padel');
+    const guide=document.getElementById('padel-guide'),call=document.getElementById('padel-call');
     const key=(code,type='keydown')=>dispatchEvent(new KeyboardEvent(type,{code}));
     function tap(code){key(code);key(code,'keyup');p.update(1/60)}
     p.go(x,z);
@@ -79,17 +80,34 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
     tap('KeyE');
     if(hud.hidden||p.state.activity!=='padel')throw Error('No match at '+[x,z]);
     const court=document.getElementById('court-number').textContent;
+    if(guide.hidden!==Boolean(i))throw Error('Expected the guide on the first visit only');
+    if(!i){
+      tap('KeyT');
+      tap('Enter');
+      if(!guide.hidden||call.firstElementChild.textContent!=='First serve')throw Error('Guide changed the serve');
+    }
     if(i)tap('KeyT');
     const quick=document.getElementById('padel-score').classList.contains('quick');
     tap('Space');
     for(let j=0;j<55;j++)p.update(1/60);
     const start=p.pos.clone();
+    tap('KeyH');
+    const frozen=[];
+    p.rig.parent.getObjectByName('Padel match').traverse(o=>frozen.push([o.position,o.position.clone()]));
+    const before=call.textContent;
+    key('KeyW');
+    for(let j=0;j<180;j++)p.update(1/60);
+    key('KeyW','keyup');
+    if(guide.hidden||!p.pos.equals(start)||before!==call.textContent||frozen.some(([pos,at])=>!pos.equals(at)))
+      throw Error('The match advanced while reading the padel guide');
+    tap('KeyH');
     key('KeyW');
     for(let j=0;j<18;j++)p.update(1/60);
     key('KeyW','keyup');
     if(p.pos.distanceTo(start)<.5)throw Error('Cannot move after serving');
+    if(i)tap('KeyH');
     tap('KeyE');
-    if(!hud.hidden||p.state.activity||p.rig.parent.getObjectByName('Padel match')||
+    if(!guide.hidden||!hud.hidden||p.state.activity||p.rig.parent.getObjectByName('Padel match')||
        p.rig.getObjectByName('Padel racket')||p.state.camYaw!==.35||p.state.camPitch!==-.14||
        Math.hypot(p.pos.x-x,p.pos.z-z)>.03)throw Error('Padel exit failed');
     return [prompt,court,quick];

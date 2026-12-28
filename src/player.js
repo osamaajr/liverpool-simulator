@@ -127,6 +127,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       current.park();
       parked=travelling?null:current;
       rideSpeed=0;
+      rig.rotation.set(0,st.yaw,0);
     }else pos.copy(approach);
     current=null;
     st.activity=null;
@@ -233,6 +234,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     if(e.code==='KeyE' && !st.flying && (e.repeat || interact()))return;
     if(current?.kind==='padel'){
+      if(e.target.matches?.('#padel button')&&['Space','Enter','NumpadEnter'].includes(e.code))return;
       if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
       if(!e.repeat)current.press(e.code);
       keys.add(e.code);
@@ -451,8 +453,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     rig.rotation.y = st.yaw;
     if(riding){
       if(moved>.001)blockedExit=false;
-      if(st.ground)rideSpeed=crossBump(rideSpeed,x0,z0,yaw0,pos.x,pos.z,st.yaw,.45,0,-.12);
-      current.ride(pos,st.yaw);
+      if(st.ground)rideSpeed=crossBump(rideSpeed,x0,z0,yaw0,pos.x,pos.z,st.yaw,.456,0,-.12);
+      const pitch=current.ride(pos,st.yaw,st.ground);
+      // Match the deck at the rider's feet, slightly behind its midpoint.
+      rig.rotation.set(pitch,st.yaw,0,'YXZ');
+      rig.position.y=current.point.y-.12*Math.sin(pitch);
     }
     pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6),st.activity??looseBall?.followThrough);
 
