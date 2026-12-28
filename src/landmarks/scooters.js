@@ -87,7 +87,16 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
     [...streetPoint(d,-6.41),-.39+.115*Math.cos(3*i)]);
   // Each parking position drives the rendered instance, soft shadow and
   // player collision. The wheel and cable geometry is uploaded only once.
-  const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,fan.length+squareScooters.length+west.length+victoria.length+engineeringScooters.length+sphinx.length+oxfordScooters.length+scooterRow.length+cycleScooters.length);
+  // Brownlow Hill side of the Computing Services lawn. Stop short of
+  // the Crown Street directory and leave the kerbside route open.
+  const rail=line([241.01,19.12],[253.81,17.93]);
+  const corner=[-.08,.03,.07,-.05,.06,-.02,.09,-.07].map((turn,i)=>[
+    ...rail.xy(2.52+i*.805,1.34+.074*Math.sin(2*i)),rail.angle-Math.PI/2+.19+turn
+  ]);
+  const streetParking=[...scooterRow,...cycleScooters,...corner];
+  const count=fan.length+squareScooters.length+west.length+victoria.length+
+    engineeringScooters.length+sphinx.length+oxfordScooters.length+streetParking.length;
+  const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,count);
   bikes.name='Campus · green scooters';
   const shadows=new T.InstancedMesh(plane,shadow,bikes.count);
   const offset=new T.Matrix4().compose(new T.Vector3(0,.032,0),tilt,new T.Vector3(1.789,.638,1));
@@ -148,7 +157,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   orient(hillFront);row(engineeringScooters);
   model.matrix.identity();row(sphinx);
   orient(crossing);model.matrix.elements[13]=flagsY;row(oxfordScooters);
-  for(const [x,z,yaw] of [...scooterRow,...cycleScooters]){
+  for(const [x,z,yaw] of streetParking){
     model.matrix.makeRotationY(yaw).setPosition(x,buildings.heightAt(x,z)+.035,z);
     scooter(slot++,model.matrix);
   }
