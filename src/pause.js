@@ -31,7 +31,7 @@ const bindings={
   walk:[
     ['Move','W A S D'],['Run','Shift'],['Jump','Space'],['Look around','Mouse / drag'],
     ['Turn camera','Q / X'],['Switch view','C'],['Sit, stand or ride','E'],
-    ['Switch character','V'],['Character studio','U'],['Campus map','M'],['Return to Quadrangle','R']
+    ['Switch character','V'],['Character studio','U'],['Campus map','M']
   ],
   ride:[
     ['Get in or out','E'],['Accelerate or pedal','W'],['Steer','A / D'],
@@ -47,7 +47,7 @@ const bindings={
   fly:[
     ['Fly or drop here','F'],['Move','W A S D'],['Look around','Mouse / drag'],
     ['Rise','Space'],['Descend','C'],['Adjust speed','Wheel'],['Boost','Shift'],
-    ['Campus map','M'],['Return to Quadrangle','R']
+    ['Campus map','M']
   ]
 };
 

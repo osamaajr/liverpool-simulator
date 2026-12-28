@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 
 // The map and studio can both be opened from the title, play or pause.
 // Only choosing a destination or starting a ride bypasses the return screen.
-export function gameMenus({player,canvas,atlas,avatar,reset,location,localDev,settings,apply,resumed}){
+export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings,apply,resumed}){
   const main=document.querySelector('main'),hud=document.querySelector('aside');
   let screen='title',origin,lockedDuringPlay=false;
   const pause=pauseMenu({settings,apply,localDev,play,openMap,customize,title:()=>show('title','play')});
@@ -81,7 +81,6 @@ export function gameMenus({player,canvas,atlas,avatar,reset,location,localDev,se
       if(e.code==='Enter'&&e.target.tagName!=='BUTTON')play();
     }else if(e.code==='Escape'){e.preventDefault();suspend()}
     else if(e.code==='KeyN')pause.toggleNight();
-    else if(e.code==='KeyR')reset();
     else if(!player.state.flying&&e.code==='KeyV')avatar.cycle();
     else if(localDev&&e.code==='KeyF')player.fly(!player.state.flying);
   });

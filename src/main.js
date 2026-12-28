@@ -246,24 +246,21 @@ async function start(){
   const shadow=new T.Mesh(new T.PlaneGeometry(1.1,.75).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
   shadow.position.y=.052;player.rig.add(shadow);
   let next=0,last=performance.now();
-  const atlas=campusMap(data,player,buildings,decor.markers,(x,z,yaw,pitch)=>{
+  function placePlayer(x,z,yaw,pitch){
     player.go(x,z);
     Object.assign(player.state,{yaw,camYaw:yaw,camPitch:pitch,camDist:4.15});
+  }
+  const atlas=campusMap(data,player,buildings,decor.markers,(x,z,yaw,pitch)=>{
+    placePlayer(x,z,yaw,pitch);
     menus.play();
   });
-  function reset(){
-    const [,x,z,yaw,pitch]=stops[0];
-    player.go(x,z);player.state.camDist=4.15;
-    player.state.yaw=player.state.camYaw=yaw;
-    player.state.camPitch=pitch;
-  }
-  reset();
+  placePlayer(...stops[0].slice(1));
   function locationName(){
     const {x,z}=player.pos;
     return inside(outline,x,z)?'The Quadrangle':streetName(x,z)||atlas.location(x,z);
   }
   const menus=gameMenus({
-    player,canvas,atlas,avatar,reset,location:locationName,localDev,settings,
+    player,canvas,atlas,avatar,location:locationName,localDev,settings,
     apply(){
       if(menus.screen==='pause'){lighting.snap(settings.night);redraw=true}
       if(quality===settings.quality)return;

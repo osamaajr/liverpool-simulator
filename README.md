@@ -67,7 +67,6 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Open character studio | U |
 | Open the campus map | M |
 | Pause, resume or go back | Esc |
-| Return to the Quadrangle | R |
 
 ## Play offline
 

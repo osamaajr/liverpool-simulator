@@ -103,9 +103,15 @@ try {
     assert.ok(Number.isFinite(py) && Math.hypot(px-ax, pz-az) < 1, JSON.stringify(state));
   }
   await checkLocation(x, z, 7);
+  const position=()=>page.evaluate(()=>toolkit.player.pos.toArray());
+  const beforeR=await position();
   await page.keyboard.press('r');
-  const [, startX, startZ] = stops.find(([label]) => label === 'The Quadrangle');
-  await checkLocation(startX, startZ);
+  assert.deepEqual(await position(),beforeR);
+  await openAtlas();
+  const [startName, startX, startZ] = stops.find(([label]) => label === 'The Quadrangle');
+  await page.fill('#search', startName);
+  await page.keyboard.press('Enter');
+  await checkLocation(startX, startZ, 7);
   await openAtlas();
   await page.fill('#search', 'calisthenics');
   await page.keyboard.press('Enter');
@@ -571,7 +577,7 @@ try {
   await checkTransport(page);
   await checkPause(page);
   assert.deepEqual(errors, []);
-  console.log('Startup, rendering, map travel, reset, Law, Chatham, beach volleyball, Vine Court, Myrtle Street, Peach Street, Chadwick, Sherrington, Guild Shop, Sphinx, 502, seating, scooters, driving and cycling passed.');
+  console.log('Startup, rendering, map travel, Law, Chatham, beach volleyball, Vine Court, Myrtle Street, Peach Street, Chadwick, Sherrington, Guild Shop, Sphinx, 502, seating, scooters, driving and cycling passed.');
 } finally {
   await browser.close();
 }

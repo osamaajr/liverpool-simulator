@@ -67,6 +67,8 @@ export async function checkPause(page){
   await key('f');
   const flight=await pose();
   assert.equal(flight.at(-1),true);
+  await key('r');
+  assert.deepEqual(await pose(),flight);
   await page.evaluate(()=>dispatchEvent(new Event('blur')));
   await paused();
   await click('pause-audio');
@@ -106,4 +108,5 @@ export async function checkPause(page){
   await click('resume');await playing();
   assert.deepEqual(await pose(),car);
   await key('r');
+  assert.deepEqual(await pose(),car);
 }
