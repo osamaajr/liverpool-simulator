@@ -52,3 +52,20 @@ Publish only images used by a guide or walkthrough, under `docs/images/`.
 Use relative paths and encode spaces as `%20`. Stage images and references
 together, then run `node --test tests/documentation.test.js`. Campus checks
 also run this test on pushes and pull requests.
+
+## Vercel releases
+
+Push feature branches for review and CI. Only main deploys automatically.
+Run `npm run build:site` to generate the static site in `dist/`. Keep the
+offline simulator, guide links and images in Git exactly as before.
+
+`tools/guide-images.json` maps paths to SHA-256 hashes of public images
+verified against Vercel Blob. The build omits matching files. Vercel serves
+local files first and rewrites missing image paths to the archive. New and
+changed images ship directly in the build until verified. For a local copy
+with all images, serve the repository root instead of the deploy directory.
+
+Do not add a hash until the Blob URL for that exact path has returned the
+same bytes as the published image. Never overwrite an archived object used
+by an earlier release. To restore an image to the site output, remove its
+manifest entry and rebuild. Never put Blob credentials in the repository.

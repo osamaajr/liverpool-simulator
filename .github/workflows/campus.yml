@@ -21,6 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
+      - run: npm run build:site
       - run: python3 -m compileall -q tools
       - run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
       - run: npx --no-install playwright install --with-deps chromium --only-shell
