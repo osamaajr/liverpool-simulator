@@ -1,4 +1,5 @@
 import {buildCar,nearbyCars} from './car-cabin.js';
+import {bayFinish,buildPerformanceCar} from './performance-cars.js';
 import {clearGlass} from './landmarks/glazing.js';
 import {grade,station as carStation} from './landmarks/chatham-grade.js';
 import {chathamCars} from './landmarks/chatham-lane-plan.js';
@@ -113,10 +114,18 @@ export function parking(T,data,buildings){
   const variants=[0x34496a,0xd8d6cf,0x262933,0x949ca2,0x891f28,0x414c52,0xf4f3ec,0x1b242c,0x426079].map((c,i)=>({
     colour:c,type:i%3,geometry:vehicle(T,paint,c,i%3),detail:buildCar(paint,c,i%3,i),matrices:[]
   }));
-  const pool=motorPool(T,root,buildings,paint);
+  const pool=motorPool(T,root,buildings,paint),premium=new Map();
   function store(i,body){
-    const variant=variants[i];
-    variant.matrices.push(pool.car(draw.matrix.clone(),body,variant.detail,i%3));
+    const frame=draw.matrix.clone(),e=frame.elements;
+    const finish=bayFinish(e[12],e[14],i%3===0);
+    let variant=variants[i];
+    if(finish&&inside([data.edge],e[12],e[14])){
+      const {model,colour}=finish;
+      if(!premium.has(colour))premium.set(colour,buildPerformanceCar(paint,model,colour));
+      variant=premium.get(colour);
+      body.top=e[13]+model.height;
+    }
+    variant.matrices.push(pool.car(frame,body,variant.detail,i%3));
   }
   // Landmark builders supply the surveyed bay and the original paint.
   // Keep common cars instanced and retain the cab and decals of special models.
@@ -316,6 +325,9 @@ export function parking(T,data,buildings){
     store(i,obstacle(0,0,i%3===0?3.9:4.43,1.82,base+1.56,base));
   });
   finish('Parking bay markings');
+  // Only extend the draw list after bay allocation. Adding finishes must
+  // never change the random model indices or the size of an existing bay.
+  variants.push(...premium.values());
   // Batch all paint variants together for the contact pass. The
   // active vehicle carries its own copy, so nothing stays in the old bay.
   const {geometry:plane,material:shade}=vehicleShadow(T);

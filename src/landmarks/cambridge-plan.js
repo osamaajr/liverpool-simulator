@@ -90,7 +90,8 @@ const car=([u,d],i,a=0)=>[...frame.xy(u,d),frame.angle+a+(i%4===1||i%7===3?Math.
 export const parkCars=parkBays.flatMap((b,i)=>[1,6,12,15,18,23,25].includes(i)?[]:[car(b,i)]);
 export const cambridgeCars=[...parkCars,
   ...parallel.map((p,i)=>car(p,i+2,Math.PI/2)),
-  ...squareBays.flatMap((p,i)=>[2,4,11,16,20,21,24].includes(i)?[]:[car(p,i,Math.PI/2-.044)]),
+  // Leave the two bays occupied by street furniture clear.
+  ...squareBays.flatMap((p,i)=>[2,4,11,16,17,18,24].includes(i)?[]:[car(p,i,Math.PI/2-.044)]),
   ...streetParking.flatMap((b,i)=>
   [1,4,8,11,17,20,21,23].includes(i)?[]:[car(b,i+3,b[1]<0?0:.09)]),
   ...[6.37,10.65,18.04].map((x,i)=>car([x,-49.23],i+2,Math.PI/2))];

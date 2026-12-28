@@ -133,7 +133,10 @@ export function driving(buildings,edge,heightAt,pos,st){
     // Use the actual cab at its site, including any move since the last ride.
     if(kind!=='car'&&kind!=='bike'){
       const fleet=buildings.rides.filter(v=>!v.active&&v.name===kind);
-      for(const run of [4,1,0])for(const target of fleet){
+      // A car picked from the map should have room to accelerate. Work
+      // vehicles still start in their yards, even when space is tight.
+      const runs=fleet[0]?.acceleration?[24,12,7,4,1,0]:[4,1,0];
+      for(const run of runs)for(const target of fleet){
         const spawn=start(target,run);
         if(spawn)return {target,spawn};
       }
@@ -223,7 +226,8 @@ export function driving(buildings,edge,heightAt,pos,st){
       if(backing&&foot.amount===1)demand=-1.16+.42*foot.lift;
       if(forward&&!st.braking&&!foot.amount)demand=fast?10.4:6.9;
     }
-    st.speed=toward(st.speed,demand,(st.braking?(car?13:7.4):demand?(car?Math.min(5.4,(vehicle.speed??15.6)*.5):3.8):car?2.1:1.55)*dt);
+    const acceleration=car?(vehicle.acceleration??Math.min(5.4,(vehicle.speed??15.6)*.5)):3.8;
+    st.speed=toward(st.speed,demand,(st.braking?(car?13:7.4):demand?acceleration:car?2.1:1.55)*dt);
     st.steer=damp(st.steer,turn,turn?7:10,dt);
     const distance=st.speed*dt;
     // Tracks counter-rotate to turn on the spot. Long vehicles describe

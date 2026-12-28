@@ -28,7 +28,8 @@ export async function checkTransport(page){
     },point);
     assert.deepEqual(result,{prompt,activity:kind});
   }
-  const fleet=['van','panel van','bus','lorry','taxi','excavator','dumper','loader','roller'];
+  const cars=['sports coupé','roadster','luxury saloon','luxury SUV'];
+  const fleet=[...cars,'van','panel van','bus','lorry','taxi','excavator','dumper','loader','roller'];
   for(const name of ['car','bike',...fleet]){
     const special=fleet.includes(name),kind=special?'car':name;
     await page.keyboard.press('m');
@@ -68,7 +69,7 @@ export async function checkTransport(page){
     assert.equal(result.activity,kind,info);
     if(special)assert.ok(result.moved>.9,info);
     else assert.ok(result.moved>3.8&&result.turn<-.01,info);
-    assert.equal(result.rider,!special||name==='taxi',info);
+    assert.equal(result.rider,!special||name==='taxi'||cars.includes(name),info);
     assert.equal(result.braked,0,info);
     assert.ok(result.reverse<0,info);
     assert.ok(!result.off&&result.exit>.5,info);

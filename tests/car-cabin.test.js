@@ -4,9 +4,48 @@ import * as T from 'three';
 import {createAvatar} from '../src/avatar.js';
 import {buildCar,rollingCabin,nearbyCars} from '../src/car-cabin.js';
 import {grip} from '../src/driver.js';
+import {models,buildPerformanceCar,bayFinish} from '../src/performance-cars.js';
 
 const paint=new T.MeshLambertMaterial({vertexColors:true});
 const cars=[0,1,2].map(i=>buildCar(paint,0x365379,i,i));
+const premium=models.map(model=>buildPerformanceCar(paint,model,model.colours[0]));
+
+test('Special finishes keep the bay length and only replace a minority of regular cars',()=>{
+  const found=new Set();
+  let count=0;
+  for(let i=0;i<400;i++)for(const compact of [true,false]){
+    const x=i*2.46,z=32.12;
+    const choice=bayFinish(x,z,compact);
+    assert.deepEqual(choice,bayFinish(x,z,compact));
+    if(!choice)continue;
+    assert.equal(choice.model.length,compact?1.94:2.21);
+    assert.ok(choice.model.colours.includes(choice.colour));
+    found.add(choice.colour);
+    count++;
+  }
+  assert.equal(found.size,8);
+  assert.ok(count>40&&count<160);
+});
+
+test('Each premium car fits its bay at both distances, with four tyre contact points',()=>{
+  for(const {detail,geometry} of premium){
+    const {length,height,radius,axle,name,open}=detail.layout;
+    assert.equal(detail.glass.attributes.position.count,open?4:24);
+    for(const g of [geometry,detail.parked]){
+      const {position}=g.attributes,contacts=new Set();
+      for(let i=0;i<position.count;i++){
+        const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+        assert.ok(y>=-.001&&y<=height+.006&&Math.abs(x)<=length+.055,name);
+        assert.ok(Math.abs(z)<1.06,name);
+        if(y<.012){
+          assert.ok(Math.abs(Math.abs(x)-axle)<radius*.28&&Math.abs(z)>.68,name);
+          contacts.add([Math.sign(x),Math.sign(z)].join());
+        }
+      }
+      assert.equal(contacts.size,4,name);
+    }
+  }
+});
 
 test('Clear windscreens and different rear tints share the parked body transform',()=>{
   const privacy=new Set();
@@ -33,7 +72,7 @@ test('Drivers clear the roof and underbody and keep both hands on the turning wh
     const {rig,pose}=createAvatar(spec);
     rig.rotation.y=-Math.PI/2;
     const group=new T.Group(),car=rollingCabin(group,paint);
-    for(const detail of cars){
+    for(const detail of [...cars,...premium.map(v=>v.detail)]){
       car.load(detail);
       const wheel=group.children.find(c=>c.geometry===detail.wheel);
       rig.position.z=detail.layout.driver;
@@ -44,7 +83,8 @@ test('Drivers clear the roof and underbody and keep both hands on the turning wh
         rig.updateMatrixWorld(true);
         group.updateMatrixWorld(true);
         const body=new T.Box3().setFromObject(rig,true);
-        assert.ok(body.max.y<detail.layout.top-.01&&body.min.y>.25);
+        assert.ok(body.max.y<detail.layout.top-.01&&body.min.y>.25,
+          JSON.stringify([detail.layout.name,body.min.y,body.max.y,detail.layout.top]));
         for(const s of [-1,1]){
           const arm=rig.getObjectByName(s>0?'rightForearm':'leftForearm');
           const hand=new T.Vector3(0,-.333,0).applyMatrix4(arm.matrixWorld);

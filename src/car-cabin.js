@@ -75,8 +75,10 @@ function seats(m,layout,fabric){
     back(.003,hip,z,.526,true);
     box(.04,hip+.006,z*.377,.068,.055,.042,0xbd3934);
   }
-  box(rearSeat+.117,hip-.135,0,.52,.174,1.423,leather);
-  for(const j of [-1,0,1])back(rearSeat,hip-.035,j*.476,.466,false);
+  if(rearSeat!=null){
+    box(rearSeat+.117,hip-.135,0,.52,.174,1.423,leather);
+    for(const j of [-1,0,1])back(rearSeat,hip-.035,j*.476,.466,false);
+  }
   // Centre tunnel, parking brake, gear selector and stitched arm rest.
   box(.249,hip-.052,0,.997,.24,.212,trim);
   box(.029,hip+.091,0,.345,.112,.204,leather);
@@ -86,7 +88,7 @@ function seats(m,layout,fabric){
   box(.364,hip+.195,0,.081,.056,.056,trim);
 }
 
-function dashboard(m,{belt,cowl,top,driver,wheelY}){
+function dashboard(m,{belt,cowl,top,front,driver,wheelY}){
   const {profile,box,rod,solid}=m;
   profile([[.776,belt-.34],[1.1,belt-.34],[cowl,belt],[.958,belt+.047],[.72,belt-.021]],-.764,1.528,trim);
   box(.727,belt-.073,0,.056,.038,1.453,0x82878a);
@@ -107,9 +109,9 @@ function dashboard(m,{belt,cowl,top,driver,wheelY}){
     rod(.65,belt+.043,z,.65,belt+.068,z-.023,.004,0xf36343);
   }
   rod(.728,belt-.057,driver,.484,wheelY,driver,.043,rubber);
-  rod(.591,top-.027,0,.638,top-.088,0,.014,trim);
-  box(.64,top-.102,0,.052,.082,.259,rubber);
-  box(.612,top-.102,0,.009,.062,.232,0x758899);
+  rod(front+.025,top-.011,0,front+.098,top-.088,0,.014,trim);
+  box(front+.1,top-.102,0,.052,.082,.259,rubber);
+  box(front+.072,top-.102,0,.009,.062,.232,0x758899);
 }
 
 function wheelGeometry(paint){
@@ -126,7 +128,7 @@ function wheelGeometry(paint){
 }
 
 export function buildCar(paint,colour,type,style){
-  const m=exterior(T,null,{paint}),{box,solid,profile,root,finish}=m;
+  const m=exterior(T,null,{paint}),{box,solid,profile}=m;
   const L=type===0?1.94:2.21,axle=L-.62,h=[1.48,1.41,1.66][type],top=h-.065;
   const belt=type===2?.938:.866,cowl=1.28,front=.54;
   const tail=-L+(type===1?.47:.19),rear=type===1?-1.09:-L+.42;
@@ -179,14 +181,23 @@ export function buildCar(paint,colour,type,style){
     for(const x of [-.306,.923])box(x,.552,s*.88,.012,belt-.292,.008,0x414145);
     box(s*(L+.032),.484,0,.034,.128,.496,s>0?0xf0f0e9:0xf4b633);
   }
+  return finishCabin(m,paint,layout,fabric,glazing(layout,spec));
+}
+
+// All passenger cars use the same seat, dashboard and steering rig.
+export function finishCabin(m,paint,layout,fabric,glass,spokes){
+  const {root,finish}=m,{driver}=layout;
   seats(m,layout,fabric);
   dashboard(m,layout);
   finish('Cabin and body');
   const shell=root.children[0].geometry,wheel=wheelGeometry(paint);
   const parkedWheel=wheel.clone().rotateZ(-tilt).translate(layout.wheelX,layout.wheelY,driver);
-  const parked=mergeGeometries([shell,parkedWheel]);
-  parkedWheel.dispose();
-  return {shell,wheel,parked,layout,glass:glazing(layout,spec)};
+  const fixed=[parkedWheel];
+  if(spokes)for(const s of [-1,1])for(const t of [-1,1])
+    fixed.push(spokes.clone().translate(t*layout.axle,layout.radius,s*.929));
+  const parked=mergeGeometries([shell,...fixed]);
+  for(const part of fixed)part.dispose();
+  return {shell,wheel,parked,layout,glass,spokes};
 }
 
 // The occupied car shares the parked model except for a moving wheel.
