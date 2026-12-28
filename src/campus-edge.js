@@ -53,8 +53,9 @@ const hospital=[
   [366.5,-134],[375.4,-119.8],[379.9,-108.6],[386.42,-100.3]
 ];
 const villageEdge=[
-  // Wrap around the north side of the Novotel on the Mount Vernon kerb.
-  ...hotelBend,southKerb[1],[454.2,-87.41],
+  // Leave a passage around the end of the guardrail at the Grove Street
+  // crossing before rejoining the Novotel kerb.
+  [hotelBend[0][0],-95.3],...hotelBend.slice(1),southKerb[1],[454.2,-87.41],
   // Follow the hoarding past The Spine and across the path east of Kaplan.
   ...offsetLine(siteFront,.64),
   // Follow the paving edge down to Elm Grove. The diagnostic centre,

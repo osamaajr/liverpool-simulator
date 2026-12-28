@@ -339,3 +339,12 @@ test('The visible mesh follows the closed collision line and fades on both sides
   assert.equal(update({x:3,z:2}),2);
   assert.equal(mesh.material.depthWrite,false);
 });
+
+test('Grove Street north crossing clears the boundary around the Novotel guardrail',()=>{
+  const [x,z]=[384.67,-95.1];
+  for(let i=0;i<=40;i++){
+    const t=i/40,X=x+(391-x)*t,Z=z+(-90.3-z)*t;
+    assert.ok(playable(X,Z)&&edgeDistance(edge,X,Z)>.65,`blocked at ${X}, ${Z}`);
+  }
+  assert.ok(!playable(388,-98),'Mount Vernon traffic lane stays outside campus');
+});
