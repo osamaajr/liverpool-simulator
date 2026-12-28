@@ -210,8 +210,9 @@ export function streetName(x,z){
   if(myrtle)return myrtle;
   if(z>=217.29&&z<366&&x>300&&x<397){
     const offset=x-groveFront.xy((322.5-z)/Math.sin(groveFront.angle),0)[0];
-    if(offset>-.4&&offset<16.1)return 'Grove Street';
-    if(offset>=16.1&&z<266)return 'Kids in Bloom';
+    // The east pavement widens at the join with the nursery drive.
+    if(offset>-.4&&offset<17.2)return 'Grove Street';
+    if(offset>=17.2&&z<266)return 'Kids in Bloom';
     if(offset<0&&z>321&&z<365)return 'Donnan Laboratories';
   }
   if(x>342&&x<374&&z>=47.1&&z<217.29){

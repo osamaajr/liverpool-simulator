@@ -182,7 +182,7 @@ Press **M** and search **Robert Robinson · Grove Street**. From the opposite pa
 
 Press **M** and search **Grove Street · Laboratories** to face the [brick laboratory wing](docs/images/Grove%20Street%20Laboratories.jpg). Follow the railings south towards the tall blank gable. The canopy turns into the [service yard](docs/images/Donnan%20Service%20Yard.jpg). Search **Donnan Laboratories · Service yard** to start beside the barrier.
 
-Search **Kids in Bloom** for the [nursery frontage](docs/images/Kids%20in%20Bloom.jpg). Walk south along Grove Street towards Oxford Street. The [boundary lights up beside the pavement](docs/images/Grove%20Street%20Edge.jpg) where the nursery fence ends. The [field and trees beyond it](docs/images/Grove%20Street%20Boundary.jpg) appear in grey. You can still fly over the field for a [view of all three wings](docs/images/Donnan%20Laboratories.jpg).
+Opposite the laboratories, the [Kids in Bloom nursery](docs/images/Kids%20in%20Bloom.jpg) and its driveway are grey scenery. Walk south towards Oxford Street. The [boundary follows the east pavement](docs/images/Grove%20Street%20Edge.jpg) past the fence. The [field and trees beyond it](docs/images/Grove%20Street%20Boundary.jpg) appear in grey. You can still fly over the field for a [view of all three wings](docs/images/Donnan%20Laboratories.jpg).
 
 ## From Low Hill to Crown Place
 

@@ -130,20 +130,23 @@ test('Elm Grove and Smithdown Lane separate the practice from the grey car park 
   assert.equal(streetName(x,z),'Elm Grove');
 });
 
-test('Grove Street keeps both pavements, the nursery and the halls inside the boundary',()=>{
+test('Grove Street keeps both pavements and the halls open but closes the nursery drive',()=>{
   const byId=new Map(buildings.map(b=>[b.id,b]));
-  for(const id of [nurseryId,'w42729158','w193386910','w193386912','w917391339']){
+  for(const id of ['w42729158','w193386910','w193386912','w917391339']){
     const b=byId.get(id);
     assert.ok(b&&!b.backdrop,id);
   }
-  // Retain the house in the clearing and the residential blocks as city scenery.
-  for(const id of ['w780521543','w271738759','w271738773','w271735828','w271735837','w271735834']){
+  // Retain the nursery, house in the clearing and residential blocks as city scenery.
+  for(const id of [nurseryId,'w780521543','w271738759','w271738773','w271735828','w271735837','w271735834']){
     const b=byId.get(id);
     assert.ok(b?.backdrop&&b.rings[0].length>=6,id);
   }
-  for(const p of [...nurseryFence,...driveHead,[341.7,204.7],[343.27,470.91],[356.39,471.69]])
+  assert.ok(![...stops,...more].some(([name])=>name==='Kids in Bloom'));
+  for(const p of [...nurseryFence,...driveHead,[362,199.95],[367.9,200.3],[372.8,201.7]])
+    assert.ok(!playable(...p),String(p));
+  for(const p of [[360.7,193.9],[360.3,199.85],[359.8,206.5],[341.7,204.7],[343.27,470.91],[356.39,471.69]])
     assert.ok(playable(...p),String(p));
-  for(let u=-21;u<=56;u++){
+  for(let u=-21;u<=105;u++){
     for(const d of [1.36,8,15.87])assert.ok(playable(...labs.xy(u,d)),String([u,d]));
     for(const d of [17.15,38,61])assert.ok(!playable(...labs.xy(u,d)),String([u,d]));
   }

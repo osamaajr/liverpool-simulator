@@ -10,7 +10,7 @@ import {hillFront,newtonCentre} from './landmarks/brownlow-plan.js';
 import {point as newton,northEnd,southEnd} from './landmarks/newton-plan.js';
 import {road as pembroke} from './landmarks/pembroke-plan.js';
 import {smith} from './landmarks/smithdown-plan.js';
-import {front as labs,nurseryDrive} from './landmarks/donnan-plan.js';
+import {front as labs} from './landmarks/donnan-plan.js';
 import {lennon} from './landmarks/lennon-plan.js';
 import {frame as mulberry} from './landmarks/cambridge-plan.js';
 
@@ -71,10 +71,11 @@ const villageEdge=[
   smith.xy(147,6.87),smith.xy(132.1,6.87),[422.9,179.1]
 ];
 const groveEdge=[
-  // Return past the railway walk and follow the outside of the nursery
-  // access, turning head and timber fence back to Grove Street.
+  // Keep the railway walk, then turn across the nursery drive at the
+  // back of the east pavement. Follow the taper up to the timber fence.
   [410.78,178.2],[408.75,203.74],[382.5,201.75],
-  nurseryDrive.xy(nurseryDrive.len+3.5,-4.45),[388.3,269.98],
+  [368.4,197.18],[361.83,196.8],[360.1,217.29],
+  labs.xy(105,16.04),labs.xy(58,16.04),
   // The wooded bank starts at the back of the 2.69 m east pavement.
   // Use the same survey axes as the Donnan and Oxford Street kerbs.
   labs.xy(57.32,16.34),labs.xy(-21,16.34),lennon.xy(63.42,-45),

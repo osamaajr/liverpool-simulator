@@ -296,6 +296,8 @@ The [Chemistry courtyard aerial](https://www.google.com/maps/@?api=1&map_action=
 
 ### Robert Robinson Laboratories on Grove Street
 
+The playable boundary returns from the railway path to the east pavement of Grove Street. It crosses the Kids in Bloom driveway and follows the nursery fence towards Oxford Street. The nursery and its grounds appear in grey. Both pavements and the parallel parking bays stay open.
+
 The [street corner](https://www.google.com/maps/@?api=1&map_action=pano&pano=QkprrvkBH6fuEPr-5naK3Q&heading=230&pitch=15&fov=95) shows a square brick return, steps to a side door and a lower pair of doors under a canopy. The [north projection](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.4047934,-2.9617341&heading=300&pitch=17&fov=103) and [southern approach](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=53.4045252,-2.9617655&heading=288&pitch=15&fov=100) show the four-window ends flanking the nine-window recess. The window openings, stair treads, railings and map outline use the same local axes as the Donnan joint.
 
 The [aerial view](https://www.google.com/maps/@53.404746,-2.962260,100m/data=!3m1!1e3) guided the parallel roof units, forked ducts and separate runs of extract equipment on the two garden wings. The [Environment Agency surface model](https://www.data.gov.uk/dataset/cf3f1137-c12b-44a1-a835-e80fe4a60b92/lidar-composite-digital-surface-model-dsm-1m) and [terrain model](https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc) informed the roof levels. The model approximates the hidden garden façades, smaller pipes, service fittings and stair dimensions. The lightwell has a shaded base behind the railings. There is no playable basement or interior.
