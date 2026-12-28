@@ -19,6 +19,49 @@ export function tropicalCampus(T,mat,buildings,heightAt){
   return m.root;
 }
 
+// Great Newton rises by over a metre along this return. Keep the
+// structural grid level and step the sill and kick plates with the flags.
+function laboratoryReturn(m,g,roof,base,heightAt){
+  const {box,glass}=m,w=g.len,x=w/2,n=Math.round(w/1.49),bay=w/n;
+  const sill=4.87,h=roof-sill;
+  box(x,roof/2-.56,-.18,w,roof+1.1,.39,0x4b606b);
+  for(let j=0;j<4;j++){
+    const H=h/4,y=sill+H*j;
+    box(x,y+H-.68,.045,w,1.36,.055,0xabc0c8);
+    glass(x,y+(H-1.36)/2,.063,w,H-1.36,j%2?0xa5c4d4:0xacc9d4);
+    box(x,y+H-1.36,.098,w,.068,.087,ink);
+    box(x,y+H-.11,.094,w,.12,.103,0x647781);
+  }
+  for(let i=0;i<=n;i++){
+    const u=i*bay;
+    box(u,sill+h/2,.111,.057,h,.109,0x4e5a60);
+    if(!(i%2)){
+      box(u,sill+h/2,.346,.043,h,.089,silver);
+      for(let j=0;j<5;j++)box(u,sill+h*j/4,.239,.067,.099,.356,ink);
+    }
+    if(i===n)break;
+    const X=u+bay/2,foot=heightAt(...g.xy(X,.15))-base;
+    const low=foot+.47,mid=(low+3.47)/2;
+    box(X,foot-.22,.079,bay,1.38,.176,0x313a3f);
+    box(X,low,.166,bay,.088,.17,0x869399);
+    glass(X,mid,.119,bay,3.47-low,[0xa6c4c6,0xb7cdcc,0xadc1c1,0x99b6b9][Math.floor(i/3)%4]);
+    glass(X,4.17,.12,bay,1.4,0x84aabd);
+    box(u,(foot+sill)/2,.18,.074,sill-foot+.28,.192,0x37454d);
+    if(i>=n-4){
+      box(X,mid,.149,bay-.12,3.47-low,.038,0x2f3b40);
+      for(let j=1;j<19;j++)box(X,low+(3.47-low)*j/19,.183,bay-.13,.033,.053,0x778487);
+    }
+  }
+  box(x,3.47,.172,w,.092,.142,ink);
+  box(x,sill-.077,.162,w,.174,.26,ink);
+  // Silver leading edge and dark underside of each projecting brise soleil.
+  for(let i=0;i<=14;i++){
+    const y=sill+h*i/14;
+    box(x,y,.31,w,.064,.405,0x394951);
+    box(x,y+.033,.506,w,.092,.064,0x9dabad);
+  }
+}
+
 function infectiousDiseases(m,{art},record,heightAt){
   const {matrix,slab,box,post,glass,face,obstacle,finish}=m;
   const r=record.rings[0],axis=line(r[1],r[0]),f=line(axis.xy(-lobby,0),r[0]);
@@ -111,11 +154,20 @@ function infectiousDiseases(m,{art},record,heightAt){
   const corner=east.len-lobby;
   screens(0,corner,4.87,14);screens(corner,east.len,9.54,10);
   glazing(0,corner,4.87);glazing(corner,east.len-recess,9.52);
-  place(line(r[0],r[7]));
-  const len=line(r[0],r[7]).len;
-  screens(0,len,4.87,14);glazing(0,len,4.87);
-  place(line(r[7],r[6]));
-  screens(0,line(r[7],r[6]).len,4.87,14);
+  const west=line(r[0],r[7]),rear=line(r[7],r[6]);
+  place(west);
+  laboratoryReturn(m,west,roof,base,heightAt);
+  place(rear);
+  screens(0,rear.len,4.87,14);
+  // Recessed service court on the south side of the laboratory.
+  box(8.72,4.51,1.04,14.74,.206,2.13,0x788487);
+  box(8.72,4.42,2.08,14.74,.217,.112,silver);
+  for(const X of [1.64,6.35,11.06,15.77]){
+    box(X,2.38,1.91,.127,4.19,.127,0x485056);
+    if(X>15)continue;
+    box(X+2.35,2.12,.058,4.17,4.21,.147,ink);
+    for(let i=0;i<22;i++)box(X+2.35,.62+.16*i,.148,3.91,.139,.043,0x7b8588);
+  }
   place(f);
   laboratoryRoof(m,roof);
   finish('Centre for Tropical and Infectious Diseases · reception and louvres');

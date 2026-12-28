@@ -180,6 +180,19 @@ export function ansonShops(T,m,{art,brick},buildings,heightAt){
           box(k+(k?-.227:.227),4.526+.463*j,.14,j%2?.351:.572,.369,.19,0x505552);
         for(let j=0;j<n;j++){
           const x=(j+.5)*w/n;
+          // The shop only wraps the corner. Leave a service elevation
+          // along the back of the plot, facing the school.
+          if(a===2&&j<n-4){
+            box(x,1.633,.243,w/n,4.64,.087,j<3?0x894938:0xc0bdb5,j<3?brick:undefined);
+            box(x,.202,.315,w/n,.67,.111,frame);
+            if(j===1||j===4){
+              box(x,1.38,.334,1.61,2.87,.126,frame);
+              for(let k=0;k<16;k++)box(x,1.82+k*.046,.407,1.29,.021,.047,0x828680);
+              box(x+.55,1.21,.416,.051,.364,.047,stone);
+            }
+            if(j===2||j===n-5)box(x+w/n/2,5.921,.386,.112,12.51,.117,frame);
+            continue;
+          }
           box(x,1.958,.247,w/n-.334,2.41,.088,0x434649);
           glass(x,1.952,.302,w/n-.426,2.266);
           if(j<3)for(let k=0;k<4;k++)box(x-.89+k*.521,1.372,.319,.439,.451,.014,[0xb25545,0x497ea7,0xd5ba5b,0xe1d7c7][k]);
@@ -188,7 +201,8 @@ export function ansonShops(T,m,{art,brick},buildings,heightAt){
         box(x,1.398,.339,1.74,3.079,.188,0xacaeaa);
         glass(x,1.48,.441,1.584,2.721);
         box(x,1.454,.466,.066,2.84,.027,frame);
-        box(w/2,3.874,.285,w+.06,.971,.453,0x222428);
+        const fascia=a===2?4*w/n:w;
+        box(w-fascia/2,3.874,.285,fascia+.06,.971,.453,0x222428);
         face(a===1?w/2:w-3.08,3.88,.526,4.72,.686,art.text('R local express'),0xec6048);
         if(a===1){
           box(2.47,1.46,.321,.947,2.853,.139,0xb1afab);

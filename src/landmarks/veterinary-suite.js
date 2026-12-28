@@ -7,11 +7,13 @@ const eaves=7.65,ridge=10.05,plant=34.3;
 
 function frontage({m,mat}){
   const {box,glass,face}=m,w=vetFront.len;
-  m.profile([[0,-.54],[w,-.54],[w,eaves],[w-.57,eaves],[w/2,ridge],[.57,eaves],[0,eaves]],-.23,.29,render);
+  m.profile([[0,-.54],[w,-.54],[w,eaves],[w-.57,eaves],[w/2,ridge],[.57,eaves],[0,eaves]],-.46,.52,render);
   const x=6.18,y=5.93;
   box(x,y,.092,4.29,2.113,.078,graphite);
-  for(let i=-1;i<=1;i++)for(const k of [-1,1])
-    glass(x+i*1.381,y+.495*k,.142,1.319,.917,k===1?0xb1ccd8:0x98b0c2);
+  for(let i=-1;i<=1;i++)for(const k of [-1,1]){
+    box(x+i*1.381,y+.495*k,.14,1.319,.917,.016,k===1?0x97b3c3:0x7693a3);
+    glass(x+i*1.381,y+.495*k,.157,1.319,.917,0xc7e3ee);
+  }
   box(x,4.847,.158,4.396,.086,.31,steel);
   box(12.34,y,.138,5.495,2.05,.16,0xf5f5ef);
   face(12.34,y,.227,5.45,1.81,mat.art.university);
@@ -41,6 +43,8 @@ function lobby({m,mat,solid}){
   for(const k of [-1,1]){
     box(k*1.849,2.101,.031,.413,3.062,.102,0x374149);
     for(const [u,w] of [[.422,.787],[1.241,.705]]){
+      box(k*u,1.808,.034,w,2.29,.051,0x52616a);
+      box(k*u,3.339,.034,w,.525,.051,0x718289);
       glass(k*u,1.808,.074,w,2.29,0x95a8ae);
       glass(k*u,3.339,.074,w,.525,0x8da2ac);
       for(const h of [1.54,1.971])for(let i=-3;i<=3;i++)
@@ -117,27 +121,25 @@ function approach(ctx){
     }
   });
   for(const x of [r.left,r.right])rails(x,r.start,r.end,landing,foot,6);
-  rails(3.873,r.start,.109,landing,landing,2);
   planter(ctx);
 }
 
-function planter({m,mat,solid}){
-  const {box,rod,post,face}=m;
+function planter({T,m,mat,solid}){
+  const {box,post,face}=m;
   box(3.683,-.06,2.013,2.774,1.091,3.81,red,mat.brick);
   box(3.683,.498,2.013,2.83,.082,3.859,0xc08e71);
   box(3.683,.544,2.013,2.489,.025,3.49,0x513e32);
   solid(3.683,2.013,2.76,3.81,.55);
-  for(let i=0;i<36;i++){
-    const a=i*2.4,r=.29+.57*(i%8)/7,h=1.98-r;
-    const x=3.395+Math.cos(a)*r,z=1.544+Math.sin(a)*r;
-    const green=[0x527337,0x385b30,0x85934c][i%3];
-    rod(3.395,.56,1.544,x,h,z,.053,green);
-    rod(x,h,z,x+.24*Math.cos(a),h+.159-r*.43,z+.24*Math.sin(a),.027,green);
-  }
+  for(let i=0;i<36;i++)m.local(3.395,1.544,i*2.4,()=>{
+    const r=.29+.57*(i%8)/7,h=1.98-r;
+    m.profile([[0,.56],[r*.44,h-.11],[r,h],[r+.27,h+.21-r*.56],
+      [r,h+.101],[r*.4,h+.009],[-.045,.56]],-.021,.047,[0x527337,0x385b30,0x85934c][i%3]);
+  });
+  const cluster=new T.IcosahedronGeometry(1,0);
   for(let i=0;i<32;i++){
     const x=2.61+2.14*(i%16)/15,z=3.422+.14*Math.sin(i*4)-.37*Math.floor(i/16);
-    post(x,.646,z,.135,.218,i%2?0x4c672b:0x61843c);
-    post(x,.771+.058*Math.sin(i),z,.068,.056,i%3?0xca6886:0xf4d6c9);
+    m.solid(cluster,x,.646,z,.219,.13,.232,i%2?0x4c672b:0x61843c);
+    m.solid(cluster,x,.79+.058*Math.sin(i),z,.068,.059,.071,i%3?0xca6886:0xf4d6c9);
   }
   for(const x of [3.05,4.31])post(x,.913,4.014,.037,2.633,steel);
   box(3.68,1.623,4.028,1.246,1.55,.084,steel);
@@ -193,7 +195,8 @@ function streetWall({m,mat},length){
   function light(x,w,h){
     const y=6.404-h/2;
     box(x,y,.036,w+.117,h+.12,.088,graphite);
-    glass(x,y,.087,w-.022,h-.024,0xb2c3ca);
+    box(x,y,.089,w-.022,h-.024,.016,0x8299a2);
+    glass(x,y,.104,w-.022,h-.024,0xb2c3ca);
     for(const k of [-1,1]){
       box(x+k*(w/2+.093),y,.058,.092,h+.09,.15,buff,mat.brick);
       box(x,y+k*(h/2+.092),.071,w+.29,.118,.236,stone);
@@ -266,7 +269,7 @@ function plantRoom({m,mat,solid},w){
 function roof({m}){
   const {box,piece,post}=m;
   const middle=7.97,slope=.317,angle=Math.atan(slope),scale=Math.hypot(1,slope);
-  m.profile([[.398,eaves-.015],[middle,ridge],[15.542,eaves-.015]],-plant,plant,stone);
+  m.profile([[.398,eaves-.015],[middle,ridge],[15.542,eaves-.015]],-plant,plant-.391,stone);
   for(const k of [-1,1]){
     const panel=(u,d,w,h,l,y,col)=>piece(middle+k*u,ridge-slope*u+y,d,w*scale,h,l,col,-k*angle);
     panel(3.805,-plant/2,7.61,.112,plant,.036,0xe5e1d5);
