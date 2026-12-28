@@ -4,15 +4,17 @@ import {rng,hash} from './geom.js';
 
 export const rate=24000;
 const tau=2*Math.PI;
+const steps={stone:.21,asphalt:.23,grass:.275,gravel:.264,sand:.29,step:.19,rubber:.174,mulch:.255};
 const lengths={
-  stone:.225,grass:.29,gravel:.27,sand:.28,step:.24,cloth:.36,seat:.43,
+  ...steps,
+  cloth:.36,seat:.43,
   door:.42,starter:.65,stand:.32,unlock:.28,brake:.41,bump:.24,impact:.45,
   horn:.39,bell:1.12,servo:.88,latch:.17,
   dribble:.31,swish:.35,rim:.5,squeak:.19,throw:.18,punch:.33,plates:.46,grip:.21,strap:.35,
   strike:.135,floor:.155,glass:.21,mesh:.26,net:.18,
-  call:.93,warble:1.28,clock:4.8
+  call:.93,warble:1.28,cricket:1.42,clock:4.8
 };
-const loops={engine:1.5,sport:1.5,diesel:2,tyres:1.5,electric:1,chain:1,ratchet:1,tracks:1,traffic:5};
+const loops={engine:1.5,sport:1.5,diesel:2,tyres:1.5,electric:.86,wheels:1.73,chain:1,ratchet:1,tracks:1};
 export const cueNames=[...Object.keys(lengths),...Object.keys(loops)];
 
 export function renderCue(name,variant=0){
@@ -56,6 +58,68 @@ export function renderCue(name,variant=0){
       noise(at+t*len,.005+.031*random(),low,high,amp*(1-t*.72)*(.3+random()));
     }
   }
+  // Dead, yielding contact. Three low-pass stages keep the heel and the
+  // little wheels out of the bright hiss band, even at higher playback rates.
+  function rub(at,len,low,high,amp,attack,decay){
+    const start=Math.round(at*rate),n=Math.round(len*rate);
+    const a=1-Math.exp(-tau*high/rate),b=1-Math.exp(-tau*low/rate);
+    const gain=amp/Math.sqrt(a);
+    let u=0,v=0,w=0,base=0;
+    for(let i=0;i<n&&start+i<samples.length;i++){
+      u+=a*(random()*2-1-u);v+=a*(u-v);w+=a*(v-w);base+=b*(w-base);
+      const env=Math.min(1,i/(attack*rate))*Math.exp(-decay*i/n);
+      samples[start+i]+=gain*(w-base)*env;
+    }
+  }
+  function footfall(){
+    const soft=['grass','mulch','sand'].includes(name);
+    const heel=.01+random()*.012,toe=heel+.047+random()*.032;
+    const cut=(soft?175:name==='rubber'?213:265)*(.85+random()*.3);
+    // A short brush before contact, weight on the heel and a softer,
+    // independent roll onto the ball of the foot. Avoid resonant tones.
+    rub(0,heel+.032,380,1850,.12,heel*.74,2.8);
+    rub(heel,.106,54,cut,.78,soft?.016:.008,4.5);
+    rub(toe,.109,77,cut*1.31,.31+.25*random(),.009,4.4);
+    rub(toe+.008,.104,340,1620,.09+.08*random(),.023,3.3);
+    switch(name){
+      case 'stone':case 'step':{
+        const stair=name==='step';
+        rub(heel,stair?.04:.068,220,stair?1270:926,.34,.004,4.3);
+        rub(toe,.06,330,1320,stair?.29:.2,.004,5);
+        rub(toe+.01,.099,700,2840,stair?.041:.072,.02,3.1);
+        break;
+      }
+      case 'asphalt':
+        rub(heel,.106,190,700,.29,.01,4.5);
+        rub(heel,.13,520,2260,.14,.013,3.9);
+        scatter(toe,16,.094,.057,710,3250);
+        break;
+      case 'rubber':
+        rub(heel,.095,130,540,.32,.01,5);
+        break;
+      case 'grass':
+        rub(.002,.152,480,2550,.16,.033,3.3);
+        rub(toe,.167,880,3510,.106,.042,3.2);
+        scatter(heel,25,.149,.053,1070,4160);
+        break;
+      case 'sand':
+        rub(.004,.202,120,710,.37,.041,3);
+        rub(toe,.192,425,1970,.145,.06,2.85);
+        scatter(toe,44,.16,.023,980,3400);
+        break;
+      case 'mulch':case 'gravel':{
+        const chips=name==='mulch';
+        rub(.008,.16,210,chips?900:1610,.22,.018,3.3);
+        // Loose grains crunch in two clusters, with a few settling late.
+        for(const t of [heel,toe]){
+          scatter(t,chips?9:19,.089,chips?.135:.153,chips?390:660,chips?1850:3720);
+          rub(t+random()*.02,.047,240,1150,.23,.003,4.7);
+        }
+        scatter(.132,7,.089,.058,630,chips?1800:3350);
+        break;
+      }
+    }
+  }
   if(loops[name]){
     const span=samples.length/rate;
     if(name==='engine'||name==='diesel'||name==='sport'){
@@ -71,12 +135,21 @@ export function renderCue(name,variant=0){
           pulse*(.2*Math.sin(8*p)+hiss*(heavy?2.8:1.35))+.21*hiss;
         if(sport)samples[i]+=.45*Math.sin(3*p+.43)+.27*Math.sin(4.5*p)+.16*Math.sin(6*p+.3);
       }
-    }else if(name==='electric'){
+    }else if(name==='wheels'||name==='electric'){
+      // Small rubber tyres over imperfections. The short, low hub vibration
+      // is mixed separately and only under acceleration.
+      const hub=name==='electric';
+      rub(0,span,hub?76:96,hub?196:356,hub?1:.59,.012,0);
+      rub(0,span,230,hub?410:1060,hub?.15:.12,.015,0);
       for(let i=0;i<samples.length;i++){
-        const t=i/rate,p=tau*242*t+.044*Math.sin(tau*16*t);
-        samples[i]=Math.sin(p)+.26*Math.sin(2*p)+.19*Math.sin(4*p);
+        const t=i/rate;
+        samples[i]*=.8+.14*Math.sin(tau*11*t)+.07*Math.sin(tau*3.1*t);
       }
-      noise(0,span,190,2300,1.9,0);
+      if(!hub)for(let t=.03;t<span;t+=.066+.25*random()){
+        const level=.28+random()*.51;
+        rub(t,.046,117,740,level,.003,3.6);
+        rub(t+.087,.053,99,640,level*.71,.004,4);
+      }
     }else if(name==='chain'||name==='ratchet'||name==='tracks'){
       const heavy=name==='tracks',n=heavy?9:name==='chain'?26:17;
       for(let j=0;j<=n+1;j++){
@@ -84,40 +157,18 @@ export function renderCue(name,variant=0){
         noise(at,heavy?.095:.021,heavy?140:1700,heavy?2700:7700,amp);
         tone(at,heavy?.117:.018,heavy?179:name==='chain'?825:2900,amp*.22);
       }
-    }else{
-      const city=name==='traffic';
-      noise(0,span,48,city?210:410,1,0);
-      noise(0,span,260,city?1350:2900,city?.21:.38,0);
+    }else if(name==='tyres'){
+      noise(0,span,48,410,1,0);
+      noise(0,span,260,2900,.38,0);
       noise(0,span,2200,6000,.036,0);
-      if(city)for(let i=0;i<samples.length;i++){
-        const t=i/rate;
-        samples[i]*=.78+.16*Math.sin(t*2.4)+.055*Math.sin(t*6);
-        samples[i]+=.013*Math.sin(tau*93*t+24*Math.sin(t))+.005*Math.sin(tau*171*t+58*Math.sin(t));
-      }
     }
     // Equal-power splice across the seam of every sustained sound.
     for(let i=0;i<overlap;i++){
       const t=i/overlap*Math.PI/2;
       samples[i]=samples[i]*Math.sin(t)+samples[frames+i]*Math.cos(t);
     }
-  }else switch(name){
-    case 'stone':case 'step':case 'grass':case 'sand':case 'gravel':{
-      const soft=name==='grass'||name==='sand',toe=.041+random()*.023;
-      tone(0,.105,soft?98:132,.65,68);
-      noise(0,.11,48,soft?480:1040,1.7);
-      noise(toe,.118,76,660,1.5);
-      noise(toe+.003,.1,1100,5500,.22);
-      if(name==='gravel')scatter(.002,54,.194,.82,600,5200);
-      else if(soft){
-        noise(.014,.24,320,3500,.9,3,.038);
-        scatter(.002,32,.2,.5,name==='sand'?710:1800,6400);
-      }else{
-        tap(.002,390,.23);tap(toe,264,.16);
-        noise(.003,.077,1600,7300,.44);
-        if(name==='step')tone(.012,.212,246,.23,217);
-      }
-      break;
-    }
+  }else if(steps[name])footfall();
+  else switch(name){
     case 'seat':
       tone(.06,.31,235,.14,161,3,13,.02);tap(.04,118,.31);
       // fall through
@@ -187,6 +238,19 @@ export function renderCue(name,variant=0){
       for(const [f,a,len] of [[195,.3,4.72],[390,.65,4.3],[468,.37,3.6],[795,.29,3],[1177,.14,2.3],[1731,.11,1.5]])
         tone(0,len,f,a,f,5,.47,.008);
       break;
+    case 'cricket':{
+      const pitch=3700+random()*780,period=.31+.07*random(),count=2+variant%3;
+      for(let j=0;j<count;j++){
+        const at=j*period+.021*random(),pulses=random()<.5?3:4;
+        for(let i=0;i<pulses;i++){
+          const t=at+i*.029,f=pitch*(.99+.022*random());
+          const level=Math.sin(Math.PI*(i+.7)/(pulses+.4));
+          tone(t,.019,f,level,f*.967,.56,21,.005);
+          noise(t,.018,3200,5400,.12*level,2,.004);
+        }
+      }
+      break;
+    }
     case 'call':case 'warble':{
       const base=1830+random()*800;
       for(const t of name==='call'?[0,.18,.55]:[0,.237,.385,.514,.93]){
@@ -197,12 +261,16 @@ export function renderCue(name,variant=0){
       break;
     }
   }
-  let peak=.001;
+  let peak=.001,energy=0;
   for(let i=0;i<frames;i++){
     if(!overlap)samples[i]*=Math.min(1,i/12,(frames-i)/384);
     peak=Math.max(peak,Math.abs(samples[i]));
+    energy+=samples[i]*samples[i];
   }
+  // Match the weight of successive steps. Peak normalisation alone
+  // makes a broad, soft scuff louder than a short heel contact.
+  const gain=steps[name]?Math.min(.92/peak,.115/Math.sqrt(energy/frames)):.92/peak;
   const result=samples.subarray(0,frames);
-  for(let i=0;i<frames;i++)result[i]*=.92/peak;
+  for(let i=0;i<frames;i++)result[i]*=gain;
   return result;
 }

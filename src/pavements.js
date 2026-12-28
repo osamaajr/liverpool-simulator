@@ -55,21 +55,25 @@ export function pavements(ground){
   // upstand and the walking triangles shared with the adjoining flags.
   const finishes=new Map();
   let hasHillside=false;
-  function register(a,b,c,relative){
+  function register(a,b,c,relative,finish='stone'){
     const [x,y,z]=a,dx=b[0]-x,dz=b[2]-z,ex=c[0]-x,ez=c[2]-z,det=dx*ez-ex*dz;
     if(Math.abs(det)<1e-7)return;
-    cells.add({x,y,z,relative,dx,dz,ex,ez,det,dy:b[1]-y,ey:c[1]-y},
+    cells.add({x,y,z,relative,finish,dx,dz,ex,ez,det,dy:b[1]-y,ey:c[1]-y},
       Math.min(x,b[0],c[0]),Math.min(z,b[2],c[2]),Math.max(x,b[0],c[0]),Math.max(z,b[2],c[2]));
   }
-  function level(x,z,base){
-    let h=base;
+  function level(x,z,base,material=false){
+    let h=base,finish;
     for(const q of cells.at(x,z)){
       const u=((x-q.x)*q.ez-(z-q.z)*q.ex)/q.det;
       const v=((z-q.z)*q.dx-(x-q.x)*q.dz)/q.det;
-      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)h=Math.max(h,q.y+u*q.dy+v*q.ey+(q.relative?ground(x,z):0));
+      if(u< -1e-6||v< -1e-6||u+v>1.000001)continue;
+      const y=q.y+u*q.dy+v*q.ey+(q.relative?ground(x,z):0);
+      if(y>h){h=y;finish=q.finish}
     }
-    return h;
+    return material?finish:h;
   }
+  // Includes recessed lanes with their own grade below the terrain.
+  const finishAt=(x,z)=>level(x,z,-Infinity,true);
   function add(path,side,{width=2.7,road=.025,rise=.105,tint=0xeae7e2,
     taper=1.45,startTaper=taper,drop=()=>1,base=.017,fitTerrain=false,grade=ground,surface=null}={}){
     // On steep streets build relative to the road, then cut both surfaces
@@ -194,5 +198,5 @@ export function pavements(ground){
     return r;
   };
   // Hand-modelled steps can share their exact top faces with the player.
-  return {add,run,level,stripe,landings,triangle:register,finish};
+  return {add,run,level,finishAt,stripe,landings,triangle:register,finish};
 }

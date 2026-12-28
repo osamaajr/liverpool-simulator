@@ -98,6 +98,7 @@ export function crownSurfaces(T){
     }
     g.putImageData(img,0,0);
     const map=new T.CanvasTexture(c);
+    map.userData.footing=flags?'stone':'asphalt';
     map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
     return new T.MeshLambertMaterial({map});
   }

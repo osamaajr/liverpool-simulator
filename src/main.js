@@ -230,7 +230,7 @@ async function start(){
   const modelSurface=(x,z,feet)=>railLevel(x,z,feet)??(walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet))+bumpRise(x,z));
   const avatar=createCharacterPicker(renderer,quadrangleView);
   const walkingSurface=buildings.surface=liftSurface(shift,modelSurface);
-  const sound=campusSound(settings,soundMap(data,trees.positions,ground,field,buildings));
+  const sound=campusSound(settings,soundMap(data,trees.positions,ground,buildings,pavingTop));
   const player=createPlayer({avatar,camera,settings,sound,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   const boundary=campusBoundary(data.edge,walkingSurface);
   scene.add(boundary.mesh);

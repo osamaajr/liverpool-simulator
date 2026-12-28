@@ -103,6 +103,7 @@ function finishes(T){
   }
   g.putImageData(turf,0,0);
   const lawn=new T.MeshLambertMaterial({map:materials.texture(g),vertexColors:true});
+  lawn.map.userData.footing='grass';
   lawn.map.repeat.setScalar(.124);
   lawn.userData.uv=true;
   return {...materials,art,decals,lawn};

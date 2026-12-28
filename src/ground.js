@@ -11,11 +11,14 @@ import { paintDentalYard } from './landmarks/dental-surface.js';
 
 const AREA_ORDER = ['grass', 'park', 'wood', 'pitch', 'paving', 'parking', 'water'];
 const NO_TREES = new Set(['pitch', 'paving', 'parking', 'water']);
+// In the coverage pass only, red still controls the shader's joints.
+// Keep roads and stairs in the spare channels for sounds on painted ground.
+const cover={paving:'#f00',path:'#f00',road:'#0f0',parking:'#0f0',steps:'#00f'};
 
 function paint(ctx, data, field, s, mask, courses=false) {
   // Keep a coverage mask for the flags. Bright asphalt, pitches, water
   // and desaturated scenery must never acquire a second layer of joints.
-  const colour=k=>mask?'#fff':courses?(k==='paving'||k==='path'?'#fff':'#000'):palette[k];
+  const colour=k=>mask?'#fff':courses?(cover[k]??'#000'):palette[k];
   const { x0, z0 } = field, X = x => (x - x0) * s, Z = z => (z - z0) * s;
   const ring = r => { ctx.moveTo(X(r[0][0]), Z(r[0][1])); for (const p of r) ctx.lineTo(X(p[0]), Z(p[1])); ctx.closePath(); };
   for (const k of AREA_ORDER) {
@@ -30,7 +33,7 @@ function paint(ctx, data, field, s, mask, courses=false) {
     for(const p of data.paths)if(p.k==='road'){
       ctx.beginPath();const pts=toPts(p.p);ctx.moveTo(X(pts[0][0]),Z(pts[0][1]));
       for(const q of pts)ctx.lineTo(X(q[0]),Z(q[1]));
-      ctx.strokeStyle=courses?'#fff':'#bcb4ab';ctx.lineWidth=(p.w+5.6)*s;ctx.stroke();
+      ctx.strokeStyle=courses?cover.paving:'#bcb4ab';ctx.lineWidth=(p.w+5.6)*s;ctx.stroke();
     }
   }
   // Keep parking asphalt visible under the generic service-road verges.
@@ -110,9 +113,21 @@ export function paintGround(data, field, renderer) {
   // Red carries the map finish. Green records the footprints of the
   // modelled paths once the buildings are assembled (paved-level.js).
   const courses=new Uint8Array(2*mask.length);
-  for(let i=0;i<mask.length;i++)courses[2*i]=coverage[4*i]*(coverage[4*i+3]/255)*(1-mask[i]/255);
+  // Reuse the tree mask's spare byte. Its red channel includes clearance
+  // around trees and kerbs, so it cannot tell what is under the shoe.
+  const finishes=['grass','stone','asphalt','step'];
+  for(let i=0;i<mask.length;i++){
+    const j=4*i;
+    courses[2*i]=coverage[j]*(coverage[j+3]/255)*(1-mask[i]/255);
+    px[j+1]=coverage[j+2]>127?3:coverage[j+1]>127?2:coverage[j]>127?1:0;
+  }
+  function finishAt(x,z){
+    const i=Math.floor(x-field.x0),j=Math.floor(z-field.z0);
+    if(i<0||j<0||i>=m.width||j>=m.height)return 'stone';
+    return finishes[px[4*(j*m.width+i)+1]];
+  }
   const paving=new THREE.DataTexture(courses,m.width,m.height,THREE.RGFormat);
   paving.minFilter=paving.magFilter=THREE.LinearFilter;
   paving.needsUpdate=true;
-  return { texture: tex, blocked, city, paving };
+  return { texture: tex, blocked, city, paving, finishAt };
 }

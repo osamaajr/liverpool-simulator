@@ -82,6 +82,7 @@ export function paddingtonYards(T,m,mat,s){
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.setScalar(1/27);
   const gravel=new T.MeshLambertMaterial({map,vertexColors:true});
+  map.userData.footing='gravel';
   gravel.userData.uv=true;
   patch(works,.048,gravel);
   // Scrub at the margins and compacted tracks across the open plot.

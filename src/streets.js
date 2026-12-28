@@ -357,6 +357,7 @@ export function streets(buildings,data){
   g.putImageData(d,0,0);
   const map=new T.CanvasTexture(canvas);map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const ash=new T.MeshLambertMaterial({map});
+  map.userData.footing='asphalt';
   const iron=0x292f36,metal=0x505c61,cream=0xdedccf,gold=0xe5b23c;
   const face=new T.Matrix4();
   const orient=(x,z,a)=>face.makeRotationY(a).setPosition(x,0,z);

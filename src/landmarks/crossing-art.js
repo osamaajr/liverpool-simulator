@@ -116,6 +116,7 @@ export function crossingArt(T){
     const m=new T.MeshLambertMaterial({vertexColors:true,map:mat.texture(g)});
     m.userData.uv=true;
     m.map.userData.paving=true;
+    m.map.userData.footing=kind==='chip'?'mulch':'asphalt';
     m.map.repeat.setScalar(kind==='chip' ? .39 : .19);
     return m;
   }

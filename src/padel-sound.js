@@ -15,7 +15,7 @@ export function padelSound(audio){
       steps[i]+=Math.hypot(p.vx,p.vz)*dt;
       if(steps[i]<1.29)continue;
       steps[i]%=1.29;
-      audio?.hit('sports','stone',i?.067:.18,1.13+i*.046,p.x*.13);
+      audio?.hit('sports','rubber',i?.05:.13,1.07+i*.038,p.x*.13);
     }
   }
   return {play,footwork,toggle(){muted=!muted;return muted}};

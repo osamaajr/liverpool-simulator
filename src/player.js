@@ -56,7 +56,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     return drive.nearest(best,distance);
   }
-  let rideSpeed=0,scooterMotion=0,blockedExit=false;
+  let rideSpeed=0,scooterMotion=0,blockedExit=false,strideRise=0;
   function stepOff(){
     // Doors first, then the other side or past a bumper in a tight bay.
     const candidates=[];
@@ -462,8 +462,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     st.ground = pos.y <= ground || followSteps;
     const landing=!wasGrounded&&st.ground&&st.vy< -1.3;
     if(landing&&!riding){
-      sound?.step(pos,false,0,0,1.15+Math.min(.65,-st.vy*.09));
-      sound?.hit('actions','bump',Math.min(.37,-st.vy*.046));
+      sound?.step(pos,false,0,0,1.15+Math.min(.58,-st.vy*.08));
     }
     if (st.ground) {pos.y = ground; st.vy = 0;}
     collide();
@@ -471,8 +470,17 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     const moved = Math.hypot(pos.x - x0, pos.z - z0);
     const phase=st.phase;
     st.phase = (phase + moved / (st.sprint ? 3.58 : 1.86)) % 1;
-    if(!riding&&wasGrounded&&st.ground&&Math.floor(phase*2)!==Math.floor(st.phase*2))
-      sound?.step(pos,st.sprint,st.phase<.5?1:-1,pos.y-prevY);
+    // A riser often falls between two foot contacts. Remember the largest
+    // single change during the stride, discounting the surveyed hillside.
+    if(riding||!wasGrounded||!st.ground||!moved)strideRise=0;
+    else{
+      if(Math.abs(pos.y-prevY)>.05)
+        strideRise=Math.max(strideRise,Math.abs(pos.y-prevY-(shift(pos.x,pos.z)-shift(x0,z0))));
+      if(Math.floor(phase*2)!==Math.floor(st.phase*2)){
+        sound?.step(pos,st.sprint,st.phase<.5?1:-1,strideRise);
+        strideRise=0;
+      }
+    }
     rig.position.copy(pos);
     rig.rotation.y = st.yaw;
     if(riding){
@@ -568,7 +576,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       active=value; keys.clear(); jumpQueued=false; dragging=false;
       if(!active&&current?.kind==='padel')current.cancel();
     },
-    go(x, z) { leave(true); sound?.reset(); parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
+    go(x, z) { leave(true); sound?.reset(); strideRise=0; parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
   };
 }

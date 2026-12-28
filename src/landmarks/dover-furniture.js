@@ -50,6 +50,7 @@ export function doverFurniture(T,m,mat,heightAt,paving){
     lawn.fillRect(r()*128,r()*128,.9,1.3+r()*2.1);
   }
   const turf=new T.MeshLambertMaterial({map:mat.texture(lawn),vertexColors:true});
+  turf.map.userData.footing='grass';
   turf.userData.uv=true;turf.userData.metres=1.76;
   const [l,t,right,b]=verge;
   fill([bayPoint(l,t),bayPoint(right,t),bayPoint(right,b),bayPoint(l,b)],turf,.039);

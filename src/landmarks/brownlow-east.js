@@ -45,7 +45,7 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
       const vertex=i=>[p.getX(i),h,p.getZ(i)];
       const idx=g.index.array;
       for(let i=0;i<idx.length;i+=3)
-        buildings.walks.triangle(vertex(idx[i]),vertex(idx[i+1]),vertex(idx[i+2]),false);
+        buildings.walks.triangle(vertex(idx[i]),vertex(idx[i+1]),vertex(idx[i+2]),false,'asphalt');
     }
     road.push(g);
   }

@@ -27,6 +27,7 @@ export function surface(grass,kind='york'){
   }
   g.putImageData(d,0,0);
   const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;map.repeat.setScalar(.165);
+  map.userData.footing='grass';
   return new T.MeshLambertMaterial({map,side:T.DoubleSide});
 }
 export function garden(plaza,buildings){

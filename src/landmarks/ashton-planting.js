@@ -20,6 +20,7 @@ export function bark(T,{canvas,texture}){
     g.fillRect(-2,-1,1+r()*8,1+r()*2);
   }
   const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
+  if(mat.map)mat.map.userData.footing='mulch';
   mat.userData.uv=true;
   return mat;
 }

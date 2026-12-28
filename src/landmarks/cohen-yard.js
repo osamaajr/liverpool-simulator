@@ -24,6 +24,7 @@ export function cohenYard(T,m,mat){
     g.fillStyle=i%2?'#384a2066':'#c9d78353';g.fillRect(r()*256,r()*256,1.6,2.24);
   }
   const turf=new T.MeshLambertMaterial({map:mat.texture(g),vertexColors:true});
+  turf.map.userData.footing='grass';
   turf.userData.uv=true;turf.userData.metres=4;
   fill(lawn,turf,.018,0xffffff,0);
   edge(lawn.slice(1,5),.147,.052);

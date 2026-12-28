@@ -1,7 +1,19 @@
-import {Grid,closest} from './geom.js';
+import {Grid,closest,inside} from './geom.js';
 import {court as quad,treeRing} from './quad-plan.js';
 import {gardenPaths} from './landmarks/square.js';
-import {beachLevel} from './landmarks/beach-plan.js';
+import {beach,sand} from './landmarks/beach-plan.js';
+import {sportsFront,sportsLevel,courts,gymPads,loop,loopPath} from './landmarks/sports-plan.js';
+import {padelCourts} from './landmarks/padel-plan.js';
+
+const sandCourt=[sand.map(p=>beach.xy(...p))];
+// The sports plaza is painted on one mesh. Use the same outlines as the
+// court markings so the surrounding flags still sound like pavement.
+const sportsZone=points=>points.map(p=>sportsFront.xy(...p));
+const rubber=[
+  ...courts.map(points=>[sportsZone(points)]),
+  [sportsZone(loopPath(loop.r+loop.lane)),sportsZone(loopPath(loop.r-loop.lane))],
+  ...gymPads.map(([x,z,w,d])=>[sportsZone([[x,z],[x+w,z],[x+w,z+d],[x,z+d]])])
+];
 
 // Horizontal camera right is (cos yaw, -sin yaw), including while orbiting
 // a vehicle. Keep nearby events centred and attenuate more distant ones.
@@ -12,7 +24,7 @@ export function spatial(listener,yaw,point,range){
     gain:1/(1+(distance/range)**2)};
 }
 
-export function soundMap(data,trees,ground,field,buildings){
+export function soundMap(data,trees,ground,buildings,pavingTop){
   const streets=new Grid(32),canopy=new Grid(20),paths=new Grid(6);
   function line(grid,path,margin){
     const {p}=path;
@@ -22,7 +34,7 @@ export function soundMap(data,trees,ground,field,buildings){
         Math.max(x,X)+margin,Math.max(z,Z)+margin);
     }
   }
-  // Exclude small access lanes and car parks from the passing traffic bed.
+  // Calls are quieter next to busy streets than in sheltered gardens.
   for(const path of data.paths)if(path.k==='road'&&path.w>=6&&path.name)line(streets,path,61);
   for(const path of gardenPaths)line(paths,path,path.w/2);
   for(const [x,z] of [...trees,...treeRing.map(p=>p.point)])canopy.add({x,z},x-22,z-22,x+22,z+22);
@@ -49,7 +61,12 @@ export function soundMap(data,trees,ground,field,buildings){
     return selected;
   }
   function surface(x,z){
-    if(beachLevel(x,z)>.07)return 'sand';
+    if(inside(sandCourt,x,z))return 'sand';
+    if(sportsLevel(x,z))return rubber.some(r=>inside(r,x,z))?'rubber':'stone';
+    for(const court of padelCourts){
+      const dx=x-court.x,dz=z-court.z,c=Math.cos(court.yaw),s=Math.sin(court.yaw);
+      if(Math.abs(dx*c-dz*s)<=5&&Math.abs(dx*s+dz*c)<=10)return 'rubber';
+    }
     if(buildings.quadFloor(x,z,'gravel')>0)return 'gravel';
     if(buildings.quadFloor(x,z,true)>0)return 'grass';
     if(Math.hypot(x-quad.cx,z-quad.cz)<=quad.outer)return 'stone';
@@ -61,10 +78,7 @@ export function soundMap(data,trees,ground,field,buildings){
       gravel=true;
     }
     if(gravel)return 'gravel';
-    // Read the existing CPU paving mask, never the WebGL canvas.
-    const i=Math.floor(x-field.x0),j=Math.floor(z-field.z0);
-    const image=ground.paving.image,k=2*(j*image.width+i);
-    return ground.blocked(x,z)||image.data[k]>127||image.data[k+1]>127?'stone':'grass';
+    return buildings.walks.finishAt(x,z)??pavingTop.finishAt(x,z)??ground.finishAt(x,z);
   }
   return {surface,road,tree};
 }

@@ -12,6 +12,15 @@ import {section,laneSurface,grade,inLane,lip,end,recess,station} from '../src/la
 import {pavements} from '../src/pavements.js';
 import {chathamLane,entryPaving} from '../src/landmarks/chatham-lane.js';
 
+test('sound on the recessed lane follows the tarmac, planted strip and paved court',()=>{
+  const walks=pavements(()=>0);
+  for(const type of ['asphalt','court','check','soil'])laneSurface(T,walks,type);
+  assert.equal(walks.finishAt(...chatham.xy(32,0)),'asphalt');
+  assert.equal(walks.finishAt(...chatham.xy(16,-2.2)),'mulch');
+  assert.equal(walks.finishAt(...chatham.xy(69,0)),'stone');
+  assert.equal(walks.finishAt(...chatham.xy(54,20)),undefined);
+});
+
 test('Chatham Street hands over to the chequered forecourt before the four posts',()=>{
   const paving=(u,v)=>{
     const p=chatham.xy(u,v);

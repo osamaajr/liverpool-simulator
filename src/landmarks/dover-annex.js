@@ -32,6 +32,7 @@ function compactedStone(T,materials){
   const gravel=new T.MeshLambertMaterial({map:materials.texture(g),vertexColors:true});
   gravel.userData.uv=true;
   gravel.map.userData.paving=true;
+  gravel.map.userData.footing='gravel';
   gravel.userData.metres=17.7;
   return gravel;
 }

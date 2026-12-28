@@ -5,6 +5,10 @@ import {campusSound} from '../src/sound.js';
 import {spatial,soundMap} from '../src/sound-map.js';
 import {renderCue,cueNames,rate} from '../src/sound-bank.js';
 import {padelSound} from '../src/padel-sound.js';
+import {plant} from '../src/landmarks/square.js';
+import {beach,court} from '../src/landmarks/beach-plan.js';
+import {sportsFront,loop} from '../src/landmarks/sports-plan.js';
+import {padelCourts} from '../src/landmarks/padel-plan.js';
 
 test('all offline effects are bounded and audible, with reproducible variants',()=>{
   for(const name of cueNames){
@@ -24,13 +28,73 @@ test('the listener follows camera yaw, roads, trees and paved surfaces',()=>{
   assert.ok(right.pan>0&&spatial(p,0,{...point,y:20},10).gain<right.gain);
   const paths=[{k:'road',name:'Main',w:8,p:[5,1,5,11]},
     {k:'road',w:5,name:'Lane',p:[0,1,0,11]},{k:'path',w:9,p:[0,1,0,11]}];
-  const ground={blocked:x=>x===103,paving:{image:{width:4,data:[0,0,255,0,0,255,0,0]}}};
-  const map=soundMap({paths},[[109,100],[145,100]],ground,{x0:100,z0:100},{quadFloor:()=>0});
+  const ground={finishAt:x=>x===100?'grass':'asphalt'};
+  const buildings={quadFloor:()=>0,walks:{finishAt:x=>x===103?'stone':undefined}};
+  const paving={finishAt:x=>x===102?'rubber':undefined};
+  const map=soundMap({paths},[[109,100],[145,100]],ground,buildings,paving);
   assert.deepEqual(map.road(-1,5),{x:5,z:5,width:8,distance:2});
   assert.equal(map.road(100,100),undefined);
   assert.deepEqual(map.tree(100,100,()=>.5),{x:109,z:100});
   assert.equal(map.tree(180,100,()=>.5),undefined);
-  assert.deepEqual([100,101,102,103].map(x=>map.surface(x,100)),['grass','stone','stone','stone']);
+  assert.deepEqual([100,101,102,103].map(x=>map.surface(x,100)),['grass','asphalt','rubber','stone']);
+});
+
+test('court edges, running lanes and crossings follow the campus plans',()=>{
+  const buildings={quadFloor:()=>0,walks:{finishAt:()=>undefined}};
+  const {surface}=soundMap({paths:[]},[],{finishAt:()=>'grass'},buildings,{finishAt:()=>undefined});
+  assert.equal(surface(...plant(-36.7,-23.7)),'gravel');
+  assert.equal(surface(...plant(1.29,-30.7)),'stone');
+  assert.equal(surface(...plant(11,-12)),'grass');
+  const edge=court.x+court.width/2;
+  assert.equal(surface(...beach.xy(edge-.02,court.z)),'sand');
+  assert.equal(surface(...beach.xy(edge+.02,court.z)),'grass');
+  assert.equal(surface(...sportsFront.xy(56,6)),'rubber');
+  assert.equal(surface(...sportsFront.xy(37,loop.z+loop.r)),'rubber');
+  assert.equal(surface(...sportsFront.xy(37,loop.z)),'stone');
+  for(const {x,z} of padelCourts)assert.equal(surface(x,z),'rubber');
+});
+
+test('footfalls alternate takes, keep soft terrain on a slope and soften ordinary walking',()=>{
+  const calls=[];
+  const sound=campusSound(volumes,{surface:x=>x?'sand':'stone'},{
+    enabled:()=>true,hit:(...a)=>calls.push(a)
+  });
+  for(let i=0;i<12;i++)sound.step({x:0,z:0},false,i%2?1:-1,0);
+  calls.forEach(([,name,gain,pitch,pan,variant],i)=>{
+    assert.equal(name,'stone');assert.ok(gain>0&&gain<.22);
+    assert.ok(pitch>.9&&pitch<1.1);
+    if(i){assert.notEqual(variant,calls[i-1][5]);assert.equal(pan,-calls[i-1][4])}
+  });
+  sound.step({x:0,z:0},false,1,.14);
+  sound.step({x:1,z:0},true,-1,-.14);
+  assert.deepEqual(calls.slice(-2).map(c=>c[1]),['step','sand']);
+});
+
+test('quiet streets, intermittent daytime birds and night crickets follow live lighting changes',()=>{
+  const settings={night:false},calls=[],pos={x:201,z:1,y:0},state={camYaw:0};
+  let nearby=true,muted=false;
+  const map={tree:()=>nearby?{x:206,z:8}:undefined,road:()=>({distance:0}),surface:()=>'stone'};
+  const sound=campusSound(settings,map,{
+    running:true,enabled:()=>!muted,stop(){},hit:(bus,name)=>calls.push(name),
+    loop:()=>assert.fail('idle ambience must not start continuous loops')
+  });
+  function advance(seconds){
+    for(let i=0;i<seconds*20;i++)sound.update(.05,pos,state,null,0,new Set());
+    return calls.splice(0);
+  }
+  assert.deepEqual(advance(1),[]);
+  assert.match(advance(3).join(''),/^(call|warble)$/);
+  settings.night=true;
+  assert.deepEqual(advance(1),[]);
+  assert.deepEqual(advance(2),['cricket']);
+  settings.night=false;
+  assert.match(advance(4).join(''),/^(call|warble)$/);
+  nearby=false;
+  assert.deepEqual(advance(20),[]);
+  nearby=true;state.flying=true;pos.y=100;
+  assert.deepEqual(advance(20),[]);
+  muted=true;state.flying=false;
+  assert.deepEqual(advance(20),[]);
 });
 
 test('the mixer caches samples, retunes loops, limits voices and silences pause or mute',()=>{
@@ -105,7 +169,7 @@ test('movement, speed, braking and parking select the right effects',()=>{
   sound.horn(car);sound.horn(car);
   move(null,0);
   assert.equal(loops.size,0);
-  assert.deepEqual(hits,['sand','step','door','starter','brake','horn','door']);
+  assert.deepEqual(hits,['sand','sand','door','starter','brake','horn','door']);
   move({kind:'car',name:'sports coupé'},4);
   assert.equal(loops.get('motor').name,'sport');
   move({kind:'car',name:'excavator',tracked:true},2);
@@ -115,6 +179,15 @@ test('movement, speed, braking and parking select the right effects',()=>{
   assert.equal(loops.get('drive').name,'chain');
   move(scooter,5);
   assert.equal(loops.get('motor').name,'electric');
+  assert.equal(loops.get('rolling').name,'wheels');
+  assert.ok(loops.get('rolling').gain<.05);
+  move(scooter,5);
+  assert.deepEqual([...loops.keys()],['rolling']);
+  move(scooter,3,true);
+  assert.equal(hits.at(-1),'unlock');
+  move(scooter,0);
+  assert.equal(loops.size,0);
+  move(scooter,4);
   sound.reset();
   assert.equal(loops.size,0);
   sound.horn(scooter);
@@ -129,7 +202,7 @@ test('padel contact and live footsteps share the sports mix and respect the cour
   court.footwork(.3,[player],'live');
   assert.ok(court.toggle());
   court.play('strike',player);court.footwork(.3,[player],'live');
-  assert.deepEqual(hits.map(a=>a.slice(0,2)),[['sports','strike'],['sports','glass'],['sports','stone']]);
+  assert.deepEqual(hits.map(a=>a.slice(0,2)),[['sports','strike'],['sports','glass'],['sports','rubber']]);
   assert.ok(hits[0][4]>0&&hits[1][4]<0);
   assert.ok(!court.toggle());
 });

@@ -95,6 +95,27 @@ function sample(){
   return pavingLevel(root,()=>0);
 }
 
+test('the top finish changes at the slab edge without lifting a lawn or picking up roof planting',()=>{
+  const root=new T.Group();
+  function plane(size,y,footing,paving=false){
+    const map=new T.Texture();
+    map.userData={footing,paving};
+    const g=new T.PlaneGeometry(size,size).rotateX(-Math.PI/2);
+    const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map}));
+    mesh.position.y=y;
+    root.add(mesh);
+  }
+  plane(2,.06,undefined,true);
+  plane(6,.02,'grass');
+  plane(8,4,'mulch');
+  const top=pavingLevel(root,()=>0);
+  assert.equal(top.finishAt(.99,0),'stone');
+  assert.equal(top.finishAt(1.01,0),'grass');
+  assert.equal(top.finishAt(3.5,0),undefined);
+  assert.ok(top(1.01,0,0)>.02);
+  assert.equal(top(2,0,0),0);
+});
+
 test('A rotated apron supports the shoes on the highest thin finish and ignores paint and steps',()=>{
   const top=sample();
   for(const x of [12.1,13,13.9])for(const z of [22.1,24,25.9])

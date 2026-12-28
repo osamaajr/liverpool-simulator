@@ -24,6 +24,8 @@ export function gardenWalks(T,m,materials,{centre,curve,links,halfX,halfZ}){
   const flags=grain('#e4e2dc','#fffef858','#5d544324',31000);
   const apron=pavingMaterial('york');apron.vertexColors=true;
   for(const mat of [sand,flags])mat.map.userData.paving=true;
+  turf.map.userData.footing='grass';
+  sand.map.userData.footing='gravel';
   const turfGeometry=new T.PlaneGeometry(halfX*2,halfZ*2,68,48).rotateX(-pi/2);
   // Follow the curved corners of the coping, shading the lawn beneath
   // the border planting.

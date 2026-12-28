@@ -31,6 +31,7 @@ function palette(T,materials){
     return material;
   }
   const tar=finish(0,0,4.3,[108,107,107],38);
+  tar.map.userData.footing='asphalt';
   const flags=finish(64,32,5.38,[166,26,17,10],19,1.25);
   const pavers=finish(64,32,1.85,[115,39,35,16],35,1.7);
   const setts=finish(64,32,1.58,[112,60,4,2],65,3.45);

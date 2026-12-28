@@ -32,6 +32,8 @@ Press **N** during play to fade between daylight and night. You can also switch 
 
 **Audio** lets you mute everything or adjust the master volume, footsteps and actions, vehicles, sports and gym, and campus ambience separately. The game remembers these settings in your browser. **Reset audio** leaves your other preferences alone. Sounds start when you play, pause with the game and work offline.
 
+Footsteps change as you move between surfaces. Try walking from the paving onto the gravel and grass in the Quadrangle, or across the sand on the volleyball court. Listen near trees for birds during the day and crickets at night.
+
 ## Character studio
 
 Choose **Customize character** or press **U** while exploring. Start from your current character or one of 12 looks. **Outfits only** lets you try each look’s clothes, shoes and bag while keeping your character’s face, body, hair, headwear and jewellery.

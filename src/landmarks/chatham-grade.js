@@ -43,6 +43,7 @@ export function grade(u,v){
 // triangles. Never interpolate across the ledge at the cycle doors.
 export function laneSurface(T,walks,type){
   const xyz=[],uv=[],indices=[];
+  const finish=type==='soil'?'mulch':type==='asphalt'?'asphalt':'stone';
   function strip(a,b,l,r,h=0){
     const start=xyz.length/3;
     for(const u of [a,b])for(const v of [l,r]){
@@ -55,7 +56,7 @@ export function laneSurface(T,walks,type){
     const p=i=>xyz.slice((start+i)*3,(start+i)*3+3);
     for(const [i,j,k] of [[0,1,2],[2,1,3]]){
       indices.push(start+i,start+j,start+k);
-      walks.triangle(p(i),p(j),p(k),false);
+      walks.triangle(p(i),p(j),p(k),false,finish);
     }
   }
   // Only the narrow strip between the two kerbs is planted. Return

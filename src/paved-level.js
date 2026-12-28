@@ -17,8 +17,8 @@ function excludeGrass(image,field,x,z,X,Z,a,b,det){
   }
 }
 
-// Sample the visible finish independently from structural stair and
-// ramp levels. Only explicitly marked materials can support the shoes.
+// Share the triangle index between shoe contact and footstep sounds.
+// A texture can identify a finish without changing the collision surface.
 export function pavingLevel(root,ground,paving,field){
   const cells=new Grid(5),point=new Vector3();
   // One shoe length across the edge of a thin surface. Do not bridge
@@ -26,7 +26,9 @@ export function pavingLevel(root,ground,paving,field){
   const reach=.26,maxLift=.112;
   root.updateWorldMatrix(true,true);
   root.traverse(mesh=>{
-    if(!mesh.isMesh||!mesh.material.map?.userData.paving||mesh.isInstancedMesh)return;
+    if(!mesh.isMesh||mesh.isInstancedMesh)return;
+    const tag=mesh.material.map?.userData;
+    if(!tag?.paving&&!tag?.footing)return;
     const {attributes:{position},index}=mesh.geometry;
     const vertex=i=>point.fromBufferAttribute(position,index?index.getX(i):i)
       .applyMatrix4(mesh.matrixWorld).toArray();
@@ -35,12 +37,15 @@ export function pavingLevel(root,ground,paving,field){
       const dx=X-x,dz=Z-z,ex=a-x,ez=c-z,det=dx*ez-dz*ex;
       if(Math.abs(det)<.001)continue;
       const h=y-ground(x,z),H=Y-ground(X,Z),k=b-ground(a,c);
-      if(paving&&Math.min(h,H,k)<.12&&Math.max(h,H,k)>-.9)
+      if(paving&&tag.paving&&Math.min(h,H,k)<.12&&Math.max(h,H,k)>-.9)
         excludeGrass(paving.image,field,x,z,X,Z,a,c,det);
       // Follow the hillside under level finishes. Inclines and kerbs
       // retain the explicit collision geometry supplied by their builders.
-      if(h<.012||h>maxLift||Math.abs(h-H)>.001||Math.abs(h-k)>.001)continue;
-      cells.add({x,z,dx,dz,ex,ez,det,h},Math.min(x,X,a)-reach,Math.min(z,Z,c)-reach,
+      const support=tag.paving&&h>=.012&&h<=maxLift&&Math.abs(h-H)<=.001&&Math.abs(h-k)<=.001;
+      // Ignore roof gardens, walls and elevated furniture over the path.
+      if(!support&&(Math.min(h,H,k)<-.15||Math.max(h,H,k)>.24))continue;
+      cells.add({x,z,dx,dz,ex,ez,det,h,dh:H-h,eh:k-h,support,finish:tag.footing??'stone'},
+        Math.min(x,X,a)-reach,Math.min(z,Z,c)-reach,
         Math.max(x,X,a)+reach,Math.max(z,Z,c)+reach);
     }
   });
@@ -49,14 +54,14 @@ export function pavingLevel(root,ground,paving,field){
     const t=Math.min(1,Math.max(0,(x*dx+z*dz)/(dx*dx+dz*dz)));
     return (x-t*dx)**2+(z-t*dz)**2;
   }
-  return (x,z,base)=>{
+  function top(x,z,base){
     const faces=cells.at(x,z);
     if(!faces.length)return base;
     const datum=ground(x,z);
     if(base<datum-.001||base>=datum+maxLift)return base;
     let lift=base-datum;
     for(const f of faces){
-      if(f.h<=lift)continue;
+      if(!f.support||f.h<=lift)continue;
       const u=x-f.x,v=z-f.z,{dx,dz,ex,ez,det}=f;
       const a=(u*ez-v*ex)/det,b=(v*dx-u*dz)/det;
       if(a>=0&&b>=0&&a+b<=1)lift=f.h;
@@ -66,5 +71,19 @@ export function pavingLevel(root,ground,paving,field){
       }
     }
     return datum+lift;
+  }
+  // Use the actual contact point. The height blend outside a slab should
+  // not make the adjoining grass sound paved. Raised paths win over lawns.
+  top.finishAt=(x,z)=>{
+    let highest=-Infinity,finish;
+    for(const f of cells.at(x,z)){
+      const u=x-f.x,v=z-f.z;
+      const a=(u*f.ez-v*f.ex)/f.det,b=(v*f.dx-u*f.dz)/f.det;
+      if(a<0||b<0||a+b>1)continue;
+      const h=f.h+a*f.dh+b*f.eh;
+      if(h>highest){highest=h;finish=f.finish}
+    }
+    return finish;
   };
+  return top;
 }
