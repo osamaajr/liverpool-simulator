@@ -38,9 +38,10 @@ export async function checkPaddington(page,checkWalk,checkLocation,openAtlas){
   await checkWalk('Grove Street northbound',world,[[352.6,159.5],[353,132],[354.4,110],[354.42,80],[355.03,47.25]]);
   await checkWalk('Grove Street southbound',world,[[363.42,48.6],[363.43,91.86],[361.06,123.48],[360.1,150.02]]);
   await checkWalk('Elm Grove',world,[[427.23,102.44],[441,99.9],[489.79,98.93],[497.56,103.68]]);
+  // The 16.4 cm risers plus the surveyed incline round to 17 cm in world space.
   const eastLanding=[[473.45,91.3],[473.55,80.43],[475.78,70.38],[477.87,65.7]];
-  await checkWalk('International College service steps and landing',world,eastLanding,Array(9).fill(16),true);
-  await checkWalk('International College return to Elm Grove',world,eastLanding.slice().reverse(),Array(9).fill(-16),true);
+  await checkWalk('International College service steps and landing',world,eastLanding,Array(9).fill(17),true);
+  await checkWalk('International College return to Elm Grove',world,eastLanding.slice().reverse(),Array(9).fill(-17),true);
   await checkWalk('Kaplan east path and return beside the planters',world,
     [[467,44],[479,48.7],[491,54],[491.8,59],[491,54],[479,48.7],[467,44]]);
   await checkWalk('East of The Spine',world,[[434,-19],[433,-9],[432,5],[438,15]]);
