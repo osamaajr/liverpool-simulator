@@ -66,6 +66,7 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
 | Sound the horn or ring the bell | H while driving or riding |
 | Toggle padel sounds | B on court. H opens the padel guide. |
+| Play table tennis | Press M, search **Table tennis**, then press Enter. Press E at either Sports Centre table or in Roxby courtyard to play singles against the computer. Aim with the mouse, WASD or arrows. Press Space or click to serve and drive. When the ball comes back, press Q for topspin or X for slice. Footwork is automatic. First to 11 wins by two. H opens the guide, B toggles table sounds and E leaves. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |
 | Switch character | V |
 | Open character studio | U |

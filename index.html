@@ -59,6 +59,30 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
 <footer><span><kbd>WASD</kbd> Walk</span><span><kbd>E</kbd> Drive / Ride</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>Mouse</kbd> Look</span><span><kbd>C</kbd> View</span><span><kbd>M</kbd> Map</span></footer>
 </main>
 <aside hidden><canvas id="map" width="340" height="340"></canvas><div id="place"></div><div id="help">WASD &nbsp; Walk　 Shift &nbsp; Run　 Space &nbsp; Jump　 Mouse &nbsp; Look　 C &nbsp; View　 M &nbsp; Map　 V &nbsp; Switch　 U &nbsp; Customize　 N &nbsp; Day / night　 Esc &nbsp; Pause</div><div id="speed" hidden aria-label="Speed in miles per hour"></div><div id="action" hidden><kbd>E</kbd> <span id="verb"></span></div>
+  <div id="table-tennis" hidden>
+    <div id="tt-score" aria-label="Table tennis score">
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13C1 7 6 1 12 1s11 7 7 12l-3 3-8-1Z"/><path d="m7 16 5 1-2 1-4 5-3-3Z"/><circle cx="20" cy="20" r="3" fill="white"/></svg>Table tennis <small>To 11</small></div>
+      <div><b>You</b><span>0</span></div>
+      <div><b>CPU</b><span>0</span></div>
+    </div>
+    <div id="tt-keys">
+      <button type="button" aria-controls="tt-guide"><kbd>H</kbd> How to play</button>
+      <span><kbd>E</kbd> Leave</span>
+    </div>
+    <div id="tt-call" role="status"><strong></strong><span></span></div>
+    <div id="tt-guide" role="dialog" aria-labelledby="tt-title" tabindex="-1" hidden>
+      <div>
+        <div class="pause-brand">Table tennis &nbsp; / &nbsp; Singles</div>
+        <h2 id="tt-title">How to play</h2>
+        <p><b>Aim</b> Move the yellow ring with the mouse, WASD or arrow keys. Your player moves into position automatically.</p>
+        <p><b>Serve</b> Press <kbd>Space</kbd> or click. The ball bounces once on each side. Watch the blue ring for the incoming bounce.</p>
+        <p><b>Return</b> When you see <em>Hit now</em>, tap <kbd>Space</kbd> or click for a drive, <kbd>Q</kbd> for fast topspin or <kbd>X</kbd> for a slower slice. Try alternating corners.</p>
+        <p><b>Win</b> First to 11 with a two-point lead. Serve changes every two points, then every point from 10 all.</p>
+        <button type="button"><kbd>Enter</kbd> Back to table</button>
+        <small>B toggles table sounds &nbsp; · &nbsp; E leaves the game</small>
+      </div>
+    </div>
+  </div>
   <div id="padel" hidden>
     <div id="padel-guide" role="dialog" aria-labelledby="padel-title" tabindex="-1" hidden>
       <div class="padel-panel">
@@ -196,6 +220,7 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
         <button data-mode="walk">On foot</button>
         <button data-mode="ride">Vehicles</button>
         <button data-mode="padel">Padel</button>
+        <button data-mode="tableTennis">Table tennis</button>
         <button data-mode="fly">Flight</button>
       </div>
       <dl id="shortcuts"></dl>

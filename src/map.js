@@ -31,6 +31,7 @@ import {doverMap} from './landmarks/dover-plan.js';
 import {ashtonStreetMap,street as ashtonPoint} from './landmarks/ashton-street-plan.js';
 import {sportsFront,sportsMap} from './landmarks/sports-plan.js';
 import {padelAxis,padelCourts} from './landmarks/padel-plan.js';
+import {pingPongTables} from './table-tennis-plan.js';
 import {square as villageSquare,refuge,northLawn,shortcut,hotelDrive} from './landmarks/paddington-plan.js';
 // World metres, north up. Destinations use pavement viewpoints, not building centroids.
 // name, x, z, yaw, pitch, optional search terms
@@ -115,7 +116,9 @@ export const more=[
  ['Mathematics car park',151.49,183.21,1.494,.09,'Peach Street University Place padel parking Maths'],
  ['Padel courts',...padelAxis.xy(padelCourts[0].mid+.64,11.15),padelAxis.angle,-.14,'play paddle tennis sport doubles outdoor gym 502'],
  ['Outdoor gym',100.52,213.81,.76,-.24,'calisthenics gym ring pull-ups rings monkey bars pull-up bars parallel bars parallel bar dips sit-ups incline push-ups triceps dips inverted rows exercise machines chest press shoulder press 502'],
- ['Basketball and table tennis',...sportsFront.xy(58.93,8.16),sportsFront.angle+.39,.096,'sport hoops ping pong half court'],
+ ['Basketball and table tennis',...sportsFront.xy(58.93,8.16),sportsFront.angle+.39,.096,'sport hoops half court'],
+ ['Table tennis',...pingPongTables[0].xy(0,2.48),pingPongTables[0].yaw,-.24,'ping pong ping-pong University Place blue table'],
+ ['Table tennis · Sports Centre',...pingPongTables[1].xy(0,2.48),pingPongTables[1].yaw,-.24,'ping pong ping-pong sports hall grey table'],
  ['Container gym',...sportsFront.xy(35.23,12.42),sportsFront.angle+.41,.094,'outdoor weights bench press barbell boxing punching bag running loop sled sledge track'],
  ['Oxford Street crossing',...crossing.xy(-.36,6.54),crossing.angle,.12,'University Place Bedford Street North Abercromby Square green scooters Sports Centre'],
  ['Oxford Street basketball',...sportsFront.xy(26.07,14.94),sportsFront.angle+.966,.074,'south hoop second half court'],
@@ -210,7 +213,7 @@ export const more=[
  ['Whelan Building',-49.7,-12.93,-.12,.28,'School of Health Sciences Whelan arch Thompson Yates'],
  ['Eleanor Rathbone Building',...rendall.xy(doorAxis,65.45),rendall.angle+pi,.13,'entrance outdoor study garden'],
  ['Rathbone Garden',...rendall.xy(30.7,walkAxis),rendall.angle+1.79,.058,'Eleanor Rathbone Green outdoor study orange loungers picnic tables'],
- ['Roxby · Table Tennis',134.71,581.42,1.21,.12,'ping pong courtyard South Campus Teaching Hub Chatham Street'],
+ ['Roxby · Table Tennis',...pingPongTables[2].xy(-.55,2.48),pingPongTables[2].yaw,-.24,'ping pong ping-pong courtyard South Campus Teaching Hub Chatham Street'],
  ['Chatham Street Car Park',177.04,608.05,1.27,.061,'South Campus Teaching Hub parking Myrtle Street barrier'],
  ['Chatham Street · Myrtle gate',180.12,631.36,-.08,.067,'Vine Court gate'],
  // Frame the entrance with the camera in the gap between the garden piers.

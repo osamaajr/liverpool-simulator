@@ -2,20 +2,30 @@ import * as T from 'three';
 import {batch,group,loft} from './avatar-geometry.js';
 
 const {smoothstep:ease,lerp:mix,clamp,damp}=T.MathUtils;
-const sweetSpot=.257;
+const padelSpot=.257;
 
 // One draw call per pala. The open throat and the drilled face are through
 // holes so the court is visible through them from either side of the net.
-function racket(rig,colour){
+function racket(rig,colour,sweetSpot,table){
   // The character picker wraps the selected avatar in an unscaled group.
   // Directly controlled NPCs have a height scale on the rig itself. Undo
   // this before rotating the bat so it never stretches as the wrist turns.
   const frame=group(rig,0,0,0);
   frame.scale.y=1/rig.scale.y;
   const grip=group(frame,0,0,0);
-  grip.name='Padel racket';
+  grip.name=table?'Table tennis bat':'Padel racket';
   const carbon=0x192431,wrap=0xf4f1e3;
   batch(grip,(add,box)=>{
+    if(table){
+      // Thin wood blade sandwiched between the two rubber faces.
+      const blade=depth=>new T.CylinderGeometry(.075,.075,depth,32)
+        .rotateX(Math.PI/2).scale(1,1.12,1);
+      add(blade(.007),0xe9bd88,0,sweetSpot,0);
+      for(const side of [-1,1])add(blade(.003),side<0?0xda2335:0x192331,0,sweetSpot,side*.005);
+      add(loft([[-.056,.017,.013],[-.014,.013,.011],[.045,.014,.011],[.068,.027,.008]],.8,10),0xc48853);
+      for(const s of [-1,1])box(colour,0,0,s*.012,.008,.102,.002);
+      return;
+    }
     const face=new T.Shape();
     for(let i=0;i<=32;i++){
       const a=i*Math.PI/16;
@@ -69,8 +79,9 @@ function reach({arm,forearm,side},p,body,high){
   forearm.rotation.x=Math.acos(clamp((d*d-a*a-b*b)/(2*a*b),-1,1));
 }
 
-export function padelPlayer(avatar,colour=0xffb83c){
-  const bat=racket(avatar.rig,colour);
+export function padelPlayer(avatar,colour=0xffb83c,table=false){
+  const sweetSpot=table?.139:padelSpot;
+  const bat=racket(avatar.rig,colour,sweetSpot,table);
   const hand=new T.Vector3(),free=new T.Vector3(),shaft=new T.Vector3();
   const kneePose=new T.Euler(0,0,0,'ZXY');
   let previous,phase=0,look=0,pitch=0,contact,lastSwing=-1,offer=0;
@@ -110,7 +121,7 @@ export function padelPlayer(avatar,colour=0xffb83c){
       const drop=clamp((.88-y/h)*.86,0,.48),lift=ease(y/h,1.36,1.96);
       const wide=ease(Math.abs(x),.38,.97);
       const load=wind+.65*hit+.23*finish;
-      const lean=.18+.45*drop*load-.26*wind*lift+.13*finish;
+      const lean=(table?.29:.18)+.45*drop*load-.26*wind*lift+.13*finish;
       const twist=(s<0?.97:-.69)*wind+(s<0?.83:.08)*hit+s*.68*finish;
       const backhand=s<0?drop*hit:0;
       const shift=s*(.055+.144*wide)*(hit+.44*wind)-.19*backhand;
@@ -118,7 +129,7 @@ export function padelPlayer(avatar,colour=0xffb83c){
       // knees in flight and let gravity settle the feet after the smash.
       const jump=clamp(y-1.955*h-sweetSpot,0,.5);
       const air=Math.max(0,jump-(t<0?Math.max(4.905,jump/.04):4.905)*t*t)/h;
-      hips.position.set(shift,.841+.012*Math.sin(time*4)-.24*drop*load-.42*backhand
+      hips.position.set(shift,(table?.795:.841)+.012*Math.sin(time*4)-.24*drop*load-.42*backhand
         +.087*lift*hit-.04*wind+.024*pace*Math.sin(phase*2*Math.PI)**2+air,-.086*hit);
       torso.rotation.set(-lean,twist,-s*(.1+.29*wide+.24*drop)*hit-.11*s*wind);
       look=damp(look,serve?0:clamp(Math.atan2(-dx,Math.max(.32,-dz)),-1.21,1.21),14,dt);
@@ -145,11 +156,11 @@ export function padelPlayer(avatar,colour=0xffb83c){
       offer=serve?1:damp(offer,0,8,dt);
       hand.set(mix(.16,.445,offer),mix(1.02,.88,offer)*h,mix(-.44,-.04,offer));
       shaft.set(mix(-.46,.84,offer),mix(.85,.38,offer),mix(-.28,.38,offer));
-      free.set(mix(-.02,.08,offer),mix(1.17,1.12,offer)*h,mix(-.44,-.45,offer));
+      free.set(mix(-.02,table?.23:.08,offer),mix(1.17,1.12,offer)*h,mix(-.44,-.45,offer));
       if(ready){
         const tall=overhead||y>1.58;
         if(t<0){
-          const drive=kind==='lob'||service;
+          const drive=kind==='lob'||kind==='topspin'||service;
           const height=tall?1.56:drive?.76:cut?1.34:1.1;
           hand.lerp(point.set(s*(s<0?.32:.51),height*h,s<0?-.29:volley?-.27:.055),ready);
           shaft.lerp(point.set(tall?.21:.71*s,tall?.79:drive?-.36:.42,volley?.15:.61),ready);
@@ -165,7 +176,7 @@ export function padelPlayer(avatar,colour=0xffb83c){
         point.set(lateral,raised,tall?-.18:-.31).normalize();
         shaft.lerp(point,hit);
         point.multiplyScalar(-sweetSpot);
-        point.x+=x;point.y+=y;point.z+=z+.05;
+        point.x+=x;point.y+=y;point.z+=z+(table?.026:.05);
         hand.lerp(point,hit);
         free.lerp(point.set(-.59,(s<0?.95:1.13)*h,.02),hit);
       }

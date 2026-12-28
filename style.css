@@ -536,3 +536,48 @@ aside.playing-padel :is(#place,#action,#speed,#help,#map){display:none}
   #padel-call{padding:.5em .68em}
   #padel-keys{font-size:11px;gap:.56em .89em}
 }
+
+/* Singles scoreboard and stroke cues */
+aside.playing-table-tennis :is(#place,#action,#speed,#help,#map){display:none}
+#table-tennis{--shell:#0b1d34f5;--aqua:#63e7de;pointer-events:none;font-size:clamp(13px,1.85vh,18px)}
+#tt-score,#tt-keys,#tt-call{
+  position:fixed;background:var(--shell);border:1px solid #fff2;border-radius:.55em;
+  overflow:hidden;box-shadow:0 4px 15px #03132936
+}
+#tt-score{top:3vh;left:2vw;width:14em;font-variant-numeric:tabular-nums}
+#tt-score>div{display:flex;align-items:center;justify-content:space-between}
+#tt-score>div:first-child{padding:.67em .85em;gap:.54em;background:#1b3555;color:var(--yellow);text-transform:uppercase;font-size:.81em;letter-spacing:.065em}
+#tt-score svg{width:1.35em;fill:currentColor}
+#tt-score small{margin-left:auto;letter-spacing:.04em;color:#daeaff}
+#tt-score b{padding-left:.65em}
+#tt-score .serving b:after{content:"";display:inline-block;margin-left:.55em;width:.48em;height:.48em;background:var(--yellow);border-radius:50%;vertical-align:.1em}
+#tt-score>div+div{border-left:.26em solid var(--aqua);border-top:1px solid #fff2}
+#tt-score>div:last-child{border-left-color:#ff794f}
+#tt-score span{background:#254064;text-align:center;width:2.4em;font-size:1.22em;padding:.22em 0}
+#tt-keys{display:flex;gap:1em;top:3vh;right:2vw;align-items:center;padding:.68em .94em}
+#table-tennis button{pointer-events:auto;margin:0;gap:.5em;font:inherit;letter-spacing:normal;text-transform:none}
+#tt-keys button{background:none;box-shadow:none;color:white;padding:0}
+#tt-keys button:hover,#tt-keys button:focus-visible{color:var(--yellow)}
+#table-tennis kbd{display:inline-block;font:inherit;padding:.05em .4em;border-radius:.22em;border:1px solid #7796b1;background:#203852;color:white}
+#tt-keys span kbd{margin-right:.3em}
+#tt-call{bottom:4vh;left:50%;transform:translateX(-50%);text-align:center;padding:.62em 1.5em .78em;min-width:17em;max-width:96vw;width:max-content}
+#tt-call strong{display:block;color:var(--yellow);font-style:italic;font-size:1.55em;line-height:1.24}
+#tt-call.hit{background:#073737fa;border-color:var(--aqua)}
+#tt-call.hit strong,#tt-guide :is(b,em){color:var(--aqua)}
+#tt-call span{display:block;white-space:pre-wrap;margin-top:.18em;color:#dfebfb}
+#tt-guide{position:fixed;inset:0;background:#04122688;pointer-events:auto;padding:3vh 3vw;overflow:auto;outline:none}
+#tt-guide:not([hidden]){display:flex}
+#tt-guide>div{margin:auto;background:var(--shell);border:1px solid #fff3;border-radius:.8em;width:min(33em,100%);padding:1.85em;box-shadow:0 12px 50px #03132966}
+#tt-guide h2{font:normal 3em/1 Display,sans-serif;text-transform:uppercase;margin:.25em 0 .38em}
+#tt-guide p{line-height:1.45;color:#dfebfb}
+#tt-guide b{margin-right:.45em}
+#tt-guide button{padding:.65em 1em;width:100%}
+#tt-guide small{display:block;text-align:center;margin-top:1em;color:#c6daeb}
+@media(min-aspect-ratio:4/3) and (min-width:820px){
+  #tt-call{left:auto;right:2vw;transform:none;max-width:27vw;padding:.7em .94em;min-width:0;width:20em}
+}
+@media(max-width:550px){
+  #table-tennis{font-size:clamp(10px,2.9vw,13px)}
+  #tt-keys{align-items:start;flex-direction:column;gap:.5em}
+  #tt-guide{font-size:14px}
+}

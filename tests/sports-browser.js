@@ -5,6 +5,41 @@ import {gymAxis as gym} from '../src/landmarks/calisthenics.js';
 import {stops,more} from '../src/map.js';
 
 export async function checkSports(page,openAtlas,checkLocation,checkWalk){
+  for(const name of ['Table tennis','Table tennis · Sports Centre','Roxby · Table Tennis']){
+    const [,x,z]=more.find(row=>row[0]===name);
+    await openAtlas();
+    await page.fill('#search',name);
+    await page.keyboard.press('Enter');
+    await checkLocation(x,z,.06);
+    const result=await page.evaluate(()=>{
+      const p=window.toolkit.player,scene=p.rig.parent;
+      const hud=document.getElementById('table-tennis'),guide=document.getElementById('tt-guide');
+      const call=()=>document.querySelector('#tt-call strong').textContent;
+      function tap(code){
+        for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code}));
+        p.update(1/60);
+      }
+      const start=p.pos.clone(),heading=p.state.camYaw,prompt=p.prompt;
+      tap('KeyE');
+      if(hud.hidden||p.state.activity!=='tableTennis'||!p.rig.getObjectByName('Table tennis bat'))
+        throw Error('Cannot join table from map');
+      tap('Space');
+      tap('KeyH');
+      for(let j=0;j<50;j++)p.update(1/30);
+      if(guide.hidden||call()!=='Serving')throw Error('Table tennis guide did not freeze the serve');
+      tap('Enter');
+      for(let j=0;j<155&&call()!=='Hit now';j++)p.update(1/60);
+      if(call()!=='Hit now')throw Error('Missing table tennis return');
+      tap('KeyQ');
+      const shot=call();
+      tap('KeyE');
+      if(!hud.hidden||p.state.activity||scene.getObjectByName('Table tennis match')||
+        p.rig.getObjectByName('Table tennis bat')||p.pos.distanceTo(start)>.03||p.state.camYaw!==heading)
+        throw Error('Table tennis exit failed');
+      return [prompt,shot];
+    });
+    assert.deepEqual(result,['Play table tennis','Topspin']);
+  }
   for(const name of ['Sports and Fitness Centre','Container gym','Oxford Street basketball','Basketball and table tennis','Padel courts']){
     const [,x,z]=[...stops,...more].find(s=>s[0]===name);
     await openAtlas();

@@ -7,6 +7,8 @@ import {crossBump} from './landmarks/speed-bumps.js';
 import {basketball,courtAt} from './basketball.js';
 import {padelAt} from './landmarks/padel-plan.js';
 import {padel} from './padel.js';
+import {tableTennis} from './table-tennis.js';
+import {tableTennisAt} from './table-tennis-plan.js';
 import {exerciseNames,workout} from './workout.js';
 import { inside, closest } from './geom.js';
 
@@ -23,6 +25,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
   let current=null, parked=null, looseBall=null;
+  const racketGame=()=>current?.kind==='padel'||current?.kind==='tableTennis';
   const canUseFirstPerson=()=>!current||current.kind==='basketball';
   function nearest(){
     if(!st.ground || st.flying)return null;
@@ -36,7 +39,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     parked=null;
     const datum=shift(pos.x,pos.z);
-    const court=padelAt(pos,datum)??courtAt(pos,datum);
+    const court=tableTennisAt(pos,datum)??padelAt(pos,datum)??courtAt(pos,datum);
     if(court)return looseBall?null:court;
     let best=null, distance=1.45**2;
     for(const target of buildings.interactions??[]){
@@ -97,8 +100,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       looseBall=null;
     }
     if(!current)return;
-    if(current.kind==='workout'||current.kind==='padel'){
-      if(current.kind==='padel')keys.clear();
+    if(current.kind==='workout'||racketGame()){
+      if(racketGame())keys.clear();
       current.stop();
       pos.copy(approach);
       rig.position.copy(pos);
@@ -153,9 +156,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     current=target;
     st.activity=target.kind;
     parked=null;
-    if(target.kind==='padel'){
+    if(racketGame()){
       keys.clear();
-      current=padel(target,avatar,camera,pos,st,buildings,keys,sound);
+      const start=target.kind==='padel'?padel:tableTennis;
+      current=start(target,avatar,camera,pos,st,buildings,keys,sound);
     }else if(target.kind==='workout'){
       current=workout(target,avatar,pos,st,sound);
     }else if(target.kind==='basketball'){
@@ -254,8 +258,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return;
     }
     if(e.code==='KeyE' && !st.flying && (e.repeat || interact()))return;
-    if(current?.kind==='padel'){
-      if(e.target.matches?.('#padel button')&&['Space','Enter','NumpadEnter'].includes(e.code))return;
+    if(racketGame()){
+      if(e.target.matches?.('#padel button, #table-tennis button')&&['Space','Enter','NumpadEnter'].includes(e.code))return;
       if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
       if(!e.repeat)current.press(e.code);
       keys.add(e.code);
@@ -269,19 +273,19 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   });
   addEventListener('keyup', e => {
     keys.delete(e.code);
-    if(current?.kind==='padel')current.release(e.code);
+    if(racketGame())current.release?.(e.code);
   });
   addEventListener('blur', () => { keys.clear(); dragging = false; jumpQueued = false; });
   dom.addEventListener('mousedown', e => {
     if (active && e.button === 0) {
       sound?.resume();
       dragging = true; travel = 0;
-      if(current?.kind==='padel')current.press('Mouse0');
+      if(racketGame())current.press('Mouse0');
     }
   });
   addEventListener('mouseup', e => {
     dragging = false;
-    if(e.button===0&&current?.kind==='padel')current.release('Mouse0');
+    if(e.button===0&&racketGame())current.release?.('Mouse0');
   });
   dom.addEventListener('click', async () => {
     if (!active || travel > 5 || document.pointerLockElement === dom) return;
@@ -292,7 +296,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     travel += Math.abs(e.movementX) + Math.abs(e.movementY);
     if(drivingNow())drive.orbit();
     const rate=.003*settings.sensitivity/100;
-    if(current?.kind==='padel'){
+    if(racketGame()){
       current.aim(e.movementX*rate*7,e.movementY*rate*8);
       return;
     }
@@ -361,7 +365,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       looseBall.stop();
       looseBall=null;
     }
-    if(current?.kind==='padel'){
+    if(racketGame()){
       current.update(dt);
       return;
     }
@@ -567,13 +571,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   return {
     get prompt(){
       if(blockedExit)return 'Move to a clear space first';
-      if(current?.kind==='basketball'||current?.kind==='padel')return '';
+      if(current?.kind==='basketball'||racketGame())return '';
       if(current?.kind==='workout')return current.label;
       if(drivingNow())return st.activity==='car'?'Exit '+(current.name??'car'):'Dismount';
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';
       const target=nearest();
       if(target?.kind==='workout')return exerciseNames[target.id];
       if(target?.kind==='basketball')return 'Shoot ball';
+      if(target?.kind==='tableTennis')return 'Play table tennis';
       if(target?.kind==='padel')return 'Play padel';
       if(target?.kind==='car'||target?.kind==='bike'){
         if(!drive.start(target))return '';
@@ -588,7 +593,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     setActive(value) {
       sound?.sync(value);
       active=value; keys.clear(); jumpQueued=false; dragging=false;
-      if(!active&&current?.kind==='padel')current.cancel();
+      if(!active&&racketGame())current.cancel?.();
     },
     go(x, z) { leave(true); sound?.reset(); strideRise=0; parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },

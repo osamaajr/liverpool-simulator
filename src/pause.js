@@ -47,6 +47,11 @@ const bindings={
     ['Ride a scooter','W A S D'],['Boost on a scooter','Shift'],['Look around','Mouse / drag'],
     ['Horn or bell','H'],['Find a car or bike','M']
   ],
+  tableTennis:[
+    ['Play or leave','E'],['How to play','H'],['Aim','Mouse / WASD / arrows'],
+    ['Serve or drive','Space / click'],['Topspin','Q'],['Slice','X'],
+    ['Rematch','Space / click'],['Toggle table sounds','B']
+  ],
   padel:[
     ['Join or leave','E'],['How to play','H'],['Move','W A S D'],['Sprint','Shift'],['Aim','Mouse / arrows'],
     ['Serve or hit','Space / click'],['Lob','Q'],['Slice or bandeja','X'],
@@ -195,8 +200,8 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
       apply();
       const {activity,flying}=state;
       const ride={bike:'Cycling',car:'Driving',scooter:'On a scooter'}[activity];
-      mode=flying?'fly':ride?'ride':activity==='padel'?'padel':'walk';
-      const sport={basketball:'Basketball',workout:'Working out',padel:'Padel doubles'}[activity];
+      mode=flying?'fly':ride?'ride':activity==='padel'||activity==='tableTennis'?activity:'walk';
+      const sport={basketball:'Basketball',workout:'Working out',padel:'Padel doubles',tableTennis:'Table tennis'}[activity];
       $('pause-mode').textContent=flying?'In flight':ride||sport||(activity?'Seated':'On foot');
       $('pause-place').textContent=place;
       $('pause-radar').getContext('2d').drawImage($('map'),0,0);
