@@ -18,6 +18,9 @@ export async function checkPause(page){
 
   await page.evaluate(()=>toolkit.step(1));
   const start=await pose();
+  await key('n');
+  assert.equal(await page.isChecked('#night'),true);
+  await page.evaluate(()=>toolkit.step(1));
   await page.keyboard.down('w');
   await key('Escape');
   await paused();
@@ -43,6 +46,8 @@ export async function checkPause(page){
   assert.equal(await page.textContent('output[for="ambience"]'),'0%');
   await key('Escape');
   await click('pause-settings');
+  await click('night');
+  assert.equal(await page.isChecked('#night'),false);
   await page.locator('#sensitivity').press('End');
   await page.locator('#fov').press('Home');
   await click('invert');await click('minimap');await click('hints');

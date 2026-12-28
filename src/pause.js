@@ -3,7 +3,7 @@ import {volumes} from './audio-mixer.js';
 
 const $=id=>document.getElementById(id);
 const key='liverpool-simulator.settings.v1';
-const defaults={sensitivity:100,fov:62,quality:'auto',invert:false,minimap:true,hints:true};
+const defaults={sensitivity:100,fov:62,quality:'auto',invert:false,minimap:true,hints:true,night:false};
 const audioDefaults={...volumes,muted:false};
 
 export function loadSettings(){
@@ -11,7 +11,7 @@ export function loadSettings(){
   try{
     const saved=JSON.parse(localStorage.getItem(key));
     if(saved&&typeof saved==='object'){
-      for(const name of ['invert','minimap','hints','muted']){
+      for(const name of ['invert','minimap','hints','muted','night']){
         if(typeof saved[name]==='boolean')result[name]=saved[name];
       }
       for(const name of Object.keys(volumes)){
@@ -94,7 +94,7 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
   function showKeys(which){
     for(const button of modes)button.setAttribute('aria-pressed',button.dataset.mode===which);
     $('shortcuts').replaceChildren();
-    for(const [description,keys] of bindings[which]){
+    for(const [description,keys] of [...bindings[which],['Day / night','N']]){
       const dt=document.createElement('dt'),dd=document.createElement('dd'),kbd=document.createElement('kbd');
       dt.textContent=description;kbd.textContent=keys;
       dd.append(kbd);$('shortcuts').append(dt,dd);
@@ -148,6 +148,7 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
     e.stopPropagation();
   };
   return {
+    toggleNight(){settings.night=!settings.night;save()},
     close:()=>dialog.close(),
     open(state,place,focus='resume'){
       const {activity,flying}=state;

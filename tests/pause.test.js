@@ -12,12 +12,13 @@ test('Camera and display preferences survive a reload and reject invalid saved v
   let data;
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>data}});
   const defaults=loadSettings();
-  const custom={...defaults,sensitivity:145,fov:73,quality:'fast',invert:true,minimap:false,hints:false};
+  assert.equal(defaults.night,false);
+  const custom={...defaults,sensitivity:145,fov:73,quality:'fast',invert:true,minimap:false,hints:false,night:true};
   data=JSON.stringify(custom);
   assert.deepEqual(loadSettings(),custom);
   data=JSON.stringify({master:0,muted:true,actions:43,ambience:101,vehicles:-5,sports:'loud'});
   assert.deepEqual(loadSettings(),{...defaults,master:0,muted:true,actions:43});
-  data=JSON.stringify({...custom,fov:500,sensitivity:0,quality:'invalid',hints:'false'});
+  data=JSON.stringify({...custom,fov:500,sensitivity:0,quality:'invalid',hints:'false',night:'true'});
   assert.deepEqual(loadSettings(),{...defaults,invert:true,minimap:false});
   data='{';
   assert.deepEqual(loadSettings(),defaults);

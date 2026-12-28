@@ -1,4 +1,5 @@
 import {seating} from '../interactions.js';
+import {fixture,lens} from '../fixtures.js';
 import {liftingArm} from '../parking-arm.js';
 
 // Street-facing model coordinates in metres. +x points to the viewer's
@@ -42,6 +43,10 @@ export function exterior(T,buildings,materials,ground){
   }
   function solid(g,x,y,z,w,h,d,color,mat=paint,rect=null,q=null){
     if(w<=0||d<=0||h<=0)return;
+    if(mat===paint&&!q&&y>2){
+      const kind=lens(y,w,h,d,color);
+      if(kind)fixture(root,matrix,x,y,z,kind);
+    }
     if(q)m.compose(ctr.set(x,y,z),q,sca.set(w,h,d));
     else m.makeScale(w,h,d).setPosition(x,y,z);
     m.premultiply(matrix);normal.getNormalMatrix(m);c.set(color);

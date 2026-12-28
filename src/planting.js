@@ -85,6 +85,7 @@ export function planting(group,floor,part,obstacle) {
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     const m=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+    m.material.userData.night='foliage';
     group.add(m);return m;
   }
   detail(sprouts,tints);

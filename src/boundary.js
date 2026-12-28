@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {U} from './look.js';
 import {inside} from './geom.js';
 import {edgeDistance} from './campus-edge.js';
 
@@ -26,6 +27,7 @@ export function tintCity(roots,edge,field,city,buildingMaterial){
     mat.onBeforeCompile=function(shader,renderer){
       compile.call(this,shader,renderer);
       shader.uniforms.cityMask={value:city};
+      shader.uniforms.cityNight=U.uNight;
       shader.uniforms.cityRect={value:rect};
       // The shared building shader already has the world position. For
       // ordinary meshes recover it after Three applies instance transforms.
@@ -39,12 +41,14 @@ export function tintCity(roots,edge,field,city,buildingMaterial){
           cityXZ = (cameraPosition + mvPosition.xyz * mat3(viewMatrix)).xz;
         #endif
       `);
-      shader.fragmentShader=varying+'uniform sampler2D cityMask; uniform vec4 cityRect;\n'+
+      shader.fragmentShader=varying+'uniform sampler2D cityMask; uniform vec4 cityRect; uniform float cityNight;\n'+
         shader.fragmentShader.replace('#include <colorspace_fragment>',`
           vec2 cityUV = (${building?'vWorld.xz':'cityXZ'} - cityRect.xy) / cityRect.zw;
           float outside = smoothstep(.32, .68, texture2D(cityMask,cityUV).r);
           float grey = dot(gl_FragColor.rgb, vec3(.2126,.7152,.0722));
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.145,.165,.19) + grey*.55, outside);
+          vec3 haze=mix(vec3(.145,.165,.19),vec3(.019,.024,.036),cityNight);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, haze + grey*mix(.55,.21,cityNight), outside);
+          ${building?'gl_FragColor.rgb += vec3(.38,.36,.34)*outside*occupied.g*(1.-smoothstep(210.,750.,distance(cameraPosition,vWorld)));':''}
           #include <colorspace_fragment>
         `);
     };

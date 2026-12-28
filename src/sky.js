@@ -34,7 +34,33 @@ export function buildSky() {
           cloud+=texture2D(noiseMap,p).r*exp2(-float(j)-1.);
           p=mat2(1.72,1.12,-1.12,1.72)*p;
         }
-        sky=mix(sky,vec3(1.,.993,.975),smoothstep(.55,.84,cloud)*.78*smoothstep(.03,.29,h));
+        float veil=smoothstep(.55,.84,cloud)*.78*smoothstep(.03,.29,h);
+        sky=mix(sky,vec3(1.,.993,.975),veil);
+        if(uNight>0.){
+          // Light reflected from the city collects on the undersides of
+          // broken clouds. Keep the horizon continuous with the street fog.
+          vec3 dark=mix(hor,vec3(.009,.034,.139),smoothstep(.0,.17,h));
+          dark=mix(dark,uHorizon,smoothstep(0.,.075,-d.y));
+          dark=mix(dark,vec3(.002,.005,.026),smoothstep(.18,.91,h));
+          vec3 moon=normalize(vec3(-.52,.44,-.74));
+          float r=distance(d,moon);
+          dark+=vec3(.09,.125,.22)*(.22*exp(-r*6.)+.56*exp(-r*43.));
+          float aa=max(.0005,fwidth(r));
+          float disc=1.-smoothstep(.008-aa,.008+aa,r);
+          float phase=smoothstep(-.0065,.0015,d.x-moon.x+.38*(d.y-moon.y));
+          dark+=disc*vec3(.85,.91,1.)*mix(.13,1.,phase);
+          // A few stars survive urban skyglow. Stereographic coordinates
+          // keep them fixed to the sky across the azimuth seam and zenith.
+          vec2 pStar=d.xz*145./(1.+max(h,0.));
+          vec2 cell=floor(pStar);
+          float seed=texture2D(noiseMap,(cell+.5)/256.).r;
+          vec2 offset=fract(cell.yx*vec2(.382,.718))*.66+.17;
+          float star=1.-smoothstep(.0,.14,length(fract(pStar)-offset));
+          dark+=smoothstep(.985,1.,seed)*star*.35*smoothstep(.18,.72,h);
+          vec3 cloudLight=mix(vec3(.088,.074,.099),vec3(.038,.052,.099),smoothstep(.09,.57,h));
+          dark=mix(dark,cloudLight+.04*exp(-r*6.),smoothstep(.47,.81,cloud)*smoothstep(.064,.23,h));
+          sky=mix(sky,dark,uNight);
+        }
         gl_FragColor = vec4(sky, 1.0);
         #include <colorspace_fragment>
       }`,

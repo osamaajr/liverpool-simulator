@@ -2,7 +2,7 @@
 // the detailed landmark materials and the procedural windows on ordinary blocks.
 export const glazingUniforms={
   quadView:{value:null}, doverView:{value:null}, streetView:{value:null}, courtView:{value:null}, libraryView:{value:null},
-  glazingReady:{value:false}
+  glazingReady:{value:false},uRooms:{value:0}
 };
 
 export function captureGlazing(T,renderer,scene,sky,street,library){
@@ -30,6 +30,13 @@ export function captureGlazing(T,renderer,scene,sky,street,library){
 export const glazingShader=/* glsl */`
   uniform samplerCube quadView, doverView, streetView, courtView, libraryView;
   uniform bool glazingReady;
+  uniform float uRooms;
+  // Stable occupancy for neighbouring bays. Warm desk lamps, brighter
+  // teaching rooms and occasional cooler circulation lighting.
+  vec3 roomLight(float seed){
+    vec3 warm=mix(vec3(.46,.21,.065),vec3(.97,.63,.28),fract(seed*15.1));
+    return seed>.91 ? vec3(.46,.59,.65) : warm;
+  }
   vec3 campusView(vec3 p, vec3 ray, float blur){
     // Lift the view on upper floors. A soft focus keeps remote landmarks
     // indistinct, while the school's sharp garden glass keeps its own view.
@@ -54,7 +61,7 @@ export const glazingShader=/* glsl */`
     }else{
       image = textureLod(libraryView, ray, lod).rgb;
     }
-    return image * vec3(0.79,0.93,1.0);
+    return image * mix(vec3(.79,.93,1.),vec3(.045,.085,.18),uRooms);
   }
   float glassGrazing(vec3 incident, vec3 n){
     return pow(1.0 - min(1.0, abs(dot(incident,n))), 4.0);
@@ -73,7 +80,8 @@ export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=
   const coverage=regions.map((_,i)=>
     `if(all(greaterThanEqual(vMapUv, paneBounds[${i}].xy)) && all(lessThanEqual(vMapUv, paneBounds[${i}].zw))) paneWeight = paneWeights[${i}];`
   ).join('\n');
-  material.customProgramCacheKey=()=>'campus-glass-'+regions.length+'-'+alphaMask;
+  material.userData.rooms=blur<=4;
+  material.customProgramCacheKey=()=>'campus-glass-'+regions.length+'-'+alphaMask+'-'+material.userData.rooms;
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,glazingUniforms);
     shader.uniforms.paneStrength={value:strength};
@@ -82,13 +90,14 @@ export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=
       shader.uniforms.paneBounds={value:new Float32Array(regions.flat())};
       shader.uniforms.paneWeights={value:new Float32Array(rects.map(r=>r[4]??1))};
     }
-    const common='varying vec3 paneRay; varying float paneWeight;\n';
+    const common='varying vec3 paneRay; varying float paneWeight; varying vec2 room;\n';
     const bounds=regions.length?`uniform vec4 paneBounds[${regions.length}]; uniform float paneWeights[${regions.length}];\n`:'';
-    shader.vertexShader=common+bounds+shader.vertexShader.replace('#include <project_vertex>',`
+    shader.vertexShader='attribute vec2 paneRoom;\n'+common+bounds+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
       paneWeight = ${regions.length?'0.0':'1.0'};
       ${coverage}
       paneRay = mvPosition.xyz * mat3(viewMatrix);
+      room=paneRoom;
     `);
     shader.fragmentShader=common+glazingShader+`
       uniform float paneStrength;
@@ -104,6 +113,14 @@ export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=
         float coat = paneStrength * (1.0 - 0.75 * smoothstep(0.28,0.80,diffuseColor.g));
         outgoingLight = mix(outgoingLight,sky,mask * mix(coat,0.82,grazing));
         diffuseColor.a += (1.0 - diffuseColor.a) * mask * 0.55 * grazing;
+        ${material.userData.night==='lab'||blur>4?'':`
+        if(uRooms>0. && room.x>.59){
+          // Preserve mullions, blinds and dark window frames in the atlas.
+          float light=smoothstep(.023,.22,diffuseColor.g)*(1.-smoothstep(.48,.9,diffuseColor.r));
+          light*=1.-smoothstep(.32,.78,abs(n.y));
+          light*=mix(.54,1.14,smoothstep(.04,.94,room.y));
+          outgoingLight+=roomLight(room.x)*mask*light*uRooms*(.98-.53*grazing);
+        }`}
       }
       #include <opaque_fragment>
     `);

@@ -1,6 +1,7 @@
 // Victoria Building, from the north elevation and Brownlow Hill photographs.
 // Local metres run east along the front wall from the southwest corner of w264213447.
 import {reflectPanes} from './glazing.js';
+import {fixture} from '../fixtures.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Local axis of the bridge from the Brownlow Hill wall to its courtyard return.
@@ -411,6 +412,7 @@ export default function victoria(T) {
     pillar(cx,(crown+6.25)/2,z,.032,crown-5.75,iron);
     pillar(cx,5.89,z,.378,.26,iron,.13,6);
     pillar(cx,5.51,z,.224,.55,0xffe2ab,.303,6);
+    fixture(root,frame,cx,5.51,z,'lantern');
     pillar(cx,5.19,z,.1,.144,iron,.262,6);
     for(let k=0;k<6;k++) {
       const a=pi/6+k*pi/3;
@@ -672,6 +674,7 @@ export default function victoria(T) {
         pillar(s*.149,1.53,4.18,.041,.53,0xbf925b);
         box(s*2.54,6,4.07,.061,.069,.79,iron);
         pillar(s*2.54,5.87,4.45,.17,.29,0xffdfab,.11,6);
+        fixture(root,frame,s*2.54,5.87,4.45,'lantern');
         pillar(s*2.54,6.09,4.45,.23,.17,iron,.053,6);
       }
     }
@@ -679,6 +682,7 @@ export default function victoria(T) {
   for(const [map,parts] of batches) {
     const merged=mergeGeometries(parts);
     const material=map===dial?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map,vertexColors:true});
+    material.userData.night=map===dial?'clock':'victoria';
     if(windowMaps.has(map))reflectPanes(material,[],.21,1.85,true);
     if(map===sashGlass)reflectPanes(material,[],.21,1.85);
     const mesh = new T.Mesh(merged,material);

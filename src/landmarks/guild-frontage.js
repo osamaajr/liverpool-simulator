@@ -1,3 +1,4 @@
+import {fixture} from '../fixtures.js';
 import {shopFront} from './guild-shop.js';
 import {reception,retail,shopDepth,ramp,pub,terrace,entrance,signWall,mainSteps} from './mount-pleasant.js';
 import {sphinxApproach} from './sphinx-approach.js';
@@ -49,6 +50,7 @@ export function guildFrontage(T,m,materials,rail){
   box(8.7,1.21,entrance.outer-.18,7.54,3.45,.19,ink);
   for(const s of [-1,1])box(8.7+s*3.75,1.21,-.18,.12,3.45,.62,steel);
   closedPair(m,art,8.7,entrance.outer,floor,2.45,2.24);
+  for(const x of [3.3,8.7,11.85])fixture(m.root,m.matrix,x,2.79,entrance.outer+.4,'pool');
   {
     const z=entrance.outer,mid=8.7,half=1.25,span=3.75;
     const jambs=[mid-span,mid-half,mid+half,mid+span];
@@ -99,15 +101,16 @@ export function guildFrontage(T,m,materials,rail){
     box(1.45,.94,.018,.536,1.164,.067,ink);
     face(1.45,.926,.062,.441,.98,art.glass);
     box(w/2,6.38,.063,w+.079,.093,.445,0x68594c);
-    box(.51,4.059,.29,.082,2.66,.143,white);
+    box(.51,4.059,.29,.082,2.66,.143,white,materials.lights);
     for(const [j,s] of ['Liverpool','Guild of','Students'].entries()){
       const width=[1.66,1.42,1.54][j],x=.55+width/2,y=5.19-j*.433;
-      box(x,y,.298,width,.4,.163,white);
+      box(x,y,.298,width,.4,.163,white,materials.lights);
       face(x,y,.389,width-.117,.353,art.text(s),ink);
       overhang(x,y-.195,.237,width,.158);
     }
     box(.354,3.43,.396,.39,.078,.392,ink);
     box(.354,3.383,.463,.319,.022,.244,white);
+    fixture(m.root,m.matrix,.354,3.38,.463,'porch');
   });
   // Shop, service panels and pub share a continuous aluminium head.
   const end=reception.len;
@@ -120,6 +123,7 @@ export function guildFrontage(T,m,materials,rail){
   for(let x=17;x<end;x+=5.22){
     box(x,head(x)+.147,.226,.185,.131,.159,ink);
     box(x,head(x)+.154,.311,.134,.09,.018,white);
+    fixture(m.root,m.matrix,x,head(x)+.154,.332,'porch');
   }
   // The October 2025 frontage has continuous vinyl across the fixed
   // panes, interrupted twice by framed charcoal displays.
@@ -294,7 +298,8 @@ function sphinx(T,m,materials){
   box(door,.046,-.62,2.73,.026,2.36,0x47423d);
   box(door,2.723,.361,2.934,.112,1.16,0xb8cbcb);
   // The little projecting light box reads from both approaches.
-  box(door,2.974,.553,.84,.443,.713,white);
+  box(door,2.974,.553,.84,.443,.713,white,materials.lights);
+  fixture(m.root,m.matrix,door,2.68,.87,'pool');
   face(door,2.97,.916,.71,.273,art.pubName,0x51473a);
   for(const s of [-1,1]){
     local(door+s*.425,.553,s*pi/2,()=>face(0,2.97,0,.619,.24,art.pubName,0x51473a));

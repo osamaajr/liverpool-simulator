@@ -26,6 +26,8 @@ Press **Esc** to pause. Switching tabs or leaving the window also pauses the gam
 
 Use **↑** and **↓** to move through the pause menu and **Enter** to select. **Esc** backs out of a submenu. **Campus map** and **Character studio** return here when opened from pause. Picking a destination or starting a ride takes you straight into play.
 
+Press **N** during play to fade between daylight and night. You can also switch **Nighttime** on or off under **Esc → Settings**. The choice is saved in this browser when storage is available. Driving at night switches on the headlights automatically.
+
 **Settings** saves mouse sensitivity, vertical inversion, field of view, render resolution, minimap and control hints in this browser when storage is available. **Auto** adjusts resolution as you play. **Performance** reduces the 3D resolution and **High** keeps it at full game resolution. **Controls** shows the keys for each activity.
 
 **Audio** lets you mute everything or adjust the master volume, footsteps and actions, vehicles, sports and gym, and campus ambience separately. The game remembers these settings in your browser. **Reset audio** leaves your other preferences alone. Sounds start when you play, pause with the game and work offline.

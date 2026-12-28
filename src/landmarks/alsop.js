@@ -1,3 +1,4 @@
+import {fixture} from '../fixtures.js';
 import {line,exterior} from './exterior.js';
 import alsopArcade,{shopLine} from './alsop-arcade.js';
 import {campusArt} from './campus-art.js';
@@ -158,6 +159,7 @@ export default function alsop(T,buildings){
     box(x,8.248,.298,.046,.043,.667,base);
     box(x,8.241,.657,.326,.079,.164,trim);
     box(x,8.195,.654,.266,.022,.118,white);
+    fixture(root,model.matrix,x,8.16,.654,'street',3);
   }
   // The southern end changes from ribbon glazing to bays with deep reveals.
   box((L+26.64)/2,5.91,-.44,L-26.64,5.248,.61,wall);

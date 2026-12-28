@@ -1,3 +1,4 @@
+import {fixture} from '../fixtures.js';
 import {guildRamp,guildTerrace} from './guild-walk.js';
 import {place,universityPlace} from './university-place.js';
 import {court,reception as west,drum,tower,brewOutline,signWall,entrance,pub,walkRise} from './mount-pleasant.js';
@@ -270,7 +271,8 @@ export default function guild(T,buildings){
     }
     // The exterior lamps jut out above both curved returns.
     for(const x of [5.7,30.03]){
-      box(x,16.282,.374,.816,.207,.844,iron);box(x,16.162,.53,.682,.047,.453,ivory);
+      box(x,16.282,.374,.816,.207,.844,iron);box(x,16.162,.53,.682,.047,.453,ivory,materials.lights);
+      fixture(root,matrix,x,16.12,.53,'flood',1.2);
     }
     finish('Reilly Building · University Square');
   }

@@ -13,11 +13,14 @@ export function upperChurch(T,m,mat,y){
     solid(g,0,(t+b)/2,0,1,1,1,c,material);
   }
   const beam=new T.BoxGeometry();
+  const ribs=mat.paint.clone();
+  ribs.userData.night='ribs';
+  mat.decals.userData.night='lantern';
   function rib(x,z,b,Z,t,w,d,c){
     // Rotate after scaling so the section remains constant on the slope.
     const len=Math.hypot(t-b,Z-z);
     const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.atan2(Z-z,t-b));
-    solid(beam,x,(b+t)/2,(z+Z)/2,w,len,d,c,mat.paint,null,q);
+    solid(beam,x,(b+t)/2,(z+Z)/2,w,len,d,c,t>y+15?ribs:mat.paint,null,q);
   }
   function ring(h,r,width,c){
     const g=new T.TorusGeometry(r,width,6,64).rotateX(pi/2);
@@ -120,7 +123,7 @@ export function upperChurch(T,m,mat,y){
         rib(0,10.965,neck+.49,9.699,top,.556,.71,0xe2e5e0);
         for(let j=0;j<5;j++)obstacle(0,43.964-j*2.863,1.02,2.88,y+(j+1)*2.96,y+Math.max(0,j*2.94-1.27));
         // Spirelets narrow above the lantern. The braces form open arcs.
-        solid(new T.CylinderGeometry(.091,.281,9.92,8),0,top+4.81,9.704,1,1,1,stone);
+        solid(new T.CylinderGeometry(.091,.281,9.92,8),0,top+4.81,9.704,1,1,1,stone,ribs);
         post(0,top+9.94,9.704,.051,2.04,metal);
         for(const t of [1.66,4.32,8.78])post(0,top+t,9.704,.233,.189,metal);
         for(const s of [-1,1]){

@@ -1,3 +1,4 @@
+import {fixture} from '../fixtures.js';
 import {exterior} from './exterior.js';
 import {pleasantArt} from './pleasant-art.js';
 import {court,stop,reception,offices,returnWall,brewDepth,brewWidth,brewOutline,tower} from './mount-pleasant.js';
@@ -12,7 +13,7 @@ export const brewTables=[
 
 export function unionBrew(T,buildings,guild){
   const materials=pleasantArt(T),{art,brick,mirror}=materials;
-  const {sit,root,orient,local,finish,solid,box,face,post,rod,contact,overhang,obstacle}=exterior(T,buildings,materials);
+  const {sit,root,matrix,orient,local,finish,solid,box,face,post,rod,contact,overhang,obstacle}=exterior(T,buildings,materials);
   const sheet=new T.PlaneGeometry(),dark=0x192120,steel=0x989999,cream=0xe6d9b9,white=0xf6f3eb,
     plum=0x513f3d,gold=0xf2c729,pi=Math.PI;
   const window=(x,y,z,w,h,tint)=>solid(sheet,x,y,z,w,h,1,tint,mirror);
@@ -53,10 +54,10 @@ export function unionBrew(T,buildings,guild){
       box(x,2.81,.18,2.98,.436,.083,dark);
       for(const s of [-1,1])for(let j=0;j<6;j++)box(x+s,2.628+j*.073,.232,.91,.039,.07,steel);
     }
-    box(.631,12.19,.087,.092,2.334,.15,white);
+    box(.631,12.19,.087,.092,2.334,.15,white,guild.lights);
     for(const [i,s] of ['Liverpool','Guild of','Students'].entries()){
       const w=[1.62,1.41,1.55][i],x=.72+w/2,y=13.153-i*.42;
-      box(x,y,.111,w,.39,.16,white);face(x,y,.206,w-.11,.362,art.text(s),dark);
+      box(x,y,.111,w,.39,.16,white,guild.lights);face(x,y,.206,w-.11,.362,art.text(s),dark);
     }
   }
   orient(returnWall);
@@ -93,6 +94,7 @@ export function unionBrew(T,buildings,guild){
   // around the corner is all glass. Both edges share the footprint.
   orient(offices);
   const left=offices.len-brewWidth,centre=left+brewWidth/2;
+  fixture(root,matrix,centre,2.64,2.45,'pool');
   box(centre,.056,brewDepth/2,brewWidth,.068,brewDepth,0xac9478);
   box(centre,2.784,brewDepth/2,brewWidth,.164,brewDepth,0x4c4232);
   box(centre,2.898,brewDepth/2,brewWidth+.01,.078,brewDepth,dark);
@@ -125,6 +127,7 @@ export function unionBrew(T,buildings,guild){
     box(mid,.852,-.224,w,.083,.354,0xb58b5c);
     rod(mid,2.704,-.412,mid,2.27,-.412,.012,dark);
     post(mid,2.224,-.412,.119,.113,0xffd781);
+    fixture(root,matrix,mid,2.224,-.412,'pendant');
   }
   local(left,0,-pi/2,()=>{
     const w=brewDepth,door=w-1.981,run=w-2.57;

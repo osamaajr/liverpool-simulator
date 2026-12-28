@@ -1,3 +1,4 @@
+import {fixture} from '../fixtures.js';
 import {rng} from '../geom.js';
 import {campusArt} from './campus-art.js';
 import {surface} from '../garden.js';
@@ -174,6 +175,7 @@ export function sphinxGarden(T,buildings,materials){
       rod(...point((j-1)/n),a,b,d,.011,black);
       post(a,b-.06,d,.022,.12,steel);
       solid(bulb,a,b-.15,d,.045,.064,.045,0xffedbf);
+      fixture(root,m.matrix,a,b-.15,d,'festoon');
     }
   }
   finish('Sphinx Garden · yellow parasols',180);

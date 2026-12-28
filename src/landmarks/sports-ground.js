@@ -1,4 +1,5 @@
 import {aisle} from './mulberry-plan.js';
+import {fixture} from '../fixtures.js';
 import {oxfordPaving,inOxford} from './oxford-plan.js';
 import {netMaterial} from './sports-art.js';
 import {clearGlass} from './glazing.js';
@@ -90,6 +91,7 @@ export function sportsGround(T,buildings){
         box(s*4.6,.136,z+.17*t,.226,.228,.208,steel);
         post(4.6*s,3,z+.17*t,.079,6,dark);
         rod(s*4.6,5.66,z+.17*t,s*4.6,6,z-.32*t,.067,dark);
+        fixture(root,matrix,s*4.6,5.96,z-.517*t,'court',-3.6*t);
         for(const offset of [-.296,.296]){
           const x=4.6*s+offset;
           box(x,6,z-.331*t,.55,.366,.251,dark);

@@ -260,7 +260,9 @@ export function brownlowArt(T){
   }
   const frit=reflectPanes(new T.MeshLambertMaterial({map:texture(screen),vertexColors:true}),[],.18,3.28);
   frit.userData.tileSize=[.82,.82];
+  frit.userData.night='lab';
   const mirror=reflectPanes(new T.MeshLambertMaterial({vertexColors:true}),[],.48,1.35);
+  mirror.userData.night='lab';
   const ballast=canvas(512,512);
   // Combine coarse patches of weathering with individual grains. Wrap
   // each grid so the tile still meets itself across the broad flat roof.

@@ -1,4 +1,6 @@
 import {inSouthGrove} from './landmarks/donnan-plan.js';
+import {fixture} from './fixtures.js';
+import {U} from './look.js';
 import {inCourt} from './landmarks/grove-court-plan.js';
 import {eastLot} from './landmarks/mulberry-plan.js';
 import {inNewton} from './landmarks/newton-plan.js';
@@ -154,7 +156,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
     }
   }
   const occupied=(x,z,margin=0)=>buildings.grid.at(x,z).some(b=>inside(b.rings,x,z)||margin&&[[margin,0],[-margin,0],[0,margin],[0,-margin]].some(([u,v])=>inside(b.rings,x+u,z+v)));
-  const markers=[];
+  const markers=[],group=new T.Group();
   const valid=new Set(data.buildings.filter(b=>!b.backdrop&&!custom.has(b.id)).map(b=>b.id));
   for(const b of buildings.records){
     if(!valid.has(b.id)||!b.name||b.h<5)continue;
@@ -178,6 +180,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
     box(0,3.66,.62,span+.52,.13,1.6,trim);
     if(classic)for(let k=0;k<7;k++)box(0,3.8+k*.112,.29,(span+.31)*(1-k/7),.116,.6,light);
     sign(b.name,3.17,.471,span);
+    fixture(group,matrix,0,3.35,.88,'pool');
     markers.push({x:x+u*3,z:z+v*3,a,name:b.name});
     const ring=b.rings[0];
     for(let i=0;i<ring.length;i++){
@@ -259,6 +262,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
         box(0,.48,0,.165,.96,.165,0x394656);
         box(0,height,-side*.22,.29,.14,.72,0x36434a);
         box(0,height-.09,-side*.22,.255,.05,.64,0xfffbd7);
+        fixture(group,matrix,0,height-.09,-side*.22,main?'street':'lantern');
         if(withBench){
           for(const s of [-.81,.81])box(2.3+s,.25,0,.12,.5,.52,charcoal);
           for(let j=0;j<5;j++)box(2.3,.5,j*.11-.22,2.22,.088,.094,0xa46e49);
@@ -276,7 +280,6 @@ export function details(data,buildings,custom,lowerCourts=[]){
   const atlas=new T.CanvasTexture(tx);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
   const paint=new T.MeshLambertMaterial({vertexColors:true});
   const type=new T.MeshBasicMaterial({map:atlas});
-  const group=new T.Group();
   for(const b of clusters.values()){
     for(const txt of [false,true]){
       const positions=txt?b.s:b.p;
@@ -316,9 +319,10 @@ export function grassPatch(texture,field,paving){
   hills.needsUpdate=true;
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,vertexColors:true,
-    uniforms:{hills:{value:hills},ground:{value:texture},paving:{value:paving},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
+    uniforms:{night:U.uNight,hills:{value:hills},ground:{value:texture},paving:{value:paving},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
     vertexShader:`
       uniform sampler2D ground, hills, paving;
+      uniform float night;
       float terrain(vec2 p){
         vec2 q=(p-vec2(${x0}.0,${z0}.0))/${step}.0;
         if(any(lessThan(q,vec2(0.)))||any(greaterThanEqual(q,vec2(${nx-1}.0,${nz-1}.0))))return 0.;
@@ -344,7 +348,7 @@ export function grassPatch(texture,field,paving){
         float growth=lawn*(1.-smoothstep(6.,15.,distance(p,cameraPosition.xz)));
         p+=(position.xz-root)*growth;
         float y=terrain(p)+position.y*growth;
-        rgb=color*mix(.83,1.06,s.g);
+        rgb=color*mix(.83,1.06,s.g)*mix(vec3(1.),vec3(.061,.098,.168),night);
         gl_Position=projectionMatrix*viewMatrix*vec4(p.x,y-.001,p.y,1.);
       }
     `,

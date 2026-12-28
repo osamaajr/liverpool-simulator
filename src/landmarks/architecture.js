@@ -1,3 +1,4 @@
+import {fixture} from '../fixtures.js';
 import {clearGlass} from './glazing.js';
 import {exterior,line} from './exterior.js';
 import {rng,toPts} from '../geom.js';
@@ -139,6 +140,7 @@ export function architecture(T,data,buildings){
       const u=x+i*spacing,v=z-j*spacing;
       box(u,y+.058,v,.205,.1,.205,metal);
       solid(lamp,u,y,v,.085,.027,.085,white,mats.light);
+      if(y<6)fixture(root,matrix,u,y-.05,v,'downlight');
     }
   }
   const high=16.48,base=7.12;

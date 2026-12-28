@@ -1,4 +1,5 @@
 import {court,columns,seatArcs,treeRows} from '../quad-plan.js';
+import {fixture} from '../fixtures.js';
 import {rng} from '../geom.js';
 
 // Build in the same radial frame as the trees and stone courses. Local
@@ -80,6 +81,7 @@ export function quadSeats(m){
         post(0,.002,d,.124,.005,0x645e53);
         post(0,.005,d,.106,.004,0xbcbab0);
         post(0,.007,d,.079,.004,0xe3e4dc);
+        fixture(m.root,m.matrix,0,.017,d,'uplight');
       });
     }
     const bx=-2.85,bz=4.34;

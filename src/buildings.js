@@ -242,6 +242,7 @@ function buildingMaterial() {
       varying vec3 vWorld, vN, vCol; varying vec4 vFac, vStyle;
       void main() {
         vec3 n = normalize(vN), col = vCol;
+        vec3 occupied=vec3(0.);
         float u = vFac.x, v = vFac.y, top = vFac.z, kind = vFac.w;
         if (kind > 0.5) {
           float fw = max(fwidth(u), fwidth(v)) + 1e-4;
@@ -276,6 +277,10 @@ function buildingMaterial() {
             float bars=min(abs(cx),abs(pane-.68)*wh);
             vec3 trim=mix(uTrim*.62,vec3(.09,.11,.12),stone);
             g=mix(g,trim,1.-smoothstep(.018,.045+fw,bars));
+            if(uRooms>0. && variation>.67){
+              float blinds=.54+.39*smoothstep(.05,.95,pane);
+              occupied=roomLight(variation)*glass*blinds*smoothstep(.018,.045+fw,bars)*uRooms;
+            }
             if(abs(cx)<ww*.5+.18 && on>.0){
               if(pane<-.06&&pane>-.15)col*=.63;
               if(pane<.0&&pane>-.06)col=uTrim*.9;
@@ -288,7 +293,7 @@ function buildingMaterial() {
             col = mix(far, near, detail);
           }
         }
-        gl_FragColor = vec4(fog(twoTone(col, n, 1.0), vWorld), 1.0);
+        gl_FragColor = vec4(fog(twoTone(col, n, 1.0)+occupied, vWorld), 1.0);
         #include <colorspace_fragment>
       }`,
   });

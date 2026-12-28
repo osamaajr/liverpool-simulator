@@ -1,4 +1,5 @@
 import {thompsonGround} from './engineering-plan.js';
+import {fixture} from '../fixtures.js';
 import {engineeringCourt} from './engineering-court.js';
 import {doverLabs} from './dover-labs.js';
 import {holtStreet} from './holt-street.js';
@@ -308,6 +309,7 @@ export default function quad(T,buildings) {
     for(const sign of [-1,1])box(x,y+sign*(h/2+.28),z+.38,w+.63,.135,1.13,trim);
   }
   function lamp(x,y,z){
+    fixture(group,face,x,y-.12,z+.42,'porch');
     box(x,y,z+.16,.135,.141,.42,ink);
     box(x,y,z+.4,.48,.179,.339,0x383736,.26);
     box(x,y-.07,z+.42,.39,.086,.31,0xffe5a0,.26);

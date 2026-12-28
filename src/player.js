@@ -560,6 +560,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return !target?'':target.kind==='scooter'?'Ride scooter':'Sit down';
     },
     get flightSpeed(){return flightSpeed()},
+    get drivenCar(){return st.activity==='car'?current:null},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},
     setActive(value) {

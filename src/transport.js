@@ -1,3 +1,4 @@
+import {U} from './look.js';
 import {rollingCabin} from './car-cabin.js';
 import {seatFrame} from './relief.js';
 // Parking uses +X for the nose. The player and camera use -Z for forward.
@@ -78,12 +79,16 @@ export function motorPool(T,root,buildings,paint){
   const shadow=new T.Mesh(geometry,material);
   shadow.name='Driven car shadow';
   shadow.position.y=.042;
-  car.add(lights,shadow);
+  const headlights=new T.Group(),white=new T.MeshBasicMaterial({color:0xfff6da});
+  car.add(lights,headlights,shadow);
   const details=carDetails(T,car,paint);
   for(const sign of [-1,1]){
     const lamp=new T.Mesh(new T.BoxGeometry(.02,.106,.41),lamps);
     lamp.position.set(0,0,.637*sign);
     lights.add(lamp);
+    const front=new T.Mesh(lamp.geometry,white);
+    front.position.copy(lamp.position);
+    headlights.add(front);
   }
   const {bike,animate}=movingBicycle(T,paint);
   for(const object of [bike,car]){
@@ -175,6 +180,10 @@ export function motorPool(T,root,buildings,paint){
           shadow.scale.set(length,1,width);
           lights.position.set(-length-(asset.spokes?.041:.024),asset.spokes?asset.layout.belt-.139:.675,0);
           lights.scale.y=asset.spokes?.54:1;
+          const y=asset.spokes?(asset.layout.sport?.56:asset.layout.belt-.192)+.016:.675;
+          headlights.position.set(length+(asset.spokes?.032:.024),y,0);
+          headlights.scale.y=asset.spokes?.32:1;
+          headlights.visible=U.uNight.value>.54;
         }
         pool.dirty=true;
       }else show(asset,hidden);
@@ -190,10 +199,13 @@ export function motorPool(T,root,buildings,paint){
       moving.matrixWorldNeedsUpdate=true;
       if(isCar){
         const brakes=custom?ride.brakes:lights;
-        if(!custom){details.roll(state.roll);cabin.steer(state.steer)}
+        if(!custom){
+          headlights.visible=U.uNight.value>.54;
+          details.roll(state.roll);cabin.steer(state.steer);
+        }
         else moving.userData.animate?.(state);
-        if(brakes)brakes.visible=state.braking||state.speed<-.02;
-        lamps.color.setHex(state.braking?0xff251c:0xfff7dd);
+        if(brakes)brakes.visible=state.braking||state.speed<-.02||U.uNight.value>.54;
+        lamps.color.setHex(state.braking?0xff251c:state.speed<-.02?0xfff7dd:0xc91b13);
       }else{
         if(ride.fittings)ride.fittings.matrixWorldNeedsUpdate=true;
         animate(state);

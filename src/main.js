@@ -108,6 +108,7 @@ import {doverAnnex} from './landmarks/dover-annex.js';
 import {buildBuildings} from './buildings.js';
 import {buildTrees} from './trees.js';
 import {buildSky} from './sky.js';
+import {nightCycle} from './night.js';
 import {createCharacterPicker} from './characters.js';
 import {createPlayer} from './player.js';
 import {installDebug} from './debug.js';
@@ -178,7 +179,8 @@ async function start(){
   const horizon=horizonApron(floor,{...field,heightAt:terrain.heightAt});
   scene.add(sky.mesh,floor,horizon,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
-  scene.add(new T.HemisphereLight(0xe4f1ff,0xffe4d0,1.68));
+  const hemisphere=new T.HemisphereLight(0xe4f1ff,0xffe4d0,1.68);
+  scene.add(hemisphere);
   const sun=new T.DirectionalLight(0xffefd6,2.25);sun.position.set(-45,84,-20);sun.target.position.set(2,0,23);
   renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -212,11 +214,15 @@ async function start(){
   features.traverse(o=>{if(!o.userData.mobile)o.matrixAutoUpdate=false});
   const pavingTop=pavingLevel(features,heightAt,ground.paving,field);
   fitCampus(T,terrain,buildings,floor,footways,features,trees.group);
+  // Install the surface shaders before the first render. Capture the daytime
+  // probes only once, even if the last session ended after dark.
+  const lighting=nightCycle({scene,features,sun,hemisphere,terrain});
   road.visible=false;
   const streetView=captureStreet(T,renderer,scene,sky);
   road.visible=true;
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
+  lighting.snap(settings.night);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
   const underlyingSurface=(x,z,feet)=>rearLevel(x,z)??buildings.magneticFloor?.(x,z,feet)??mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
@@ -229,6 +235,7 @@ async function start(){
   const boundary=campusBoundary(data.edge,walkingSurface);
   scene.add(boundary.mesh);
   scene.add(player.rig);
+  lighting.lightPlayer(player.rig);
   const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const walkHelp=$('help').textContent;
   const flyHelp='Flight   ·   WASD move   ·   Space up   ·   C down   ·   Wheel speed   ·   Shift boost   ·   F drop here';
@@ -258,6 +265,7 @@ async function start(){
   const menus=gameMenus({
     player,canvas,atlas,avatar,reset,location:locationName,localDev,settings,
     apply(){
+      if(menus.screen==='pause'){lighting.snap(settings.night);redraw=true}
       if(quality===settings.quality)return;
       quality=settings.quality;
       scale=quality==='fast'?.72:1;
@@ -339,6 +347,7 @@ async function start(){
     }
     const fc=window.toolkit.freeCam;
     if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
+    lighting.update(dt,settings.night,player);
     renderCampus(camera);
   };
   // The studio borrows the campus canvas and scene. Only the camera orbits.
@@ -434,7 +443,7 @@ async function start(){
     }
     vehicles.userData.update(camera.position,range);sky.update(camera.position);trees.update(camera.position,range);renderer.render(scene,camera);
   }
-  installDebug({renderer,frame,player,heightAt:walkingSurface,shift,info:{parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
+  installDebug({renderer,frame,player,heightAt:walkingSurface,shift,info:{fixtures:lighting.count,parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
   renderer.setAnimationLoop(t=>{

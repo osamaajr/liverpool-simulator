@@ -80,6 +80,7 @@ export function gameMenus({player,canvas,atlas,avatar,reset,location,localDev,se
     else if(screen==='title'){
       if(e.code==='Enter'&&e.target.tagName!=='BUTTON')play();
     }else if(e.code==='Escape'){e.preventDefault();suspend()}
+    else if(e.code==='KeyN')pause.toggleNight();
     else if(e.code==='KeyR')reset();
     else if(!player.state.flying&&e.code==='KeyV')avatar.cycle();
     else if(localDev&&e.code==='KeyF')player.fly(!player.state.flying);

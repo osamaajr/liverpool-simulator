@@ -1,4 +1,5 @@
 import {lawn,westPath,court as cohenYard,toCampus} from './landmarks/cohen-plan.js';
+import {fixture} from './fixtures.js';
 import {blockB,electronicsLink,bridge,soffit,rectangle,electronicsRoofs,electronicsMap,localPoint} from './landmarks/electronics-plan.js';
 import {section as groveSection} from './landmarks/smithdown-plan.js';
 import {labs as southLabs,nurseryId,nursery,front as groveFront} from './landmarks/donnan-plan.js';
@@ -602,6 +603,7 @@ export function streets(buildings,data){
     box(0,6.991,.576,.086,.079,1.204,metal);
     add(new T.SphereGeometry(1,14,8).scale(.199,.099,.436),iron,0,7.029,1.36);
     add(new T.SphereGeometry(1,12,6).scale(.16,.054,.36),0xffedb7,0,6.952,1.369);
+    fixture(group,face,0,6.952,1.369,'lantern');
     barrier(0,0,.204,.204,7.71);
   }
   orient(0,0,0);
@@ -668,6 +670,7 @@ export function streets(buildings,data){
     pole(0,0,7.3,.109,metal);pole(0,0,1.14,.155,iron);
     box(0,7.25,-.4*side,.12,.09,.91,metal);
     box(0,7.19,-.94*side,.36,.12,.8,iron);box(0,7.116,-.94*side,.3,.04,.72,0xfff4cf);
+    fixture(group,face,0,7.116,-.94*side);
     barrier(0,0,.21,.21,7.2);
   }
   for(const [x,z,a] of [[28.1,48.47,1.69],[33.16,57.36,-1.45],[46,46,1.69],[60.7,55.05,-1.45],[46,58,0],[71.9,54.26,-1.45]]){
@@ -675,6 +678,7 @@ export function streets(buildings,data){
     if(x>50||x<40)barrier(0,0,.174,.174,3.9);
     pole(0,0,3.9,.077,iron);box(0,3.31,0,.54,1.52,.19,iron);
     for(let j=0;j<3;j++)add(new T.CircleGeometry(.173,14),j===((x===46)?0:2)?(j?0x22df92:0xff3025):0x13191c,0,3.74-j*.43,.11);
+    fixture(group,face,0,x===46?3.74:2.88,.11,x===46?'stop':'signal');
     box(0,1.1,.06,.19,.37,.18,gold);
   }
   // Small-scale cues along both ends of the route.
