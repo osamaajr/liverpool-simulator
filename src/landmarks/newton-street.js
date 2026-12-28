@@ -79,7 +79,7 @@ export function schoolApproach({m,p,unit,solid,mat}){
   m.finish('Great Newton Street · school approach, crossings and ironwork');
 
   const axis=line(q(0,0),q(L,0));
-  for(const [u,side] of [[9.61,-1],[28.51,-1]]){
+  for(const [u,side] of [[9.61,-1],[34.91,-1]]){
     unit(q(u,3.56*side),axis.angle);
     post(0,3.88,0,.073,7.52,0x606569);
     post(0,.63,0,.105,1.06,dark);
@@ -92,7 +92,7 @@ export function schoolApproach({m,p,unit,solid,mat}){
     unit(q(u,-4.56));post(0,.56,0,.076,1.03,0x323237);post(0,.937,0,.079,.077,0xc9c9bb);
     solid(0,0,.15,.15,1.06);
   }
-  unit(q(26.4,-3.57),axis.angle);
+  unit(q(26.4,-3.43),axis.angle);
   post(0,1.297,0,.042,2.47,0x5b6062);
   local(0,0,Math.PI,()=>{
     box(0,2.22,0,.523,.452,.036,dark);

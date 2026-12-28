@@ -5,6 +5,8 @@ import {campusEdge} from '../src/campus-edge.js';
 import {more,stops} from '../src/map.js';
 import {pavements} from '../src/pavements.js';
 import {newtonWalks,approach,approachLength,tables,schoolApproach} from '../src/landmarks/newton-street.js';
+import {road} from '../src/landmarks/pembroke-plan.js';
+import {closest} from '../src/geom.js';
 import {point,northEnd,gnsCars} from '../src/landmarks/newton-plan.js';
 import {bumpRise} from '../src/landmarks/speed-bumps.js';
 
@@ -38,7 +40,7 @@ test('The perimeter warns at the western footway without obscuring the street',(
   for(const [x,z] of [approach(18),approach(24),point(-135),point(-61),point(-10)]){
     update({x,z});assert.equal(mesh.visible,false);
   }
-  for(const [x,z] of [approach(18,-4),point(-10,-4.7)]){
+  for(const [x,z] of [approach(18,-4),point(-10,-4.7),road(-224,7.2),road(-224,0)]){
     update({x,z});assert.equal(mesh.visible,true);
   }
 });
@@ -55,8 +57,9 @@ test('School lamp columns and the parking sign leave the shop walking route clea
   const poles=[];
   schoolApproach({m,p,unit:xy=>poles.push(xy),solid:noop});
   assert.equal(poles.length,5);
-  for(const [x,z] of poles)for(let i=2;i<380;i++){
-    const [a,b]=approach(i/10,-4);
-    assert.ok(Math.hypot(x-a,z-b)>.42);
+  const start=road(-228.48,9.4),end=road(-221.61,38.9);
+  for(const [x,z] of poles){
+    assert.ok(closest(x,z,...start,...end)[2]>.4**2);
+    assert.ok(closest(x,z,...approach(0,-4),...approach(approachLength,-4))[2]>.42**2);
   }
 });
