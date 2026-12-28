@@ -5,8 +5,8 @@ import {inside,closest,toPts,Grid} from './geom.js';
 import {crossing,fromStreet,westEnd,eastEnd,limits,kerb} from './landmarks/oxford-plan.js';
 import {streetPoint,kerbRuns,eastFlare} from './landmarks/pleasant-road.js';
 import {hillFront,sections,kerbAt} from './landmarks/brownlow-plan.js';
-import {newtonWalks,verge} from './landmarks/newton-street.js';
-import {northEnd,southEnd,across,way} from './landmarks/newton-plan.js';
+import {newtonWalks} from './landmarks/newton-street.js';
+import {across,way} from './landmarks/newton-plan.js';
 import {at} from './landmarks/brownlow-street-plan.js';
 import {along,bay,bays,outer,inner} from './landmarks/dover-plan.js';
 import {onGrove} from './landmarks/grove-plan.js';
@@ -46,11 +46,6 @@ export function campusFootways(data,walks){
       [[-66,-57.48],[-50.85,-24.17],[-18.5,157.112]]){
       const knots=[a,...sections.map(r=>r[0]).filter(u=>u>a&&u<b),b];
       add(knots.map(u=>hillFront.xy(u,kerbAt(u,-s)-s*.10)),s,{road:.033,tint:warm,base:.021});
-    }
-    const ranges=s<0?[[northEnd,-96.02],[-87.85,southEnd]]:[[northEnd,-97.04],[-89,26.18]];
-    for(const [a,b] of ranges){
-      add(verge(a,b,s),-s,{...city,road:.059,base:.036,startTaper:a===northEnd?0:1.45,
-        drop:(x,z)=>s>0?Math.max(.09,Math.min(1,(Math.abs(z+202.4)-2.33)/.88)):1});
     }
     for(const [a,b] of [[-24.59,-4.38],[4.38,53.6]])
       add([across.xy(a,s*3.32),across.xy(b,s*3.32)],s,{...city,width:2.05,road:.082,base:.042});

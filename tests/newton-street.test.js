@@ -24,6 +24,21 @@ test('Great Newton joins Pembroke with two raised footways and a lowered side en
   assert.ok(walks.level(...approach(31.7,-4),0)<.1);
 });
 
+test('Neither pavement drops to road level at the bend by the laboratory',()=>{
+  const walks=pavements(()=>0);
+  newtonWalks(walks,{width:2.38,rise:.098});
+  for(const side of [-1,1])for(const d of [3.85,4.2,4.66,5.1]){
+    let previous;
+    for(let i=-35;i<=35;i++){
+      const xy=i<0?approach(approachLength+i*.05,side*d):point(northEnd+i*.05,side*d);
+      const y=walks.level(...xy,0);
+      assert.ok(y>.063);
+      if(previous!==undefined)assert.ok(Math.abs(y-previous)<.02);
+      previous=y;
+    }
+  }
+});
+
 test('All six raised tables cover both lanes and leave the kerb channels and parked cars clear',()=>{
   assert.equal(tables.length,6);
   for(const section of tables)for(const side of [-1,1]){

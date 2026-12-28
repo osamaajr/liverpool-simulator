@@ -1,7 +1,7 @@
 import {line} from './exterior.js';
 import {hillFront,newtonCentre} from './brownlow-plan.js';
 import {road} from './pembroke-plan.js';
-import {northEnd,point,spine} from './newton-plan.js';
+import {northEnd,southEnd,point,spine} from './newton-plan.js';
 
 // Distances south from the end of the turn off Pembroke Place. Lose the
 // skew of that junction gradually so the two cross sections meet exactly.
@@ -35,9 +35,16 @@ export const tables=[
 ];
 export function newtonWalks(walks,city){
   for(const side of [-1,1]){
-    const path=[0,5,12,23,27,30,33,35,approachLength].map(u=>approach(u,side*3.34));
-    walks.add(path,-side,{...city,width:side<0?1.72:2.12,road:.057,base:.048,
-      startTaper:2.35,taper:0,drop:(x,z)=>side<0?Math.max(.08,Math.min(1,(Math.abs(z+220.3)-1.52)/1.27)):1});
+    // The school approach meets the street at an angle. A single run
+    // gives both sides of the bend the same mitre, UVs and walking plane.
+    const start=[0,5,12,23,27,30,33,35].map(u=>approach(u,side*3.34));
+    const options={...city,road:.059,base:.036};
+    const north=verge(northEnd,side<0?-96.02:-97.04,side);
+    walks.add([...start,...north],-side,{...options,startTaper:2.35,
+      drop:(_,z)=>side<0?Math.max(.08,Math.min(1,(Math.abs(z+220.3)-1.52)/1.27)):
+        Math.max(.09,Math.min(1,(Math.abs(z+202.4)-2.33)/.88))});
+    const south=side<0?verge(-87.85,southEnd,side):verge(-89,26.18,side);
+    walks.add(south,-side,options);
   }
 }
 
