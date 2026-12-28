@@ -51,7 +51,12 @@ const browser = await chromium.launch({
   args: ['--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader']
 });
 try {
-  const page = await browser.newPage({viewport: {width: 800, height: 600}});
+  // The title screen renders before Play is enabled. Reduce the initial
+  // software framebuffer too, while keeping the full CSS viewport.
+  const page = await browser.newPage({
+    viewport: {width: 800, height: 600},
+    deviceScaleFactor: process.env.CI ? 0.25 : 1
+  });
   const errors = [];
   page.on('pageerror', error => { errors.push(error.message); console.error(error); });
   page.setDefaultTimeout(120000);
@@ -60,7 +65,7 @@ try {
     const status=document.querySelector('#status')?.textContent;
     if(status?.startsWith('Unable to load'))throw new Error(status);
     return window.toolkit && !document.querySelector('#play').disabled;
-  });
+  }, null, {timeout: 240000});
   await page.evaluate(() => window.toolkit.renderer.setAnimationLoop(null));
   // Keep the full UI viewport and route coverage on software-rendered CI runners.
   if (process.env.CI) {
@@ -149,19 +154,19 @@ try {
     const paths=[walk(103.2,190,south,35),walk(94.15,190,south,35)];
     const below=walk(96.94,211,south,6);
     const blocked=walk(98.34,195.3,south,3);
-    const seats=[[94.25,222.4,'workout'],[98.66,194.43,'bench']].map(([x,z,expected])=>{
+    const exercises=[[94.25,222.4],[98.66,194.43]].map(([x,z])=>{
       p.go(x,z);
-      const start=p.pos.clone();
+      const start=p.pos.clone(),prompt=p.prompt;
       key('KeyE');key('KeyE','keyup');p.update(1/60);
-      const seated=p.state.activity;
+      const active=p.state.activity;
       key('KeyE');key('KeyE','keyup');p.update(1/60);
-      return seated===expected&&!p.state.activity&&p.pos.distanceTo(start)<.01;
+      return [prompt,active,!p.state.activity&&p.pos.distanceTo(start)<.01];
     });
-    return {paths,below,blocked,seats};
+    return {paths,below,blocked,exercises};
   });
   assert.ok(gym.paths.every(d=>d>34.5),JSON.stringify(gym));
   assert.ok(gym.below>5.8 && gym.blocked<1,JSON.stringify(gym));
-  assert.deepEqual(gym.seats,[true,true]);
+  assert.deepEqual(gym.exercises,[['Chest press','workout',true],['Sit-ups','workout',true]]);
 
   // Approach the University Square inscription from both sides and pass its ends.
   const wall=await page.evaluate(()=>{
