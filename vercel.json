@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "buildCommand": "npm run build:site",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/docs/images/:path*",
+      "destination": "https://5f4nvwtgj3ibmcle.public.blob.vercel-storage.com/docs/images/:path*"
+    }
+  ]
+}

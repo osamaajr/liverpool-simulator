@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build:offline": "python3 tools/offline.py",
+    "build:site": "node tools/build-site.mjs",
     "test": "node --import ./tests/import-map.js --test tests/*.test.js",
     "test:characters": "node tests/character-browser.js",
     "test:browser": "node --import ./tests/import-map.js tests/browser.js",

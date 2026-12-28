@@ -17,3 +17,5 @@ __pycache__/
 /*.[gG][iI][fF]
 /*.[aA][vV][iI][fF]
 /*.[hH][eE][iI][cC]
+.env*
+/dist/
