@@ -224,6 +224,22 @@ export function buildTrees(data, heightAt, buildings, ground) {
   // one InstancedMesh per prototype per cell
   const protos = [0,1,2,3].map(k=>[prototypes(k,true),prototypes(k,false)]);
   const material=new THREE.MeshLambertMaterial({map:treeAtlas(),vertexColors:true,alphaTest:.43});
+  // The first two tiles of the atlas are foliage. Ease them out when
+  // the chase camera travels inside a crown. Bark, distant trees and
+  // their shadows stay solid. Keep the coverage pattern fixed on screen.
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
+      #include <alphatest_fragment>
+      #if defined(USE_LOGDEPTHBUF) && defined(USE_MAP)
+        float eyeDistance=vFragDepth-1.;
+        if(vIsPerspective>0. && eyeDistance<2.4 && vMapUv.x<.875){
+          float coverage=smoothstep(1.35,2.4,eyeDistance);
+          float threshold=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))));
+          if(coverage<=threshold)discard;
+        }
+      #endif
+    `);
+  };
   // Each instance is rooted at its trunk. Keep its whole crown on the same
   // side of the campus tint even when branches overhang the boundary.
   material.defines={...material.defines,CITY_AT_INSTANCE_ORIGIN:1};
