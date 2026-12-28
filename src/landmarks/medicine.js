@@ -1,3 +1,4 @@
+import {sherringtonGable} from './sherrington-curve.js';
 import {reflectPanes} from './glazing.js';
 // 360 is the former nurses' home. The single OSM outline opposite contains
 // three separate teaching blocks, including the wing behind Harold Cohen.
@@ -404,10 +405,11 @@ function medicalSchool(T,d,rec){
   slab([...shell.slice(0,-2),front.xy(12.92,0),front.xy(12.92,-2.16),
     front.xy(0,-2.16),r[27]],base+3.05,4.3,0x875646);
   slab(shell,base+H+.015,.049,lead);
-  for(const i of [2,3,23,24,26,27]){
+  sherringtonGable(T,d,r,base,H);
+  for(const i of [2,3,23,24]){
     const side=line(r[(i+1)%r.length],r[i]);
     at(side,base);
-    laboratory(d,0,i===26?side.len-14.9:side.len,H,4,i===3,3.51);
+    laboratory(d,0,side.len,H,4,i===3,3.51);
   }
   at(front,base);
   // North end of the spine. The tall stair glazing wraps the stone
@@ -471,6 +473,45 @@ function medicalSchool(T,d,rec){
   // The narrower southern end sits beside the Harold Cohen car-park steps.
   at(line(r[25],r[24]),base);
   laboratory(d,0,15.58,H-.41,4,false,3.51);
+}
+
+// The high block seen down Elizabeth Street changes from brick north
+// windows to a grey metal grid beside a projecting stair enclosure.
+function northCourt(d,w,h,base){
+  const {m,mat,wall}=d,{box,face,obstacle}=m;
+  const gap=w*3/14,span=w-gap,step=span/22,rise=(h-.97)/5;
+  laboratory(d,0,gap,h,5,true,.018);
+  wall(gap+.046,h/2,.29,1.137,h+1.87,1.04,0x865342);
+  box(gap+span/2,h/2,.079,span,h,.226,0x494e4d);
+  for(let j=0;j<22;j++){
+    const x=gap+(j+.5)*step;
+    for(let k=0;k<5;k++){
+      const y=rise*k;
+      face(x,y+2.436,.203,step-.064,2.531,mat.art.casement[(j+k*3)%8],0xabb8bd);
+      box(x,y+2.975,.281,step,.072,.151,steel);
+      box(x,y+.583,.183,step,.988,.144,k===0?0x646460:0x837f77);
+    }
+    box(x-step/2,h/2,.283,.101,h,.158,0xb5b7b5);
+  }
+  for(let k=0;k<6;k++)box(gap+span/2,k*rise,.24,span,.163,.241,0xd3d0bf);
+  const core=gap+13*step;
+  box(core,9.278,1.053,4.998,21.83,1.931,0x969592);
+  for(let k=0;k<5;k++){
+    const y=rise*k;
+    for(let i=0;i<8;i++){
+      const x=core+(i-3.5)*.616;
+      box(x,y+1.951,2.039,.584,3.71,.132,[0xb3b0a5,0xc8c5ba,0xbebcae][i%3]);
+      face(x,y+.73,2.119,.581,.524,mat.art.pane[5],0x596169);
+    }
+    box(core,y+1.034,2.129,5.021,.111,.148,steel);
+  }
+  box(core,h+.742,1.036,5.131,.19,2.342,lead);
+  obstacle(core,1.12,5,2.112,base+h+.821,base-1.686);
+  for(let j=0;j<4;j++){
+    const x=gap+3+j*1.87;
+    m.post(x,h+1.038,-2.82,.126,2.265,steel);
+    m.post(x,h+2.197,-2.82,.197,.137,lead);
+  }
 }
 
 function nuffield(T,d,rec){
@@ -550,7 +591,8 @@ function nuffield(T,d,rec){
       wall(w/2,1.223,.113,w,4.687,.092,0xf0d9ad);
       for(let j=0;j<6;j++)face(2.19+j*3.18,1.606,.196,2.715,1.294,art.casement[j]);
     }else{
-      laboratory(d,0,w,H,5,i===4||i<8,.018,i===17||i===16?0xebd49e:0xac6049);
+      if(i===4)northCourt(d,w,H,base);
+      else laboratory(d,0,w,H,5,i<8,.018,i===17||i===16?0xebd49e:0xac6049);
       if(i===17)wall(w/2,1.857,.163,w,3.75,.175,0xf6deb8);
     }
     if(i===4||i===18){

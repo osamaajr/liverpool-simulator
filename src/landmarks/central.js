@@ -179,7 +179,8 @@ export default function central(T,data,buildings) {
 
   group.add(teachingHub(T,buildings));
   start(2,17.7,0xdbd8cc);
-  for(let i=0;i<4;i++){
+  // The other two elevations face the East Garden and the MIF.
+  for(let i=0;i<2;i++){
     edge(i);
     if(i===0){
       // The Hub supplies the only entrance at the north end of this face.
@@ -207,10 +208,6 @@ export default function central(T,data,buildings) {
       band(y+1.66,.315,.312,0xf4efe3,.084);
     }
     for(let x=startX;x<W-.78;x+=2.876)box(x,8.786,.238,.095,17.36,.34,0xbebcb4);
-    if(i===2){
-      box(W*.67,9.17,.231,8.18,18.35,.48,steel);
-      glazing(W*.67,9.37,.48,7.45,16.23,5,ink);
-    }
     band(17.64,.249,.836,white);
   }
   finish('Central Teaching Labs');

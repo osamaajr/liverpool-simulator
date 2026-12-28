@@ -1,9 +1,9 @@
+import {elizabethPaving,waySigns} from './clinical-signs.js';
 import {line,exterior} from './exterior.js';
 import {campusArt} from './campus-art.js';
 import {drape,registerPaving} from './crown-road.js';
 import {surface} from '../garden.js';
 import {elizabethGround} from './elizabeth-street.js';
-import {ids as theatreIds} from './north-theatres.js';
 import {crownFork} from './crown-fork.js';
 import {crossingArt} from './crossing-art.js';
 import {clinicalLabs,laboratoryIds} from './clinical-labs.js';
@@ -26,12 +26,8 @@ function clinicalArt(T,data){
   }
   tile('tech',0,0,1024,97,'#00000000',['RESEARCH TECHNOLOGY']);
   tile('tech2',0,98,480,105,'#00000000',['BUILDING']);
-  tile('park',0,204,344,296,'#18326b',['UNIVERSITY OF','LIVERPOOL','P 20   Staff parking','Permit holders','only']);
-  tile('elizabeth',347,205,676,103,'#272e37',['ELIZABETH STREET']);
   tile('tech3',346,310,675,111,'#1d3364',['Research Technology Building']);
   tile('mri',0,515,734,80,'#152d61',['Magnetic Resonance Research Centre']);
-  tile('faculty',0,602,697,88,'#00000000',['Faculty of Medicine']);
-  tile('sherrington',0,696,697,88,'#00000000',['The Sherrington Buildings']);
   tile('cycles',0,791,178,221,'#24477b',['P','CYCLE &','SCOOTER','PARKING']);
   tile('patients',618,804,116,127,'#193462',['P','MRI','patients','only']);
   tile('speed',190,793,204,204,'#00000000',[]);
@@ -81,7 +77,7 @@ export default function clinicalFront(T,data,buildings,heightAt){
   const place=(x,z,yaw,fn)=>{
     const y=heightAt(x,z);matrix.makeRotationY(yaw).setPosition(x,y,z);fn(y);matrix.identity();
   };
-  const art=crossingArt(T);
+  const art={...crossingArt(T),paving:elizabethPaving(T,mat)};
   function patch(r,lift,col,surface=mat.paint){
     const material=surface===true?grass:surface;
     const a=new T.ShapeGeometry(new T.Shape(r.map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-pi/2);
@@ -92,6 +88,13 @@ export default function clinicalFront(T,data,buildings,heightAt){
       for(let j=0;j<position.count;j++){
         const x=position.getX(j),z=position.getZ(j);
         uv.setXY(j,x*.463+z*.051,z*.316-x*.035);
+      }
+    }
+    if(material===art.paving){
+      const {uv,position}=g.attributes;
+      for(let j=0;j<position.count;j++){
+        const x=position.getX(j),z=position.getZ(j);
+        uv.setXY(j,.989*x-.147*z,.147*x+.989*z);
       }
     }
     solid(g,0,0,0,1,1,1,col,material);
@@ -109,22 +112,9 @@ export default function clinicalFront(T,data,buildings,heightAt){
     matrix.identity();
   }
   function curb(a,b){mark(a,b,.161,stone,.07,.082)}
-  function bollard(x,z,yaw=0){
-    place(x,z,yaw,y=>{
-      box(0,.48,0,.11,.97,.11,iron);
-      for(const h of [.816,.874])box(0,h,0,.113,.025,.113,white);
-      obstacle(0,0,.15,.15,y+.99,y);
-    });
-  }
-  const street={patch,mark,curb,place,sign,art,heightAt};
+  const street={patch,mark,curb,place,sign,art,heightAt,way:waySigns(T,m,mat)};
   crownFork(T,m,street);
   elizabethGround(T,m,mat,street);
-  const ring=buildings.records.find(b=>b.id===theatreIds[0]).rings[0];
-  const front=line(ring[13],ring[12]),base=heightAt(...ring[0]);
-  m.orient(front);
-  sign('faculty',front.len/2,base+5.82,.071,4.85,.521);
-  sign('sherrington',front.len/2,base+5.22,.071,6.643,.562);
-  matrix.identity();
   m.finish('Elizabeth Street · Sherrington bays and cycle island',203);
   researchTechnology(T,m,mat,buildings,heightAt,sign);
   clinicalLabs(m,mat,heightAt,patch,art.flags);

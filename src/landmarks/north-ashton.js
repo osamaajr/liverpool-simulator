@@ -34,49 +34,18 @@ export default function ashtonNorth(T,data,buildings,heightAt){
   ashtonSurface(T,m,mat,heightAt);
   // A few occupied bays, with the wheels on the same plane as the
   // markings. Roof length distinguishes the saloons from the hatchbacks.
-  const wheel=new T.CylinderGeometry(1,1,1,16).rotateX(pi/2);
   function parked(x,z,yaw,tint,hatch,lift=.027){
-    model(x,z,yaw,y=>{
+    model(x,z,yaw,()=>{
       matrix.elements[13]+=lift;
       const dx=Math.cos(yaw),dz=-Math.sin(yaw);
       matrix.elements[1]=(heightAt(x+dx,z+dz)-heightAt(x-dx,z-dz))*.5;
       matrix.elements[9]=(heightAt(x-dz,z+dx)-heightAt(x+dz,z-dx))*.5;
-      const back=hatch?-1.54:-1.03,top=hatch?1.529:1.414;
-      const tail=hatch?-1.962:-1.771;
-      box(0,.245,0,3.72,.164,1.573,black);
-      profile([[-2.053,.322],[-1.895,.24],[1.83,.24],[2.11,.36],[2.063,.687],[1.763,.792],
-        [1.058,.892],[-.133,.966],[-1.862,.989],[-2.053,.835]],-.869,1.738,tint);
-      profile([[tail,.953],[back,top-.069],[back+.3,top],[.25,top-.023],[1.127,.881]],-.765,1.53,0x253341);
-      box((back+.26)/2,top-.021,0,.26-back,.094,1.554,tint);
-      box(-2.06,.521,0,.048,.171,.513,yellow);
-      box(2.091,.495,0,.026,.234,1.11,black);
-      box(2.113,.501,0,.047,.123,.532,white);
-      for(const s of [-1,1]){
-        const v=s*.781;
-        rod(tail,.938,v,back,top-.01,v,.057,tint);
-        rod(.213,top-.056,v,1.167,.88,v,.043,tint);
-        rod(-.432,.95,v,-.503,top,v,.061,black);
-        rod(-1.771,.98,v,1.123,.889,v,.022,steel);
-        box(.91,.986,s*.905,.207,.112,.217,tint);
-        box(-2.027,.786,s*.614,.085,.16,.467,0xb51d25);
-        box(-2.077,.802,s*.614,.016,.028,.339,0xf07a56);
-        box(2.048,.668,s*.613,.074,.127,.439,0xfffada);
-        box(0,.354,s*.868,1.949,.054,.022,black);
-        for(const xx of [-1.181,-.296])box(xx,.804,s*.882,.156,.041,.031,steel);
-        for(const xx of [-1.342,1.327]){
-          solid(wheel,xx,.312,s*.816,.324,.324,.211,0x171a1d);
-          solid(wheel,xx,.312,s*.923,.204,.204,.015,steel);
-          solid(wheel,xx,.312,s*.935,.135,.135,.015,grey);
-          for(let j=0;j<3;j++)m.piece(xx,.312,s*.95,.336,.027,.019,steel,j*1.047);
-        }
-      }
-      block(0,0,4.111,1.836,top,y);
+      m.parkCar(tint,hatch?0:1);
     });
   }
   const cars=[0x334456,0xaeb2b5,0x9e2525,0xecece7,0x293537,0x85827c,0x164b76,0xc3c8cc];
   for(const [x,z,yaw,i,hatch] of fleet)parked(x,z,yaw,cars[i],hatch);
   parked(...street(123.29,4.58),main.angle-Math.PI,cars[0],true);
-  finish('Ashton Street · parked cars',108);
   // Swan-neck lamps on Dover, flat projecting heads on Ashton Street.
   function lamp(x,z,a,swan=false){
     model(x,z,a,y=>{

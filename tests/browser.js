@@ -1,3 +1,4 @@
+import {checkPause} from './pause-browser.js';
 import {checkTransport} from './transport-browser.js';
 import {checkResearch} from './research-browser.js';
 import {checkGreatNewton} from './newton-browser.js';
@@ -6,12 +7,15 @@ import {checkEngineering} from './dif-browser.js';
 import {checkBrownlow} from './brownlow-browser.js';
 import {rampApproach,rampStop} from '../src/landmarks/library-entry.js';
 import {plazaApproach} from '../src/landmarks/library-plaza.js';
+import {checkAbercromby} from './abercromby-browser.js';
 import {checkOxford} from './oxford-browser.js';
 import {checkMulberry} from './mulberry-browser.js';
 import {checkDentistry} from './dentistry-browser.js';
 import {checkPembroke} from './pembroke-browser.js';
 import {checkDerby} from './west-derby-browser.js';
 import {checkDover} from './dover-browser.js';
+import {checkElectronics} from './electronics-browser.js';
+import {checkEastGarden} from './chemistry-walk-browser.js';
 import {checkAshtonStreet} from './ashton-road-browser.js';
 import {checkQuadrangle} from './quad-browser.js';
 import {checkSports} from './sports-browser.js';
@@ -145,13 +149,13 @@ try {
     const paths=[walk(103.2,190,south,35),walk(94.15,190,south,35)];
     const below=walk(96.94,211,south,6);
     const blocked=walk(98.34,195.3,south,3);
-    const seats=[[94.25,222.4],[98.66,194.43]].map(([x,z])=>{
+    const seats=[[94.25,222.4,'workout'],[98.66,194.43,'bench']].map(([x,z,expected])=>{
       p.go(x,z);
       const start=p.pos.clone();
       key('KeyE');key('KeyE','keyup');p.update(1/60);
       const seated=p.state.activity;
       key('KeyE');key('KeyE','keyup');p.update(1/60);
-      return seated==='bench'&&!p.state.activity&&p.pos.distanceTo(start)<.01;
+      return seated===expected&&!p.state.activity&&p.pos.distanceTo(start)<.01;
     });
     return {paths,below,blocked,seats};
   });
@@ -230,10 +234,13 @@ try {
   await checkQuadrangle(page,openAtlas,checkLocation,checkWalk);
   await checkSports(page,openAtlas,checkLocation,checkWalk);
   await checkOxford(page,openAtlas,checkLocation,checkWalk);
+  await checkAbercromby(page,openAtlas,checkLocation,checkWalk);
   await checkGreatNewton(page,openAtlas,checkLocation,checkWalk);
   await checkEngineeringHill(page,openAtlas,checkLocation,checkWalk);
   await checkEngineering(page,openAtlas,checkLocation,checkWalk);
   await checkDover(page,openAtlas,checkLocation,checkWalk);
+  await checkElectronics(page,openAtlas,checkLocation,checkWalk);
+  await checkEastGarden(page,openAtlas,checkLocation,checkWalk);
   await checkBrownlow(page,openAtlas,checkLocation,checkWalk);
   await checkAshtonStreet(page,openAtlas,checkLocation,checkWalk);
   await checkMulberry(page,openAtlas,checkLocation,checkWalk);
@@ -335,7 +342,7 @@ try {
   await checkWalk('Crypt west steps and both doors',westFace,
     [[-9.72,stairAxis],[29.05,stairAxis],[-9.72,stairAxis]],
     [...Array(risers).fill(stepCm),...Array(risers).fill(-stepCm)]);
-  for(const query of ['West Garden','IC2','John Lennon']){
+  for(const query of ['West Garden','IC2','Duckinfield Street']){
     const [,x,z]=more.find(([label])=>label.includes(query));
     await openAtlas();
     await page.fill('#search',query);
@@ -551,6 +558,7 @@ try {
   assert.equal(interactions.remounted,'scooter');
   assert.equal(interactions.reset,null);
   await checkTransport(page);
+  await checkPause(page);
   assert.deepEqual(errors, []);
   console.log('Startup, rendering, map travel, reset, Law, Chatham, beach volleyball, Vine Court, Myrtle Street, Peach Street, Chadwick, Sherrington, Guild Shop, Sphinx, 502, seating, scooters, driving and cycling passed.');
 } finally {

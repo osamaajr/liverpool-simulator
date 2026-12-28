@@ -7,7 +7,7 @@ import {line} from './exterior.js';
 export function hubGarden(T,model,{art,shrub}){
   const {sit,local,solid,box,rod,profile,face,finish,obstacle,contact}=model;
   const pi=Math.PI,rand=rng(221),steel=0x344041,stone=0xd5d1c8;
-  const flag=surface(false),turf=surface(true);
+  const flag=surface(false,'concrete'),turf=surface(true);
   for(const mat of [flag,turf]){mat.vertexColors=true;mat.userData.uv=true}
   function patch(r,material,y,c){
     const s=new T.Shape(r.map(([x,z])=>new T.Vector2(x,-z)));

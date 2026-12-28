@@ -1,40 +1,19 @@
 import {pub,terrace,shopWalk,bridgeHeight,gardenHeight,streetApproach,ramp} from './mount-pleasant.js';
-import {rng} from '../geom.js';
+import {pavingTexture} from '../paving-stone.js';
 
 const steel=0xa9b1b3,iron=0x2a3031,sand=0xc4b7a1,brick=0x775b53;
 
 // Lay the joints in the same metre grid across the sloping and level bays.
 // One tile includes several courses so the joints fade into the distance.
-function setts(T,{canvas,texture}){
-  const c=canvas(1024,1024),rand=rng(502);
-  c.fillStyle='#958e84';
-  c.fillRect(0,0,1024,1024);
-  for(let j=0;j<16;j++)for(let i=-1;i<8;i++){
-    const x=128*i+64*(j%2),y=j*64,v=211+rand()*29;
-    c.fillStyle='rgb('+[v+6,v+1,v-5]+')';
-    c.fillRect(x+1,y+1,126,62);
-    c.fillStyle='#fff9ea48';
-    c.fillRect(x+1,y+1,126,2);
-    c.fillStyle='#68523e28';
-    c.fillRect(x+1,y+61,126,2);
-  }
-  const pixels=c.getImageData(0,0,1024,1024);
-  for(let i=0;i<pixels.data.length;i+=4){
-    const n=(rand()-.5)*26;
-    for(let j=0;j<3;j++)pixels.data[i+j]+=n;
-  }
-  c.putImageData(pixels,0,0);
-  return new T.MeshLambertMaterial({map:texture(c),vertexColors:true});
-}
-
 export function sphinxApproach(T,m,materials,rail){
   const {box,solid,rod,post,obstacle,profile,face,contact,local}=m;
   const {north,south,gradeStart,gradeEnd,inner,outer,landing,base,stair,run,rise,toe,merge}=terrace;
   const {start,left,right,end,door}=pub;
-  const tile=setts(T,materials),warm=0xd9c9ad;
+  const tile=new T.MeshLambertMaterial({map:pavingTexture('clay',false),vertexColors:true});
+  const warm=0xfffcf7;
   // Each rectangle falls in only one direction. Its corner heights and the
   // player use the very same break points, including the two flat ends.
-  function pave(a,b,z,Z,y,Y=y,colour=warm,pitch=2.88){
+  function pave(a,b,z,Z,y,Y=y,colour=warm,pitch=3.36){
     const g=new T.PlaneGeometry(b-a,Z-z).rotateX(-Math.PI/2);
     const {position:p}=g.attributes;
     for(let i=0;i<p.count;i++)p.setY(i,p.getX(i)<0?y:Y);
@@ -109,7 +88,7 @@ export function sphinxApproach(T,m,materials,rail){
   // up beyond the gate, leaving the last tables flush on both sides.
   for(const [a,b,jamb,s] of [[north,left,left,-1],[right,south,right,1]]){
     const y=bridgeHeight(a),Y=bridgeHeight(b);
-    pave(a,b,inner,outer,y,Y,warm,2.88);
+    pave(a,b,inner,outer,y,Y,warm);
     const x=(a+b)/2,w=b-a;
     profile([[a,-1.39],[b,-1.39],[b,Y-.003],[a,y-.003]],inner,.125,brick);
     const stop=Math.min(b,end);
@@ -157,7 +136,7 @@ export function sphinxApproach(T,m,materials,rail){
 
   // At the projected lobby the deck runs straight out to the three
   // nosings. The bottom strip continues to the garden at grade.
-  pave(left,right,-.42,stair,landing,landing,warm,2.88);
+  pave(left,right,-.42,stair,landing,landing,warm);
   box(door,landing/2-.48,inner/2,right-left,landing+.95,inner+.02,brick,materials.brick);
   pave(left,right,toe,8.75,base);
   // Each tread stops at the back of its riser to avoid coincident faces.

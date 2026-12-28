@@ -3,6 +3,30 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {cycleGreen} from '../src/landmarks/bicycle.js';
 import {movingBicycle} from '../src/transport.js';
+import {createAvatar} from '../src/avatar.js';
+
+test('the pushing sole stays planted and the opposite shoe stays on its pedal',()=>{
+  for(const style of [{height:90,build:80},{height:100,build:100},{height:110,build:140}]){
+    const {rig,pose,dispose}=createAvatar(style);
+    const sole=side=>rig.getObjectByName(side+'Shoe').localToWorld(new T.Vector3(0,-.092,0));
+    const phase=.32,angle=phase*2*Math.PI;
+    for(const reach of [-.2,0,.2]){
+      rig.position.set(0,.013,.174+reach);
+      pose(1/60,phase,.1,false,0,'bike',{amount:1,reach,lift:0});
+      const right=sole('right'),left=sole('left');
+      assert.ok(right.distanceTo(new T.Vector3(.314,0,.174-.24))<1e-6);
+      assert.ok(Math.abs(left.y-(.347-.138*Math.cos(angle)))<1e-6);
+      assert.ok(Math.abs(left.z-(reach+.065+.138*Math.sin(angle)))<1e-6);
+    }
+    pose(1/60,phase,.1,false,0,'bike',{amount:1,reach:0,lift:1});
+    assert.ok(sole('right').y>.13);
+    pose(1/60,phase,0,false,0,'bike');
+    assert.ok(Math.abs(sole('right').y-(.347+.138*Math.cos(angle)))<1e-6);
+    pose(1/60,0,0,false);
+    assert.ok(Math.abs(sole('right').x+sole('left').x)<1e-6);
+    dispose();
+  }
+});
 
 test('the frame and forks stay rigid throughout a pedal stroke and a turn',()=>{
   const {bike,animate}=movingBicycle(T,new T.MeshBasicMaterial({vertexColors:true}));

@@ -5,6 +5,7 @@ import {doverSurfaces} from './dover-surfaces.js';
 import {newtonRoad} from './newton-road.js';
 import {housing} from './newton-housing.js';
 import {residences,teachingSuite} from './newton-campus.js';
+import {brownlowCutting} from './brownlow-cutting.js';
 import {engineeringAccess} from './newton-access.js';
 
 const coal=0x272831,trim=0xddd9cb;
@@ -118,5 +119,6 @@ export function greatNewton(T,data,buildings,heightAt){
   residences(ctx);
   teachingSuite(ctx);
   engineeringAccess(ctx);
+  brownlowCutting(ctx);
   return m.root;
 }

@@ -7,6 +7,18 @@ export function londonRoad(m,mat,{patch,pave,stripe,run,mouth,ribbon},join){
   roadbed(road,-447.12,join,-5.58,5.58,.018);
   pave(-447.12,join,5.5,12.46);
   pave(-447.12,join,-5.5,-13.4);
+  // Hardstanding behind Monument Buildings. End the exposed access
+  // lane at the loading bays and carry the flags up to the walls.
+  patch(road,-302.5,-263.92,-21.77,-42.16,.04,0xbeb9b0,mat.flags);
+  patch(road,-263.92,-255.51,-21.77,-36.77,.04,0xbeb9b0,mat.flags);
+  roadbed(road,-275.18,-263.24,-23.58,-38.32,.044);
+  for(const u of [-270.83,-268.29,-265.75]){
+    stripe(road(u,-23.93),road(u,-28.99),.078,white,.058);
+  }
+  // Service aprons and narrow cuts between the shops. Keep the double
+  // stair and Pembroke Studios clear of the adjacent carriageways.
+  for(const [a,b,c,d] of [[-381,-325,18,36.43],[-314,-283,31.5,39.06],[-271,-257.07,18.81,31.8]])
+    patch(road,a,b,c,d,.033,0xb6b5b3,mat.flags);
   // The market is a broad paved triangle, with an access lane along the
   // shops. Fan the courses out to the opposite arm of London Road.
   const top=u=>u< -370.3?-39.8-.26*(u+370.3):-39.8-.396*(u+370.3);

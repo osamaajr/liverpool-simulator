@@ -1,3 +1,4 @@
+import {railMap} from './derby-plan.js';
 import {line} from './exterior.js';
 import {hillFront,newtonCentre} from './brownlow-plan.js';
 import {road} from './pembroke-plan.js';
@@ -52,7 +53,7 @@ export const gnsMap=[
   ...spine.slice(1).map(([,b],i)=>[flags(spine[i][1],b,-3.4,3.4),'#f6f5ef']),
   [flank,'#aaa8a3'],[flags(-161,-119,5.9,7.55),'#70865c'],
   [[[-195,-88],[-179,-88],[-178,-75],[-194,-73]],'#d6d1c6'],
-  [[[-198,-30],[-179,-31],[-169,8],[-185,2]],'#bcb6b0']
+  ...railMap
 ];
 export function newtonName(x,z){
   if(!inNewton(x,z))return;
@@ -64,11 +65,17 @@ export function newtonName(x,z){
   if(x> -182&&z>2&&z<32)return 'Brownlow Street';
 }
 export const parallel=[[-76,1],[-70.2,4],[-63.97,6],[-57.83,2],[-45.54,0],[-39.4,3],[-32.85,1],[-24.58,4],[-18.67,6]];
-export const angled=line([-181.2,4.42],[-138,18.5]);
+export const angled=line([-177.4,5.98],[-147.1,15.65]);
 // The bays follow the skew sandstone wall. Long axis is across the row.
 export const stall=(i,d)=>angled.xy(i*2.6+d*.17,d);
-export const visitors=[3,5,-1,0,1,-1,4,7,6,-1,2,0,1,-1,3,6];
+export const visitors=[3,5,-1,0,1,-1,4,7,6,3,2];
+// Short parallel bays use the west wall and the return to the gate.
+export const wallBays=[
+  line([-180.56,10.34],[-179.11,21.92]),
+  line([-176.58,24.78],[-165.18,23.55])
+];
 export const gnsCars=[
+  ...wallBays.flatMap((f,i)=>[.25,.75].map((v,j)=>[...f.xy(f.len*v,0),f.angle+j*Math.PI,i*2+j])),
   ...parallel.map(([z,k],i)=>[...point(z,-2.39),1.723+(i%3?0:Math.PI),k]),
   ...visitors.flatMap((k,i)=>k<0?[]:[[...stall(i+.5,2.74),angled.angle-1.403+(i%3?0:Math.PI),k]]),
   ...[[14,1],[20,6],[35,4],[41,0]].map(([s,k],i)=>[...way.xy(s,i<2?-1.82:1.82),way.angle+(i%2?Math.PI:0),k]),
@@ -91,5 +98,5 @@ export const gnsTrees=[
   ...vetTreeSites,
   [-151,32.37,0,1.48,1.61],[-166.8,33.38,0,1.29,1.53],
   [-230.95,-57.2,0,.91,.99],[-232.82,-64.3,0,.85,.93],
-  [-234.7,-117.6,0,.91,.93],[-232.42,-124,0,.91,1.04],[-223.5,-5.7,0,.75,.74],[-236.6,1.04,0,.91,1.09]
+  [-234.7,-117.6,0,.91,.93],[-232.42,-124,0,.91,1.04],[-236.6,1.04,0,.91,1.09]
 ];

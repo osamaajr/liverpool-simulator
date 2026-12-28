@@ -121,7 +121,10 @@ export function hospital(T,m,mat,record,heightAt){
   // Lift and stair towers rising from the stone base.
   function tower(outline,h,stair=false){
     slab(outline,base+h,h-deck+.09,charcoal);
+    slab(outline,base+h+.035,.061,0x818487);
     perimeter(outline,(i,L)=>{
+      box(L/2,h+.174,0,L+.14,.383,.22,0xa3a4a1);
+      box(L/2,h+.396,0,L+.21,.084,.302,silver);
       const n=Math.ceil(L/5.64);
       for(let r=0;r<3;r++){
         const y=deck+.36+r*9.16;

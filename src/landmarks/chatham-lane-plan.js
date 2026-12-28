@@ -13,7 +13,9 @@ export const entryScooters=[
 ].map(([x,d,a])=>[...frontage.xy(x,d),frontage.angle+Math.PI+a]);
 
 export const gates=[[22.95,1.36,4.35],[26.94,1.36,-1.68]];
-export const posts=[5.7,3.83,1.94,.04].map(v=>chatham.xy(74.6,v));
+// Set the line slightly west so that the through path at the eastern
+// end of the chequered apron clears the last bollard at walking width.
+export const posts=[5.96,4.09,2.2,.30].map(v=>chatham.xy(74.6,v));
 
 // The eastern row breaks for a wider bay and its striped access aisle.
 export const bays=[27.3,29.78,32.26,34.74,37.22,39.7,42.18,44.66,48.42,49.65,52.13,54.61,57.09];

@@ -123,7 +123,7 @@ export function cathedralDrive(T,buildings,road,paving,data){
   const farLeft=portal.xy(4.43,-.13),farRight=portal.xy(11.39,-.13);
   const edges=[left.at(-1),drive.xy(15,-2.66),drive.xy(20.5,-2.78),farLeft,farRight,
     drive.xy(21.1,2.64),drive.xy(15,2.66),right.at(-1)];
-  const flags=surface(false);
+  const flags=surface(false,'granite');
   // Plain aggregate for the driveway and concrete flags on the footpath.
   const noise=mat.canvas(256,256),rand=rng(44722583);
   const pixels=noise.createImageData(256,256);

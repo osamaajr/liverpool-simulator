@@ -2,6 +2,7 @@ import {seatFrame} from './relief.js';
 // Parking uses +X for the nose. The player and camera use -Z for forward.
 import {exterior} from './landmarks/exterior.js';
 import {bicycle} from './landmarks/bicycle.js';
+import {vehicleShadow} from './vehicle-shadow.js';
 
 // One set of moving details is shared between the different body styles.
 function carDetails(T,car){
@@ -65,10 +66,15 @@ export function movingBicycle(T,paint){
 export function motorPool(T,root,buildings,paint){
   const grid=buildings.grid,rides=buildings.rides=[];
   const axis=new T.Matrix4().makeRotationY(Math.PI/2),angles=new T.Euler();
-  const pool={dirty:false,car:(frame,body,mesh,trim)=>register('car',frame,body,mesh,trim===0?1.94:2.21,.91)};
+  const pool={dirty:false,models:[],special,
+    car:(frame,body,mesh,trim)=>register('car',frame,body,mesh,trim===0?1.94:2.21,.91,{height:[1.48,1.41,1.66][trim]})};
   const car=new T.Group(),lights=new T.Group(),lamps=new T.MeshBasicMaterial({color:0xff2920});
   const shell=new T.Mesh(undefined,paint);
-  car.add(shell,lights);
+  const {geometry,material}=vehicleShadow(T);
+  const shadow=new T.Mesh(geometry,material);
+  shadow.name='Driven car shadow';
+  shadow.position.y=.042;
+  car.add(shell,lights,shadow);
   const details=carDetails(T,car);
   for(const sign of [-1,1]){
     const lamp=new T.Mesh(new T.BoxGeometry(.02,.106,.41),lamps);
@@ -105,11 +111,38 @@ export function motorPool(T,root,buildings,paint){
     show(i,frame);
   }
 
-  function register(kind,frame,body,asset,length,width){
-    const isCar=kind==='car',moving=isCar?car:bike;
+  // Unlike regular cars, a bus or machine keeps the same local meshes
+  // while parked and in motion. The entire rig follows a single frame.
+  function special(frame,body,model,spec){
+    const ride=register('car',frame,body,model,spec.length,spec.width,spec);
+    const shade=new T.Mesh(geometry,material);
+    shade.scale.set(spec.contactLength??spec.length,1,spec.width);
+    shade.position.set(spec.contactX??0,.042,0);
+    model.add(shade);
+    if(spec.lights){
+      const [z,y]=spec.lights,brakes=new T.Group();
+      for(const side of [-1,1]){
+        const light=new T.Mesh(new T.BoxGeometry(.026,.116,.16),lamps);
+        light.position.set(-spec.length-.035,y,side*z);
+        brakes.add(light);
+      }
+      brakes.visible=false;
+      model.add(brakes);
+      ride.brakes=brakes;
+    }
+    model.name=spec.name;
+    model.matrixAutoUpdate=false;
+    model.matrix.copy(frame);
+    model.traverse(o=>{o.userData.mobile=true});
+    root.add(model);
+    pool.models.push({model,ride});
+  }
+
+  function register(kind,frame,body,asset,length,width,spec={}){
+    const isCar=kind==='car',custom=!!spec.name,moving=custom?asset:isCar?car:bike;
     seatFrame(frame,buildings.shift,length*.65,width);
     const point=new T.Vector3().setFromMatrixPosition(frame);
-    const ride={kind,point,length,width,frame,body,active:false,
+    const ride={...spec,kind,point,length,width,frame,body,active:false,
       yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
     rides.push(ride);
     function pickup(){
@@ -119,8 +152,11 @@ export function motorPool(T,root,buildings,paint){
       }
       ride.active=true;
       if(isCar){
-        shell.geometry=asset;
-        lights.position.x=-length-.04;
+        if(!custom){
+          shell.geometry=asset;
+          shadow.scale.set(length,1,width);
+          lights.position.x=-length-.024;
+        }
         pool.dirty=true;
       }else show(asset,hidden);
       moving.visible=true;
@@ -134,13 +170,17 @@ export function motorPool(T,root,buildings,paint){
       moving.matrix.copy(frame);
       moving.matrixWorldNeedsUpdate=true;
       if(isCar){
-        details(length,state);
-        lights.visible=state.braking||state.speed<-.02;
+        const brakes=custom?ride.brakes:lights;
+        if(!custom)details(length,state);
+        else moving.userData.animate?.(state);
+        if(brakes)brakes.visible=state.braking||state.speed<-.02;
         lamps.color.setHex(state.braking?0xff251c:0xfff7dd);
       }else animate(state);
     }
     function park(){
-      moving.visible=ride.active=false;
+      ride.active=false;
+      moving.visible=custom;
+      if(ride.brakes)ride.brakes.visible=false;
       if(isCar)pool.dirty=true;
       else show(asset,frame);
       const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
@@ -148,7 +188,7 @@ export function motorPool(T,root,buildings,paint){
         return [p.x,p.z];
       });
       const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
-      ride.body={absolute:true,rings:[ring],base:point.y-.08,top:point.y+(isCar?1.55:1.07)};
+      ride.body={absolute:true,rings:[ring],base:point.y-.08,top:point.y+(ride.height??1.07)};
       grid.add(ride.body,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
     }
     return ride;

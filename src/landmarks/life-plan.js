@@ -88,7 +88,9 @@ export const parkingLane=[...edge(parkingEntry.a,parkingEntry.b,-1),[221.18,-49.
 export const delivery=[[278.31,-6.83],[287.99,-7.47],[289.92,-1.66],[284.05,1.88],[279.96,-2.72]];
 export const westPath=[...edge(15.55,18.79,-1,2.7),[189.83,-68.98],[189.68,-71.41]];
 export const approaches=[entranceLane,loadingLane,itLane,parkingLane];
-export const crownPaving=[court,service,itDrive,westPath,...approaches,...crownSides].map(p=>({k:'paving',rings:[p.flat()]}));
+export const itFront=line([214.4,23],[239.5,20.7]);
+export const itWalk=[[10.11,0],[15.1,0],[15.1,4.36],[10.11,4.36]].map(p=>itFront.xy(...p));
+export const crownPaving=[court,service,itDrive,itWalk,westPath,...approaches,...crownSides].map(p=>({k:'paving',rings:[p.flat()]}));
 export const lawn=[[273,-94.93],[284.5,-93.58],[294.23,-86.7],[294.84,-85.36],[294.06,-82.48],[290.86,-77.52],[270.86,-79.94]];
 // Keep the generated lamps and planting out of the loading bays, and
 // the middle of the two adjacent carriageways on Grove Street.
@@ -104,8 +106,8 @@ export const crownTrees=[
   ...treeRow.map((x,i)=>[...lab.xy(x,-5.02),0,1.07+.13*Math.cos(5*i),1.55+.19*Math.sin(4*i)]),
   [279.5,-84.66,0,1.14,1.54],[265,-87.73,0,.93,1.26],
   [244.7,-35.28,3,1.72,1.91,0xaec4ac],[249.1,-30.3,3,1.68,2.05,0xb4c3aa],[252.32,-24.13,3,1.8,1.94,0xb4c7a9],
-  [253.36,-20.35,0,1.28,1.67],[303.3,5.2,0,1.89,2.25],[309,7,0,2.07,2.46],
-  [313.84,2.5,0,1.63,1.89],[302.1,10.4,0,1.53,1.94],
+  [253.36,-20.35,0,1.28,1.67],[304.7,4.58,3,1.72,1.31,0xb5cbbb],[308.12,9.83,0,1.95,1.74,0xb7c8b7],
+  [313.84,2.5,3,1.57,1.27,0xcfd3ac],[302.1,11.8,3,1.48,1.56,0xb6cbb9],
   // Older broadleaf canopy on the car park side. Smaller street trees
   // break up the open setts in front of the raised Duncan terrace.
   [178.9,-93.43,2,1.08,1.28,0x99b08c],[182.65,-88,2,1.08,1.22,0x94b697],
@@ -125,5 +127,5 @@ export const courtCars=[
     [[...lab.xy(x,-9.06),lab.angle+(i%3===1?1:-1)*Math.PI/2,[3,7,4,0,1,5,6][i%7]]]),
   ...[0,1,2,4,6].map((j,i)=>[...rossBays.xy((j+.5)*2.68,2.52),rossBays.angle+Math.PI/2,[1,6,4,7,5][i]]),
 
-  [322.77,-34.92,1.45,6],[285.31,-2.42,2.11,3],[242.98,-.12,.56,5]
+  [312.75,-32.45,1.45,6],[311.72,-22.31,1.46,3],[242.98,-.12,.56,5]
 ];

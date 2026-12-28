@@ -1,4 +1,5 @@
 import {seating} from '../interactions.js';
+import {liftingArm} from '../parking-arm.js';
 
 // Street-facing model coordinates in metres. +x points to the viewer's
 // right and +z out into the street. All like materials share a draw call.
@@ -132,6 +133,64 @@ export function exterior(T,buildings,materials,ground){
     }
     return body;
   }
+  // The local origin is the hinge. Batch the stripes with the arm so
+  // lifting it needs just one transform, independent of the fixed cabinet.
+  function barrierArm(y,length,base,draw){
+    const part=exterior(T,null,{paint});
+    draw(part.box);
+    part.finish('Car park barrier arm');
+    const arm=part.root.children[0];
+    arm.position.set(0,y,0).applyMatrix4(matrix);
+    arm.rotation.setFromRotationMatrix(matrix,'YXZ');
+    arm.userData.mobile=true;
+    root.add(arm);
+    const body=obstacle(length/2,0,length,.128,arm.position.y+.06,base);
+    // Mobile meshes skip terrain fitting. The collider uses bodyLift at query time.
+    arm.position.y+=buildings.shift?.(arm.position.x,arm.position.z)??0;
+    (buildings.parkingArms??=[]).push(liftingArm(arm,body,length));
+  }
+  // Capture vehicles before the scenery is merged. Each keeps its parking
+  // transform and collider, so picking it up never leaves a duplicate.
+  function parkVehicle(spec,draw){
+    const {length,width,height,lift=0}=spec;
+    const frame=matrix.clone(),e=frame.elements;
+    const base=e[13]+lift;
+    e[13]=base+(ground?.(e[12],e[14])??0);
+    const body=obstacle(0,0,2*length,2*width,base+height,base-.12);
+    let model;
+    if(draw){
+      const parts=exterior(T,null,materials);
+      const animate=draw(parts);
+      if(typeof animate==='function')parts.root.userData.animate=animate;
+      parts.finish(spec.name);
+      model=parts.root;
+    }
+    (buildings.vehicles??=[]).push({spec,frame,body,model});
+  }
+  function parkCar(colour,type,lift=0){
+    parkVehicle({colour,type,lift,length:type===0?1.94:2.21,width:.91,height:[1.48,1.41,1.66][type]});
+  }
+  // Batch only the moving part of the station, in its hinge's frame.
+  // The contact point is on the right half of the equipment at rest.
+  function exercise(id,origin,pivot,contact,draw){
+    const part=exterior(T,null,{paint});
+    const centre=new T.Vector3(...pivot);
+    part.matrix.makeTranslation(-centre.x,-centre.y,-centre.z);
+    draw(part);
+    part.finish('Gym · '+id);
+    const equipment=part.root.children[0];
+    const grip=new T.Vector3(...contact).sub(centre);
+    const point=new T.Vector3(...origin).applyMatrix4(matrix);
+    const yaw=Math.atan2(matrix.elements[8],matrix.elements[10]);
+    equipment.position.copy(centre).applyMatrix4(matrix);
+    equipment.rotation.set(0,yaw,0,'YXZ');
+    equipment.userData.mobile=true;
+    root.add(equipment);
+    // Only the interaction point goes through the terrain pass.
+    const p=equipment.position;
+    p.y+=buildings.shift?.(p.x,p.z)??0;
+    (buildings.interactions??=[]).push({kind:'workout',id,point,yaw,equipment,grip});
+  }
   // Sections in elevation (x,y) extrude towards the viewer.
   function profile(points,z,depth,col,holes=[]){
     const path=new T.Shape(points.map(p=>new T.Vector2(...p)));
@@ -155,6 +214,6 @@ export function exterior(T,buildings,materials,ground){
       p.y+=ground(p.x,p.z);
     }
   }
-  return {root,matrix,storeBike:buildings?.bikes?storeBike:null,walks:buildings?.walks,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
-    glass,label,rod,post,ellipse,arc,obstacle,profile,slab};
+  return {root,matrix,parkVehicle,parkCar,storeBike:buildings?.bikes?storeBike:null,walks:buildings?.walks,sit,orient,local,finish,solid,box,piece,face,full,overhang,contact,
+    glass,label,rod,post,ellipse,arc,obstacle,barrierArm,exercise,profile,slab};
 }

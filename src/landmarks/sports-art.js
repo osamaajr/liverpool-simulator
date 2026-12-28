@@ -1,5 +1,5 @@
 import {rng} from '../geom.js';
-import {loop,loopPath,baskets,tables,beds,gymPads} from './sports-plan.js';
+import {loop,loopPath,baskets,tables,beds,gymPads,freeThrowLine} from './sports-plan.js';
 
 const pi=Math.PI;
 function paint(canvas){
@@ -50,19 +50,19 @@ export function sportsSurface(T,m){
   for(let j=0;j<3;j++)path(white,[[26.98,7.8+j*.91],[27.5,8.4+j*.91],[28.02,7.8+j*.91]],.12);
   for(const {x,z,angle,width,length} of baskets){
     g.save();g.translate(x,z);g.rotate(-angle);
-    const w=width/2,d=length;
+    const w=width/2,d=length,line=freeThrowLine;
     fill('#424855',-w,0,width,d);
     // Tapered dark key and wraparound silver arc seen from above.
     g.save();g.beginPath();g.rect(-w,0,width,d);g.clip();
     disc('#b8b8ad',0,.82,7.82);
-    path('#525965',[[-2.67,0],[2.67,0],[1.79,5.7],[-1.79,5.7]]);
-    disc('#ceaa6a',0,5.7,1.8);
-    for(const s of [-1,1])path(white,[[s*2.67,0],[s*1.79,5.7]],.054);
+    path('#525965',[[-2.67,0],[2.67,0],[1.79,line],[-1.79,line]]);
+    disc('#ceaa6a',0,line,1.8);
+    for(const s of [-1,1])path(white,[[s*2.67,0],[s*1.79,line]],.054);
     g.strokeStyle=white;g.lineWidth=.055;
-    for(const [y,radius] of [[5.7,1.8],[.82,7.82]]){
+    for(const [y,radius] of [[line,1.8],[.82,7.82]]){
       g.beginPath();g.arc(0,y,radius,0,pi*2);g.stroke();
     }
-    path(white,[[-1.8,5.7],[1.8,5.7]],.059);
+    path(white,[[-1.8,line],[1.8,line]],.059);
     g.strokeRect(-w+.07,.07,width-.14,d-.14);
     g.restore();g.restore();
   }

@@ -1,5 +1,5 @@
 import {line} from './exterior.js';
-import {point,access,stall,visitors,flank} from './newton-plan.js';
+import {point,access,stall,visitors,flank,wallBays} from './newton-plan.js';
 import {hillFront} from './brownlow-plan.js';
 
 const iron=0x25272b,white=0xe6e3d7,yellow=0xdbb454;
@@ -13,20 +13,20 @@ export function engineeringAccess({m,p,orient,unit,mat,solid,fence}){
   fill(flank,tar,.052,0xe5e3dc);
   fill([[-181,23.12],[-132.5,17.31],[-127.3,16.97],[-119.37,21.72],
     [-119.39,26.03],[-173.21,31.86],[-181.86,30.47]],tar,.054,0xe5e3dc);
-  fill([point(1.1,5.52),[-168,-7.73],[-129.84,-6.06],[-129.56,18.76],
-    [-137.37,17.81],[-181.95,3.55]],p.setts,.039,0xb8aba0);
   fill([[-180.8,3.72],[-137.71,17.7],[-137.05,19.19],[-181.2,5.143]],flags,.059,0xd2cdc4);
   for(let i=0;i<=visitors.length;i++)mark(stall(i,.45),stall(i,5.13),.069,white,.078);
   for(const d of [.45,5.13])mark(stall(0,d),stall(visitors.length,d),.061,white,.078);
-  for(let i=0;i<20;i++){
-    const x=1.035+1.91*i;
-    mark(lane(x,-3.593),lane(x,-2.424),.652,white,.089);
+  for(const f of wallBays){
+    for(const k of [0,.5,1])mark(f.xy(f.len*k,-1.145),f.xy(f.len*k,1.145),.064,white,.081);
+    for(const s of [-1,1])mark(f.xy(0,s*1.145),f.xy(f.len,s*1.145),.058,white,.081);
+  }
+  // Drain covers in the valley and a patched turning strip off the parking row.
+  for(const s of [7.6,18.18,30.41,42.16]){
+    strip(lane(s-.374,-2.21),lane(s+.374,-2.21),.491,p.paint,.08,0x554d48);
+    for(let i=-4;i<=4;i++)mark(lane(s+i*.079,-2.4),lane(s+i*.079,-2.02),.041,iron,.088);
   }
   for(let s=3.27;s<53;s+=5.12)mark(lane(s,0),lane(s+2.36,0),.102,white,.073);
   for(const k of [2.12,2.34])mark(lane(1,k),lane(53.8,k),.085,yellow,.081);
-  for(const x of [1.42,19.15]){
-    fill([lane(x-.52,-4.17),lane(x+.56,-4.17),lane(x+.56,-3.55),lane(x-.52,-3.55)],p.pavers,.086,0xffe58a);
-  }
   // Flagstone margins and the curve of the high campus wall.
   const boundary=[point(-21.07,5.89),point(-17.2,5.89),point(1.8,5.89),point(20.8,5.89),
     [-179.47,23.24],[-178.31,25.73],[-176.9,26.54],[-174.61,26.73]];
@@ -62,7 +62,7 @@ export function engineeringAccess({m,p,orient,unit,mat,solid,fence}){
     strip([x-.374,z+.046],[x+.374,z-.046],.683,p.paint,.065,0x847f76);
     strip([x-.334,z+.044],[x+.334,z-.044],.613,p.stone,.072,0xe4dfcd);
   }
-  m.finish('Engineering access · angled bays, banded crossing and yard drains');
+  m.finish('Engineering access · skew bays and yard drains');
   // Curving brick and large yellow sandstone blocks with a palisade above.
   function sandstone(a,b,h,rail){
     const f=line(a,b);orient(f);
@@ -74,12 +74,13 @@ export function engineeringAccess({m,p,orient,unit,mat,solid,fence}){
         [0xbd9f75,0xc4af88,0xbca47b,0xb29b77,0xa58965][(j*17+i*7)%5]);
     }
     solid(f.len/2,0,f.len,.374,h+rail);
+    if(!rail)box(f.len/2,h+.078,0,f.len+.02,.158,.443,0x62564d);
     if(rail){
       for(let i=.06;i<f.len;i+=.153)box(i,h+rail/2,0,.038,rail,.054,iron);
       for(const y of [.06,rail-.14])box(f.len/2,h+y,0,f.len,.054,.088,iron);
     }
   }
-  sandstone(point(-19.3,-5.79),point(1.51,-5.79),2.143,.744);
+  sandstone(point(-19.3,-5.79),point(1.51,-5.79),2.23,0);
   fence(point(1.5,-5.79),point(8.1,-5.79),2.188,0,0x8e4d39);
   fence(point(-29.13,-5.79),point(-19.3,-5.79),2.029,0,0x8e4d39);
   unit(point(4.79,-5.67),1.73);
@@ -87,7 +88,7 @@ export function engineeringAccess({m,p,orient,unit,mat,solid,fence}){
   for(let j=-8;j<=8;j++)box(j*.132,1.04,.067,.027,1.98,.039,0x253142);
   fence(point(-32.08,5.82),point(-25.2,5.82),0,2.7,0x793f32);
   for(let i=1;i<boundary.length;i++){
-    if(i<3)sandstone(boundary[i-1],boundary[i],2.294,.52);
+    if(i<3)sandstone(boundary[i-1],boundary[i],2.294,0);
     else fence(boundary[i-1],boundary[i],2.18,0,0x685359,.352);
   }
   fence(point(-25.24,5.82),boundary[0],2.385,0,0x975039);
@@ -108,6 +109,22 @@ export function engineeringAccess({m,p,orient,unit,mat,solid,fence}){
   box(0,2.591,0,.576,.592,.047,0x474548);
   face(0,2.59,.04,.556,.555,mat.art.speed);
   solid(0,0,.092,.092,2.89);
+  // The car park throat sits back from the through lane. Keep its reader
+  // and raised boom on the kerb so the delivery route stays open.
+  unit(lane(21.04,-3.14),access.angle);
+  box(0,.161,0,1.05,.22,1.68,0xaca398);
+  box(0,.762,0,.593,1.13,.624,0x43494d);
+  box(0,1.379,0,.642,.118,.673,0x74797b);
+  box(.332,1.139,0,.092,.271,.29,0x26363a);
+  box(.276,2.969,0,.128,3.46,.144,white);
+  for(let j=0;j<6;j++)box(.276,1.64+.535*j,0,.137,.248,.152,0xb3473d);
+  solid(0,0,1.05,1.64,1.44);
+  for(const x of [18.11,23.75]){
+    unit(lane(x,-3.69),access.angle);
+    post(0,.583,0,.092,1.116,iron);
+    post(0,1.024,0,.096,.082,yellow);
+    solid(0,0,.187,.187,1.15);
+  }
   // Surface drainage and lights down the working side of the lab.
   const rear=line(hillFront.xy(64.87,-23.8),hillFront.xy(3,-23.8));
   orient(rear);

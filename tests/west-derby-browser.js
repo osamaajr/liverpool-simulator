@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {campusEdge,edgeDistance} from '../src/campus-edge.js';
 import {line} from '../src/landmarks/exterior.js';
 import {road,end,crossing} from '../src/landmarks/pembroke-plan.js';
 import {derby,derbyStops,busBays,signal,crown,split} from '../src/landmarks/west-derby-plan.js';
@@ -31,17 +32,18 @@ export async function checkDerby(page,checkWalk,checkLocation,openAtlas){
     ['Dentistry to Kaplan Living',route],
     ['Grove Street climb',[[358,6],[362.5,-51],[366.7,-92],[366,-118],[366,-145],
       [367.5,-164],[369.7,-197],[373.6,-245],[379.85,-323]]],
-    ['Hospital to Mount Vernon Road',[[368.5,-120],[384,-118.6],[423,-113.4],[478,-104.8],[532,-96.3],[552,-93.52],[579,-91.2],[605,-91.4],[647,-91.2]]],
-    ['North View westbound',[[644,-79],[595,-79.5],[563,-79.54],[526,-84],[476,-90.2],[420,-100.3]]],
-    ['Mount Vernon Green to Irvine Street',[[568,-138],[576,-108],[580,-90],[588,-70],[592,-45],[598,-20]]],
+    ['Hospital to Mount Vernon Road',[[368.5,-120],[384,-118.6],[423,-113.4],[478,-104.8],[532,-96.3],[552,-93.52],[579,-91.2],[605,-91.4],[609,-91.2]]],
+    ['North View westbound',[[609,-79],[595,-79.5],[563,-79.54],[526,-84],[476,-90.2],[420,-100.3]]],
+    ['Mount Vernon Green to Irvine Street',[[575,-116],[576,-108],[580,-90],[588,-70],[592,-45],[598,-20]]],
     ['Mount Vernon north pavement',[[426,-120.5],[476,-112.56],[513,-106.84],[551,-101.09],[565,-99.41]]],
+    ['Low Hill east pavement',[[393.6,-179],[394.6,-202],[396.55,-234],[398.15,-279],[398.7,-321]]],
     ['Diagonal walk at the NMR centre',[[315.1,21.41],[337.04,1],[351.29,-12.4]]],
     ['Grove Street west footway',[[357.45,-95.88],[354.04,-53.47],[349.51,6.12]]],
     ['Brownlow Hill eastbound',[[265.41,29.85],[307,28.07],[340.13,26.84],[365.21,27.22]]],
     ['Royal crossing',[derby(signal,-8.17),derby(signal,7.86)]],
     ['Royal north pavement',side(-6.83)],
-    ['University pavement',[derby(0,7.2),[123.57,-198.24],[130.79,-196.75],
-      [132.31,-196.19],[137.5,-193.365],[144.41,-190.65],derby(34.5,7.2),...side(7.2,6.86).slice(2)]],
+    ['University pavement',[derby(0,7.2),[120.65,-201.2],[121.29,-198.47],[123.57,-198.24],[130.79,-196.75],
+      [132.31,-196.19],[138.455,-193.225],[146.21,-189.89],derby(36.5,7.2),...side(7.2,6.86).slice(2)]],
     ['Past the cycle stands and gate',[[113.76,-200.11],[114.01,-196.04],[113.86,-191.64],[113.12,-190.11],
       [112.31,-186],[112.53,-176.72],[112.64,-164.5],[112.4,-153.52]]],
     ['Elizabeth Street to the lecture theatres',[[101.02,-208.9],[102.93,-200.25],
@@ -86,4 +88,20 @@ export async function checkDerby(page,checkWalk,checkLocation,openAtlas){
     });
   });
   for(const [hit,x,z] of checks)assert.ok(hit,'Boundary missed near '+x+', '+z);
+  // Approach the raised terrace and each trimmed arm of the junction.
+  // The grid must be visible before hitting the edge.
+  const contacts=await page.evaluate(()=>{
+    const {player:p,step}=window.toolkit;
+    return [[390,-284,-Math.PI/2],[475,-102,0],[601,-79,-Math.PI/2],
+      [576,-108,0],[598,-20,Math.PI]].map(([x,z,yaw])=>{
+      p.go(x,z);p.look(yaw,-.1);step(1);
+      const visible=p.rig.parent.getObjectByName('Campus boundary').visible;
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+      for(let i=0;i<300;i++)p.update(1/60);
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+      return {visible,hit:p.state.atEdge,x:p.pos.x,z:p.pos.z};
+    });
+  });
+  for(const {visible,hit,x,z} of contacts)
+    assert.ok(visible&&hit&&edgeDistance(campusEdge,x,z)<.1,'Street boundary near '+[x,z]);
 }

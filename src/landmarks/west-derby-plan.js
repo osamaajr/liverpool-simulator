@@ -1,4 +1,5 @@
 import {line} from './exterior.js';
+import {lowHillNorthPaving} from './lowhill-north.js';
 import {pembroke,end,road} from './pembroke-plan.js';
 
 // The main road changes name at Crown Street and divides into two separate
@@ -34,6 +35,8 @@ export const derbyExtent=[...stations.map(u=>derby(u,-10.02)),...stations.slice(
 export const eastTurn=[[293,-170],[351,-170],[351,-206],[399,-206],[399,-146],[456,-105],
   [449,-82],[369,-79],[364,2],[342,3],[345,-88],[294,-111]];
 export function onApproach(x,z){
+  // The divided road has its own lamp and tree rows on both pavements.
+  if(lowHillNorthPaving(x,z))return true;
   if(x<116||x>450||z< -222||z>5)return false;
   if(x>348&&x<398&&z> -204&&z<5)return true;
   if(x>293&&z< -84&&z> -168)return true;

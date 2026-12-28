@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {inside,toPts} from '../src/geom.js';
-import {paddingtonPlan,villageIds,collegeId,hotelId,heights,garage,smith,plazaSteps,collegeFlight,collegeApron,
+import {paddingtonPlan,villageIds,collegeId,hotelId,heights,garage,smith,plazaSteps,landingDepth,square,squareBeds,
   villageFloor,onNmrLawn,collegePlan,hotelPlan,villageTrees} from '../src/landmarks/paddington-plan.js';
 
 const source=JSON.parse(readFileSync('data/liverpool.json','utf8'));
 const data=paddingtonPlan(source);
 const find=id=>data.buildings.find(b=>b.id===id);
 
-test('the village includes the complete car park and keeps the Smithdown Lane route clear',()=>{
+test('the full car park remains as scenery outside the Smithdown Lane route',()=>{
   for(const id of villageIds){
     assert.equal(data.buildings.filter(b=>b.id===id).length,1);
     assert.equal(find(id).h,heights[id]);
   }
-  for(const corner of garage)assert.ok(inside([data.edge],...corner));
+  for(const corner of garage)assert.ok(!inside([data.edge],...corner));
   const walls=data.buildings.map(b=>b.rings.map(toPts));
   for(let i=0;i<=140;i++){
     const [x,z]=smith.xy(i,0);
@@ -56,12 +56,23 @@ test('The Grove Street diagonal walk stays clear of automatic tree placement',()
   assert.ok(!onNmrLawn(357.45,-95.88));
 });
 
-test('the Kaplan landing descends to the eastern path and leaves a level bypass',()=>{
-  const [x,z,a,w,n]=collegeFlight;
-  const at=(d,u=0)=>villageFloor(x+Math.cos(a)*u-Math.sin(a)*d,z-Math.sin(a)*u-Math.cos(a)*d)??0;
-  for(let i=0;i<=20;i++){
-    const d=2.04+(collegeApron-2.04)*i/20;
-    assert.ok(Math.abs(at(d)-.153*n*(1-i/20))<1e-8);
-    assert.equal(at(d,-w/2-.5),0);
+test('both landings meet the side path continuously across their full widths',()=>{
+  for(const [x,z,a,w,n,apron] of plazaSteps){
+    const at=(d,u)=>villageFloor(x+Math.cos(a)*u-Math.sin(a)*d,z-Math.sin(a)*u-Math.cos(a)*d)??0;
+    for(let i=0;i<=20;i++){
+      const d=landingDepth+(apron-landingDepth)*i/20;
+      for(const u of [-w/2+.1,0,w/2-.1])assert.ok(Math.abs(at(d,u)-.153*n*(1-i/20))<1e-8);
+      assert.equal(at(d,-w/2-.5),0);
+      assert.equal(at(d,w/2+.5),0);
+    }
+    assert.equal(at(apron+.01,0),0);
   }
+});
+
+test('the forecourt trees sit in their planters, leaving the gap to Kaplan open',()=>{
+  for(const [i,bed] of squareBeds.entries()){
+    assert.ok(bed.every(([x,z])=>inside([square],x,z)));
+    assert.equal(villageTrees.filter(([x,z])=>inside([bed],x,z)).length,i===0?2:1);
+  }
+  for(let z=13;z<29;z+=.5)assert.ok(!inside(squareBeds,432,z));
 });

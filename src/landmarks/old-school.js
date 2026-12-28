@@ -5,7 +5,7 @@ import {bicycle} from './bicycle.js';
 const pi=Math.PI,iron=0x282b2c,ivory=0xf3efe4,stone=0xb9a48c,ashlar=0xa38f7b,brickRed=0x9c5440;
 const mid=10.85,width=21.7,rise=.156,tread=.348,count=7,run=1.58+count*tread;
 export function oldSchool(T,m,mat,buildings,record,heightAt){
-  const {matrix,orient,slab,box,face,glass,post,profile,solid,rod,obstacle,local,finish}=m;
+  const {matrix,orient,slab,box,face,glass,post,profile,solid,rod,obstacle,local,piece,finish}=m;
   const {art,brick,shrub}=mat;
   const r=record.rings[0],front=line(r[2],r[1]),base=heightAt(...front.xy(mid,run));
   const place=(f,h=base)=>{orient(f);matrix.elements[13]=h};
@@ -17,19 +17,25 @@ export function oldSchool(T,m,mat,buildings,record,heightAt){
   slab(r,6.19,.085,0x575658);
   const brownlow=[r[3],r[4],r[5],road(-119.95,65.35)];
   slab(brownlow,11.65,5.55,0x814634);
-  slab(brownlow,11.726,.097,0x626263);
+  slab(brownlow,11.726,.097,0x895547);
   const spine=[[-123.7,25],[-139.34,25],[-138.8,54],[-143.37,54],[-143.15,61.32],
     [-123.72,60.96],[-123.6,64.88],[-120.21,64.92],[-120.39,53.58],[-123.37,53.59]].map(p=>road(...p));
-  slab(spine,16.87,10.79,0x8b513c);slab(spine,17.04,.21,0x625d59);
+  slab(spine,16.87,10.79,0x8b513c);slab(spine,17.04,.21,0x78635c);
   place(front);
-  for(const [x,z,w,d,y] of [[8.26,-23.6,5.82,17.64,17.04],[31.89,-17.83,5.43,9.25,14.12]]){
-    box(x,y+.58,z,w,1.18,d,0xabada9);box(x,y+1.248,z,w+.194,.175,d+.196,0xd2d2cd);
-    for(let j=0;j<4;j++){
-      box(x,y+.314+j*.174,z+d/2,w-.442,.102,.068,0x606567);
-      post(x+(j-1.5)*1.041,y+1.706,z-d/3,.326,1.43,0xbbbcb7);
-      post(x+(j-1.5)*1.041,y+2.441,z-d/3,.413,.123,0x868581);
+  // Two pale ridged covers, separated by the exposed section of the
+  // central roof. The west block has its own smaller raised enclosure.
+  for(const [x,z,w,d,y] of [[8.26,-30.17,6.35,16.19,17.04],[10.51,-13.32,5.32,6.27,16.75]]){
+    box(x,y+.325,z,w,.671,d,0x736e67);
+    for(const k of [-1,1]){
+      piece(x+k*w/4,y+.841,z,w/2+.138,.134,d+.18,0xd2cdb7,-k*.143);
+      for(let j=0;j<d*2;j++)
+        piece(x+k*w/4,y+.918,z-d/2+.186+j*.5,w/2+.09,.033,.035,0xb3ae9e,-k*.143);
     }
   }
+  for(const x of [6.41,7.16,7.91])rod(x,17.171,-2.43,x,17.171,-7.18,.192,ivory);
+  box(31.89,14.848,-20.1,6.03,1.36,13.42,0x895748);
+  box(30.95,15.683,-19.23,1.79,.346,3.81,0xbeb8a5);
+  for(const x of [30.12,31.78])box(x,15.88,-19.23,.09,.154,3.85,iron);
   for(let i=0;i<8;i++){
     const z=-13.2-i*3.682;
     box(4.803,13.031,z,.272,7.772,2.94,0x653829,brick);
@@ -64,6 +70,13 @@ export function oldSchool(T,m,mat,buildings,record,heightAt){
     }
   }
   place(wing);
+  for(const x of [4.27,11.55]){
+    box(x,12.119,-9.9,2.14,.821,3.33,0xa2a4a1);
+    for(const dx of [-.48,.48])post(x+dx,12.572,-10.82,.398,.118,iron);
+    rod(x,12.37,-8.28,8.51,12.37,-8.28,.188,stone);
+  }
+  box(8.49,12.227,-10.39,1.61,1.143,17.06,0xa2a3a2);
+  for(let i=0;i<9;i++)box(8.49,12.807,-2.49-i*1.984,1.69,.073,.091,ivory);
   box(1.47,.637,.669,.731,1.113,.68,0x315037);
   box(1.47,1.195,.669,.771,.141,.717,0x294230);
   obstacle(1.47,.669,.76,.73,base+1.24,base-.32);
@@ -200,7 +213,7 @@ export function oldSchool(T,m,mat,buildings,record,heightAt){
   // Glazed teaching wing. Recess the publicity wrap between the aluminium fins.
   const span=front.len-width,x0=width+.746,x1=front.len-.648;
   box(width+span/2,6.51,-13.68,span,15.22,27.38,0xb85c3d,brick);
-  box(width+span/2,14.138,-13.61,span,.126,27.25,0x646663);
+  box(width+span/2,14.138,-13.61,span,.126,27.25,0x905747);
   for(let i=0;i<5;i++)box(width+span*(i+.5)/5,11.74,.066,.093,4.674,.14,0x944635);
   box(width+span/2,4.15,.417,span,10.951,.817,0xd0d2d5);
   const step=(x1-x0)/10;

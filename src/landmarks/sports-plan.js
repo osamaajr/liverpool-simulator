@@ -15,6 +15,8 @@ export const gymPads=[
   [26.9,1.3,9.08,5.99,'#34373d'],
   [35.98,1.3,12.91,5.99,'#659252']
 ];
+// Distances measured down each painted court from the base of its post.
+export const rim={height:3.073,depth:1.442,radius:.229},freeThrowLine=5.7;
 export const baskets=[
   {x:56.46,z:2.1,angle:0,width:6.22,length:9.56},
   {x:17.6,z:9.48,angle:Math.PI/2,width:6.64,length:9.28}

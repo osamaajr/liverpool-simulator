@@ -135,9 +135,13 @@ export function doverResidence(T,buildings,record){
   }
   // Set the arrays out along the two different roof bearings.
   orient(line(r[3],r[2]));level(7);
-  for(let row=0;row<5;row++)for(let col=0;col<22;col++){
-    const x=2.8+col*1.43,z=-3.2-row*1.79;
-    box(x,height(7)-.025,z,1.38,.075,1.57,0x475764);
+  // Looking across the service lane from LSTM, the first row spans
+  // the roof. The others split either side of the access strip and plant.
+  for(let row=0;row<7;row++)for(let col=0;col<18;col++){
+    const x=2.1+col*1.79,z=-1.53-row*2.172;
+    if(row>0&&row<3&&col===8||row>=3&&(col>=9&&col<=13||col===17))continue;
+    box(x,height(7)-.088,z,1.755,.157,1.471,0x3b5067);
+    box(x,height(7)-.003,z,.032,.019,1.47,silver);
   }
   orient(west);level(4);
   for(let column=0;column<2;column++)for(let j=0;j<10+column*2;j++){

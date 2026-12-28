@@ -4,6 +4,7 @@ import {inside,rng} from '../geom.js';
 import {campusArt} from './campus-art.js';
 import {bark} from './ashton-planting.js';
 import {whelanGarden} from './whelan-garden.js';
+import {laboratoryYard} from './laboratory-yard.js';
 import {along,museumLawn,labLawn,museumSign,garden,island,pocket,trees,serviceWall,bollards} from './dover-plan.js';
 
 export function doverFurniture(T,m,mat,heightAt,paving){
@@ -157,4 +158,6 @@ export function doverFurniture(T,m,mat,heightAt,paving){
     mark([x-.064,z+.006],[x+.064,z-.006],.023,0x787678,.047);
   }
   finish('Dover Street · cast iron and drainage',84);
+  matrix.identity();
+  laboratoryYard(T,m,mat,paving,turf,heightAt);
 }

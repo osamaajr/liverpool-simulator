@@ -20,6 +20,14 @@ function pembrokeHouse(T,m,{brick,art,timber},record,heightAt){
   matrix.identity().setPosition(0,y,0);
   m.slab(r,9.06,10.3,0x575858);
   m.slab(r,9.116,.12,roof);
+  // The array follows the long Daulby return, clear of the dogleg and
+  // the parapet over the original brick building.
+  m.orient(line(r[8],r[9]));matrix.elements[13]=y;
+  for(let j=0;j<13;j++)for(let i=0;i<4;i++){
+    const x=1.87+i*1.7,z=3.93+j*1.893;
+    box(x,9.219,z,1.658,.165,1.844,trim);
+    for(const k of [-1,1])box(x+k*.404,9.314,z,.772,.04,1.778,0x34485c);
+  }
   const fan=new T.CircleGeometry(1,20,0,pi);
   function bay(x,w,entry,j){
     for(const high of [true,false]){
@@ -123,7 +131,7 @@ function pembrokeHouse(T,m,{brick,art,timber},record,heightAt){
     }
   }
   const bush=new T.IcosahedronGeometry(1,1),{shrub}=campusArt(T);
-  for(const x of [-90.27,-88.74,-87.21,-85.68]){
+  for(const x of [-89.04,-87.51,-85.98,-84.45]){
     const f=line(road(x,-11.761),road(x+1,-11.761));
     m.orient(f);const h=heightAt(...f.xy(0,0));matrix.elements[13]=h;
     box(0,.32,0,1.332,.621,1.298,0x4c3c31,timber);

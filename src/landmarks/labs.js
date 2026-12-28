@@ -1,9 +1,10 @@
+import {blockB,electronicsLink} from './electronics-plan.js';
 import {reflectPanes} from './glazing.js';
 // One shared sheet, with each elevation assembled from complete bays.
 // Mullions and blinds are drawn at window scale. Deep piers and entrances
 // use solids so they cast shadows and have a profile from the pavement.
 import {rng} from '../geom.js';
-export const ids=['w42729158','w218755380','w218755379','w42733242','w193390737','w68095305','w899514822'];
+export const ids=['w42729158','w218755380','w218755379','w42733242','w193390737',blockB,electronicsLink];
 
 function sheet(T,r){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
@@ -42,23 +43,26 @@ function sheet(T,r){
     rect(768,256+j*16,256,16,'#4e3124');
     rect(768,256+j*16,256,13,['#a36c47','#8c5e42','#704c36'][Math.floor(r()*3)]);
   }
-  const signs=['ROBERT ROBINSON AND DONNAN LABORATORIES','STEPHENSON INSTITUTE FOR RENEWABLE ENERGY','SURFACE SCIENCE','I T   S E R V I C E S','H A R T   B U I L D I N G','ELECTRICAL ENGINEERING & ELECTRONICS','VETERINARY PRACTICE','UNIVERSITY OF LIVERPOOL'].map((s,j)=>{
-    const y=576+j*56;
-    rect(0,y,1024,56,j>=6?'#684735':'#1a3352');
-    g.fillStyle='#f9f6ef';g.textAlign='center';g.textBaseline='middle';g.font=j>=6?'bold 42px Georgia':'bold 39px Arial';g.fillText(s,512,y+29,984);
-    return area(0,y,1024,56);
-  });
+  // Vinyl notices and small plaques on the tiled Computing Services building.
+  const notice=area(51,514,58,59),badge=area(114,514,279,59),plate=area(403,514,403,59);
+  rect(51,514,58,59,'#962945');rect(54,517,52,12,'#fff');
+  for(let j=0;j<7;j++)rect(57,534+j*5,45-j%3*5,2,'#e1c0bb');
+  rect(114,514,279,59,'#273966');rect(114,514,279,28,'#e5e4d9');
+  g.font='bold 21px Arial';g.fillStyle='#222e58';g.fillText('University of Liverpool',122,536,262);
+  g.fillStyle='#fff';g.fillText('Computing Services',136,565,237);
+  rect(403,514,403,59,'#f2f0e3');
+  g.fillStyle='#303332';g.font='bold 41px Arial';g.fillText('BROWNLOW HILL',413,559,382);
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
-  return {blank,glass,panels,signs,map};
+  return {blank,glass,panels,map,notice,badge,plate};
 }
 
 export default function labs(T,data,buildings){
-  const r=rng(1962),{blank,glass,panels,signs,map}=sheet(T,r);
+  const r=rng(1962),{blank,glass,panels,map,notice,badge,plate}=sheet(T,r);
   const root=new T.Group(),material=reflectPanes(new T.MeshLambertMaterial({map,vertexColors:true}), [[0,0,1024,256]]);
-  const chalk=0xede9db,ink=0x28333f,steel=0x919598,sand=0xc9bca7,white=0xffffff;
+  const ink=0x28333f,steel=0x919598,white=0xffffff;
   const colors=new Map();
   for(const [id,key] of ids.entries()){
-    if(id===1||id===2||id===4)continue; // Stephenson, the tower and Hart have separate models.
+    if(id!==3)continue; // Other buildings have dedicated models.
     const rec=buildings.records.find(b=>b.id===key),ring=rec.rings[0];
     const pos=[],rgb=[],uv=[],idx=[];
     function face(vertices,col,region=blank){
@@ -70,7 +74,7 @@ export default function labs(T,data,buildings){
       }
       idx.push(a,a+1,a+2);if(vertices.length===4)idx.push(a,a+2,a+3);
     }
-    const H=[19.5,19,12.2,8.06,14.1,14.61,5.4][id];
+    const H=8.06;
     for(const [a,b,c] of T.ShapeUtils.triangulateShape(ring.map(([x,z])=>new T.Vector2(x,z)),[]))
       face([a,c,b].map(i=>[ring[i][0],H,ring[i][1]]),0x62666a);
     for(let e=0;e<ring.length;e++){
@@ -91,162 +95,72 @@ export default function labs(T,data,buildings){
       function run(x,y,z,w,h,n,style){
         for(let j=0;j<n;j++)panel(x+((j+.5)/n-.5)*w,y,z,w/n+.001,h,glass[4*style+Math.floor(r()*4)]);
       }
-      function entry(x,w,d=1.74,c=chalk){
-        box(x,1.74,.14,w+.55,3.48,.32,ink);
-        run(x,1.63,.322,w,3.06,4,0);
-        for(const side of [-1,1]){
-          box(x+side*.14,1.4,.43,.06,.86,.123,chalk,true);
-          box(x+side*w/4,1.51,.35,.083,2.98,.14,steel);
-          const m=x+side*(w/2+.22);
-          box(m,1.65,d*.32,.33,3.31,d*.71,c,true);
-          const pt=point(m,0,d*.32);
-          const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const [px,,pz]=point(m+a*.165,0,d*(.32+b*.355));return [px,pz]});
-          buildings.grid.add({rings:[corners],base:0,top:3.31},pt[0]-d,pt[2]-d,pt[0]+d,pt[2]+d);
-        }
-        box(x,2.62,.36,w+.02,.113,.131,ink);
-        box(x,3.35,d*.5,w+1.11,.31,d+.22,c,true);
-        box(x,3.36,d+.15,w+.55,.52,.15,ink,true);
-        panel(x,3.36,d+.23,w+.5,.46,signs[id]);
-        for(const side of [-1,1])box(x+side*w*.32,3.168,d*.6,.64,.071,.16,0xfff3cf,true);
-      }
-      const tex=[0,null,null,2,0,2,3][id];
-      const cols=tex!==null?Math.ceil(W/4.8):1,rows=tex!==null?Math.ceil(H/(id===6?2.8:3.3)):1;
+      const tex=2;
+      const cols=Math.ceil(W/4.8),rows=Math.ceil(H/3.3);
       for(let j=0;j<cols;j++)for(let k=0;k<rows;k++)
         panel((j+.5)*W/cols,(k+.5)*(H+.05)/rows-.05,0,W/cols+.001,(H+.05)/rows+.001,
-          tex===null?blank:panels[tex],id===1?sand:id===2?steel:white);
-      band(H,.24,.41,ink);band(.26,.52,.18,steel);
+          panels[tex],white);
+      band(H,.24,.41,ink);
       if(W<2)continue;
-      if(id===0){
-        // Grove Street. Aggregate panels alternating with black vent strips.
-        if(W>20||e===3||e===15||e===5){
-          const bays=Math.max(2,Math.round(W/2.07)),s=W/bays;
-          for(let j=0;j<bays;j++){
-            const x=(j+.5)*s;
-            for(let k=0;k<5;k++){
-              const y=2.08+3.79*k;
-              run(x,y,.089,s,2.54,1,1);
-              panel(x,y+1.47,.086,s,.39,blank,ink);
-              panel(x,y+2.09,.097,s,.85,panels[1]);
-            }
-            box(s*j,H/2,.13,.115,H,.31,chalk);
-          }
-          for(let j=0;j<5;j++)band(3.99+j*3.79,.096,.36,chalk);
-          if(W>38){
-            const x=W*.69;
-            box(x,H/2,.28,4.33,H,.75,ink,true);
-            for(let j=0;j<10;j++)box(x-2.14+j*.474,H/2,.66,.12,H,.63,chalk,true);
-            for(let j=0;j<24;j++)box(x,.7+j*.8,.824,4.4,.1,.21,chalk);
-          }
+      // IT Services. The porcelain grid continues round the windowless
+      // car park gable. Slim pipes and shoes stand proud of the tiles.
+      if(e===1){
+        for(const x of [.74,W*.39,W*.77,W-.61]){
+          box(x,4,.137,.099,7.91,.127,0x3c4246);
+          for(const y of [.54,2.57,4.55,6.6])box(x,y,.152,.18,.056,.154,steel);
+          box(x,.218,.195,.15,.21,.281,ink);
         }
-        if(e===11){
-          // Narrow high lights on the brick gable above Oxford Street.
-          for(const y of [5.56,9.34,13.12,16.9]){
-            run(7.79,y,.07,2.56,1.12,2,1);
-            box(7.79,y+.65,.369,3.21,.1,.83,chalk);
-            box(7.79,y-.594,.106,2.73,.095,.25,sand);
-          }
-          box(5.35,5.34,.17,.92,.77,.39,steel);
-          for(let i=0;i<8;i++)box(5.35,5.08+i*.071,.38,.735,.029,.073,ink);
-        }
-        if(e===2)entry(W*.5,7.55,2.22);
-        if(e===8){
-          const x=W*.31;entry(x,7.43,2.26);
-          for(let k=0;k<9;k++){
-            const a=9+k*16;
-            box(a,H+.86,-4,8.6,1.75,3.48,steel,true);
-            for(let j=0;j<4;j++)box(a-2+j*1.14,H+2.18,-4,.64,2.26,.64,0xd1cdc1,true);
-          }
-        }
-      }else if(id===3){
-        // IT Services. The porcelain grid continues round the windowless
-        // car park gable. Slim pipes and shoes stand proud of the tiles.
-        if(e===1){
-          for(const x of [.74,W*.39,W*.77,W-.61]){
-            box(x,4,.137,.099,7.91,.127,0x3c4246);
-            for(const y of [.54,2.57,4.55,6.6])box(x,y,.152,.18,.056,.154,steel);
-            box(x,.218,.195,.15,.21,.281,ink);
-          }
-          box(W-1.47,2.21,.046,.441,.54,.08,ink);
-          panel(W-1.47,2.21,.091,.39,.48,blank,0xf0ca51);
-          box(W-1.47,2.23,.101,.058,.20,.012,ink);
-          box(W-1.47,2.07,.101,.062,.051,.012,ink);
-        }else{
-          const n=Math.round(W/6.32),s=W/n;
-          for(let j=0;j<n;j++){
-            const x=(j+.5)*s;
-            for(const top of [true,false]){
-              if(!top&&e===3&&j===1){entry(x,4.68,1.43,steel);continue}
-              const w=s-(e===2?1.29:.78),y=top?5.68:2.28,h=top?1.62:e===2&&j<3?1.32:.81;
-              box(x,y,.029,w+.19,h+.19,.056,ink);
-              run(x,y,.061,w,h,4,0);
-              for(const k of [-1,1])box(x+k*(w/2+.096),y,.122,.153,h+.22,.253,0xe6e4db);
-              box(x,y-h/2-.088,.172,w+.36,.163,.344,0xc6c5bf);
-              box(x,y+h/2+.112,.138,w+.37,.192,.302,0xeeeae3);
-            }
-          }
-        }
-        band(H-.23,.507,.28,chalk);
-        if(e===0||e===2)for(let j=0;j<6;j++){
-          const x=3.36+j*5.76;
-          box(x,H+.206,-3.34,1.51,.418,1.31,steel,true);
-          box(x,H+.443,-3.34,1.41,.093,1.21,chalk,true);
-        }
-      }else if(id===5){
-        // Lower EEE wing. The tall double-height lab bays at the west
-        // end face the scooter parking on Brownlow Hill.
-        const n=Math.round(W/7.77),s=W/n;
+        box(W-1.47,2.21,.046,.441,.54,.08,ink);
+        panel(W-1.47,2.21,.091,.39,.48,blank,0xf0ca51);
+        box(W-1.47,2.23,.101,.058,.20,.012,ink);
+        box(W-1.47,2.07,.101,.062,.051,.012,ink);
+      }else{
+        // Three glazed bays between solid returns, with a pair of
+        // doors on the centreline. Eight bays face Crown Street.
+        const front=e===3,n=front?3:8,s=front?W/5:W/n;
         for(let j=0;j<n;j++){
-          const x=(j+.5)*s,span=s-.79;
-          for(const y of [8.295,11.817]){
-            run(x,y,.135,span,1.947,5,2);
-            box(x,y-1.029,.152,span+.09,.105,.23,0x794940);
+          const x=(j+(front?1.5:.5))*s;
+          for(const top of [true,false]){
+            if(!top&&front&&j===1){
+              box(x,1.55,.04,4.51,3.11,.094,0x302c2a);
+              run(x,1.53,.093,4.38,2.91,5,1);
+              for(const dir of [-1,1]){
+                for(const u of [.014,.89,2.21])box(x+dir*u,1.5,.153,.06,3,.093,0x4b3933);
+                panel(x+dir*.445,1.57,.217,.667,.926,notice);
+                box(x+dir*.135,1.077,.246,.031,.467,.064,steel);
+                box(x+dir*2.443,1.625,.339,.29,3.25,.701,0xcac5b9,true);
+              }
+              box(x,2.54,.155,4.52,.11,.088,ink);
+              box(x,3.23,.521,5.59,.185,1.384,0xaaa99b,true);
+              for(let i=-2;i<=2;i++)box(x+i*.957,3.124,.812,.34,.052,.23,0xffedc4,true);
+              continue;
+            }
+            const slim=!top&&e===2&&(j===0||j===4);
+            const w=s-(front?.565:.647),h=top?(front?2.59:1.65):slim?.586:front?2.67:1.66;
+            const y=top?5.547:slim?2.75:front?1.624:2.177;
+            box(x,y,.024,w+.144,h+.14,.074,0x352d2a);
+            run(x,y,.068,w,h,2,1);
+            box(x,y,.096,.093,h,.056,0x413937);
+            box(x,y-h/2-.075,.078,w+.2,.081,.154,0x7d7872);
+            if(!top&&e===2&&j===3)panel(x,1.15,.157,1.97,2.27,glass[6],0x827f7a);
           }
-          if(e===2&&j<3){
-            for(let k=0;k<4;k++)run(x+span*(k-1.5)/4,3.506,.142,span/4,5.371,1,2);
-            box(x,2.421,.183,span,.137,.094,0x6c3431);
-          }else{
-            for(const y of [1.703,5.05])run(x,y,.133,span,1.738,5,2);
+        }
+        if(front){
+          panel(4.132,1.913,.042,.611,.63,badge);
+          panel(W-.78,3.571,.045,1.31,.288,plate);
+          for(const x of [2.33,W-2.33]){
+            for(const y of [3.09,6.88])box(x,y,.087,4.45,.071,.102,0x665e57);
+            box(x,3.287,.172,.332,.231,.268,ink,true);
           }
         }
         if(e===2){
-          // The lower range continues the red mullions and deep tiled
-          // reveals of the Ashton Street wing across Brownlow Hill.
-          const red=0x733931;
-          for(let j=0;j<n;j++){
-            const x=(j+.5)*s,span=s-.79;
-            const lab=j<3;
-            const windows=lab?[[3.506,5.371,4]]:[[1.703,1.738,5],[5.05,1.738,5]];
-            for(const [y,h,count] of [...windows,[8.295,1.947,5],[11.817,1.947,5]]){
-              for(let k=0;k<=count;k++)box(x-span/2+span*k/count,y,.163,.081,h,.137,red);
-              box(x,y+h*.493,.164,span+.14,.089,.167,red);
-              box(x,y-h*.511,.187,span+.16,.083,.248,red);
-              box(x,y+h*.227,.184,span,.06,.145,red);
-              if(lab&&y<4){
-                box(x,4.573,.183,span,.148,.132,red);
-                for(let k=0;k<4;k++)box(x+span*(k-1.5)/4,4.073,.193,span/4-.08,.823,.055,0x913d2f);
-              }
-            }
-            for(const side of [-1,1])box(x+side*(span+.179)/2,6.935,.05,.087,12.38,.135,chalk);
-            if(j%3===1)for(let k=0;k<6;k++)box(x+span*.34,.29+k*.06,.181,.929,.033,.062,ink);
-          }
-          band(.7,.114,.386,0xb7afa1);
-          entry(W*.5,6.34,2.31,chalk);
+          for(const x of [3.08,15.02,17.85,25.75,31.25])box(x,3.331,.14,.326,.21,.247,ink,true);
+          panel(2.51,3.443,.057,3.34,.833,badge);
         }
-        if(e===1)for(let j=0;j<9;j++)box(W*.21+.51*j,9.19,.46,.17,17.39,.88,0xe0e0dc,true);
-      }else{
-        // Veterinary Practice. Warm timber and a generous dark overhang.
-        band(H+.18,.24,1.81,0x363e43,.59);
-        if(e===10||e===2){
-          const x=e===10?W*.75:W*.21;
-          run(x,2.67,.08,4.5,5.02,6,0);
-          for(const y of [1.64,3.62])box(x,y,.118,4.5,.12,.15,ink);
-          const a=e===10?W*.34:W*.66;
-          panel(a,3.56,.05,6.96,.72,signs[7]);
-          panel(a,2.66,.05,7.81,.75,signs[6]);
-          run(a,1.44,.103,4.76,.78,2,0);
-        }else if(W>5)run(W/2,2.53,.13,W-.93,1.82,Math.ceil(W/1.33),0);
-        if(e===8)entry(W/2,5.2,1.57,ink);
       }
+      // The continuous roof guard encloses the plant in electronics-roofs.js.
+      for(let j=0;j<Math.ceil(W/3.41);j++)box(.46+j*3.41,H+.421,-.443,.045,.877,.056,ink,true);
+      for(const h of [.407,.858])box(W/2,H+h,-.443,W-.84,.042,.055,ink,true);
     }
     const geo=new T.BufferGeometry();
     for(const [name,a,n] of [['position',pos,3],['uv',uv,2],['color',rgb,3]])geo.setAttribute(name,new T.Float32BufferAttribute(a,n));

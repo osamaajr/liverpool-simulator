@@ -1,6 +1,7 @@
 import {rng} from '../geom.js';
 import {bicycle} from './bicycle.js';
-import {nearKerb,farKerb,serviceLane,entranceRamp,labYard,passage} from './lodge-plan.js';
+import {nearKerb,farKerb,serviceLane,entranceRamp,labYard,passage,artsYard} from './lodge-plan.js';
+import {artsCourt} from './arts-court.js';
 
 const pi=Math.PI,cream=0xe1ded6,navy=0x222e56,iron=0x252b2d,steel=0x858889;
 const {left:L,right:R,north:N,south:S}=passage;
@@ -46,9 +47,9 @@ export function lodgeCourt(T,m,mat,edge){
   pave([[-10,122.6],[4.57,122.6],[6.11,133.03],[6.1,147.59],[14.32,147.69],
     [14.32,179.71],[5.85,181],[5.93,194.42],[-5.89,194.59],[-6.47,180.03],
     [-12.36,179.99],[-12.36,158.02],[-26.87,158.02],[-26.87,152.68],[-9.91,148]],.049,flags);
-  pave([[-61.86,156.87],[-43.61,156.87],[-43.61,151.1],[-25.86,151.1],
-    [-25.86,157.3],[-11.98,157.3],[-11.98,172],[-33.83,172],[-33.83,176.14],
-    [-53.56,176.14],[-53.56,173.34],[-61.86,173.34]],.026,roadway,0xb9b6b3);
+  pave(artsYard,.036,roadway,0xd1cecb,3.95);
+  pave([[-74.87,135.62],[-65.63,135.62],[-65.63,159.8],[-67.34,161.13],[-74.87,161.13]],
+    .044,flags,0xe4d6b9,4.1);
   pave(rect(-15.38,157.57,-9.01,163.23),.042,flags,0xcdc9c6);
   pave(rect(5.41,148,14.4,176.6),.052,roadway,0xb1b2b4);
   pave(serviceLane,.055,roadway,0xf1eae6,3.33);
@@ -144,6 +145,7 @@ export function lodgeCourt(T,m,mat,edge){
   obstacle(10.71,167.65,1.56,.85,2.24);
   finish('Oliver Lodge · timber screen and service yard',159);
 
+  artsCourt(T,m,mat,pave);
   courtFurniture(T,m,mat,cycle,r);
 }
 

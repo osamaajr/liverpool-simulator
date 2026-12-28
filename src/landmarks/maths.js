@@ -42,10 +42,10 @@ export default function maths(T,buildings){
   block(2.42,8,42.05,45.48,high,brick,mat.brick,soffit);
   obstacle(5.21,-43.765,5.58,3.43,soffit);
   block(27,58.96,33.7,35.25,high,brick,mat.brick);
-  block(37.94,48.35,14.53,30.6,4.55,0xc5bfae);
-  block(48.35,53.7,20.6,26.57,4.55,0xb7b3a9);
-  box(43.145,4.5,-22.565,10.62,.24,16.3,fin);
-  box(51.04,4.5,-23.585,5.52,.24,6.17,fin);
+  // The T-shaped wing is taller than the passage roof. Height samples
+  // across the main span range from about 6.3 to 6.6 m above the lawn.
+  block(37.94,48.35,14.53,30.6,6.29,0xbcb8aa);
+  block(48.35,53.7,20.6,26.57,6.51,0xb4aa96);
   // Precast infill between projecting black steel fins. The transom
   // sits well below the middle of the aluminium window.
   function bays(w,n,base=4.67,storeys=1,street=false){
@@ -101,7 +101,7 @@ export default function maths(T,buildings){
   bays(L,30);lower(left,12);rail(L,low);
   box(L/2,low+.025,-5.96,L,.05,12,0x8a8882);
   for(let i=0;i<30;i++)box((i+.5)*pitch,low+.049,-5.96,.042,.035,11.84,0xaaa69f);
-  for(const x of [5.1,17.2,40.68,53.44]){
+  for(const x of [5.1,17.2,40.68]){
     box(x,low+.142,-8.22,2.67,.186,1.33,fin);
     box(x,low+.252,-8.22,2.55,.081,1.21,0x738389);
     for(const u of [-1.27,0,1.27])box(x+u,low+.289,-8.22,.058,.063,1.24,aluminium);
@@ -156,6 +156,15 @@ export default function maths(T,buildings){
     if(u===2.42)continue;
     for(const d of [36,44.7])box(u,high/2,-d,.182,high,.11,fin);
   }
+  // Dark expansion joints and parapet cap on the car park gable.
+  local(58.96,-33.7,Math.PI/2,()=>{
+    for(const y of [4.07,7.24,10.57,13.85,17.11])
+      box(5.89,y,.008,11.76,.041,.038,0x553936);
+    box(5.89,high-.316,.038,11.94,.694,.178,fin);
+    box(5.89,high+.09,.052,11.98,.098,.231,iron);
+    for(const x of [.09,11.71])box(x,10,.065,.16,20,.157,0x706b68);
+    overhang(5.89,high-.68,.05,11.81,.51);
+  });
   // Glazed mechanical storey with a corrugated folded roof.
   const w=5.36;
   for(let i=0;i<5;i++){
@@ -182,7 +191,10 @@ export default function maths(T,buildings){
     box(u,low+.36,.54,.49,.45,.22,fin);
     box(u,low+.36,.661,.32,.231,.027,0xf5eee0);
   }
+  southRoofs(m);
   finish('Mathematics & Oceanography · office wings');
+  gardenWing(m,mat);
+  finish('Mathematical Sciences · south court',174);
   gateway(T,m,mat);
   courtyard(T,m,mat,buildings);
   finish('Mathematical Sciences · gate and courtyard');
@@ -516,5 +528,112 @@ function stairCorner(m,mat,run){
     box(2.15,3.107,.282,.28,.098,.026,0xfff5ca);
     for(const y of [7.14,9.71,12.27,14.84,17.4])box(5.11,y,.021,10.225,.05,.048,0x593d36);
     rod(3.56,.02,.109,3.56,3.88,.109,.066,fin);
+  });
+}
+
+// The southern end of the University Place wing is capped in green metal.
+// Split the two shallow pitches at the ridge, with a standing joint at
+// every sheet. Keep the surrounding original precast fascia at the eaves.
+function southRoofs({box,rod,local,piece,profile}){
+  const start=L-12.04,mid=(L+start)/2;
+  box(mid,low+.105,-5.97,12.12,.084,12.06,0x456862);
+  local(mid,-5.97,Math.PI/2,()=>{
+    for(const s of [-1,1]){
+      for(let j=0;j<20;j++){
+        const z=(j-9.5)*.6;
+        piece(s*3,low+.53,z,6.05,.087,.606,
+          [0x6aa499,0x73aa9c,0x669f93,0x76a799,0x71a297][(j*3+s+1)%5],-s*.116);
+        rod(0,low+.929,z-.294,s*6,low+.233,z-.294,.022,0x416c66);
+      }
+      for(const z of [-5.98,5.98])
+        piece(s*3,low+.477,z,6.07,.133,.086,0x45605a,-s*.116);
+    }
+    profile([[-6,low+.135],[6,low+.135],[0,low+.853]],-5.96,11.92,0x51877e);
+    box(0,low+.91,.02,.132,.189,12.08,0x55796f);
+  });
+  // Waterproofing over the office slab, with flashings and the small
+  // ventilator cowls visible behind the guard rails at the south end.
+  box(33.49,high+.026,-39.565,50.91,.066,11.716,0x545657);
+  for(let j=0;j<23;j++)box(8.29+j*2.25,high+.063,-39.57,.031,.016,11.46,0x696969);
+  for(const d of [33.85,45.34])box(33.49,high+.115,-d,50.95,.198,.173,0x35383b);
+  for(const [x,d] of [[35,38.1],[45,41.6],[48.8,37.7],[49.4,42],[52,39],[54.1,39],[56,40.5],[57.1,42.3]]){
+    box(x,high+.201,-d,.51,.318,.54,0x43474a);
+    box(x,high+.383,-d,.63,.095,.643,aluminium);
+  }
+  for(const y of [.42,.87])box(58.4,high+y,-39.6,.029,.029,10.71,fin);
+  for(let i=0;i<=5;i++)box(58.4,high+.46,-34.22-i*2.15,.035,.85,.035,fin);
+}
+
+// Preserve the sight line between the wings. Repeat the window sections,
+// dark uprights and ribbed panels of the existing north return. The garden
+// faces and door details are inferred where the tree canopy hides them.
+function gardenWing(m,mat){
+  const {box,local,rod,face,overhang,contact,obstacle}=m;
+  const pi=Math.PI;
+  for(const [x,z,w,d,h] of [[43.145,-22.565,10.41,16.07,6.29],[51.025,-23.585,5.35,5.97,6.51]]){
+    box(x,h+.04,z,w+.04,.079,d+.044,0x72736a);
+    for(let j=0;j<Math.floor(d);j++)box(x,h+.085,z-d/2+j+.53,w,.026,.037,0x575c57);
+    for(const s of [-1,1]){
+      box(x,h+.122,z+s*d/2,w+.19,.24,.139,0x86857b);
+      box(x,h+.246,z+s*d/2,w+.22,.063,.194,0xb5afa4);
+      box(x+w*s/2,h+.116,z,.154,.24,d,0x8a887d);
+      box(x+w*s/2,h+.246,z,.181,.063,d,0xb4afa5);
+    }
+  }
+  function side(w,n,h,door=-1){
+    const span=w/n;
+    box(w/2,.255,.061,w,.51,.13,0x52514e);
+    box(w/2,h-.304,.061,w+.149,.62,.202,0xb5b2a7);
+    box(w/2,h-.629,.145,w+.21,.078,.209,fin);
+    overhang(w/2,h-.674,.158,w,.538);
+    contact(w/2,.043,.097,w,.52);
+    for(let j=0;j<n;j++){
+      const x=span*(j+.5),b=span-.134;
+      box(j*span,2.87,.109,.126,5.69,.22,0x464545);
+      box(x,h-1.254,.047,b,1.16,.093,fin);
+      face(x,h-1.25,.106,b-.091,1.007,mat.art.windows[(j+3)%6],0x96a4aa);
+      box(x,h-1.847,.152,b,.086,.231,aluminium);
+      box(x,h-1.269,.13,.054,1.198,.054,aluminium);
+      const cap=h-1.89;
+      face(x,(cap+.51)/2,.079,b,cap-.51,mat.art.render,0xb8afa0);
+      if(j!==door){
+        box(x,2.91,.113,b-.058,1.55,.095,fin);
+        face(x,2.91,.167,b-.152,1.416,mat.art.windows[(j*3+1)%6]);
+        box(x,2.13,.179,b,.069,.231,cream);
+        box(x,3.29,.178,b,.048,.049,aluminium);
+        continue;
+      }
+      box(x,1.488,.146,b,2.976,.144,iron);
+      for(const s of [-1,1]){
+        const u=x+s*b*.25;
+        face(u,1.47,.223,b*.5-.071,2.66,mat.art.windows[6],0x727e7f);
+        for(const y of [.294,1.044,2.43])box(u,y,.238,b*.5-.04,y<.5?.27:.086,.045,fin);
+        rod(x+s*.097,.93,.297,x+s*.097,1.44,.297,.019,cream);
+      }
+      box(x,3.016,.531,b+.414,.155,1.087,0x696c6c);
+      obstacle(x,.531,b+.414,1.087,3.101,2.935);
+      face(x+.563,1.61,.26,.206,.284,mat.art.notice);
+      overhang(x,2.928,.27,b,.45);
+    }
+    box(w,2.87,.109,.126,5.69,.22,0x464545);
+    box(.211,2.76,.273,.096,5.52,.084,fin);
+    for(const y of [.4,2.44,4.88])box(.211,y,.249,.145,.049,.158,aluminium);
+  }
+  local(37.94,-14.53,0,()=>side(10.41,5,6.29));
+  local(48.35,-30.6,pi,()=>side(10.41,5,6.29));
+  local(48.35,-14.53,pi/2,()=>side(6.07,3,6.29));
+  local(48.35,-26.57,pi/2,()=>side(4.03,2,6.29));
+  local(48.35,-20.6,0,()=>side(5.35,2,6.51,0));
+  local(53.7,-20.6,pi/2,()=>side(5.97,3,6.51));
+  local(53.7,-26.57,pi,()=>side(5.35,2,6.51));
+  local(37.94,-30.6,-pi/2,()=>{
+    box(8.035,5.96,.116,16.28,.585,.226,cream);
+    box(8.035,5.65,.125,16.26,.069,.235,fin);
+    for(let i=0;i<8;i++){
+      const x=(i+.5)*16.07/8;
+      box(x,4.95,.068,1.976,1.3,.136,fin);
+      face(x,4.95,.147,1.868,1.174,mat.art.windows[(i+2)%6]);
+      box(x,4.23,.073,1.98,.145,.149,aluminium);
+    }
   });
 }

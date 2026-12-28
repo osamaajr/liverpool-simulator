@@ -4,7 +4,7 @@ export function londonBus(T,m,art,barrier){
   const {box,solid,face,glass,rod,local,profile,finish}=m;
   const iron=0x646a6e,gold=0xf0bd31,ink=0x151c20,tint=0x324650,light=0xf7f5e2,alloy=0xa5a9a8;
   const wheel=new T.CylinderGeometry(1,1,1,24).rotateX(Math.PI/2);
-  box(0,.026,0,11.49,.034,2.51,0x3a3635);
+
   box(0,1.641,0,11.643,2.441,2.414,gold);
   box(-.11,1.993,0,11.541,1.786,2.484,ink);
   box(-.67,2.926,0,10.47,.196,2.36,gold);
@@ -72,6 +72,6 @@ export function londonBus(T,m,art,barrier){
     box(0,.613,.011,.569,.143,.057,gold);
     for(const k of [-1,1])box(k*1.041,.776,.032,.148,.429,.077,0xab3b27);
   });
-  barrier(.05,0,11.82,2.533,3.31);
+  barrier?.(.05,0,11.82,2.533,3.31);
   finish('London Road · eastbound 10A',188);
 }

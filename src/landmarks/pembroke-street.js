@@ -1,12 +1,10 @@
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {vehicle} from '../parking.js';
 import {exterior,line} from './exterior.js';
 import {hospitalGround} from './dental-ground.js';
 import {derby,yaw} from './west-derby-plan.js';
 import {derbyStreet} from './west-derby.js';
 import {roadSurface} from './pembroke-road.js';
 import {pembrokeArt} from './pembroke-art.js';
-import {road,bearing,stops,crossing as C} from './pembroke-plan.js';
+import {road,bearing,stops,crossing as C,yardCars} from './pembroke-plan.js';
 import {clatterbridge} from './clatterbridge.js';
 import {veterinarySchool} from './pembroke-veterinary.js';
 import {westFrontages} from './pembroke-west.js';
@@ -180,54 +178,56 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
     [32.33,-4.27,0,0x22282d],[49.27,-13.54,-pi/2,0xe3e4e1],[52.07,-13.31,-pi/2+.063,0xf0f1ec]
   ].entries()){
     park(u,d,a,i>=2);
-    m.profile([[-2.24,.23],[-2.27,1.67],[-2.17,1.94],[.65,1.94],[.86,1.87],[1.59,1.15],[2.15,.965],[2.231,.701],[2.23,.28]],-.91,1.82,body);
-    box(0,.219,0,4.29,.167,1.8,ink);
-    box(0,.02,0,4.29,.023,1.86,0x433d39);
-    m.piece(1.245,1.545,0,1.011,.035,1.662,0x314454,-.778);
-    box(2.231,.447,0,.134,.346,1.82,ink);
-    box(2.224,.772,0,.081,.327,1.19,ink);
-    for(let k=0;k<4;k++)box(2.271,.684+k*.061,0,.01,.018,1.159,metal);
-    box(2.308,.519,0,.034,.119,.539,white);
-    box(-2.273,.943,0,.047,1.491,.023,metal);
-    box(-2.29,.634,-.448,.063,.132,.526,yellow);
-    for(const s of [-1,1]){
-      m.profile([[.109,1.086],[.109,1.796],[.777,1.796],[1.455,1.086]],s*.915-.013,.026,0x283a48);
-      box(.987,1.394,s*.929,.036,.599,.018,ink);
-      box(1.31,1.153,s*1.012,.174,.188,.259,ink);
-      box(2.183,.816,s*.735,.114,.142,.316,0xe6e9e4);
-      box(-2.241,1.407,s*.827,.086,.596,.154,0xa4271f);
-      box(.022,.647,s*.921,4.369,.151,.047,ink);
-      if(i<2){
-        box(-.829,1.316,s*.938,1.36,.353,.026,0x244178);
-        for(let j=0;j<5;j++)box(-1.36+j*.159,1.316,s*.956,.062,.179,.019,white);
+    m.parkVehicle({name:'panel van',length:2.32,width:.97,height:i?1.94:2.24,axle:1.53,
+      speed:13,lights:[.84,1.35]},m=>{
+      const {box,solid}=m;
+      m.profile([[-2.24,.23],[-2.27,1.67],[-2.17,1.94],[.65,1.94],[.86,1.87],[1.59,1.15],[2.15,.965],[2.231,.701],[2.23,.28]],-.91,1.82,body);
+      box(0,.219,0,4.29,.167,1.8,ink);
+      m.piece(1.245,1.545,0,1.011,.035,1.662,0x314454,-.778);
+      box(2.231,.447,0,.134,.346,1.82,ink);
+      box(2.224,.772,0,.081,.327,1.19,ink);
+      for(let k=0;k<4;k++)box(2.271,.684+k*.061,0,.01,.018,1.159,metal);
+      box(2.308,.519,0,.034,.119,.539,white);
+      box(-2.273,.943,0,.047,1.491,.023,metal);
+      box(-2.29,.634,-.448,.063,.132,.526,yellow);
+      for(const s of [-1,1]){
+        m.profile([[.109,1.086],[.109,1.796],[.777,1.796],[1.455,1.086]],s*.915-.013,.026,0x283a48);
+        box(.987,1.394,s*.929,.036,.599,.018,ink);
+        box(1.31,1.153,s*1.012,.174,.188,.259,ink);
+        box(2.183,.816,s*.735,.114,.142,.316,0xe6e9e4);
+        box(-2.241,1.407,s*.827,.086,.596,.154,0xa4271f);
+        box(.022,.647,s*.921,4.369,.151,.047,ink);
+        if(i<2){
+          box(-.829,1.316,s*.938,1.36,.353,.026,0x244178);
+          for(let j=0;j<5;j++)box(-1.36+j*.159,1.316,s*.956,.062,.179,.019,white);
+        }
+        box(-1.18,1.303,s*.915,1.958,.061,.021,silver);
+        for(const x of [-1.64,.025,1.463])box(x,1.196,s*.915,.016,x>1?.61:1.18,.017,metal);
+        for(const x of [-.214,.238])box(x,.943,s*.946,.237,.046,.032,ink);
+        for(const x of [-1.535,1.526]){
+          solid(wheel,x,.334,s*.866,.348,.348,.204,ink);
+          solid(wheel,x,.334,s*.977,.226,.226,.022,silver);
+          solid(wheel,x,.334,s*.998,.078,.078,.032,metal);
+          for(let j=0;j<6;j++)solid(wheel,x+.155*Math.cos(j*pi/3),.334+.155*Math.sin(j*pi/3),s*.991,.028,.028,.01,ink);
+        }
+        if(!i){
+          box(s*1.05,2.049,0,.097,.118,1.897,ink);
+          box(-.512,2.168,s*.267,3.768,.129,.061,silver);
+        }
       }
-      box(-1.18,1.303,s*.915,1.958,.061,.021,silver);
-      for(const x of [-1.64,.025,1.463])box(x,1.196,s*.915,.016,x>1?.61:1.18,.017,metal);
-      for(const x of [-.214,.238])box(x,.943,s*.946,.237,.046,.032,ink);
-      for(const x of [-1.535,1.526]){
-        solid(wheel,x,.334,s*.866,.348,.348,.204,ink);
-        solid(wheel,x,.334,s*.977,.226,.226,.022,silver);
-        solid(wheel,x,.334,s*.998,.078,.078,.032,metal);
-        for(let j=0;j<6;j++)solid(wheel,x+.155*Math.cos(j*pi/3),.334+.155*Math.sin(j*pi/3),s*.991,.028,.028,.01,ink);
-      }
-      if(!i){
-        box(s*1.05,2.049,0,.097,.118,1.897,ink);
-        box(-.512,2.168,s*.267,3.768,.129,.061,silver);
-      }
-    }
-    if(!i)for(let j=0;j<12;j++)box(j*.312-2.21,2.166,0,.068,.062,.546,silver);
-    block(0,0,4.61,1.96,2.24);
+      if(!i)for(let j=0;j<12;j++)box(j*.312-2.21,2.166,0,.068,.062,.546,silver);
+    });
   }
-  finish('Dental Hospital and Royal · service vehicles',126);
-  const cars=[];
   const forecourt=[
+    ...yardCars,
+    [-269.56,-26.49,pi/2,2,0x3a4655],[-267.02,-26.52,pi/2,0,0x262829],
     ...[0x282a2b,0xe7e5e1,0x6f737c,0x393d47,0xaaaaa4].map((c,i)=>{
       const d=16.74+Math.floor(i/2)*5.6;
       return [-282.86+.264*d+(i%2?2.37:-2.37),d,(i%2?1.837:-1.318),i%3,c];
     }),
     [-115.72,-13.566,-pi/2,1,0xf3f2eb],
-    ...[0x303946,0xa7a6a3,0x414044,0xf6f6f4,0x224578,0x4b5354,0x96352a,0xd8dbde].map(
-      (c,i)=>[-107.975+2.41*i,-13.49+.15*Math.cos(i),i%3?-pi/2:pi/2,i%3,c]),
+    ...[0x303946,0xa7a6a3,0x414044,null,0x224578,0x4b5354,0x96352a,0xd8dbde].flatMap(
+      (c,i)=>c?[[-107.975+2.41*i,-13.49+.15*Math.cos(i),i%3?-pi/2:pi/2,i%3,c]]:[]),
     ...[0x999a9b,0x252b36,0xbcc2c5,0xe5e4df,0x334754,0x727474,0xdeddda,0x27272b].map(
       (c,i)=>[i<5?-159.12:-148.16,-12.33-2.58*(i%5),i<5?0:pi,i%3,c]),
     [-185.39,-4.263,0,2,0x233f64],[-179.11,-4.225,.003,1,0xdad9d7],[-166.19,-4.16,0,0,0x3e4346]
@@ -238,11 +238,8 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
     [105.57,-4.26,0,1,0x41444b],[111.43,-4.27,0,0,0x969b9b],[117.31,-4.27,0,2,0x212631],
     [-20.21,13.02,pi/2,2,0xe5e3dd],[-23.12,13.11,pi/2,0,0x26292d]]){
     park(u,d,a);
-    cars.push(vehicle(T,mat.paint,c,type).translate(0,.012,0).applyMatrix4(matrix));
-    block(0,0,type?4.42:3.91,1.86,1.67);
+    m.parkCar(c,type,.012);
   }
-  const vehicles=new T.Mesh(mergeGeometries(cars),mat.paint);
-  vehicles.name='Pembroke Place · drop-off and practice parking';vehicles.userData.limit=147;root.add(vehicles);
   westFrontages(T,m,mat,buildings,heightAt);
   root.add(londonFrontages(T,mat,buildings,heightAt));
   veterinarySchool(T,m,mat,buildings,heightAt);

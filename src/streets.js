@@ -1,3 +1,7 @@
+import {blockB,electronicsLink,bridge,soffit,rectangle,electronicsRoofs,electronicsMap,localPoint} from './landmarks/electronics-plan.js';
+import {section as groveSection} from './landmarks/smithdown-plan.js';
+import {labs as southLabs,nurseryId,nursery,front as groveFront} from './landmarks/donnan-plan.js';
+import {chemistryId,splitChemistry} from './landmarks/grove-court-plan.js';
 import {newtonHeights,gnsMap,newtonName,iq,vet,dover} from './landmarks/newton-plan.js';
 import {at as brownlow,brownlowMap} from './landmarks/brownlow-street-plan.js';
 import {thompsonGround,whelan} from './landmarks/engineering-plan.js';
@@ -8,6 +12,7 @@ import {cambridgeName,cambridgeBuilding} from './landmarks/cambridge-plan.js';
 import {bedfordName} from './landmarks/bedford-plan.js';
 import {rendallFoot,rendallId,yardName} from './landmarks/rendall-plan.js';
 import {streetName as lowHillName} from './landmarks/lowhill-plan.js';
+import {campusBuildings,northMask} from './campus-edge.js';
 import {hospitalEdge} from './landmarks/hospital-edge.js';
 import {derbyName} from './landmarks/west-derby-plan.js';
 import {dentalName} from './landmarks/dental-plan.js';
@@ -26,15 +31,16 @@ import {crownRoad,crownSurfaces} from './landmarks/crown-road.js';
 import {engineeringRoad} from './landmarks/brownlow-road.js';
 import {labPlan,walkerPlan,toStreet,hillPosition,newtonCentre} from './landmarks/brownlow-plan.js';
 import {engineeringGround} from './landmarks/quad.js';
-import {gardenPaths} from './landmarks/square.js';
+import {gardenPaths,housePlan,ids as squareIds} from './landmarks/square.js';
 import {oxfordLink} from './landmarks/library-bridges.js';
 import {plaza} from './landmarks/library-walk.js';
 import {libraryPaving} from './landmarks/sydney-jones.js';
 import {fromBeach,inBeach,pathZ} from './landmarks/beach-plan.js';
-import {lodgeId,lodgeWings,passage} from './landmarks/lodge-plan.js';
+import {lodgeId,lodgeWings,passage,artsYard} from './landmarks/lodge-plan.js';
 import {tower,towerCourt} from './landmarks/chadwick-tower-plan.js';
 import {world,kiosk,walkPaving,station,offset,mifFront,factoryOutline} from './landmarks/chatham-plan.js';
 import {theatreGround,streetExtent,streetAprons,onSouthPeach} from './landmarks/peach-plan.js';
+import {mathsMap,inMathsLot} from './landmarks/maths-parking-plan.js';
 import {mathsGround,mathsPaving} from './landmarks/maths.js';
 import {placeBeds} from './landmarks/university-place.js';
 // Street-level outlines for walkable arches, arcades and projecting upper floors.
@@ -71,9 +77,22 @@ const medicalPaving=[
 import {gardenBeds,gardenPaths as pavilionPaths} from './landmarks/xjtlu.js';
 import {architectureGround,schoolPaving} from './landmarks/architecture.js';
 import {sportsPaving} from './landmarks/sports-ground.js';
-import {paddingtonPlan,groveX} from './landmarks/paddington-plan.js';
+import {magneticPlan} from './landmarks/magnetic-centre.js';
+import {paddingtonPlan,groveX,nmrId} from './landmarks/paddington-plan.js';
 import {myrtlePlan,myrtleName} from './landmarks/myrtle-plan.js';
+import {derby,hartley} from './landmarks/derby-plan.js';
 import {clearedBuildings,linkName} from './landmarks/dover-link-plan.js';
+// Generic Gill Street blocks and the unfinished part of the Brownlow
+// Hill row beyond the new west edge. Keep the modelled corner houses.
+const westPlaceholders=new Set(['w270880982','w270881004',
+  ...Array.from({length:10},(_,i)=>'w'+(277508487+i))]);
+// The southern end of Pembroke Street is a gated service access.
+// The continuation over the tracks is a utilities span, not a road.
+function pembrokeEnd(p){
+  if(p.name!=='Pembroke Street'||p.p.at(-1)< -15)return [p];
+  if(p.p[1]>=-15)return [];
+  return [{...p,p:[-182.9,-96.3,-178.7,-89.4,-171.72,-33.55,-169.5,-18.8]}];
+}
 export function openPassages(data){
   data=hospitalEdge(londonPlan(myrtlePlan(paddingtonPlan(data))));
   const school=data.buildings.find(b=>b.id==='w84039668');
@@ -96,15 +115,15 @@ export function openPassages(data){
   };
   const heights={...newtonHeights,[eastTerrace]:9.41,r1282618:rathboneDeck,w596647454:19.6,w596647448:19.6,w596647461:16.55,w596647460:25.72,
     ...Object.fromEntries(houses.map(id=>[id,11.7])),w250004870:roof.bio,w42733242:8.06,w44722593:7.42,w1509755885:hallHeight,w1509755886:hallHeight,w1491017251:16.48,w364433130:13.85,w1589268239:10.65,w42729313:15.77,w1422149746:3.1,w249599302:7.4,w218755380:5.7,w218755384:10.2,w193390737:8.27,w193390738:22.56};
-  // Include both pavements, the Newton Way turning and the Dansie returns.
-  const edge=data.edge.flatMap(([x,z])=>{
-    if(x===-201&&z===68)return [[-204,98],[-221,92],[-222,74],[-242,53]];
-    if(x===-199&&z===11)return [[-249,23],[-256,-43]];
-    if(x===-208&&z===-40)return [[-264,-99],[-270,-171],[-269,-212]];
-    return [[x,z]];
-  });
-  return {...data,edge,buildings:data.buildings.flatMap(b=>{
-    if(clearedBuildings.has(b.id))return [];
+  const buildings=data.buildings.flatMap(b=>{
+    if(clearedBuildings.has(b.id)||westPlaceholders.has(b.id))return [];
+    if(b.id==='w264210370')return [{...b,rings:[derby.flat()]}];
+    if(b.id==='w264210371')return [{...b,rings:[hartley.flat()]}];
+    if(b.id===chemistryId){
+      const [, ...north]=splitChemistry(b);
+      return [...southLabs.map(({ring,h,name})=>({...b,h,name,rings:[ring.flat()]})),...north];
+    }
+    if(b.id===nurseryId)return [{...b,h:5.05,name:'Kids in Bloom',rings:[nursery.flat()]}];
     if(b.id==='w264212444')return [
       {...b,rings:[thompsonGround]},
       {...b,h:9.48,rings:[museum.flat()]},
@@ -116,6 +135,12 @@ export function openPassages(data){
     if(b.id===lodgeId)return lodgeWings.map(({ring,h})=>({...b,h,rings:[world(ring).flat()]}));
     if(b.id===ic2Id)return [{...b,h:ic2Height,rings:[ic2Lower.flatMap(p=>ic2.xy(...p))]}];
     if(b.id===artSchoolId)return [{...b,h:14.96}];
+    if(b.id===blockB)return electronicsRoofs.map(r=>({...b,rings:[rectangle(...r).flat()],h:r[4]}));
+    if(b.id===electronicsLink)return [{...b,rings:[rectangle(...bridge).flat()],h:bridge[4],minHeight:soffit}];
+    if(b.id===nmrId){
+      const {upper,lower}=magneticPlan(b.footprint);
+      return [{...b,h:5.75,rings:[upper.flat()]},{...b,h:3.36,rings:[lower.flat()]}];
+    }
     if(b.id==='w236634927')return lifeVolumes.map(volume=>({...b,...volume}));
     if(b.id==='w502458717')return [{...b,h:20.25,rings:[factoryOutline.flatMap(p=>mifFront.xy(...p))]}];
     if(b.id==='w182089737')return [
@@ -129,6 +154,7 @@ export function openPassages(data){
       return [{...b,h:heights[b.id],rings:[ring]}];
     }
     if(b.id===iq||b.id===vet)return [{...b,h:heights[b.id],name:b.id===iq?'Great Newton House':'Veterinary Teaching Suite'}];
+    if(squareIds.includes(b.id))return [{...b,...housePlan}];
     const model=heights[b.id]?{...b,h:heights[b.id]}:b;
     // The enclosed link over Oxford Street clears the carriageway below.
     if(b.id==='w47123111'){
@@ -144,12 +170,20 @@ export function openPassages(data){
     // Sydney Jones has a recessed ground floor and solid upper floors.
     if(b.id==='w44724259')return [{...model,minHeight:5.72}];
     return wings[b.id]?.map(r=>({...model,rings:[r]}))??[model];
-  }),
+  });
+  return {...data,northMask,buildings:campusBuildings(buildings,data.edge),
     // Mask the camera-following grass across paved entrances and courts.
-    areas:[...[...gnsMap,...brownlowMap].map(([ring])=>({k:'paving',rings:[ring.flat()]})),...crownPaving,...peachPaving.map(r=>({k:'paving',rings:[r]})),{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},{k:'paving',rings:[streetExtent.flat()]},...gardenBeds,...streetAprons,...medicalPaving,doverPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},{k:'paving',rings:[world(towerCourt).flat()]},...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
-    paths:[...data.paths.flatMap(ashtonPaths).map(pleasantPath).map(visitorAisle),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
+    areas:[...[...gnsMap,...brownlowMap].map(([ring])=>({k:'paving',rings:[ring.flat()]})),...crownPaving,...peachPaving.map(r=>({k:'paving',rings:[r]})),{k:'paving',rings:[[14,145,63,116,94,133,91,149,52,152,48,191,15,190]]},{k:'paving',rings:[streetExtent.flat()]},...gardenBeds,...streetAprons,...mathsMap,...medicalPaving,doverPaving,...sportsPaving,{k:'paving',rings:[schoolPaving]},...data.areas.map(a=>a.k==='park'&&a.rings[0][0]===89.6&&a.rings[0][1]===363.8?{...a,k:'grass'}:a),...electronicsMap.map(([ring])=>({k:'paving',rings:[ring.flat()]})),{k:'paving',rings:[libraryPaving]},{k:'paving',rings:[walkPaving]},...[towerCourt,artsYard].map(r=>({k:'paving',rings:[world(r).flat()]})),...placeBeds.map(r=>({k:'grass',rings:[r]})),{k:'grass',rings:[squareGreen]},{k:'paving',rings:[[25,57,61,55,82,110,42,157,12,148,3,118,18,91]]},{k:'paving',rings:[hubPaving]},{k:'paving',rings:[alsopPaving]},{k:'paving',rings:[mathsPaving]},{k:'paving',rings:[[114,51,133,48,133,56,114,57]]}],
+    paths:[...data.paths.flatMap(pembrokeEnd).flatMap(ashtonPaths).map(pleasantPath).map(visitorAisle),...gardenPaths,...pavilionPaths,{k:'path',w:4,p:[30,-29,38.5,-29.7,52.2,-31,64,-32]}]};
 }
 export function streetName(x,z){
+  if(x>116&&x<215&&z> -32&&z<35){
+    const [u,v]=localPoint(x,z);
+    if(u> -6.3&&u<0&&v<4&&v> -14)return 'Electrical Engineering · Block A link';
+    if(u>0&&u<65&&v<4.2&&v> -54)return 'Electrical Engineering · Block B';
+    if(u>=65&&u<82.5&&v<4.4&&v> -42)return 'Brownlow Hill · service yard';
+  }
+  if(x>308&&x<338&&z> -39&&z< -3)return 'NMR Centre for Structural Biology';
   const localName=newtonName(x,z);
   if(localName)return localName;
   const approachName=lowHillName(x,z)??derbyName(x,z);
@@ -171,15 +205,27 @@ export function streetName(x,z){
   if(precinct)return precinct;
   const myrtle=myrtleName(x,z);
   if(myrtle)return myrtle;
+  if(z>=217.29&&z<366&&x>300&&x<397){
+    const offset=x-groveFront.xy((322.5-z)/Math.sin(groveFront.angle),0)[0];
+    if(offset>-.4&&offset<16.1)return 'Grove Street';
+    if(offset>=16.1&&z<266)return 'Kids in Bloom';
+    if(offset<0&&z>321&&z<365)return 'Donnan Laboratories';
+  }
+  if(x>342&&x<374&&z>=47.1&&z<217.29){
+    const [,w,,,e]=groveSection(z);
+    if(x>w-2.48&&x<e+2.48)return 'Grove Street';
+  }
   if(x>343&&z> -97&&z<180){
-    if(Math.abs(x-groveX(z))<11.75&&z<150)return 'Grove Street';
-    if(x>421&&x<502&&Math.abs(z-101.5-Math.max(0,440-x)*.47)<5.7)return 'Elm Grove';
+    if(Math.abs(x-groveX(z))<11.75&&z<47.1)return 'Grove Street';
+    if(x>426&&x<502&&x>397.03+(z-44.5)*.5265){
+      const offset=z-99.46-Math.min(3.1,Math.max(0,444-x)*.26);
+      if(offset> -7.3&&offset<5.36)return 'Elm Grove';
+    }
     if(z>26&&x>369&&Math.abs(x-(z<44?366.5+(z-28.6)*1.72:393.3+(z-44.5)*.5265))<9.95)return 'Smithdown Lane';
     if(x>392&&z>21&&z<44&&x<448)return 'Kaplan Living · International College';
     if(x>373&&x<446&&z> -40&&z<=21)return 'The Spine · Paddington Village';
     if(x>388&&x<449&&z<=-40)return 'Novotel · Paddington Village';
     if(x>365&&x<405&&z>76&&z<131)return 'Small Animal Practice';
-    if(x>433&&z>105)return 'Paddington Village Car Park';
   }
   if(x> -204&&x< -118&&z>81&&z<163){
     if(z>87&&z<144&&Math.abs(x+198.18-(z-89.31)*.09)<4.8)return 'Duckinfield Street';
@@ -193,7 +239,11 @@ export function streetName(x,z){
   if(x>184&&x<196&&z>116&&z<129)return 'Chadwick Building';
   if(x>221&&x<234&&z>=101&&z<112)return 'Crown Place · Reception';
   if(x>220&&x<241&&z>=108&&z<123)return 'Crown Place';
+  if(x>331&&x<351&&z>139&&z<156)return 'Grove Street · Chemistry gate';
+  if(x>287&&x<326&&z>181&&z<211)return 'Chemistry Garden';
+  if(x>289&&x<338&&z>=109&&z<=149)return 'Crown Place · Grove Walk';
   if(x>=241&&x<294&&z>=109&&z<124)return 'Crown Place · Gardens';
+  if(inMathsLot(x,z))return 'Mathematics car park';
   if(onSouthPeach(x,z))return 'Peach Street';
   if(x>144&&x<204&&z>262&&z<300){
     const u=offset(x,z),t=station(x,z);

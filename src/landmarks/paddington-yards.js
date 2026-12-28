@@ -1,17 +1,9 @@
 import {line} from './exterior.js';
 import {rng} from '../geom.js';
+import {spineSeam,squareLevel} from './paddington-plan.js';
+import {works,compound} from './paddington-site.js';
+export {works,compound};
 
-// Site boundaries in local metres. The south-west return follows the
-// steps, then the diagonal public path between Kaplan and the CDC.
-export const works=[
-  [454.9,-80.1],[448.4,-41.1],[443,-36.9],[441.32,-20.05],[447.5,-18.92],
-  [446.25,-6.7],[452.78,14.41],[442.12,16.95],[456.9,23.96],[460.6,28.54],
-  [463.3,34.8],[465.1,40.44],[514.2,61.66],[523.4,11.9],
-  [526.9,5.78],[532,4.3],[545.14,-4.3],[545.8,-53.7],[550.7,-64.4],
-  [515,-69.4],[493,-66.1],[482,-68.2],[471,-76.9]
-];
-export const compound=[[545.14,-4.3],[545.8,-53.7],[550.7,-64.4],[560,-61.3],
-  [567.6,-55.9],[572.6,-46.26],[580.7,-24.1],[588.4,-10.2],[590,-3.72],[551,-2.42],[534.78,3.9]];
 const world=line([0,0],[1,0]),steel=0x555b5c,cream=0xe2e1da;
 
 export function paddingtonYards(T,m,mat,s){
@@ -44,7 +36,7 @@ export function paddingtonYards(T,m,mat,s){
     }
     obstacle(0,0,.48,6.57,1.31);
   });
-  patch([[431,-38],[440,-82],[455,-81],[445,-17],[437,8],[425,5]],.037,flags,0xc2c1ba);
+  patch([[431,-38],[440,-82],[455,-81],[445,-17],spineSeam[1],spineSeam[0]],squareLevel,flags,0xdbd9cf);
   for(const [a,b] of [[[443,-66],[442.34,-62]],[[441.4,-59.2],[440,-51.4]],[[439.7,-49],[438.6,-42.58]]]){
     path([a,b],w=>{
       box(w/2,.25,0,w,.42,2.67,0x858481);

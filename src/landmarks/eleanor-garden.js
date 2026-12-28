@@ -23,7 +23,7 @@ export function studyGarden(T,m,mat,{patch,run,bollard,bin,racks}){
   // The banks screen the parked cars but stop before each end of the
   // pedestrian routes. Trunks sit in the beds, clear of the cycleway.
   for(const [a,b] of [[[61.24,604.91],[65.59,605.45]],[[73.48,606.06],[76.04,606.24]],[[113.1,610.75],[134.1,612.6]],
-    [[139.4,613.03],[163.1,615.1]],
+    [[139.4,613.36],[163.1,615.43]],
     [[168.7,606.4],[168.1,614.3]]])border(a,b,1.16,1.05,0x476332);
   for(const [a,b] of [[[39,596.1],[66.24,598.21]],[[73.97,598.86],[106.8,601.3]],[[108.58,600.52],[107.78,613.42]]])
     border(a,b,.97,.77,0x627d40);

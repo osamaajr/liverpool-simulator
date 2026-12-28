@@ -54,7 +54,8 @@ export function holtStreet(T,{align,add,box,band,lights,glazed,blocker,gable,roo
     band(16.334,.131,.276,lead);
   }
   function finial(x,w){
-    gable(x,16.29,w,3.53,dark,6.53,.375);
+    // The three north-facing gables have hipped backs over the plant wells.
+    gable(x,16.29,w,3.53,dark,w>6?.67:6.53,.375);
     const y=17.566;
     add(new T.CircleGeometry(.449,18).translate(x,y,.406),iron);
     for(const s of [-1,1]){
@@ -113,28 +114,9 @@ export function holtStreet(T,{align,add,box,band,lights,glazed,blocker,gable,roo
     }
     pipe(x-3.011,.252,16.32);
   }
-  box(10.507,16.47,-12.31,21.02,.33,12.78,lead);
   for(const s of [-1,1]){
-    box(10.483+s*2.04,18.357,-12.285,5.83,.197,13.014,lead,0,-s*.748);
     for(const y of [1.931,2.193])box(10.506,y,.647,20.58,.099,.106,steel);
     box(10.506+s*10.29,1.091,.647,.098,2.185,.106,steel);
-  }
-  box(10.486,20.391,-12.274,.183,.157,13.021,grit);
-  for(const [x,d] of [[4.162,1],[16.572,-1]]){
-    box(x,17.25,-12.28,3.29,1.451,6.87,0x757575);
-    for(let k=0;k<3;k++){
-      box(x,18.014,-10.15-2.16*k,3.15,.113,2.057,0xa6a399);
-      for(const s of [-1,1]){
-        const z=-10.13-k*2.16;
-        add(new T.CylinderGeometry(.671,.671,.107,16).translate(x+s*.73,18.107,z),0x414346);
-        for(let i=-2;i<=2;i++)box(x+s*.73+i*.19,18.172,z,.041,.049,1.07,lead);
-      }
-    }
-    for(const z of [-8.42,-16.13]){
-      box(x-d*.11,17.757,z,3.41,.782,.821,steel);
-      box(x-d*1.48,17.653,z,.998,1.14,.9,0x838685);
-      for(let j=-1;j<=1;j++)box(x+j*.93,17.769,z,.054,.849,.872,lead);
-    }
   }
   function well(w){
     box(w/2,.099,.92,w,.17,1.754,0x3a3432);
@@ -159,10 +141,4 @@ export function holtStreet(T,{align,add,box,band,lights,glazed,blocker,gable,roo
     lights(x,.628,1.59,1.102,.11,4);
   }
   for(const x of [.151,6.613,13.04])pipe(x,.242,16.28);
-  // Johnston has a flat roof behind the gabled quadrangle range.
-  align([9.4,-63.5],[-4.6,-61.9]);
-  box(7.04,14.91,-10.35,14.08,.188,20.717,0x737576);
-  for(const x of [.096,13.982])box(x,15.086,-10.37,.22,.439,20.74,grit);
-  box(7.04,15.108,0,14.14,.481,.267,grit);
-  for(let j=1;j<14;j++)box(j,15.015,-10.08,.033,.024,19.635,0x959596);
 }

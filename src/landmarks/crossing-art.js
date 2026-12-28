@@ -1,3 +1,4 @@
+import {pavingTexture} from '../paving-stone.js';
 import {atlas} from './surfaces.js';
 import {campusArt} from './campus-art.js';
 import {rng} from '../geom.js';
@@ -106,21 +107,19 @@ export function crossingArt(T){
   });
   function field(kind){
     const g=mat.canvas(512,512),fill=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
-    fill(0,0,512,512,kind==='asphalt'?'#656468':kind==='chip'?'#976854':'#777572');
-    if(kind==='flags')for(let i=0;i<32;i++)for(let j=-1;j<16;j++){
-      const x=j*32+(i%2)*16,y=i*16,v=142+random()*56;
-      fill(x+.5,y+.5,31.2,15.2,'rgb('+[v,v-2,v-5]+')');
-      fill(x+1,y+.6,30,1,'#ffffff37');
-    }
+    fill(0,0,512,512,kind==='asphalt'?'#656468':'#976854');
     if(kind==='chip')for(let j=0;j<26000;j++){
       const v=100+random()*118;
       fill(random()*512,random()*512,1+random()*5,1+random()*4,'rgb('+[v,v-44,v-61]+')');
     }
-    grain(g,512,512,kind==='flags'?26:52);
+    grain(g,512,512,52);
     const m=new T.MeshLambertMaterial({vertexColors:true,map:mat.texture(g)});
     m.userData.uv=true;
-    m.map.repeat.setScalar(kind==='chip'?.39:kind==='asphalt'?.19:.18);
+    m.map.userData.paving=true;
+    m.map.repeat.setScalar(kind==='chip' ? .39 : .19);
     return m;
   }
-  return cached={...mat,art,decals,flags:field('flags'),asphalt:field('asphalt'),chip:field('chip')};
+  const flags=new T.MeshLambertMaterial({map:pavingTexture('blocks'),vertexColors:true});
+  flags.userData.uv=true;
+  return cached={...mat,art,decals,flags,asphalt:field('asphalt'),chip:field('chip')};
 }

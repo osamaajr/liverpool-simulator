@@ -1,4 +1,5 @@
 import {line} from './exterior.js';
+import {derbyRoofs} from './derby-roofs.js';
 import {herdmanAnnexe} from './dover-science.js';
 
 const pi=Math.PI,iron=0x27282a,terra=0xad543b,umber=0x754a3a;
@@ -350,6 +351,7 @@ export function brownlowBuildings(T,m,mat,buildings,railing){
   label('DERBY BUILDING',mid,7.79,1.641,3.441,.316,ashlar);
   stairs(df,mid,1.28,0,derby.pad+1.004,6,5.07,.476,.321);
   finish('Brownlow Street · Derby Building');
+  derbyRoofs(T,m,mat,derby,record('w264210371'));
 
   // West return of the Foresight Centre. The Pembroke Place corner
   // roof and turret are part of the existing veterinary school model.

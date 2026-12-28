@@ -152,7 +152,7 @@ export function peachCrossing(T,buildings){
   finish('Peach Street · terrace and gardens',188);
   northEntrance(T,m,mat,{rail,bollard});
   finish('Chadwick · north entrance and parking aisle',205);
-  gardenStreet(T,m,mat,{patch,lamp,bin,grass,run});
+  buildings.mathsParkingFloor=gardenStreet(T,m,mat,{patch,lamp,bin,grass,run});
   return root;
 }
 

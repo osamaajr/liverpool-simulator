@@ -12,14 +12,18 @@ export function setts(T,mat,grey=false){
   // 2:1 herringbone, period four. Draw through both edges of the repeat.
   const g=mat.canvas(512,512),r=rng(615);
   g.fillStyle=grey?'#605e57':'#6c605e';g.fillRect(0,0,512,512);
-  for(let i=-1;i<16;i++)for(let j=-1;j<16;j++){
+  for(let i=0;i<16;i++)for(let j=0;j<16;j++){
     const k=(i-j+16)%4;
     if(k!==0&&k!==3)continue;
     g.fillStyle=grey?'hsl(37,5%,'+(59+r()*12)+'%)':'hsl('+(7+r()*9)+',29%,'+(44+r()*15)+'%)';
-    g.fillRect(32*i+1,32*j+1,k===0?62:30,k===0?30:62);
+    const x=32*i+1,y=32*j+1,w=k===0?62:30,h=k===0?30:62;
+    g.fillRect(x,y,w,h);
+    if(x+w>512)g.fillRect(x-512,y,w,h);
+    if(y+h>512)g.fillRect(x,y-512,w,h);
   }
   const map=mat.texture(g);map.repeat.setScalar(.61);map.rotation=grey?-.059:pi/4;
   const material=new T.MeshLambertMaterial({map,vertexColors:true});
+  map.userData.paving=true;
   material.userData.uv=true;
   return material;
 }

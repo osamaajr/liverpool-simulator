@@ -70,8 +70,8 @@ export default function guild(T,buildings){
     if(gap>1)obstacle((x0+x1)/2,(z0+z1)/2,Math.abs(x1-x0)+.063,Math.abs(z1-z0)+.063,h+Math.max(y0,y1),Math.min(0,y0,y1));
   }
   function roof(outline,h,col){
-    const s=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)));
-    solid(new T.ShapeGeometry(s).rotateX(-pi/2),0,h,0,1,1,1,col);
+    // Close the fascia and underside too, including the curved stair return.
+    slab(outline,h,.23,col);
   }
   function dentils(x,y,z,w){
     const count=Math.ceil(w/.335);
@@ -562,9 +562,9 @@ export default function guild(T,buildings){
     // of the colonnade. Keep both roof edges on the same plan as the walls.
     const rim=tower.slice(1).map(p=>court.xy(...p)),hinge=court.xy(tower[1][0],-14.5);
     const seam=line(E,inner).xy(5.54,0),lowRoof=13.51;
-    roof([A,B,C,rim[0],hinge,seam,inner,J],18.54,shadow);
-    roof([...rim.slice(1),E,seam,hinge],lowRoof,shadow);
-    roof([inner,E,west.xy(0,-16),G,west.xy(pub.start,-22),Q,P,N,end],13.51,0x564d48);
+    roof([A,B,C,rim[0],hinge,seam,inner,J],18.54,0x5d6064);
+    roof([...rim.slice(1),E,seam,hinge],lowRoof,0x595b5a);
+    roof([inner,E,west.xy(0,-16),G,west.xy(pub.start,-22),Q,P,N,end],13.51,0x626364);
     roof([inner,end,N,place.xy(0,-2.06)],9.36,0x57595a);
     span(end,inner,13.53,9.35);
     span(N,end,13.53,9.35);

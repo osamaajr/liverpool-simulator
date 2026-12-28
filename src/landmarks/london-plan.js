@@ -54,8 +54,6 @@ export function londonPlan(data){
     const south=line(r[2],r[1]).xy(2.84,0),west=line(r[2],r[3]).xy(2.21,0);
     buildings[index]={...shops,backdrop:false,rings:[[r[0],r[1],south,west,...r.slice(3)].flat()]};
   }
-  const edge=data.edge.flatMap(([x,z])=>x===-209&&z===-266?
-    world([[-268,39],[-320,40.8],[-380,40.94],[-405.3,27],[-410,6],[-411,-30],[-372,-41],[-329,-57],[-296,-43],[-260,-35]]):[[x,z]]);
   const paths=[...data.paths];
   for(const [name,w,p] of [
     ['Greek Street',6.3,[[-413.7,0],[-408.8,17.6],[-392.3,46.7],[-359.4,99.6]]],
@@ -66,7 +64,7 @@ export function londonPlan(data){
   // stretched its last column over the entire downhill view.
   const t=data.terrain,terrain={...t,x0:t.x0-230,dx:t.dx+230/(t.nx-1)};
   paths.push({k:'road',name:'London Road',w:11,p:[-506.3,-308.9,-531.3,-309.3,-573.7,-309.9,-614.9,-310.8]});
-  return {...data,edge,paths,buildings,terrain};
+  return {...data,paths,buildings,terrain};
 }
 export function londonName(u,d){
   if(d>5.5){

@@ -1,3 +1,5 @@
+import {mathsParking} from './maths-parking.js';
+import {mouths} from './maths-parking-plan.js';
 import {rng} from '../geom.js';
 import {gardenWalk,gardenSide} from './xjtlu.js';
 import {southPeach,vergeTrees,fromPeach} from './peach-plan.js';
@@ -24,7 +26,7 @@ export function gardenStreet(T,m,mat,{patch,lamp,bin,grass,run}){
     [-1.91,40.87],[-2.26,31.6],[-2.26,-50]],.041,asphalt,0xd0ced0);
   patch([[-5.89,-57.52],[-2,-57.52],[-2.26,-50],[-2.26,-44.15],[-5.89,-44.15]],.039,flags,0xf3eee6);
   // West driveways serve the small car park north of the padel courts.
-  for(const z of [-40.56,-24.81]){
+  for(const z of mouths){
     patch([[-7.1,z-2.24],[-3.27,z-2.24],[-2.2,z-3.42],[-2.2,z+3.42],
       [-3.27,z+2.24],[-7.1,z+2.24]],.043,asphalt,0xd6d5d5);
   }
@@ -110,4 +112,5 @@ export function gardenStreet(T,m,mat,{patch,lamp,bin,grass,run}){
     }
   }
   finish('Peach Street · planted tree bases',99);
+  return mathsParking(T,m,mat,{patch,run,grass});
 }

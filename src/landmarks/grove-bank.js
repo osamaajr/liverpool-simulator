@@ -10,8 +10,8 @@ const saplings=[
   [352.13,-65.03,.47,.64],[351.49,-53.24,.411,.58],[350.65,-46.87,.48,.67],
   [350.09,-41.32,.465,.606],[349.53,-35.38,.442,.62],[349.17,-29.19,.407,.599],
   [348.62,-23.28,.427,.619],[348.23,-16.94,.383,.566],
-  [347.33,-4.52,.52,.731],[342.78,.91,.413,.603],[342.34,7.34,.5,.708],
-  [336.55,5.13,.401,.565]
+  [347.33,-4.52,.425,.62],[342.78,.91,.36,.543],[342.34,7.34,.434,.627],
+  [336.55,5.13,.369,.505]
 ];
 export const groveTrees=[
   ...saplings.map(([x,z,w,h],i)=>[x,z,2,w,h,[0xc7d0b4,0xd4e4bd,0xc4d9c1][i%3]]),
@@ -19,8 +19,9 @@ export const groveTrees=[
   [348.09,-104.46,3,1.49,1.56,0xc7d9c4],[349.41,-92.39,3,1.26,1.52,0xbbc6b5],
   [343.68,-89.51,0,1.14,1.41,0xb9cdb5],[350.11,-84.13,3,1.272,1.511,0xbac9bc],
   [346.5,-79.89,0,.99,1.18],[351.67,-74.32,2,.9,1.13],
-  [319.21,9.63,3,1.75,1.87,0xcdd6c4],[324.13,9.26,0,1.51,1.72,0xc1d0c8],
-  [318.77,1.38,0,1.45,1.75],[324.42,3.38,3,1.32,1.59,0xc0d5bc]
+  [319.21,9.63,3,1.86,1.42,0xbdcdb4],[324.13,9.26,3,1.29,1.28,0x9fb9aa],
+  [318.77,1.89,0,1.41,1.49,0xb4bebe],[322.19,3.38,3,1.37,1.04,0xadc4ae],
+  [314.81,14.83,3,1.18,1.19,0xb3c4a2],[307.44,14.52,2,.92,1.09,0xc5cfb9]
 ];
 
 // The green board faces northbound traffic. The smaller plate is parallel
@@ -70,7 +71,8 @@ function wearMaterial(T){
   const {canvas,texture}=surfaces(T),g=canvas(256,256),random=rng(775);
   const im=g.createImageData(256,256);
   for(let j=0;j<256;j++)for(let i=0;i<256;i++){
-    const r=Math.hypot(i-128,j-128)/128,k=4*(j*256+i);
+    const r=Math.hypot(i-128,j-128)/128+.044*Math.sin(i*.16+j*.12)
+      +.055*Math.cos(i*.21-j*.04)+.11*(random()-.5),k=4*(j*256+i);
     const n=206+random()*32+13*Math.sin(i*.22)*Math.sin(j*.27)+random()*12;
     im.data[k]=n;im.data[k+1]=n;im.data[k+2]=n;
     im.data[k+3]=255*Math.min(1,Math.max(0,(1-r)*2.13))*(.65+.35*random());
@@ -105,9 +107,9 @@ export function groveBank(T,m){
   // The established NMR hedges have clipped inner faces. Their outside
   // growth obscures much of the wall when seen from the carriageway.
   for(const [a,b,r,h,n] of [
-    [[321.78,-3.18],[333.49,-1.77],1.079,2.41,2],
-    [[333.49,-1.77],[336.44,-11.25],.987,2.64,2],
-    [[336.42,-11.27],[339.05,-32.63],.941,2.53,2],
+    [[328.7,-1.97],[333.49,-1.77],1.079,3.45,2],
+    [[333.49,-1.77],[336.44,-11.25],1.098,3.67,2],
+    [[336.42,-11.27],[339.05,-32.63],1.106,3.96,2],
     [[339.05,-32.63],[339.61,-36.41],.916,1.729,2],
     [[344.77,-41.14],[347.28,-56.06],.895,1.44,1],
     [[347.28,-56.06],[349.07,-68.65],.923,1.694,1],
@@ -130,16 +132,75 @@ export function groveBank(T,m){
       }
     });
   }
-  // Thinning turf follows the bank at the edge of the tarmac. Larger
-  // patches beside the southern labs leave the paved diagonal walk bare.
-  for(let z=-74;z< -12;z+=1.357){
+  // Soil in the shade of the broadleaves. Break up the ground colour
+  // with individual leaves and feather the edges into the open lawn.
+  for(const [x,z,w,d] of [[302,5.6,17,16],[309,8,19,18],[319,5,15,13],[304,14,12,12],[321,9,11,10]]){
+    patch(x,z,w,d,0xb59c68,.056);
+    patch(x+.6,z+.4,w*.79,d*.64,0xa18a62,.057);
+    for(let i=0;i<159;i++){
+      const a=rand()*6.283,r=Math.sqrt(rand())*.459;
+      local(x+r*w*Math.cos(a),z+r*d*Math.sin(a),6.283*rand(),()=>{
+        solid(flat,0,.062,0,.045+rand()*.08,1,.033+rand()*.044,[0xbb9146,0x785333,0xb49668,0x8b7941][i%4]);
+      });
+    }
+  }
+  // Short, uneven edge to the planting below the sign. Leave the face
+  // of the nameboard visible from the junction.
+  shrubs([302.98,-2.92],[312.12,-.556],.714,.62);
+  shrubs([314.81,.27],[318.87,1.26],.757,.88);
+  shrubs([319.53,1.59],[322.14,2.29],.854,1.03,2);
+  shrubs([322.14,2.29],[328.77,-.63],.736,.71,2);
+  shrubs([326.4,.05],[328.91,-.754],.88,1.661,1);
+  for(const [x,z] of [[297,-2.81],[299.6,-2.41],[304,-1.45],[316.78,1.53],[326.99,2.49],[330.72,.78]]){
+    solid(foliage,x,.139,z,.509+rand()*.27,.361,.477,0x918373);
+    patch(x,z,1.94,1.487,0x825c37,.059);
+  }
+  // Thin tapering blades catch light from both sides. Make one small
+  // clump and rotate it through the seed heads along the verge.
+  const clump=new T.BufferGeometry(),points=[];
+  for(let i=0;i<13;i++){
+    const a=i*2.4,s=Math.sin(a),c=Math.cos(a),r=rand()*.17,d=r+.07+rand()*.139;
+    const A=[s*r+c*.023,.012,c*r-s*.023],B=[s*r-c*.023,.012,c*r+s*.023];
+    const tip=[s*d,.29+rand()*.55,c*d];
+    points.push(...A,...B,...tip,...B,...A,...tip);
+  }
+  clump.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  clump.computeVertexNormals();
+  function meadow(x,z,w,h){
+    local(x,z,rand()*6.28,()=>{
+      const colours=[0x979750,0xb4a863,0x99a464,0x928e4f,0xc3b277];
+      solid(clump,0,.036,0,w,h,w,colours[Math.floor(rand()*5)]);
+    });
+  }
+  for(let z=-34.7;z< -11.5;z+=.34){
+    const x=338.26-(z+12)*.128+.14*Math.sin(z*1.32);
+    patch(x+.68,z,3.77,2.23,0xb9b170,.058);
+    for(let i=0;i<6;i++){
+      const u=x+rand()*1.48,v=z+rand()*.4;
+      if(i%3===0)solid(foliage,u,.103,v,.362,.092+rand()*.21,.457,0x9a995c,shrub);
+      meadow(u,v,.97+rand()*.63,.34+rand()*.65);
+    }
+  }
+  // Softer outer growth interrupts the tall clipped face. The gaps
+  // leave the roof seam, access walk and the NMR nameplate exposed.
+  shrubs([335.02,-2.77],[337.56,-10.41],.72,1.48,2);
+  shrubs([337.43,-10.33],[340.08,-31.42],.765,1.97,1);
+  for(let j=0;j<105;j++){
+    const x=304.5+rand()*16.7,z=43.11-(x-304.5)*.166-rand()*1.13;
+    meadow(x,z,1.36,.51+rand()*.66);
+    if(j%3===0)solid(foliage,x,.254,z,.419,.31+rand()*.22,.446,0x718641,shrub);
+  }
+  for(let i=0;i<58;i++){
+    const x=325.11+rand()*14.46;
+    meadow(x,38.12-.041*(x-325)+rand()*.42,1.15,.51+rand()*.47);
+  }
+  for(let z=-74;z< -35;z+=1.357){
     const x=350.38-(z+7.26)*.071;
     patch(x-1.54-rand()*.68,z,1.147+rand()*1.65,1.61+rand()*2.7,0xbdb571);
   }
-  for(const [x,z,w,d] of [[345.15,-15.88,4.98,6.62],[343.81,-22.49,5.31,8.48],
-    [343.35,-28.02,3.61,6.83],[343.33,-34.72,4.99,8.34],[341.74,-12.07,3.38,6.04],
-    [346.33,6.19,2.43,5.73],[338.01,10.51,6.37,4.31],[348.89,-83.82,7.25,8.39]])
-    patch(x,z,w,d,0xc5b776);
+  patch(348.89,-83.82,7.25,8.39,0xc5b776);
+  shrubs([304.49,42.73],[312.54,43.16],.57,.69,2);
+  shrubs([313.51,41.66],[320.6,40.21],.48,.56,2);
 
   // Mulch circles, twin peeled timber stakes, a bracing rail, rubber tie
   // and watering inlet. Tree trunks and shadows come from the tree pass.

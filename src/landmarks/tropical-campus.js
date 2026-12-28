@@ -99,7 +99,8 @@ function infectiousDiseases(m,{art},record,heightAt){
     box(lobby+tower/2,y,.255,tower,.077,.229,ink);
   }
   const x=lobby+tower/2;
-  box(x,11.422,-4.25,tower,24.48,8.82,0xddd6cc);
+  box(x,11.422,-1.55,tower,24.48,3.42,0xddd6cc);
+  box(x,roof+3.351,-1.53,tower-.38,.172,2.996,0x888b88);
   for(let j=0;j<14;j++)box(x,1.553*j+.76,.168,tower,.016,.025,0xbfb7ab);
   for(let j=0;j<6;j++)box(lobby+.412+j*.818,4.84,.166,.016,9.47,.017,0xc0bcaf);
   face(x,7.104,.192,4.158,2.388,art.crest);
@@ -116,17 +117,82 @@ function infectiousDiseases(m,{art},record,heightAt){
   place(line(r[7],r[6]));
   screens(0,line(r[7],r[6]).len,4.87,14);
   place(f);
-  for(const [X,Z,w,d,h] of [[9,-24,12.6,19.8,4.01],[26,-31,16,8.32,3.81],[36,-16,7.5,12.28,2.931]]){
-    box(X,roof+h/2,Z,w,h,d,0xd6d5d1);
-    for(let j=0;j<12;j++)box(X,roof+.383+j*.173,Z+d/2,w-.96,.104,.073,0x7b888d);
-    box(X,roof+h,Z,w+.28,.17,d+.28,0x939a9c);
-  }
-  for(let j=0;j<4;j++)for(let i=0;i<8;i++){
-    const x=2.59+i*2.09,z=-2.34-j*1.69;
-    box(x,roof+.232,z,2.026,.182,1.51,0x354456);
-    box(x,roof+.33,z,.042,.027,1.51,silver);
-  }
+  laboratoryRoof(m,roof);
   finish('Centre for Tropical and Infectious Diseases · reception and louvres');
+}
+
+// Keep both plant courts open. Local x increases towards Anson Street
+// and the south-west corner of the building tapers behind the stacks.
+function laboratoryRoof({box,post,rod,slab,local},roof){
+  const top=roof+3.04,steel=0x838e91;
+  function deck(a,b,c,d){
+    const x=(a+b)/2,z=(c+d)/2;
+    box(x,roof+1.49,z,b-a,3,d-c,0xbac1c3);
+    box(x,top-.04,z,b-a+.09,.08,d-c+.09,0xdadbd7);
+    for(const end of [a,b])box(end,top+.072,z,.114,.16,d-c,steel);
+  }
+  deck(6.46,40.94,-27.63,-17.36);
+  deck(17.59,40.94,-17.36,-8.65);
+  deck(6.46,9.92,-39.72,-27.63);
+  const wedge=[[40.94,-27.63],[41.58,-27.63],[44.49,-16.24],[40.94,-16.24]];
+  slab(wedge,top-.07,3,0xbac1c3);
+  slab(wedge,top,.08,0xdadbd7);
+  deck(1.06,6.46,-27.63,-18.02);
+  // Copings run round the stepped roof, including the three sides
+  // of the well at the back. Follow the splay along Great Newton St.
+  for(const [x,z,X,Z] of [[1.06,-27.63,1.06,-40.91],[1.06,-40.91,37.16,-42.31],
+    [37.16,-42.31,40.94,-27.63],[1.06,-18.02,6.46,-18.02],
+    [6.46,-8.65,40.94,-8.65],[40.94,-16.24,44.49,-16.24],[44.49,-16.24,41.58,-27.63]]){
+    rod(x,top+.084,z,X,top+.084,Z,.169,white);
+    if(z<=-27.63){
+      const f=line([x,z],[X,Z]);
+      local(x,z,f.angle,()=>box(f.len/2,roof+1.52,0,f.len,3.04,.286,0xa9afb1));
+    }
+  }
+  for(const z of [-8.65,-17.36,-27.63]){
+    const a=z===-8.65?17.59:6.46;
+    box((a+40.94)/2,top+.072,z,40.94-a,.16,.114,steel);
+  }
+  for(let i=0;i<11;i++)for(let j=0;j<4;j++){
+    const x=18.96+i*1.61,z=-10.06-j*1.814;
+    box(x,top+.134,z,1.6,.176,1.76,silver);
+    for(const k of [-1,1])box(x+k*.391,top+.232,z,.748,.034,1.7,0x2c4056);
+  }
+  // Recess beside the PV array with twin rows of top-discharge fans.
+  for(const x of [6.54,17.48]){
+    box(x,roof+1.39,-13,.16,2.91,8.64,steel);
+    for(let j=0;j<9;j++)box(x,roof+1.48,-9-j,.29,2.95,.081,silver);
+  }
+  for(let i=0;i<15;i++)box(12,roof+.188+i*.19,-8.68,11.11,.117,.16,steel);
+  for(const x of [10.71,13.23])for(const z of [-10.62,-14.99]){
+    box(x,roof+1.27,z,2.46,2.54,3.19,0xc3c9c8);
+    for(const dx of [-.52,.52])for(const dz of [-.58,.58]){
+      post(x+dx,roof+2.58,z+dz,.498,.135,steel);
+      post(x+dx,roof+2.658,z+dz,.397,.056,ink);
+    }
+  }
+  for(const z of [-12.16,-12.51,-12.86])
+    rod(11.48,roof+2.73,z,17.6,roof+2.73,z,.092,silver);
+  for(let i=0;i<4;i++)post(16.23,top+.406,-19-i*2.21,.229,.875,steel);
+  // Service lines behind the four exhaust modules.
+  for(const z of [-38.46,-39.08])rod(9.9,roof+.59,z,36.66,roof+.59,z,.22,silver);
+  box(21.66,roof+1.41,-39.36,18.54,2.82,1.93,0xb9baba);
+  for(let i=0;i<12;i++)box(12.88+i*1.584,roof+2.831,-39.36,.054,.063,1.94,silver);
+  for(const x of [14,20.5,27,33.5]){
+    box(x,roof+1.32,-34.91,4.63,2.64,5.62,0xc8cace);
+    box(x,roof+2.68,-34.91,4.88,.128,5.82,white);
+    for(const s of [-1,1]){
+      for(let i=0;i<9;i++)box(x+s*2.33,roof+.41+i*.229,-34.91,.091,.118,4.76,steel);
+      box(x+s*1.143,roof+2.77,-34.92,.062,.088,5.73,silver);
+    }
+    box(x,roof+.54,-29.84,2.27,1.08,2.17,steel);
+    box(x,roof+1.48,-38.22,2.43,2.062,2.04,silver);
+    box(x,roof+2.984,-34.68,2.84,.495,3.71,0xbfc3c1);
+    rod(x,roof+1.79,-32.12,x,roof+1.79,-29.84,.683,silver);
+    post(x,roof+3.51,-29.84,.79,5.11,0xe0e2e0);
+    for(const y of [1.12,2.57,4.17,6.04])post(x,roof+y,-29.84,.851,.127,steel);
+    post(x,roof+6.112,-29.84,.704,.032,ink);
+  }
 }
 
 function link(m,{art,brick},school,centre,heightAt){

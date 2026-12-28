@@ -5,7 +5,7 @@ import {rng} from '../geom.js';
 // The only images used here are painted at startup. The glass regions of
 // the atlas share the campus reflection probe, the lettering stays matte.
 export function villageArt(T){
-  const common=surfaces(T),{art,a,tile,rect,word,decals}=atlas(T),r=rng(8172);
+  const common=surfaces(T),{art,a,tile,rect,word,decals}=atlas(T,20),r=rng(8172);
   const ivory='#fcfcf9',blue='#162d72',navy='#182658';
   function gradient(y,h,...stops){
     const g=a.createLinearGradient(0,y,0,y+h);
@@ -61,15 +61,50 @@ export function villageArt(T){
     a.bezierCurveTo(350,217,710,110,504,15);a.stroke();
     word('L I V I N G',295,247,65,310,blue,undefined,'center');
   });
-  art.college=tile(1362,520,682,285,()=>{
-    a.fillStyle=blue;a.beginPath();a.moveTo(9,18);a.lineTo(127,18);
-    a.lineTo(122,126);a.quadraticCurveTo(115,159,66,187);
-    a.quadraticCurveTo(16,161,12,129);a.fill();
-    word('✦',65,61,73,87,ivory,undefined,'center');word('♜',66,127,55,59,ivory,undefined,'center');
-    word('U N I V E R S I T Y   O F',150,48,42,491,'#ad904b');
-    word('LIVERPOOL',144,131,97,526,blue,'bold @px Georgia');
-    rect(10,197,661,75,blue);word('I N T E R N A T I O N A L   C O L L E G E',341,236,38,633,ivory,undefined,'center');
+  // The four college signs share three small prints in the existing atlas.
+  // Reuse one detailed Liver bird at each of the three points of the shield.
+  art.liverBird=tile(1362,520,156,158,()=>{
+    a.fillStyle=ivory;
+    a.beginPath();a.moveTo(5,35);a.lineTo(32,24);
+    a.bezierCurveTo(47,7,63,26,58,44);
+    a.quadraticCurveTo(55,61,68,66);
+    a.bezierCurveTo(63,31,108,40,141,5);
+    for(const p of [[129,29],[151,20],[127,46],[150,39],[118,63],[139,61],[105,79],
+      [117,83],[100,89],[131,123],[101,115],[86,106],[82,130],[95,145],[65,143],
+      [75,133],[71,110],[60,108],[53,137],[66,149],[28,149],[45,136],[46,100]]){
+      a.lineTo(...p);
+    }
+    a.bezierCurveTo(15,74,54,41,36,35);a.fill();
+    a.strokeStyle=blue;a.lineWidth=3;a.beginPath();
+    for(let i=0;i<3;i++){
+      a.moveTo(69+i*8,76+i*3);a.quadraticCurveTo(74+i*14,51+i*7,115+i*6,33+i*12);
+    }
+    a.stroke();a.fillStyle=blue;a.beginPath();a.arc(43,28,3.5,0,Math.PI*2);a.fill();
+    a.strokeStyle=ivory;a.lineWidth=4;a.beginPath();a.moveTo(14,26);a.lineTo(23,62);
+    a.moveTo(20,50);a.lineTo(6,44);a.moveTo(18,41);a.lineTo(27,36);a.stroke();
   });
+  art.openBook=tile(1530,520,312,158,()=>{
+    for(const side of [-1,1]){
+      a.save();a.translate(156,0);a.scale(side,1);
+      a.fillStyle=ivory;a.beginPath();a.moveTo(4,26);a.quadraticCurveTo(58,-2,140,17);
+      a.lineTo(140,123);a.quadraticCurveTo(57,105,4,135);a.fill();
+      a.strokeStyle=ivory;a.lineWidth=6;a.beginPath();a.moveTo(3,145);
+      a.quadraticCurveTo(70,119,149,136);a.lineTo(149,27);a.stroke();a.restore();
+    }
+    word('FIAT',85,74,45,112,navy,'bold @px Georgia','center');
+    word('LUX',227,74,45,106,navy,'bold @px Georgia','center');
+  });
+  art.collegeBand=['INTERNATIONAL','COLLEGE'].map((text,i)=>
+    tile(1362,682+i*67,680,64,(w,h)=>{
+      a.font='bold 54px Arial';a.fillStyle=ivory;
+      a.textBaseline='alphabetic';a.translate(5,51);
+      const widths=[...text].map(c=>a.measureText(c).width);
+      const advance=widths.reduce((v,n)=>v+n)+10*(text.length-1);
+      a.scale((w-10)/advance,1);
+      for(const [j,c] of [...text].entries()){
+        a.fillText(c,0,0);a.translate(widths[j]+10,0);
+      }
+    }));
   art.welcome=tile(770,820,137,668,()=>{
     rect(0,0,137,668,blue);
     for(const [s,y,h] of [['LIVERPOOL',175,21],['INTERNATIONAL COLLEGE',194,10],['Welcome',262,24],
@@ -95,8 +130,12 @@ export function villageArt(T){
     a.lineTo(84,425);a.lineTo(84,115);a.lineTo(14,167);a.fill();
   });
   art.turn=tile(225,1032,252,440,()=>{
-    a.fillStyle=ivory;a.beginPath();a.moveTo(10,103);a.lineTo(134,14);a.lineTo(100,86);a.quadraticCurveTo(212,86,212,197);
-    a.lineTo(212,425);a.lineTo(162,425);a.lineTo(162,213);a.quadraticCurveTo(162,126,100,126);a.lineTo(138,191);a.fill();
+    // A shared shaft for the ahead and left-turn movements.
+    a.fillStyle=ivory;a.beginPath();a.moveTo(178,8);a.lineTo(249,155);
+    a.lineTo(195,113);a.lineTo(195,433);a.lineTo(162,433);a.lineTo(162,330);
+    a.quadraticCurveTo(162,242,80,242);a.lineTo(112,297);a.lineTo(4,222);
+    a.lineTo(112,147);a.lineTo(79,205);a.quadraticCurveTo(133,205,162,243);
+    a.lineTo(162,113);a.lineTo(108,155);a.fill();
   });
   // The actual west-end sign has three left-aligned lines, as does
   // the smaller white hotel directory beside the glass entrance.

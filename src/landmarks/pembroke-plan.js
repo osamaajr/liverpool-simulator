@@ -46,11 +46,25 @@ export const railDepth=5.77;
 export const practice=line([-11.6,-221],[-64.1,-227]);
 export const scooterRow=[-3.91,-3.04,-2.21,-1.37,-.54,.32,1.47,2.28,3.17].map((u,i)=>
   [...pembroke.xy(u,8.24+.084*Math.sin(i*2)),pembroke.angle-1.22+.127*Math.cos(i*4.7)]);
-// The front bays have their own marked stalls, cars and ticket machines.
+// Each row starts on a divider. Keep the aisle open between the two
+// rows in Wolfson's L and stop the public bays short of the ticket island.
+export const bayWidth=2.48,bayDepth=5.04;
+export const yardRows=[
+  {u:-207.16,d:-27.96,side:1,bays:17,occupied:[0,2,4,9,10,15],hatch:7},
+  {u:-207.16,d:-38.14,side:-1,bays:19,occupied:[1,2,5,6,8,11,12,15,16,18]},
+  {u:-120.08,d:-23.97,side:-1,bays:12,occupied:[0,1,2,4,6,7,9,11]}
+];
+const paints=[0x333842,0xb2b7b9,0x244d79,0x671f25,0xdcdcdc,0x383837,0x202630,0xeeeae1,0x546071];
+export const yardCars=yardRows.flatMap(({u,d,side,occupied},j)=>occupied.map((i,k)=>[
+  u+(i+.5)*bayWidth,d+.094*Math.cos(i*2),side*(i%4?-1:1)*Math.PI/2,
+  (k+j)%3,paints[(i+2*j)%paints.length]
+]));
+// Reserve the hand-placed parking and the link between the two yards.
 export function inPembrokeYards(x,z){
-  if(x< -163||x> -85||z> -249||z< -287)return false;
+  if(x< -219||x> -85||z> -249||z< -307)return false;
   const [u,v]=station(x,z),d=v-centre(u);
-  return u>=-162.03&&u<=-89.52&&d< -9.34&&d>(u< -145.46?-24.6:-26.5);
+  return (u>=-218.4&&u<=-159&&d< -24.2&&d> -42.4)
+    ||(u>=-162.21&&u<=-89.52&&d< -9.34&&d> -27.6);
 }
 export const pembrokeTrees=[
   [...pembroke.xy(-13.86,11.8),0,1.42,1.47],
@@ -75,7 +89,8 @@ export const pembrokeTrees=[
   [...road(67.86,9.13),0,1.57,1.62],
   [...road(74.74,9.0),0,1.31,1.53],
   [...road(88.51,9.52),0,1.37,1.64],
-  [...road(96.13,9.21),0,1.56,1.59]
+  [90.65,-210.74,0,1.74,1.79],
+  [94.89,-207.78,0,1.92,2.04]
 ];
 
 const band=(a,b,c,d)=>[[a,c],[a,d],[b,d],[b,c]].map(p=>road(...p));
@@ -115,16 +130,6 @@ export const pembrokeStops=[
   ['Pembroke Street',...road(-166.72,2.15),3.046,.119,'LSTM glazed footbridge'],
   ['LSTM Reception',...road(-195.74,-.73),-2.508,.186,'Centre for Tropical and Infectious Diseases CTID Pembroke Place'],
   ['Wolfson Building',...road(-188.56,1.51),.302,.137,'LSTM Pembroke Place Well Travelled Clinics'],
-  ['The Bullring Bar',...road(-260.38,-2.91),-2.861,.157,'Great Newton Street pub'],
-  ['Lower Gill Street',...road(-276.13,-2.24),3.017,.124,'double steps Georgian house'],
-  ['Pembroke Studios',...road(-284.42,-4.37),2.258,.269,'Our Barber Charcoal Grill'],
-  ['Moor Place',...road(-323.24,-3.18),-2.47,.183,'cycle lane'],
-  ['Monument Buildings',...road(-320.47,2.15),-.76,.131,'bathrooms shutters'],
-  ['London Road',...road(-326.22,.31),1.365,.074,'bus stops towards Greek Street'],
-  ['Bêkas Cafê',...road(-329.11,-3.61),2.544,.146,'Bekas Cafe Bon Bon Reeds Happy Brother Canteen Subway'],
-  ['Monument Place',...road(-341.81,-17.75),-.713,.096,'market square'],
-  ['Windsor Court',...road(-354.45,-3.26),2.145,.227,'Student Castle'],
-  ['George III Monument',...road(-387.36,-11.48),.961,.179,'equestrian statue'],
-  ['Anson Street',...road(-232.28,.89),-1.628,.124,'Wolfson Building Great Newton Street'],
+  ['Anson Street',...road(-222.35,.89),-1.628,.124,'Wolfson Building Great Newton Street'],
   ['Clatterbridge Cancer Centre',...road(62.54,4.11),-1.087,.287,'NHS Pembroke Place glass terraces']
 ];

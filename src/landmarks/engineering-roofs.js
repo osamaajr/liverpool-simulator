@@ -2,6 +2,18 @@ import {tower,walkerStart} from './brownlow-plan.js';
 
 const lead=0x74797a,aluminium=0xbfc3bf,pale=0xd6d7ce,dark=0x353b3e,slate=0x43474c;
 
+// Use slope distance for the short dimension of each slate. The courses
+// run horizontally even where the direction changes around a hip.
+export function slateUVs(T,g){
+  const {position:p,normal:n}=g.attributes,uv=new T.Float32BufferAttribute(new Float32Array(p.count*2),2);
+  for(let i=0;i<p.count;i++){
+    const x=n.getX(i),z=n.getZ(i),sin=Math.hypot(x,z);
+    if(sin>.001)uv.setXY(i,p.getY(i)/(5.4*sin),(z*p.getX(i)-x*p.getZ(i))/(7.15*sin));
+    else uv.setXY(i,p.getX(i)/5.4,p.getZ(i)/7.15);
+  }
+  return g.setAttribute('uv',uv);
+}
+
 // Levels follow the roof steps in the 1 m surface grid. The openings,
 // rail curves and pipe routes are estimates from the aerial views.
 export function engineeringRoofs(T,m,mat){
@@ -107,9 +119,24 @@ export function engineeringRoofs(T,m,mat){
       box(x,eave+rise,z,.178,.161,d+.06,lead);
       m.profile([[x-w/2,eave],[x,eave+rise],[x+w/2,eave]],z-d/2,d,0x624c47);
     }
-    for(const x of [3.47,width-3.47])pitch(x,-13.428,6.86,13.21,13.14,4.88,slate);
-    local(width/2,-22.53,Math.PI/2,()=>pitch(0,0,9.01,width-.32,15.506,5.582,slate));
-    box(width/2,14.246,-22.51,width-.24,2.58,8.428,0x7a4335,mat.walkerBrick);
+    // Carry the courtyard pitch all the way behind the three small gables.
+    // The higher cross roof ends inside the two ridges, with a sloping hip
+    // at either end. Its old square end exposed an entire storey over Walker.
+    const left=3.47,right=width-left,front=-6.823;
+    // The east ridge continues around the corner to the apex of Walker's
+    // large gable. Ending it at the wall leaves a triangular cut face.
+    for(const [x,back] of [[left,-26.86],[right,-31.14]])
+      pitch(x,(front+back)/2,6.86,front-back,13.14,4.88,slate);
+    const mid=-22.53,half=4.505,eave=15.506,peak=21.088;
+    const a=[left,eave,mid+half],b=[right,eave,mid+half],c=[right,eave,mid-half],d=[left,eave,mid-half];
+    const l=[left+half,peak,mid],r=[right-half,peak,mid];
+    const hip=new T.BufferGeometry();
+    hip.setAttribute('position',new T.Float32BufferAttribute([a,b,r,a,r,l,b,c,r,c,d,l,c,l,r,d,a,l].flat(),3));
+    hip.computeVertexNormals();
+    solid(slateUVs(T,hip),0,0,0,1,1,1,0xffffff,mat.slates,m.full);
+    for(const [u,v] of [[a,l],[d,l],[b,r],[c,r],[l,r]])rod(...u,...v,.083,lead);
+    for(const side of [-1,1])box(width/2,eave-.056,mid+side*(half-.15),right-left,.115,.32,dark);
+    box(width/2,14.246,mid,right-left,2.58,8.428,0xd4cbc1,mat.walkerBrick);
     local(width/2,-4.91,Math.PI/2,()=>pitch(0,0,9.68,width-6.89,13.136,4.13,slate));
     for(const s of [-1,1]){
       const z=-12.55+s*2.19;

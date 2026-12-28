@@ -1,7 +1,16 @@
 import {campusRelief,liftSurface} from './relief.js';
 import {fitCampus} from './relief-mesh.js';
+import {campusRoofs} from './landmarks/roofscape.js';
+import {finishRoofs} from './roof-finishes.js';
+import {flightRadius,flightHaze,inRange,horizonApron} from './flight-view.js';
+import {U,palette} from './look.js';
 import {inLane,laneCut} from './landmarks/chatham-grade.js';
+import {electronicsTrees,rearLevel} from './landmarks/electronics-plan.js';
+import {smithBank} from './landmarks/smithdown-plan.js';
+import {southGroveTrees,inSouthGrove,nurseryId,groveSouthMap,groveBank} from './landmarks/donnan-plan.js';
+import {chemistryIds,courtTrees,inCourt,cutting,groveCourtMap} from './landmarks/grove-court-plan.js';
 import {greatNewton} from './landmarks/great-newton.js';
+import {railCuts,inDerbyWorks,railLevel} from './landmarks/derby-plan.js';
 import {newtonIds,gnsTrees,inNewton,vetLevel} from './landmarks/newton-plan.js';
 import {hartPaving} from './landmarks/hart-plan.js';
 import {terraceLevel} from './landmarks/dif-plan.js';
@@ -75,7 +84,7 @@ import theatres,{ids as theatreIds} from './landmarks/north-theatres.js';
 import pembroke,{ids as pembrokeIds} from './landmarks/pembroke.js';
 import chatham,{ids as chathamIds} from './landmarks/chatham.js';
 import physics,{ids as physicsIds} from './landmarks/physics.js';
-import square,{grove,ids as squareIds} from './landmarks/square.js';
+import square,{grove,squareTrees,ids as squareIds} from './landmarks/square.js';
 import terraces,{ids as terracesIds} from './landmarks/terraces.js';
 import west,{ids as westIds} from './landmarks/west.js';
 import village,{ids as villageIds} from './landmarks/east.js';
@@ -83,11 +92,13 @@ import north,{ids as northIds} from './landmarks/north.js';
 import {wayfinding} from './wayfinding.js';
 import {campusMap,stops} from './map.js';
 import south,{ids as southIds} from './landmarks/south.js';
+import {mathsTrees,inMathsClose} from './landmarks/maths-parking-plan.js';
 import {parking,parkingAreas} from './parking.js';
 import {sportsTrees,inSport} from './landmarks/sports-ground.js';
 import central,{ids as centralIds} from './landmarks/central.js';
 import * as T from 'three';
 import {campusFloor,details,grassPatch} from './landscape.js';
+import {campusBoundary,tintCity} from './boundary.js';
 import {ashtonGrade} from './landmarks/ashton-grade.js';
 import {makeHeightField} from './terrain.js';
 import {paintGround} from './ground.js';
@@ -106,6 +117,7 @@ import {avenue} from './planting.js';
 import shops,{shopTrees} from './landmarks/shops.js';
 import {hillTrees} from './landmarks/brownlow-east.js';
 import {pavements} from './pavements.js';
+import {pavingLevel} from './paved-level.js';
 import {campusFootways} from './footways.js';
 import {streets,openPassages,streetName} from './streets.js';
 import {garden} from './garden.js';
@@ -114,29 +126,33 @@ import {portraitLens} from './portrait-lens.js';
 import {inside,toPts} from './geom.js';
 import victoria from './landmarks/victoria.js';
 import quad from './landmarks/quad.js';
+import {gameMenus} from './menus.js';
+import {loadSettings} from './pause.js';
 const $=id=>document.getElementById(id);
 async function start(){
   const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   const data=openPassages(window.campusData ?? await (await fetch('./data/liverpool.json')).json());
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,1,.09,9000);
   // Decrease only the 3D render scale on slow displays. DOM labels and radar stay sharp.
-  let scale=1,elapsed=0,samples=0;
+  const settings=loadSettings();
+  let quality=settings.quality,scale=quality==='fast'?.72:1,elapsed=0,samples=0,redraw=false;
   const resize=()=>{
     if(canvas.parentElement!==document.body)return;
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1920/innerWidth)*scale);
     renderer.setSize(innerWidth,innerHeight,false);
+    redraw=true;
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   };
   resize();addEventListener('resize',resize);
   const hill=ashtonGrade(),field={...makeHeightField(data.terrain),hill,heightAt:hill.heightAt}, {heightAt}=field;
   const terrain=campusRelief(hill),{shift}=terrain;
   scene.userData.shift=shift;
-  const ground=paintGround({...data,areas:[...data.areas,...lowhillPaving,...[derbyExtent,royalVerge].map(r=>({k:'paving',rings:[r.flat()]})),...southPaving,...rathbonePaving,...bedfordPaving,...cambridgePaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,...hartPaving,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
-  const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,laneCut,...peachCuts,...walkCuts]),grass=grassPatch(ground.texture,{...field,hill:terrain});
+  const ground=paintGround({...data,areas:[...data.areas,...[...groveCourtMap,...groveSouthMap].map(([ring])=>({k:'paving',rings:[ring.flat()]})),...lowhillPaving,...[derbyExtent,royalVerge].map(r=>({k:'paving',rings:[r.flat()]})),...southPaving,...rathbonePaving,...bedfordPaving,...cambridgePaving,...yardPaving,...grovePaving,...lennonPaving,...beachPaving,...parkingAreas,...hartPaving,cryptPaving,ic2Paving,{k:'paving',rings:[bankCut.ring.flat()]}]},field,renderer);
+  const floor=campusFloor(ground.texture,field,[bankCut,...cuts,alsopCut,laneCut,...peachCuts,{ring:cutting},...walkCuts,...railCuts.map(ring=>({ring}))],ground.paving),grass=grassPatch(ground.texture,{...field,hill:terrain},ground.paving);
   const ids=['w44722593','w1509755885','w1509755886','w1509755888','w1422149746','w249599302','w47123111',
     'w264213447','w264213451','w264210365','w264212444','w264212452','w264213449','w264213450',
     'w182089737','w193390738','w42733274','w42733276','w44722328',...cornerHouses,
-    clatterbridgeId,...royalIds,...clinicalIds,...lowHillIds,...pembrokeWestIds,...ansonIds,...londonIds,...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
+    clatterbridgeId,...royalIds,...clinicalIds,...lowHillIds,...pembrokeWestIds,...ansonIds,...londonIds,...powerIds,...medicalIds,...dentalIds,...theatreIds,...labsIds,nurseryId,...chemistryIds,...pembrokeIds,...chathamIds,...physicsIds,...squareIds,...terracesIds,
     ic2Id,artSchoolId,...westIds.filter(id=>!newtonIds.includes(id)),...newtonIds,...villageIds,...northIds,...southIds,...centralIds,...bedfordIds,...cambridgeIds,...closeIds,eastTerrace,...chathamHouses,...myrtleEastIds,...myrtleWestIds,...myrtleParadeIds
   ];
   // The mapped footprint supports a walkable plaza beneath the cathedral.
@@ -152,10 +168,11 @@ async function start(){
   const libraryCourt=toPts(libraryPaving);
   const roadZones=[derbyExtent,eastTurn,clinicalExtent,royalVerge];
   const inHospitalStreet=(x,z)=>onApproach(x,z)||(x>397&&x<700&&z> -127&&z< -65)||(x>=395&&x<555&&z< -109&&z> -198)||(x>70&&x<370&&z< -83&&z> -265&&roadZones.some(r=>inside([r],x,z)));
-  const decor=details(data,buildings,custom,[...roadZones,libraryCourt,precinct,southExtent,yardExtent,myrtleExtent,campusExtent,bedfordExtent,cambridgeExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring)]);
-  const trees=buildTrees({...data,fixedTrees:[...royalTrees,...clinicalTrees,...lowHillTrees,...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...yardTrees,...cambridgeTrees,...bedfordTrees,...rathboneTrees,...groveTrees,...myrtleTrees,...closeTrees,...crownTrees,...villageTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees,...courtPlanting,...brownlowTrees,...gnsTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inNewton(x,z)&&!inNewtonJunction(x,z)&&!(data.northMask&&inside([data.northMask],x,z))&&!inHospitalStreet(x,z)&&!inLondonStreet(x,z)&&!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!onNmrLawn(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([yardExtent],x,z)&&!inside([campusExtent],x,z)&&!inside([cambridgeExtent],x,z)&&!inside([bedfordExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>mountFloor(x,z,heightAt)??cathedralHouseFloor(x,z)??(eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inside([cambridgeExtent],x,z)||inside([bedfordExtent],x,z)||inside([campusExtent],x,z)||inside([yardExtent],x,z)||inHospitalStreet(x,z)||inLondonStreet(x,z)||inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||ground.blocked(x,z)});
+  const decor=details(data,buildings,custom,[...roadZones,libraryCourt,precinct,southExtent,yardExtent,myrtleExtent,campusExtent,bedfordExtent,cambridgeExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring),...railCuts]);
+  const trees=buildTrees({...data,fixedTrees:[...royalTrees,...clinicalTrees,...lowHillTrees,...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...yardTrees,...cambridgeTrees,...bedfordTrees,...rathboneTrees,...groveTrees,...myrtleTrees,...closeTrees,...crownTrees,...villageTrees,...courtTrees,...southGroveTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees,...courtPlanting,...brownlowTrees,...gnsTrees,...electronicsTrees,...mathsTrees,...squareTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inDerbyWorks(x,z)&&!inNewton(x,z)&&!inNewtonJunction(x,z)&&!(data.northMask&&inside([data.northMask],x,z))&&!inHospitalStreet(x,z)&&!inLondonStreet(x,z)&&!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!inCourt(x,z)&&!inSouthGrove(x,z)&&!inMathsClose(x,z)&&!onNmrLawn(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([yardExtent],x,z)&&!inside([campusExtent],x,z)&&!inside([cambridgeExtent],x,z)&&!inside([bedfordExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>mountFloor(x,z,heightAt)??cathedralHouseFloor(x,z)??(groveBank(x,z)||smithBank(x,z)||eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inDerbyWorks(x,z)||inside([cambridgeExtent],x,z)||inside([bedfordExtent],x,z)||inside([campusExtent],x,z)||inside([yardExtent],x,z)||inHospitalStreet(x,z)||inLondonStreet(x,z)||inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inCourt(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||inMathsClose(x,z)||ground.blocked(x,z)});
   const sky=buildSky();
-  scene.add(sky.mesh,floor,grass,buildings.group,trees.group);
+  const horizon=horizonApron(floor,{...field,heightAt:terrain.heightAt});
+  scene.add(sky.mesh,floor,horizon,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
   scene.add(new T.HemisphereLight(0xe4f1ff,0xffe4d0,1.68));
   const sun=new T.DirectionalLight(0xffefd6,2.25);sun.position.set(-45,84,-20);sun.target.position.set(2,0,23);
@@ -173,7 +190,8 @@ async function start(){
   features.add(southWalk(T,buildings),pleasantSouth(T,buildings,data),scienceWalk(T,buildings),peachCrossing(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   const vehicles=parking(T,data,buildings);
-  features.add(vehicles);
+  const roofs=campusRoofs(T,buildings);
+  features.add(vehicles,roofs);
   const footways=walks.finish();
   scene.add(footways);
   // The sun map lasts for an entire block. Moving scooters have contact
@@ -183,10 +201,12 @@ async function start(){
     o.castShadow=!o.userData.mobile&&!o.material.isMeshBasicMaterial&&!o.material.transparent;
     o.receiveShadow=true;
   });
+  finishRoofs(features,buildings,data);
   scene.add(features);
-  features.updateMatrixWorld(true);
+  tintCity([features,trees.group,footways],data.edge,field,ground.city,buildings.material);
   // Keep the local transforms of spinning wheels, pedals and lights live.
   features.traverse(o=>{if(!o.userData.mobile)o.matrixAutoUpdate=false});
+  const pavingTop=pavingLevel(features,heightAt,ground.paving,field);
   fitCampus(T,terrain,buildings,floor,footways,features,trees.group);
   road.visible=false;
   const streetView=captureStreet(T,renderer,scene,sky);
@@ -194,13 +214,15 @@ async function start(){
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
-  const underlyingSurface=(x,z,feet)=>mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
+  const underlyingSurface=(x,z,feet)=>rearLevel(x,z)??buildings.magneticFloor?.(x,z,feet)??mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
-    cambridgeLevel(x,z)??bedfordLevel(x,z)??peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.cathedralFloor(x,z,feet)));
-  const modelSurface=(x,z,feet)=>walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet));
+    cambridgeLevel(x,z)??bedfordLevel(x,z)??peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(groveBank(x,z),beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.mathsParkingFloor(x,z),buildings.cathedralFloor(x,z,feet)));
+  const modelSurface=(x,z,feet)=>railLevel(x,z,feet)??walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet));
   const avatar=createCharacterPicker(renderer,quadrangleView);
   const walkingSurface=buildings.surface=liftSurface(shift,modelSurface);
-  const player=createPlayer({avatar,camera,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
+  const player=createPlayer({avatar,camera,settings,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
+  const boundary=campusBoundary(data.edge,walkingSurface);
+  scene.add(boundary.mesh);
   scene.add(player.rig);
   const localDev=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const walkHelp=$('help').textContent;
@@ -211,92 +233,36 @@ async function start(){
   brush.fillStyle=gradient;brush.fillRect(0,0,64,64);
   const shadow=new T.Mesh(new T.PlaneGeometry(1.1,.75).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
   shadow.position.y=.052;player.rig.add(shadow);
-  let menu=true,next=0,reading=false,edgeUntil=0,started=false;
+  let next=0,last=performance.now();
   const atlas=campusMap(data,player,buildings,decor.markers,(x,z,yaw,pitch)=>{
     player.go(x,z);
     Object.assign(player.state,{yaw,camYaw:yaw,camPitch:pitch,camDist:4.15});
-    edgeUntil=0;
-    closeMap(false);
+    menus.play();
   });
   function reset(){
     const [,x,z,yaw,pitch]=stops[0];
-    edgeUntil=0;player.go(x,z);player.state.camDist=4.15;
+    player.go(x,z);player.state.camDist=4.15;
     player.state.yaw=player.state.camYaw=yaw;
     player.state.camPitch=pitch;
   }
   reset();
-  // The unlock event from opening the map can arrive after a quick search
-  // has already resumed play. Only losing a new in-game lock should pause.
-  let lockedDuringPlay=false;
-  function toggle(show){
-    if(show)lockedDuringPlay=false;
-    menu=show;player.setActive(!show);document.querySelector('main').hidden=!show;document.querySelector('aside').hidden=show;
-    if(show){document.exitPointerLock?.();$('status').textContent=started?'Resume':'Play'}
-    else {started=true;document.activeElement?.blur();canvas.requestPointerLock?.()?.catch(()=>{});next=0}
+  function locationName(){
+    const {x,z}=player.pos;
+    return inside(outline,x,z)?'The Quadrangle':streetName(x,z)||atlas.location(x,z);
   }
-  function openMap(){
-    reading=true;
-    lockedDuringPlay=false;
-    player.setActive(false);
-    document.exitPointerLock?.();
-    document.querySelector('main').hidden=document.querySelector('aside').hidden=true;
-    $('atlas').hidden=false;atlas.open();
-  }
-  function closeMap(toMenu){
-    $('atlas').hidden=true;
-    document.activeElement?.blur();
-    reading=false;toggle(toMenu);
-  }
-  function customize(){
-    const wasMenu=menu;
-    lockedDuringPlay=false;
-    player.setActive(false);
-    document.exitPointerLock?.();
-    avatar.edit(saved=>{
-      if(wasMenu)$(saved?'play':'customize').focus();
-      else toggle(false);
-    });
-  }
-  $('customize').onclick=customize;
-  $('play').onclick=()=>toggle(false);
-  $('open-map').onclick=openMap;
-  $('close-map').onclick=()=>closeMap(menu);
-  for(const button of $('transport').querySelectorAll('button')){
-    button.onclick=()=>{
-      if(player.startRide(button.dataset.kind)){edgeUntil=0;closeMap(false)}
-    };
-  }
-  addEventListener('keydown',e=>{
-    if(avatar.editing||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
-    if(reading){
-      if(e.code==='Escape'||(e.code==='KeyM'&&e.target!==$('search'))){
-        e.preventDefault();closeMap(menu);
-      }else if(e.code==='Enter'&&e.target===$('search')){
-        e.preventDefault();
-        const matches=[...$('places').querySelectorAll('button:not([hidden])')];
-        const exact=matches.find(b=>b.textContent.toLowerCase()===e.target.value.trim().toLowerCase());
-        (exact??matches[0])?.click();
-      }
-      return;
-    }
-    if(e.code==='KeyM'){e.preventDefault();openMap()}
-    else if(e.code==='KeyU'){e.preventDefault();customize()}
-    else if(menu&&e.code==='Enter'&&e.target.tagName!=='BUTTON')toggle(false);
-    else if(!menu&&e.code==='Escape')toggle(true);
-    else if(!menu&&e.code==='KeyR')reset();
-    else if(!menu&&!player.state.flying&&e.code==='KeyV')avatar.cycle();
-    else if(!menu&&localDev&&e.code==='KeyF'){
-      player.fly(!player.state.flying);
-      next=edgeUntil=0;
-    }
-  });
-  document.addEventListener('pointerlockchange',()=>{
-    const lost=lockedDuringPlay&&!document.pointerLockElement;
-    lockedDuringPlay=!menu&&!reading&&!avatar.editing&&document.pointerLockElement===canvas;
-    if(lost&&!menu&&!reading&&!avatar.editing)toggle(true);
+  const menus=gameMenus({
+    player,canvas,atlas,avatar,reset,location:locationName,localDev,settings,
+    apply(){
+      if(quality===settings.quality)return;
+      quality=settings.quality;
+      scale=quality==='fast'?.72:1;
+      elapsed=samples=0;
+      resize();
+    },
+    resumed(){last=performance.now();next=0}
   });
   const distant=[];
-  for(const group of [...districts,east,buildings.group,crypt]){
+  for(const group of [...districts,east,buildings.group,crypt,roofs]){
     group.traverse(m=>{
       if(!m.isMesh || m.userData.mobile)return;
       const bounds=m.isInstancedMesh?m:m.geometry;
@@ -306,9 +272,16 @@ async function start(){
   }
   const forward=new T.Vector3();
   const frame=dt=>{
-    if(reading||avatar.editing)return;
+    if(menus.screen==='map'||menus.screen==='studio')return;
+    if(menus.screen==='pause'){
+      // A resize (including the studio returning the canvas) clears WebGL.
+      // Repaint the same camera once, without integrating a frame of physics.
+      if(redraw){renderCampus(camera);redraw=false}
+      return;
+    }
+    redraw=false;
     const now=performance.now();
-    if(menu){
+    if(menus.screen==='title'){
       player.rig.visible=false;camera.fov=62;camera.updateProjectionMatrix();
       const t=Math.sin(now*.00016);
       camera.position.set(3+t*1.6,7,-26);
@@ -318,23 +291,31 @@ async function start(){
       const p=player.pos;
       const flying=player.state.flying;
       if(!flying){
-        const air=Math.max(0,p.y-walkingSurface(p.x,p.z,p.y));
+        // The finish can be a few centimetres above the structural floor.
+        // Seat the shoes on it without shortening an adjoining stair or
+        // moving the reference point for ramps, seating or transport.
+        const level=walkingSurface(p.x,p.z,p.y);
+        const dy=shift(p.x,p.z),contact=dy+pavingTop(p.x,p.z,level-dy);
+        if(!player.state.activity)player.rig.position.y=Math.max(p.y,contact);
+        const air=Math.max(0,p.y-contact);
         shadow.position.y=.056-air;
         shadow.material.opacity=1-air*.53;
         shadow.scale.setScalar(1+air*.32);
         if(arch(camera.position.x,camera.position.z))camera.position.y=Math.min(camera.position.y,3.6+shift(camera.position.x,camera.position.z));
-        if(player.state.atEdge){edgeUntil=now+1400;$('limit').hidden=false}
       }
       if(now>next){
         atlas.draw();
         const verb=player.prompt;
         $('action').hidden=!verb||Math.abs(player.state.speed)>.5;
+        $('action').classList.toggle('training',player.state.activity==='workout');
         if($('verb').textContent!==verb)$('verb').textContent=verb;
         let help=walkHelp;
         if(flying)help=inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
         else if(player.state.activity==='car')help='W  Accelerate　 S  Brake / reverse　 A D  Steer　 Space  Brake　 E  Exit';
-        else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S / Space  Brake　 Shift  Sprint　 E  Dismount';
+        else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S  Push back　 Space  Brake　 Shift  Sprint　 E  Dismount';
         else if(player.state.activity==='scooter')help='WASD  Ride　 Shift  Boost　 E  Dismount';
+        else if(player.state.activity==='basketball')help='M  Map　 Esc  Pause';
+        else if(player.state.activity==='workout')help='Mouse  Look　 E  Stop　 Esc  Pause';
         else if(player.state.activity)help='Mouse  Look　 E  Stand up';
         const {activity,speed}=player.state;
         const meter=$('speed');
@@ -346,8 +327,7 @@ async function start(){
         if($('help').textContent!==help)$('help').textContent=help;
         $('place').textContent=flying
           ? 'Flight  ·  '+Number(player.flightSpeed.toFixed(2))+' m/s  ·  X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)
-          : inside(outline,p.x,p.z)?'The Quadrangle':streetName(p.x,p.z)||atlas.location(p.x,p.z);
-        $('limit').hidden=now>edgeUntil;
+          : locationName();
         next=now+50;
       }
     }
@@ -402,17 +382,26 @@ async function start(){
   function renderCampus(camera){
     // Refresh the daylight shadow map only as the player enters another block.
     const {x,z}=camera.position;
+    const clearance=camera.position.y-terrain.heightAt(x,z);
+    const aerial=window.toolkit.freeCam||player.state.flying;
+    const range=aerial?flightRadius(clearance):0;
+    const haze=aerial?flightHaze(clearance):1;
+    horizon.visible=aerial&&clearance>12;
+    scene.fog.density=.0026*haze;
+    U.uFog.value.x=palette.fog[0]*haze;
+    // Anchor the approach to the avatar, even if the follow camera has
+    // swung out across the line. Inspection flight follows the lens.
+    boundary.update(aerial||menus.screen==='title'||avatar.editing?camera.position:player.pos,aerial?clearance:0);
     // Keep millimetre differences between surfacing, paint and tactile
     // paving visible at flying height. Preserve the close walking camera.
-    const clearance=camera.position.y-terrain.heightAt(x,z);
-    const near=(window.toolkit.freeCam||player.state.flying)&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
+    const near=aerial&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
       const y=terrain.heightAt(x,z);
       sun.position.set(x-47,84+y,z-43);sun.target.position.set(x,y,z);
       renderer.shadowMap.needsUpdate=true;
     }
-    for(const {m,b} of distant)m.visible=b.center.distanceTo(camera.position)<b.radius+(m.userData.limit??365);
+    for(const {m,b} of distant)m.visible=inRange(camera.position,b,m.userData.limit??365,range);
     // The shops can be seen from deep in the Quadrangle through the wider vault.
     retail.visible=true;
     const outside=renderer.shadowMap.needsUpdate||z>15||x<-20||x>28||camera.position.y>8;
@@ -426,24 +415,25 @@ async function start(){
     const lookingSouth=camera.getWorldDirection(forward).z>Math.sin(Math.atan(camera.aspect*Math.tan(camera.fov*Math.PI/360)));
     surrounding.visible=z<52||camera.position.y>8||x<-8||!lookingSouth;
     museum.visible=z<49||camera.position.y>8||!lookingSouth;
-    if(!player.state.flying&&Math.hypot(x,z)>395){
+    if(!aerial&&Math.hypot(x,z)>395){
       retail.visible=surrounding.visible=museum.visible=east.visible=road.visible=lawn.visible=streetTrees.visible=false;
     }
-    crypt.visible=crypt.visible&&Math.hypot(x+102,z-188)<425;
+    crypt.visible=crypt.visible&&Math.hypot(x+102,z-188)<Math.max(425,range+80);
     for(const m of decor.group.children) {
       const b=m.geometry.boundingSphere;
-      m.visible=b.center.distanceTo(camera.position)<b.radius+m.userData.limit;
+      m.visible=inRange(camera.position,b,m.userData.limit,range);
     }
-    vehicles.userData.update(camera.position);sky.update(camera.position);trees.update(camera.position);renderer.render(scene,camera);
+    vehicles.userData.update(camera.position,range);sky.update(camera.position);trees.update(camera.position,range);renderer.render(scene,camera);
   }
   installDebug({renderer,frame,player,heightAt:walkingSurface,info:{parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
-  let last=performance.now();
   renderer.setAnimationLoop(t=>{
-    if(avatar.editing || reading || document.hidden || (menu && t-last<1000/30-1))return;
+    const screen=menus.screen;
+    if(document.hidden||screen==='map'||screen==='studio'||(screen==='pause'&&!redraw)||
+       (screen==='title'&&t-last<1000/30-1))return;
     const delta=Math.max(0,t-last);
-    if(!menu && delta>0 && delta<95){
+    if(screen==='game'&&quality==='auto'&&delta>0&&delta<95){
       elapsed+=delta;samples++;
       if(samples===90){
         const mean=elapsed/samples;

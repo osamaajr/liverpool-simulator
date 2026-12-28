@@ -145,14 +145,6 @@ export const eastIds=[...groveFlats,...homes.map(b=>b.id),'w271431975','w2717358
 export const spur=[[546.7,651.3],[550.8,647.8],[566,646.4],[580,636.2],[591.4,601.7]];
 export const crown=[[591.4,601.7],[603.9,638.2],[607.8,658],[617,696]];
 export function myrtlePlan(data){
-  const edge=data.edge.flatMap(([x,z])=>{
-    if(x===391&&z===637)return [[392,614],[441,619],[493,618],[565,619],[589,608],[620,621],[630,683],
-      [556,676],[456,679],[354,678],[306,681],[240,681],[195,682],[183,710],[178,717],[144,716],[125,700],[58,695],[49,698],[21,688],[10,677],[-25,658]];
-    if((x===348&&z===650)||(x===233&&z===644)||(x===37&&z===632)||(x===-17&&z===626))return [];
-    if(x===-157&&z===606)return [[-165,613],[-234,583],[-241,557],[-223,517],[-141,540]];
-    if(x===-132&&z===562)return [[-85,551]];
-    return [[x,z]];
-  });
   const paths=[...data.paths,{k:'road',w:10.4,p:west.slice(0,4).flatMap(p=>p.slice(0,2))},
     {k:'road',w:11,p:crown.flat()},{k:'path',w:5,p:walk.flatMap(p=>p.slice(0,2))},{k:'path',w:3.5,p:spur.flat()}];
   const areas=[...data.areas,
@@ -164,5 +156,5 @@ export function myrtlePlan(data){
     ...roads.map(r=>({k:'paving',rings:[[
     ...r.flatMap(([x,z,,,n])=>[x,z-n]),...r.slice().reverse().flatMap(([x,z,,,,s])=>[x,z+s])]]})),
     {k:'paving',rings:[[57,621,180,630,178,650,58,652]]}];
-  return {...data,edge,areas,paths,buildings:[...data.buildings,...homes.filter(h=>!data.buildings.some(b=>b.id===h.id))]};
+  return {...data,areas,paths,buildings:[...data.buildings,...homes.filter(h=>!data.buildings.some(b=>b.id===h.id))]};
 }

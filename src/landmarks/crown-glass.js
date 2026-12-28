@@ -1,3 +1,4 @@
+import {bicycle} from './bicycle.js';
 // The reception tower has two distinct elevations. The south face has
 // one projecting three-light oriel per floor. Small opening lights wrap
 // around the eastern return and continue on the diagonal garden building.
@@ -160,10 +161,15 @@ export function crownGlass(T,m,mat,{plinth,pitch,roof,roomY,windowBay}){
       box(x,4.346,.821,.072,.111,1.803,iron);
       if(j%2===1)rod(x,5.25,.161,x,4.41,1.654,.024,iron);
     }
-    for(const u of [4.75,6.03,7.31,8.59,9.87,11.15]){
-      for(const s of [-1,1])rod(u,.079,2.56+s*.429,u,.841,2.56+s*.429,.036,aluminium);
-      rod(u,.841,2.13,u,.841,2.989,.036,aluminium);
-      obstacle(u,2.56,.082,.943,.86);
+    const cycle=bicycle(T,m);
+    for(const [i,u] of [4.75,6.03,7.31,8.59,9.87,11.15].entries()){
+      for(const s of [-1,1])rod(u,.04,1.36+s*.429,u,.841,1.36+s*.429,.034,aluminium);
+      rod(u,.841,.931,u,.841,1.789,.034,aluminium);
+      obstacle(u,1.36,.082,.943,.86);
+      if(i===0||i===2||i===3)local(u+.18,1.32,Math.PI/2,()=>{
+        cycle();
+        obstacle(0,0,1.76,.35,1.15);
+      });
     }
   }
   return {screen,front,east};

@@ -6,7 +6,7 @@ import {reflectPanes} from './glazing.js';
 const silver=0xbfc5c9,trim=0xd8dddf,coal=0x343d47,blue=0x1f4382,pi=Math.PI;
 const rossScreen=[[264.8,-101.05],[236.46,-104.36],[239.16,-132.3],[267.04,-129.1]];
 const duncanScreen=[[212,-130],[224.8,-110.7],[221.53,-108.58],[213.35,-96.29],
-  [159.8,-176.4],[207.69,-157.26]];
+  [166.44,-166.39],[174.15,-170.66],[207.69,-157.26]];
 
 // Narrow vertical windows, with the shadow box behind the bottom pane.
 // These use the existing environment capture, with a lighter coat than the
@@ -73,17 +73,44 @@ export function researchCourt(T,buildings,m){
   }
   function labs(id,ross,door,h,screen,top){
     const record=buildings.records.find(b=>b.id===id);
-    const r=record.rings[0],body=ross?[r[0],r[1],r[2],...r.slice(4)]:r;
+    const r=record.rings[0];
+    // The survey follows the ground-floor plinth, omitting the dog-leg
+    // and pointed upper storeys towards Pembroke Place.
+    const body=ross?[r[0],r[1],r[2],...r.slice(4)]:
+      [...r.slice(0,17),[157.42,-181.33],[153.72,-188.93],r[18]];
     const pad=buildings.heightAt(...door.xy(0,.6));
     matrix.makeTranslation(0,pad,0);
     // Only the striped portico reaches the outer vertex at the Ross entrance.
     // Keep the lower roof walkable separately from the plant enclosure.
     // The ground-floor line runs behind all three projections.
-    const baseRing=ross?body:body.filter((p,i)=>![5,6,9,10,13,14].includes(i));
+    const baseRing=ross?body:[...body.slice(0,18),[155.98,-184.74],[159.31,-186.51],r[18]]
+      .filter((p,i)=>![5,6,9,10,13,14].includes(i));
     record.rings[0]=baseRing;
     const soffit=5.55;
     if(!ross){
-      slab(baseRing,soffit,soffit+2,0x63696a);
+      slab(baseRing,soffit,soffit+3,0xbfbfb8);
+      const lip=[body[17],body[18],baseRing.at(-2),baseRing.at(-3)];
+      buildings.grid.add({rings:[lip],base:pad+soffit,top:pad+h},153.7,-189,159.4,-181.3);
+      // The recessed glazed lobby runs behind the silver blade.
+      walls(baseRing,(w,i)=>{
+        if(i<baseRing.length-5||i===baseRing.length-1)return;
+        const cut=i===baseRing.length-2;
+        const len=cut?6.2:w;
+        local(w-len,0,0,()=>{
+          box(len/2,1.94,.079,len,7.183,.167,0xdadbd9);
+          const lights=Math.max(2,Math.round(len/1.33));
+          for(let k=0;k<lights;k++){
+            const u=(k+.5)*len/lights;
+            if(i===baseRing.length-4||i===baseRing.length-5){
+              pane(6+k%2,u,2.16,.178,len/lights-.05,4.112);
+              box(u,2.15,.204,len/lights,.061,.064,silver);
+            }
+            box(k*len/lights,1.93,.186,.034,7.178,.051,0x92999c);
+          }
+          for(let j=0;j<5;j++)box(len/2,-.27+j*1.37,.171,len,.022,.043,0x949d9f);
+        });
+      });
+      for(let k=0;k<3;k++)post(155.96+k*.523,soffit-.021,-185.1-k*.211,.134,.066,0xfff5d7);
       for(const i of [4,8,12]){
         const wing=r.slice(i,i+4),f=line(wing[3],wing[0]);
         buildings.grid.add({rings:[wing],base:pad+soffit,top:pad+h},
@@ -104,7 +131,7 @@ export function researchCourt(T,buildings,m){
     // Green roof around the Duncan plant deck and a recessed gravel
     // service margin behind the parapet at Ross.
     const terrace=ross?[[239.99,-150.49],[268.84,-139.73],[267.84,-129.9],[238.96,-133.23]]:
-      [[155.31,-186.94],[215.32,-161.19],[217.05,-137.64],[206.89,-156.14],[159.84,-175.11]];
+      [[155.21,-187.53],[215.32,-161.19],[217.05,-137.64],[206.89,-156.14],[159.84,-175.11],[155.25,-179.04],[158.33,-181.12]];
     slab(terrace,h+.042,.049,ross?0x818387:0x8a8854);
     walls(body,w=>box(w/2,h+.11,-.068,w+.04,.23,.19,0xc4c6c3));
     const metal=[0xc1c7cb,0xe2e3e2,0xd2d5d7,0xf1f0ee,0xb1b8c0,0xdadcd9];
@@ -114,6 +141,38 @@ export function researchCourt(T,buildings,m){
         box(w/2,(h+soffit)/2,.069,w+.066,h-soffit,.164,0xffffff,courses);
         box(w/2,soffit,.06,w+.075,.081,.225,0x545354);
         box(w/2,h,.049,w+.077,.093,.22,0x898888);
+        return;
+      }
+      if(!ross&&(i===16||i===17||i===18)){
+        const blade=i===17,returnWall=i===16,n=returnWall?3:blade?7:count;
+        const pitch=w/n;
+        for(let j=0;j<n;j++){
+          const x=pitch*(j+.5),name=blade&&j===3;
+          const glazed=returnWall||blade&&(j===1||j===2||j===5)||i===18&&(j%5===0||j%5===1);
+          const low=i===18&&x<w-11?-1.47:soffit;
+          const levels=low<0?5:4;
+          for(let k=0;k<levels;k++){
+            const dy=(h-1.49-low)/levels,y=low+(k+.5)*dy;
+            if(glazed){
+              pane(6+(j+k)%2,x,y,.102,pitch-.032,dy-.035);
+              box(x,y+.157,.143,pitch,.041,.054,silver);
+              box(x,y-dy*.5,.14,pitch,.061,.057,trim);
+            }else{
+              box(x,y,.063,pitch-.019,dy-.019,.159,name?0xdededa:metal[(j*3+Math.floor(j/6)+k%2)%6]);
+            }
+          }
+          box(x,h-.739,.063,pitch-.02,1.479,.152,metal[(j+2)%6]);
+          box(j*pitch,(h+low)/2,.143,.035,h-low,.065,0x9fa9ad);
+          if(name){
+            const c=mat.canvas(96,1536);
+            c.fillStyle='#48515b';c.font='bold 41px Arial';c.textAlign='center';
+            for(const [k,ch] of Array.from('WILLIAM HENRY DUNCAN BUILDING').entries())
+              c.fillText(ch,48,55+k*51);
+            m.solid(new T.PlaneGeometry(),x,12.66,.177,.618,12.484,1,0xffffff,
+              new T.MeshLambertMaterial({map:mat.texture(c),alphaTest:.22}),m.full);
+          }
+        }
+        box(w/2,soffit,.108,w+.028,.101,.161,0x929a9c);
         return;
       }
       box(w/2,.05,.043,w+.03,.49,.108,coal);
@@ -166,10 +225,9 @@ export function researchCourt(T,buildings,m){
       }
       for(let j=0;j<count;j++){
         const x=(j+.5)*pitch,key=i*7+j;
-        const atrium=!ross&&(i===18||(i===0&&x>w-8.6)||i===17&&x<4.4);
-        const name=!ross&&i===16&&j===Math.floor(count/2);
-        const corner=!ross&&(i===16||i===15&&x<10.18);
-        const glazed=atrium||corner&&!name&&(i===16?j<2:j<5)||!name&&(ross?[1,0,1,1,0,1,0,0,1][key%9]:
+        const atrium=!ross&&i===0&&x>w-8.6;
+        const corner=!ross&&i===15&&x<10.18;
+        const glazed=atrium||corner&&j<5||(ross?[1,0,1,1,0,1,0,0,1][key%9]:
           [0,1,0,0,1,1,0,1,0,1,1,0,0][key%13]);
         const depth=.105+.027*((key*5)%3);
         for(let level=0;level<4;level++){
@@ -181,7 +239,7 @@ export function researchCourt(T,buildings,m){
             if(atrium)box(x,b,.079,pitch,.044,.107,coal);
           }else{
             box(x,y,depth*.5,pitch-.027,b-a-.021,depth,
-              name?0xf4f3ef:metal[(key*11+level*5+Math.floor(j/4))%6]);
+              metal[(key*11+level*5+Math.floor(j/4))%6]);
           }
         }
         box(x,h-.804,depth*.5,pitch-.027,1.553,depth,metal[(key+3)%6]);
@@ -195,19 +253,6 @@ export function researchCourt(T,buildings,m){
             pane(6,x,(level+.34)/2,.247,pitch-.064,-level-.13);
             box(x-pitch/2,level/2,.258,.049,.41-level,.083,silver);
           }
-        }
-        if(name){
-          // Fin above the recessed base. Return the cladding around both edges.
-          box(x,(h+1.06)/2,.37,pitch-.021,h-1.06,.671,0xf3f2ee);
-          for(const side of [-1,1])box(x+side*(pitch/2-.028),(h+1.06)/2,.43,.051,h-1.06,.618,silver);
-          for(let y=2.56;y<h;y+=1.51)box(x,y,.713,pitch-.051,.018,.012,0xbdbdbb);
-          const c=mat.canvas(128,2048);
-          c.fillStyle='#f4f3ef';c.fillRect(0,0,128,2048);
-          c.fillStyle='#182944';c.font='48px Arial';c.textAlign='center';
-          for(const [n,ch] of Array.from('WILLIAM HENRY DUNCAN BUILDING').entries())
-            c.fillText(ch,64,74+n*68);
-          m.solid(new T.PlaneGeometry(),x,11.26,.732,.93,13.38,1,0xffffff,
-            new T.MeshLambertMaterial({map:mat.texture(c)}),m.full);
         }
       }
     });

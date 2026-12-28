@@ -4,11 +4,11 @@ import {inside} from '../src/geom.js';
 import {kerb,northEnd} from '../src/landmarks/crown-plan.js';
 import {derby} from '../src/landmarks/west-derby-plan.js';
 import {crownWest,crownEast,gate,gateIsland,serviceRoad,junction,fork,refuge,
-  splitter,cycleScooters,rows,badge,badgePitch,badgeSlots,pitch,cars,parking,
+  splitter,cycleScooters,cyclePosts,dockPad,gateMouth,gateArms,gateNotice,returns,rows,badge,badgePitch,badgeSlots,pitch,cars,parking,
   courtLawn,mapAreas} from '../src/landmarks/clinical-plan.js';
 
 test('Crown Street fans out between the existing kerbs with two separate pedestrian islands',()=>{
-  for(const [edge,u,side] of [[crownWest,0,-1],[crownEast,31.5,1]]){
+  for(const [edge,u,side] of [[crownWest,0,-1],[crownEast,34.5,1]]){
     assert.deepEqual(edge[0],derby(u,5.49));
     assert.deepEqual(edge.at(-1),kerb(northEnd,side));
   }
@@ -26,16 +26,24 @@ test('Crown Street fans out between the existing kerbs with two separate pedestr
 
 test('The centre island divides the Elizabeth Street drive and the cycle bay stays on pavement',()=>{
   for(const p of gateIsland)assert.ok(inside([serviceRoad],...p));
-  for(const u of [9.81,13.09]){
-    assert.ok(inside([gateIsland],...gate.xy(u,0)));
+  assert.deepEqual(gateArms.map(a=>a.side),[1,-1]);
+  for(const v of [-.232,.232])assert.ok(inside([gateIsland],...gate.xy(gateNotice,v)));
+  for(const {u,side,reader} of gateArms){
+    for(const [x,z] of [[u,side*.164],[reader,side*.276]])
+      assert.ok(inside([gateIsland],...gate.xy(x,z)),'motor and reader on raised island');
     for(const s of [-1,1]){
       const p=gate.xy(u,s*1.59);
       assert.ok(inside([serviceRoad],...p)&&!inside([gateIsland],...p));
     }
   }
+  assert.deepEqual(returns[0].at(-1),serviceRoad[0]);
+  assert.deepEqual(returns[1].at(-1),serviceRoad.at(-1));
+  for(const [x,z] of [...cyclePosts,...dockPad]){
+    for(const ring of [junction,gateMouth,serviceRoad,courtLawn])assert.ok(!inside([ring],x,z));
+  }
   assert.equal(cycleScooters.length,5);
   for(const [i,[x,z]] of cycleScooters.entries()){
-    for(const ring of [junction,serviceRoad,courtLawn])assert.ok(!inside([ring],x,z));
+    assert.ok(inside([dockPad],x,z));
     for(const [a,b] of cycleScooters.slice(0,i))assert.ok(Math.hypot(x-a,z-b)>.76);
   }
 });

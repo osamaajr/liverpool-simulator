@@ -2,7 +2,7 @@
 // lines follow the flaring southbound lanes, two-way refuge and hospital
 // service entry in World Imagery. Stations are metres north of the origin.
 import {line} from './exterior.js';
-
+import {mountWall} from './vernon-plan.js';
 
 const pi=Math.PI,grey=0x9c9fa3,iron=0x43484c;
 const section=[
@@ -36,7 +36,7 @@ const road=[...west,...school.slice().reverse()];
 const median=[...inner,...outer.slice().reverse()];
 // Road-to-playground differences sampled in the Environment Agency
 // composite DTM. The stone retaining wall tapers as the street climbs.
-export const lowHillNorthWall=[[398,-197,4.11],[400.8,-230,4.11],[402.1,-255,3.38],
+export const lowHillNorthWall=[[...mountWall[0],4.11],[400.8,-230,4.11],[402.1,-255,3.38],
   [401.2,-275,2.96],[399.8,-285,2.9],[399.8,-305,2.4],[400.2,-335,1.76]];
 const eastern=[...school,...lowHillNorthWall.slice().reverse().map(([x,z])=>[x,z]),[397.94,-177.2]];
 const western=[...west,[367.93,-335],[371.3,-321.2],[367.2,-261.6],[351.6,-262.8],
@@ -46,15 +46,16 @@ const drive=[[348.25,-258.84],[366.12,-257.63],[369.46,-258.42],[372.66,-261.04]
 const treesWest=[183.7,191.2,199.4,208.2,216.4,224.6,232.2,239.82,266.1,276.4,286.6,300.2,313.3,324.3];
 const treesEast=[181.6,187.2,193.1,199.4,205.55,211.86,218.11,224.44,230.21,236.01,242.04,248.71,255.19,261.52,
   267.71,273.9];
+const wallLine=[mountWall[1],...lowHillNorthWall];
 const wallX=s=>{
-  for(let i=1;i<lowHillNorthWall.length;i++){
-    const [x,z]=lowHillNorthWall[i-1],[X,Z]=lowHillNorthWall[i];
+  for(let i=1;i<wallLine.length;i++){
+    const [x,z]=wallLine[i-1],[X,Z]=wallLine[i];
     if(s<=-Z)return x+(X-x)*(s+z)/(z-Z);
   }
 };
 export const lowHillNorthTrees=[
   ...treesWest.map((s,i)=>[...at(s,1,s<245?-4.93:-3.63),.56+.08*Math.sin(i*3.5)]),
-  ...treesEast.map((s,i)=>[s<197?397.02:wallX(s)-.925,-s,.776+.091*Math.cos(i*3.21)])
+  ...treesEast.map((s,i)=>[wallX(s)-1.18,-s,.776+.091*Math.cos(i*3.21)])
 ];
 export const lowHillNorthAreas=[[western,'#ece9df'],[eastern,'#ece9df'],[drive,'#c0bab5'],
   [road,'#d1cfc6'],[median,'#a1acb3']];
@@ -63,7 +64,7 @@ export const lowHillNorthPaving=(x,z)=>z<=-177.2&&z>=-335&&x>at(-z,1)[0]-11.2&&x
 export const lowHillNorthStreet=(x,z)=>lowHillNorthPaving(x,z)?'Low Hill':undefined;
 export const lowHillNorthStops=[
   ['Low Hill · hospital approach',...at(208,1,-2),-.17,.054,'Royal Liverpool University Hospital service entrance'],
-  ['Low Hill · sandstone wall',...at(284,4,1.22),3.11,.058,'Kensington Fields school wall']
+  ['Low Hill · sandstone wall',...at(284,2,1.22),-2.77,.058,'Kensington Fields school wall']
 ];
 
 export function lowHillNorth(T,m,{patch,strip,dash,kerb,symbol,mat,turf}){
@@ -134,7 +135,7 @@ export function lowHillNorth(T,m,{patch,strip,dash,kerb,symbol,mat,turf}){
       for(let i=0;i<5;i++)box(side*(.265+i*.091),.064,0,.058,.025,1.32,iron);
     }
   });
-  const rim=[[397.93,-177.8],[398,-197],[400.8,-230],[402.1,-255],[401.2,-275],[400.3,-279]];
+  const rim=[...wallLine.slice(0,5).map(([x,z])=>[x,z]),[wallX(279),-279]];
   const low=rim.map(([x,z])=>[x-1.72,z]);
   patch([...rim,...low.slice().reverse()],.049,turf,0x9eac78);
   kerb(low,0,.068);

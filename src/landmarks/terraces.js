@@ -68,10 +68,11 @@ function finishAtlas(T,rand){
     c.font='bold 30px Arial';c.fillText(name,x+17,y+107,302);
     return rect(x,y,336,128);
   });
-  const streetName=rect(844,370,178,54);
-  fill(844,370,178,54,'#ded8cb');
+  // The previous plate crossed the railing and paving tiles.
+  const streetName=rect(704,917,178,54);
+  fill(704,917,178,54,'#ded8cb');
   c.fillStyle='#25282a';c.textAlign='center';c.font='bold 18px Arial';
-  c.fillText('ABERCROMBY',933,393,161);c.fillText('SQUARE',933,416,149);
+  c.fillText('ABERCROMBY',793,940,161);c.fillText('SQUARE',793,963,149);
   const tex=new T.CanvasTexture(sheet);
   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   return {brick,slate,white,iron,paving,sash,plaques,streetName,material:reflectPanes(new T.MeshLambertMaterial({map:tex,vertexColors:true,alphaTest:.34}), [[0,512,1024,256]], .15)};
@@ -129,26 +130,41 @@ export default function terraces(T,data,buildings){
     }
     plane(x,y,front ? .079 : .017,w,h,0xffffff,atlas.sash[variant+Math.floor(rand()*4)]);
   }
-  function railing(start,end,balcony=false){
+  function railing(start,end,balcony=false,projection=.71){
     const width=end-start;if(width<.15)return;
-    const x=(start+end)/2,y=balcony?5.03:0,z=balcony ? .71 : 2.06;
+    const x=(start+end)/2,y=balcony?5.03:0,z=balcony ? projection : 2.06;
     const c=balcony?stone:black,h=balcony ? .72 : 1.13;
     const count=Math.max(1,Math.round(width/3));
     for(let j=0;j<count;j++){
       for(const a of [0,Math.PI])plane(start+(j+.5)*width/count,y+h/2,z,width/count,h,c,atlas.iron,a);
-      if(!balcony)box(start+j*width/count,h/2,z,.068,h+.05,.068,c);
+      box(start+j*width/count,y+h/2,z,.061,h+.05,.061,c);
+      if(balcony)for(const f of [.125,.375,.625,.875]){
+        const u=start+(j+f)*width/count;
+        for(const s of [-1,1])box(u+s*.066,y+.342,z,.026,.44,.032,c,atlas.white,0,0,s*.32);
+      }
     }
     box(x,y+.79*h,z,width,.055,.071,c);
     box(x,y+.066,z,width,.132,.18,balcony?stone:plinth);
     if(!balcony)collide(x,z,width,.16,h);
+    else{
+      box(end,y+h/2,z,.056,h+.052,.056,c);
+      box(x,y+h,z,width,.041,.069,c);
+    }
   }
-  function portal(x,k,portico,showPlaque){
-    const blue=k%3===0?0x172c3b:k%3===1?0x182520:0x25242b;
+  function portal(x,k,portico,showPlaque,step){
+    const blue=k===3&&[1,5].includes(step)?0x762d29:k%3===0?0x172c3b:k%3===1?0x182520:0x25242b;
     box(x,2.43,-.34,1.74,3.75,.12,0x171819);
     box(x,2.15,-.223,1.39,2.74,.17,blue);
     for(const u of [-.31,.31])for(const [y,h] of [[1.41,.72],[2.49,1.1],[3.21,.21]]){
       box(x+u,y,-.125,.51,h,.035,0x40454a);
       box(x+u,y,-.102,.43,h-.086,.029,blue);
+    }
+    if(k===3&&step!==3&&step!==6){
+      for(const side of [-1,1]){
+        const u=x+side*.31;
+        plane(u,2.718,-.061,.485,1.361,0x98a095,atlas.sash[4]);
+        box(u,2.044,-.04,.512,.066,.049,trim);
+      }
     }
     box(x,1.89,-.062,.37,.092,.066,brass);
     piece(bush,x+.48,2.12,-.045,.115,.115,.155,brass);
@@ -309,6 +325,54 @@ export default function terraces(T,data,buildings){
     for(const y of [3.684,4.118])box(.94,y,.589,.285,.064,.291,black);
   }
 
+  function rearBays(i,H){
+    // Local x runs west from the last vertex on the north-facing walls.
+    // Don't put a sash or door behind either of the attached returns.
+    const bays=Math.max(1,Math.floor(L/2.66));
+    const centres=i===1?[7.96]:i===5?[1.53,4.43,11.64]:
+      Array.from({length:bays},(_,j)=>(j+.5)*L/bays);
+    const exit=[3,5,9,13].includes(i);
+    box(L/2,.235,.019,L,.44,.112,0x685850);
+    box(L/2,H-.192,.068,L,.107,.183,0x69564b);
+    if(i!==1){
+      piece(column,.248,H/2,.147,.116,H,.116,black);
+      box(.248,H-.37,.158,.274,.246,.29,black);
+      for(let y=.58;y<H;y+=2.43)box(.248,y,.145,.163,.071,.19,black);
+    }
+    for(const [j,x] of centres.entries()){
+      for(const [y,h] of [[2.68,2.13],[6.52,2.28],[10.03,1.63]]){
+        if(exit&&j===0&&y<3)continue;
+        const w=1.21;
+        box(x,y,-.013,w+.163,h+.14,.108,0x4b3730);
+        plane(x,y,.055,w,h,0xffffff,atlas.sash[(i+j+Math.floor(y))%6]);
+        box(x,y-h/2-.067,.104,w+.253,.13,.297,0xcabbaa);
+        box(x,y+h/2+.124,.047,w+.16,.195,.14,0xa8886f);
+        box(x,y,.074,w,.053,.075,trim);
+      }
+      if(exit&&j===0){
+        const paint=i===3||i===13?0x284445:0x313942;
+        box(x,1.53,.04,1.43,2.98,.158,0x433630);
+        box(x,1.52,.131,1.167,2.36,.075,paint);
+        for(const s of [-1,1]){
+          box(x+s*.636,1.63,.142,.091,2.692,.158,stone);
+          for(const y of [.984,2.084]){
+            box(x+s*.257,y,.184,.433,.92,.044,0x19262b);
+            box(x+s*.257,y,.206,.361,.855,.035,paint);
+          }
+        }
+        plane(x,2.85,.163,1.16,.287,0xffffff,atlas.sash[4]);
+        box(x,3.08,.122,1.62,.175,.303,stone);
+        box(x+.417,1.44,.252,.148,.048,.097,brass);
+        box(x,.123,.422,1.69,.206,.876,plinth);
+        box(x,.26,.25,1.56,.196,.53,0xbcafa0);
+        collide(x,.411,1.68,.835,.36);
+      }else{
+        plane(x,.756,.019,.82,.395,0xffffff,atlas.iron);
+        box(x,.756,.005,.84,.413,.021,black);
+      }
+    }
+  }
+
   function build(k){
     rec=buildings.records.find(b=>b.id===ids[k]);
     const ring=rec.rings[0],front=k===3?1:ring.length-1;
@@ -323,8 +387,9 @@ export default function terraces(T,data,buildings){
       face(i);masonry(0,L,-.15,H,tint);
       box(L/2,H,.02,L+.05,.19,.24,stone);
       if(L<2.82)continue;
+      if(k===4){rearBays(i,H);continue}
       const bays=Math.max(1,Math.floor(L/2.88));
-      for(let j=0;j<bays;j++)for(const [y,h] of [[2.9,2.18],[6.6,2.38],[10.03,1.61]])sash((j+.5)*L/bays,y,h,1.3,k===4?4:0,false);
+      for(let j=0;j<bays;j++)for(const [y,h] of [[2.9,2.18],[6.6,2.38],[10.03,1.61]])sash((j+.5)*L/bays,y,h,1.3,0,false);
     }
     // The north frontage and its roof continue west across the School of Architecture.
     if(k===4)return;
@@ -360,7 +425,7 @@ export default function terraces(T,data,buildings){
         if(stucco)for(let j=0;j<12;j++)box((a+b)/2,1.1+j*.32,.018,b-a,.018,.018,0xb6ac9f);
       }
       for(let j=0;j<count;j++){
-        const x=start+(j+.5)*pitch,variant=0;
+        const x=start+(j+.5)*pitch,variant=k===3&&step!==4&&step!==7?4:0;
         if(j!==d){
           sash(x,2.9,2.38,1.31,variant,true);
           plane(x,.46,.03,1.26,.75,0x8b8780,atlas.sash[0]);
@@ -374,7 +439,16 @@ export default function terraces(T,data,buildings){
       }
       if(balcony===1){
         box(mid,4.96,.328,span-.29,.19,.83,stone);
-        railing(start+.22,end-.22,true);
+        if(k===3&&porch){
+          // The iron balcony of No. 4 returns over the Doric porch.
+          railing(start+.22,door-1.54,true);railing(door+1.54,end-.22,true);
+          railing(door-1.54,door+1.54,true,1.901);
+          for(const s of [-1,1]){
+            const u=door+1.54*s;
+            plane(u,5.39,1.3,1.19,.72,stone,atlas.iron,s*Math.PI/2);
+            box(u,5.753,1.303,.079,.05,1.19,stone);
+          }
+        }else railing(start+.22,end-.22,true);
       }
       if(porch&&d===Math.floor(count/2)){
         for(const side of [-1,1]){
@@ -387,7 +461,7 @@ export default function terraces(T,data,buildings){
         for(let j=0;j<4;j++)box(start,1.9+j*2.9,.185,.14,.09,.155,plinth);
       }
       if(d>=0){
-        portal(door,k,porch,step===Math.floor(houses.length/2));
+        portal(door,k,porch,step===Math.floor(houses.length/2),step);
         railing(railStart,door-.95);railStart=door+.95;
       }
       start=end;

@@ -1,3 +1,4 @@
+import {inRange} from './flight-view.js';
 // Shared instanced tree meshes. The high and low variants use the same branch
 // tips, trunk and atlas coordinates to avoid a change of silhouette at distance.
 import * as THREE from 'three';
@@ -223,6 +224,9 @@ export function buildTrees(data, heightAt, buildings, ground) {
   // one InstancedMesh per prototype per cell
   const protos = [0,1,2,3].map(k=>[prototypes(k,true),prototypes(k,false)]);
   const material=new THREE.MeshLambertMaterial({map:treeAtlas(),vertexColors:true,alphaTest:.43});
+  // Each instance is rooted at its trunk. Keep its whole crown on the same
+  // side of the campus tint even when branches overhang the boundary.
+  material.defines={...material.defines,CITY_AT_INSTANCE_ORIGIN:1};
   const cells=new Map(),shadows=[],lod=[];
   for (const p of pts) {
     const k = `${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)}`;
@@ -262,10 +266,10 @@ export function buildTrees(data, heightAt, buildings, ground) {
     group.add(mesh);
   });
   if(shadows.length)group.add(shadePatches(shadows));
-  const update=cam=>{
+  const update=(cam,range=0)=>{
     for(const {mesh,variants} of lod){
       const d=mesh.boundingSphere.center.distanceTo(cam)-mesh.boundingSphere.radius;
-      mesh.visible=d<FAR;
+      mesh.visible=range?inRange(cam,mesh.boundingSphere,FAR,range):d<FAR;
       mesh.geometry=variants[d<48?0:1];
     }
   };

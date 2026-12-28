@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {lot,crossing} from '../src/landmarks/myrtle-gate-plan.js';
-import {more} from '../src/map.js';
+import {stops,more} from '../src/map.js';
 import {line} from '../src/landmarks/exterior.js';
+import {campusEdge,edgeDistance} from '../src/campus-edge.js';
 
 // A single walk using the normal movement and collision code. Cross Grove
 // between the rail ends, then take the footway beside the cycle track.
 const promenade=[
-  [-221,539.3],[-203,545],[-161,557.9],[-120,570.3],[-75,584.2],[-40,595.3],
   [-29,599.9],[-20,605.4],[-8,605.6],[19,607.6],[48,609.9],[62,613.6],[110,617],
   [175,621.64],[183,621],[192,620.8],[210,622.45],[218,624.3],[235,625.65],
   [241,625.84],[247,626.56],[255,626.85],[260,625.58],[281.4,627.46],[296,628.72],
@@ -16,8 +16,9 @@ const promenade=[
 ];
 export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
   const world=line([0,0],[1,0]);
-  for(const [label,query=label] of [['Myrtle Street'],['Roxby · Table Tennis'],['Vine Street'],['Chaiiwala · Myrtle Parade','Chawla'],['Sweet Time Bakery','Sweet Time'],['Chemist Cares','pharmacy']]){
-    const [,x,z]=more.find(([name])=>name===label);
+  for(const [label,query=label] of [['Mr Zhang’s Kitchen','Mr Zhang'],['Philharmonic Court'],['Myrtle Street · Catharine Street'],['Myrtle Street'],
+      ['Roxby · Table Tennis'],['Vine Street'],['Chaiiwala · Myrtle Parade','Chawla'],['Sweet Time Bakery','Sweet Time'],['Chemist Cares','pharmacy']]){
+    const [,x,z]=[...stops,...more].find(([name])=>name===label);
     await openAtlas();
     await page.fill('#search',query);
     await page.keyboard.press('Enter');
@@ -37,7 +38,7 @@ export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
   });
   assert.deepEqual(view.slice(0,2),[true,false]);
   assert.ok(Math.abs(view[2]-view[3])<1e-6, 'First-person camera must match the avatar eye height');
-  await checkWalk('Hope Street to Crown Street',world,promenade);
+  await checkWalk('Catharine Street to Crown Street',world,promenade);
   await checkWalk('Vine Court pharmacy',world,[[281.4,627.46],[283.3,625.1]]);
   await checkWalk('Vine Court forecourt',world,[[248,627.36],[248,620.6]]);
   await checkWalk('Grove Street signals',world,[[303.6,628],[303.6,642.1]]);
@@ -61,7 +62,29 @@ export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
   await checkWalk('Myrtle Street cafe',world,[[185.8,638.03],[198.76,638.87],[205.38,640.94],[241,643.48]]);
   await checkWalk('Vine Street to 92 Degrees along the footway',world,[[243,636.16],[204,633.92],[189.61,632.92]]);
   await checkWalk('Myrtle Street post box',world,[[19.7,619.53],[51,621.88]]);
-  await checkWalk('Arts Centre zebra',world,[[-37.42,595.95],[-41.61,609.31]]);
+  await checkWalk('Myrtle Street via Catharine Street to Philharmonic Court',world,[
+    [41,613.95],[17,613.02],[-7.9,610.88],[-16,611.9],[-25.7,614.2],
+    [-28.4,625.7],[-41.6,657.4],[-137.2,625.8]]);
+  // Try walking west towards the college crossing and south into the
+  // alley beside the shops. Both approaches should meet the visible edge.
+  const result=await page.evaluate(()=>{
+    const {player:p,step}=window.toolkit;
+    const attempts=[[-24,604,Math.PI/2],[16.45,614,Math.PI]].map(([x,z,yaw])=>{
+      p.go(x,z);p.look(yaw,0);step(1);
+      const visible=p.rig.parent.getObjectByName('Campus boundary').visible;
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+      for(let i=0;i<255;i++)p.update(1/60);
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+      return {visible,blocked:p.state.atEdge,position:[p.pos.x,p.pos.z]};
+    });
+    p.fly(true);p.pos.set(-40,28,551);p.fly(false);
+    const blockedDrop=p.state.flying;
+    p.go(16.45,614);
+    return {attempts,blockedDrop};
+  });
+  assert.ok(result.blockedDrop);
+  for(const {blocked,visible,position} of result.attempts)
+    assert.ok(blocked&&visible&&edgeDistance(campusEdge,...position)<.1,JSON.stringify(result));
   await page.keyboard.press('c');
   assert.equal(await page.evaluate(()=>toolkit.player.state.firstPerson),false);
 }

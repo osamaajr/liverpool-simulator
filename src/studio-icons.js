@@ -1,5 +1,11 @@
 // Stroke icons share a 24 unit grid. Names match the corresponding controls.
 const paths={
+  play:'M6 4 20 12 6 20Z',
+  map:'M3 5 9 3 15 5 21 3V19L15 21 9 19 3 21Z M9 3V19 M15 5V21',
+  person:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v2Z',
+  sliders:'M2 7h4m5 0h11M2 17h11m5 0h4M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm7 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+  keyboard:'M2 5h20v14H2ZM6 9h.25M10 9h.25M14 9h.25M18 9h.25M6 12h.25M10 12h.25M14 12h.25M18 12h.25M8 15h8',
+  exit:'M11 3H4v18h7M9 12h12m-5-5 5 5-5 5',
   back:'M20 12H4m7-7-7 7 7 7',
   previous:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',
   undo:'M4 5v6h6M4 11c5-8 16-6 16 3 0 3-2 5-4 6',

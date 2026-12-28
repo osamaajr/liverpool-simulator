@@ -1,3 +1,4 @@
+import {siteVehicle} from './site-vehicles.js';
 import {rng} from '../geom.js';
 import {exterior,line} from './exterior.js';
 import {surfaces} from './surfaces.js';
@@ -30,6 +31,7 @@ function compactedStone(T,materials){
   g.putImageData(pixels,0,0);
   const gravel=new T.MeshLambertMaterial({map:materials.texture(g),vertexColors:true});
   gravel.userData.uv=true;
+  gravel.map.userData.paving=true;
   gravel.userData.metres=17.7;
   return gravel;
 }
@@ -57,6 +59,11 @@ export function doverAnnex(T,buildings){
     for(let j=0;j<count;j++){
       const u=(j+.5)*w,y=place(...f.xy(u,0),f.angle);
       const moving=gate&&j>=2;
+      if(moving){
+        // Fold the two hinged leaves back into the loading apron.
+        const side=j<4?1:-1;
+        place(...f.xy(j<4?2*w:f.len,-(j<4?j-1.5:5.5-j)*w),f.angle+side*Math.PI/2);
+      }
       const shade=moving?0x394653:[0x233550,0x21334c,0x263851][j%3];
       box(0,1.21,0,w+.023,2.37,.102,shade);
       for(const h of [.142,2.389])box(0,h,0,w+.043,.121,.168,moving?metal:dark);
@@ -88,7 +95,7 @@ export function doverAnnex(T,buildings){
     }
   }
   // The retained walls enclose the other sides of the plot.
-  for(const i of [0,1,2,3,12,13])run(i,i===0);
+  for(const i of [0,1,2,3,13,14,15,16])run(i,i===0);
   // Small stacks in the north-east corner and a compact pile of broken
   // masonry just inside the western rail. Keep the rest open as surveyed.
   for(const [x,z,n] of [[-161.88,-95.13,2],[-160.11,-95.15,3],[-158.37,-95.11,2],[-159.2,-93.73,1],
@@ -106,6 +113,11 @@ export function doverAnnex(T,buildings){
     const h=s*.81+(1-r)*.516;
     place(-170.88+Math.cos(a)*r*1.64,-84.51+Math.sin(a)*r*3.34,a);
     m.solid(stone,0,.043+h*.32,0,s*1.59,h,s,[0x958479,0xb59b85,0xb5aca2,0x875d49][i%4]);
+  }
+  for(const [name,x,z,a] of [['roller',-172.38,-90.15,1.77],['loader',-155.1,-56.2,1.81],
+    ['dumper',-160.4,-34.8,.29]]){
+    place(x,z,a);m.matrix.elements[13]+=.054;
+    siteVehicle(T,m,name);
   }
   m.finish('Dover Street · cleared teaching annex and works hoarding',189);
   return m.root;

@@ -129,13 +129,24 @@ export default function west(T,data,buildings){
     const record=buildings.records.find(b=>b.id===ids[id]),ring=record.rings[0];
     if(id===3){root.add(doverResidence(T,buildings,record));continue}
     const H=Hs[id],tone=[0x93574a,0xc76d50,0xc97855,0xc37552,0xb35941][id];
-    pad=record.pad;record.top=pad+H;
+    pad=record.pad;
+    record.top=pad+(id===1?11.46:H);
     P=[];A=[];C=[];I=[];
-    const points=ring.map(([x,z])=>new T.Vector2(x,z));
-    for(const [i,j,k] of T.ShapeUtils.triangulateShape(points,[]))face([i,k,j].map(n=>[ring[n][0],H,ring[n][1]]),coal);
+    // Hartley's lower laboratory has its own shell and roof below the eaves.
+    const roof=id===1?[ring[0],ring[1],ring[5],...ring.slice(6)]:ring;
+    if(id===1){
+      const xs=roof.map(p=>p[0]),zs=roof.map(p=>p[1]);
+      buildings.grid.add({base:record.top,top:pad+H,rings:[roof]},Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
+    }
+    const points=roof.map(([x,z])=>new T.Vector2(x,z));
+    for(const [i,j,k] of T.ShapeUtils.triangulateShape(points,[]))face([i,k,j].map(n=>[roof[n][0],H,roof[n][1]]),coal);
     for(let i=0;i<ring.length;i++){
-      align(ring[(i+1)%ring.length],ring[i]);
-      if(id===2&&i===5)continue; // Brownlow Street, including the tower and steps
+      if(id===1&&i>=1&&i<=4){
+        if(i!==1)continue;
+        align(ring[5],ring[1]);
+      }else align(ring[(i+1)%ring.length],ring[i]);
+      // Brownlow Street and the exposed south return have individual elevations.
+      if(id===2&&(i===5||i===0||i===1))continue;
       const n=Math.ceil(L/4.48),m=Math.ceil(H/4.4);
       for(let j=0;j<n;j++)for(let k=0;k<m;k++){
         const a=(L/n)*(j+.5),y=(H/m)*(k+.5);
@@ -175,7 +186,7 @@ export default function west(T,data,buildings){
         }
       }else if(id===1){
         for(const y of [1.03,4.34,12.78,15.92])trim(y,.22,.28,plum);
-        if(i===8||L<5)continue;
+        if(i===8||i<6||L<5)continue;
         const N=Math.round(L/4),d=L/N;
         for(let j=0;j<N;j++){
           const x=(j+.5)*d,bay=i===6&&j===N-2;
@@ -199,7 +210,7 @@ export default function west(T,data,buildings){
       }else if(id===2){
         trim(1.16,.33,.21,stone);trim(5.43,.36,.29,stone);trim(14.69,.37,.24,stone);
         trim(17.59,.44,.41,plum);
-        if(i===4||i===0)continue;
+        if(i!==3)continue;
         const N=Math.round(L/4),d=L/N;
         for(let j=0;j<N;j++){
           const x=d*(j+.5);

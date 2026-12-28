@@ -1,28 +1,34 @@
+import {inSouthGrove} from './landmarks/donnan-plan.js';
+import {inCourt} from './landmarks/grove-court-plan.js';
+import {eastLot} from './landmarks/mulberry-plan.js';
 import {inNewton} from './landmarks/newton-plan.js';
-import {linkReserve} from './landmarks/dental-plan.js';
+import {ambulance,linkReserve} from './landmarks/dental-plan.js';
 import {inHartCourt} from './landmarks/hart-plan.js';
 import {inLondonStreet} from './landmarks/london-plan.js';
+import {inPembrokeYards} from './landmarks/pembroke-plan.js';
 import {inNewtonJunction} from './landmarks/brownlow-plan.js';
 import {inBeach} from './landmarks/beach-plan.js';
 import {nearLennon} from './landmarks/lennon-plan.js';
 import {inGrove} from './landmarks/grove-plan.js';
 import {onApproach} from './landmarks/west-derby-plan.js';
 import {inCrown} from './landmarks/life-plan.js';
-import {inVillage} from './landmarks/paddington-plan.js';
+import {inVillage,onNmrLawn} from './landmarks/paddington-plan.js';
 import {mountFloor} from './landmarks/paddington-mount.js';
 import {seating} from './interactions.js';
 import {inGarden} from './landmarks/xjtlu.js';
 import {inSchoolCourt} from './landmarks/architecture.js';
+import {inMathsClose} from './landmarks/maths-parking-plan.js';
 import {inSport} from './landmarks/sports-ground.js';
 import {inWalk} from './landmarks/chatham-plan.js';
 import {recessTheatreWalk} from './landmarks/sherrington-plan.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inside,toPts,closest,rng} from './geom.js';
+import {pavingTexture} from './paving-stone.js';
 
 // Road and path detail is drawn in metres before lighting. A small repeated
 // grain texture avoids a huge bitmap for the 1.5 km length of the map.
-export function campusFloor(texture,field,cuts=[]) {
+export function campusFloor(texture,field,cuts=[],paving) {
   const r=rng(1950),noise=new Uint8Array(256*256);
   for(let i=0;i<noise.length;i++)noise[i]=Math.floor(256*r());
   const grain=new T.DataTexture(noise,256,256,T.RedFormat);
@@ -30,25 +36,25 @@ export function campusFloor(texture,field,cuts=[]) {
   grain.minFilter=T.LinearMipmapLinearFilter;grain.magFilter=T.LinearFilter;
   grain.generateMipmaps=true;grain.needsUpdate=true;
   const mat=new T.MeshLambertMaterial({map:texture});
+  // A geometry-only floor (e.g. for ray tests) needs no canvas or WebGL.
+  let flags;
   mat.onBeforeCompile=shader=>{
+    flags??=pavingTexture('footway');
     shader.uniforms.grain={value:grain};
-    shader.fragmentShader='uniform sampler2D grain;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.uniforms.footprint={value:paving};
+    shader.uniforms.courses={value:flags};
+    shader.uniforms.courseScale={value:flags.repeat};
+    shader.fragmentShader='uniform sampler2D grain, footprint, courses; uniform vec2 courseScale;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
-      vec2 p=vMapUv*vec2(${field.W.toFixed(1)},${field.D.toFixed(1)});
+      vec2 p=vMapUv*vec2(${field.W},${field.D})+vec2(${field.x0},${-field.z0-field.D});
       float n=texture2D(grain,p*.18).r-.5;
       bool grass=diffuseColor.g>diffuseColor.r*1.08;
       float value=diffuseColor.r;
       float amt=grass?.50:(value<.18?.35:.155);
       diffuseColor.rgb*=1.+n*amt+(texture2D(grain,p*.006).r-.5)*.102;
-      // Take derivatives before the half-slab shift and material branch.
-      // Otherwise the joint vanishes on alternating edges at oblique angles.
-      vec2 uv=p/vec2(.9,.45);
-      vec2 dx=max(fwidth(uv),vec2(.0001));
-      if(!grass && value>.28){
-        uv.x+=.5*mod(floor(uv.y),2.);
-        vec2 cuts=smoothstep(vec2(0.),dx+.013,abs(fract(uv+.5)-.5));
-        diffuseColor.rgb*=1.-.36*(1.-cuts.x*cuts.y)*(1.-smoothstep(.03,.29,max(dx.x,dx.y)));
-      }
+      float cover=texture2D(footprint,vec2(vMapUv.x,1.-vMapUv.y)).r;
+      vec3 relief=texture2D(courses,p*courseScale).rgb/vec3(.68,.66,.62);
+      diffuseColor.rgb*=mix(vec3(1.),relief,smoothstep(.35,.78,cover));
     `);
   };
   const {x0,z0,W,D}=field;
@@ -197,6 +203,9 @@ export function details(data,buildings,custom,lowerCourts=[]){
   const outsideCore=(x,z)=>!(x>-156&&x<120&&z>-56&&z<88);
   // Low street furniture. Keep a clear corridor around entrances, paths and junctions.
   const planted=[],roads=[];
+  // The ambulance lane already has its own street furniture. Keep the
+  // procedural bench (offset up to 3.4 m from its lamp) off the tarmac.
+  const courtReserve=[[-7.7,-38.6],[7.7,-38.6],[7.7,3.5],[-7.7,3.5]].map(p=>ambulance.xy(...p));
   for(const p of data.paths){
     const pts=toPts(p.p);
     for(let j=1;j<pts.length;j++){
@@ -234,7 +243,10 @@ export function details(data,buildings,custom,lowerCourts=[]){
         // Preserve the random sequence for subsequent streets when the
         // hospital's own lamps replace the automatically placed furniture.
         const withBench=!main&&r()<.55;
-        if(inside([linkReserve],Xp,Zp)){
+        // The south kerb of Oxford Street breaks for Mulberry Street.
+        // Its own row of lights begins beyond the junction.
+        const mulberryMouth=p.name==='Oxford Street'&&Xp>10&&Xp<17&&Zp>347;
+        if(mulberryMouth||inside([eastLot],Xp,Zp)||inPembrokeYards(Xp,Zp)||inside([courtReserve],Xp,Zp)||inMathsClose(Xp,Zp)||onNmrLawn(Xp,Zp)||inCourt(Xp,Zp)||inSouthGrove(Xp,Zp)||inside([linkReserve],Xp,Zp)){
           if(!occupied(Xp+dx*5-dz*1.6*side,Zp+dz*5+dx*1.6*side,3))r();
           continue;
         }
@@ -283,7 +295,7 @@ export function details(data,buildings,custom,lowerCourts=[]){
 
 // A small patch follows the camera in whole tiles. Sample the land-cover
 // map in the vertex shader so no blades grow through paths and crossings.
-export function grassPatch(texture,field){
+export function grassPatch(texture,field,paving){
   const r=rng(394),pos=[],roots=[],colors=[],size=32;
   for(let j=0;j<9200;j++){
     const x=r()*size,z=r()*size,h=.031+r()*.056;
@@ -304,9 +316,9 @@ export function grassPatch(texture,field){
   hills.needsUpdate=true;
   const mat=new T.ShaderMaterial({
     side:T.DoubleSide,vertexColors:true,
-    uniforms:{hills:{value:hills},ground:{value:texture},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
+    uniforms:{hills:{value:hills},ground:{value:texture},paving:{value:paving},rect:{value:new T.Vector4(field.x0,field.z0,field.W,field.D)}},
     vertexShader:`
-      uniform sampler2D ground, hills;
+      uniform sampler2D ground, hills, paving;
       float terrain(vec2 p){
         vec2 q=(p-vec2(${x0}.0,${z0}.0))/${step}.0;
         if(any(lessThan(q,vec2(0.)))||any(greaterThanEqual(q,vec2(${nx-1}.0,${nz-1}.0))))return 0.;
@@ -327,7 +339,8 @@ export function grassPatch(texture,field){
         vec2 p=root+patchSize*floor((cameraPosition.xz-root)/patchSize+0.5);
         vec2 uv=(p-rect.xy)/rect.zw;
         vec3 s=texture2D(ground,vec2(uv.x,1.-uv.y)).rgb;
-        float lawn=step(s.r*1.12,s.g)*step(s.b*1.6,s.g);
+        vec2 paved=texture2D(paving,uv).rg;
+        float lawn=step(s.r*1.12,s.g)*step(s.b*1.6,s.g)*(1.-smoothstep(.09,.42,max(paved.r,paved.g)));
         float growth=lawn*(1.-smoothstep(6.,15.,distance(p,cameraPosition.xz)));
         p+=(position.xz-root)*growth;
         float y=terrain(p)+position.y*growth;

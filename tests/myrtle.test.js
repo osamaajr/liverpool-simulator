@@ -5,13 +5,15 @@ import {inside,toPts} from '../src/geom.js';
 import {openPassages,streetName} from '../src/streets.js';
 import {more} from '../src/map.js';
 import {ids as closeIds,trees} from '../src/landmarks/bedford-close.js';
-import {eastIds,vineBoundary,vineWood,myrtleTrees,section,roads,bayRows,myrtleCars,paradeBays,bayPoint,paradeTrees,paradeZ,islands,kerbRow,coffeeLane,coffeeTrees,coffeeBays,coffeeEdge,coffeeRow} from '../src/landmarks/myrtle-plan.js';
+import {eastIds,vineBoundary,vineWood,myrtleTrees,section,west as approach,main,walk,bayRows,myrtleCars,paradeBays,bayPoint,paradeTrees,paradeZ,islands,kerbRow,coffeeLane,coffeeTrees,coffeeBays,coffeeEdge,coffeeRow} from '../src/landmarks/myrtle-plan.js';
 import {ids as parade} from '../src/landmarks/myrtle-parade.js';
 import {ids as west} from '../src/landmarks/myrtle-west.js';
 
 const data=openPassages(JSON.parse(readFileSync('data/liverpool.json','utf8')));
-test('Myrtle Street and the Crown Street path stay within the walkable boundary',()=>{
-  for(const r of roads)for(let x=Math.max(-223.6,r[0][0]);x<r.at(-1)[0];x+=.5){
+test('Myrtle Street is open from Catharine Street to Crown Street with the western approach in grey',()=>{
+  for(let x=approach[0][0];x<=-40;x+=.5)
+    assert.ok(!inside([data.edge],x,section(x,approach)[1]),String(x));
+  for(const r of [main,walk])for(let x=r[0][0];x<r.at(-1)[0];x+=.5){
     const [,z,n,s]=section(x,r);
     for(const d of [-n-.83,0,s+.83])assert.ok(inside([data.edge],x,z+d),x+' / '+(z+d));
   }
@@ -35,7 +37,7 @@ test('Myrtle frontages retain one collision footprint each and clear tree trunks
 });
 
 test('The Myrtle shop entrances and Rathbone approach have clear map arrivals',()=>{
-  const names=['Chaiiwala · Myrtle Parade','Sweet Time Bakery','Myrtle Street · west walk',
+  const names=['Mr Zhang’s Kitchen','Chaiiwala · Myrtle Parade','Sweet Time Bakery','Myrtle Street · west walk',
     'Eleanor Rathbone · Myrtle Street','Bedford Close','Vine Street'];
   for(const name of names){
     const [,x,z]=more.find(([label])=>label===name);

@@ -175,6 +175,19 @@ export function scienceBuildings(T,m,mat,art){
   }
   box(-30,2.51,23.01,24.87,5.1,10.95,brick,masonry);
   box(-30,2.5,46,25.95,5.21,10.74,ink);
+  // The two recessed service roofs between the white lab ranges are
+  // below the adjoining eaves. Cover the exposed masonry right to the
+  // parapet, keeping the open western ends of both courts.
+  for(const [z,w] of [[23.01,24.87],[46,25.95]]){
+    box(-30,5.116,z,w,.122,10.32,0x747779);
+    for(const s of [-1,1])box(-30+s*(w/2-.071),5.262,z,.142,.241,10.32,silver);
+    box(-30,5.309,z-2.42,w-2.25,.267,.62,0x9fa2a2);
+    for(const x of [-37.5,-32.5,-27.5,-22.5]){
+      box(x,5.385,z+.5,1.88,.443,1.92,ink);
+      box(x,5.659,z+.5,2,.157,2.04,silver);
+      box(x,5.334,z-.99,.638,.301,1.15,0x9fa2a2);
+    }
+  }
   local(-11.99,23.05,pi/2,()=>{
     box(0,2,-2.83,3.62,4,5.71,ink);
     entry(3.29,.05,.06);

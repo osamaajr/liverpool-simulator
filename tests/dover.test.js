@@ -5,6 +5,23 @@ import {annexe,museum,museumSign,museumLawn,labLawn,along,carriageway,outer,inne
   tangent,pocket,island,garden,trees,bay,bays,cars,directory,treeCourt,gravelCourt,runner,passageWalk,westLawn,museumApron,drifts,crossWalk} from '../src/landmarks/dover-plan.js';
 import {ashtonRoad,westKerb} from '../src/landmarks/ashton-plan.js';
 import {courtPlanting} from '../src/landmarks/engineering-plan.js';
+import {serviceGrass,storeOutline,workBay} from '../src/landmarks/dover-plan.js';
+
+test('Johnston service areas remain behind the wall and outside the laboratory entrances',()=>{
+  const plots=[serviceGrass,storeOutline,workBay];
+  for(const ring of plots)for(const [x,z] of ring){
+    assert.ok(z> -72.85+x*.081,'plot crosses service wall');
+    assert.ok(!inside([annexe,museum],x,z),'overlap with museum');
+    assert.ok(!inside(plots.filter(other=>other!==ring),x,z),'overlapping service plots');
+  }
+  for(const point of [[5.52,-67.84],[4.36,-64.1],[12.99,-59.68],[-4.47,-66.51],[-8.47,-65.66]]){
+    assert.ok(!inside(plots,...point),'blocked at '+point);
+  }
+  for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4;
+    assert.ok(!inside([storeOutline],5.52+.95*Math.sin(angle),-67.84+.95*Math.cos(angle)));
+  }
+});
 
 test('The Whelan garden keeps the sculpture and tree trunks off the through walk',()=>{
   for(const tree of courtPlanting){

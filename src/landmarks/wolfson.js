@@ -23,7 +23,22 @@ export function wolfson(m,{art},record,heightAt){
   record.rings=[outline];record.top=base+h;
   matrix.identity().setPosition(0,base,0);
   slab(outline,h-.15,h+1.1,0x3c4145);
-  slab(outline,h,.17,0x858883);
+  slab(outline,h,.17,0xb7bab7);
+  // Seams on the long roof stop at the glazed run above reception.
+  place(front);
+  for(let i=1;i<41;i++){
+    const x=i*1.213;
+    if(x<17.23||x>20.3)box(x,h+.021,-7.04,.042,.054,13.95,0x939b9c);
+  }
+  box(front.len/2,h+.026,-.086,front.len,.113,.214,light);
+  const wing=line(r[4],r[5]);
+  place(wing);
+  box(wing.len/2,h+.103,2.167,wing.len-2,.242,2.41,metal);
+  for(let j=0;j<13;j++){
+    const step=(wing.len-2.14)/13;
+    box(1.07+(j+.5)*step,h+.234,2.167,step-.079,.066,2.184,0x66828b);
+  }
+  box(wing.len/2,h+.272,2.167,wing.len-2,.068,.086,light);
   function panel(a,b,low,high,c,z=.213){
     const w=b-a;
     box((a+b)/2,(low+high)/2,z-.122,w-.012,high-low,.244,c);
@@ -227,6 +242,27 @@ export function tailors(m,{brick,art},heightAt){
   box(0,1.085,0,1.842,2.39,.14,0x215556);block(0,0,1.84,.14,2.31);
   for(let i=0;i<12;i++)box(i*.147-.846,1.094,.086,.025,2.224,.032,0x326965);
   finish('Pembroke Place · John E. Monk and neighbouring shop');
+
+  // Step the coping with the fall towards Anson Street. Leave the service
+  // aisle and the opening beside the fenced yard clear.
+  for(const [a,b,d] of [[-210.94,-159.31,-41.37],[-159.31,-89.46,-26.99]]){
+    const n=Math.ceil((b-a)/2.45),step=(b-a)/n;
+    for(let i=0;i<n;i++){
+      place(a+(i+.5)*step,d);
+      box(0,.377,0,step+.012,1.039,.234,0x894c3e,brick);
+      box(0,.927,0,step+.014,.099,.289,0x989087);
+      if(!(i%2))box(-step/2,.467,0,.376,1.132,.374,0x824733,brick);
+      block(0,0,step,.305,.984);
+    }
+  }
+  for(const [u,d] of [[-209.74,-27.02],[-209.74,-28.56],[-143.58,-21.12],[-142.09,-21.12]]){
+    place(u,d);
+    box(0,.646,0,1.244,1.02,.987,0x364749);
+    box(0,1.178,0,1.34,.126,1.064,green);
+    for(const x of [-.456,.456])for(const z of [-.363,.363])post(x,.123,z,.082,.18,black);
+    block(0,0,1.31,1.04,1.247);
+  }
+  finish('Pembroke Place · Wolfson yard and rear service wall',153);
 
   for(let j=0;j<8;j++){
     const step=16.53/8;

@@ -26,9 +26,8 @@ export function sphinxGarden(T,buildings,materials){
 
   // The public path runs along the east hedge. Leave the gate and the
   // aisle between the steps and the pavement tables completely open.
-  const turf=surface(true),paving=surface(false);
-  paving.map.repeat.setScalar(.31);
-  for(const mat of [turf,paving]){mat.vertexColors=true;mat.userData.uv=true}
+  const turf=surface(true),paving=surface(false,'clay'),patio=surface(false,'concrete');
+  for(const mat of [turf,paving,patio]){mat.vertexColors=true;mat.userData.uv=true}
   function patch(ring,material,y,colour){
     const path=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z)));
     solid(new T.ShapeGeometry(path).rotateX(-pi/2),0,y,0,1,1,1,colour,material);
@@ -40,11 +39,11 @@ export function sphinxGarden(T,buildings,materials){
   patch(gardenPath,paving,terrace.landing,0xe1d4bd);
   const {merge,south,gate}=terrace;
   for(const [a,b] of [[49.98,merge],[merge,south],[south,71.25]]){
-    const x=(a+b)/2,n=Math.round((b-a)/1.05),w=(b-a)/n;
+    const x=(a+b)/2;
     gardenBay(m,x,()=>{
       box(x,.024,13.075,b-a,.052,8.65,0x887d70);
-      for(let i=0;i<n;i++)for(let j=0;j<9;j++)
-        box(a+(i+.5)*w,.051,8.75+(j+.5)*8.65/9,w-.011,.011,.95,[0xc9bdac,0xcec1b0,0xc5baa9][Math.floor(random()*3)]);
+      // A shared joint grid across the lower bay, grade and upper bay.
+      patch([[a,8.75],[b,8.75],[b,17.4],[a,17.4]],patio,.0565,0xfff8ea);
     });
   }
   // The kerb retains the grass just inside the line of privet.

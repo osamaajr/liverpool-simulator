@@ -245,8 +245,9 @@ export function buildCourt(T,m,mat,data,parts){
   const w=front.len;
   m.profile([[0,11.05],[w,11.05],[w,11.36],[0,11.36]],-10.7,10.7,0x935644);
   for(const x of [0,w])local(x,0,x===0?-pi/2:pi/2,()=>{
+    // Both end panels run back from the street, towards local -Z.
     const a=x===0?-1:1;
-    m.profile([[0,11.16],[-2.092*a,14.072],[-8.38*a,14.072],[-10.68*a,11.16]],-.12,.21,0x804a37);
+    m.profile([[0,11.16],[2.092*a,14.072],[8.38*a,14.072],[10.68*a,11.16]],-.12,.21,0x804a37);
   });
   box(w/2,14.036,-5.23,w,.227,6.42,0x7c7973);
   for(const s of [-1,1]){

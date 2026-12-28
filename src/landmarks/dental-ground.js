@@ -1,13 +1,13 @@
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {siteVehicle} from './site-vehicles.js';
+import {excavator} from './laboratory-yard.js';
 import {dental,ambulance,courtCars,serviceCars,eastFence,boundary} from './dental-plan.js';
 import {line} from './exterior.js';
-import {vehicle} from '../parking.js';
 import {bicycle} from './bicycle.js';
 import {rng} from '../geom.js';
 
 const steel=0xaeb3b3,grey=0x676e72,white=0xe6e3d8,blue=0x16468b,red=0xb02f35,iron=0x282f34,pi=Math.PI;
 export function hospitalGround(T,m,mat,heightAt){
-  const {matrix,post,box,rod,glass,obstacle,local,finish,label,root,solid}=m;
+  const {matrix,post,box,rod,glass,obstacle,local,finish,label,solid}=m;
   const random=rng(322),cycle=bicycle(T,m);
   function place(f,u,v,a=0,y=.067){
     const [x,z]=f.xy(u,v);
@@ -23,7 +23,7 @@ export function hospitalGround(T,m,mat,heightAt){
     matrix.elements[1]=(heightAt(...f.xy(f.len,0))-heightAt(...f.xy(0,0)))/f.len;
     fn(f.len);
   }
-  const cars=[],colours=[0x304c76,0xdddedd,0x282934,0x778898,0x992932,0xbfc4c7,0xf4f3eb,0x1d3442,0x436289];
+  const colours=[0x304c76,0xdddedd,0x282934,0x778898,0x992932,0xbfc4c7,0xf4f3eb,0x1d3442,0x436289];
   for(const [f,row] of [[ambulance,courtCars],[dental,serviceCars],[dental,[[77.5,-1.942,1.529,0],[80.46,-1.864,1.527,2],
     [-28.82,-36.88,pi/2,3],[-23.36,-36.88,-pi/2,2],[-12.45,-36.88,pi/2,1],[9.37,-36.88,-pi/2,4]]]]){
     for(const [u,v,a,i] of row){
@@ -31,12 +31,9 @@ export function hospitalGround(T,m,mat,heightAt){
       const M=matrix.elements;
       const slope=(x,z)=>heightAt(M[12]+x/2,M[14]+z/2)-heightAt(M[12]-x/2,M[14]-z/2);
       M[1]=slope(M[0],M[2]);M[9]=slope(M[8],M[10]);
-      cars.push(vehicle(T,mat.paint,colours[i],i%3).applyMatrix4(matrix));
-      block(0,0,i%3?4.42:3.91,1.86,1.55);
+      m.parkCar(colours[i],i%3);
     }
   }
-  const vehicles=new T.Mesh(mergeGeometries(cars),mat.paint);
-  vehicles.name='Dentistry · ambulance court and rear parking';vehicles.userData.limit=169;root.add(vehicles);
 
   // Compact grey portable kiosk, inset lights and stainless surrounds.
   place(ambulance,5.45,-4.69);
@@ -75,7 +72,7 @@ export function hospitalGround(T,m,mat,heightAt){
   }
   // Separate Sheffield stands, clear of the accessible pedestrian route.
   for(let i=0;i<5;i++){
-    place(ambulance,5.141+i*1.057,-8.141,pi/2);
+    place(ambulance,5.141+i*1.057,-10.17,pi/2);
     for(const s of [-1,1]){
       post(s*.444,.436,0,.036,.81,steel);
       rod(s*.444,.842,0,s*.345,.943,0,.037,steel);
@@ -163,7 +160,9 @@ export function hospitalGround(T,m,mat,heightAt){
       block(0,0,w,.189,3.44);
     });
   }
-  panels([[-8.26,-135],...boundary,[160,-48.06]]);
+  // Leave a haul gate onto the link road, east of the zebra crossing.
+  panels([[-8.26,-135],...boundary.slice(0,2),[46,-68.73]]);
+  panels([[53,-68.55],...boundary.slice(2),[160,-48.06]]);
   panels(eastFence.slice().reverse().concat([[70.04,-43.14],[71.9,-50.82]]));
   finish('Royal Liverpool · lane, beds and construction boundary',258);
   // Irregular strips of compacted substrate and stockpiled aggregate.
@@ -203,5 +202,9 @@ export function hospitalGround(T,m,mat,heightAt){
     }
     block(0,0,6.639,2.89,5.29);
   }
+  // Inside the blue panels, clear of the stacked offices and spoil.
+  place(dental,39.5,-74.1,-.024,.012);siteVehicle(T,m,'dumper');
+  place(dental,12.6,-80.4,-.16,.012);siteVehicle(T,m,'loader');
+  place(dental,79.7,-42.5,.08,.012);excavator(T,m);
   finish('Royal Liverpool · works beyond the link road',301);
 }

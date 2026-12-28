@@ -12,7 +12,7 @@ export async function checkSouthWalk(page,checkWalk,checkLocation,openAtlas){
   await checkBedfordWalk(checkWalk);
   for(const [name,route] of [
     ['Mulberry Street school pavement',[[.33,53.72],[.33,90.4]]],
-    ['Raised Arts Centre link',[[-8.63,60],[-8.63,86],[-10.614,86],[-10.614,90.47],[-11.639,93.99],[-8.63,94],[-8.63,103]]],
+    ['Mulberry Street beside the Arts Centre',[[-8.12,54],[-8.12,86],[-8.12,94],[-5.1,103],[-4.35,143]]],
     ['Cambridge Street and Back Bedford gate',[[1.94,0],[23.66,0],[23.66,39.18]]],
     ['Cambridge Street barrier to the undercroft',[[26.01,-2.95],[26.01,-27.27],[12.71,-27.27],[12.71,-43.97],[14.33,-45.71],[14.33,-52.14]]],
     ['Abercromby Square to Gordon Stephenson',[[74.74,-44.5],[66.78,-44.5],[66.78,entry],[57.95,entry]]]
@@ -25,7 +25,7 @@ export async function checkSouthWalk(page,checkWalk,checkLocation,openAtlas){
     await checkWalk('Cambridge steps '+x,cambridge,[bottom,top,bottom],[...Array(n).fill(18),...Array(n).fill(-18)]);
   }
   for(const name of ['The Cambridge Hotel','Bedford House','Cambridge Street Car Park','Gordon Stephenson Building',
-      'Liverpool University Press','Arts Centre · Mulberry Street','Sir Alastair Pilkington · Mulberry Street',
+      'Liverpool University Press','Sir Alastair Pilkington · Mulberry Street',
       'Cedar House · Mulberry Street','Back Bedford Street','Mulberry Place','Mulberry Place Car Park','School of Music',
       'University of Liverpool Maths School','Music · Bedford Street South','Garstang Museum','Behind Abercromby Square','Rendall Building','Rendall · east entrance',
       'Rendall Courtyard','Rathbone Garden','Eleanor Rathbone Building','Law and Social Justice','Chatham Building','Vine Court','Vine Court East','Vine Court West',

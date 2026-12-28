@@ -10,7 +10,9 @@ import {veterinarySchool} from '../src/landmarks/pembroke-veterinary.js';
 import {roadSurface} from '../src/landmarks/pembroke-road.js';
 import {clatterbridgeId,upperFloor} from '../src/landmarks/clatterbridge.js';
 import {tropicalCampus} from '../src/landmarks/tropical-campus.js';
-import {ansonIds,pembrokeStops,refuges,daulby,carPark,brownlowStreet,pembrokeWestIds,road,start,end,station,centre,stops,half,crossing,pembrokeMap,pembrokeTrees,scooterRow} from '../src/landmarks/pembroke-plan.js';
+import {ansonIds,pembrokeStops,refuges,daulby,carPark,brownlowStreet,pembrokeWestIds,road,start,end,
+  station,centre,stops,half,crossing,pembrokeMap,pembrokeTrees,scooterRow,yardCars,yardRows,
+  bayWidth,bayDepth,inPembrokeYards} from '../src/landmarks/pembroke-plan.js';
 
 const data=JSON.parse(readFileSync('data/liverpool.json','utf8'));
 const {heightAt}=ashtonGrade();
@@ -107,6 +109,26 @@ test('Pembroke House, LSTM and Wolfson keep separate mapped frontages',()=>{
   }
 });
 
+test('Wolfson and the public car park keep bays, access aisles and cars within the playable yards',()=>{
+  const plan=openPassages(data);
+  const walls=plan.buildings.filter(b=>pembrokeWestIds.includes(b.id)).map(b=>b.rings.map(toPts));
+  for(const {u,d,bays,occupied,hatch} of yardRows){
+    assert.equal(occupied.length,new Set(occupied).size);
+    assert.ok(!occupied.includes(hatch));
+    for(const x of [u,u+bays*bayWidth])for(const z of [d-bayDepth/2,d+bayDepth/2]){
+      const point=road(x,z);
+      assert.ok(inside([plan.edge],...point)&&inPembrokeYards(...point),String(point));
+      assert.ok(!walls.some(r=>inside(r,...point)),String(point));
+    }
+  }
+  for(const [u,d] of yardCars){
+    const row=yardRows.find(b=>Math.abs(b.d-d)<.15);
+    const index=(u-row.u)/bayWidth-.5;
+    assert.ok(row.occupied.includes(Math.round(index))&&Math.abs(index-Math.round(index))<.01);
+    assert.ok(Math.abs(d+33.05)>4.8&&Math.abs(d+18.86)>4.8);
+  }
+});
+
 test('both Waterhouse turrets and the central ridge stand above the veterinary school eaves',()=>{
   const record={id:'w42737216',pad:heightAt(...road(-75,10)),rings:data.buildings.find(b=>b.id==='w42737216').rings.map(toPts)};
   const buildings={records:[record]},paint=new T.MeshLambertMaterial(),uv=[0,0,1,1];
@@ -153,10 +175,20 @@ test('Pembroke Place collision matches the link, the gated yards and the entranc
   const buildings={grid,records},paint=new T.MeshLambertMaterial(),uv=[0,0,1,1];
   const art=new Proxy({text:()=>uv},{get:(o,k)=>o[k]??uv});
   const group=tropicalCampus(T,{paint,panes:paint,decals:paint,brick:paint,shrub:paint,art},buildings,heightAt);
+  const centre=records.find(b=>b.id==='w84039668'&&b.rings[0][0][0]< -200);
+  const stackRims=[];
   for(const {geometry:g} of group.children){
     for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite));
     assert.ok(g.index.array.every(i=>i<g.attributes.position.count));
+    const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),z=p.getZ(i);
+      if(p.getY(i)>centre.top+5.9&&inside(centre.rings,x,z))stackRims.push(station(x,z)[0]);
+    }
   }
+  stackRims.sort((a,b)=>a-b);
+  const stacks=stackRims.filter((x,i)=>!i||x-stackRims[i-1]>2);
+  assert.equal(stacks.length,4,'four separate laboratory exhaust stacks');
   const at=(u,d)=>{
     const [x,z]=road(u,d),y=heightAt(x,z);
     return grid.at(x,z).filter(r=>inside(r.rings,x,z)).map(r=>[r.base-y,r.top-y]);

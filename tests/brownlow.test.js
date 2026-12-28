@@ -108,6 +108,27 @@ test('The two types of façade glass are paired and the roof covering stops at t
   assert.equal(cover(43,-10).length,0);
 });
 
+test('Walker has one uninterrupted slate pitch above the Quadrangle and a higher ridge behind it',()=>{
+  const mat=Object.fromEntries(['paint','glazing','gravel','slates','walkerBrick'].map(k=>[k,new T.MeshBasicMaterial()]));
+  const m=exterior(T,null,mat);
+  engineeringRoofs(T,m,mat);
+  const slates=m.root.children.find(mesh=>mesh.material===mat.slates);
+  const down=new T.Vector3(0,-1,0);
+  function roof(x,z){
+    const hit=new T.Raycaster(new T.Vector3(x,30,z),down).intersectObject(slates)[0];
+    assert.ok(hit,'missing slate at '+[x,z]);
+    return hit.point.y;
+  }
+  // Follow the east slope past the lantern and cross roof into the large gable.
+  for(const x of [134.55,133.4,131.85]){
+    const start=roof(x,-12);
+    for(let z=-12.5;z>=-30.5;z-=.5)assert.ok(Math.abs(roof(x,z)-start)<.01,'broken pitch at '+[x,z]);
+  }
+  assert.ok(roof(134.55,-22.5)<14);
+  assert.ok(roof(125,-22.25)>20);
+  for(let x=118.8;x<131.3;x+=.25)assert.ok(roof(x,-22.25)>16);
+});
+
 test('The loading recess fits between the crypt stop and the end of the taper',()=>{
   const [a,b]=loadingBay;
   assert.ok(a>busStops[1].to&&b<busStops[0].from);

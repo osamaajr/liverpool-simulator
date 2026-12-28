@@ -1,9 +1,11 @@
+import {noseStation} from './clinical-plan.js';
 import {hospitalSurface} from './dental-surface.js';
 import {derbySurface} from './west-derby-road.js';
 import {londonRoad} from './london-road.js';
 import {line} from './exterior.js';
 import {approach as ashton,join} from './ashton-street-plan.js';
-import {road,start,end,stops,daulby,carPark,brownlowStreet,refuges,crossing as C,half,station,centre} from './pembroke-plan.js';
+import {road,start,end,stops,daulby,carPark,brownlowStreet,refuges,crossing as C,half,station,centre,
+  yardRows,bayWidth,bayDepth} from './pembroke-plan.js';
 
 const yellow=0xe6b95d,white=0xe5e2d9,granite=0xb0a89d;
 // All markings and kerbs sample the same terrain triangles as the player.
@@ -81,7 +83,7 @@ export function roadSurface(T,m,mat,heightAt){
   }
   // Kerbs end at the two open driveways, the side streets and the lights.
   for(const [s,ranges] of [[-1,[[westEnd,-253.14],[-218.24,-209.16],[-204.84,carPark-3.881],[carPark+3.881,-93.18],[-90.12,-78.43],[-62.9,44.65],[58.8,C-2.16],[C+2.16,end]]],
-    [1,[[westEnd,-231.11],[-217.81,-209.16],[-204.84,-171.98],[-161.48,-105.11],[-94.54,-87.63],[-84.51,-70.72],[-67.64,-62.46],[-58.47,-10.13],[-5.24,40.24],[54.56,C-2.16],[C+2.16,101.74],[111.19,end]]]]){
+    [1,[[westEnd,-231.11],[-217.81,-209.16],[-204.84,-171.98],[-161.48,-105.11],[-94.54,-87.63],[-84.51,-70.72],[-67.64,-62.46],[-58.47,-10.13],[-5.24,40.24],[54.56,C-2.16],[C+2.16,101.74],[noseStation,end]]]]){
     for(const [a,b] of ranges){
       run(a,b,s*half,.41,0x5a5551,.049);
       m.walks?.run(road,a,b,s*(half-.06),s,{road:.018,width:2.41,base:.026,rise:.119});
@@ -90,7 +92,7 @@ export function roadSurface(T,m,mat,heightAt){
       for(const [left,right] of [[a,Math.min(b,clear.from)],[Math.max(a,clear.to),b]]){
         if(right<=left)continue;
         for(let k=0;k<(s===-1&&left>=22?1:2);k++)
-          run(left,right,s*(5.25-k*.17),.087,yellow,.039);
+          run(left,right,s*(5.25-k*.17),.087,yellow,a===noseStation?.061:.039);
       }
     }
   }
@@ -166,6 +168,29 @@ export function roadSurface(T,m,mat,heightAt){
   patch(road,carPark-3.11,carPark+3.11,-7.42,-10.63,.047,0xd9dcde,mat.asphalt);
   patch(road,-129.35,-89.52,-10.61,-26.58,.046,0xd1cecb,mat.asphalt);
   patch(road,-162.21,-145.46,-9.72,-24.57,.043,0xb8bac0,mat.asphalt);
+  patch(road,-210.96,-162.21,-24.29,-41.47,.046,0xbabcc1,mat.asphalt);
+  patch(road,-162.21,-159.31,-24.57,-41.47,.046,0xbabcc1,mat.asphalt);
+  patch(road,-159.31,-145.46,-24.57,-27.04,.046,0xbabcc1,mat.asphalt);
+  patch(road,-145.46,-129.35,-19.8,-27.04,.046,0xbabcc1,mat.asphalt);
+  pave(-89.52,-86.62,-15.84,-30.21,0xc9c5bf,.043);
+  // Delivery passage between the research centre and Dover Court.
+  patch(road,-211.9,-169.74,50.64,60.61,.038,0xbcbfc1,mat.asphalt);
+  // A narrow footway and service access run along the back of the clinic.
+  pave(-210.94,-162.21,-24.31,-25.34,0xd9d6cf,.052);
+  for(const {u,d,side,bays,hatch} of yardRows){
+    const a=d+side*bayDepth/2,b=d-side*bayDepth/2;
+    run(u,u+bays*bayWidth,a,.092,white,.063);
+    for(let i=0;i<=bays;i++){
+      const x=u+i*bayWidth;
+      stripe(road(x,a),road(x,b),.086,white,.064);
+      if(i!==hatch)continue;
+      run(x,x+bayWidth,b,.093,yellow,.065);
+      for(let j=-2;j<=4;j++){
+        const l=Math.max(0,-j),r=Math.min(bayWidth,bayDepth-j);
+        stripe(road(x+l,a-side*(j+l)),road(x+r,a-side*(j+r)),.092,yellow,.065);
+      }
+    }
+  }
   for(const [u,mark,s] of [[carPark-1.426,mat.art.in,1],[carPark+1.414,mat.art.out,-1]]){
     patch((d,x)=>road(x,d),-12.68+s,-12.68-s,u-.81*s,u+.81*s,.059,white,mat.decals,mark);
     stripe(road(u-1.16,-14.01),road(u+1.16,-14.01),.182,white,.059);

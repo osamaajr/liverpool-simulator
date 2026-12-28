@@ -1,5 +1,9 @@
 import {approach,laneBeds} from './chatham-lane-plan.js';
 import {chathamLane,entryPaving} from './chatham-lane.js';
+import {groveCourt} from './grove-court.js';
+import {chemistryWalkway} from './chemistry-walk.js';
+import {teachingLabsEast} from './teaching-labs-east.js';
+import {donnanStreet} from './donnan-street.js';
 import {rng} from '../geom.js';
 import {surface} from '../garden.js';
 import {line} from './exterior.js';
@@ -17,10 +21,10 @@ function flags(T,{canvas,texture},type){
     ['#85868a','#82848a','#737479','#87868b','#94969b','#93969a']
   ][type];
   g.fillStyle=type===2?'#716557':'#575b60';g.fillRect(0,0,512,512);
-  const d=type===0?32:64,h=type===2||type===3?32:d;
+  const d=type===0?32:type===1?32:64,h=type===1?16:type===2||type===3?32:d;
   for(let j=0;j<512/h;j++)for(let i=0;i<512/d;i++){
     const x=i*d-((j%2&&d>h)?d/2:0),y=j*h;
-    const id=type===1&&((j*3+i)%4===0||rand()<.08)?5:Math.floor(rand()*(type===1?5:6));
+    const id=type===1&&rand()<.125?5:Math.floor(rand()*(type===1?5:6));
     for(const u of x<0?[x,x+512]:[x]){
       g.fillStyle=colours[id];g.fillRect(u+1,y+1,d-1,h-1);
       g.fillStyle='#ffffff4d';g.fillRect(u+1,y+1,d-1,1);
@@ -34,6 +38,7 @@ function flags(T,{canvas,texture},type){
   }
   g.putImageData(pixels,0,0);
   map.repeat.setScalar(1/(type===0?6.4:4.8));
+  map.userData.paving=true;
   const mat=new T.MeshLambertMaterial({map,vertexColors:true});
   mat.userData.uv=true;
   return mat;
@@ -63,7 +68,7 @@ export function crownGardens(T,m,mats,uni,roof){
   }
   // Sedum stops short of the gravel firebreak and the rooftop plant.
   function sedum(n,r){
-    patch(r,turf,roof(n)+.022,0xb0c2ae);
+    patch(r,turf,roof(n)+.022,0xbaba98);
     border(r,.166,roof(n)+.039,.076,0xb5b2a6);
   }
   sedum(6,[[172.2,84],[174.75,51.05],[199.86,49.2],[199.98,59],[185.91,59.1],[184.2,88.7]]);
@@ -72,26 +77,12 @@ export function crownGardens(T,m,mats,uni,roof){
   sedum(7,[[251,54.6],[263.31,55.45],[260.31,98.31],[248,97.42]]);
   sedum(6,[[303,45.2],[325.8,46.6],[325,59.25],[305,57.3],[302.32,53.05]]);
   sedum(6,[[330,65.4],[340,66],[337.43,94],[344.09,111.38],[335.56,116],[327.79,91.6]]);
-  // The service roof east of the diagonal building is identifiable from
-  // above by its cluster of polygonal upstands and the narrow pale caps.
-  const hexagon=new T.CylinderGeometry(1,1,1,6);
-  for(const [x,z,d] of [[302.29,114.17,2.91],[308.92,111.87,2.625],[308.83,117.37,2.316],[302.48,120.35,2.367]]){
-    const h=3.5;
-    solid(hexagon,x,h+.211,z,d,.605,d,0x695f58);
-    solid(hexagon,x,h+.575,z,d+.07,.137,d+.07,0xa9a9a4);
-    solid(hexagon,x,h+.657,z,d-.187,.04,d-.187,0x484b4d);
-    local(x,z,.283,()=>{
-      box(0,h+.763,0,2.653,.183,1.286,0x676966);
-      box(0,h+.886,0,2.707,.079,1.353,0xb6bab4);
-      for(let j=-3;j<=3;j++)box(0,h+.937,j*.175,2.64,.039,.041,0x6d7476);
-    });
-  }
   finish('Crown Place · sedum and service roofs');
-  const paving={court,check,sand,grey};
+  const pathMaterials={court,check,sand,grey};
   for(const path of crownPaths){
     if(path===approach[1]||path===approach[2]||path===approach[3])continue;
     const [type,y,ring,tint]=path;
-    patch(ring,paving[type],y,tint);
+    patch(ring,pathMaterials[type],y,tint);
   }
   entryPaving(T,m,{patch,court,check,decals:mats.decals,art:mats.art});
   for(const ring of crownLawns)if(ring!==laneBeds[0])island(ring);
@@ -105,16 +96,16 @@ export function crownGardens(T,m,mats,uni,roof){
   seat(252.21,123.3,.21,3.7,false);
   seat(264.85,116.92,-.335,4.14,false);
   seat(270.93,124.21,Math.PI+.24,3.63,true,oak);
-  seat(287.04,134.89,1.249,2.97,false);
-  seat(320.35,134.34,-.372,4.13,false);
-  seat(342.46,141.12,-1.108,3.49,true,oak);
+  seat(285.94,123.38,-.34,3.68,false);
+  seat(321.06,136.14,-.34,4.13,false);
+  seat(330.59,110.97,-1.133,3.39,true,oak);
   seat(274.68,72.04,-2.44,3.728,false);
   seat(275.29,84.33,.478,4.51,false);
   seat(279.27,94.96,-.086,5.25,false);
   seat(201.61,75.93,.713,3.9,false);
   seat(310.1,76.82,-.828,3.61,false);
   for(const [x,z] of [[202.04,97.45],[231.31,106.69],[241.46,114.77],[256.78,117.98],
-    [273.05,118.32],[290.18,123.11],[304.9,130.73],[327.76,134.93],[342.5,131.1],
+    [273.05,118.32],[290.18,123.11],[303.88,128.66],[325.69,131.84],[346.96,131.22],
     [188.95,77.9],[196.74,76.55],[210.16,68.12],[281.88,76.41],[271.55,74.37],
     [272.17,86.06],[280.82,83.82],[284.61,93.84],[313.88,72.38],[321.69,91.31]])lamp(x,z);
   // Freestanding dark information column and folding board in the plaza.
@@ -219,7 +210,7 @@ export function crownGardens(T,m,mats,uni,roof){
   bed([242,108.23],[254.16,112.42],1.16,.764,true);
   bed([242.31,114.42],[250.02,121.98],1.394,.65,true);
   bed([251.65,122.04],[258.81,120.52],.764,.534);
-  bed([271.42,124.29],[282.96,128.59],1.15,.55,true);
+  bed([272.89,125.38],[282.96,128.59],1.15,.55,true);
   bed([286.71,119.61],[290.51,119.02],1.368,.681);
   bed([264.83,58.23],[265.65,83.22],1.046,.636,true);
   bed([279.65,65.16],[284.84,74.51],1.188,.528);
@@ -261,4 +252,10 @@ export function crownGardens(T,m,mats,uni,roof){
   }
   finish('Crown Place · shrubs and flowering borders',114);
   chathamLane(m,{bed,lamp,art:mats.art});
+  const paving={patch,border,court,check,grey,turf,seat,lamp,bed};
+  const stencil=groveCourt(T,m,mats,uni,paving);
+  chemistryWalkway(T,m,mats,uni,paving);
+  teachingLabsEast(m);
+  donnanStreet(T,m,mats,uni,paving);
+  return stencil;
 }

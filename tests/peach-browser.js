@@ -13,7 +13,8 @@ export async function checkPeachStreet(page,checkWalk,checkLocation,openAtlas){
   }
 
   for(const [query,name=query] of [['Ground Place','Crown Place'],['Crown Place · Brownlow Hill'],
-    ['Ground Place reception','Crown Place · Reception'],['Crown Place · Gardens'],['Crown Place · Grove Street'],['Central Teaching Hub']]){
+    ['Ground Place reception','Crown Place · Reception'],['Crown Place · Gardens'],['Crown Place · Grove Street'],['Central Teaching Hub'],
+    ['Grove Street · Chemistry gate'],['Crown Place · Grove Walk'],['Chemistry Garden']]){
     const [,x,z]=[...stops,...more].find(([title])=>title===name);
     await openAtlas();
     await page.fill('#search',query);
@@ -32,6 +33,14 @@ export async function checkPeachStreet(page,checkWalk,checkLocation,openAtlas){
     [221.29,105.67],[225.92,107.07],[227.93,105.25]]);
   await checkWalk('Crown Place Chatham Street',campus,[[239,117],[238.5,108],[239.42,95.44],[242.13,69.41]]);
   await checkWalk('Crown Place diagonal garden path',campus,[[270,120.91],[252.92,114.17],[240.03,109.44]]);
+  await checkWalk('Walk from Grove Street to Crown Place',campus,[arrival('Grove Street · Chemistry gate'),
+    [340.43,144.88],[333.28,133.1],[320.9,110.48]]);
+  await checkWalk('Grove Walk to Chemistry Garden',campus,[arrival('Crown Place · Grove Walk'),
+    [293.65,130.17],[292.15,138.84],[290.62,148],[288.26,166.91],[286.53,193.68],arrival('Chemistry Garden')]);
+  await checkWalk('Garden table spurs',campus,[[302.48,194.95],[302.76,189.84],[302.48,194.95],
+    [309.21,195.52],[309.59,190.32]]);
+  await checkWalk('Grove Street side path',campus,[[347.51,113.7],[332.71,123.3],[324.49,124.38]]);
+  await checkWalk('Walk along the railway wall',campus,[[365.41,143.3],[375.26,145.15],[395.34,150.97],[418.86,157.65]]);
   await checkWalk('Augustus John to Crown Place',peach,[[-7.2,.54],[18,.54],[-7.2,.54]]);
   await checkWalk('Crossing to north doors',peach,[[.1,.72],[10,3.99],[17,8.55],[23,19.5],[28.03,20],[28.03,30.46],[28.03,18.55]]);
   await checkWalk('Under north doors',peach,[[5,30],[51.63,30],[5,30]]);
@@ -65,8 +74,8 @@ export async function checkPeachStreet(page,checkWalk,checkLocation,openAtlas){
       return distance>1&&distance<5&&p.state.ground;
     });
     return {seats,stopped};
-  },{benches:[...world([[14.68,17.52],[18.02,20.9],[19.5,6.16],[27,2.53]]),[243.02,117.97],[270.75,123.23]],
+  },{benches:[...world([[14.68,17.52],[18.02,20.9],[19.5,6.16],[27,2.53]]),[243.02,117.97],[270.75,123.23],[302.81,189.57],[309.61,190.07]],
     lanes:[-1,3].map(x=>world([[x,16],[x,24]]))});
-  assert.deepEqual(seats,[true,true,true,true,true,true],'Sit and stand by the railway cutting, Chadwick and Crown Place');
+  assert.deepEqual(seats,[true,true,true,true,true,true,true,true],'Sit and stand by the railway cutting, Chadwick, Crown Place and Chemistry Garden');
   assert.deepEqual(stopped,[true,true],'Both closed barrier arms stop the player');
 }

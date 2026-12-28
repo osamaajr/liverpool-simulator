@@ -58,7 +58,7 @@ export function surfaces(T){
   return shared={paint,panes,brick,timber,soft,canvas,texture};
 }
 
-export function atlas(T,signSlots=15){
+export function atlas(T,signSlots=15,signRows=5){
   const {canvas,texture}=surfaces(T);
   const a=canvas(2048,2048);
   function tile(x,y,w,h,draw){
@@ -71,13 +71,16 @@ export function atlas(T,signSlots=15){
     a.fillStyle=c;a.textAlign=align;a.textBaseline='middle';a.font=font.replace('@',String(h));a.fillText(s,x,y,w);
   }
   const art={};
+  // Up to five rows fit below the illustrations. Some sheets reserve
+  // the bottom two for shop displays, so pack their signs more tightly.
+  const columns=Math.max(3,Math.ceil(signSlots/signRows)),pitch=Math.floor(2048/columns);
   let slot=0;
   const cache=new Map();
   art.text=(s,serif=false)=>{
     if(cache.has(s))return cache.get(s);
-    const i=slot++,w=674;
+    const i=slot++,w=pitch-8;
     if(i>=signSlots)throw Error('Sign atlas full');
-    const box=tile(5+i%3*682,1504+Math.floor(i/3)*108,w,103,()=>{
+    const box=tile(5+i%columns*pitch,1504+Math.floor(i/columns)*108,w,103,()=>{
       a.font=serif?'84px Georgia':'bold 78px Arial';
       a.save();a.translate(w/2,56);a.scale((w-10)/a.measureText(s).width,1);
       a.fillStyle='#fff';a.textBaseline='middle';a.textAlign='center';a.fillText(s,0,0);a.restore();

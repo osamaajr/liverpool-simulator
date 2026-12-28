@@ -68,16 +68,19 @@ export function yardMaterials(T){
   const signs=new T.MeshLambertMaterial({map:mat.texture(g),vertexColors:true});
   function paving(name,w,h,cols,rows,joints,base,run){
     const t=mat.canvas(512,512);t.fillStyle=joints;t.fillRect(0,0,512,512);
-    for(let y=0;y<rows;y++)for(let x=-1;x<cols;x++){
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
       const a=base+(r()-.5)*25;
-      const u=(x+run*(y%2))*512/cols,v=y*512/rows;
-      t.fillStyle='rgb('+[a+4,a+1,a-3]+')';t.fillRect(u,v,512/cols-1,512/rows-1);
-      t.fillStyle='#fafaf938';t.fillRect(u,v,512/cols,1);
+      const start=(x-run*(y%2))*512/cols,v=y*512/rows;
+      for(const u of start<0?[start,start+512]:[start]){
+        t.fillStyle='rgb('+[a+4,a+1,a-3]+')';t.fillRect(u,v,512/cols-1,512/rows-1);
+        t.fillStyle='#fafaf938';t.fillRect(u,v,512/cols,1);
+      }
     }
     for(let i=0;i<39000;i++){
       t.fillStyle=r()<.5?'#45363320':'#fffffa25';t.fillRect(r()*512,r()*512,1.4,1.4);
     }
     const tile=new T.MeshLambertMaterial({vertexColors:true,map:mat.texture(t)});
+    tile.map.userData.paving=true;
     tile.userData.uv=true;tile.map.repeat.set(1/w,1/h);return tile;
   }
   const flags=paving('flags',5.4,4.5,9,10,'#64625e',193,0);

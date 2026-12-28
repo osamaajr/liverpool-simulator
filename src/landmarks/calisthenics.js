@@ -221,7 +221,7 @@ export function calisthenics(T,m){
 }
 
 // On the ochre pad both blue columns face south, with the seat to the west.
-function resistanceMachines({local,box,rod,obstacle,sit}){
+export function resistanceMachines({local,box,rod,obstacle,exercise}){
   for(const s of [-1,1])local(s*1.22,15.45,0,()=>{
     box(0,.079,0,.39,.11,.39,black);
     box(0,.153,0,.31,.046,.31,0x143d84);
@@ -239,15 +239,18 @@ function resistanceMachines({local,box,rod,obstacle,sit}){
       box(0,.636,.427,.433,.085,.392,black);
       box(0,.973,.165,.369,.435,.112,black);
       box(0,.98,.121,.129,.146,.11,alloy);
-      sit(0,.678,.484);
       rod(-.34,.18,.894,.34,.18,.894,.043,alloy);
       for(const k of [-1,1]){
         box(k*.135,.196,.94,.155,.047,.29,black);
         for(let j=-2;j<=2;j++)box(k*.135,.222,.94+.049*j,.152,.012,.013,0x4f575a);
-        rod(k*.31,.18,.894,k*.358,.409,1.08,.029,steel);
-        rod(k*.358,.409,1.08,k*.358,.952,.948,.029,steel);
-        rod(k*.358,.952,.948,k*.358,.952,.713,.034,black);
       }
+      exercise('chest',[0,.678,.408],[0,.18,.894],[.358,.952,.778],({rod})=>{
+        for(const k of [-1,1]){
+          rod(k*.31,.18,.894,k*.358,.409,1.08,.029,steel);
+          rod(k*.358,.409,1.08,k*.358,.952,.948,.029,steel);
+          rod(k*.358,.952,.948,k*.358,.952,.713,.034,black);
+        }
+      });
       obstacle(0,.448,.45,.64,.68);
       obstacle(0,.939,.77,.332,1);
     }else{
@@ -255,16 +258,18 @@ function resistanceMachines({local,box,rod,obstacle,sit}){
       rod(0,1.61,.078,0,1.41,.376,.061,alloy);
       rod(0,.921,.092,0,1.41,.376,.042,steel);
       rod(-.344,1.409,.376,.344,1.409,.376,.057,steel);
-      for(const k of [-1,1]){
-        const x=k*.247;
-        rod(x-.059,1.409,.376,x+.059,1.409,.376,.077,alloy);
-        rod(x,1.408,.376,x,1.158,.974,.046,steel);
-        rod(x,1.158,.974,x,1.088,1.14,.083,black);
-        rod(x,1.09,1.137,x,1.08,1.158,.054,alloy);
-        rod(x,1.218,.851,k*.5,1.218,.851,.022,alloy);
-        rod(k*.321,1.218,.851,k*.5,1.218,.851,.032,black);
-        rod(k*.318,1.409,.376,k*.353,1.409,.376,.029,black);
-      }
+      exercise('shoulder',[0,.024,1.5],[0,1.409,.376],[.247,1.124,1.055],({rod})=>{
+        for(const k of [-1,1]){
+          const x=k*.247;
+          rod(x-.059,1.409,.376,x+.059,1.409,.376,.077,alloy);
+          rod(x,1.408,.376,x,1.158,.974,.046,steel);
+          rod(x,1.158,.974,x,1.088,1.14,.083,black);
+          rod(x,1.09,1.137,x,1.08,1.158,.054,alloy);
+          rod(x,1.218,.851,k*.5,1.218,.851,.022,alloy);
+          rod(k*.321,1.218,.851,k*.5,1.218,.851,.032,black);
+          rod(k*.318,1.409,.376,k*.353,1.409,.376,.029,black);
+        }
+      });
       obstacle(0,.459,.62,.82,1.52);
       obstacle(0,.986,.98,.351,1.3);
     }

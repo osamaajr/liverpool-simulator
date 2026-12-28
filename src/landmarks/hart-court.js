@@ -1,7 +1,5 @@
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {line} from './exterior.js';
 import {hart} from './mount-pleasant.js';
-import {vehicle} from '../parking.js';
 import {streetPoint as roadPoint} from './pleasant-road.js';
 import {hartGarden} from './hart-garden.js';
 import {bays,bayWidth,bayDepth,rowFront,rowBack,hatches,transfer,gate} from './hart-plan.js';
@@ -20,12 +18,10 @@ export function stripe(m,x,z,u,v,width,colour){
 
 export function hartCourt(T,m,materials){
   const {orient,local,box,post,rod,obstacle,finish}=m;
-  const {paint}=materials;
   const ivory=0xe7e4ce,gold=0xe9bf44,charcoal=0x323639,steel=0xadb5b5,pi=Math.PI;
   hartGarden(T,m,materials);
   orient(hart);
   const middle=(rowFront+rowBack)/2;
-  const cars=[];
   for(const [i,x] of bays.entries()){
     const disabled=i>=3,w=bayWidth,colour=disabled?gold:ivory;
     for(const s of [-1,1]){
@@ -45,15 +41,9 @@ export function hartCourt(T,m,materials){
         stripe(m,a,b,c,d,.071,gold);
     });
     if(i<3)local(x,middle,i===2?-pi/2:pi/2,()=>{
-      const car=vehicle(T,paint,[0x455465,0xe5e6dd,0x9b9ca3][cars.length],i%3);
-      cars.push(car.translate(0,.044,0).applyMatrix4(m.matrix));
-      obstacle(0,0,i===0?3.95:4.47,1.84,1.68);
+      m.parkCar([0x455465,0xe5e6dd,0x9b9ca3][i],i,.044);
     });
   }
-  const parked=new T.Mesh(mergeGeometries(cars),paint);
-  parked.name='Hart · staff parking';
-  parked.userData.limit=140;
-  m.root.add(parked);
   for(const start of hatches){
     for(let j=0;j<6;j++){
       const z=rowFront+.077+j*.61;

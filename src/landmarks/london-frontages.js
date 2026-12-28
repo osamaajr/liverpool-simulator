@@ -1,6 +1,7 @@
 import {line,exterior} from './exterior.js';
 import {londonArt} from './london-art.js';
 import {londonSkyline} from './london-skyline.js';
+import {shopRoof} from './anson-shops.js';
 import {monumentPlace} from './monument-place.js';
 
 const dark=0x27292c,metal=0x555a5c,white=0xe8e4d9,stone=0xc9bca6,slate=0x555457,
@@ -63,7 +64,19 @@ export function buildLondon(T,m,mat,buildings,heightAt){
     const gold=0xb79d78,aluminium=0xc3c2b9;
     place(front);
     box(13.56,18.74,-13.21,20.18,2.89,20.51,0x989b9b);
-    box(13.56,20.26,-13.21,20.36,.154,20.67,aluminium);
+    box(13.56,20.26,-13.21,20.36,.154,20.67,0xb1a393);
+    // Walk pads by the plant and the inset rail on the top storey.
+    for(const z of [-7.18,-19.37])box(13.56,20.36,z,14.68,.052,1.048,0x737172);
+    box(20.21,20.365,-13.181,.952,.051,11.49,0x737172);
+    for(const s of [-1,1]){
+      const x=13.56+s*9.092,z=-13.21+s*9.108;
+      rod(x,21.34,-22.318,x,21.34,-4.102,.043,metal);
+      rod(4.468,21.34,z,22.652,21.34,z,.043,metal);
+      for(let i=0;i<8;i++){
+        post(x,20.84,-22.318+i*2.277,.032,1.05,metal);
+        post(4.468+i*2.273,20.84,z,.032,1.05,metal);
+      }
+    }
     for(let i=0;i<13;i++){
       box(4.11+i*1.578,18.76,-2.932,.051,2.87,.093,metal);
       if(i%3===1)pane(4.79+i*1.578,18.73,.89,1.83,-2.951);
@@ -165,6 +178,7 @@ function gillHouse(T,m,{brick},buildings,{block,wall,sash,sign}){
   const {r,place,base,front,b}=block(1178122531,10.15,0x874536);
   b.top=base+11.9;
   const w=place(line(r[1],r[0])),mid=w/2;
+  shopRoof(T,m,w,10.15,7.23,0x5b5451,[2.41,mid,w-2.41]);
   wall(w,10.08,0x904d3c,true);
   for(const [y,h,d] of [[.52,.15,.25],[5.633,.151,.32],[9.84,.17,.314],[10.068,.27,.48]])
     box(mid,y,.136,w+.104,h,d,stone);

@@ -53,7 +53,7 @@ export function oliverLodge(T,buildings,common){
     for(let j=0;j<ring.length;j++){
       const a=ring[(j+1)%ring.length],b=ring[j];
       edge(a,b,w=>{
-        const shade=i===3||i===2?0x8b9397:i>4?0xbdbec5:0xfff9fc;
+        const shade=i===3||i===2?0x8b9397:i>=10?0xffe9d5:i>4?0xbdbec5:0xfff9fc;
         wall(w/2,h/2-.06,-.054,w+.013,h+.19,.166,shade);
         box(w/2,h-.04,.021,w+.076,.113,.198,metal);
         if((i===5&&(j===0||j===2))||(i===6&&j===5)||(i===7&&j===5)){
@@ -79,7 +79,6 @@ export function oliverLodge(T,buildings,common){
   });
   for(let i=0;i<5;i++){
     const u=-33.49+i*1.655;
-    box(u,2.83,158.2,1.57,.098,13.859,0x797b79);
     face(u,1.397,165.32,1.579,2.48,art.louvres);
     box(u-.816,1.402,165.33,.088,2.77,.104,metal);
   }

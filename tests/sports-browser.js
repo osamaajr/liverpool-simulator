@@ -11,6 +11,28 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
     await page.keyboard.press('Enter');
     await checkLocation(x,z,.05);
   }
+  const shots=await page.evaluate(points=>points.map(([x,z],i)=>{
+    const p=window.toolkit.player,st=p.state;
+    const first=st.firstPerson;
+    p.go(x,z);
+    st.firstPerson=!!i;
+    p.look(-.77,.12);
+    const ready=p.prompt;
+    for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'KeyE'}));
+    let frames=0;
+    while(st.activity==='basketball' && frames<400){
+      if(frames===20)p.look(1.1,-.27);
+      const {camYaw,camPitch}=st;
+      p.update(1/60);
+      if(st.camYaw!==camYaw||st.camPitch!==camPitch||st.firstPerson!==!!i ||
+         (st.firstPerson&&p.rig.visible))throw Error('Shot changed the camera');
+      if(st.activity && p.prompt)throw Error('Unexpected shot message '+p.prompt);
+      frames++;
+    }
+    st.firstPerson=first;
+    return [ready,frames>20&&!st.activity,p.prompt];
+  }),[front.xy(56.46,8.6),front.xy(23.6,9.46)]);
+  assert.deepEqual(shots,Array(2).fill(['Shoot ball',true,'Shoot ball']));
   const routes=[
     ['University Place',[[88,15.64],[1.1,15.64]]],
     ['Sports Centre vestibule',[[74.51,15.7],[74.51,8.94],[door,7.78],[door,2.973]]],
@@ -33,16 +55,24 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
     const gate=mid+.64*side;
     await checkWalk('Padel gate '+gate,padel,[[gate,12.67],[gate,10.71],[mid+6*side,6.72],[gate,10.71],[gate,12.67]]);
   }
-  const seats=await page.evaluate(points=>points.map(([x,z])=>{
+  const gym=line([97.6,206.62],[107.6,207.43]);
+  const stations=await page.evaluate(points=>points.map(([x,z])=>{
     const p=window.toolkit.player;
     function toggle(){
       for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'KeyE'}));
       p.update(1/60);
     }
-    p.go(x,z);toggle();
-    const seated=p.state.activity==='bench';
+    p.go(x,z);
+    const prompt=p.prompt;
     toggle();
-    return seated&&!p.state.activity&&Math.hypot(p.pos.x-x,p.pos.z-z)<.03;
-  }),[front.xy(61.65,11.74),front.xy(31.55,5.98)]);
-  assert.deepEqual(seats,[true,true],'Courtside and weight benches');
+    const activity=p.state.activity;
+    for(let i=0;i<210;i++)p.update(1/60);
+    const counted=/[1-9] (hit|rep)/.test(p.prompt);
+    toggle();
+    const exited=!p.state.activity&&Math.hypot(p.pos.x-x,p.pos.z-z)<.03;
+    return [prompt,activity,counted,exited];
+  }),[front.xy(61.65,11.74),front.xy(31.55,5.98),front.xy(33.31,7.08),
+    gym.xy(-1.22,17.01),gym.xy(1.22,17.87)]);
+  assert.deepEqual(stations,[['Sit down','bench',false,true],
+    ...['Bench press','Box','Chest press','Shoulder press'].map(name=>[name,'workout',true,true])]);
 }

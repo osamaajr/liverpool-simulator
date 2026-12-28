@@ -9,6 +9,18 @@ const half=Math.PI/2;
 const toward=(x,y,amount)=>x+clamp(y-x,-amount,amount);
 const angle=d=>Math.atan2(Math.sin(d),Math.cos(d));
 
+// The sole stays planted for the first 40 cm of each backward stroke.
+// Advance only by the distance the wheels actually rolled, including coasting.
+function backstep(foot,distance,turn,dt){
+  const stride=.68,stance=.40;
+  // The right shoe traces a slightly longer or shorter arc in a turn.
+  const travel=Math.max(0,-distance-.314*turn);
+  foot.travel=foot.amount ? (foot.travel+travel)%stride : 0;
+  const recovery=Math.max(0,(foot.travel-stance)/(stride-stance));
+  foot.reach=recovery ? stance*.5*Math.cos(Math.PI*recovery) : foot.travel-stance*.5;
+  foot.lift=travel ? Math.sin(Math.PI*recovery)**2 : toward(foot.lift,0,dt*7);
+}
+
 // Intersect every nearby footprint edge with the oriented rectangle.
 // This also catches a post entirely inside it and corners swept in a turn.
 function hits(rings,x,z,c,s,w,l){
@@ -25,6 +37,12 @@ function hits(rings,x,z,c,s,w,l){
   }
   return false;
 }
+
+export function chaseDistance(ride){
+  if(ride.kind==='bike')return 4.55;
+  return Math.max(6.9,ride.length*1.65+(ride.height??1.62)*1.95);
+}
+const chasePitch=ride=>ride.height>1.85?-.3:-.24;
 
 export function driving(buildings,edge,heightAt,pos,st){
   const grid=buildings.grid,near=new Set();
@@ -48,7 +66,7 @@ export function driving(buildings,edge,heightAt,pos,st){
         for(const b of grid.at((i+.5)*grid.cell,(j+.5)*grid.cell))near.add(b);
     for(const b of near){
       const localY=y-bodyLift(buildings,b,x,z);
-      if(b===target.body||b.base>localY+(car?1.62:1.89)||b.top<=localY+.12)continue;
+      if(b===target.body||b.base>localY+(target.height??(car?1.62:1.89))||b.top<=localY+.12)continue;
       if(hits(b.rings,x,z,c,s,w,l))return false;
     }
     return true;
@@ -58,7 +76,8 @@ export function driving(buildings,edge,heightAt,pos,st){
   function nearest(best,distance){
     for(const target of buildings.rides??[]){
       const dx=pos.x-target.point.x,dz=pos.z-target.point.z;
-      if(Math.abs(dx)>3.5||Math.abs(dz)>3.5||Math.abs(pos.y-target.point.y)>1.05)continue;
+      const reach=target.length+target.width+1.25;
+      if(Math.abs(dx)>reach||Math.abs(dz)>reach||Math.abs(pos.y-target.point.y)>1.05)continue;
       const car=target.kind==='car',c=Math.cos(target.yaw),s=Math.sin(target.yaw);
       const u=Math.max(0,Math.abs(dx*c-dz*s)-target.width);
       const v=Math.max(0,Math.abs(dx*s+dz*c)-target.length);
@@ -110,12 +129,21 @@ export function driving(buildings,edge,heightAt,pos,st){
     return null;
   }
   function quickStart(kind){
+    // Use the actual cab at its site, including any move since the last ride.
+    if(kind!=='car'&&kind!=='bike'){
+      const fleet=buildings.rides.filter(v=>!v.active&&v.name===kind);
+      for(const run of [4,1,0])for(const target of fleet){
+        const spawn=start(target,run);
+        if(spawn)return {target,spawn};
+      }
+      return null;
+    }
     // The map pulls out from the Alsop bays or Mount Pleasant cycle stands.
     // Street pickups still start where the player found the vehicle.
     const car=kind==='car',origin=car?hill.xy(10,5.1):streetPoint(54,-8.6);
     const lane=car?d=>hill.xy(10-d,1.96):d=>streetPoint(54+d,-2.55);
     const distance=v=>(v.point.x-origin[0])**2+(v.point.z-origin[1])**2;
-    const choices=buildings.rides.filter(v=>v.kind===kind&&!v.active).sort((a,b)=>distance(a)-distance(b));
+    const choices=buildings.rides.filter(v=>v.kind===kind&&!v.name&&!v.active).sort((a,b)=>distance(a)-distance(b));
     const target=choices[0];
     if(!target)return null;
     for(const d of [0,6,-6]){
@@ -133,13 +161,19 @@ export function driving(buildings,edge,heightAt,pos,st){
   }
 
   function settle(){
-    const car=vehicle.kind==='car',axle=car?vehicle.length-.62:.533;
+    const car=vehicle.kind==='car',axle=vehicle.axle??(car?vehicle.length-.62:.533);
     const c=Math.cos(st.yaw),s=Math.sin(st.yaw);
     const h=(u,v)=>heightAt(pos.x+c*u+s*v,pos.z-s*u+c*v,pos.y);
     const front=h(0,-axle),back=h(0,axle);
     pos.y=(front+back)*.5;
     st.pitch=Math.atan2(front-back,2*axle);
-    st.bank=car?Math.atan2(h(.8,0)-h(-.8,0),1.6):st.steer*Math.min(.24,st.speed*.026);
+    const track=vehicle.width*.88;
+    st.bank=car?Math.atan2(h(track,0)-h(-track,0),2*track):st.steer*clamp(st.speed*.026,0,.24);
+    if(st.backstep?.amount){
+      // Account for crossfall beyond the line between the bike's wheels.
+      const v=.174-.24-st.backstep.reach;
+      st.backstep.ground=clamp(h(.314,v)-pos.y+v*Math.sin(st.pitch),-.035,.095);
+    }
     vehicle.place(pos,st.yaw,st);
   }
   function enter(target,spawn){
@@ -147,8 +181,9 @@ export function driving(buildings,edge,heightAt,pos,st){
     orbit=0;
     target.pickup();
     pos.set(spawn.x,spawn.y,spawn.z);
-    Object.assign(st,{activity:target.kind,yaw:spawn.yaw,camYaw:spawn.yaw,camPitch:-.24,
-      camDist:target.kind==='car'?6.9:4.55,ground:true,speed:0,steer:0,braking:false,phase:0,roll:0,vy:0});
+    Object.assign(st,{activity:target.kind,yaw:spawn.yaw,camYaw:spawn.yaw,camPitch:chasePitch(target),
+      camDist:chaseDistance(target),ground:true,speed:0,steer:0,braking:false,phase:0,roll:0,vy:0});
+    st.backstep=target.kind==='bike'?{amount:0,travel:0,lift:0,reach:0,ground:0}:null;
     settle();
   }
   function park(){
@@ -157,6 +192,7 @@ export function driving(buildings,edge,heightAt,pos,st){
     settle();
     vehicle.park();
     vehicle=null;
+    st.backstep=null;
     st.pitch=st.bank=0;
     st.camDist=4.15;
   }
@@ -167,13 +203,29 @@ export function driving(buildings,edge,heightAt,pos,st){
     const forward=held('KeyW','ArrowUp'),reverse=held('KeyS','ArrowDown');
     const turn=Number(held('KeyA','ArrowLeft'))-Number(held('KeyD','ArrowRight'));
     const fast=held('ShiftLeft','ShiftRight');
-    const braking=keys.has('Space')||(forward&&reverse)||(!car&&reverse);
-    const demand=braking?0:forward?(car?15.6:fast?10.4:6.9):reverse?-5:0;
-    st.braking=braking||demand*st.speed<0;
-    st.speed=toward(st.speed,demand,(st.braking?(car?13:7.4):demand?(car?5.4:3.8):car?2.1:1.55)*dt);
+    st.braking=keys.has('Space')||(forward&&reverse);
+    let demand=0;
+    if(car){
+      const limit=vehicle.speed??15.6;
+      if(!st.braking)demand=forward?limit:reverse?-Math.min(5,limit*.65):0;
+      if(demand*st.speed<0)st.braking=true;
+    }else{
+      // Brake to a complete stop, step off the saddle, then push. Space
+      // always stops the bike, even when the reverse key is still held.
+      if((reverse&&st.speed>0)||(!reverse&&st.speed<0))st.braking=true;
+      const foot=st.backstep,backing=reverse&&!st.braking;
+      foot.amount=toward(foot.amount,backing||st.speed<0?1:0,dt/.24);
+      if(backing&&foot.amount===1)demand=-1.16+.42*foot.lift;
+      if(forward&&!st.braking&&!foot.amount)demand=fast?10.4:6.9;
+    }
+    st.speed=toward(st.speed,demand,(st.braking?(car?13:7.4):demand?(car?Math.min(5.4,(vehicle.speed??15.6)*.5):3.8):car?2.1:1.55)*dt);
     st.steer=damp(st.steer,turn,turn?7:10,dt);
     const distance=st.speed*dt;
-    const delta=st.steer*(car?clamp(distance/4.45,-1.28*dt,1.28*dt):clamp(dt*1.25+distance*.22,0,2.35*dt));
+    // Tracks counter-rotate to turn on the spot. Long vehicles describe
+    // a wider arc, and their full swept corners must clear the kerbside.
+    const delta=st.steer*(vehicle.tracked?(st.braking?0:dt*.93):
+      car?clamp(distance/(vehicle.turnRadius??Math.max(4.45,vehicle.length*2)),-1.28*dt,1.28*dt):
+      st.backstep.amount ? distance*.64 : clamp(dt*1.25+distance*.22,0,2.35*dt));
     const yaw=st.yaw+delta;
     const x=pos.x-Math.sin(st.yaw+delta*.5)*distance,z=pos.z-Math.cos(st.yaw+delta*.5)*distance;
     const y=heightAt(x,z,pos.y);
@@ -181,19 +233,20 @@ export function driving(buildings,edge,heightAt,pos,st){
     if(Math.abs(y-pos.y)<.31&&clear(vehicle,x,y,z,yaw)){
       st.yaw=yaw;
       pos.set(x,y,z);
-      st.roll=(st.roll+distance/(car?.334:.343))%(2*Math.PI);
-      if(!car&&forward&&!braking)st.phase=(st.phase+distance/5.6)%1;
+      st.roll=(st.roll+distance/(vehicle.radius??(car?.334:.343)))%(2*Math.PI);
+      if(!car&&demand>0)st.phase=(st.phase+distance/5.6)%1;
     }else{
       st.speed=0;
       st.atEdge=!!edge&&!inside(edge,x-Math.sign(distance)*Math.sin(yaw)*vehicle.length,z-Math.sign(distance)*Math.cos(yaw)*vehicle.length);
     }
+    if(!car)backstep(st.backstep,st.speed*dt,st.speed<0?delta:0,dt);
     st.sprint=!car&&fast&&st.speed>6.9;
     settle();
     if(held('KeyQ','KeyX'))orbit=1;
     orbit=Math.max(0,orbit-dt);
     if(!orbit&&(Math.abs(st.speed)>.1||turn)){
       st.camYaw+=angle(st.yaw-st.camYaw)*(1-Math.exp(-5.8*dt));
-      st.camPitch=damp(st.camPitch,-.24,2.6,dt);
+      st.camPitch=damp(st.camPitch,chasePitch(vehicle),2.6,dt);
     }
   }
   return {start,quickStart,nearest,enter,park,update,orbit(){orbit=1.55}};

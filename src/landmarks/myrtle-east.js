@@ -74,10 +74,18 @@ export function myrtleEast(T,data,buildings){
     const p=toPts(b.rings[0]);
     if(id==='w271431975'){
       terrace(p[7],p[6],9.57,8.65,7,0xab6a4e,true);
+      // The rear stair return projects beyond the eaves of the main row.
+      between(p[3],p[2],w=>{
+        box(w/2,4.17,-2.96,w,8.34,5.92,0x945748,mat.brick);
+        box(w/2,8.36,-2.96,w+.24,.21,6.17,iron);
+        for(const y of [1.47,4.18,6.93])frame(w/2,y,1.2,1.46,cream);
+      });
       between(p[0],p[1],len=>box(len/2,3.48,1.22,len,6.96,2.44,0x9b674f,mat.brick));
     }else if(id==='w271735828'){
       terrace(p[6],p[5],8.29,8.79,10,0xbc755a,true);
       terrace(p[7],p[6],8.27,8.79,18,0xad6a49,true);
+      // Short east-west return at the north end of Brampton Drive.
+      terrace(p[2],p[1],8.86,8.79,2,0xad6a49,true);
     }else{
       const south=id.startsWith('w446');
       const best=p.map((a,i)=>[a,p[(i+1)%p.length]]).filter(([a,b])=>Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1]))

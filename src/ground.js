@@ -12,12 +12,15 @@ import { paintDentalYard } from './landmarks/dental-surface.js';
 const AREA_ORDER = ['grass', 'park', 'wood', 'pitch', 'paving', 'parking', 'water'];
 const NO_TREES = new Set(['pitch', 'paving', 'parking', 'water']);
 
-function paint(ctx, data, field, s, mask) {
+function paint(ctx, data, field, s, mask, courses=false) {
+  // Keep a coverage mask for the flags. Bright asphalt, pitches, water
+  // and desaturated scenery must never acquire a second layer of joints.
+  const colour=k=>mask?'#fff':courses?(k==='paving'||k==='path'?'#fff':'#000'):palette[k];
   const { x0, z0 } = field, X = x => (x - x0) * s, Z = z => (z - z0) * s;
   const ring = r => { ctx.moveTo(X(r[0][0]), Z(r[0][1])); for (const p of r) ctx.lineTo(X(p[0]), Z(p[1])); ctx.closePath(); };
   for (const k of AREA_ORDER) {
     if (mask && !NO_TREES.has(k)) continue;
-    ctx.fillStyle = mask ? '#fff' : palette[k];
+    ctx.fillStyle = colour(k);
     for (const a of data.areas) if (a.k === k) { ctx.beginPath(); a.rings.map(toPts).forEach(ring); ctx.fill('evenodd'); }
   }
   ctx.lineCap = ctx.lineJoin = 'round';
@@ -27,15 +30,15 @@ function paint(ctx, data, field, s, mask) {
     for(const p of data.paths)if(p.k==='road'){
       ctx.beginPath();const pts=toPts(p.p);ctx.moveTo(X(pts[0][0]),Z(pts[0][1]));
       for(const q of pts)ctx.lineTo(X(q[0]),Z(q[1]));
-      ctx.strokeStyle='#bcb4ab';ctx.lineWidth=(p.w+5.6)*s;ctx.stroke();
+      ctx.strokeStyle=courses?'#fff':'#bcb4ab';ctx.lineWidth=(p.w+5.6)*s;ctx.stroke();
     }
   }
   // Keep parking asphalt visible under the generic service-road verges.
   if(!mask)for(const a of data.areas)if(a.k==='parking'){
-    ctx.fillStyle=palette.parking;ctx.beginPath();a.rings.map(toPts).forEach(ring);ctx.fill('evenodd');
+    ctx.fillStyle=colour('parking');ctx.beginPath();a.rings.map(toPts).forEach(ring);ctx.fill('evenodd');
   }
   for (const k of ['path','steps','road']) {
-    ctx.strokeStyle = mask ? '#fff' : palette[k];
+    ctx.strokeStyle = colour(k);
     for (const p of data.paths) if (p.k === k) {
       const pts = toPts(p.p);
       ctx.lineWidth = (p.w + (mask ? 2 : 0)) * s;
@@ -65,16 +68,13 @@ export function paintGround(data, field, renderer) {
     ctx.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.035)';
     ctx.fillRect(r() * canvas.width, r() * canvas.height, 1 + r() * 2 * s, 1 + r() * 2 * s);
   }
-  // Desaturate and soften the city outside the walkable blocks.
+  paintDentalYard(ctx,field,s);
+  // Grey the finished ground, including all the roads that continue past
+  // campus. The grass shader also reads this texture to decide where to grow.
   ctx.beginPath();ctx.rect(0,0,canvas.width,canvas.height);
   for(const [i,[x,z]] of data.edge.entries())ctx[i?'lineTo':'moveTo']((x-field.x0)*s,(z-field.z0)*s);
-  ctx.closePath();ctx.fillStyle='#afb7c288';ctx.fill('evenodd');
-  if(data.northMask){
-    ctx.beginPath();
-    for(const [i,[x,z]] of data.northMask.entries())ctx[i?'lineTo':'moveTo']((x-field.x0)*s,(z-field.z0)*s);
-    ctx.closePath();ctx.fillStyle='#b2bac2d4';ctx.fill();
-  }
-  paintDentalYard(ctx,field,s);
+  ctx.closePath();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#888';ctx.fill('evenodd');
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#a5aebb80';ctx.fill('evenodd');
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -83,17 +83,36 @@ export function paintGround(data, field, renderer) {
   const m = document.createElement('canvas');
   m.width = Math.ceil(field.W); m.height = Math.ceil(field.D);
   const mc = m.getContext('2d', { willReadFrequently: true });
+  // Save a single channel for the 3D scenery before adding the tree exclusions.
+  mc.beginPath();mc.rect(0,0,m.width,m.height);
+  for(const [i,[x,z]] of data.edge.entries())mc[i?'lineTo':'moveTo'](x-field.x0,z-field.z0);
+  mc.closePath();mc.fillStyle='#fff';mc.fill('evenodd');
+  const rgba=mc.getImageData(0,0,m.width,m.height).data;
+  const mask=new Uint8Array(m.width*m.height);
+  for(let i=0;i<mask.length;i++)mask[i]=rgba[4*i+3];
+  const city=new THREE.DataTexture(mask,m.width,m.height,THREE.RedFormat);
+  city.magFilter=city.minFilter=THREE.LinearFilter;
+  city.needsUpdate=true;
   paint(mc, data, field, 1, true);
-  if(data.northMask){
-    mc.beginPath();
-    for(const [i,[x,z]] of data.northMask.entries())mc[i?'lineTo':'moveTo'](x-field.x0,z-field.z0);
-    mc.closePath();mc.fillStyle='#fff';mc.fill();
-  }
   paintDentalYard(mc,field,1,true);
   const px = mc.getImageData(0, 0, m.width, m.height).data;
   const blocked = (x, z) => {
     const i = Math.floor(x - field.x0), j = Math.floor(z - field.z0);
     return i < 0 || j < 0 || i >= m.width || j >= m.height || px[(j * m.width + i) * 4] > 127;
   };
-  return { texture: tex, blocked };
+  // Reuse the tree canvas after reading its pixels. Both maps have the
+  // same world origin. Data textures use north as the first row.
+  mc.clearRect(0,0,m.width,m.height);
+  paint(mc,data,field,1,false,true);
+  mc.globalCompositeOperation='destination-out';
+  paintDentalYard(mc,field,1,true);
+  const coverage=mc.getImageData(0,0,m.width,m.height).data;
+  // Red carries the map finish. Green records the footprints of the
+  // modelled paths once the buildings are assembled (paved-level.js).
+  const courses=new Uint8Array(2*mask.length);
+  for(let i=0;i<mask.length;i++)courses[2*i]=coverage[4*i]*(coverage[4*i+3]/255)*(1-mask[i]/255);
+  const paving=new THREE.DataTexture(courses,m.width,m.height,THREE.RGFormat);
+  paving.minFilter=paving.magFilter=THREE.LinearFilter;
+  paving.needsUpdate=true;
+  return { texture: tex, blocked, city, paving };
 }

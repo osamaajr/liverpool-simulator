@@ -79,7 +79,7 @@ function paving(T,root){
     const a=-.26+.141*i/9,b=-.26+.141*(i+1)/9;
     strip(at(a,28.52,0),at(b,28.52,0),at(b,31.48,0),at(a,31.48,0),0xdae2e6,true);
   }
-  for(const [positions,mat] of [[stone,surface(false)],[turf,surface(true)]]){
+  for(const [positions,mat] of [[stone,surface(false,'granite')],[turf,surface(true)]]){
     const g=new T.BufferGeometry();
     const tex=positions===stone?uv:[];
     if(positions===stone){

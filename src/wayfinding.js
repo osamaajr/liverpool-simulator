@@ -10,7 +10,6 @@ const sites=[
   [-101.18,-97.36,1.45,'Dover Street',[8,'Brodie Tower',9,3,1]],
   [51,-219,.03,'Pembroke Place',['School of Dentistry','Liverpool Dental Hospital','School of Medicine',11,6]],
   [152,-191,-.37,'West Derby St',[11,'School of Medicine',12,'School of Dentistry',13]],
-  [105.15,83.8,3.03,'University Square',[6,5,1,4,17]],
   [169.38,83.17,3.07,'Peach Street',[16,6,17,14,21]],
   [266,37,3.1,'Brownlow Hill',[13,14,16,17,5]],
   [381.06,9.92,1.38,'Grove Street',[14,15,16,17,18]],

@@ -1,3 +1,4 @@
+import {southLabs,serviceGate} from './life-south.js';
 import {researchPlaza} from './research-plaza.js';
 import {crownGraphics} from './crown-verges.js';
 import {line,exterior} from './exterior.js';
@@ -106,14 +107,12 @@ export function lifeSciences(T,buildings){
   slab(returns,4.12,.37,0x998e81);
   walls(plinth,(w,i)=>{
     if(i===0||i===4)return;
+    if(i===6)return serviceGate(kit,w);
     box(w/2,1.91,-.13,w+.05,4.04,.27,0x88574c,mat.brick);
     const n=Math.ceil(w/6.52);
     for(let j=0;j<n;j++){
       const x=(j+.5)*w/n;
-      if(i===6&&(j===2||j===6)){
-        box(x,1.81,.047,5.47,3.66,.11,iron);
-        face(x,1.73,.12,5.04,3.4,art.grille);
-      }else face(x,2.25,.048,Math.min(3.35,w/n-.41),1.08,art.light[j%4]);
+      face(x,2.25,.048,Math.min(3.35,w/n-.41),1.08,art.light[j%4]);
     }
     contact(w/2,.024,0,w,2.42);
   });
@@ -136,6 +135,7 @@ export function lifeSciences(T,buildings){
     box(w/2,top+.057,.03,w+.187,.079,.43,slate);
   }
   walls(returns,(w,i)=>{
+    if(i===6||i===7)return southLabs(kit,w,J,i===6);
     if(i!==0&&i!==4)ribbons(w,3.84,J,2,4.33,0);
   });
   walls(spine,(w,i)=>{
@@ -215,7 +215,14 @@ export function lifeSciences(T,buildings){
     }
     box(x+.44,J+.13,26.94,.38,.44,12.8,0x8c8c87);
   }
-  for(const x of [20.38,40.03])for(let j=0;j<4;j++)cooler(x+1.48*j,37.85,J,1.23,2.1,.71);
+  for(const [x,z,n] of [[11.92,36.28,5],[40.04,36.87,3],[47.82,34.75,4]]){
+    for(let j=0;j<n;j++){
+      const u=x+j*.866;
+      m.rod(u,J,z,u,J+.755,z,.143,slate);
+      box(u,J+.81,z,.441,.156,.439,silver);
+    }
+    box(x+.433*(n-1),J+.094,z+.49,n*.87,.17,.23,slate);
+  }
   finish('Life Sciences · lecture theatres, research wing and lightwell');
   m.orient(lifeDoor);
   const y=landing;

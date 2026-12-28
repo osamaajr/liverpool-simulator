@@ -12,7 +12,7 @@ export async function checkEngineeringHill(page,openAtlas,checkLocation,checkWal
   }
   const routes=[
     // Stay inside the guard rail until the end of the return.
-    ['corner houses',[[-73,6.39],[-58,5.79],[-41,5.26],[-37.04,5.11],[-37.04,-4.26]]],
+    ['Brownlow west pavement',[[-56,5.73],[-41,5.26],[-37.04,5.11],[-37.04,-4.26]]],
     ['west return',[[-38.8,-13],[-37.9,1],[-36.9,5.71]]],
     ['Great Newton road',[[-33.77,-42],[-32.05,-9],[-31.31,6],[-30.96,10.91]]],
     ['curve to directory',[[-28.4,-30],[-27.66,-7],[-28.01,-2],[-25.35,2.1],[-21,3.44],[-8,3.16]]],

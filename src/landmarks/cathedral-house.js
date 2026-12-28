@@ -1,6 +1,4 @@
 import * as T from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {vehicle} from '../parking.js';
 import {streetPoint} from './pleasant-road.js';
 import {campusArt} from './campus-art.js';
 import {inside,rng} from '../geom.js';
@@ -285,17 +283,9 @@ function forecourt(m,mat){
   for(const v of [.28,1.18])post(stop,.99,v,.027,.96,white);
   obstacle(stop,1.16,.065,1.75,1.46);
   // Satellite footprint w264210367 and the two cars in the 2025 view.
-  const cars=[];
   for(const [x,z,colour,type] of [[17.32,8.04,0x9e302b,0],[28.61,7.16,0x81898d,2]]){
-    local(x,z,Math.PI,()=>{
-      cars.push(vehicle(T,mat.paint,colour,type).translate(0,.044,0).applyMatrix4(matrix));
-      obstacle(0,0,type?4.43:3.94,1.86,type?1.7:1.46);
-    });
+    local(x,z,Math.PI,()=>m.parkCar(colour,type,.044));
   }
-  const vehicles=new T.Mesh(mergeGeometries(cars),mat.paint);
-  vehicles.name='Cathedral House · forecourt vehicles';
-  vehicles.userData.limit=140;
-  m.root.add(vehicles);
   const tuft=new T.IcosahedronGeometry(1,1);
   for(let i=0;i<12;i++){
     const x=.354+i*.573;

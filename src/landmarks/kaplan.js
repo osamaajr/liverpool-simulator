@@ -1,5 +1,7 @@
 import {collegeRoofs} from './kaplan-roof.js';
 import {collegeApproach} from './kaplan-approach.js';
+import {collegeSign} from './college-sign.js';
+import {collegeCourt} from './college-court.js';
 import {line} from './exterior.js';
 import {collegePlan,heights,collegeId} from './paddington-plan.js';
 import {rng} from '../geom.js';
@@ -12,6 +14,7 @@ const pi=Math.PI,top=heights[collegeId],base=10.37,attic=38.67,world=line([0,0],
 export function kaplan(m,p,materials,entrance,T){
   const {brick,art}=materials,{orient,local,box,slab,overhang,contact,face,finish,arc,obstacle,glass}=m;
   const {high,low,inset,join,end}=collegePlan(p),rand=rng(7933);
+  const sign=collegeSign(T,m,art);
   const masonry=(x,y,z,w,h,d,col=sand)=>box(x,y,z,w,h,d,col,brick);
   function across(a,b,draw){
     const f=line(a,b);orient(f);draw(f.len);
@@ -122,7 +125,7 @@ export function kaplan(m,p,materials,entrance,T){
         obstacle(w-.55,-.5,1.1,1.71,base);
       }
       if(north){
-        emblem(art.college,3.65,35.46,.416,5.74,2.42);
+        sign(3.62,35.46,.2935,4.95);
         emblem(art.kaplan,3.504,13.61,.42,4.92,2.52);
         face(strip,1.64,.477,1.29,3.17,art.welcome);
         for(const x of [8.83,9.58,10.33,11.08]){
@@ -149,7 +152,7 @@ export function kaplan(m,p,materials,entrance,T){
     }
     for(let j=0;j<8;j++)box(.048+j*.88,5.18,.183,.021,10.32,.03,edge);
     face(2.72,1.4,.21,3.03,2.58,art.fins);
-    emblem(art.college,3.51,35.9,.302,5.77,2.4);
+    sign(3.44,35.9,.201,5.16);
     box(w/2,top-.05,.04,w+.39,.23,1,edge);
   });
   // Glazed recess below the projecting brick blade at the tip.
@@ -208,6 +211,60 @@ export function kaplan(m,p,materials,entrance,T){
   finish('Kaplan Living · three folded bays and bronze stair tower');
 
   const roof=11.63;
+  // The Elm Grove service court follows three chords. The middle bay
+  // has full-height glass above the transom, flanked by bronze panels.
+  function courtWall(i,w){
+    const openings=[
+      [[.29,3.58,3]],
+      [[.47,6.95,5],[8.03,9.33,1]],
+      [[3.92,7.47,3],[8.38,9.64,1]]
+    ][i];
+    const head=10.2,sill=1.52;
+    const pier=(left,right)=>masonry((left+right)/2,roof/2,-.14,right-left,roof,.3);
+    let last=-.022;
+    for(const [left,right,count] of openings){
+      const centre=(left+right)/2,span=right-left,pitch=span/count;
+      pier(last,left);last=right;
+      masonry(centre,sill/2,-.14,span,sill,.3);
+      masonry(centre,(roof+head)/2,-.14,span,roof-head,.3);
+      box(centre,(head+sill)/2,-.225,span,head-sill,.13,0x413a33);
+      for(let j=0;j<count;j++){
+        const u=left+pitch*(j+.5);
+        const tall=count===1||(count===5&&j>0&&j<4);
+        const windows=[[6.18,tall?10.13:8.94]];
+        if(count!==5||j%2===1)windows.push([1.64,4.63]);
+        for(const [lo,hi] of windows){
+          const [a,b,c,d]=art.window[j%2?2:0];
+          const h=hi-lo,y=(hi+lo)/2;
+          face(u,y,-.148,pitch-.13,h,[a+c*.17,b+d*.735,c*.65,d*.253],0xcbd3d9);
+          for(const side of [-1,1])box(u+side*(pitch/2-.053),y,-.119,.058,h,.064,edge);
+          for(const v of [lo,hi])box(u,v,-.115,pitch-.06,.065,.069,edge);
+        }
+        if(count===1){
+          box(u,9.05,-.101,pitch,.055,.083,bronze);
+          box(u,2.54,-.044,pitch-.22,.053,.074,0xbbbcbb);
+          box(u,3.29,-.107,.52,.19,.03,0x174970);
+          box(u,3.31,-.086,.405,.035,.014,0xf2f7ff);
+          box(u,1.51,-.053,pitch,.059,.212,0x94918c);
+        }
+      }
+      for(let j=0;j<=count;j++){
+        box(left+pitch*j,(head+sill)/2,-.115,.052,head-sill,.096,bronze);
+      }
+      for(const y of [4.72,6.08,9.04]){
+        if(y>9&&count!==3)continue;
+        box(centre,y,-.105,span,.055,.091,bronze);
+      }
+      box(centre,sill+.03,-.058,span,.061,.202,bronze);
+      overhang(centre,head,-.044,span,.34);
+    }
+    pier(last,w+.022);
+    if(i===0)sign((last+w)/2,head-.71,.01,3.48);
+    const x=[6.18,7.48,7.92][i];
+    box(x,5.54,.053,.22,.14,.107,edge);
+    m.post(x,5.58,.129,.116,.111,0x60615d);
+    m.post(x,5.51,.129,.102,.032,0xe1ded4);
+  }
   orient(world);slab(low,roof,.26,0xaa8c72);
   for(let i=0;i<low.length;i++){
     const a=low[i],b=low[(i+1)%low.length];
@@ -221,7 +278,10 @@ export function kaplan(m,p,materials,entrance,T){
         box(w*.5,roof+.063,0,w+.086,.159,.473,bronze);
         for(let j=0;j<=4;j++){
           const u=j*pitch;
-          masonry(u,5.096,-.81,1.19,10.192,1.91);
+          // Stop at the short return behind the sign. A full pier here
+          // sticks through the end wall just below the parapet.
+          if(j===0)masonry(.298,5.096,-.81,.594,10.192,1.91);
+          else masonry(u,5.096,-.81,1.19,10.192,1.91);
           if(j===4)break;
           const bay=u+pitch/2;
           box(bay,5.07,-1.71,pitch,10.14,.18,bronze);
@@ -238,23 +298,13 @@ export function kaplan(m,p,materials,entrance,T){
         }
         return;
       }
-      masonry(w*.5,roof*.5,-.14,w+.055,roof,.3);
       box(w/2,roof+.064,0,w+.086,.159,.473,bronze);
-      if(i===7)emblem(art.college,w/2,8.69,.107,w*.83,2.48);
+      if(i<=2)return courtWall(i,w);
+      masonry(w*.5,roof*.5,-.14,w+.055,roof,.3);
+      if(i===7)sign(w/2,8.69,.01,w*.73);
       if(i===5){
         const n=2;
         for(let j=0;j<n;j++)reveal((j+.5)*w/n,5.72,9.17,w/n*.64,true);
-      }else if(i===0){
-        const u=w*.235;
-        emblem(art.college,w*.746,9.27,.112,3.99,1.66);
-        box(u,5.85,.044,3.51,8.7,.084,bronze);
-        for(const y of [3.68,7.72])for(const x of [-1.11,0,1.11]){
-          const [a,b,c,d]=art.window[1];
-          face(u+x,y,.1,1.02,2.8,[a,b,c,d/3]);
-        }
-      }else if(i<=2&&w>6){
-        glazing(w/2,w-1.05,.042,9.83);
-        if(i===1)entrance(w*.5,.21,3.66);
       }
     });
   }
@@ -316,6 +366,7 @@ export function kaplan(m,p,materials,entrance,T){
     contact(w/2,.059,.01,w,2.52);
   });
   finish('International College · shared entrance and curved staircores');
+  collegeCourt(T,m);
   collegeRoofs(m,p,high,low,top,roof);
   collegeApproach(T,m,p);
 }

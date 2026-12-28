@@ -64,7 +64,7 @@ export function pathFurniture(T,m,art,decals){
 // Each patch is planar. The three aprons meet the level door landing
 // on exactly the same break lines used by the player's floor query.
 function approach(T,m){
-  const paving=surface(false);
+  const paving=surface(false,'concrete');
   paving.vertexColors=true;paving.userData.uv=true;
   function patch(points,slope=false){
     const g=new T.BufferGeometry();

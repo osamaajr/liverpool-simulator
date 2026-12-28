@@ -2,7 +2,9 @@
 // Positive offsets point to the right of the line in the X/Z map.
 import * as T from 'three';
 import {fitStreet} from './landmarks/fit-street.js';
-import {Grid,rng} from './geom.js';
+import {Grid} from './geom.js';
+import {bonds,pavingTexture} from './paving-stone.js';
+const footwayPeriod=bonds.footway.w*bonds.footway.nx;
 
 const clamp=x=>Math.max(0,Math.min(1,x));
 const distance=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -19,32 +21,6 @@ export function offsetLine(points,d){
     const k=d/Math.max(.85,1+a[0]*b[0]+a[1]*b[1]);
     return [x+(a[0]+b[0])*k,z+(a[1]+b[1])*k];
   });
-}
-
-function flags(){
-  // Eight courses of 900 x 450 flags. Stagger by half a slab, including
-  // the wrap at the edge of the texture. Kerbs use the separate top row.
-  const rand=rng(448),canvas=document.createElement('canvas');
-  canvas.width=canvas.height=1024;
-  const g=canvas.getContext('2d');
-  g.fillStyle='#918d86';g.fillRect(0,0,1024,1024);
-  for(let j=0;j<8;j++)for(let i=-1;i<4;i++){
-    const x=i*256+128*(j%2),y=128*j;
-    const c=208+Math.floor(rand()*21);
-    g.fillStyle='rgb('+[c+3,c,c-6]+')';
-    g.fillRect(x+1,y+1,254,126);
-    g.fillStyle='#fff5';g.fillRect(x+2,y+1,252,2);
-    g.fillStyle='#46362424';g.fillRect(x+1,y+125,254,2);
-  }
-  const im=g.getImageData(0,0,1024,1024),p=im.data;
-  for(let j=0;j<p.length;j+=4){
-    const delta=(rand()+rand()-1)*19;
-    for(let k=0;k<3;k++)p[j+k]+=delta;
-  }
-  g.putImageData(im,0,0);
-  const map=new T.CanvasTexture(canvas);
-  map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;
-  return map;
 }
 
 // Batch the entire network. Only the upper surface belongs in the walking
@@ -72,9 +48,12 @@ export function pavements(ground){
       m.name=name;m.receiveShadow=true;
       return m;
     }
-    return {row,join,mesh};
+    return {row,join,mesh,get used(){return index.length>0}};
   }
   const flagsBatch=batch(),hillside=batch(),paint=batch();
+  // Top courses may have their own repeating finish. Keep the stone
+  // upstand and the walking triangles shared with the adjoining flags.
+  const finishes=new Map();
   let hasHillside=false;
   function register(a,b,c,relative){
     const [x,y,z]=a,dx=b[0]-x,dz=b[2]-z,ex=c[0]-x,ez=c[2]-z,det=dx*ez-ex*dz;
@@ -92,12 +71,14 @@ export function pavements(ground){
     return h;
   }
   function add(path,side,{width=2.7,road=.025,rise=.105,tint=0xeae7e2,
-    taper=1.45,drop=()=>1,base=.017,fitTerrain=false,grade=ground}={}){
+    taper=1.45,startTaper=taper,drop=()=>1,base=.017,fitTerrain=false,grade=ground,surface=null}={}){
     // On steep streets build relative to the road, then cut both surfaces
     // on the same terrain triangles. Interpolate just the kerb rise for the
     // player, adding the exact ground height at the point of contact.
     const slabs=fitTerrain?hillside:flagsBatch;
     if(fitTerrain)hasHillside=true;
+    if(surface&&!finishes.has(surface))finishes.set(surface,[batch(),batch()]);
+    const top=surface?finishes.get(surface)[Number(fitTerrain)]:slabs;
     const points=path.filter((p,i)=>!i||distance(p,path[i-1])>.001);
     if(points.length<2)return;
     const outside=offsetLine(points,side),chain=[0];
@@ -132,19 +113,21 @@ export function pavements(ground){
       const point=(d,y)=>{
         const a=x+d*dx,b=z+d*dz;return [a,fitTerrain?y:grade(a,b)+y,b];
       };
-      const ramp=taper?clamp(Math.min(s,length-s)/taper):1;
+      // A run can start at grade but join a different paving finish
+      // at full height. Only ease down at the open end in that case.
+      const ramp=clamp(Math.min(startTaper?s/startTaper:1,taper?(length-s)/taper:1));
       const r=Math.min(drop(x,z),ramp);
       const h=road+.009+(rise-.009)*r;
       const crown=point(.18,h),lip=point(0,h-.013),toe=point(0,road-.018);
       const bevel=point(.018,h),mid=point(width*.49,h+.014*r),back=point(width,base);
-      const u=s/3.6;
+      const u=s/footwayPeriod,repeat=surface?1:footwayPeriod;
       const shade=typeof tint==='function'?tint(x,z):tint;
       const rows=[
-        slabs.row(toe,lip,u,.887,.958,0x928d87),
-        slabs.row(lip,bevel,u,.958,.969,0xe7dfd1),
-        slabs.row(bevel,crown,u,.88,.999,0xcac6bf),
-        slabs.row(crown,mid,u,0,(width*.49-.18)/3.6,shade),
-        slabs.row(mid,back,u,(width*.49-.18)/3.6,(width-.18)/3.6,shade)
+        slabs.row(toe,lip,u,.884,.945,0x928d87),
+        slabs.row(lip,bevel,u,.945,.951,0xe7dfd1),
+        slabs.row(bevel,crown,u,.951,.996,0xcac6bf),
+        top.row(crown,mid,s/repeat,0,(width*.49-.18)/repeat,shade),
+        top.row(mid,back,s/repeat,(width*.49-.18)/repeat,(width-.18)/repeat,shade)
       ];
       // Finish below the adjoining collision plane at open ends. Many
       // older drives have a paint layer but no separate walking surface.
@@ -156,7 +139,7 @@ export function pavements(ground){
       // Ease off the back of the flags over a foot's length, as at the toe.
       if(fitTerrain)walk.push(point(width+.24,0));
       if(last){
-        for(let k=0;k<rows.length;k++)slabs.join(last.rows[k],rows[k],side);
+        for(let k=0;k<rows.length;k++)(k<3?slabs:top).join(last.rows[k],rows[k],side);
         for(let k=1;k<walk.length;k++){
           register(last.walk[k-1],last.walk[k],walk[k-1],fitTerrain);
           register(walk[k-1],last.walk[k],walk[k],fitTerrain);
@@ -179,10 +162,19 @@ export function pavements(ground){
       last=j;
     }
   }
-  function finish(map=flags()){
+  function finish(map=pavingTexture('footway',false)){
     const group=new T.Group();
     group.add(flagsBatch.mesh('Footways · kerb faces, coping and paving',map),
       paint.mesh('Carriageway · lane and waiting restrictions',null));
+    for(const [texture,pair] of finishes)pair.forEach((b,i)=>{
+      if(!b.used)return;
+      const mesh=b.mesh('Footways · wearing course',texture);
+      if(i){
+        fitStreet(T,mesh.geometry,ground);
+        mesh.geometry.computeVertexNormals();
+      }
+      group.add(mesh);
+    });
     if(hasHillside){
       const mesh=hillside.mesh('Footways · hillside kerbs and paving',map);
       fitStreet(T,mesh.geometry,ground);
@@ -201,5 +193,6 @@ export function pavements(ground){
     for(const [u,v] of points)r=Math.min(r,clamp((Math.hypot(x-u,z-v)-radius)/1.4));
     return r;
   };
+  // Hand-modelled steps can share their exact top faces with the player.
   return {add,run,level,stripe,landings,triangle:register,finish};
 }

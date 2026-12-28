@@ -7,6 +7,17 @@ const {left:L,right:R,north:N,south:S,roof}=passage;
 export const researchFront=[[-9.71,157.62],[-7.62,157.62],[-7.62,154.82],[-6.11,152.96],
   [-3.54,151.35],[L,151.35],[L,S]];
 export const labYard=[[R,S],[5.75,155.8],[5.72,165.27],[7.51,167.02],[13.98,167.02]];
+// Shared surface behind Nos. 19–23. The lane alongside the Leverhulme
+// wing opens into a dog-leg around the two projecting service wings.
+export const artsYard=[[-76,105.49],[-59.3,105.49],[-59.3,118.12],[-61.62,119.12],
+  [-61.62,133.27],[-61.4,150],[-25.8,150],[-25.8,157.3],
+  [-11.98,157.3],[-11.98,174.44],[-33.83,174.44],[-33.83,176.3],
+  [-53.56,176.3],[-53.56,174.74],[-75.5,174.74],[-76.26,133.2],
+  [-79.1,133.2],[-79.1,130.16],[-76,130.16]];
+export const artsReturns=[
+  {h:9.8,ring:[[-50.47,164.13],[-46.19,164.13],[-46.19,176.14],[-50.47,176.14]]},
+  {h:10.68,ring:[[-64.6,162.24],[-58.86,162.24],[-58.86,172.87],[-64.6,172.87]]},
+];
 export const lodgeWings=[
   // The passage stays open at pavement level. The upper storeys span it.
   {h:roof,ring:[[-23.58,133.04],[L,N],[L,S],[-23.58,S]]},
@@ -20,7 +31,7 @@ export const lodgeWings=[
   {h:3.59,ring:[[-9.71,S],...researchFront.slice().reverse()]},
   // Low roofs in the back court stop short of the terrace service wings.
   {h:2.78,ring:[[-34.33,151.24],[-26,151.24],[-26,165.23],[-34.33,165.23]]},
-  {h:9.8,ring:[[-50.47,164.13],[-46.19,164.13],[-46.19,175.96],[-50.47,175.96]]},
+  ...artsReturns,
 ];
 
 // The centre of the running track misses the centre of the arch by

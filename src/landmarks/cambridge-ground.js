@@ -58,14 +58,30 @@ export function cambridgeGround(m){
     box(x+(x===61.76?-.33:.33),.068,1.44,.103,.013,2.76,white);
   }
   kerbs(bedford.slice(0,3),3.13,false);kerbs([[65.68,3.43],bedford[4]],3.13,false);
-  for(const [a,b] of [[-65.34,-46.46],[-42.68,-10.04],[7.41,27.58]])stripe([73.93,a],[73.93,b],.155,stone);
+  stripe([73.93,7.41],[73.93,27.58],.155,stone);
   for(let i=0;i<7;i++){
     box(63.29+i*.82,.068,5.39,.428,.014,2.16,white);
     box(60.91,.068,-2.48+i*.82,1.31,.014,.415,white);
     box(63.51+i*1.056,.068,-4.37,.368,.014,.65,white);
   }
-  // Leave the four-metre gap aligned to the garden's west gate.
-  flags(68.93,-46.46,76.28,-42.71);
+  // West gate, centred at -47.11. The open bay carries two lines of
+  // painted lettering read from the carriageway, with flags up to the rail.
+  patch(rect(68.47,-49.815,73.95,-44.3975),.054,mat.asphalt,0xe3e3e0);
+  // The raised flagstone strips belong between the parked cars and
+  // the railings. Fall to the gate thresholds over their last metre.
+  for(const [path,width,axis,gate] of [
+    [[[73.95,-65.35],[73.95,-10.04]],2.26,1,-47.11],
+    [[[88.49,-6.49],[167.57,-6.49]],2.35,0,128.91]
+  ])m.walks.add(onMap(path),-1,{width,base:.033,road:.053,rise:.086,
+    drop:(x,z)=>Math.min(1,Math.abs(fromMap([[x,z]])[0][axis]-gate)/2.52)});
+  for(const s of [-1,1])stripe([68.92,-47.11+s*2.63],[73.72,-47.11+s*2.63],.084);
+  const lettering=mat.canvas(384,384);
+  lettering.fillStyle='#eeeae2';lettering.textAlign='center';
+  lettering.font='bold 120px Arial';
+  lettering.fillText('KEEP',192,133,347);lettering.fillText('CLEAR',192,309,363);
+  const paint=new T.MeshLambertMaterial({map:mat.texture(lettering),alphaTest:.36});
+  paint.userData.uv=true;
+  local(71.34,-47.11,-pi/2,()=>solid(new T.PlaneGeometry().rotateX(-pi/2),0,.069,0,2.94,3.89,1,white,paint));
   flags(60.07,-9.94,76.45,-3.13);
   patch(rect(62.55,-10.2,68.94,-3.08),.059,grey,0x86878b);
   for(const [x,z] of squareBays)local(x,z,pi/2-.044,()=>{
@@ -76,13 +92,12 @@ export function cambridgeGround(m){
     for(let j=-2;j<=2;j++)box(x+(x>10?1.086:-1.086),.067,z+j,.079,.012,.544,white);
   }
   for(const [x,X] of [[88.53,123.5],[132.39,167.54]]){
-    stripe([x,-6.47],[X,-6.47],.151,stone);
     stripe([x,-1.57],[X,-1.57],.089,white);
   }
   const badge=new T.PlaneGeometry().rotateX(-pi/2);
   for(const [x,z] of streetParking){
-    const accessible=z>0&&z<17,pitch=accessible?3.57:2.49;
-    local(x,z,.09,()=>{
+    const accessible=z>0&&z<17,pitch=accessible?3.57:z<0&&z>-45?2.455:2.49;
+    local(x,z,z<0?0:.09,()=>{
       for(const s of [-1,1])box(0,.066,s*(accessible?1.185:pitch/2),4.94,.013,.065,white);
       if(accessible){
         solid(badge,0,.069,0,1.18,1.18,1,0xffffff,m.sheet,m.tiles.blue);

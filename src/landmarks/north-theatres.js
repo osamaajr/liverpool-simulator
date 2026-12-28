@@ -1,3 +1,4 @@
+import {sherringtonCurve} from './sherrington-curve.js';
 import {reflectPanes} from './glazing.js';
 // 311b, Sherrington. The two theatres have separate fan-shaped roofs.
 // The common foyer sits one level below the foot of the main stair tower.
@@ -153,7 +154,7 @@ export default function theatres(T,data,buildings,heightAt){
   const small=[frontage.xy(-13.8,.08),...ring.slice(1,9),[65.5,-186.7]];
   const large=[[67.8,-185.9],...ring.slice(9,16),[70.2,-178.9]];
   mass(small,4.27,7.18,0x585a59,3);
-  mass(large,4.26,6.52,0x5f5b56);
+  mass(large,4.26,9.52,0x5f5b56);
   const cove=[frontage.xy(-13.8,.38),frontage.xy(-31.5,.38),[55.86,-208.28],
     [60.68,-208.29],[65.93,-207.71],[71.17,-206.26],[75.79,-203.83],[64.62,-187.78]];
   const hall=[[67.53,-185.64],[83.76,-202.82],[88.89,-197.73],[92.61,-191.68],[94.54,-185.85],
@@ -205,43 +206,7 @@ export default function theatres(T,data,buildings,heightAt){
       box(x,.51,.115,1.79,.114,.238,stone);
     }
   }
-  // The rake wraps over the glazed Elizabeth Street frontage. Sections
-  // have a common head, with stepped sills following the sloping path.
-  for(const i of [11,12,13]){
-    const f=line(ring[i+1],ring[i]),w=f.len,n=Math.round(w/1.57);
-    orient(f);
-    const head=4.07,depth=i===12?1.13:.79;
-    box(w/2,4.185,depth/2,w+.32,.195,depth,0x939ba1);
-    box(w/2,4.208,depth,w+.38,.254,.104,0xd6d7d1);
-    box(w/2,4.085,depth+.03,w+.389,.039,.091,0x60656b);
-    box(w/2,6.537,.04,w+.22,.119,.251,coping);
-    for(let j=0;j<n;j++){
-      const u=(j+.5)*w/n,lo=heightAt(...f.xy(u,.25))-base+.194,h=head-lo;
-      const door=i===13&&j===2;
-      box(u,lo+h/2,.075,w/n,h,.101,0x1f3036);
-      face(u,lo+h/2,.136,w/n-.054,h-.08,art.window,j%3===1?0x747785:0x859099);
-      for(const a of [0,.29,.59,.831])box(u,lo+a*h,.166,w/n,.053,.07,metal);
-      for(const s of [-1,1])box(u+s*w/n/2,lo+h/2,.17,.062,h+.18,.079,metal);
-      if(door)for(const s of [-1,1]){
-        box(u+s*.392,lo+1.044,.197,.767,2.39,.12,0x275578);
-        face(u+s*.392,lo+1.404,.263,.603,.967,art.window);
-        box(u+s*.087,lo+.95,.293,.052,.346,.067,metal);
-        face(u+s*.394,lo+1.28,.275,.174,.229,art.staff);
-      }
-      if(i===12||i===13){
-        const y=heightAt(...f.xy(u,1.24))-base;
-        if(i===12){
-          post(u,y+.52,1.23,.087,1.006,0x223b62);
-          post(u,y+.979,1.23,.09,.056,metal);
-          block(u,1.23,.174,.174,y+1.04);
-        }else if(j!==2&&j!==3){
-          for(const side of [-1,1])post(u+side*.48,y+.316,.647,.027,.575,metal);
-          model.rod(u-.48,y+.606,.647,u+.48,y+.606,.647,.027,metal);
-          block(u,.647,1.016,.066,y+.62);
-        }
-      }
-    }
-  }
+  sherringtonCurve(T,model,materials,ring,base,heightAt);
   orient(rear);
   const back=rear.len*.37,level=heightAt(...rear.xy(back,.1))-base+.023;
   rearEntrance(back,level,2.88,3.28,1.36);

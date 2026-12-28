@@ -89,7 +89,7 @@ export function scienceWalk(T,buildings){
   m.orient(axis);
   scienceBuildings(T,m,mat,sheet.art);
   chadwickTower(T,m,mat,sheet);
-  const paving=surface(false),turf=surface(true);
+  const paving=surface(false,'concrete'),turf=surface(true);
   for(const mat of [paving,turf]){mat.vertexColors=true;mat.userData.uv=true}
   function patch(points,y,color,material=paving){
     const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));

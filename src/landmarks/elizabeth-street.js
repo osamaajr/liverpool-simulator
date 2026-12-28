@@ -1,7 +1,7 @@
 import {line} from './exterior.js';
 import {bicycle,cycleGreen} from './bicycle.js';
 import {road,end} from './pembroke-plan.js';
-import {rows,pitch,parking,serviceRoad,courtLawn,verge,gate,gateIsland,badge as bay,badgePitch,badgeSlots} from './clinical-plan.js';
+import {gateMouth,returns,elbowStart,cyclePosts,cycleMap,planeBed,dock,dockPad,gateArms,gateNotice,rows,pitch,parking,serviceRoad,courtLawn,verge,gate,gateIsland,badge as bay,badgePitch,badgeSlots} from './clinical-plan.js';
 
 const pi=Math.PI,navy=0x172f61,iron=0x2f353b,silver=0xa6acae,white=0xeeeae2,yellow=0xe2b653;
 function court(T,m,{patch,mark,place,art,sign}){
@@ -58,110 +58,136 @@ function court(T,m,{patch,mark,place,art,sign}){
   });
 }
 
-function barrier(T,m,{patch,mark,place,curb,art,sign}){
+function barrier(T,m,{patch,mark,place,curb,art,sign,way}){
   const {box,post,obstacle,solid}=m;
-  patch(serviceRoad,.044,0xd0cfd2,art.asphalt);
-  for(let j=0;j<3;j++){
-    curb(serviceRoad[j],serviceRoad[j+1]);
-    curb(serviceRoad[9-j],serviceRoad[8-j]);
+  patch(gateMouth,.054,0xd6d7db,art.asphalt);
+  patch(serviceRoad,.044,0xd6d7db,art.asphalt);
+  for(const [i,turn] of returns.entries()){
+    for(let j=1;j<turn.length;j++){
+      const a=turn[j-1],b=turn[j],f=line(a,b);
+      curb(a,b);
+      for(const d of [.247,.442]){
+        const v=i?d:-d;
+        mark(f.xy(-.031,v),f.xy(f.len+.031,v),.083,0xe5be52,.078);
+      }
+    }
+  }
+  // The mapped lane is narrower than the real two-lane gate. Register
+  // the same pavement edges for rendering and for walking to the readers.
+  for(const side of [1,-1]){
+    const run=side>0?serviceRoad.slice(0,4):serviceRoad.slice(6).reverse();
+    if(m.walks)m.walks.add(run.slice(0,2),side,{width:1.92,base:.036,road:.042,rise:.074,tint:0xf4eee3});
+    else curb(run[0],run[1]);
+    for(let j=1;j<3;j++)curb(run[j],run[j+1]);
   }
   for(const d of [-1,1]){
-    for(const k of [2.44,2.65])mark(gate.xy(0,d*k),gate.xy(5.94,d*k),.08,yellow,.065);
-    mark(gate.xy(7.43,d*2.72),gate.xy(15.29,d*2.72),.089);
-    if(d===1)for(let j=0;j<4;j++)mark(gate.xy(1.66*j,0),gate.xy(1.66*j+.81,0),.086);
+    for(const k of [2.398,2.593])mark(gate.xy(elbowStart,d*k),gate.xy(18.68,d*k),.078,0xe8c65c,.069);
+    mark(gate.xy(8.54,d*.667),gate.xy(14.39,d*.667),.094,white,.063);
+    for(const [a,b] of [[8.54,7.66],[14.39,15.47]])
+      mark(gate.xy(a,d*.667),gate.xy(b,0),.085,white,.063);
   }
-  patch(gateIsland,.157,0xfff8e9,art.flags);
+  patch(gateIsland,.157,0xe0daca,art.paving);
   for(const [j,a] of gateIsland.entries())mark(a,gateIsland[(j+1)%gateIsland.length],.114,0xbcb9b0,.114,.117);
-  for(const [i,s] of [-1,1].entries()){
-    const u=9.81+3.28*i;
-    mark(gate.xy(u-1.54*s,s*.62),gate.xy(u-1.54*s,s*2.72),.14,white,.065);
-    mark(gate.xy(8.26,s*.7),gate.xy(14.71,s*.7),.09);
-    mark(gate.xy(8.26,s*.7),gate.xy(7.1,0),.09);
-    mark(gate.xy(14.71,s*.7),gate.xy(15.94,0),.09);
-    place(...gate.xy(u,s*2.59),gate.angle,y=>{
-      box(0,.682,0,.421,1.284,.442,navy);
-      box(0,1.339,0,.447,.085,.461,iron);
-      box(0,.17,0,.472,.246,.458,0x22282f);
-      box(0,1.086,-s*1.352,.099,.108,2.391,white);
-      for(let j=0;j<5;j++)box(0,1.086,-s*(.38+j*.472),.106,.112,.188,0xbd2e2d);
-      box(0,.654,-s*2.346,.131,.989,.11,navy);
-      obstacle(0,-s*1.18,.441,2.76,y+1.393,y);
+  // Both motors belong on the common concrete island. Only the catch
+  // and raised safety beam sit at the opposite kerb.
+  for(const {u,side:s,reader} of gateArms){
+    mark(gate.xy(u+s*1.56,s*.62),gate.xy(u+s*1.56,s*2.69),.135,white,.065);
+    place(...gate.xy(u,s*.164),gate.angle,y=>{
+      box(0,.713,0,.434,1.164,.364,navy);
+      box(0,1.329,0,.459,.096,.391,0x476381);
+      box(0,.228,0,.454,.167,.38,0x20272d);
+      box(0,1.139,s*1.347,.091,.111,2.434,white);
+      for(let j=0;j<4;j++)box(0,1.139,s*(.43+j*.565),.101,.117,.288,0x9d3032);
+      box(.014,.585,s*2.416,.113,1.074,.126,navy);
+      box(.014,1.05,s*2.416,.123,.126,.138,iron);
+      obstacle(0,s*1.184,.473,2.72,y+1.396,y);
     });
-    place(...gate.xy(u+s*1.29,s*.266),gate.angle-(s<0?pi/2:-pi/2),y=>{
-      post(0,.67,0,.093,1.075,iron);box(0,1.246,0,.312,.509,.241,navy);
-      box(0,1.481,.019,.326,.067,.313,iron);
-      box(0,1.335,.126,.217,.089,.02,0xb5d6c5);
-      box(0,1.19,.126,.124,.068,.017,0x242634);
-      obstacle(0,0,.321,.252,y+1.54,y);
+    place(...gate.xy(reader,s*.276),gate.angle-pi/2+(s>0?0:pi),y=>{
+      post(0,.679,0,.068,1.086,iron);
+      box(0,1.23,0,.281,.453,.221,0x1e3449);
+      box(0,1.451,.027,.309,.086,.296,0x404a53);
+      box(0,1.318,.119,.21,.08,.019,0xa7bfba);
+      box(0,1.151,.124,.141,.115,.024,0x203449);
+      box(.066,1.249,.131,.024,.013,.019,0x3ae789);
+      obstacle(0,0,.29,.253,y+1.502,y);
     });
   }
-  place(...gate.xy(11.45,0),gate.angle-pi/2,y=>{
-    post(0,1.45,0,.039,2.67,silver);
-    solid(new T.CircleGeometry(.325,24).rotateY(pi),0,2.59,0,1,1,1,silver);
+  place(...gate.xy(gateNotice,0),gate.angle-pi/2,y=>{
+    for(const s of [-1,1])post(s*.232,.616,0,.028,.931,silver);
+    box(0,.78,0,.61,.837,.056,0x595f61);
+    way.sign('board',0,.78,.032,.598,.832);obstacle(0,0,.61,.076,y+1.23,y);
+  });
+  place(111.89,-177.15,pi+.05,y=>{
+    post(0,1.485,0,.037,2.916,silver);
+    solid(new T.CircleGeometry(.332,24).rotateY(pi),0,2.59,0,1,1,1,silver);
     sign('speed',0,2.59,.014,.65,.65);
-    obstacle(0,0,.123,.123,y+2.83,y);
+    obstacle(0,0,.118,.118,y+2.93,y);
   });
-  place(110.87,-203.32,pi+.155,y=>{
-    for(const s of [-1,1])post(s*.427,.943,0,.039,1.872,silver);
-    box(0,1.366,0,1.202,1.164,.071,navy);sign('park',0,1.366,.042,1.2,1.149);
-    obstacle(0,0,1.22,.116,y+1.96,y);
-  });
-  place(102.14,-192.65,pi*.478,y=>{
-    box(0,1.22,0,2.124,.377,.076,silver);
-    sign('elizabeth',0,1.222,.044,2.076,.344);
-    for(const s of [-1,1])post(s*.77,.55,0,.041,1.098,iron);
-    obstacle(0,0,2.1,.112,y+1.43,y);
-  });
+  place(111.56,-202.27,pi+.097,y=>way.standing('park',y,1.083,1.376));
 }
 
-function cycleStand(T,m,mat,{place,sign,mark}){
+function cycleStand(T,m,mat,{place,sign,patch,art,way}){
   const {box,solid,rod,local,post,obstacle}=m,bike=bicycle(T,m);
-  for(let j=0;j<6;j++)place(116.13+j*.137,-198.23+j*1.247,.103,y=>{
-    for(const s of [-1,1]){
-      rod(s*.482,.032,0,s*.482,.752,0,.035,silver);
-      rod(s*.482,.752,0,s*.395,.84,0,.035,silver);
-      post(s*.482,.065,0,.089,.039,iron);
-    }
-    rod(-.413,.84,0,.413,.84,0,.035,silver);
-    if(j!==1)local(0,j%2?.23:-.23,j%2?pi:0,()=>bike([iron,0,cycleGreen,0x266055,cycleGreen,0x6a7680][j]));
-    obstacle(0,0,j!==1?1.59:1.05,.46,y+1.04,y);
-  });
-  const bay=line([118.79,-197.71],[119.41,-192.57]);
-  for(const d of [-1,1]){
-    mark(bay.xy(0,d*.807),bay.xy(bay.len,d*.807),.067);
-    const u=d<0?0:bay.len;
-    mark(bay.xy(u,-.81),bay.xy(u,.81),.079);
-  }
-  place(118.87,-198.59,pi+.44,y=>{
-    post(0,1.42,0,.046,2.82,silver);
-    box(0,1.95,0,.516,.65,.08,navy);
-    sign('cycles',0,1.95,.047,.501,.635);
-    const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.81),geo=new T.BoxGeometry();
-    solid(geo,0,2.842,0,.75,.491,.077,silver,undefined,null,q);
-    solid(geo,0,2.88,.034,.702,.448,.02,0x253143,undefined,null,q);
-    for(let i=-2;i<3;i++)solid(geo,i*.119,2.889,.044,.009,.446,.014,silver,undefined,null,q);
-    obstacle(0,0,.13,.13,y+3,y);
-  });
-  place(120.66,-190.98,pi+.077,y=>{
-    box(0,1.173,0,1.287,2.27,.194,0x223454);
-    box(0,1.187,.103,1.211,2.176,.025,silver);
-    sign('directory',0,1.184,.12,1.163,2.134);
-    box(0,.128,0,1.334,.208,.253,iron);
-    obstacle(0,0,1.308,.21,y+2.36,y);
-  });
-  for(const [x,z,yaw] of [[114.46,-190.51,pi+.5],[128.43,-184.64,.87]]){
-    place(x,z,yaw,y=>{
-      for(const s of [-1,1])post(s*.862,.746,0,.041,1.46,silver);
-      box(0,1.138,0,2.02,.74,.092,white);
-      m.face(-.238,1.299,.055,1.387,.362,mat.art.brand);
-      sign('tech3',0,.94,.054,1.998,.318);
-      local(0,0,pi,()=>{
-        m.face(-.238,1.299,.055,1.387,.362,mat.art.brand);
-        sign('tech3',0,.94,.054,1.998,.318);
-      });
-      obstacle(0,0,2.012,.138,y+1.54,y);
+  const green=0x205340;
+  patch(dockPad,.05,0xbcbdb8,art.paving);
+  // The continuous docking beam runs along the Elizabeth Street axis.
+  // Hired cycles project across that axis. Stainless stands are separate.
+  const spacing=dock.len/12;
+  for(let j=0;j<=12;j++){
+    const u=j*spacing;
+    place(...dock.xy(u,0),dock.angle,y=>{
+      if(j<12)box(spacing/2,.798,0,spacing+.013,.083,.108,silver);
+      if(j%4===0){
+        box(0,.443,0,.224,.801,.218,green);
+        box(0,.85,0,.246,.059,.227,0xa0a9a0);
+        box(0,.59,.115,.113,.17,.025,0xc6dfbe);
+      }
+      box(0,.787,-.133,.13,.125,.321,0x77887e);
+      box(0,.799,-.275,.145,.088,.093,green);
+      if(j>0&&j<12)obstacle(0,0,spacing+.018,.257,y+.89,y);
+      else obstacle(0,0,.548,.249,y+.872,y);
+      if([1,4,6,8,10,11].includes(j)){
+        local(0,1.014,pi/2,()=>{
+          bike(cycleGreen);
+          box(.419,.849,0,.363,.215,.363,green);
+          box(.427,.968,0,.382,.025,.398,0x89ab80);
+          box(.43,.986,0,.309,.021,.334,0x354e45);
+          box(-.528,.671,0,.364,.106,.087,0x38aa7b);
+          obstacle(0,0,1.884,.354,y+1.14,y);
+        });
+      }
     });
   }
+  for(const u of [.27,3.21,6.154,9.094])place(...dock.xy(u,-.981),dock.angle-pi/2,y=>{
+    for(const s of [-1,1]){
+      post(s*.481,.441,0,.028,.77,silver);
+      rod(s*.481,.812,0,s*.397,.906,0,.029,silver);
+      post(s*.481,.086,0,.073,.028,0x676f71);
+    }
+    rod(-.405,.906,0,.405,.906,0,.029,silver);
+    obstacle(0,0,1.071,.078,y+.926,y);
+  });
+  place(...dock.xy(-.312,-.67),pi+.306,y=>{
+    post(0,1.434,0,.047,2.886,0x555f58);
+    box(0,1.889,0,.452,.615,.058,green);
+    sign('cycles',0,1.889,.034,.446,.603);
+    const rot=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.762),geo=new T.BoxGeometry();
+    solid(geo,0,2.891,0,.873,.648,.072,silver,undefined,null,rot);
+    solid(geo,0,2.929,.039,.817,.59,.017,0x202f49,undefined,null,rot);
+    for(let i=-2;i<3;i++)solid(geo,i*.138,2.938,.052,.011,.591,.015,silver,undefined,null,rot);
+    obstacle(0,0,.14,.13,y+3.15,y);
+  });
+  place(...cycleMap,pi+.077,y=>{
+    box(0,1.146,0,1.52,2.235,.218,navy);
+    box(0,1.165,.122,1.443,1.693,.041,silver);
+    sign('directory',0,1.158,.149,1.399,1.62);
+    way.sign('mapHead',0,2.157,.116,1.513,.346);
+    box(0,.188,0,1.556,.285,.267,0x172b4d);
+    obstacle(0,0,1.529,.241,y+2.36,y);
+  });
+  place(114.17,-189.13,pi+.418,y=>way.standing('research',y));
+  place(117.38,-189.56,pi+.068,y=>way.standing('direction',y,1.01,1.279));
+  place(114.37,-181.43,pi+.47,y=>way.standing('direction',y));
 }
 
 export function elizabethGround(T,m,mat,street){
@@ -169,10 +195,34 @@ export function elizabethGround(T,m,mat,street){
   court(T,m,street);
   patch([road(98,5.52),road(111.19,5.5),road(end,5.5),[122.63,-203.41],[128.56,-190],
     [130.72,-160.1],[119.04,-124],[116.2,-122.34],[111.67,-164.1],[92,-163.8],
-    [92.58,-182.94],[96,-198.99]],.034,0xfff4dc,art.flags);
+    [92.58,-182.94],[96,-198.99]],.037,0xf8f3e8,art.paving);
   barrier(T,m,street);
   patch(courtLawn,.044,0xbdd199,true);patch(verge,.043,0xc8d8a6,true);
-  patch([[113.72,-190.13],[115.88,-190.59],[118.32,-165.2],[115.64,-164.53]],.046,0xfff5e4,art.flags);
+  patch([[111.13,-187.64],[113.46,-188.11],[115.88,-162.31],[113.27,-162.23]],.047,0xe8e5de,art.paving);
+  // Follow the narrowing drive *through* its bend. Its eastern kerb
+  // supplies both corners, including the return at the covered entrance.
+  const edge=line(serviceRoad[8],serviceRoad[7]),tail=line(serviceRoad[6],serviceRoad[5]);
+  patch([edge.xy(edge.len-3.03,0),[112.54,-180.04],[113.73,-164.44],
+    tail.xy(8.12,0),serviceRoad[6],serviceRoad[7]],.05,0xb0c585,true);
+  street.curb(serviceRoad[6],tail.xy(8.12,0));
+  place(111.73,-178.1,pi+.12,y=>{
+    m.post(0,2.515,0,.062,4.975,0x323833);
+    m.rod(0,4.92,0,.72,4.92,.016,.044,iron);
+    m.box(.64,4.883,0,.59,.108,.306,iron);
+    m.box(.64,4.81,0,.43,.042,.226,white);
+    m.box(0,1.771,.083,.522,.487,.052,silver);
+    street.way.sign('rules',0,1.771,.113,.514,.479);
+    m.obstacle(0,0,.166,.166,y+5,y);
+  });
+  patch(planeBed,.053,0xa8b983,true);
+  for(const k of [0,1,2,3]){
+    const f=line(planeBed[k],planeBed[k+1]);
+    place(...f.xy(f.len/2,0),f.angle,y=>{
+      m.box(0,.36,0,f.len+.08,.676,.59,0x607642,mat.shrub);
+      m.box(0,.672,0,f.len+.115,.142,.568,0x778c4d,mat.shrub);
+      m.obstacle(0,0,f.len,.569,y+.731,y);
+    });
+  }
   for(const [i,a] of courtLawn.entries()){
     if(i>=3&&i<=5)continue;
     const f=line(a,courtLawn[(i+1)%courtLawn.length]),n=Math.ceil(f.len/1.27);
@@ -183,18 +233,20 @@ export function elizabethGround(T,m,mat,street){
       m.obstacle(0,0,f.len/n,.784,y+h,y-.17);
     });
   }
-  const column=new T.CylinderGeometry(.081,.094,1,8);
-  for(let j=0;j<7;j++)place(111.66+j*1.88,-201.54+j*.777,.21,y=>{
-    m.solid(column,0,.564,0,1,1.073,1,0x22272b);
-    m.post(0,1.014,0,.087,.044,0xac3a2c);
-    m.post(0,1.107,0,.089,.042,0x38393d);
-    m.obstacle(0,0,.188,.188,y+1.12,y);
+  // Square weathered timber posts with red reflectors follow the nose.
+  for(const [x,z] of cyclePosts)place(x,z,.14,y=>{
+    m.box(0,.541,0,.179,1.013,.182,0x46433a);
+    m.box(0,.973,0,.185,.048,.187,0x912d29);
+    m.piece(0,1.066,0,.179,.065,.182,0x565348,.088);
+    m.box(0,.064,0,.29,.046,.298,0x878476);
+    m.obstacle(0,0,.181,.189,y+1.119,y);
   });
-  for(const [x,z] of [[112.88,-191.19],[112.51,-193.37],[112.31,-195.35],[112.06,-197.54],
-    [121.91,-195.18],[123.14,-193.04],[124.71,-190.98],[110.48,-200.6],[110.81,-198.16]]){
-    place(x,z,0,y=>{
-      m.post(0,.36,0,.151,.639,0xa6a095);m.post(0,.685,0,.137,.043,0xc2baaf);
-      m.obstacle(0,0,.282,.282,y+.7,y);
+  for(let j=0;j<9;j++){
+    const u=5.44+j*1.66;
+    place(...gate.xy(u,-3.391),gate.angle,y=>{
+      m.post(0,.396,0,.154,.708,0x88857f);
+      m.post(0,.748,0,.149,.037,0x9e9a91);
+      m.obstacle(0,0,.289,.289,y+.78,y);
     });
   }
   cycleStand(T,m,mat,street);

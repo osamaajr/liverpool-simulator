@@ -101,23 +101,16 @@ export function housing({m,mat,orient,solid,windowBay,fence,hedge,p,record}){
     if(i===0)fence(f.xy(0,-d),point(-29.13,-5.79),1.81,0,brick);
     m.finish('Newton terraces · '+record(id).id);
   }
-  // Service courts are behind the terraces, screened from Great Newton
-  // Street by the high stone wall. Keep a narrow path along the garden backs.
+  // The gardens stop at the two lips of the railway cutting.
   m.matrix.identity();
-  const yard=[[-237,-38.2],[-216.03,-27.65],[-198.92,-28.22],[-195.52,-5.21],
-    [-204,1.34],[-231.39,4.89]];
-  p.fill(yard,p.setts,.047,0xc2b9b0,.146);
-  p.strip([-232.82,-25.69],[-229.39,3.22],5.8,p.flags,.058,0xdbd2c7);
-  p.strip([-215.2,-23.7],[-212.1,-5],6.01,p.tar,.055,0xc9c5c1);
-  p.strip([-220.19,-28.82],[-227.87,-81.09],1.32,p.flags,.051,0xd7cbba);
-  p.strip([-231.11,-38.33],[-229.53,-26.6],4.85,p.tar,.049);
-  p.strip([-243.2,-38.7],[-218.73,-35.91],3.61,p.flags,.061,0xbdb2a6);
-  for(const [a,b] of [[yard[0],yard[1]],[yard[0],yard[5]],[[-205,-27],[-201.15,-1.2]],
-    [[-227.12,-29.21],[-223.09,-1.19]],[[-195.34,-4.72],[-230.86,.82]]]){
+  p.fill([[-237.4,-14.98],[-195.8,-1.72],[-195.28,1.5],[-234.08,6.5]],p.setts,.047,0xb6b1a6,.146);
+  p.strip([-222.29,-36.96],[-227.87,-81.09],1.32,p.flags,.051,0xd7cbba);
+  p.strip([-235.85,-42.37],[-220.44,-36.72],1.38,p.flags,.053,0xbdb2a6);
+  for(const [a,b] of [[[-237.2,-14.55],[-234.1,4.58]],[[-199.22,-2.47],[-198.64,.49]],
+    [[-224.39,-10.24],[-223.09,3.55]],[[-195.28,1.5],[-234.08,6.5]]]){
     fence(a,b,1.81,0,0x895b47,.164);
   }
-  for(const z of [-23,-17,-11])fence([point(z)[0]-6.1,z],[point(z)[0]-10.15,z+.641],1.62,0,0x7b5140,.14);
-  for(const [a,b] of [[[-237.94,-30.91],[-233.82,4.5]],[[-223.4,-29.47],[-217.31,-30.16]],
+  for(const [a,b] of [[[-237.12,-13.92],[-234.94,4.5]],[[-225.17,-36.88],[-221.47,-35.99]],
     [[-232.84,-58.5],[-231.29,-48.41]],[[-238.42,-138.3],[-235.3,-111]]])hedge(a,b,1.87,1.32);
   m.finish('Great Newton Street · rear service courts and garden paths',218);
   // Beyond Dansie the short runs are independent brick semis with shared

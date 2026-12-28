@@ -1,26 +1,38 @@
 import {bodyLift,bodyTop} from './relief.js';
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
-import {driving} from './driving.js';
+import {driving,chaseDistance} from './driving.js';
+import {basketball,courtAt} from './basketball.js';
+import {exerciseNames,workout} from './workout.js';
 import { inside, closest } from './geom.js';
 
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
-export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar }) {
+export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, settings={sensitivity:100,fov:62} }) {
   const shift=buildings.shift??(()=>0);
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, firstPerson:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const drive=driving(buildings,edge,heightAt,pos,st);
+  const shoot=basketball(avatar,pos,st,heightAt,()=>Math.random(),shift);
   const drivingNow=()=>st.activity==='car'||st.activity==='bike';
   const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
   let current=null, parked=null;
+  const canUseFirstPerson=()=>!current||current.kind==='basketball';
   function nearest(){
     if(!st.ground || st.flying)return null;
     // Let E remount the same vehicle when a rack or seat is beside the exit.
-    if(parked && pos.distanceToSquared(parked.point)<(parked.kind==='car'?1.69:1.35)**2)return parked;
+    if(parked&&parked.kind!=='car'&&pos.distanceToSquared(parked.point)<1.35**2)return parked;
+    if(parked?.kind==='car'){
+      const dx=pos.x-parked.point.x,dz=pos.z-parked.point.z;
+      const c=Math.cos(st.yaw),s=Math.sin(st.yaw);
+      if(Math.abs(dx*c-dz*s)<parked.width+.82&&Math.abs(dx*s+dz*c)<parked.length+.82&&
+        Math.abs(pos.y-parked.point.y)<1.05)return parked;
+    }
     parked=null;
+    const court=courtAt(pos,shift(pos.x,pos.z));
+    if(court)return court;
     let best=null, distance=1.45**2;
     for(const target of buildings.interactions??[]){
       const {x,y,z}=target.point;
@@ -68,7 +80,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   }
   function leave(travelling=false){
     if(!current)return;
-    if(drivingNow()){
+    if(current.kind==='workout'){
+      current.stop();
+      pos.copy(approach);
+      rig.position.copy(pos);
+    }else if(current.kind==='basketball'){
+      current.stop();
+    }else if(drivingNow()){
       const centre=pos.clone();
       if(!travelling&&!stepOff()){blockedExit=true;return}
       const exit=pos.clone();
@@ -97,6 +115,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     st.activity=null;
   }
   function interact(){
+    if(current?.kind==='basketball')return true;
     if(current){leave();return true}
     const target=nearest();
     if(!target)return false;
@@ -112,7 +131,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     current=target;
     st.activity=target.kind;
     parked=null;
-    if(target.kind==='scooter'){
+    if(target.kind==='workout'){
+      current=workout(target,avatar,pos,st);
+    }else if(target.kind==='basketball'){
+      current=shoot(target);
+    }else if(target.kind==='scooter'){
       target.pickup();
       st.yaw=st.camYaw;
       target.ride(pos,st.yaw);
@@ -130,7 +153,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     drive.enter(target,spawn);
   }
   function startRide(kind){
-    if(current?.kind===kind)return true;
+    if((current?.name??current?.kind)===kind)return true;
     const choice=drive.quickStart(kind);
     if(!choice)return false;
     leave(true);
@@ -183,7 +206,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   },{passive:false});
   addEventListener('keydown', e => {
     if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
-    if(e.code==='KeyC' && !st.flying && !current && !e.repeat){
+    if(e.code==='KeyC' && !st.flying && canUseFirstPerson() && !e.repeat){
       st.firstPerson=!st.firstPerson;
       if(st.firstPerson)st.camPitch=0;
       return;
@@ -198,19 +221,20 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => { keys.clear(); dragging = false; jumpQueued = false; });
   dom.addEventListener('mousedown', e => {
-    if (e.button === 0) { dragging = true; travel = 0; }
+    if (active && e.button === 0) { dragging = true; travel = 0; }
   });
   addEventListener('mouseup', () => { dragging = false; });
   dom.addEventListener('click', async () => {
-    if (travel > 5 || document.pointerLockElement === dom) return;
+    if (!active || travel > 5 || document.pointerLockElement === dom) return;
     try { await dom.requestPointerLock?.(); } catch { /* Drag to orbit if locked input is unavailable. */ }
   });
   addEventListener('mousemove', e => {
-    if (!dragging && document.pointerLockElement !== dom) return;
+    if (!active || (!dragging && document.pointerLockElement !== dom)) return;
     travel += Math.abs(e.movementX) + Math.abs(e.movementY);
     if(drivingNow())drive.orbit();
-    st.camYaw -= e.movementX * 0.003;
-    st.camPitch = THREE.MathUtils.clamp(st.camPitch-e.movementY*.003,st.flying?-1.56:-1.14,st.flying?1.56:.99);
+    const rate=.003*settings.sensitivity/100;
+    st.camYaw -= e.movementX*rate;
+    st.camPitch = THREE.MathUtils.clamp(st.camPitch-e.movementY*rate*(settings.invert?-1:1),st.flying?-1.56:-1.14,st.flying?1.56:.99);
   });
 
   // ---- collision: push the circle out of nearby footprint edges (only below the roof)
@@ -265,14 +289,25 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
       for(let i=0;i<n;i++)update(dt/n);
       return;
     }
+    if(buildings.parkingArms)for(const lift of buildings.parkingArms)lift(dt,pos,st,current);
+    if(current?.kind==='workout'){
+      current.update(dt);
+      follow(dt,0);
+      return;
+    }
     st.camYaw += (Number(keys.has('KeyQ')) - Number(keys.has('KeyE') || keys.has('KeyX'))) * dt * 2.15;
+    if(current?.kind==='basketball'){
+      if(current.update(dt))leave();
+      follow(dt,0);
+      return;
+    }
     if(drivingNow()){
       drive.update(dt,keys);
       if(st.speed)blockedExit=false;
       if(st.activity==='bike'){
         rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
         rig.position.set(0,.013,.174).applyEuler(rig.rotation).add(pos);
-        pose(dt,st.phase,Math.abs(st.speed)/10,st.sprint,0,'bike');
+        pose(dt,st.phase,Math.abs(st.speed)/10,st.sprint,0,'bike',st.backstep);
       }
       follow(dt,Math.abs(st.speed)*dt);
       return;
@@ -290,6 +325,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     if(st.flying){
       move.y+=Number(keys.has('Space'))-Number(keys.has('KeyC'));
       eye.addScaledVector(move.normalize(),dt*flightSpeed());
+      lens(dt,0);
       camera.position.copy(eye);
       rig.visible=false;
       return;
@@ -363,10 +399,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     follow(dt,moved);
   }
 
-  function follow(dt,moved){
-    const fov = (camera.aspect < 1 ? 75 : 62) + (st.sprint && moved > 0 ? 4 : 0);
+  function lens(dt,moved){
+    const fov = settings.fov + (camera.aspect < 1 ? 13 : 0) + (st.sprint && moved > 0 ? 4 : 0);
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
-    if(st.firstPerson && !current){
+  }
+
+  function follow(dt,moved){
+    lens(dt,moved);
+    if(st.firstPerson && canUseFirstPerson()){
       camera.position.set(pos.x,pos.y+(avatar.eyeHeight??1.65),pos.z);
       camera.rotation.set(st.camPitch,st.camYaw,0,'YXZ');
       rig.visible=false;
@@ -375,14 +415,19 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
     // camera: orbit the pivot, pull in when blocked
     // Cap the shoulder drop on elevated plazas so the lens stays above the paving.
     const datum=shift(pos.x,pos.z),localY=pos.y-datum;
-    const pivotY = drivingNow()?pos.y+(st.activity==='car'?-.32:-.35):current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(localY,0)*.32);
-    const pivot = new THREE.Vector3(pos.x, pivotY + EYE, pos.z);
+    const cab=st.activity==='car',tall=cab&&(current.height??0)>1.85;
+    const pivotY = current?.kind==='basketball'?current.pivot:
+      tall?pos.y+current.height*.72-EYE:
+      drivingNow()?pos.y+(st.activity==='car'?-.32:-.35):current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(localY,0)*.32);
+    const training=current?.kind==='workout';
+    const pivot = training?current.focus:new THREE.Vector3(pos.x, pivotY + EYE, pos.z);
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
-    const want = drivingNow()?(st.activity==='car'?6.9:4.55)+.048*Math.abs(st.speed):DIST * (st.sprint ? 1.12 : 1);
+    const want = training?2.64:drivingNow()?chaseDistance(current)+.048*Math.abs(st.speed):DIST * (st.sprint ? 1.12 : 1);
     let free = want;
     for (let t = 0.3; t <= want; t += 0.25) { if (solid(pivot.x+t*dir.x, Math.max(pivot.y+t*dir.y,Math.min(datum,pos.y)+.48), pivot.z+t*dir.z)) { free = Math.max(0.3, t - 0.3); break; } }
     // Raise the chase view if backing towards a wall or a parked car.
-    if(drivingNow()&&free<3.4)dir.y=Math.max(dir.y,(2.8-free)*.68+.38);
+    if(tall&&free<current.length+1.8)dir.y=Math.max(dir.y,(current.height*.32+.45)/free+.26);
+    else if(drivingNow()&&free<3.4)dir.y=Math.max(dir.y,(2.8-free)*.68+.38);
     st.camDist = free < st.camDist ? free : st.camDist + (free - st.camDist) * Math.min(1, dt * 3);
     camera.position.copy(pivot).addScaledVector(dir, st.camDist);
     // On the descent the steps behind the player rise into the follow camera.
@@ -402,12 +447,16 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar })
   return {
     get prompt(){
       if(blockedExit)return 'Move to a clear space first';
-      if(drivingNow())return st.activity==='car'?'Exit car':'Dismount';
+      if(current?.kind==='basketball')return '';
+      if(current?.kind==='workout')return current.label;
+      if(drivingNow())return st.activity==='car'?'Exit '+(current.name??'car'):'Dismount';
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';
       const target=nearest();
+      if(target?.kind==='workout')return exerciseNames[target.id];
+      if(target?.kind==='basketball')return 'Shoot ball';
       if(target?.kind==='car'||target?.kind==='bike'){
         if(!drive.start(target))return '';
-        return target.kind==='car'?'Drive car':'Ride bike';
+        return target.kind==='car'?'Drive '+(target.name??'car'):'Ride bike';
       }
       return !target?'':target.kind==='scooter'?'Ride scooter':'Sit down';
     },

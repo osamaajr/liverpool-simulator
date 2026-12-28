@@ -5,6 +5,8 @@ import {holtStreet} from './holt-street.js';
 import {harrisonEntrance,portal,bays} from './harrison-entrance.js';
 import {hillFront,walkerPlan,toStreet} from './brownlow-plan.js';
 import {brownlowFrontage} from './brownlow.js';
+import {brownlowArt} from './brownlow-art.js';
+import {slateUVs} from './engineering-roofs.js';
 import {bridgeInset} from './victoria.js';
 import {clearGlass,reflectPanes} from './glazing.js';
 // Footprint outlines from data/liverpool.json (OSM). Street elevations are
@@ -68,13 +70,15 @@ export function lobby(box,pane,x,base,z,w,h,metal=0x40545d) {
 }
 
 export default function quad(T,buildings) {
-  const group = new T.Group(), detail = [], brick = [], glazing = [], clear=[];
+  const group = new T.Group(), detail = [], brick = [], glazing = [], clear=[], tiles=[];
+  const hillMaterials=brownlowArt(T);
   const stone = 0xe7d6b9, ivory = 0xfff3d7, terra = 0xb05438, slate = 0x494b51;
   const ink = 0x442e2a, glass = 0x3e5260, red = 0x8d4437;
   const face = new T.Matrix4();
   let W,H;
   function add(g, c, masonry=false) {
     if (g.index) g = g.toNonIndexed();
+    if(masonry==='slates')slateUVs(T,g);
     g.applyMatrix4(face);
     const pos = g.attributes.position, col = new T.Color(c);
     const rgb = new Float32Array(pos.count*3);
@@ -83,7 +87,7 @@ export default function quad(T,buildings) {
       if(masonry===true) g.attributes.uv.setXY(i,(pos.getX(i)+pos.getZ(i))/4,pos.getY(i)/2);
     }
     g.setAttribute('color',new T.BufferAttribute(rgb,3));
-    (masonry==='clear'?clear:masonry==='glass'?glazing:masonry?brick:detail).push(g);
+    (masonry==='clear'?clear:masonry==='glass'?glazing:masonry==='slates'?tiles:masonry?brick:detail).push(g);
   }
   function box(x,y,z,w,h,d,c,rx=0,rz=0,m=false){
     add(new T.BoxGeometry(w,h,d).rotateX(rx).rotateZ(rz).translate(x,y,z),c,m);
@@ -151,7 +155,19 @@ export default function quad(T,buildings) {
       }
     }
     face.identity();
-    add(new T.ExtrudeGeometry(s,{depth:H,bevelEnabled:false}).rotateX(-Math.PI/2),c,true);
+    // ExtrudeGeometry groups the two caps separately from its walls.
+    // Keep brick courses off the horizontal surfaces, including Ashton
+    // and the returns behind the gables along Dover Street.
+    const shell=new T.ExtrudeGeometry(s,{depth:H,bevelEnabled:false}).rotateX(-Math.PI/2);
+    for(const {start,count,materialIndex} of shell.groups){
+      const part=new T.BufferGeometry();
+      for(const [key,attr] of Object.entries(shell.attributes)){
+        const n=attr.itemSize;
+        part.setAttribute(key,new T.BufferAttribute(attr.array.subarray(start*n,(start+count)*n),n));
+      }
+      const wall=materialIndex===1;
+      add(part,wall?c:0x999995,wall);
+    }
     for(let i=0;i<points.length;i+=2){
       const j=(i+2)%points.length;
       if(skip.includes(i/2)||(a[0]===points[j]&&a[1]===points[j+1]))continue;
@@ -164,11 +180,13 @@ export default function quad(T,buildings) {
       const [,x,w]=cut;
       for(const [left,right] of [[0,x-w/2],[x+w/2,W]])box((left+right)/2,.33,.03,right-left,.66,.16,ink);
     }else box(W/2,.33,.03,W,.66,.16,ink);
+    return s;
   }
   function band(y,h,d,c){box(W/2,y,0,W+.12,h,d*2,c)}
-  function roof(h,depth){
+  function roof(h,depth,tiled=false){
     const angle=Math.atan2(h,depth/2);
-    for(const side of [1,-1]) box(W/2,H+h/2,-depth/2+side*depth/4,W+.22,.24,Math.hypot(h,depth/2)+.5,side>0?slate:0x3c3d43,angle*side);
+    for(const side of [1,-1]) box(W/2,H+h/2,-depth/2+side*depth/4,W+.22,.24,Math.hypot(h,depth/2)+.5,
+      tiled?0xffffff:side>0?slate:0x3c3d43,angle*side,0,tiled&&'slates');
     band(H,.21,.32,ink);
     box(W/2,H+h,-depth/2,W+.34,.28,.28,0x745846);
     for(const side of [1,-1]){
@@ -178,12 +196,14 @@ export default function quad(T,buildings) {
         .translate(side<0?0:W-.15,H,0),red,true);
     }
   }
-  function gable(x,y,w,h,c,d=4,z=.36){
+  function gable(x,y,w,h,c,d=4,z=.36,tiled=false){
     const s = new T.Shape();
     s.moveTo(-w/2,0); s.lineTo(w/2,0); s.lineTo(0,h); s.closePath();
     add(new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}).translate(x,y,z-d),c,c!==stone && c!==slate);
     for(const sign of [1,-1])
-      box(x+sign*w/4,y+h/2,z-d/2,Math.hypot(w/2,h)+.22,.2,d+.44,slate,0,-sign*Math.atan2(h,w/2));
+      box(x+sign*w/4,y+h/2,z-d/2,Math.hypot(w/2,h)+.22,.2,d+.44,
+        tiled?0xffffff:slate,0,-sign*Math.atan2(h,w/2),tiled&&'slates');
+    if(tiled)box(x,y+h+.089,z-d/2,.154,.157,d+.47,0x64666a);
   }
   function windowBay(x,y,w,h,n=2,rows=3,c=terra,z=.12){
     box(x,y,(z+.08)/2,w+.28,h+.28,z+.14,c);
@@ -294,16 +314,22 @@ export default function quad(T,buildings) {
   }
 
   // Harrison Hughes and the Walker frontage share this continuous elevation.
-  mass(harrison,
+  const harrisonOutline=mass(harrison,
     11.5,0x99665c,[-16.2,22.4],[-20.5,-5.7],[3,4,5,6,7],[[8,engineering,opening,entryHeight]]);
-  roof(4.2,13);
-  for(const x of [2.5,5.5]) {
-    box(x,14,-6,1.05,6,1.05,red,0,0,true);
-    box(x,16.9,-6,1.23,.35,1.23,ink);
+  roof(4.2,13,true);
+  // A slim flue behind the Walker gable and a wider capped stack over
+  // the middle arch. Both spring from the ridge, clear of the dormers.
+  for(const [x,top,r] of [[8.64,18.43,.43],[14.51,17.54,.65]]){
+    const stack=(y,h,radius,c,brick=false)=>
+      add(new T.CylinderGeometry(radius,radius,h,8).translate(x,y,-6.5),c,brick);
+    stack((13+top)/2,top-13,r,red,true);
+    for(const y of [15.92,top-.39,top-.21])stack(y,.109,r+.059,terra);
+    stack(top-.069,.184,r+.12,ink);
+    stack(top+.054,.09,r*.8,0x332c29);
   }
   for(const [x,w,c] of [[4.5,9,0x793c32],[W-4.2,8.4,0xaa644e]]){
     box(x,6.25,.18,w,12.5,.5,c,0,0,true);
-    gable(x,12.5,w,5.7,c,9,.44);
+    gable(x,12.5,w,5.7,c,9,.44,true);
     for(const side of [-1,1])box(x+side*(w/2-.16),6.2,.4,.42,12.6,.35,c,0,0,true);
   }
   // Walker's five lower sashes and the three paired windows in the
@@ -326,15 +352,13 @@ export default function quad(T,buildings) {
   walkerSash(.69,6.37,.68,1.86,.54,3);
   for(const x of [2.62,6.51])for(const side of [-1,1])walkerSash(x+side*.449,7.13,.737,3.35,.54,3);
   for(const x of [2.02,4.5,6.98])for(const side of [-1,1])walkerSash(x+side*.512,11.47,.852,3.06,.54,3);
-  for(const y of [5,9.3,13.55])box(4.5,y,.46,y>13?7.62:9,.18,.38,terra);
+  for(const y of [5,9.3,13.55])box(4.5,y,.46,y>13?7.1:9,.18,.38,terra);
   for(const side of [-1,1]){
     const x=4.5+side*.49;
     box(x,14.85,.5,.83,1.55,.17,terra);
     box(x,14.85,.604,.683,1.36,.07,ink);
     for(let j=0;j<6;j++)box(x,14.28+j*.222,.681,.693,.068,.151,0x754437,.27);
   }
-  for(const [label,y] of [['WALKER',3.13],['BUILDING',2.83]])
-    nameplate(label,1,y,1.31,.45,'#eee9de',.219);
   for(const y of [7.35,11.03])oriel(W-4.2,y,3.82,2.88,.48,0xbcaa95);
   box(W-4.2,12.98,.71,5.31,.24,1.61,slate,.18);
   lamp(12.65,8.24,.04);lamp(W-.72,4.69,.51);
@@ -352,18 +376,28 @@ export default function quad(T,buildings) {
     }
     box(x,6.51,.171,2.098,.13,.379,0x65443d);
     box(x,9.587,.189,2.034,.117,.364,0x704735);
-    box(x,12.25,-.85,2.33,1.9,2.3,red);
-    windowBay(x,12.27,1.61,1.43,2,1,0x7e6456,.29);
-    add(new T.ConeGeometry(1.93,1.35,4).rotateY(Math.PI/4).translate(x,13.875,-.85),slate);
+    box(x,12.25,-.85,2.33,1.9,2.3,0x9a6659,0,0,true);
+    for(const offset of [-.42,.42]){
+      const u=x+offset,r=.347,spring=12.604;
+      lights(u,spring-.527,2*r,1.055,.35,7,0xc2cbcd);
+      glazed(new T.CircleGeometry(r,16,0,Math.PI).translate(u,spring,.35),7,0xc2cbcd);
+      add(new T.RingGeometry(r,r+.072,16,1,0,Math.PI).translate(u,spring,.381),0x846358);
+      for(const side of [-1,1])box(u+side*(r+.036),spring-.527,.353,.072,1.055,.088,0x846358);
+      box(u,12.204,.363,2*r,.05,.056,0x846358);
+    }
+    box(x,11.521,.31,1.93,.121,.357,0x846358);
+    box(x,13.2,-.85,2.74,.119,2.74,ink);
+    add(new T.ConeGeometry(1.93,1.35,4).rotateY(Math.PI/4).translate(x,13.875,-.85),0xffffff,'slates');
   }
   box(14.4,10.42,.17,10.8,.23,.6,0x76584a);
   box(14.48,10.289,.178,10.73,.096,.487,0x613e37);
   for(const shade of [true,false])nameplate('H A R R I S O N   H U G H E S   B U I L D I N G',
     14.48+(shade?.025:0),6.052-(shade?.033:0),9.87,shade?.028:.092,shade?'#412f29':'#f5f0e8',.549);
-  for(const x of [1.5,3,4.5,6,7.5]) {
-    const h=4.3-Math.abs(4.5-x)*1.1;
-    box(x,13.65+h/2,.51,.13,h,.13,terra);
-    box(x,13.65+h,.51,.21,.28,.24,terra);
+  for(const x of [1.66,3.73,4.5,5.27,7.34]) {
+    const top=18.2-Math.abs(4.5-x)*5.7/4.5;
+    box(x,(13.55+top)/2,.631,.13,top-13.55,.16,terra);
+    box(x,top+.115,.631,.22,.31,.22,terra);
+    add(new T.ConeGeometry(.113,.34,6).translate(x,top+.437,.631),terra);
   }
   for(const x of [9.03,19.96,W-.35]){
     box(x,5.74,.53,.13,11.48,.15,ink);
@@ -373,10 +407,21 @@ export default function quad(T,buildings) {
 
   // Walker now ends at the four glazed bays. The engineering block behind
   // the campaign boards has its own, much lower roof and suspended lab.
-  group.add(brownlowFrontage(T,buildings));
+  group.add(brownlowFrontage(T,buildings,hillMaterials));
   const walker=toStreet(walkerPlan);
   const corner=hillFront.xy(135,0),courtEnd=walker.slice(-2);
-  mass(walker,13.05,0x844b3c,corner,courtEnd,[0,1,3,4,5]);
+  const walkerOutline=mass(walker,13.05,0x844b3c,corner,courtEnd,[0,1,3,4,5]);
+  // Cap the exposed flat returns behind the pitched roofs. The wall
+  // mapping collapses to a single course of brick on horizontal faces.
+  const caps=[];
+  for(const [shape,height] of [[harrisonOutline,11.5],[walkerOutline,13.05]]){
+    const cap=new T.ShapeGeometry(shape).rotateX(-Math.PI/2).translate(0,height+.016,0);
+    const {uv}=cap.attributes,colours=new Float32Array(3*uv.count);
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/8,uv.getY(i)/8);
+    cap.setAttribute('color',new T.BufferAttribute(colours.fill(.31),3));
+    caps.push(cap);
+  }
+  group.add(new T.Mesh(mergeGeometries(caps),hillMaterials.gravel));
   // The two slate ridges and inset roof lantern are built with the frontage.
   align(corner,courtEnd);
   for(const y of [4.98,5.15,9.13,12.97])band(y,.21,.19,terra);
@@ -397,18 +442,22 @@ export default function quad(T,buildings) {
     for(let i=-1;i<=1;i++)walkerSash(x+i*step*.256,6.32,step*.173,1.12,.158,2);
     for(const y of [5.37,7.23])box(x,y,.172,step,.139,.294,terra);
     if(j%2===0){
-      gable(x,12.68,step,2.31,red,3.26,.39);
+      gable(x,12.68,step,2.31,red,3.26,.39,true);
       for(const side of [-1,1]){
         walkerSash(x+side*.455,9.12,.691,1.98,.253,2);
         walkerSash(x+side*.455,11.89,.691,1.991,.312,3);
       }
-      box(x,13.263,.43,step*.92,.147,.226,terra);
+      box(x,13.263,.43,step*.66,.147,.226,terra);
     }
     box(x+step*.476,6.41,.276,.085,12.8,.099,ink);
   }
-  box(W-1.15,7.841,.37,1.94,.81,.67,ivory);
-  for(let j=-1;j<=1;j++)lights(W-1.15+j*.454,7.83,.323,.516,.728,7);
-  gable(W-1.15,8.241,2.12,.553,slate,1.21,.854);
+  // The little three-light window sits between two upper bays, on
+  // the ledge above the clerestory, without obscuring a sash.
+  const dormer=W-step*2;
+  box(W-step*2.5,7.29,.31,5*step,.168,.62,ink);
+  box(dormer,7.783,.37,1.94,.86,.67,ivory);
+  for(let j=-1;j<=1;j++)lights(dormer+j*.454,7.79,.323,.56,.728,7);
+  gable(dormer,8.213,2.12,.553,ivory,1.21,.854,true);
 
   // Ashton: pale classical entrance, rusticated stone base and tall sash windows.
   mass([52.6,-24.2,55.8,19.2,36.4,20.6,35.5,8.2,31.7,8.5,29.4,-22.5],
@@ -848,6 +897,7 @@ export default function quad(T,buildings) {
   const map=new T.CanvasTexture(tile);
   map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
   group.add(new T.Mesh(mergeGeometries(clear),clearGlass(T,.23,1.38)));
+  group.add(new T.Mesh(mergeGeometries(tiles),hillMaterials.slates));
   for(const parts of [brick,detail,glazing]){
     const mat=new T.MeshLambertMaterial({vertexColors:true,map:parts===brick?map:parts===glazing?panes:null});
     if(parts===glazing)reflectPanes(mat,[],.15,1.63);

@@ -159,17 +159,20 @@ export function chathamLane(m,{bed,lamp,art}){
   // Opposed arms and readers share one narrow central refuge. The two
   // footways pass outside the barrier ends, independent of vehicle access.
   function barrier([u,v,end]){
-    const s=Math.sign(end-v),d=Math.abs(end-v)-.21;
+    const s=Math.sign(end-v),hinge=.25,d=Math.abs(end-v)-hinge-.05;
     box(u,.61,v,.41,1.095,.38,0x243341);
     box(u-.211,1.001,v,.022,.264,.232,dark);
     box(u-.226,1.048,v,.014,.056,.147,0x99bdb2);
     box(u-.226,.937,v,.014,.058,.061,yellow);
     box(u,1.177,v,.424,.063,.401,metal);
     box(u,.162,v,.432,.172,.416,dark);
-    box(u,1.022,v+s*.196,.29,.265,.082,dark);
-    box(u,1.036,v+s*(.16+d/2),.073,.102,d,white);
-    for(let i=0;i<4;i++)box(u,1.04,v+s*(.48+i*.633),.079,.071,.298,red);
-    obstacle(u,v+s*d/2,.128,d+.35,1.106+grade(u,v),grade(u,v));
+    box(u,1.022,v+s*.222,.29,.265,.105,dark);
+    local(u,v+s*hinge,-s*Math.PI/2,()=>{
+      m.barrierArm(1.036,d,grade(u,v),box=>{
+        box(d/2,0,0,d,.102,.073,white);
+        for(let i=0;i<4;i++)box(.48-hinge+i*.633,.004,0,.298,.071,.079,red);
+      });
+    });
     const x=u+s*1.18;
     box(x,.64,v,.164,1.153,.159,dark);
     box(x,1.199,v,.275,.458,.243,metal);

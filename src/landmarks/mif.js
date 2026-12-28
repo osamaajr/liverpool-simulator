@@ -130,11 +130,24 @@ function factoryModel(T,m,art){
   for(const x of [-10.36,2.56])labs(x,-58.92,Math.sign(x)*pi/2,5.75,false);
 
   // Plant decks flank the long strip of roof glazing in the aerial view.
-  for(const [x,z,w,d,n] of [[14.32,-19.8,12.5,54.7,7],[-10.97,-37.47,10.2,37.17,5]]){
-    box(x,19.64,z,w,.18,d,0x767879);
+  {
+    // Return the roof and its soffit all the way to the glass line.
+    // Leave the external sun screen and its maintenance gap open.
+    const x=14.32,z=-20.11,w=15.27,d=54.66,n=7,cx=15.705;
+    box(21.94,19.14,z,2.82,.86,d,0x474f53);
+    box(cx,19.64,z,w,.18,d,0x767879);
     for(const side of [-1,1]){
-      box(x+side*(w/2-.18),19.94,z,.3,.63,d,0xb8b7ad);
-      box(x,19.94,z+side*(d/2-.18),w,.63,.3,0xb8b7ad);
+      box(cx+side*(w/2-.18),19.94,z,.3,.63,d,0xb8b7ad);
+      box(cx,19.94,z+side*(d/2-.18),w,.63,.3,0xb8b7ad);
+    }
+    // Two uninterrupted service paths run beside the extract plant.
+    for(const bank of [10.37,21.02]){
+      for(const sign of [-1,1])box(bank+sign*.82,19.798,z,.12,.14,51.4,iron);
+      for(let i=0;i<48;i++){
+        const u=z+(i-23.5)*1.07;
+        box(bank,19.89,u,2.11,.09,1.046,metal);
+        box(bank,19.942,u,2.04,.025,.995,i%5?0x29394d:0x303e51);
+      }
     }
     for(let i=0;i<n;i++){
       const u=z+(i-(n-1)/2)*5.42;
@@ -146,6 +159,27 @@ function factoryModel(T,m,art){
       post(x+3.59,20.68,u,.199,2.24,metal);
     }
   }
+  // The shorter north wing has a different roof. Two photovoltaic
+  // banks flank the eight short extract stacks above the Regius court.
+  local(-11.42,-37.55,0,()=>{
+    box(0,19.573,0,13.42,.239,37.12,0xb3b9b8);
+    for(const s of [-1,1]){
+      box(s*6.61,19.744,0,.179,.377,37.12,0x8f4f3c);
+      box(0,19.744,s*18.45,13.37,.377,.19,0x985542);
+    }
+    for(let i=0;i<36;i++)for(let j=0;j<6;j++){
+      if(j===4&&i>5&&i<31)continue;
+      const x=-4.823+1.934*j,z=(i-17.5)*.978;
+      box(x,19.762,z,1.904,.114,.946,(i+j)%3?0x243144:0x303a54);
+      box(x,19.822,z,.015,.012,.939,0x747985);
+    }
+    for(let i=0;i<8;i++){
+      const z=(i-3.5)*3.042;
+      post(2.86,20.439,z,.274,1.497,0xc7c6bb);
+      post(2.86,21.157,z,.329,.136,metal);
+      post(2.86,21.228,z,.249,.028,iron);
+    }
+  });
   slab([[3.45,0],[8.05,0],[8.05,4.68],[3.45,4.68]],top,.17,iron);
   atrium(T,m,art);
   entrance(m,art);

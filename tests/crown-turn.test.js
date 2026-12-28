@@ -10,7 +10,7 @@ const grove=line([267.2,29.8],[355.6,26.5]);
 
 test('The Crown Street stop lies behind the north kerb of Brownlow Hill',()=>{
   const [x,z]=grove.xy(hillStop.station,hillStop.offset);
-  assert.ok(Math.hypot(305.44-x,22.53-z)<.1);
+  assert.ok(Math.hypot(312.08-x,22.48-z)<.1);
   assert.ok(hillStop.offset+.9< -4.18);
 });
 

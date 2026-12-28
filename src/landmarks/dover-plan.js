@@ -20,6 +20,15 @@ export const bollards=[
 ];
 export const lane=line([13.07,-64.12],[57.88,-68.27]);
 export const serviceWall=[[-5.28,-73.28],[10.21,-72.03],[29.1,-70.38],[51.62,-71.58]];
+// The small plot behind the wall narrows towards the Johnston entrance.
+// Leave the loading lane open at its eastern end.
+export const serviceGrass=[[5.51,-72.12],[11.58,-71.64],[11.17,-67.83],[9.4,-64.82],[7.64,-64.71]];
+export const serviceStore=line([-2.81,-67.97],[3.97,-68.58]);
+export const storeDepth=3.053;
+export const storeOutline=[[0,0],[serviceStore.len,0],[serviceStore.len,storeDepth],[0,storeDepth]]
+  .map(([u,v])=>serviceStore.xy(u,v));
+export const workBay=[[-13.02,-68.47],[-9.97,-68.13],[-9.76,-63.37],[-9.07,-62.49],
+  [-9.47,-59.66],[-12.24,-59.97],[-12.09,-61.79],[-13.43,-62.1]];
 export const island=[
   [34.58,-77.07],[39.02,-76.8],[45.98,-78.12],[48.74,-78.24],
   [50.38,-77.79],[51.52,-76.78],[52.02,-75.3],[52.08,-73.54],
@@ -88,6 +97,7 @@ export const serviceLane=[[10.41,-59.31],[10.38,-68.41],[27.46,-69.52],road(-12.
   [36.86,-65.31],[14.62,-63.46],[15.36,-57.39],[11.04,-57.12]];
 export const parking=[bay(0,0),bay(bays,0),bay(bays,5.01),bay(0,5.01)];
 export const doverMap=[[carriageway,'#fffffb'],[serviceLane,'#fffdf1'],[parking,'#c0bcb5'],
+  [serviceGrass,'#92a76e'],[storeOutline,'#536d70'],[workBay,'#c4b8a0'],
   [museumLawn,'#89aa70'],[labLawn,'#89aa70'],[garden,'#88ad83'],[island,'#88ad83'],[pocket,'#88ad83'],
   [westLawn,'#89aa70'],[treeCourt,'#e8dfc7'],[gravelCourt,'#dbbb8e'],[museumApron,'#dbbb8e'],
   ...drifts.map(ring=>[ring,'#869560']),[crossWalk,'#b5b5b6'],[passageWalk,'#f9ead7']];

@@ -1,5 +1,7 @@
 import {lip,laneSurface,grade} from './chatham-grade.js';
 import {chatham,mouth} from './chatham-lane-plan.js';
+import {hillFurniture,hillEast as grove,layby,cage} from './hill-stop.js';
+import {hillWidth,approachEnd,brickWalk} from './hill-corner.js';
 import {crownTurn} from './crown-turn.js';
 import {line,exterior} from './exterior.js';
 import {crownArt} from './crown-art.js';
@@ -8,7 +10,6 @@ import {surface} from '../garden.js';
 
 const pi=Math.PI,ivory=0xebe7d8,steel=0x989ea5,iron=0x343940,yellow=0xedca58;
 export const hill=line([112.9,45.7],[267.2,29.8]);
-const grove=line([267.2,29.8],[355.6,26.5]);
 // The tree pits and crossing take over here, just beyond the café.
 const junction=[168.8,40.2],peach=line(junction,[164.68,80.06]);
 const crown=line([267.2,29.8],[266.1,21.1]);
@@ -19,8 +20,6 @@ export const peachPaving=[
 ];
 export const hillTrees=[
   [186.11,43.411,.89,true,true],[229.42,39.52,.97,true,true],
-  [282.32,39.61,.971,true,true],
-  [306.95,37.34,1.055,true,true],[336.58,36.86,1.08,true,true],
   [193.76,68.41,.835,true],[198.05,68.32,.964,true],[207.7,68.12,1.12,true],
   [264.99,65.49,.78,true,true],[264.53,75.4,.84,true,true],[263.91,86.97,.91,true,true],
   [312.02,68.57,.88,true],[319.93,85.24,.87,true],[323.58,105.99,.74,true,true],
@@ -61,9 +60,15 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
     const x=(a+b)/2,w=b-a;
     const side=Math.sign(z);
     // Crown Street already has its own graded flagstone strips.
-    if(frame!==crown)buildings.walks.run(frame.xy,a,b,z-side*.091,side,
-      {road:.036,width:frame===hill||frame===grove?2.69:2.12,tint:frame===hill&&side>0?crownFlags:0xeee6d9});
-    else box(x,.052,z,w,.069,.191,0xb7b6b3);
+    if(frame===grove&&side<0){
+      // Grey flags give way to block paving around the shelter.
+      const options={width:hillWidth,rise:.12,road:.037,base:.044,taper:0};
+      buildings.walks.run(frame.xy,a,36.81,-4.089,-1,{...options,startTaper:1.45,tint:0xd7d7d3});
+      buildings.walks.run(frame.xy,36.81,b,-4.089,-1,{...options,surface:brickWalk(T).map,tint:0xfff6ea});
+    }else if(frame===crown)box(x,.052,z,w,.069,.191,0xb7b6b3);
+    // The south side of the Grove approach is swept with the lay-by.
+    else if(frame!==grove)buildings.walks.run(frame.xy,a,b,z-side*.091,side,
+      {road:.036,width:frame===hill?2.69:2.12,tint:frame===hill&&side>0?crownFlags:0xeee6d9});
     for(let u=a+5.9;u<b-1;u+=25.2){
       const v=z-.327*Math.sign(z);
       mark(u,v,.437,.348,0x23252c);
@@ -116,10 +121,22 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
   set(grove);
   // End the flags short of the adjoining carriageways at both ends.
   slab(40.64,5.55,81.38,28.8,.0185);slab(41.54,0,83.76,8.285,.0367,true);
-  kerb(0,73.81,4.18);kerb(6.54,47.62,-4.18,true,[22.52,45.18]);
-  for(let x=22.93;x<45;x+=1.32)mark(x,-1.463,.729,.094,yellow);
-  for(const x of [22.52,45.18])for(const z of [-1.84,-3.496])mark(x,z,.101,.792,yellow);
-  mark(33.85,-3.861,22.66,.153,yellow);
+  // Recess the westbound loading bay in front of the Crown Place
+  // louvres. The short angled ends return to the double yellow lines.
+  tar(grove,[[33.22,4.04],[36.37,6.18],[56.25,6.18],[59.52,4.04]],.0386);
+  // Join both ends on the same mitres as the lay-by. This keeps the
+  // flagstones continuous on the two short angled returns.
+  buildings.walks.add([[0,4.089],...layby,[73.81,4.089]].map(q=>grove.xy(...q)),1,
+    {road:.0386,rise:.116,width:2.66,tint:0xd3d1cd});
+  kerb(0,33.22,4.18);kerb(59.52,73.81,4.18);
+  for(let x=33.47;x<59.39;x+=1.14)mark(x,3.982,.633,.091,ivory);
+  for(const x of [36.42,56.2])mark(x,5.064,.105,1.89,ivory);
+  for(const [x,z,w,d] of [[37.82,5.19,2.31,1.243],[45.7,5.21,2.614,.756],[54.81,4.745,1.169,.667]])
+    mark(x,z,w,d,0x585858,.042);
+  kerb(6.54,approachEnd,-4.18,true,cage);
+  for(let x=cage[0]+.42;x<cage[1]-.25;x+=1.32)mark(x,-1.463,.729,.094,yellow);
+  for(const x of cage)for(const z of [-1.84,-3.496])mark(x,z,.101,.792,yellow);
+  mark((cage[0]+cage[1])/2,-3.861,cage[1]-cage[0],.153,yellow);
   for(let x=3;x<68;x+=6)mark(x,0,2,.108);
 
   // Project the two kerb ends onto the side street. A quadratic curve
@@ -179,7 +196,7 @@ export function brownlowEast(T,buildings,{road,orient,slab,line:mark,box,add}){
 function streetDetails(T,buildings){
   const mats=crownArt(T),{art}=mats,m=exterior(T,buildings,mats);
   const {root,orient,box,post,solid,finish,local,face,rod,glass,obstacle,contact,sit}=m;
-  const tile=surface(false),grass=surface(true),campus=campusArt(T),{shrub}=campus;
+  const tile=surface(false,'granite'),grass=surface(true),campus=campusArt(T),{shrub}=campus;
   for(const mat of [tile,grass]){mat.vertexColors=true;mat.userData.uv=true}
   const world=line([0,0],[1,0]);
   const flat=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-pi/2);
@@ -210,7 +227,7 @@ function streetDetails(T,buildings){
   }
   orient(hill);
   for(const x of [17.12,47.91,83.15,118.81,147.63])lamp(x,x<46?6.898:4.862);
-  for(const x of [31.28,72.69,106.39,141.572])lamp(x,-4.811,-1);
+  for(const x of [48.66,76.97,112.39,141.572])lamp(x,-4.811,-1);
   bin(49.33,5.111);bin(108.9,4.866);
   // The flat street lettering and the bowed roof share the stop's centreline.
   local(102.61,2.727,0,()=>{
@@ -263,39 +280,16 @@ function streetDetails(T,buildings){
     });
   }
   shelter(105.23,5.698,0,(y,z,w,h)=>face(0,y,z,w,h,art.bus));
-  // Campus hoarding along the gap before IT Services. The open end
-  // aligns with the entrance and the path across the north pavement.
-  local(94.521,-7.276,0,()=>{
-    const navy=0x142962;
-    box(0,1.203,0,19.374,2.38,.148,navy);
-    box(0,2.41,0,19.431,.108,.172,iron);
-    for(let k=-8;k<=8;k++)box(k*1.205,1.221,.071,.031,2.371,.018,0x273b72);
-    for(const x of [-6.689,6.689]){
-      box(x,1.322,.102,4.679,1.59,.041,0xe7e6dc);
-      solid(sheet,x,1.342,.146,4.343,1.129,1,0xffffff,campus.decals,campus.art.brand);
-    }
-    solid(sheet,0,1.236,.125,8.152,2.165,1,0xa2b7ea,campus.decals,campus.art.vinyls[5]);
-    m.label('UNIVERSITY OF LIVERPOOL',-.086,1.249,.162,7.33,.611,ivory);
-    contact(0,.048,0,19.373,.761);obstacle(0,0,19.374,.154,2.45);
-  });
-  for(let j=0;j<5;j++){
-    const x=122.84+j*1.083;
-    for(const s of [-1,1])rod(x,.039,-6.31+s*.368,x,.78,-6.31+s*.368,.033,iron);
-    rod(x,.78,-6.678,x,.78,-5.942,.033,iron);
-    obstacle(x,-6.31,.072,.794,.813);
-  }
   orient(peach);
   for(const station of [9.7,12.9,16.1,25.74,29.21,39.08])bollard(station,-3.035);
   for(const station of [9.82,13.5,39.39])bollard(station,3.077);
   lamp(22.76,3.212,1,6.321);bin(35.541,-3.246);
   orient(grove);
-  for(const station of [16.7,48.7,72.92])lamp(station,4.963);
+  for(const station of [16.7,63.74])lamp(station,4.963);
   // The Crown Street stop on the north side faces back towards the city.
-  lamp(12.26,-4.881,-1);bin(34.31,-4.878);
-  local(33.79,-2.673,pi,()=>{
-    solid(sheet,0,.054,0,6.69,1.362,1,yellow,mats.decals,art.stop,flat);
-  });
-  crownTurn(T,m,mats,shelter);
+  lamp(12.26,-4.881,-1);lamp(55.38,-5.74,-1);
+  hillFurniture(T,m,mats);
+  crownTurn(T,m,mats);
   finish('Peach Street · lamps, bollards and Brownlow Hill bus shelters',221);
 
   orient(world);
@@ -329,31 +323,40 @@ function streetDetails(T,buildings){
     });
   }
   // IT Services has a small triangular mowing strip. The paving carries
-  // on behind the directory and the Sheffield stands at the splayed end.
+  // on behind the directory and around the fenced planting strip.
   patch([[238.2,7.64],[245.21,5.54],[248.7,6.19],[252.97,7.68],[259.93,19.63],
     [261.94,24.86],[240.58,27.12],[239.31,20.56]],tile,.025,0xd1cbc1);
   lawn([[240.44,8.23],[247.98,7.11],[250.36,10.75],[254.24,17.92],[240.98,19.19]]);
-  // The opposite verge is open as far as the Life Sciences forecourt.
-  patch([[265.41,8.47],[279.96,-2.72],[284.05,1.88],[289.92,-1.66],[288.47,-5.51],
-    [305.7,-3.86],[307.9,18.95],[284.77,20.17],[273.06,20.77],[271.38,17.84]],grass,.014,0xf7e5b1);
-  // Narrow grass verges between the tiled bays and the paving.
-  lawn([[132.71,30.71],[155.119,28.205],[155.376,31.192],[133.092,33.421]]);
-  lawn([[166.87,26.957],[188.81,24.48],[189.101,27.776],[167.13,29.967]]);
   // The pedestrian route opposite Crown Street runs between two
   // irregular foundation beds. Follow the returns into the recess.
   lawn([[290.35,56.36],[291.61,54.78],[292.78,44.52],[290.97,42.77],[287.15,40.03],
     [251.51,41.49],[250.8,42.92],[255.03,42.88],[255.26,42.24],[286.33,44.69],[286.27,45.74],[288.95,45.98]]);
-  lawn([[340.57,38.57],[304.53,39.01],[301.94,39.55],[301.64,43.88],
-    [313.52,44.4],[313.61,42.64],[322.69,40.34],[335.79,39.71]]);
+  lawn([[321.44,39.92],[305.71,41.66],[302.24,41.13],[301.64,43.88],
+    [313.52,44.4],[313.61,42.64],[322.69,40.34]]);
   hedge([252.73,41.92],[255.25,41.93],.76);
   hedge([255.3,41.93],[272.82,42.99]);hedge([276.363,43.21],[286.38,43.97]);
   hedge([287.14,40.85],[291.86,44.73],.695);
   hedge([291.86,44.73],[291.29,53.94],.695);
-  hedge([302.58,40.08],[302.33,43.23],.715);
+  hedge([302.58,41.58],[302.33,43.23],.715);
   hedge([305.31,43.36],[313.11,43.78]);hedge([313.94,42.04],[322.58,39.82],.646);
   lawn([[254.3,37.18],[264.817,36.06],[264.738,39.52],[255.37,39.92]]);
   lawn([[269.59,36.04],[286.88,35.34],[287.01,39.02],[269.72,39.38]]);
-  lawn([[302.01,34.999],[343.78,33.47],[344.04,37.86],[302.01,38.37]]);
+  // Paved unloading route against the kerb. The narrow planted bed
+  // belongs against the grille, behind the pedestrian route.
+  patch([[299.1,34.65],[325.41,33.19],[341.86,32.83],[343.93,37.85],
+    [323.5,38.75],[300.56,39.36]],tile,.026,0xd8d6d2);
+  lawn([[320.69,38.49],[325.56,37.49],[340.65,36.87],[341.98,37.85],[322.78,39.16]]);
+  const wall=line([324.13,37.82],[341.16,37.126]);
+  local(...wall.xy(0,0),wall.angle,()=>{
+    box(wall.len/2,.193,0,wall.len,.325,.23,0xaaa9a2);
+    box(wall.len/2,.368,0,wall.len+.08,.062,.29,0xc4c4ba);
+    obstacle(wall.len/2,0,wall.len,.29,.402);
+    for(const x of [1.37,3.45,5.53,7.61,9.69,11.77,13.85,15.93]){
+      box(x,.348,-.529,.173,.621,.171,0x736451);
+      box(x,.624,-.529,.18,.058,.18,0x99886c);
+      obstacle(x,-.529,.18,.18,.662);
+    }
+  });
   for(const [x,z] of hillTrees.slice(0,2)){
     box(x,.035,z,1.703,.024,1.563,0x645647);
     for(const s of [-1,1])for(let j=0;j<4;j++)box(x+s*(.34+.138*j),.053,z,.083,.022,1.441,iron);

@@ -1,4 +1,5 @@
 import {line} from '../src/landmarks/exterior.js';
+import {frame as mulberry} from '../src/landmarks/cambridge-plan.js';
 import {aisle,mulberryStops,northHall} from '../src/landmarks/mulberry-plan.js';
 
 export async function checkMulberry(page,openAtlas,checkLocation,checkWalk){
@@ -16,7 +17,10 @@ export async function checkMulberry(page,openAtlas,checkLocation,checkWalk){
     ['West bays to the tree belt',aisle,[[-6,0],[-6,15.61],[-28,15.61]]],
     ['Garden to the north lawn',northHall,[[21,31],[34.43,27.9],[34.43,15.2],[34.92,9.81],[35.54,-3.45]]],
     ['Mulberry Court to the lane',world,[northHall.xy(18,32),[-13.11,300.08],[-9.81,299.83],[-7,300.35],[-5.21,301.74],[4.82,302.69],aisle.xy(-10,74.99),aisle.xy(-8.08,75.38),aisle.xy(-4,74.42),aisle.xy(0,74.32)]],
-    ['Oxford Street to the bus stop',world,[[11.87,340.52],[-1.45,337.74],[-21.67,335.97],[-33.3,334.81]]]
+    ['Oxford Street to the bus stop',world,[[11.87,340.52],[-1.45,337.74],[-21.67,335.97],[-33.3,334.81]]],
+    ['Oxford Street south pavement to Hope Street',world,[[9,352.38],[-99.9,342.1],[-152.9,336.1],[-164,333.64]]],
+    ['Mulberry Street to Cedar House',mulberry,[[-4.47,-86],[-4.47,-41],[-4.47,-9],[-4.45,3.2],[-6,21.2],[-6.51,36]]],
+    ['Oxford Street junction past Bedford House',mulberry,[[-.8,-91],[-.8,-84],[1.11,-79],[1.11,-5]]]
   ];
   for(const [name,frame,path] of routes){
     await checkWalk(name,frame,path);

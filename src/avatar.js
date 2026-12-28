@@ -129,8 +129,9 @@ export function createAvatar(character='male'){
   trousers.scale.set(fit,1,depth);
   batch(trousers,(add,box,oval)=>oval(denim,0,.015,0,.171,.095,.116));
   body.scale.set(Math.max(width,fit),1,depth);
-  batch(body,(add,box,oval)=>{
-    shirt(add,box,oval,a);
+  batch(body,(add,box,oval)=>shirt(add,box,oval,a));
+  const pack=group(body,0,0,0);
+  if(a.bag!=='None')batch(pack,(add,box)=>{
     if(a.bag==='Satchel')satchel(add,box,a);
     if(a.bag==='Rucksack')rucksack(add,box,a.bagColour);
   });
@@ -169,10 +170,13 @@ export function createAvatar(character='male'){
       oval(skin,-side*.028,-.32,-.04,.018,.04,.022);
     });
     const thigh=group(hips,stanceWidth*side,0,0),calf=group(thigh,0,-.435,0),shoe=group(calf,0,-.435,0);
+    shoe.name=side>0?'rightShoe':'leftShoe';
     const wide=a.pants==='Relaxed',sport=a.pants==='Joggers';
-    thigh.scale.set(fit,1,depth);
-    shoe.scale.set(1/fit,1,1/depth);
-    batch(thigh,(add,box,oval)=>{
+    // Fit the clothing without stretching the leg joints or tilting the sole.
+    const upperLeg=group(thigh,0,0,0),lowerLeg=group(calf,0,0,0);
+    upperLeg.scale.set(fit,1,depth);
+    lowerLeg.scale.copy(upperLeg.scale);
+    batch(upperLeg,(add,box,oval)=>{
       if(a.pants==='Shorts'){
         add(loft([[-.44,.068,.074],[-.295,.078,.084]]),skin);
         oval(skin,0,-.435,0,.069,.072,.074);
@@ -189,7 +193,7 @@ export function createAvatar(character='male'){
         oval(tint(denim,.47),side*.11,-.188,0,.004,.008,.008);
       }
     });
-    batch(calf,(add,box)=>{
+    batch(lowerLeg,(add,box)=>{
       if(a.pants==='Shorts'||a.pants==='Turn-ups'){
         add(loft([[-.42,.05,.054],[-.231,.06,.065]]),a.socks);
         if(a.pants==='Shorts'){
@@ -227,31 +231,53 @@ export function createAvatar(character='male'){
   });
 
   let speed = 0, run = 0, clock = 0, air = 0;
-  function pose(dt, phase, effort, sprint, jump=0, activity=null) {
+  function pose(dt, phase, effort, sprint, jump=0, activity=null, foot=null) {
     clock += dt;
-    for(const {side,thigh} of limbs)thigh.position.x=side*stanceWidth;
-    if(activity){
+    hips.position.z=0;
+    pack.visible=true;
+    for(const {side,thigh,shoe,arm,glove} of limbs){
+      if(glove)glove.visible=false;
+      arm.scale.set(depth,1,depth);
+      thigh.position.x=side*stanceWidth;
+      thigh.rotation.z=shoe.rotation.z=0;
+    }
+    // A moving action can layer its gesture over the normal foot cycle.
+    const gesture=typeof activity==='function';
+    if(activity&&!gesture){
       air=run=speed=0;
       if(activity==='bike'){
-        // The seat is 174 mm behind the crank. Match the feet to the two
-        // opposing pedals and solve knee flexion in avatar-local space.
-        const spin=phase*2*Math.PI,lean=.39;
-        hips.position.y=1.065/height;
+        // Slide forward clear of the saddle before lowering the right foot.
+        // The left foot stays on its pedal and both hands stay on the bar.
+        const {smoothstep,lerp}=T.MathUtils,spin=phase*2*Math.PI;
+        const step=foot?.amount??0,slide=smoothstep(step,0,.74),down=smoothstep(step,.25,1);
+        const lift=foot?.lift??0,lean=.39-.26*slide+.045*lift*down;
+        const hip=lerp(1.065,(.89+.02*lift)*height-.013,down);
+        hips.position.set(0,hip/height,-.24*slide);
         torso.rotation.set(-lean,0,-.027*effort*Math.sin(spin));
-        head.rotation.set(lean*.87,0,0);
+        head.rotation.set(lean*.87,-.45*down,0);
         if(tail)tail.rotation.set(-.24,0,0);
         for(const {side,arm,forearm,thigh,calf,shoe} of limbs){
           thigh.position.x=side*.144;
-          const drop=(1.065-.321-.105-side*.138*Math.cos(spin))/height;
-          const reach=.174-.065+side*.138*Math.sin(spin);
-          const knee=Math.acos(Math.min(1,Math.hypot(drop,reach)/.87));
-          thigh.rotation.x=Math.atan2(reach,drop)+knee;
+          const pedal=.321+side*.138*Math.cos(spin);
+          let ankle=pedal+.013+.092*height;
+          let reach=.174+hips.position.z-.065+side*.138*Math.sin(spin),out=0;
+          if(side>0&&step){
+            // Pass outside the pedal, then sweep the sole forward against
+            // the paving. Lift the knee to return the foot for the next push.
+            out=.17*smoothstep(step,0,.48);
+            ankle=lerp(ankle,.092*height-.013+(foot.ground??0)+.145*lift,down)+.055*Math.sin(Math.PI*step);
+            reach=lerp(reach,foot.reach,down);
+          }
+          const drop=(hip-ankle)/height,roll=Math.atan2(out,drop);
+          const bend=Math.atan2(reach,Math.hypot(drop,out));
+          const knee=Math.acos(Math.min(1,Math.hypot(drop,out,reach)/.87));
+          thigh.rotation.set(bend+knee,0,roll,'ZXY');
           calf.rotation.x=-2*knee;
-          shoe.rotation.x=knee-Math.atan2(reach,drop);
-          const down=.44*Math.cos(lean)+(1.065-1.039)/height;
-          const forward=.48-.44*Math.sin(lean);
-          const elbow=Math.acos(Math.min(1,Math.hypot(down,forward)/.633));
-          arm.rotation.set(lean+Math.atan2(forward,down)-elbow,0,
+          shoe.rotation.set(knee-bend,0,-roll);
+          const toBar=.44*Math.cos(lean)+(hip-1.039)/height;
+          const forward=.48+hips.position.z-.44*Math.sin(lean);
+          const elbow=Math.acos(Math.min(1,Math.hypot(toBar,forward)/.633));
+          arm.rotation.set(lean+Math.atan2(forward,toBar)-elbow,0,
             side*(.242-Math.abs(arm.position.x))/.58);
           forearm.rotation.x=2*elbow;
         }
@@ -329,6 +355,7 @@ export function createAvatar(character='male'){
         forearm.rotation.x=mix(forearm.rotation.x,.92,air);
       }
     }
+    if(gesture)activity({hips,torso,head,limbs,height,pack});
   }
   pose(0,0,0,false);
   function dispose(){

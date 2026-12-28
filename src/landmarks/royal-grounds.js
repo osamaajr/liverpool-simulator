@@ -144,22 +144,18 @@ export function forecourt(T,m,mat,heightAt){
   // a centre island and a line of standing taxis approaching from the west.
   for(let j=0;j<3;j++)patch(strip([246.51,-179.04+j*2.51],[250.83,-177.53+j*2.51],.094),.094,white);
   function car(x,z,a,col,taxi=false,offset=.095){
-    const y=at(x,z,a);
+    at(x,z,a);
     const e=matrix.elements;
     const rise=(dx,dz)=>(heightAt(x+dx,z+dz)-heightAt(x-dx,z-dz))*.5;
     e[1]=rise(e[0],e[2]);e[9]=rise(e[8],e[10]);
-    const geom=vehicle(T,mat.paint,col,taxi?2:1);
-    // The vehicle has vertex colours. Apply the transform to a fresh
-    // mesh and preserve its own paint as well as its glazing.
-    geom.applyMatrix4(matrix);geom.translate(0,offset,0);
-    const mesh=new T.Mesh(geom,mat.paint);mesh.name='Royal Liverpool · '+(taxi?'taxi':'parked car');
-    mesh.userData.limit=172;m.root.add(mesh);
-    if(taxi){
-      box(-.04,1.724+offset,0,.83,.157,.26,black);
-      box(-.04,1.741+offset,0,.758,.121,.293,0xf4bf3c);
-      for(const s of [-1,1])box(.06,.718+offset,s*.881,1.21,.377,.022,col===0x322b45?0x78549f:0xe3d7b3);
-    }
-    obstacle(0,0,4.51,1.87,y+1.8,y-.16);
+    if(!taxi)return m.parkCar(col,1,offset);
+    m.parkVehicle({name:'taxi',length:2.21,width:.91,height:1.81,lift:offset,lights:[.637,.67]},parts=>{
+      const {box}=parts;
+      parts.root.add(new T.Mesh(vehicle(T,mat.paint,col,2),mat.paint));
+      box(-.04,1.724,0,.83,.157,.26,black);
+      box(-.04,1.741,0,.758,.121,.293,0xf4bf3c);
+      for(const s of [-1,1])box(.06,.718,s*.881,1.21,.377,.022,col===0x322b45?0x78549f:0xe3d7b3);
+    });
   }
   car(216.8,-185.06,.55,0x36383c,true);
   car(221.9,-187.02,.27,0x252c33,true);

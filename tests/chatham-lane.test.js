@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {Grid,inside,toPts} from '../src/geom.js';
+import {driving} from '../src/driving.js';
 import {exterior} from '../src/landmarks/exterior.js';
 import {crownIds} from '../src/landmarks/crown-place.js';
 import {crownLawns,crownPaths} from '../src/landmarks/crown-garden-plan.js';
 import {chatham,mouth,posts,chathamCars,entryScooters,gates,aisle,bays} from '../src/landmarks/chatham-lane-plan.js';
-import {section,laneSurface,grade,inLane,lip,end,recess} from '../src/landmarks/chatham-grade.js';
+import {section,laneSurface,grade,inLane,lip,end,recess,station} from '../src/landmarks/chatham-grade.js';
 import {pavements} from '../src/pavements.js';
 import {chathamLane,entryPaving} from '../src/landmarks/chatham-lane.js';
 
@@ -64,6 +65,83 @@ test('The gated aisle keeps a walking route, drop-off and access bay clear',()=>
     assert.ok(!blocked(...chatham.xy(u,v)),'aisle at '+[u,v]);
   for(let v=-6.1;v<0;v+=.14)for(let u=bays[aisle-1]+.1;u<bays[aisle+1];u+=.22)
     assert.ok(!blocked(...chatham.xy(u,v)));
+});
+
+function gateFixture(){
+  const buildings={grid:new Grid(),shift:()=>3};
+  const m=exterior(T,buildings,{paint:new T.MeshBasicMaterial()});
+  chathamLane(m,{art:{},bed(){},lamp(){}});
+  const arms=m.root.children.filter(mesh=>mesh.userData.mobile);
+  assert.equal(arms.length,2);
+  const pos=new T.Vector3(),state={speed:0,yaw:chatham.angle};
+  const lift=(dt,ride)=>{for(const tick of buildings.parkingArms)tick(dt,pos,state,ride)};
+  const blocked=(u,v)=>{
+    const p=chatham.xy(u,v);
+    return buildings.grid.at(...p).some(b=>inside(b.rings,...p));
+  };
+  return {buildings,arms,pos,state,lift,blocked};
+}
+
+test('Each Chatham arm lifts from its own hinge, waits for a parked car and closes again',()=>{
+  const {arms,pos,state,lift,blocked}=gateFixture();
+  const ride={kind:'car',point:new T.Vector3()};
+  function wait(n,u,v,activity){
+    const [x,z]=chatham.xy(u,v);
+    pos.set(x,3+grade(u,v),z);
+    state.activity=activity;
+    if(activity==='car')ride.point.copy(pos);
+    for(let i=0;i<n;i++)lift(1/60,activity==='car'?ride:null);
+  }
+  for(const [i,[u,v,end]] of gates.entries()){
+    const lane=(v+end)/2,arm=arms[i],pivot=arm.position.clone();
+    assert.ok(Math.abs(pivot.y-(3+grade(u,v)+.993))<1e-6);
+    for(const kind of [null,'bike','scooter'])wait(90,u+3,lane,kind);
+    state.speed=15.6;
+    wait(90,u-17,lane,'car'); // Crossing the drive, travelling parallel to the arm.
+    state.speed=0;
+    wait(90,u+3,end+Math.sign(end-v)*1.8,'car');
+    assert.equal(arm.rotation.z,0);
+    assert.ok(blocked(u,lane));
+    wait(24,u+3,lane,'car');
+    assert.ok(arm.rotation.z>0&&arm.rotation.z<Math.PI/2);
+    assert.ok(arm.localToWorld(new T.Vector3(2,0,0)).y>pivot.y+1);
+    assert.ok(blocked(u,lane));
+    wait(50,u+3,lane,'car');
+    assert.equal(arm.rotation.z,Math.PI/2);
+    assert.equal(arms[1-i].rotation.z,0);
+    assert.ok(!blocked(u,lane)&&blocked(u,v));
+    wait(100,u,lane,'car');
+    wait(180,u+12,lane,null);
+    assert.equal(arm.rotation.z,Math.PI/2);
+    wait(65,u+15,lane,'car');
+    assert.ok(arm.rotation.z>0&&arm.rotation.z<Math.PI/2);
+    wait(110,u+15,lane,'car');
+    assert.equal(arm.rotation.z,0);
+    assert.deepEqual(arm.position,pivot);
+    assert.ok(blocked(u,lane));
+  }
+});
+
+test('Cars clear both arms at full speed and in reverse without hitting an invisible wall',()=>{
+  for(const [u,v,end] of gates)for(const reverse of [false,true]){
+    const {buildings,pos,state,lift}=gateFixture();
+    const height=(x,z)=>3+grade(...station(x,z));
+    const drive=driving(buildings,null,height,pos,state);
+    const car={kind:'car',width:.91,length:2.21,point:new T.Vector3(),
+      pickup(){},place(p){this.point.copy(p)}};
+    const sign=Math.sign(end-v),lane=(v+end)/2;
+    const [x,z]=chatham.xy(u+sign*19,lane);
+    const yaw=chatham.angle+sign*(reverse?-1:1)*Math.PI/2;
+    drive.enter(car,{x,y:height(x,z),z,yaw});
+    const speed=state.speed=reverse?-5:15.6;
+    const keys=new Set([reverse?'KeyS':'KeyW']);
+    for(let i=0;i<25*60/Math.abs(speed);i++){
+      lift(1/60,car);
+      drive.update(1/60,keys);
+      assert.equal(state.speed,speed);
+    }
+    assert.ok((station(pos.x,pos.z)[0]-u)*sign< -5.9);
+  }
 });
 
 test('The checkerboard walk rises beside the rail and returns to the forecourt',()=>{

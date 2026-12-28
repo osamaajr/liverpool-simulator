@@ -1,3 +1,5 @@
+import {practiceId} from './grove-practice.js';
+import {magneticCentre} from './magnetic-centre.js';
 import {exterior,line} from './exterior.js';
 import crownPlace,{crownIds} from './crown-place.js';
 import {villageIds,heights,garage,spineId,hotelId,parkingId,collegeId,nmrId,clinicId,hotelPlan} from './paddington-plan.js';
@@ -9,7 +11,7 @@ import {mountGrounds,mountIds,terraceLift} from './paddington-mount.js';
 import {fitStreet,fitBlock} from './fit-street.js';
 import {rng} from '../geom.js';
 
-export const ids=[...villageIds,...crownIds,...mountIds];
+export const ids=[practiceId,...villageIds,...crownIds,...mountIds];
 const world=line([0,0],[1,0]);
 const ink=0x22272d,steel=0x626e77,white=0xfffdfa,bronze=0x483835,rust=0xc77a42;
 
@@ -286,20 +288,7 @@ export default function east(T,data,buildings,heightAt=buildings.heightAt??(()=>
   for(let i=0;i<10;i++)box(4+i*4.4,H+.133,-22,4.19,.258,39.28,0xb3b9be);
   finish('Paddington Village · screened car park and energy centre');
 
-  // The low green laboratory is tucked into the trees opposite the Spine.
-  const nmr=ring(nmrId),lab=heights[nmrId];
-  orient(world);slab(nmr,lab,.31,0x73aeae);
-  around(nmr,w=>{
-    box(w/2,lab/2,-.22,w,lab,.423,0xc2c5bd);
-    box(w/2,lab-.079,.087,w+.44,.24,.83,0x6caaaa);
-    const n=Math.ceil(w/1.59);
-    for(let j=0;j<n;j++){
-      const u=(j+.5)*w/n;
-      face(u,lab-1.47,.04,w/n-.088,1.863,art.window[0],0x81c4bc);
-      box(u+w/n*.5,lab/2,.03,.061,lab,.169,0x95a6a3);
-    }
-  });
-  finish('Magnetic Resonance Centre · clerestory and copper roof');
+  magneticCentre(T,m,ring(nmrId),art,buildings);
   // The two-level entrance block faces the drop-off lane. The recessed
   // service court and the blind plant enclosures are separate elevations.
   const health=ring(clinicId),height=heights[clinicId];

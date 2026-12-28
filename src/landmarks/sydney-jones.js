@@ -211,7 +211,7 @@ export function sydneyJones(T,buildings,ring){
   finish('Sydney Jones · Abercromby, link and Grove wings');
 
   // The same section controls the rendered landing and the player's feet.
-  const flag=surface(false);flag.vertexColors=true;flag.userData.uv=true;
+  const flag=surface(false,'granite');flag.vertexColors=true;flag.userData.uv=true;
   function paving(x,z,w,d,y){
     box(x,y/2-.012,z,w,y+.02,d,stone);
     const g=new T.PlaneGeometry(w,d),uv=g.attributes.uv;

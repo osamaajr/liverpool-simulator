@@ -1,4 +1,3 @@
-import {road} from './pembroke-plan.js';
 import {derby,signal as C,drop,exit,corner,split,busBays,northBays,taxiBay} from './west-derby-plan.js';
 
 // Fine strips follow the same ground mesh as the rest of Pembroke Place.
@@ -19,18 +18,18 @@ export function derbySurface(m,mat,{patch,ribbon,stripe}){
   for(const s of [-1,1]){
     patch(derby,0,split,5.5*s,9.1*s,.031,0xf2efea,mat.flags);
     for(const [a,b] of s<0?[[0,4.1],[13.8,C-2],[C+2,drop-1.77],[drop+9.22,exit-9.24],[exit+1.84,split]]:
-        [[31.5,C-2],[C+2,split]]){
+        [[34.5,C-2],[C+2,split]]){
       band(a,b,s*5.49,.384,grey,.046);
       m.walks?.run(derby,a,b,s*5.45,s,{road:.018,width:2.48,base:.026,rise:.117});
     }
     for(const [a,b] of s<0?[[northBays[1][1],C-20.28],[exit+2,143.7],[174.5,split]]:
-      [[31.5,C-20.28],[C+20.28,100.97],[139.2,142.41]]){
+      [[34.5,C-20.28],[C+20.28,100.97],[139.2,142.41]]){
       for(const k of [5.217,5.376])band(a,b,s*k,.082,yellow);
       for(let u=a+1;u<b-.23;u+=3.21)for(const x of [u,u+.17])
         mark(x,5.43*s,x,5.67*s,.075,yellow,.07);
     }
     for(const u of [2.39,16.04,37.21,57.3,95.11,112.83,141.42,177.51]){
-      if(s<0?u===95.11:u<31.5)continue;
+      if(s<0?u===95.11:u<34.5)continue;
       band(u-.285,u+.285,s*5.175,.344,0x232428,.066);
       for(let j=-4;j<=4;j++)band(u+j*.059-.013,u+j*.059+.013,s*5.175,.318,0x777777,.071);
     }
@@ -42,26 +41,6 @@ export function derbySurface(m,mat,{patch,ribbon,stripe}){
       for(let j=-3;j<=3;j++)band(u+j*.105-.007,u+j*.105+.007,v,.48,0x4e4d50,.054);
     }
   }
-  // Cubic kerb returns end on the tangent of each side street. The paved
-  // crossing of the driveway sits above both adjoining terrain strips.
-  function mouth(at,l,r,a,b,da,db,colour){
-    const pt=(k,t,off=0)=>{
-      const u=k<0?l:r,A=at(u,5.49+off),B=at(u-k*2.16,5.49+off),D=k<0?a:b;
-      const [dx,dz]=k<0?da:db,v=1-t;
-      const X=D[0]-k*dz*off,Z=D[1]+k*dx*off;
-      return [X,Z].map((p,i)=>A[i]*v*v*v+3*B[i]*t*v*v+3*(p-1.9*[dx,dz][i])*t*t*v+p*t*t*t);
-    };
-    for(let j=0;j<12;j++){
-      const edge=n=>t=>{const A=pt(-1,t),B=pt(1,t);return A.map((x,i)=>x+(B[i]-x)*n/12)};
-      ribbon(edge(j),edge(j+1),15,.052,colour,mat.asphalt);
-    }
-    for(const side of [-1,1]){
-      const edge=d=>t=>pt(side,t,d);
-      ribbon(edge(-.084),edge(.163),16,.063,stone);
-      for(const v of [-.26,-.43])ribbon(edge(v-.04),edge(v+.04),16,.067,yellow);
-    }
-  }
-  mouth(road,101.74,111.19,[102.82,-207.22],[108.47,-207.82],[.111,.994],[.111,.994],0xd0cfd2);
   // Clatterbridge delivery apron, taxi loop on West Derby Street.
   patch(derby,4.03,13.87,-5.48,-11.37,.047,0xc6c8ca,mat.asphalt);
   for(let j=0;j<7;j++)mark(4.32+j*1.38,-5.58,5.04+j*1.38,-5.58,.122);

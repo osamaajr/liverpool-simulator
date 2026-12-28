@@ -28,12 +28,14 @@ export const rampStop=rampApproach[1];
 function pavingMaterial(T,materials){
   const c=materials.canvas(512,512),r=rng(1593117784);
   c.fillStyle='#918d83';c.fillRect(0,0,512,512);
-  for(let j=0;j<12;j++)for(let i=-1;i<8;i++){
-    const x=i*64+(j%2)*32,y=Math.round(j*512/12),h=Math.round((j+1)*512/12)-y;
+  for(let j=0;j<12;j++)for(let i=0;i<8;i++){
+    const start=i*64-(j%2)*32,y=Math.round(j*512/12),h=Math.round((j+1)*512/12)-y;
     const v=194+Math.round(17*r());
-    c.fillStyle='rgb('+(v+9)+','+(v+3)+','+(v-9)+')';
-    c.fillRect(x,y,63,h-1);
-    c.fillStyle='#fffbea73';c.fillRect(x,y,63,1);
+    for(const x of start<0?[start,start+512]:[start]){
+      c.fillStyle='rgb('+(v+9)+','+(v+3)+','+(v-9)+')';
+      c.fillRect(x,y,63,h-1);
+      c.fillStyle='#fffbea73';c.fillRect(x,y,63,1);
+    }
   }
   const pixels=c.getImageData(0,0,512,512);
   for(let i=0;i<pixels.data.length;i+=4){

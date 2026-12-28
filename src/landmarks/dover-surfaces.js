@@ -9,12 +9,14 @@ function palette(T,materials){
   function finish(w,h,scale,col,noise,joint=0){
     const ctx=canvas(512,512);
     ctx.fillStyle=joint?'#605952':'#fff';ctx.fillRect(0,0,512,512);
-    if(joint)for(let j=0;j<512/h;j++)for(let i=-1;i<512/w;i++){
-      const x=w*(i+.5*(j%2)),y=h*j,v=rand()*col[1]+col[0];
-      ctx.fillStyle='rgb('+[v+col[2],v+col[3],v]+')';
-      ctx.fillRect(x,y,w-joint,h-joint);
-      ctx.fillStyle='#fffbe540';ctx.fillRect(x,y,w-joint,1);
-      ctx.fillStyle='#271e1639';ctx.fillRect(x,y+h-joint-1,w-joint,1);
+    if(joint)for(let j=0;j<512/h;j++)for(let i=0;i<512/w;i++){
+      const start=w*(i-.5*(j%2)),y=h*j,v=rand()*col[1]+col[0];
+      for(const x of start<0?[start,start+512]:[start]){
+        ctx.fillStyle='rgb('+[v+col[2],v+col[3],v]+')';
+        ctx.fillRect(x,y,w-joint,h-joint);
+        ctx.fillStyle='#fffbe540';ctx.fillRect(x,y,w-joint,1);
+        ctx.fillStyle='#271e1639';ctx.fillRect(x,y+h-joint-1,w-joint,1);
+      }
     }
     const pixels=ctx.getImageData(0,0,512,512);
     for(let k=0;k<pixels.data.length;k+=4){
@@ -25,6 +27,7 @@ function palette(T,materials){
     const material=new T.MeshLambertMaterial({map:texture(ctx),vertexColors:true});
     material.userData.uv=true;
     material.userData.metres=scale;
+    material.map.userData.paving=true;
     return material;
   }
   const tar=finish(0,0,4.3,[108,107,107],38);

@@ -92,30 +92,72 @@ export function teachingSuite({T,m,mat,record,orient,solid,windowBay,p}){
   const clay=0xac724e,metal=0x696e75;
   m.matrix.identity();
   p.fill([[-198,-88.3],[-182.48,-90.3],[-178.31,-75.92],[-194.47,-73.44]],p.pavers,.042,0xe3c7a2,.127);
-  p.fill([[-193,-33],[-169,-36],[-164,10],[-183.62,3.18]],p.tar,.044,0xd9d3cc);
+  p.fill([[-187.4,-32.65],[-169.62,-34],[-171.5,-14.6],[-185.34,-18.9]],p.tar,.044,0xd9d3cc);
   for(const [x,z] of vetTreeSites){
     p.strip([x-.74,z],[x+.74,z],1.35,p.paint,.058,0x534234);
   }
   orient(f);
   box(w/2,3.64,-7.92,w,8.177,15.84,clay,mat.brick);
   box(w/2,7.727,-7.92,w+.19,.144,16.03,metal);
+  // Parallel patent-glazed lanterns stop at the southern plant enclosure.
   for(const d of [4.27,11.27]){
-    box(w*.436,7.99,-d,w*.79,.472,1.57,0x859292);
-    for(let i=0;i<28;i++)box(2.35+1.156*i,8.246,-d,1.112,.086,1.44,0xb2c9c6);
+    box(17.87,7.951,-d,32.86,.36,1.81,0x565e62);
+    for(const k of [-1,1])m.local(17.87,-d,Math.PI/2,()=>{
+      m.piece(.404*k,8.221,0,.866,.083,32.68,0x94b3b5,-k*.326);
+      for(let j=0;j<=28;j++)m.piece(.404*k,8.279,(j-14)*1.166,.903,.059,.057,silver,-k*.326);
+    });
+    box(17.87,8.422,-d,32.89,.081,.088,silver);
+  }
+  for(const z of [-15.82,-.09])box(w/2,7.92,z,w+.06,.283,.154,metal);
+  for(const z of [-2.82,-12.48]){
+    box(35.39,8.473,z,2.04,1.361,2.91,0xa7aaab);
+    for(const k of [-.72,.72]){
+      post(35.39,9.169,z+k,.592,.093,charcoal);
+      for(let i=-2;i<=2;i++)box(35.39,9.23,z+k+i*.193,1.034,.042,.038,silver);
+    }
+    box(32.02,8.087,z,4.78,.642,.96,0x8d9495);
+    for(let j=0;j<6;j++)box(30.17+.75*j,8.103,z,.04,.676,1.02,metal);
+  }
+  for(const z of [-6.19,-8.94]){
+    box(35.93,8.32,z,3.08,1.037,1.127,silver);
+    post(w-2.18,10.71,z,.292,3.24,silver);
+    for(const y of [9.61,10.96,12.28])post(w-2.18,y,z,.346,.091,metal);
+    post(w-2.18,12.337,z,.257,.054,charcoal);
   }
   box(w/2-3,2.927,.047,w-9.25,.964,.111,charcoal);
-  for(let j=0;j<13;j++){
+  for(let j=0;j<12;j++){
     const x=2.96+j*2.348;
     windowBay(x,5.819,0,1.083,1.273,0xc8c0b0,1,0x93a6ae,false);
     glass(x,2.953,.119,2.265,.772,0x7b7472);
     box(x+1.143,2.94,.14,.045,.844,.048,metal);
   }
   for(const y of [2.446,3.39])box(16.78,y,.096,33.46,.09,.159,silver);
+  glass(31.34,2.953,.119,2.99,.772,0x666d6f);
+  for(let i=0;i<5;i++){
+    const x=w-10.94+i*1.182;
+    windowBay(x,5.694,0,.829,1.706,0xc8c0b0,1,0x74878f,false);
+    box(x,6.64,.104,1.064,.163,.265,trim);
+  }
+  for(let i=0;i<12;i++)box(2.96+i*2.348,6.56,.089,1.341,.138,.255,0xbfb5a1);
   box(w-7.5,1.68,.161,4.371,3.367,.123,metal);
   box(w-7.5,1.64,.237,2.112,3.318,.067,charcoal);
   for(let j=0;j<29;j++)box(w-7.5,.145+j*.106,.303,2.093,.069,.061,0x495261);
   box(w-7.5,3.421,.225,4.601,.138,.331,trim);
+  for(const k of [-1,1]){
+    const x=w-7.5+1.621*k;
+    box(x,1.735,.261,.985,3.184,.058,0x565d64);
+    box(x-.32*k,1.223,.327,.06,.396,.062,silver);
+    for(let j=0;j<6;j++)box(x,2.58+j*.071,.304,.764,.033,.086,charcoal);
+  }
+  for(const x of [1.044,15.872,w-11.72]){
+    post(x,3.81,.238,.079,7.48,metal);
+    for(let i=0;i<4;i++)box(x,1.17+1.991*i,.151,.211,.092,.33,charcoal);
+  }
   box(w-2.56,6.231,-7.72,5.29,6.511,16.014,0x858788);
+  box(w-2.56,9.539,-7.72,5.37,.117,16.17,metal);
+  box(w-2.56,9.612,-7.72,4.79,.048,15.51,0x4e5456);
+  for(let i=0;i<46;i++)box(w-2.56,9.66,-.18-i*.335,4.83,.052,.038,0x8b8d8d);
+  for(let i=0;i<9;i++)box(w-.16-i*.598,9.684,-7.72,.061,.074,15.38,metal);
   for(let i=0;i<6;i++)box(w-i*1.053,6.227,.303,.032,6.529,.06,metal);
   for(let i=0;i<=7;i++)box(w-2.56,2.98+i*.928,.307,5.322,.027,.061,metal);
   orient(line(g[2],g[1]));
@@ -124,6 +166,22 @@ export function teachingSuite({T,m,mat,record,orient,solid,windowBay,p}){
     const x=2.3+i*4.832;
     box(x,6.154,.166,2.134,5.655,.125,charcoal);
     for(let j=0;j<35;j++)box(x,3.589+.152*j,.245,2.071,.049,.073,metal);
+  }
+  // Rear service elevation on the lane facing the cleared site.
+  orient(line(g[1],g[0]));
+  for(const x of [6.22,17.87,31.76,42.39]){
+    post(x,3.83,.371,.084,7.568,metal);
+    rod(x,7.52,.371,x,7.82,-.06,.078,metal);
+    box(x-.86,4.04,.301,.493,.189,.495,charcoal);
+    box(x-.86,3.96,.448,.432,.063,.263,trim);
+  }
+  for(const x of [7.87,21.81,29.66]){
+    box(x,1.479,.156,2.21,2.97,.271,charcoal);
+    for(const k of [-1,1]){
+      box(x+k*.511,1.495,.315,.996,2.78,.056,0x525b63);
+      box(x+k*.139,1.286,.396,.063,.511,.091,silver);
+    }
+    box(x,3.07,.244,2.46,.156,.676,metal);
   }
   orient(n);
   box(n.len/2,4.112,.042,n.len,8.926,.401,0xe8e2d9);

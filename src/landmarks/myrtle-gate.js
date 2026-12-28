@@ -112,18 +112,19 @@ export function rathboneWalk(T,data,buildings){
   const slab=mat.canvas(512,512);
   slab.fillStyle='#8b887f';slab.fillRect(0,0,512,512);
   for(let j=0;j<10;j++)for(let i=-1;i<6;i++){
-    const x=(i+j%2*.5)*512/6,y=j*51.2,v=191+Math.sin(i*19+j*593)*8;
+    const x=(i+j%2*.5)*512/6,y=j*51.2,v=191+Math.sin(((i+6)%6)*19+j*593)*8;
     slab.fillStyle='rgb('+[v+4,v+2,v-6]+')';
     slab.fillRect(x+.5,y+.5,84.45,50.4);
   }
   const paving=new T.MeshLambertMaterial({map:mat.texture(slab),vertexColors:true});
   paving.map.repeat.setScalar(.185);
   paving.map.rotation=-lot.angle;
+  paving.map.userData.paving=true;
   paving.userData.uv=true;
   const surfaces={
-    flag:[.038,mat.flags,0xeee8df],tar:[.043,mat.asphalt,0xfaf9f4],
+    flag:[.038,mat.flags,0xeee8df],tar:[.04,mat.asphalt,0xfaf9f4],
     apron:[.049,mat.asphalt,0xfbfaf4],terrace:[.052,paving,0xffdfb6],
-    walk:[.055,paving,0xf0f0ec]
+    walk:[.058,paving,0xf0f0ec]
   };
   for(const [p,t] of paths)patch(p,...surfaces[t]);
   // Shallow tread bands between Roxby and the cycleway. The central

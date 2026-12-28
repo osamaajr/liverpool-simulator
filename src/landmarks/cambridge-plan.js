@@ -73,8 +73,8 @@ export const mulberry=[[-.29,-87.13],[0,-6.3],[0,3.2],[-1.31,21.2],[-2.05,36],
   [-3.43,49.6],[-3.85,53.34],[-3.85,90.7],[-3.26,94.4],[-.58,103.85],[-.07,106.8],[-.07,108]];
 export const bedford=[[65.78,-68.46],[65.78,-10.6],[65.67,-5],[65.69,2.1],[65.66,27.6]];
 export const streetParking=[
-  ...Array.from({length:7},(_,i)=>[71.28,-64.01+2.49*i]),
-  ...Array.from({length:13},(_,i)=>[71.28,-41.26+2.49*i]),
+  ...Array.from({length:6},(_,i)=>[71.28,-63.51+2.49*i]),
+  ...Array.from({length:14},(_,i)=>[71.28,-43.17+2.455*i]),
   ...[[71.31,11.61],[71.31,15.18],[71.31,18.69],[71.31,21.18],[71.31,23.67]]
 ];
 // Kerbside spaces follow the west rail and turn along the south side
@@ -92,7 +92,7 @@ export const cambridgeCars=[...parkCars,
   ...parallel.map((p,i)=>car(p,i+2,Math.PI/2)),
   ...squareBays.flatMap((p,i)=>[2,4,11,16,20,21,24].includes(i)?[]:[car(p,i,Math.PI/2-.044)]),
   ...streetParking.flatMap((b,i)=>
-  [1,4,8,11,17,20,21,23].includes(i)?[]:[car(b,i+3,.09)]),
+  [1,4,8,11,17,20,21,23].includes(i)?[]:[car(b,i+3,b[1]<0?0:.09)]),
   ...[6.37,10.65,18.04].map((x,i)=>car([x,-49.23],i+2,Math.PI/2))];
 
 export const hard=[
@@ -110,7 +110,7 @@ export const hard=[
 ];
 export const roads=[
   ribbon(mulberry,5.82),rect(.09,-3.02,80.57,3.02),ribbon(bedford,6.28),
-  rect(68.45,-65.4,73.95,-46.48),rect(68.45,-42.68,73.95,-9.98),
+  rect(68.45,-65.4,73.95,-49.815),rect(68.45,-44.3975,73.95,-9.98),
   rect(68.6,7.49,74.01,27.64),rect(4.49,-55.9,21.7,-5.98),
   rect(21.65,-70.9,31.82,-5.96),rect(25.95,-6.42,30.55,-2.88)
 ];

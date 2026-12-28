@@ -1,3 +1,6 @@
+import {robinson} from './robinson.js';
+import {donnan} from './donnan.js';
+import {serviceId} from './grove-court-plan.js';
 import {rng,toPts} from '../geom.js';
 import {exterior,line} from './exterior.js';
 import {campusArt} from './campus-art.js';
@@ -668,6 +671,8 @@ export default function crownPlace(T,data,buildings){
     }
     finish('Crown Place · '+blocks[index].name);
   }
-  crownGardens(T,model,mats,uni,roof);
+  const stencil=crownGardens(T,model,mats,uni,roof);
+  robinson(T,model,mats,stencil,toPts(data.buildings.find(b=>b.id===serviceId).rings[0]));
+  donnan(T,model,mats);
   return root;
 }

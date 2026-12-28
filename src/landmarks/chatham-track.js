@@ -38,6 +38,7 @@ function runningSurface(T,m,mat){
   }
   g.putImageData(im,0,0);
   const rubber=new T.MeshLambertMaterial({map:mat.texture(g),vertexColors:true});
+  rubber.map.userData.paving=true;
   rubber.userData.uv=true;
   const strip=new T.PlaneGeometry(half*2,to-from).rotateX(-Math.PI/2);
   const {position:p,uv}=strip.attributes;

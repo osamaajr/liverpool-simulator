@@ -69,19 +69,24 @@ export function residenceYards(T,m,art,{racks,spray}){
     for(const s of [-1,1]){
       const v=s*(d/2-.144);
       box(0,2.318,s*d/2,w+.038,.185,.073,0x485359);
-      for(let i=0;i<=n;i++)box((w-.31)*(i/n-.5),1.183,v,.083,2.322,.092,iron);
-      for(const y of [.17,1.06,2.137])box(0,y,v,w-.25,.056,.052,steel);
-      for(let i=.21;i<w-.2;i+=.106)box(i-w/2,1.153,v,.023,1.982,.021,steel);
+      // Keep the aisle face open so riders can walk up and wheel a bike out.
+      if(s>0){
+        for(let i=0;i<=n;i++)box((w-.31)*(i/n-.5),1.183,v,.083,2.322,.092,iron);
+        for(const y of [.17,1.06,2.137])box(0,y,v,w-.25,.056,.052,steel);
+        for(let i=.21;i<w-.2;i+=.106)box(i-w/2,1.153,v,.023,1.982,.021,steel);
+        obstacle(0,v,w-.23,.088,2.32);
+      }
       const u=s*(w/2-.153);
       for(let i=.22;i<d-.2;i+=.104)box(u,1.153,i-d/2,.025,2.019,.027,steel);
       for(const y of [.154,2.158])box(u,y,0,.052,.058,d-.24,steel);
+      obstacle(u,0,.08,d-.24,2.32);
       const edge=s*(w/2-.08);
       rod(edge,.051,-d/2+.093,edge,2.29,-d/2+.093,.04,metal);
     }
     box(-w/2+.71,1.17,-d/2+.102,.204,.282,.094,iron);
     box(-w/2+.71,1.24,-d/2+.048,.129,.064,.02,0xb5cdd3);
     racks(0,0,0,Math.floor((w-.5)/1.04));
-    obstacle(0,0,w-.21,d-.21,2.46);
+    obstacle(0,0,w,d,2.46,2.25);
   });
   // Short run of red containers visible beside the East storage bays.
   for(const z of [74.96,76.38,77.8])local(92.17,z,Math.PI/2,()=>{

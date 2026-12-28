@@ -1,6 +1,8 @@
+import {derby,hartley} from './derby-plan.js';
+
 // Pembroke Street turns north behind Dover Court. Only the foot link
 // follows the offset in the site boundary to the laboratory loading court.
-export const clearedBuildings=new Set(['w264210356','w264210357','w264210372']);
+export const clearedBuildings=new Set(['w264210356','w264210357','w264210372','w264210373']);
 
 export const northKerb=[[-200.43,-98.55],[-199.71,-97.42],[-199.31,-96.68],[-198.7,-96.13],
   [-197.95,-95.87],[-197.04,-95.84],[-186.84,-97.18],[-185.52,-97.58],[-184.53,-98.25],
@@ -25,9 +27,8 @@ export const farFront=[[-210.3,-180.78],[-208.78,-181.03],[-211.8,-199.2],[-212.
 // both outbuildings. The dogleg follows the retained path past the labs.
 export const annexExtent=[
   [-176.43,-96.32],[-168,-95.58],[-161.83,-98.24],[-155.4,-98],
-  [-154.7,-84.6],[-155,-81.2],[-162.4,-81.8],[-163.9,-62.2],
-  [-153.8,-61.4],[-153,-71.6],[-142.6,-70.8],[-145.1,-39.3],
-  [-167.8,-40.58],[-174.72,-89.15]
+  ...hartley.slice(0,7).reverse(),derby[3],derby[2],derby[1],
+  [-166.3,-25.25],[-167.8,-40.58],[-174.72,-89.15]
 ];
 
 export const linkMap=[

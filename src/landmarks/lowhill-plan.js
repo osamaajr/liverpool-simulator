@@ -62,7 +62,7 @@ export const stops=[
   ['Minshull Street · north crossing',356.28,-100.72,-1.614,.215,'Grove Street traffic signals north pedestrian refuge'],
   ['Novotel · north corner',390.55,-91.26,-2.236,.374,'Novotel hotel street corner Mount Vernon Road'],
   ...lowHillNorthStops,...vernonStops,
-  ['Mount Vernon Road',...mount.xy(64,-16.5),-1.72,.08,'A5047 sandstone retaining wall Hall Lane'],
+  ['Mount Vernon Road',...mount.xy(64,7.6),-1.16,.08,'A5047 sandstone retaining wall Hall Lane'],
   ['Minshull Street · laboratory bank',356.84,-47.74,1.55,.12,'Grove Street A5048 NMR Biosciences trees'],
   ['West Derby Street · Biosciences',347.91,-110.27,2.206,.116,'terracotta laboratories road frontage']
 ];

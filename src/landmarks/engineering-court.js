@@ -1,4 +1,5 @@
 import {engineeringRanges} from './engineering-ranges.js';
+import {laboratoryRoofs} from './laboratory-roofs.js';
 import {exterior,line} from './exterior.js';
 import {surfaces,atlas} from './surfaces.js';
 import {whelan as W,arch} from './engineering-plan.js';
@@ -440,5 +441,6 @@ export function engineeringCourt(T,buildings){
   world();
   engineeringRanges(m,brick,{sash,hip,pitch,gable,fence});
   engineeringGroundworks(T,buildings,m,materials);
+  laboratoryRoofs(T,m,materials,{pitch});
   return m.root;
 }

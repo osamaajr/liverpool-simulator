@@ -29,15 +29,15 @@ test('the mapped bend and downhill profile continue past Anson and Moor Place',(
   }
 });
 
-test('both pavements, side streets, shelters and map arrivals stay inside the expanded boundary',()=>{
+test('London Road stays in the backdrop and Pembroke Place map arrivals stay on campus',()=>{
   const rings=plan.buildings.map(b=>b.rings.map(toPts));
-  const clear=p=>{
-    assert.ok(inside([plan.edge],...p),'outside '+p);
+  const clear=(p,playable=false)=>{
+    assert.equal(inside([plan.edge],...p),playable,'boundary at '+p);
     assert.ok(!rings.some(r=>inside(r,...p)),'building '+p);
   };
-  for(let i=-233;i>=-408;i--)for(const d of [-6.86,0,6.86])clear(road(i,d));
+  for(let i=-235;i>=-408;i--)for(const d of [-6.86,0,6.86])clear(road(i,d));
   for(let i=7;i<37;i++){clear(gill(0,i));clear(moor(0,i))}
-  for(const [,x,z] of pembrokeStops)clear([x,z]);
+  for(const [,x,z] of pembrokeStops)clear([x,z],true);
   for(const {side,back,u,from,to} of londonStops){
     assert.ok(u>from&&u<to);clear(road(u,side*back));
     assert.ok(londonMap.some(([p])=>inside([p],...road(u,side*(back-.4)))));

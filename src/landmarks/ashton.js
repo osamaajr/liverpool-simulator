@@ -5,6 +5,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,toPts} from '../geom.js';
 import {electricalEntrance} from './eee.js';
+import {electronics} from './electronics.js';
 import {engineeringFront} from './eee-south.js';
 import {plaza} from './ashton-plaza.js';
 import {scooters} from './scooters.js';
@@ -130,6 +131,7 @@ export default function ashton(data,buildings){
   model.finish('Ashton Street · museum signs and garden',157);
   scooters(T,model,materials,buildings);
   model.finish('Brownlow Hill · scooter parking',101);
+  electronics(T,model,materials);
   group.add(model.root);
   return group;
 }

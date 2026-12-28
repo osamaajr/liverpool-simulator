@@ -69,7 +69,7 @@ function pavement(T,root){
   panel([43.95,36.3,low],[turn,36.3,low],[turn,end,0],[43.95,end,0],setts);
   panel([41.35,42,low],[43.95,36.3,low],[43.95,end,0],[41.35,end,0],setts);
   panel([turn,36.3,low],[side,36.3,0],[side,end,0],[turn,end,0],setts);
-  const material=surface(false),geo=new T.BufferGeometry();
+  const material=surface(false,'concrete'),geo=new T.BufferGeometry();
   material.vertexColors=true;
   for(const [key,list,n] of [['position',p,3],['color',colors,3],['uv',uv,2]])
     geo.setAttribute(key,new T.Float32BufferAttribute(list,n));

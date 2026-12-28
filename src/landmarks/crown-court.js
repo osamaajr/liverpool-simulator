@@ -1,3 +1,5 @@
+import {hillYard} from './hill-yard.js';
+import {crossingArt} from './crossing-art.js';
 import {line} from './exterior.js';
 import {surface} from '../garden.js';
 import {drape,registerPaving} from './crown-road.js';
@@ -48,7 +50,7 @@ export function crownCourt(T,buildings,m){
   paving.userData.uv=true;
   const grass=surface(true);
   grass.userData.uv=true;grass.vertexColors=true;
-  function patch(points,lift,tint,repeat=.38){
+  function patch(points,lift,tint,repeat=.38,material=repeat?paving:grass){
     const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));
     const g=new T.ShapeGeometry(shape).rotateX(-pi/2);
     const {position:p,uv}=g.attributes;
@@ -59,7 +61,7 @@ export function crownCourt(T,buildings,m){
     const inverse=typeof lift==='function'?frame.clone().invert():null;
     const geom=drape(T,g,(x,z)=>typeof lift==='function'?lift(origin.set(x,0,z).applyMatrix4(inverse).z,origin.x):lift);
     matrix.identity();
-    solid(geom,0,0,0,1,1,1,tint,repeat?paving:grass);
+    solid(geom,0,0,0,1,1,1,tint,material);
     matrix.copy(frame);
     const q=geom.attributes.position;
     for(let j=0;j<q.count;j++)q.setY(j,q.getY(j)+base(q.getX(j),q.getZ(j)));
@@ -108,9 +110,11 @@ export function crownCourt(T,buildings,m){
   patch(court,.031,0xe4e2dd,.19);
   patch(service,.031,0xdfdbd4,.19);
   patch(itDrive,.031,0xd5cfc8,.19);
-  patch(delivery,.035,0xaaa59e,.31);
-  patch(loadingLane,.039,0xb4aaa1,.35);
-  patch(itLane,.039,0xb4aaa1,.35);
+  const {asphalt}=crossingArt(T);
+  patch(delivery,.035,0xe8e5de,1,asphalt);
+  patch(loadingLane,.039,0xfffdf8,1,asphalt);
+  patch(itLane,.039,0xfdfaf6,1,asphalt);
+  hillYard(T,m,{segment,patch,mark,obstacle});
   patch(westPath,.027,0xe4e2dd,.19);
   // A narrow stone border separates the parking surface and the
   // footway. Stop it just short of the flared entrance on either side.
@@ -260,23 +264,8 @@ export function crownCourt(T,buildings,m){
       for(const z of [-.36,.36])box(x,.463,z,.05,.87,.051,iron);
       box(x,.913,0,.053,.053,.766,iron);
     }
-    const wheel=new T.TorusGeometry(.314,.026,5,20);
-    for(const [j,colour] of [[-7,coal],[-5,0x8a392a],[-4,iron],[-1,0x307269],[2,blue],[5,0x945634],[6,coal]]){
-      local(.99*j+.14,0,pi/2+(j%2)*.074,()=>{
-        for(const x of [-.54,.54]){
-          solid(wheel,x,.389,0,1,1,1,black);
-          for(let k=0;k<5;k++){
-            const a=k*pi/5,u=.302*Math.cos(a),v=.302*Math.sin(a);
-            rod(x-u,.389-v,0,x+u,.389+v,0,.0055,silver);
-          }
-        }
-        for(const [x,y,X,Y] of [[-.54,.39,-.16,.87],[-.54,.39,0,.333],[0,.333,-.18,.94],
-          [-.153,.84,.414,.842],[0,.333,.414,.842],[.54,.39,.36,1.05]])
-          rod(x,y,0,X,Y,0,.024,colour);
-        box(-.185,.965,0,.242,.067,.145,black);
-        box(.36,1.038,0,.046,.043,.497,iron);
-        for(const d of [-1,1])box(.334,1.036,d*.22,.115,.045,.054,black);
-      });
+    for(const j of [-7,-5,-4,-1,2,5,6]){
+      local(.99*j+.14,0,pi/2+(j%2)*.074,()=>m.storeBike?.());
     }
     obstacle(0,0,len,2.5,2.51);
     m.contact(0,.053,-1.24,len,3.3);

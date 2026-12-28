@@ -51,7 +51,7 @@ test('Bumpers and corners stop before thin posts and the campus edge',()=>{
   step(900,'KeyS');
   assert.ok(pos.z<47.8&&pos.z>47.6);
 });
-test('Pedalling stops when coasting, braking never reverses a bike',()=>{
+test('Pedalling stops when coasting and Space holds a bike still',()=>{
   const {ride,pos,st,drive,step}=fixture('bike',(x,z)=>-.07*z);
   drive.enter(ride,drive.start(ride));
   step(160,'KeyW','ShiftLeft');
@@ -60,11 +60,61 @@ test('Pedalling stops when coasting, braking never reverses a bike',()=>{
   step(5);
   assert.equal(st.phase,phase);
   assert.notEqual(st.roll,roll);
-  step(120,'KeyS');
+  step(120,'Space');
   const stopped=pos.clone();
-  step(20,'KeyS');
+  step(20,'Space','KeyS');
   assert.equal(st.speed,0);
   assert.deepEqual(stopped,pos);
+});
+test('S brakes before the foot goes down, then backs up without turning the pedals',()=>{
+  const {ride,pos,st,drive,step}=fixture('bike');
+  drive.enter(ride,drive.start(ride));
+  step(60,'KeyW');
+  const phase=st.phase;
+  step(22,'KeyS');
+  assert.ok(st.braking&&st.speed>0);
+  assert.equal(st.backstep.amount,0);
+  step(15,'KeyS');
+  assert.equal(st.speed,0);
+  assert.ok(st.backstep.amount>0&&st.backstep.amount<1);
+  const stop=pos.z,roll=st.roll;
+  step(26,'KeyS','ShiftLeft');
+  assert.ok(pos.z>stop&&st.speed<0&&st.speed>=-1.2&&!st.sprint);
+  assert.ok(st.roll<roll);
+  assert.equal(st.backstep.amount,1);
+  const planted=pos.z-st.backstep.reach;
+  step(4,'ArrowDown');
+  assert.ok(Math.abs(pos.z-st.backstep.reach-planted)<1e-6);
+  step(15,'ArrowDown','KeyA');
+  assert.ok(st.yaw<0);
+  assert.equal(st.phase,phase);
+  step(35,'KeyW','KeyS');
+  assert.equal(st.speed,0);
+  assert.equal(st.backstep.amount,0);
+  step(45,'KeyW');
+  assert.ok(st.speed>0&&st.phase!==phase);
+});
+test('a blocked back wheel stops the push, and remounting resets the step',()=>{
+  const {ride,pos,st,wall,drive,step}=fixture('bike');
+  wall(-1,1.52,2,.15);
+  drive.enter(ride,drive.start(ride));
+  step(130,'KeyS');
+  const {z}=pos;
+  assert.ok(z>.62&&z<=1.52-ride.length);
+  step(30,'KeyS');
+  assert.equal(st.speed,0);
+  assert.equal(pos.z,z);
+  drive.park();
+  drive.enter(ride,drive.start(ride));
+  assert.equal(st.backstep.amount,0);
+  assert.equal(st.backstep.travel,0);
+});
+test('the pushing foot follows the road camber beside the wheels',()=>{
+  const {ride,st,drive,step}=fixture('bike',(x,z)=>.06*x-.07*z);
+  drive.enter(ride,drive.start(ride));
+  step(32,'ArrowDown');
+  assert.ok(st.speed<0&&st.pitch>0);
+  assert.ok(Math.abs(st.backstep.ground-.314*.06)<.0001);
 });
 test('Rack pickup clears the hoop and ignores only the selected bike body',()=>{
   const {ride,pos,drive,wall}=fixture('bike');
@@ -74,4 +124,44 @@ test('Rack pickup clears the hoop and ignores only the selected bike body',()=>{
   const pickup=drive.start(ride);
   assert.equal(pickup.x,1);
   assert.ok(Number.isFinite(pickup.yaw));
+});
+
+test('bus doors accept a pickup near the front, but the roof cannot pass a low beam',()=>{
+  const {ride,pos,drive,wall}=fixture();
+  Object.assign(ride,{name:'bus',length:6.04,width:1.31,height:3.34});
+  pos.set(-1.88,0,-5.22);
+  assert.equal(drive.nearest(null,2),ride);
+  assert.equal(drive.quickStart('bus').target,ride);
+  const beam=wall(-2,-5,4,.18);
+  beam.base=2.75;beam.top=3.8;
+  assert.equal(drive.start(ride),null);
+  beam.base=3.6;
+  assert.ok(drive.start(ride));
+});
+
+test('a tracked machine pivots in place and respects its travel speed',()=>{
+  const {ride,pos,drive,step,st}=fixture();
+  Object.assign(ride,{name:'excavator',tracked:true,speed:2.8,axle:1});
+  drive.enter(ride,drive.start(ride));
+  step(60,'KeyA');
+  assert.ok(st.yaw>.65);
+  assert.ok(pos.length()<1e-6);
+  step(180,'KeyW');
+  assert.equal(st.speed,2.8);
+  step(60,'Space');
+  assert.equal(st.speed,0);
+  step(120,'KeyS');
+  assert.ok(st.speed<0&&st.speed>=-2.8);
+});
+
+test('machines use their own map category and cannot pivot through parked vehicles',()=>{
+  const {ride,drive,step,st,wall}=fixture();
+  Object.assign(ride,{name:'excavator',tracked:true});
+  assert.equal(drive.quickStart('car'),null);
+  assert.equal(drive.quickStart('loader'),null);
+  const {target,spawn}=drive.quickStart('excavator');
+  drive.enter(target,spawn);
+  wall(-1.5,-2.15,.22,.2);
+  step(80,'KeyA');
+  assert.ok(st.yaw>0&&st.yaw<.35);
 });

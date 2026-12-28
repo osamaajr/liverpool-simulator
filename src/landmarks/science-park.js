@@ -4,7 +4,6 @@ import {exterior,line} from './exterior.js';
 import {ic2,ic2Roof,ic2Lower,ic2Height,artSchoolId} from './precinct-plan.js';
 import {cryptGarden,kerbstone,plantBank} from './crypt-garden.js';
 import {precinctArt} from './precinct-art.js';
-import {vehicle} from '../parking.js';
 import {toPts} from '../geom.js';
 import {hillFront,kerbAt} from './brownlow-plan.js';
 
@@ -291,8 +290,5 @@ function forecourt(T,m,mat,bush){
   m.solid(new T.SphereGeometry(.128,8,6),-31.62,7.509,z,1,1,1,iron);
   obstacle(-32.11,z,.55,.55,7.5);
   m.orient(world);
-  const car=new T.Mesh(vehicle(T,mat.paint,0xd5d6d2,0),mat.paint);
-  car.name='IC2 · visitor bay';car.position.set(-171.97,.034,98.96);car.rotation.y=pi+.075;
-  m.root.add(car);
-  m.local(-171.97,98.96,pi+.075,()=>obstacle(0,0,3.91,1.82,1.54));
+  m.local(-171.97,98.96,pi+.075,()=>m.parkCar(0xd5d6d2,0,.034));
 }

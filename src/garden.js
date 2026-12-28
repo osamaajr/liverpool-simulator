@@ -1,3 +1,4 @@
+import {pavingMaterial} from './paving-stone.js';
 import {court as plan} from './quad-plan.js';
 import {courtSurface} from './quad-stone.js';
 import * as T from 'three';
@@ -6,33 +7,23 @@ import {rng,toPts} from './geom.js';
 import {quadLawn} from './quad-lawn.js';
 import {quadCourt} from './landmarks/quad-court.js';
 import {planting} from './planting.js';
-const rand=rng(1892);
-export function surface(grass){
-  const c=document.createElement('canvas');c.width=c.height=512;
+export function surface(grass,kind='york'){
+  if(!grass)return pavingMaterial(kind);
+  const rand=rng(1892),c=document.createElement('canvas');c.width=c.height=512;
   const g=c.getContext('2d');
-  g.fillStyle=grass?'#88a045':'#827f74';g.fillRect(0,0,512,512);
-  if(!grass)for(let y=0;y<512;y+=32)for(let x=y%64?-64:0;x<512;x+=64){
-    g.fillStyle='hsl(36,18%,'+(65+rand()*10)+'%)';g.fillRect(x+1,y+1,63,31);
-    g.fillStyle='#ffffff44';g.fillRect(x+1,y+1,63,1)
-  }
-  if(grass){
-    g.fillStyle='#dfe98d19';g.fillRect(0,0,256,512);
-    for(let i=0;i<43000;i++){
-      const x=rand()*512,y=rand()*512;
-      g.fillStyle=['#263e1c63','#61793199','#eef38870','#c3c8635a'][i%4];
-      g.beginPath();g.moveTo(x,y);g.lineTo(x+1.7,y);g.lineTo(x+rand()*6-3,y-rand()*8);g.fill();
-    }
-  }else{
-    for(let i=0;i<2000;i++){
-      g.fillStyle=rand()>.5?'#392c241b':'#f5f1db2a';
-      g.fillRect(rand()*512,rand()*512,.8+rand()*2,.8+rand()*1.9);
-    }
+  g.fillStyle='#8ba247';g.fillRect(0,0,512,512);
+  for(let i=0;i<43000;i++){
+    const x=rand()*512,y=rand()*512;
+    g.fillStyle=['#263e1c63','#61793199','#eef38870','#c3c8635a'][i%4];
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+1.7,y);g.lineTo(x+rand()*6-3,y-rand()*8);g.fill();
   }
   const d=g.getImageData(0,0,512,512);
   for(let i=0;i<d.data.length;i+=4){
-    const x=i/4%512,y=i>>11;
-    const v=(rand()-.5)*(grass?58:24)+(grass?8*Math.sin(x*.049)*Math.sin(y*.086):0);
-    for(let j=0;j<3;j++)d.data[i+j]+=v;
+    const x=i/4%512,y=i>>11,u=x*Math.PI/256,v=y*Math.PI/256;
+    // The clipped garden edges meet soft turf, without a repeated
+    // checkerboard or a hard change halfway across every six metres.
+    const n=(rand()-.5)*57+2.3*Math.sin(u+3*v)+1.7*Math.sin(5*u-2*v);
+    for(let j=0;j<3;j++)d.data[i+j]+=n;
   }
   g.putImageData(d,0,0);
   const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;map.repeat.setScalar(.165);

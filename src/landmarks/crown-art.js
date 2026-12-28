@@ -7,7 +7,9 @@ import {rng} from '../geom.js';
 let materials;
 export function crownArt(T){
   if(materials)return materials;
-  const {a,art,tile,rect,word,decals}=atlas(T,9);
+  // Four columns keep the shared Alsop, Crown Place and Grove Street
+  // signs above the food, foyer and bus illustrations at y=1830.
+  const {a,art,tile,rect,word,decals}=atlas(T,12,3);
   const text=(s,x,y,h,w,c='#fff',font='bold @px Arial')=>word(s,x,y,h,w,c,font,'center');
   const oval=(x,y,w,h,c)=>{
     a.fillStyle=c;a.beginPath();a.ellipse(x,y,w,h,0,0,Math.PI*2);a.fill();

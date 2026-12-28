@@ -79,7 +79,7 @@ export function campusFootways(data,walks){
 // Include the connecting roads in the clearance test even when their
 // surfacing is supplied by a different model.
 const dedicated=new Set(['Myrtle Street','Myrtle Parade','Pembroke Place',
-  'West Derby Street','Lower Gill Street','Moor Place','Great Newton Street',
+  'West Derby Street','Elizabeth Street','Lower Gill Street','Moor Place','Great Newton Street',
   'Newton Way','Dansie Street','Brownlow Street','Dover Street','Ashton Street',
   'Low Hill','Mount Vernon Green','North View','Irvine Street','Mount Vernon Road','Smithdown Lane','Elm Grove','Albert Street',
   'Chesnut Street','Mulberry Street','Cambridge Street','Bedford Close','Mulberry Place','Back Bedford Street']);
@@ -94,10 +94,11 @@ function custom(name,x,z){
       const [u]=fromStreet(x,z);return u>=westEnd&&u<=eastEnd;
     }
     case 'Chatham Street':return z<112||z>592&&z<736;
-    case 'Grove Street':return z<174||z>398&&z<561||z>575&&z<698;
+    case 'Grove Street':return z<352||z>398&&z<561||z>575&&z<698;
     case 'London Road':return z> -310;
-    case 'Pembroke Street':return z>=-213&&z<=-96;
-    case 'Peach Street':return z<166;
+    case 'Pembroke Street':return z>=-213&&z<=-18;
+    // Bespoke kerbs run from the crossing past both Maths aisles.
+    case 'Peach Street':return z<222;
     case 'Vine Street':return z<678;
     case 'Bedford Street South':return z<533||z>618;
     case 'Hope Street':return z>533&&z<598;
@@ -151,6 +152,9 @@ export function mappedStreets(data,{add,stripe}){
     }
     if(!samples.some(v=>v.present))continue;
     for(const s of sides){
+      // Cambridge supplies both fronts of the west street and the path
+      // on the garden side of the south street, behind the parked cars.
+      if(p.name==='Abercromby Square'&&(s>0||Math.abs(pts[0][0]-pts.at(-1)[0])<10))continue;
       // Interpolate between mitres, retaining a single run through
       // bends. Only openings should reset the ramp and slab courses.
       const normals=offsetLine(pts,1);

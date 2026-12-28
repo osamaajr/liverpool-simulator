@@ -56,7 +56,7 @@ export async function checkTransport(page){
     assert.ok(result.moved>3.8&&result.turn<-.01,info);
     assert.equal(result.rider,kind==='bike',info);
     assert.equal(result.braked,0,info);
-    assert.ok(kind==='car'?result.reverse<0:result.reverse===0,info);
+    assert.ok(result.reverse<0,info);
     assert.ok(!result.off&&result.exit>.5,info);
     assert.equal(result.verb,kind==='car'?'Drive car':'Ride bike',info);
     assert.equal(result.back,kind,info);

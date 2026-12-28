@@ -28,7 +28,7 @@ export function doverLink(m,p,{place,hedge}){
   for(const [a,b] of [
     [[-175.58,-102.67],[-169.81,-102.27]],[[-166.35,-102.34],[-162.64,-103.58]]])hedge(a,b,.69,.761);
   // Narrow columns and reflective collars leave the centre of the walk clear.
-  for(const pt of [[-176.84,-101.02],[-176.85,-99.21],[-176.86,-97.48],[-155.34,-101.28],[-155.34,-98.98]]){
+  for(const pt of [[-176.84,-101.02],[-176.86,-97.48],[-155.34,-101.28],[-155.34,-98.98]]){
     const y=place(pt);
     post(0,.55,0,.076,1.074,black);
     post(0,.928,0,.079,.086,white);

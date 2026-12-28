@@ -1,5 +1,6 @@
 import {towerLevel} from './chadwick-tower-plan.js';
 import {lodgeFloor} from './lodge-plan.js';
+import {eastGardenLevel} from './chemistry-walk-plan.js';
 import {line} from './exterior.js';
 
 // Station zero is the intersection with the Hub entrance walk. Stations grow
@@ -42,6 +43,7 @@ export const walkPaving=world([[-26.7,-34],[10,-34],[10,2],[22.5,2],[22.5,68],[7
 export const support={wall:-8.12,edge:-5.6,door:69.91,end:68.65,head:71.84,foot:79.15,rise:.375};
 export const supportLevel=t=>support.rise*Math.max(0,Math.min(1,(support.foot-t)/(support.foot-support.head)));
 export function walkLevel(x,z){
+  if(x>265)return eastGardenLevel(x,z);
   if(x>247&&x<259&&z>251&&z<273){
     const d=(x-mx)*ms+(z-mz)*mc;
     if(d>=0&&d<=8.4)return mifRise((x-mx)*mc-(z-mz)*ms,d);

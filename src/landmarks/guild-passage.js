@@ -1,9 +1,36 @@
 import {passage,passageHeight} from './mount-pleasant.js';
+import {rng} from '../geom.js';
+
+// The connecting corridor is continuous through the changes of slope.
+// Use one fine-grained finish from the entrance to the far landing.
+function passageFloor(T,m,{texture,canvas}){
+  const g=canvas(512,512),r=rng(7012);
+  g.fillStyle='#f6f5f4';g.fillRect(0,0,512,512);
+  for(let i=0;i<28800;i++){
+    g.fillStyle=i%3?'#786e612c':'#ffffffaa';
+    g.fillRect(r()*512,r()*512,1+r()*1.6,1+r());
+  }
+  const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
+  mat.userData.uv=true;
+  const panel=new T.PlaneGeometry(),{position,uv}=panel.attributes;
+  return (a,b,left,right,tint)=>{
+    // The change of width is independent of the change of level.
+    const corners=[[left[1],b],[right[1],b],[left[0],a],[right[0],a]];
+    for(const [i,[x,d]] of corners.entries()){
+      position.setXYZ(i,x,passageHeight(d),-d);
+      uv.setXY(i,x/2.4,d/2.4);
+    }
+    panel.computeVertexNormals();
+    m.solid(panel,0,0,0,1,1,1,tint,mat);
+  };
+}
 
 // The Street, from the Mount Pleasant lobby through to Guild Walk.
 // Each station is shared with both Guild collision rings. The bow in the
 // middle opens out to the seating bays along the Courtyard glazing.
-export function guildPassage(T,m,{art,timber,paint,lights}){
+export function guildPassage(T,m,materials){
+  const {art,timber,paint,lights}=materials;
+  const floor=passageFloor(T,m,materials);
   const {local,solid,box,face,piece,glass,post,sit,obstacle,finish}=m;
   const steel=0x979991,ink=0x293038,wood=0xd7a766,warm=0xffefd2,cream=0xe6e0d5;
   const pi=Math.PI,roundel=new T.CircleGeometry(1,40).rotateX(-pi/2);
@@ -39,14 +66,19 @@ export function guildPassage(T,m,{art,timber,paint,lights}){
     const left=Math.min(l,L),right=Math.max(r,R),width=right-left,mid=(left+right)/2;
     // The floor follows the actual longitudinal section, including both
     // level landings. Keep the underside of the soffit clear of the camera.
+    if(i>2&&i<8){
+      const start=[11.045,11.045],end=[11.315,11.315],band=[11.615,11.615];
+      const edge=[Math.min(15.365,r),Math.min(15.365,R)];
+      floor(a,b,[l,L],start,0xb4b2b2);
+      floor(a,b,start,end,0xc7d393);
+      floor(a,b,end,band,0xb4b2b2);
+      floor(a,b,band,edge,0xc4c2bf);
+      if(edge[0]<r||edge[1]<R)floor(a,b,edge,[r,R],0xb4b2b2);
+    }else floor(a,b,[l,L],[r,R],0xb4b2b2);
     local(mid,-z,pi/2,()=>{
-      piece(0,f-.094,0,len+.013,.188,width+.06,0xaba8a8,angle);
+      piece(0,f-.105,0,len+.013,.188,width+.06,0xaba8a8,angle);
       piece(0,f+3.42,0,len+.11,.21,width+.1,cream,angle);
       for(const k of [-1,1])piece(0,f+3.247,k*(width/2-.51),len+.03,.078,.91,wood,angle);
-      if(i>2&&i<8){
-        piece(0,f+.006,11.18-mid,len,.009,.27,0xc7d393,angle);
-        piece(0,f+.004,13.49-mid,len,.005,3.75,0xbcb9b6,angle);
-      }
     });
     const lamps=Math.ceil(len/2.5);
     for(let j=0;j<lamps;j++){

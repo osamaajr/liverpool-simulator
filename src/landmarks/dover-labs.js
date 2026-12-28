@@ -115,13 +115,20 @@ export function doverLabs(T,{align,box,add,lights,glazed,blocker,mass,band,namep
   }
   slope(a,b,p,q);slope(b,c,q,q);slope(c,d,q,p);slope(d,a,p,p);
   rod(p,q,.096,0x84817a);
-  const angle=Math.atan2(-D/2-.22,9.48-6.125);
-  for(let j=0;j<11;j++){
-    const x=5.39+j*.65;
-    glazed(new T.PlaneGeometry(.638,1.38).rotateX(angle).translate(x,6.55,-.38),7,j%3?0x86abbc:0xabc1c7);
-    box(x-.321,6.57,-.38,.044,1.45,.072,0xaaa9a1,angle);
+  // Continuous northlights on both long slopes. Each glazing bar
+  // follows the roof pitch and the ends stop short of the hip flashings.
+  for(const side of [1,-1]){
+    const angle=-side*Math.atan2(D/2+.2,3.355)+(side<0?Math.PI:0);
+    const z=-D/2+side*(D/2-.468),h=6.59;
+    const left=side>0?2.82:1.26,step=(L-left-1.36)/15;
+    for(let j=0;j<15;j++){
+      const x=left+(j+.5)*step;
+      const pane=new T.PlaneGeometry(step-.025,1.52).rotateX(angle).translate(x,h+.061,z);
+      add(pane,j%4?0x6796ab:0x82b2c5);
+    }
+    for(let j=0;j<=15;j++)box(left+j*step,h+.089,z,.058,1.61,.075,0xb6bbb7,angle);
+    for(const t of [-1,1])box(left+7.5*step,h+.063+t*.393,z-side*t*.65,15*step+.08,.096,.082,0xa7adaf);
   }
-  box(8.62,6.931,-.957,7.18,.08,.119,lead);
   for(const x of [5.48,8.34]){
     add(new T.CylinderGeometry(.276,.297,1.51,14).translate(x,9.51,-4.51),iron);
     add(new T.CylinderGeometry(.421,.427,.217,14).translate(x,10.137,-4.51),0x19191c);
@@ -233,16 +240,7 @@ export function doverLabs(T,{align,box,add,lights,glazed,blocker,mass,band,namep
   lab(west,south,4,15.18,true,1);
   box(10.82,13.56,-7.624,21.59,3.12,15.23,0x824333,0,0,true);
   box(10.83,15.191,-7.64,21.68,.141,15.327,0x797978);
-  // Recessed flat roof behind the pale coping, with the short raised
-  // return visible above the last pair of windows from the garden.
-  box(10.83,15.281,-7.64,20.92,.067,14.63,0x626366);
-  for(let j=1;j<7;j++)box(j*3.035,15.322,-7.649,.05,.038,14.64,0x717175);
-  box(16.09,15.97,-10.34,7.29,1.42,6.32,0x71473b,0,0,true);
-  box(16.09,16.71,-10.34,7.51,.129,6.5,0x55565b);
-  for(let j=0;j<6;j++){
-    box(13.18+j*1.148,16.022,-7.147,1.14,1.227,.107,lead);
-    lights(13.18+j*1.148,16.022,1.065,1.115,-7.081,7,0xb8c3c3);
-  }
+  // The stepped laboratory roof and railings share the same datum.
   for(const x of [.095,21.557]){
     box(x,15.29,-7.64,.186,.247,15.26,0x716b66);
     for(const y of [15.521,16.068])box(x,y,-7.62,.051,.048,14.82,iron);

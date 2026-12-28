@@ -2,7 +2,7 @@ import {rng} from '../geom.js';
 import {bicycle} from './bicycle.js';
 import {clearGlass} from './glazing.js';
 import {netMaterial,sportsSurface} from './sports-art.js';
-import {beds,tables,baskets,loop} from './sports-plan.js';
+import {beds,tables,baskets,loop,rim} from './sports-plan.js';
 
 const pi=Math.PI,white=0xf4f3eb,steel=0x98a3aa,black=0x20272d,red=0xc2282f,dark=0x101720;
 const sides=[-1,1];
@@ -10,7 +10,7 @@ function recreation(T,m){
   const {local,box,solid,rod,obstacle,profile}=m;
   const sheet=new T.PlaneGeometry(),mesh=netMaterial(T),perforated=netMaterial(T,true);
   const board=clearGlass(T,.21,1.05);
-  const rim=new T.TorusGeometry(.229,.011,7,32).rotateX(pi/2);
+  const ring=new T.TorusGeometry(rim.radius,.011,7,32).rotateX(pi/2);
   for(const {x,z,angle} of baskets)local(x,z,angle,()=>{
     // MegaSlam 60. The rear net is attached to the stand, not the wall.
     box(0,.08,0,.42,.115,.42,steel);
@@ -41,11 +41,11 @@ function recreation(T,m){
     }
     box(0,2.854,1.023,1.56,.069,.097,dark);
     box(0,3.03,1.139,.166,.081,.199,0xe95622);
-    solid(rim,0,3.073,1.442,1,1,1,0xec5117);
+    solid(ring,0,rim.height,rim.depth,1,1,1,0xec5117);
     for(let i=0;i<12;i++){
       const point=(j,k)=>{
         const a=(j+(k%2)*.5)*pi/6,r=[.223,.19,.143,.117,.132][k];
-        return [Math.cos(a)*r,3.065-k*.101,1.442+Math.sin(a)*r];
+        return [Math.cos(a)*r,rim.height-.008-k*.101,rim.depth+Math.sin(a)*r];
       };
       for(let k=0;k<4;k++)for(const d of [0,k%2?1:-1])
         rod(...point(i,k),...point(i+d,k+1),.006,0xd2d4cf);
@@ -70,8 +70,8 @@ function recreation(T,m){
   });
 }
 
-function container(T,m){
-  const {local,box,solid,rod,post,obstacle,sit}=m;
+export function container(T,m){
+  const {local,box,solid,rod,post,obstacle,exercise}=m;
   const ball=new T.IcosahedronGeometry(1,1),plate=new T.CylinderGeometry(1,1,1,20).rotateZ(pi/2);
   local(30.82,2.78,0,()=>{
     box(0,1.338,-1.165,6.058,2.61,.13,dark);
@@ -115,21 +115,32 @@ function container(T,m){
       box(x,1.22,2.07,.089,2.38,.1,black);box(x,.084,2.07,.111,.112,1.22,black);
       for(let j=0;j<14;j++)box(x,.52+j*.122,2.124,.027,.026,.015,steel);
       for(const y of [.32,2.3])box(x,y,1.64,.083,.078,.902,red);
+      // Bar catches just above the head of the pad.
+      box(x,1.012,2.297,.064,.056,.405,steel);
+      box(x,1.058,2.486,.064,.084,.027,black);
     }
-    rod(-1.13,1.285,2.176,.94,1.285,2.176,.027,steel);
-    for(const s of sides)for(let i=0;i<2;i++)
-      solid(plate,-.105+s*(.8+i*.071),1.285,2.176,.063,.205,.205,i?black:0x2664a5);
-    post(2.49,1.275,2.47,.187,1.407,black);
-    for(const y of [.59,.71,1.83,1.96])post(2.49,y,2.47,.193,.041,dark);
-    for(const s of sides)rod(2.49+s*.171,1.932,2.47,2.49,2.547,2.47,.009,steel);
+    const bar=[-.105,1.062,2.435];
+    exercise('bench',[-.105,.4865,3.13],bar,[bar[0]+.34,bar[1],bar[2]],({rod,solid})=>{
+      const [x,y,z]=bar;
+      rod(x-1.035,y,z,x+1.035,y,z,.022,steel);
+      for(const s of sides){
+        rod(x+s*.26,y,z,x+s*.43,y,z,.024,0x535c64);
+        for(let i=0;i<2;i++)solid(plate,x+s*(.8+i*.071),y,z,.063,.205,.205,i?black:0x2664a5);
+      }
+    });
+    exercise('boxing',[2.49,.023,3.46],[2.49,2.547,2.47],[2.49,1.36,2.657],({post,rod})=>{
+      post(2.49,1.275,2.47,.187,1.407,black);
+      for(const y of [.59,.71,1.83,1.96])post(2.49,y,2.47,.193,.041,dark);
+      for(const s of sides)rod(2.49+s*.171,1.932,2.47,2.49,2.547,2.47,.009,steel);
+    });
     obstacle(0,0,6.08,2.46,2.7);obstacle(-1.7,1.413,1.12,.62,1.9);
     obstacle(-.105,2.03,1.96,.64,2.41);obstacle(2.49,2.47,.4,.4,2.024);
-    local(-.11,3.004,pi/2,()=>{
-      box(0,.433,0,1.33,.107,.352,black);box(0,.345,0,1.37,.07,.098,steel);
+    local(-.105,2.87,pi/2,()=>{
+      box(0,.433,0,1.34,.107,.352,black);box(0,.345,0,1.37,.07,.098,steel);
       for(const s of sides){
         box(s*.48,.186,0,.081,.334,.083,black);box(s*.48,.067,0,.098,.089,.463,black);
       }
-      obstacle(0,0,1.31,.364,.49);sit(0,.485,0,.58);
+      obstacle(0,0,1.34,.364,.49);
     });
   });
   // Low sled on the turf and stack of bumper plates by the rack.

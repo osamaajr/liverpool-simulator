@@ -5,10 +5,10 @@ import {road,bearing} from './pembroke-plan.js';
 import {londonStops,lawn,moor} from './london-plan.js';
 
 const black=0x23272b,stone=0xd7c9ae,cream=0xe9e0d2,grey=0x736e68,iron=0x505359,red=0xb7624c,
-  roof=0x5b5956,pi=Math.PI;
+  pi=Math.PI;
 
 export function monumentPlace(T,m,mat,helpers){
-  const {box,post,rod,face,obstacle,solid,slab,matrix,orient,finish}=m;
+  const {box,post,rod,face,obstacle,solid,matrix,orient,finish}=m;
   const {record,wall,block,pane,sign,heightAt}=helpers;
   const {art,brick}=mat;
   function on(u,d,angle=0){
@@ -19,22 +19,11 @@ export function monumentPlace(T,m,mat,helpers){
   function barrier(x,z,w,d,h){
     const y=matrix.elements[13];obstacle(x,z,w,d,y+h,y-.45);
   }
-  // Continue the long hip from Prime Prams across the turn towards
-  // Riding Street. The white strip follows the grade at shutter level.
-  const r=record(208567245).rings[0],west=r[3],south=r[2],back=line(r[4],west);
+  // The north row shares its shell and roof with the Anson Street shops.
+  const r=record(208567245).rings[0],west=r[3],south=r[2];
   const row=line(south,r[1]);
   const y=heightAt(...r[1]),end=row.len*10/19;
   const outer=[r[4],west,south,row.xy(end,0)];
-  const inner=[r[4],back.xy(back.len-3.6,-5.28),row.xy(2.26,-5.46),row.xy(end,-5.46)];
-  matrix.identity().setPosition(0,y,0);
-  slab([...outer,...inner.toReversed()],10.12,11.53,red);
-  const g=new T.BufferGeometry(),points=[];
-  for(let i=0;i<2;i++){
-    const p=(j,k)=>[(k?inner:outer)[j][0],k?12.09:10.11,(k?inner:outer)[j][1]];
-    points.push(...p(i,0),...p(i+1,0),...p(i,1),...p(i,1),...p(i+1,0),...p(i+1,1));
-  }
-  g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();
-  solid(g,0,0,0,1,1,1,roof);
   for(const [j,n] of [9,1,7].entries()){
     const f=line(outer[j],outer[j+1]),len=f.len,bay=len/n;
     orient(f);matrix.elements[13]=y;
@@ -249,6 +238,12 @@ export function monumentPlace(T,m,mat,helpers){
   on(-377.92,-4.008);
   matrix.elements[1]=(heightAt(...road(-372.32,-4))-heightAt(...road(-383.52,-4)))/11.2;
   londonBus(T,m,art,barrier);
+  // The market is beyond the play area. Board the same route at the
+  // eastbound stop inside the boundary on Pembroke Place.
+  on(7.8,-3.87);
+  matrix.elements[1]=(heightAt(...road(11,-3.87))-heightAt(...road(4.6,-3.87)))/6.4;
+  m.parkVehicle({name:'bus',length:6.04,width:1.31,height:3.34,axle:3.24,
+    speed:11,turnRadius:9.3,lights:[1.041,.78]},parts=>londonBus(T,parts,art));
   monument(T,m,on,heightAt,barrier,shrub);
 }
 

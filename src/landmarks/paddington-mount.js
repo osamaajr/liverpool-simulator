@@ -3,17 +3,14 @@ import {crossingArt} from './crossing-art.js';
 import {surface} from '../garden.js';
 import {inside} from '../geom.js';
 import {lowHillNorthWall} from './lowhill-north.js';
+import {mountWall} from './vernon-plan.js';
 import {rng} from '../geom.js';
 
 // OpenStreetMap outlines. Only the wings facing Mount Vernon Road can
 // be seen over the fence. The small link between the two roofs is lower.
 export const mountIds=['w68095088','w68095193'];
 
-// Retained edge seen from Hall Lane and Mount Vernon Road. This polyline
-// follows the centre of the coping. Its left side in map view is uphill.
-export const mountWall=[[398,-197],[397.26,-178],[396.5,-164.4],[397.35,-156.14],[399.3,-149],
-  [402.76,-142.16],[409.31,-134.47],[415.93,-129.92],[425,-126.3],[436.1,-122.46],[455,-119.04],
-  [511.31,-111.25],[548,-116]];
+export {mountWall};
 
 // The car park is on a raised terrace above both roads. On Low Hill
 // the sandstone wall gets shorter as the pavement catches the plateau.
