@@ -53,9 +53,12 @@ export function campusFloor(texture,field,cuts=[]) {
   const {x0,z0,W,D}=field;
   const points=r=>r.map(([x,z])=>new T.Vector2(x,-z));
   const hill=field.hill;
-  // Carry the western apron past the end of the downhill road profile.
+  // The slope must be a strictly interior hole on both sides. Its east
+  // edge extends beyond the texture bounds. Clipping the outer sheet there
+  // lets flat triangles bridge the dip at the Royal's bus stops.
   const left=Math.min(x0,hill.x0-hill.step);
-  const sheet=new T.Shape(points([[left,z0],[x0+W,z0],[x0+W,z0+D],[left,z0+D]]));
+  const right=Math.max(x0+W,hill.x1+hill.step);
+  const sheet=new T.Shape(points([[left,z0],[right,z0],[right,z0+D],[left,z0+D]]));
   for(const {ring} of [...cuts,hill])sheet.holes.push(new T.Path(points(ring)));
   const plain=new T.ShapeGeometry(sheet).rotateX(-Math.PI/2);
   const {x1,z1,nx,nz,h}=hill;

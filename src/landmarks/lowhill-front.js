@@ -52,7 +52,8 @@ export default function lowHill(T,data,buildings,heightAt){
   // Pale flags run from the hospital to the Low Hill return. The lower
   // section beside Novotel is split into asphalt and curved granite bands.
   patch(reserve,.03,flags,0xf5efe0);
-  patch([...west,[356.4,-93],...verge.slice(1,11).reverse()],.029,asphalt,0xd1cfcc);
+  patch([...west,[356.4,-93],...verge.slice(1,11).reverse()],.029,flags,0xf2efea);
+  for(let i=1;i<=9;i++)strip(verge[i-1],verge[i],.15,.049,0xbcb7ab);
   patch(verge,.034,turf,0xc4dba3);
   patch(lawn,.035,turf,0xbacc85);
   const eastBack=[[428.4,-96.1],[396.3,-78.1],[388.73,-60.9]];
