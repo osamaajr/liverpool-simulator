@@ -1,3 +1,5 @@
+import {oxfordYard} from './mulberry-yard-oxford.js';
+import {hallRoof,precastEnd,gravelTile} from './mulberry-hall-details.js';
 import {toPts,rng} from '../geom.js';
 import {exterior,line} from './exterior.js';
 import {atlas} from './surfaces.js';
@@ -67,7 +69,32 @@ function finishes(T){
     rect(0,0,w,h,'#fbf8f4');
     for(let i=0;i<520;i++)rect(rand()*w,0,rand()*6,rand()*h,'#422b1507');
     for(let i=0;i<17000;i++)rect(rand()*w,rand()*h,2,2,'#705b4527');
+    for(let i=0;i<95;i++)rect(rand()*w,0,rand()*8,rand()*h*.35,'#2a25160d');
+    const g=a.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#352a1f3d');g.addColorStop(.105,'#352a1f00');
+    g.addColorStop(.88,'#ffffff00');g.addColorStop(1,'#493c311c');
+    rect(0,0,w,h,g);
   });
+  // Timetable and screen markings fit the gap below the site signs.
+  art.transit=tile(0,1216,120,120,()=>{
+    a.fillStyle='white';a.beginPath();a.arc(60,60,58,0,2*pi);a.fill();
+    word('M',60,63,91,93,'#45494b','bold @px Arial','center');
+  });
+  art.busFlag=tile(131,1216,192,80,()=>{
+    rect(0,0,192,80,'#242935');rect(2,2,188,45,'#f8c849');
+    word('Bus Stop',24,25,32,154,'#2a2523');
+    word('Oxford Street',17,64,21,160);
+  });
+  art.times=tile(331,1216,183,277,()=>{
+    rect(0,0,183,277,'#fffdf8');
+    for(let i=0;i<3;i++){
+      const y=91*i+4;
+      rect(3,y,177,22,'#1a335e');
+      word(['Bus information','Monday – Friday','Weekend'][i],8,y+11,14,170);
+      for(let j=0;j<8;j++)for(let k=0;k<9;k++)rect(7+k*19,y+28+j*7,14,3,j%2?'#777d81':'#9a9b9c');
+    }
+  });
+  art.gravel=gravelTile(a,tile,rect);
   const materials=crossingArt(T),g=materials.canvas(512,512);
   const turf=g.createImageData(512,512);
   for(let y=0;y<512;y++)for(let x=0;x<512;x++){
@@ -87,8 +114,8 @@ export function mulberryCourt(T,buildings,data,root,parts){
 }
 
 export function buildCourt(T,m,mat,data,parts){
-  const {orient,matrix,local,solid,box,slab,glass,overhang,face,label,obstacle,finish}=m;
-  const {art,brick}=mat;
+  const {orient,matrix,local,solid,box,slab,glass,overhang,face,finish}=m;
+  const {art}=mat;
   function ground(points,y,c,t){
     matrix.identity();
     const path=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)));
@@ -104,35 +131,15 @@ export function buildCourt(T,m,mat,data,parts){
     glass(x,y,z+.082,w,h,[0xabc2ca,0x8eaaab,0xc7caca,0x87a9b5][seed%4]);
     box(x,y-h/2-.029,z+.088,w+.085,.062,.166,bronze);
   }
-  // Each hall has a deep ground beam, four strips of glazing and two
-  // recessed stair balconies on the courtyard. The end walls have nine
-  // precast panels with three short louvres per storey at the centre.
+  // Both rings contain the long outer wall between the two short gables.
+  // The internal courts differ, with a deep projection on the north wing.
   function halls(frame,id){
     const r=toPts(data.buildings.find(b=>b.id===id).rings[0]),h=hallHeight;
-    matrix.identity();slab(r,h-.23,h,0x837d70);
-    slab(r,h-.145,.13,0x787977);
+    const [u,v]=frame.xy(0,0);
+    const outside=r.findIndex(([x,z])=>Math.hypot(x-u,z-v)<.1);
+    matrix.identity();slab(r,h-.145,h,0x554e46);
     orient(frame);
-    const w=frame.len,d=10.19;
-    for(const s of [0,1])local(s*w,0,s?pi/2:-pi/2,()=>{
-      const dir=s?-1:1;
-      local(dir*d/2,0,0,()=>{
-        box(0,1.18,.04,d,2.36,.17,0x817767);
-        for(let j=-2;j<=2;j++)box(j*d/5,1.148,.119,d/5-.033,2.244,.103,0xa29887);
-        box(0,2.63,.09,d+.22,1.11,.43,concrete);
-        overhang(0,2.1,.214,d,1.3);
-        box(0,h-.108,.169,d+.2,.452,.511,0xb1a694);
-        for(let i=0;i<4;i++){
-          const y=4.513+i*2.69;
-          for(let j=-4;j<=4;j++){
-            const x=j*1.004;
-            box(x,y,.079,.989,2.67,.222,0xb5a58e);
-            face(x,y,.192,.983,2.665,art.concrete,j%3===0?0xbcad97:0xb9ac99);
-            if(Math.abs(j)<2)for(let k=0;k<3;k++)box(x,y+.934-k*.126,.216,.727,.072,.031,0x433c36);
-          }
-          for(const k of [-1,1])pane(4.814*k,y+.342,.033,.53,1.913,i+2);
-        }
-      });
-    });
+    const w=frame.len;
     // The two external faces look out over the trees and the sports lane.
     local(w,0,pi,()=>{
       box(w/2,1.276,.008,w,2.535,.115,0x615e57);
@@ -140,30 +147,42 @@ export function buildCourt(T,m,mat,data,parts){
         const x=(j+.5)*w/10;
         box(x,1.147,.077,w/10-.04,2.335,.085,0x918778);
         if(j%4===2){
-          box(x,1.092,.142,1.48,2.14,.109,bronze);
-          box(x+.43,1.09,.219,.09,.44,.084,light);
-        }else if(j%3!==1)pane(x,1.291,.133,2.39,1.62,j);
+          box(x,1.106,.142,1.94,2.212,.109,ink);
+          for(const s of [-1,1]){
+            pane(x+s*.468,1.264,.226,.848,1.636,j+1);
+            box(x+s*.084,1.09,.36,.043,.51,.092,light);
+          }
+          box(x,2.036,.322,1.9,.071,.11,ink);
+        }else if(j%3!==1){
+          pane(x,1.291,.133,2.39,1.62,j);
+          box(x,1.291,.246,.057,1.66,.066,ink);
+        }
         box(j*w/10+.115,1.21,.204,.259,2.422,.442,concrete);
       }
       box(w/2,2.692,.149,w+.25,.994,.516,concrete);
-      overhang(w/2,2.211,.303,w,1.35);
-      box(w/2,h-.154,.105,w+.12,.427,.448,concrete);
+      overhang(w/2,2.191,.426,w,1.35);
+      box(w/2,2.235,.398,w+.22,.065,.076,0x696053);
+      box(w/2,h-.154,.291,w+.24,.469,.841,concrete);
+      box(w/2,h+.102,.309,w+.317,.076,.88,light);
+      box(w/2,h-.397,.332,w,.036,.733,0x514e4a);
       for(let i=0;i<4;i++){
         const y=4.507+i*2.685;
         box(w/2,y,.043,w,2.68,.166,i%2?0x383736:0x423f3f);
         for(let k=0;k<22;k++){
           const x=(k+.5)*w/22;
           pane(x,y+.312,.151,w/22-.105,1.897,k+3*i);
-          box(x,y-.975,.184,w/22-.034,.672,.089,0x514642);
-          box(x-.358,y+.307,.258,.044,1.908,.051,ink);
+          box(x,y-.975,.184,w/22-.034,.672,.089,0x3a3532);
+          const left=(k%2?1:-1)*.358;
+          box(x+left,y+.307,.258,.044,1.908,.051,ink);
           box(x,y+.876,.261,w/22,.043,.074,ink);
         }
       }
       for(let j=0;j<=22;j++){
         const x=j*w/22;
-        box(x,8.463,.394,.154,11.37,.576,concrete);
-        face(x,8.45,.688,.148,11.338,art.concrete,light);
-        if(j%3===1)box(x+.394,8.463,.342,.132,11.37,.506,light);
+        box(x,8.551,.394,.169,10.808,.576,concrete);
+        for(let floor=0;floor<4;floor++)
+          face(x,4.507+2.69*floor,.686,.165,2.659,art.concrete,light);
+        if(j%3===1)box(x+.394,8.551,.342,.132,10.808,.506,light);
       }
     });
     // Stair enclosures and parapets follow the actual returns in plan.
@@ -171,17 +190,30 @@ export function buildCourt(T,m,mat,data,parts){
       const f=line(r[(i+1)%r.length],r[i]),len=f.len;
       orient(f);
       box(len/2,h-.055,0,len+.063,.292,.163,light);
-      if(len>25||len>9&&i>=9)continue;
+      if(i===outside)continue;
+      if(i===outside-1||i===outside+1){
+        precastEnd(m,art,len,pane);
+        continue;
+      }
       box(len/2,7,0,len,13.96,.132,concrete);
-      if(len<3.45)continue;
-      const balcony=len>4&&len<5.3;
+      // Only recessed edges carry balconies. The projecting return of
+      // the north block narrows its western stair opening to 2.2 m.
+      const balcony=i===1||i===(frame===eastHall?5:7);
+      if(len<3.45&&!balcony)continue;
+      const rails=Math.round(len/.213);
       for(let j=0;j<4;j++){
         const y=3.18+j*2.685;
         if(balcony){
-          pane(len/2,y+1.13,.101,len-.34,2.23,j+5);
-          box(len/2,y,1.009,len+.046,.172,2.21,light);
-          for(let k=0;k<=20;k++)box(len*k/20,y+.565,2.079,.027,1.024,.03,ink);
-          box(len/2,y+1.013,2.079,len,.054,.061,ink);
+          const panels=len<3?2:4,step=(len-.23)/panels;
+          for(let k=0;k<panels;k++){
+            const x=.115+(k+.5)*step;
+            pane(x,y+1.22,.101,step-.098,2.124,j+k);
+            box(x,y+1.886,.207,step,.053,.062,ink);
+          }
+          box(len/2,y,.895,len+.043,.17,1.94,light);
+          for(let k=0;k<=rails;k++)box(len*k/rails,y+.551,1.801,.032,.968,.033,ink);
+          for(const v of [.186,1.024])box(len/2,y+v,1.801,len,.044,.061,ink);
+          overhang(len/2,y+2.57,.19,len,1.039);
         }else{
           const n=Math.round(len/1.5);
           for(let k=0;k<n;k++){
@@ -190,94 +222,20 @@ export function buildCourt(T,m,mat,data,parts){
           }
         }
       }
-      for(let k=0;k<3;k++)pane((k+.5)*len/3,1.193,.097,len/3-.12,2.212,k);
+      box(len/2,2.746,.157,len,.77,.346,concrete);
+      overhang(len/2,2.366,.352,len,1.02);
+      for(let k=0;k<3;k++){
+        const x=(k+.5)*len/3;
+        pane(x,1.193,.097,len/3-.12,2.212,k);
+        box(x,1.911,.205,len/3-.047,.056,.044,ink);
+      }
     }
-    orient(frame);
-    for(const [i,x] of [8.22,w-9.12].entries()){
-      box(x,h+1.439,6.28,3.11,3.235,6.15,0xc6c3b9);
-      box(x,h+3.074,6.28,3.267,.146,6.236,0xdbdad2);
-      box(x,h+1.913,3.17,2.43,1.188,.113,ink);
-      for(let k=0;k<7;k++)box(x,h+1.421+.164*k,3.083,2.396,.085,.143,0x867e72);
-      box(x+(i?-2:2),h+.19,5.5,1.128,.532,1.96,0xaaa8a2);
-      for(let k=0;k<2;k++)box(x+(i?-2:2),h+.48,5.03+k*.886,.851,.049,.705,0x5f696e);
-    }
-    for(let i=0;i<9;i++)box(2+i*3.57,h-.102,2.044,.12,.084,3.76,0x9c9993);
-    box(w*.49,h+.016,2.45,w-.961,.246,.32,0xc9c7c1);
+    hallRoof(T,m,mat,frame,r);
   }
   halls(northHall,'w1509755885');
   halls(eastHall,'w1509755886');
   finish('Mulberry Court · concrete halls',239);
 
-  // Oxford Street is a continuous brick range with a recessed shop deck,
-  // a pitched top storey and four projecting bays facing back into the garden.
-  for(const [id,h] of [[264339715,11.17],[264339734,12.56],[1509755887,9.53],[1509755890,3.43]]){
-    const r=toPts(parts[id]);
-    matrix.identity();slab(r,h-.153,h+.04,0x794634);slab(r,h,.162,0x797674);
-    r.forEach((a,i)=>{
-      const f=line(r[(i+1)%r.length],a),w=f.len;
-      orient(f);
-      const shops=id===264339715&&i===1,service=id===1509755890;
-      box(w/2,h/2,-.03,w+.05,h,.18,0xa4614c,brick);
-      box(w/2,h-.051,0,w+.079,.152,.239,0x715249);
-      if(w<2.13||shops)return;
-      if(service){
-        if(i<9){
-          for(let j=0;j<Math.floor(w/1.393);j++)pane((j+.5)*1.393,1.48,.126,1.273,2.44,j);
-          box(w/2,3.24,.156,w,.439,.504,0x99725c);
-        }
-        return;
-      }
-      if(i===0&&id===264339715)return;
-      const n=Math.max(1,Math.round(w/2.43));
-      for(let j=0;j<n;j++){
-        const x=(j+.5)*w/n;
-        for(let t=id===1509755887?0:1;t<3;t++){
-          pane(x,1.995+t*3.208,.106,1.021,1.845,j+t);
-          box(x,2.031+t*3.208,.217,1.105,.063,.088,bronze);
-        }
-      }
-      for(const u of [.174,w-.186])box(u,h/2,.121,.084,h,.083,ink);
-    });
-  }
-  const front=line([-46.34,327.5],[3.1,331.64]);
-  // Local +Z faces the road.
-  orient(front);
-  const w=front.len;
-  m.profile([[0,11.05],[w,11.05],[w,11.36],[0,11.36]],-10.7,10.7,0x935644);
-  for(const x of [0,w])local(x,0,x===0?-pi/2:pi/2,()=>{
-    // Both end panels run back from the street, towards local -Z.
-    const a=x===0?-1:1;
-    m.profile([[0,11.16],[2.092*a,14.072],[8.38*a,14.072],[10.68*a,11.16]],-.12,.21,0x804a37);
-  });
-  box(w/2,14.036,-5.23,w,.227,6.42,0x7c7973);
-  for(const s of [-1,1]){
-    const z=-5.28+s*4.234;
-    for(let i=0;i<24;i++)box(w/2,13.997-i*.118,z+s*(i-11.5)*.089,w-.058,.131,.145,i%2?0x554e47:0x665f58);
-  }
-  for(let k=0;k<20;k++){
-    const x=(k+.5)*w/20;
-    for(const y of [5.25,8.66]){
-      pane(x,y,.107,1.154,2.033,k);
-      box(x,y,.239,1.201,.063,.077,bronze);
-    }
-    box(x,12.313,-.679,1.383,1.704,1.607,0x685950);
-    pane(x,12.363,.154,1.094,1.365,k+1);
-    box(x,13.176,-.593,1.48,.113,1.744,light);
-  }
-  for(let j=0;j<10;j++){
-    const x=(j+.5)*w/10;
-    box(x,1.794,.128,w/10-.134,3.588,.239,bronze);
-    if(j<3){
-      for(const s of [-1,1])pane(x+s*1.12,1.54,.277,2.139,2.631,j);
-      box(x,3.15,.294,w/10,.591,.137,0x182852);
-      if(j===1)label('Liverpool Student Homes',x,3.162,.38,4.494,.285,light,false);
-    }else if(j%3!==0)face(x,1.593,.253,w/10-.134,3.014,art.rib);
-    else box(x,1.638,.235,w/10-.249,3.054,.11,0xc4bfb5);
-    box(x-w/20,1.874,.474,.368,3.75,1.086,0x9a5540,brick);
-    obstacle(x-w/20,.488,.379,1.067,3.7);
-  }
-  box(w/2,3.746,.359,w,.29,1.419,0x874832,brick);
-  overhang(w/2,3.626,.431,w,1.941);
-  finish('Oxford Street · Mulberry Court and former bank',198);
+  oxfordYard(T,m,mat,parts,pane);
   courtGarden(T,m,mat,ground);
 }

@@ -1,9 +1,10 @@
+import {mountFront} from './mulberry-front.js';
 import {mulberryCourt} from './mulberry-court.js';
 import {pleasantSite} from './pleasant-site.js';
-import {exterior,line} from './exterior.js';
+import {exterior} from './exterior.js';
 import {surface} from '../garden.js';
 import {surfaces} from './surfaces.js';
-import {toPts} from '../geom.js';
+import {mountPleasantBank} from './mount126-house.js';
 
 // OSM building parts within w1509755888. The lower north annex and
 // rounded corner must not inherit the tall Mount Pleasant parapet.
@@ -34,21 +35,17 @@ const parts={
   1509755891:[-76.62,326.05,-77.85,326.15,-79.04,325.86,-80.09,325.23,-80.89,324.3,
     -81.37,323.17,-81.48,321.97,-81.2,320.78,-80.57,319.72],
 };
-const black=0x283239,white=0xe8e6db,buff=0xcebaa0,silver=0xa1aaaa,navy=0x1e3355;
 const pi=Math.PI;
 
 export function pleasantSouth(T,buildings,data){
   const mat=surfaces(T),ctx=mat.canvas(1024,256);
-  const names=['126 Mount Pleasant','128 Mount Pleasant','Liverpool Student Homes','Oxford Street','Telephone'];
+  const names=['126 Mount Pleasant','128 Mount Pleasant','UNIVERSITY OF LIVERPOOL','Oxford Street','Mount Pleasant',
+    'LIVERPOOL SAVINGS BANK','126','MOUNT PLEASANT'];
   ctx.fillStyle='#fff';ctx.font='bold 44px Arial';ctx.textBaseline='middle';ctx.textAlign='center';
   names.forEach((s,i)=>ctx.fillText(s,256+i%2*512,32+Math.floor(i/2)*64,484));
   const decals=new T.MeshLambertMaterial({map:mat.texture(ctx),vertexColors:true,alphaTest:.45});
   const m=exterior(T,buildings,{...mat,decals});
-  const {matrix,root,box,orient,slab,post,local,obstacle,face,finish,glass,solid,overhang}=m;
-  function sign(i,x,y,z,w,h,c=navy){
-    box(x,y,z,w,h,.072,c);
-    face(x,y,z+.041,w*.94,Math.min(h*.86,w*.142),[i%2*.5,.75-Math.floor(i/2)*.25,.5,.25]);
-  }
+  const {root,finish,solid}=m;
   // Continue the flags from the footway into the entrance recesses.
   const flags=surface(false);
   flags.vertexColors=flags.userData.uv=true;
@@ -57,131 +54,14 @@ export function pleasantSouth(T,buildings,data){
     solid(new T.ShapeGeometry(shape).rotateX(-pi/2),0,y,0,1,1,1,0xedeae3,flags);
   }
   pave([[-56.26,274.32],[-66.51,286.98],[-85.61,308.17],[-89.61,319.3],[-91.47,332.5],
-    [-63,334.4],[-53,335.2],[9,340.9],[9,326],[-47,324],[-76,322],[-76,303],[-52,289]]);
+    [-63,335.24],[-53,336.16],[9,342.03],[9,326],[-47,324],[-76,322],[-76,303],[-52,289]]);
   pave([[-103.41,301.44],[-102.72,311.4],[-103.91,328.86],[-152.19,324.97],
     [-143.67,300.97],[-134.84,307.21],[-116.25,300.81]],.035);
-  // Heights are visual estimates. Use a separate roof for each setback.
-  function shell(r,h,c,decorate){
-    matrix.identity();
-    slab(r,h-.18,h,c);
-    slab(r,h,.19,0x636566);
-    r.forEach((a,i)=>{
-      const side=line(r[(i+1)%r.length],a),w=side.len;
-      orient(side);
-      box(w/2,h/2-.06,0,w+.009,h+.12,.13,c,mat.brick);
-      box(w/2,h+.06,0,w+.105,.135,.25,0x9b998f);
-      if(w>1)decorate(w,i);
-    });
-  }
-  const half=new T.CircleGeometry(1,16,0,pi);
-  function windowBay(x,y,w,h,arch=false,trim=white){
-    box(x,y,.085,w+.18,h+.19,.107,black);
-    glass(x,y,.147,w,h,0xa8c7d8);
-    for(const s of [-1,1])box(x+s*w/2,y,.156,.078,h+.08,.112,trim);
-    box(x,y,.161,.061,h,.073,trim);
-    box(x,y+h*.144,.163,w,.07,.069,trim);
-    box(x,y-h/2-.09,.158,w+.39,.124,.338,buff);
-    if(arch){
-      const spring=y+h/2;
-      solid(half,x,spring,.16,w/2,w/2,1,0x536471);
-      for(let i=0;i<11;i++){
-        const a=pi*(i+.5)/11,r=w/2+.142;
-        m.piece(x+r*Math.cos(a),spring+r*Math.sin(a),.184,.302,.273*r,.159,buff,a);
-      }
-      box(x,spring,.19,w,.087,.085,trim);
-    }
-  }
-  shell(toPts(parts[42731751]),17.62,0xc67555,(w,i)=>{
-    if(i===12||i===13||i===16){
-      box(w/2,8.81,.09,w,17.62,.1,0x855858,mat.brick);
-      for(let j=0;j<5;j++)for(let k=0;k<Math.floor(w/3);k++)
-        windowBay((k+.5)*w/Math.floor(w/3),2.21+3.33*j,1.13,1.68,false,black);
-      return;
-    }
-    if(w<3.8||i===5)return;
-    const portal=i===8,n=portal?5:Math.max(1,Math.round(w/3.32)),d=w/n;
-    box(w/2,2.3,.08,w,4.61,.199,buff);
-    for(let k=0;k<10;k++)box(w/2,.22+k*.44,.182,w,.018,.014,0x94897b);
-    for(const [y,t] of [[.36,.65],[4.63,.33],[8.48,.21],[16.57,.33],[16.95,.26]]){
-      box(w/2,y,.136,w+.17,t,.434,buff);
-      overhang(w/2,y-t/2,.194,w,.43);
-    }
-    for(let j=0;j<n;j++){
-      const x=(j+.5)*d;
-      if(portal&&j===2){
-        box(x,2.07,.195,2.29,4.14,.21,0x705644);
-        box(x,1.96,.316,1.93,3.92,.09,0x342b2c);
-        for(let k=0;k<3;k++)box(x,.075+.15*k,.81-k*.133,2.37,.15,1.12-.266*k,buff);
-        obstacle(x,.81,2.37,1.12,.45);
-        sign(0,x,3.57,.391,1.95,.325,black);
-      }else local(x,.109,0,()=>windowBay(0,2.05,Math.min(d*.62,1.79),2.026,true));
-      for(const y of [6.54,10.47,14.34])windowBay(x,y,Math.min(d*.57,1.73),y===14.34?1.82:2.19);
-      if(j===0||j===n-1||portal){
-        const u=x+(j===0?-.45:.45)*d;
-        box(u,12.49,.12,.59,7.77,.398,buff);
-        for(const y of [8.81,16.19])box(u,y,.215,.82,.28,.49,buff);
-      }
-    }
-    if(portal){
-      for(const s of [-1,1])for(const u of [1.63,4.55]){
-        const x=w/2+s*u;
-        post(x,2.37,.454,.229,4.14,buff);
-        post(x,.466,.454,.327,.923,buff);
-        post(x,4.328,.454,.334,.278,buff);
-      }
-      box(w/2,4.67,.451,10.21,.49,.932,buff);
-    }
-    if(i===7||i===3){
-      m.profile([[w*.14,16.98],[w*.86,16.98],[w/2,19.01]],.098,.22,buff);
-      m.profile([[w*.21,17.22],[w*.79,17.22],[w/2,18.69]],.32,.023,0x914e3d);
-    }
-  });
-  // Rounded former bank return overlooking Oxford Street.
-  shell(toPts(parts[1509755891]),8.57,buff,(w,i)=>{
-    if(i===8)return;
-    box(w/2,4.53,.113,w+.041,.29,.295,buff);
-    if(i%2===1)for(const y of [2.18,6.45])windowBay(w/2,y,1.14,2.08,y<3);
-  });
-  shell(toPts(parts[1509755889]),3.74,0x93655c,(w,i)=>{
-    if(i!==3)return;
-    for(let k=0;k<7;k++)windowBay(w*(k+.5)/7,1.305,w/7-.155,2.403,false,black);
-    sign(1,w/2,3.01,.184,4.71,.571,0x654d46);
-  });
+  mountPleasantBank(T,m,mat,parts);
   finish('Mount Pleasant · 126 and 128');
   mulberryCourt(T,buildings,data,root,parts);
   pleasantSite(T,m,mat);
 
-  matrix.identity();
-  local(-33.38,336.53,-.094,()=>{
-    for(const s of [-1,1]){
-      for(const z of [-.748,.748]){
-        post(s*2.102,1.231,z,.049,2.46,black);
-        obstacle(s*2.102,z,.106,.106,2.46);
-      }
-      local(s*2.102,0,s*pi/2,()=>glass(0,1.227,0,1.464,2.282));
-      obstacle(s*2.102,0,.089,1.474,2.374);
-    }
-    glass(0,1.271,-.746,4.155,2.274);
-    obstacle(0,-.748,4.2,.094,2.39);
-    box(0,2.45,0,4.5,.14,1.828,0xf7c130);
-    box(0,2.358,0,4.25,.061,1.651,black);
-    sign(3,0,2.421,.927,1.6,.227,black);
-    for(const x of [-1,1])box(x,.244,-.381,.13,.488,.341,black);
-    box(0,.491,-.381,2.748,.094,.474,0xe3ac32);
-    obstacle(0,-.38,2.756,.477,.536);
-    m.sit(0,.538,-.381,2.71,pi);
-  });
-  local(-15.46,338.88,-.094,()=>{
-    box(0,1.106,-.368,.918,2.211,.097,silver);
-    for(const s of [-1,1])local(s*.436,0,s*pi/2,()=>{
-      glass(0,1.18,0,.804,1.984);
-      for(const z of [-.386,.386])box(z,1.11,0,.061,2.22,.074,silver);
-    });
-    box(0,2.254,0,1.008,.189,.94,silver);
-    box(0,1.239,-.189,.407,.677,.234,black);
-    sign(4,0,2.241,.472,.967,.182);
-    obstacle(0,0,.93,.857,2.33);
-  });
-  finish('Oxford Street · bus shelter and phone kiosk',137);
+  mountFront(T,m,mat,flags);
   return root;
 }

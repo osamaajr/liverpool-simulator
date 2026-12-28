@@ -64,16 +64,33 @@ export function campusRoofs(T,buildings){
   });
   finish('Roof decks · Guild, 502 and Foundation');
 
-  // Harold Cohen Library. Twin covers frame a continuous glazed slot.
+  // Harold Cohen Library. A broad west roof, paired runs of glazing
+  // over the reading room and the narrower flat plant deck to the east.
   site(93.69,-30.5,14.44,-4.48,()=>{
-    trim(0,0,38.3,34.36,.27,0xb3ae9e);
-    for(const s of [-1,1]){
-      gable(s*9.55,0,13.35,30.9,1.04,0x51595d);
-      light(.01,s*7.45,3.31,13.42,.64);
-      vent(-17.34,s*11.44,1.23,1.97);
+    trim(-5.09,0,29.78,34.32,.27,0xb3ae9e);
+    gable(-12.84,0,13.4,33.74,.42,0x55575c);
+    for(const sign of [-1,1]){
+      light(-3.61,sign*11.77,1.78,7.42,.35);
+      light(.85,sign*11.77,3.53,7.42,.38);
+      light(.85,sign*5.87,3.42,1.49,.34);
+      plant(-3.63,sign*5.92,2,false,.68);
+      block(-4.18,sign*3.32,2.36,3.08,0,.13,0x666b6f);
     }
-    for(let i=-2;i<=2;i++)vent(17.38,i*5.58,1.37,1.61);
-    duct(-17.39,-9.5,-17.39,9.61,.54,.19);
+    duct(-4.79,-6.86,-4.79,6.88,.272,.113);
+    block(15.01,.14,9.57,37.38,0,.14,0x595c61);
+    trim(15.05,.14,9.92,37.79,.38,0xafa898);
+    for(const x of [10.71,19.38]){
+      for(let i=0;i<=18;i++)block(x,-18.07+i*2.02,.063,.064,.14,.983,0x969fa5);
+      for(const y of [.664,1.102])block(x,.11,.073,36.45,y,.071,0x939c9d);
+    }
+    for(const z of [-15.2,15.42]){
+      headhouse(15.14,z,7.21,3.17,1.418);
+      duct(11.54,z,11.54,z*.707,.492,.36);
+    }
+    headhouse(14.78,-.21,5.33,4.64,1.71);
+    plant(16.84,4.56,2,true,.775);
+    for(const z of [-11.01,-6.9,8.75,12.18])for(const x of [13.71,16.89])
+      light(x,z,1.04,1.16,.393);
   });
   site(42.83,-2.07,18.9,-4.22,()=>{
     lantern(-.34,-4.86,3.88);

@@ -1,4 +1,5 @@
 import {line} from './exterior.js';
+import {streetPoint} from './pleasant-road.js';
 
 // Distances across and along the service lane, with its origin at the
 // junction between the two car parks. +z runs towards Oxford Street.
@@ -6,6 +7,20 @@ export const aisle=line([24,229.9],[120.5,238.76]);
 export const northHall=line([-44.1,266.3],[-11.7,269.1]);
 export const eastHall=line([8.8,267.9],[5.9,300.1]);
 export const hallHeight=14.34;
+// Keep the public footway, trees, shelter footprints and atlas in the same
+// frames as the surveyed walls. East of the bank +z faces Oxford Street.
+export const oxfordFront=line([-46.34,327.5],[3.1,331.64]);
+export const forecourt=line([-56.95,294.57],[-71.24,293.36]);
+export const rail128=line([-58.99,280.35],[-59.91,291.58]);
+export const flowerbed=[[-71.1,293.18],[-66.65,288.54],[-66.11,288.41],
+  [-65.66,288.67],[-65.55,289.17],[-66.45,291.12],[-68.11,292.66],[-69.62,293.21]];
+export const frontBeds=[[7.2,6.27],[20.66,6.02],[31.83,6.16],[42.82,5.91]];
+export const kerbTrees=[3.31,10.94,16.95,24.53,28.03,35.64,39.12,46.55];
+export const lawnStop=182.9;
+export const shelters=[
+  line(streetPoint(lawnStop,-5.05),streetPoint(lawnStop+.1,-5.05)),
+  line(oxfordFront.xy(13.75,8.37),oxfordFront.xy(14.75,8.37))
+];
 const {xy}=aisle;
 export const parkingRows=[
   // x and z of first bay, pitch, car variants in order. Dots are empty bays.
@@ -32,23 +47,30 @@ for(const [i,z] of laneBays.entries())if(i!==3&&i!==6)laneCars.push(car(-5.54,z,
 for(const [i,z] of [-1.64,1.01,3.66].entries())lotCars.get(24729848).push(car(52.1,z,Math.PI,[5,8,1][i]));
 
 const ring=(f,coords)=>coords.map(p=>f.xy(...p));
-export const courtBase=ring(northHall,[[-1,10],[42.5,10],[43,31],[38.2,31.8],[29,42],[0,43]]);
+export const courtBase=ring(northHall,[[-1,9.8],[42.7,9.8],[43,32.3],[38.2,32.3],[29.45,41.1],[29.45,44.5],[8,44.5],[5.4,42],[5.4,18.8],[-1,18.8]]);
 export const westLot=ring(aisle,[[-41,-8.32],[-3,-8.32],[-3,15.33],[-40,15.33]]);
 export const eastLot=ring(aisle,[[3,-8.43],[54.92,-8.43],[54.92,16.84],[3,16.84]]);
 export const lane=ring(aisle,[[-3.01,-13],[3.01,-13],[3.01,107.2],[-3.01,107.2]]);
 export const angled=ring(aisle,[[-8.78,57.8],[-2.97,57.8],[-2.97,92.46],[-8.78,92.46]]);
 export const garden=ring(northHall,[
-  [5.76,15.34],[19.5,15.34],...Array.from({length:21},(_,i)=>{
-    const a=Math.PI*i/20;return [19.5+14.08*Math.sin(a),28.13-12.79*Math.cos(a)];
-  }).slice(1),[5.76,40.92]
+  [8.15,16.49],[19.5,16.49],...Array.from({length:21},(_,i)=>{
+    const a=Math.PI*i/20;return [19.5+14.08*Math.sin(a),28.705-12.215*Math.cos(a)];
+  }).slice(1),[8.15,40.92]
 ]);
 export const mulberryMap=[
+  [flowerbed,'#75965e'],
+  ...frontBeds.map(([x,w])=>[ring(oxfordFront,[[x-w/2,3.87],[x+w/2,3.87],[x+w/2,5.15],[x-w/2,5.15]]),'#70915c']),
+  ...shelters.map(f=>[ring(f,[[-1.51,-.75],[1.51,-.75],[1.51,.75],[-1.51,.75]]),'#788b95']),
   [westLot,'#b9bec3'],[eastLot,'#b9bec3'],[angled,'#b9bec3'],[lane,'#f8f6f1'],
   [courtBase,'#e1dacc'],[garden,'#85a572'],
   [ring(aisle,[[-3,51],[3,51],[3,54.8],[-3,54.8]]),'#a8a5a1']
 ];
 export const mulberryStops=[
   ['Mulberry Court',-35.26,253.94,-2.54,.27,'Chestnut and Vine House halls north block Mount Pleasant'],
+  ['128 Mount Pleasant',-63.65,286.96,-1.79,.24,'Mulberry Court entrance cycle racks'],
+  ['126 Mount Pleasant · Entrance',-63.35,290.46,.61,.16,'Confucius Institute north doors Mount Pleasant'],
+  ['Liverpool Student Homes',...oxfordFront.xy(8.21,2.72),.08,.109,'Oxford Street Mulberry Court arcade'],
+  ['Mulberry Court · Oxford Street stop',...oxfordFront.xy(16.34,6.17),1.91,.048,'bus shelter'],
   ['Mulberry Court · Garden',...northHall.xy(18.49,36.54),.1,.175,'lawn courtyard Walnut Cypress'],
   ['Mulberry Court · Crossing',...xy(.36,44.71),2.61,.068,'Sports Centre service lane zebra'],
   ['Mount Pleasant · West bays',...xy(-29,0),-1.68,.08,'visitor parking carers'],
@@ -65,11 +87,15 @@ export const mulberryTrees=[
     [-16.7,27.22,1.65],[-7.93,29.61,1.53],[-7.85,44.2,1.57],[-7.57,49.02,1.74],
     [-9.18,73.89,1.49],[-8.01,97.49,1.98],[-6.64,103.13,1.72]]
     .map(([u,v,r])=>[...xy(u,v),0,r,r*1.27]),
-  ...[[4,21,.87],[4.01,32.5,1.12],[29.26,39.52,.91],[36.02,23.7,.82]]
+  ...[[9.1,21,.87],[9.14,32.5,1.12],[26.91,38.35,.91],[37.44,22.9,.82]]
     .map(([u,v,r])=>[...northHall.xy(u,v),0,r,r*1.22]),
-  [-5.98,334.41,0,1.12,1.55],[-15.42,333.6,0,1.16,1.56],[-25.2,332.8,0,1.09,1.66]
+  ...kerbTrees.map((x,i)=>[...oxfordFront.xy(x,4.55),0,[1.37,1.46,1.18,1.34,1.08,1.16,1.23,1.44][i],1.58])
 ];
 export function mulberryName(x,z){
+  if(x> -72&&x< -56&&z>274&&z<295&&x+z>220)return z>289&&x< -61?'126 Mount Pleasant':'128 Mount Pleasant';
+  if(x> -86&&x< -59&&z>303&&z<333)return '126 Mount Pleasant';
+  if(x> -46&&x<7&&z>327.5+.084*(x+46)&&z<337+.094*(x+46))
+    return x< -36?'Liverpool Student Homes':'Mulberry Court · Oxford Street';
   if(z<214||z>342||x< -46||x>79)return;
   const a=Math.cos(aisle.angle),b=Math.sin(aisle.angle);
   const u=(x-24)*a-(z-229.9)*b,d=(z-229.9)*a+(x-24)*b;
