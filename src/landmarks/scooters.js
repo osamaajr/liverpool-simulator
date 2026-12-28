@@ -61,6 +61,35 @@ function scooterFrame(T,paint){
   return bike.root.children[0].geometry;
 }
 
+function crownCorner(){
+  // Two staggered ranks alongside the lawn, with an aisle between them.
+  // Leave the approach to the directory open between the groups.
+  const places=[],rail=line([241.01,19.12],[253.81,17.93]);
+  const turn=[-.08,.03,.07,-.05,.06,-.02,.09,-.07];
+  for(const row of [0,1])for(let i=0;i<11;i++){
+    const u=1.49+i*.704+.21*row,v=1.03+row*2.63+.087*Math.sin(i*2+row);
+    places.push([...rail.xy(u,v),rail.angle-Math.PI/2+(row?-.14:.18)+turn[(i+3*row)%8]]);
+  }
+
+  // Use the gaps in the Sheffield stands along Crown Street. Keep the
+  // entire strip of grey paving between the stands and the road free.
+  const stands=line([251.23,10.82],[255.03,17.46]);
+  for(let i=0;i<9;i++){
+    places.push([...stands.xy((i-1.5)*1.092,-.17+.08*Math.sin(i*2)),
+      stands.angle+Math.PI/2+turn[i%8]]);
+  }
+
+  // Splay the handlebars around the end of the rail, inside the corner.
+  // The gap between the arcs connects the directory to the cycle stands.
+  for(const [radius,start,step] of [[2.04,.04,.35],[4.46,.64,.168]]){
+    for(let i=0;i<6;i++){
+      const a=start+i*step,r=radius+.075*Math.sin(3*i+start);
+      places.push([253.6+r*Math.cos(a),17.79+r*Math.sin(a),-a+turn[i]]);
+    }
+  }
+  return places;
+}
+
 export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   const {local,orient,solid,box,obstacle,post,face}=model;
   const metal=0x384447,silver=0xbac2bd;
@@ -87,13 +116,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
     [...streetPoint(d,-6.41),-.39+.115*Math.cos(3*i)]);
   // Each parking position drives the rendered instance, soft shadow and
   // player collision. The wheel and cable geometry is uploaded only once.
-  // Brownlow Hill side of the Computing Services lawn. Stop short of
-  // the Crown Street directory and leave the kerbside route open.
-  const rail=line([241.01,19.12],[253.81,17.93]);
-  const corner=[-.08,.03,.07,-.05,.06,-.02,.09,-.07].map((turn,i)=>[
-    ...rail.xy(2.52+i*.805,1.34+.074*Math.sin(2*i)),rail.angle-Math.PI/2+.19+turn
-  ]);
-  const streetParking=[...scooterRow,...cycleScooters,...corner];
+  const streetParking=[...scooterRow,...cycleScooters,...crownCorner()];
   const count=fan.length+squareScooters.length+west.length+victoria.length+
     engineeringScooters.length+sphinx.length+oxfordScooters.length+streetParking.length;
   const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,count);
