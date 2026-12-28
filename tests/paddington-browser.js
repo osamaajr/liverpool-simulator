@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {campusEdge,edgeDistance} from '../src/campus-edge.js';
 import {more,stops} from '../src/map.js';
 import {line} from '../src/landmarks/exterior.js';
-import {smith,plazaSteps} from '../src/landmarks/paddington-plan.js';
+import {smith,plazaSteps,collegeFlight} from '../src/landmarks/paddington-plan.js';
 import {squareSeats} from '../src/landmarks/paddington-square.js';
 
 export async function checkPaddington(page,checkWalk,checkLocation,openAtlas){
@@ -48,10 +48,14 @@ export async function checkPaddington(page,checkWalk,checkLocation,openAtlas){
   await checkWalk('Grove Street to the service barrier and back',world,
     [[372,-38.65],[389.48,-35.94],[393.2,-35.37],[372,-39.55]]);
   await checkWalk('Novotel approach',world,[[379.33,9.17],[378.86,-29.14],[381.76,-50.25],[384.72,-72.52],[397.68,-64.49]]);
-  for(const [x,z,a,,n,apron] of plazaSteps){
+  for(const flight of plazaSteps){
+    const [x,z,a,,n,apron]=flight;
+    // The survey slope adds enough to the College's 15.3 cm risers
+    // to round the player's world-space step to 16 cm in both directions.
+    const rise=flight===collegeFlight?16:15;
     const f=line([x,z],[x+Math.cos(a),z-Math.sin(a)]);
     await checkWalk('Plaza steps and return at '+x,f,[[0,2.15],[0,-apron-.65],[0,2.15]],
-      [...Array(n).fill(15),...Array(n).fill(-15)]);
+      [...Array(n).fill(rise),...Array(n).fill(-rise)]);
   }
   const approaches=squareSeats.map(([x,z],i)=>{
     const a=i===4?-1.05:-.389;
