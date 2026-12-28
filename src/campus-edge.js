@@ -107,17 +107,9 @@ const myrtleEdge=[
   // Back Mulberry Street to the alley at the west gable of Mr Zhang’s row.
   [14.92,673.51],
   [16.85,648.88],[17.39,633.44],[17.92,617.99],
-  // Follow the pavement past the Ritz, then Catharine and Caledonia
-  // streets. Keep a continuous route to the university residence.
-  [14.94,617.53],[-4.2,615.92],[-16,617.16],[-17.18,619.11],
-  [-20.05,627.76],[-32.82,659.74],[-36.62,666.93],[-51.54,661.44],
-  [-51.25,659.58],[-69.44,652.89],
-  // Wrap Philharmonic Court and return on the far pavement, clear of
-  // Maple House. The concert hall further west stays in the backdrop.
-  [-72.89,662.5],[-91.9,712.05],[-107.28,706.89],[-105.9,701.5],
-  [-166.1,678.5],[-158.85,656.41],[-149,628.1],[-145.84,617.81],
-  [-137.41,621.36],[-119.9,627.26],[-89.6,637.66],[-74,641.8],
-  [-60.22,647.32],[-46.4,652.05],[-43.17,648.81],[-35.27,623.42],
+  // Extend the south pavement past the Ritz across the mouth of Catharine
+  // Street. Caledonia Street and Philharmonic Court stay in the backdrop.
+  [14.94,617.53],[-4.2,615.92],[-16,617.16],[-34.85,619.5],
   [-34.09,616.03],[-38.18,608.15],[-31.6,596.46],
   // Turn north along Mulberry Street in front of the college.
   [-25.12,597.4],[-23.55,594.84],mulberry.xy(-9.93,103.84),mulberry.xy(-8.92,92.92),

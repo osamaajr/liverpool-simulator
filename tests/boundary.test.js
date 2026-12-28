@@ -42,7 +42,7 @@ test('The campus perimeter is a single simple ring with room for the radar and a
 
 test('All sides of the outer campus buildings are in colour, with the city beyond',()=>{
   for(const id of [collegeId,ic2Id,schoolId,'w44722328',
-    'w214818627','w436060299','w193386912','w596647460','w596647461','r16220757']){
+    'w214818627','w193386912','w596647460','w596647461','r16220757']){
     const b=buildings.find(item=>item.id===id);
     assert.ok(b&&!b.backdrop&&!b.silhouette,id);
   }
@@ -201,16 +201,16 @@ test('Bedford Close stays open up to the gate, with Bedford Walk and the flats i
 
 test('The Myrtle Street edge separates Mr Zhang’s row and the Maths School from the college',()=>{
   const byId=new Map(buildings.map(b=>[b.id,b]));
-  for(const id of [artsCentreId,'w86314567','w596647468','w60980308','w1222073543']){
+  for(const id of [artsCentreId,'w86314567','w596647468','w60980308','w1222073543','w436060299']){
     const b=byId.get(id);
     assert.ok(b?.backdrop&&!b.silhouette&&b.rings[0].length>=6,id);
   }
   assert.equal(byId.get(artsCentreId).rings.length,2);
-  for(const id of ['w86314568','w271429710','w436060299']){
+  for(const id of ['w86314568','w271429710']){
     const b=byId.get(id);
     assert.ok(b&&!b.backdrop,id);
   }
-  for(const p of [[48.6,583.4],[19.7,619.53],[40,621],[50,621.8],[-25.7,614.2],[-41.6,657.4],[-137.2,625.8]])
+  for(const p of [[48.6,583.4],[19.7,619.53],[40,621],[50,621.8],[-25.7,614.2]])
     assert.ok(playable(...p),String(p));
   for(const p of [[14.8,619.53],[10,640],[-40,596.5],[-50,628],[-192,556]])
     assert.ok(!playable(...p),String(p));
@@ -244,6 +244,16 @@ test('Oxford Street and the cathedral forecourt stay open in front of the grey t
     assert.ok(playable(...mulberry.xy(-4.5,d)),String(d));
     assert.ok(!playable(...mulberry.xy(-6.2,d)),String(d));
   }
+});
+
+test('The boundary closes Catharine Street and both footways at Myrtle Street',()=>{
+  for(const x of [-33,-26,-20]){
+    assert.ok(playable(x,617));
+    assert.ok(!playable(x,620));
+  }
+  for(const p of [[-28.4,625.7],[-41.6,657.4],[-137.2,625.8],[-80.1,650.6]])
+    assert.ok(!playable(...p),String(p));
+  assert.ok(![...stops,...more].some(([name])=>name==='Philharmonic Court'));
 });
 
 test('The west boundary follows the Science Park side of LJMU and the Great Newton pavement',()=>{

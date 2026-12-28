@@ -496,7 +496,7 @@ On the other side of Myrtle Street, look for [Tesco and the separate drive in fr
 
 Open the map with **M** and search **Mr Zhang** to start opposite the restaurant and red post box. Press **C** on foot for an eye-level view. Walk west past Kimos and the barber to see the [boundary beside the shops](docs/images/Myrtle%20Street%20Edge.jpg). From [above Myrtle Street](docs/images/Myrtle%20Street%20Boundary.jpg), you can see the grey Arts Centre and Maple House on either side of the crossing.
 
-To reach **Philharmonic Court**, follow Catharine Street south at the junction and turn right onto Caledonia Street. For [Myrtle Parade](docs/images/Myrtle%20Chaiiwala.jpg), head east from the post box across Bedford Street South. The shop pavement runs behind the parking bays.
+Search **Myrtle Street · Catharine Street** to reach the junction. The boundary crosses the south turn here. Catharine Street, Caledonia Street and Philharmonic Court are visible in grey beyond it. For [Myrtle Parade](docs/images/Myrtle%20Chaiiwala.jpg), head east from the post box across Bedford Street South. The shop pavement runs behind the parking bays.
 
 Search **Myrtle Street · west walk** to start opposite the shops. Follow the [tree-lined pavement towards Bedford Street South](docs/images/Myrtle%20West%20Walk.jpg). Look for the gold panel over the [Eleanor Rathbone entrance](docs/images/Myrtle%20Rathbone%20Entrance.jpg). You can sit on either side of the path with **E**.
 
@@ -510,6 +510,6 @@ Cross Grove Street through the gaps in the railings. The playable area ends just
 
 ## More places to explore
 
-Try the Waterhouse Buildings on North Campus, the Materials Innovation Factory on Central Campus, the gazebo in Abercromby Square and the Yoko Ono Lennon Centre to the south. You can also follow Myrtle Street and Catharine Street to reach Philharmonic Court. Streets continue into a greyer backdrop at the edge of the playable area.
+Try the Waterhouse Buildings on North Campus, the Materials Innovation Factory on Central Campus, the gazebo in Abercromby Square and the Yoko Ono Lennon Centre to the south. Streets continue into a greyer backdrop at the edge of the playable area.
 
 This is a stylised, daytime exterior model of the Liverpool city-centre campus. The campus boundary, heights, entrances, shopfronts and landscaping are approximations. Some buildings share a simpler façade design. University sites away from the city centre are outside this map.

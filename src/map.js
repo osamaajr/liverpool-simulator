@@ -95,7 +95,6 @@ export const stops=[
  ['Law and Social Justice',...chathamWalk.xy(1.28,3.12),chathamWalk.angle+pi/2,.203,'Liverpool Law School School of Law and Social Justice SLSJ'],
  ['Management School',...chathamWalk.xy(90.334,-4.8),chathamWalk.angle+pi,.195,'ULMS Grove Wing management school extension'],
  ['Vine Court',240.5,626.02,.52,.22,'halls of residence reception Vine Core Myrtle Street'],
- ['Philharmonic Court',-80.1,650.6,1.73,.2,'Caledonia Street halls of residence'],
  [cafeName,...vineFront.xy(bertieDoor,6.5),vineFront.angle,.081,"Bertie and Bella's Berties and Bellas Bertie's and Bella's Bertie & Bella's Bertie and Bella’s Berties & Bellas restaurant cafe Vine Court Chatham Street"]
 ];
 // Additional landmarks use small points on the map and full directory entries.

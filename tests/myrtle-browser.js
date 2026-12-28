@@ -14,7 +14,7 @@ const promenade=[
 ];
 export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
   const world=line([0,0],[1,0]);
-  for(const [label,query=label] of [['Mr Zhang’s Kitchen','Mr Zhang'],['Philharmonic Court'],['Myrtle Street · Catharine Street'],['Myrtle Street'],
+  for(const [label,query=label] of [['Mr Zhang’s Kitchen','Mr Zhang'],['Myrtle Street · Catharine Street'],['Myrtle Street'],
       ['Roxby · Table Tennis'],['Bedford Close'],['Vine Street'],['Chaiiwala · Myrtle Parade','Chawla'],['Sweet Time Bakery','Sweet Time'],['Chemist Cares','pharmacy']]){
     const [,x,z]=[...stops,...more].find(([name])=>name===label);
     await openAtlas();
@@ -64,13 +64,12 @@ export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
   await checkWalk('Myrtle Street cafe',world,[[185.8,638.03],[198.76,638.87],[205.38,640.94],[241,643.48]]);
   await checkWalk('Vine Street to 92 Degrees along the footway',world,[[243,636.16],[204,633.92],[189.61,632.92]]);
   await checkWalk('Myrtle Street post box',world,[[19.7,619.53],[51,621.88]]);
-  await checkWalk('Myrtle Street via Catharine Street to Philharmonic Court',world,[
-    [41,613.95],[17,613.02],[-7.9,610.88],[-16,611.9],[-25.7,614.2],
-    [-28.4,625.7],[-41.6,657.4],[-137.2,625.8]]);
+  await checkWalk('Myrtle Street to the Catharine Street junction',world,[
+    [41,613.95],[17,613.02],[-7.9,610.88],[-16,611.9],[-25.7,614.2]]);
   // Check the college crossing, the shop alley and the limits east and south of Myrtle.
   const result=await page.evaluate(()=>{
     const {player:p,step}=window.toolkit;
-    const attempts=[[-24,604,Math.PI/2],[16.45,614,Math.PI],[321,635.9,-Math.PI/2],
+    const attempts=[[-24,604,Math.PI/2],[-25.7,614.2,Math.PI],[16.45,614,Math.PI],[321,635.9,-Math.PI/2],
       [17,671,Math.PI],[55.4,681,Math.PI],[93.9,685,Math.PI],
       [177,659,Math.PI],[247,645,Math.PI],[313.85,655,Math.PI]].map(([x,z,yaw])=>{
       p.go(x,z);p.look(yaw,0);step(1);
@@ -80,7 +79,8 @@ export async function checkMyrtle(page,checkWalk,checkLocation,openAtlas){
       dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
       return {visible,blocked:p.state.atEdge,position:[p.pos.x,p.pos.z]};
     });
-    const blockedDrop=[[-40,551],[374.7,641.3],[54,707],[90.2,740.7],[123.7,710],
+    const blockedDrop=[[-40,551],[-28.4,625.7],[-41.6,657.4],[-80.1,650.6],
+      [374.7,641.3],[54,707],[90.2,740.7],[123.7,710],
       [174,713],[227,706],[280,684]].every(([x,z])=>{
       p.fly(true);p.pos.set(x,28,z);p.fly(false);
       return p.state.flying;
