@@ -1,9 +1,25 @@
 import * as T from 'three';
 import {batch,group,loft} from './avatar-geometry.js';
+import {sitUps} from './sit-ups.js';
+import {inclinePushUps,tricepDips,invertedRows} from './gym-rails.js';
+import {parallelDips} from './parallel-dips.js';
+import {gymRings} from './gym-rings.js';
+import {monkeyBars} from './monkey-bars.js';
 
 const {smoothstep:ease,lerp:mix,clamp}=T.MathUtils;
 const pi=Math.PI;
-export const exerciseNames={bench:'Bench press',chest:'Chest press',shoulder:'Shoulder press',boxing:'Box'};
+// Time for a complete loop and the camera focus in the station's local frame.
+const bodyweight={
+  sitUps:    {name:'Sit-ups',pose:sitUps,period:2.35,y:.84,z:-.08,view:2.2,pitch:-.28},
+  pushUps:   {name:'Incline push-ups',pose:inclinePushUps,period:1.9,y:.72,z:.29,view:-2.18,pitch:-.34},
+  triceps:   {name:'Triceps dips',pose:tricepDips,period:1.95,y:.86,z:-.26,view:-2.2,pitch:-.29},
+  rows:      {name:'Inverted rows',pose:invertedRows,period:2.1,y:.74,z:-.35,view:2.4,pitch:-.31},
+  dips:      {name:'Parallel bar dips',pose:parallelDips,period:2,y:1.4,z:0,view:1.17},
+  rings:     {name:'Ring pull-ups',pose:gymRings,period:2.35,y:1.06,z:-.12,view:2.4},
+  monkeyBars:{name:'Monkey bars',pose:monkeyBars,period:7.84,y:1.53,z:0,view:1.38}
+};
+export const exerciseNames={bench:'Bench press',chest:'Chest press',shoulder:'Shoulder press',boxing:'Box',
+  ...Object.fromEntries(Object.entries(bodyweight).map(([id,r])=>[id,r.name]))};
 
 // Solve the two arm segments in torso space. The pole is the preferred
 // direction of the elbow, so the forearm can fold back into a high guard.
@@ -53,14 +69,15 @@ export function workout(station,avatar,pos,st){
   const {id,point,yaw,equipment,grip}=station;
   const bench=id==='bench',chest=id==='chest',boxing=id==='boxing';
   const seated=bench||chest;
-  const rest=equipment.position.clone(),startYaw=st.camYaw,startPitch=st.camPitch;
+  const routine=bodyweight[id];
+  const rest=equipment?.position.clone(),startYaw=st.camYaw,startPitch=st.camPitch;
   const out=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
   pos.copy(point);
   st.yaw=yaw+(seated?pi:0);
-  st.camYaw=yaw+(bench?-1.02:chest?-.91:1.3);
-  st.camPitch=bench?-.34:-.17;
-  const focus=point.clone().addScaledVector(out,bench?-.12:chest?.18:boxing?-.39:-.26);
-  focus.y+=bench?.35:chest?.4:1.03;
+  st.camYaw=yaw+(routine?routine.view*(station.viewSide??1):bench?-1.02:chest?-.91:1.3);
+  st.camPitch=routine?(routine.pitch??-.23):bench?-.34:-.17;
+  const focus=point.clone().addScaledVector(out,routine?.z??(bench?-.12:chest?.18:boxing?-.39:-.26));
+  focus.y+=routine?.y??(bench?.35:chest?.4:1.03);
   let time=0,count=0;
 
   function press({hips,torso,head,limbs,height}){
@@ -161,13 +178,17 @@ export function workout(station,avatar,pos,st){
 
   function pose(body){
     body.pack.visible=false;
-    if(boxing)box(body);
+    if(routine){
+      const cycles=time/routine.period;
+      count=Math.floor(cycles*(id==='monkeyBars'?2:1));
+      routine.pose(body,cycles%1,reach);
+    }else if(boxing)box(body);
     else press(body);
   }
   return {
     kind:'workout',focus,
     get label(){
-      const unit=boxing?'hit':'rep';
+      const unit=boxing?'hit':id==='monkeyBars'?'crossing':'rep';
       return 'Stop · '+count+' '+unit+(count===1?'':'s');
     },
     update(dt){
@@ -177,8 +198,10 @@ export function workout(station,avatar,pos,st){
       avatar.pose(dt,0,0,false,0,pose);
     },
     stop(){
-      equipment.position.copy(rest);
-      equipment.rotation.set(0,yaw,0,'YXZ');
+      if(equipment){
+        equipment.position.copy(rest);
+        equipment.rotation.set(0,yaw,0,'YXZ');
+      }
       st.camYaw=startYaw;
       st.camPitch=startPitch;
       avatar.pose(0,0,0,false);

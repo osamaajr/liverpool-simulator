@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {sportsFront as front,loop,loopPath,door} from '../src/landmarks/sports-plan.js';
-import {line} from '../src/landmarks/exterior.js';
+import {padelAxis as padel,padelCourts} from '../src/landmarks/padel-plan.js';
+import {gymAxis as gym} from '../src/landmarks/calisthenics.js';
 import {stops,more} from '../src/map.js';
 
 export async function checkSports(page,openAtlas,checkLocation,checkWalk){
-  for(const name of ['Sports and Fitness Centre','Container gym','Oxford Street basketball','Basketball and table tennis']){
+  for(const name of ['Sports and Fitness Centre','Container gym','Oxford Street basketball','Basketball and table tennis','Padel courts']){
     const [,x,z]=[...stops,...more].find(s=>s[0]===name);
     await openAtlas();
     await page.fill('#search',name);
@@ -21,7 +22,10 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
     for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'KeyE'}));
     let frames=0;
     while(st.activity==='basketball' && frames<400){
-      if(frames===20)p.look(1.1,-.27);
+      if(frames===20){
+        p.look(1.1,-.27);
+        dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+      }
       const {camYaw,camPitch}=st;
       p.update(1/60);
       if(st.camYaw!==camYaw||st.camPitch!==camPitch||st.firstPerson!==!!i ||
@@ -29,6 +33,17 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
       if(st.activity && p.prompt)throw Error('Unexpected shot message '+p.prompt);
       frames++;
     }
+    const ball=p.rig.parent.children.find(c=>c.name==='Basketball');
+    if(!ball?.children[0].visible||p.prompt)throw Error('Control must return while the ball is in flight');
+    const release=p.pos.clone();
+    for(let j=0;j<5;j++)p.update(1/60);
+    dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+    const moved=Math.hypot(p.pos.x-release.x,p.pos.z-release.z);
+    if(moved<.27||!ball.children[0].visible)throw Error('Could not walk away immediately after release');
+    const end=p.pos.clone();
+    for(let j=0;j<200&&ball.parent;j++)p.update(1/60);
+    if(!st.ground||ball.parent||Math.hypot(p.pos.x-end.x,p.pos.z-end.z)>.001)throw Error('Shot interrupted landing');
+    if(st.camYaw!==1.1||st.camPitch!==-.27||st.firstPerson!==!!i)throw Error('Landing changed the camera');
     st.firstPerson=first;
     return [ready,frames>20&&!st.activity,p.prompt];
   }),[front.xy(56.46,8.6),front.xy(23.6,9.46)]);
@@ -50,12 +65,36 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
     lane.push(lane[0]);
     await checkWalk('Sports Centre running loop '+side,front,side===1?lane:lane.reverse());
   }
-  const padel=line([104.3,202.1],[145.1,205.4]);
-  for(const mid of [10.23,30.77])for(const side of [-1,1]){
+  for(const {mid} of padelCourts)for(const side of [-1,1]){
     const gate=mid+.64*side;
     await checkWalk('Padel gate '+gate,padel,[[gate,12.67],[gate,10.71],[mid+6*side,6.72],[gate,10.71],[gate,12.67]]);
   }
-  const gym=line([97.6,206.62],[107.6,207.43]);
+  const matches=await page.evaluate(points=>points.map(([x,z],i)=>{
+    const p=window.toolkit.player,hud=document.getElementById('padel');
+    const key=(code,type='keydown')=>dispatchEvent(new KeyboardEvent(type,{code}));
+    function tap(code){key(code);key(code,'keyup');p.update(1/60)}
+    p.go(x,z);
+    p.look(.35,-.14);
+    const prompt=p.prompt;
+    tap('KeyE');
+    if(hud.hidden||p.state.activity!=='padel')throw Error('No match at '+[x,z]);
+    const court=document.getElementById('court-number').textContent;
+    if(i)tap('KeyT');
+    const quick=document.getElementById('padel-score').classList.contains('quick');
+    tap('Space');
+    for(let j=0;j<55;j++)p.update(1/60);
+    const start=p.pos.clone();
+    key('KeyW');
+    for(let j=0;j<18;j++)p.update(1/60);
+    key('KeyW','keyup');
+    if(p.pos.distanceTo(start)<.5)throw Error('Cannot move after serving');
+    tap('KeyE');
+    if(!hud.hidden||p.state.activity||p.rig.parent.getObjectByName('Padel match')||
+       p.rig.getObjectByName('Padel racket')||p.state.camYaw!==.35||p.state.camPitch!==-.14||
+       Math.hypot(p.pos.x-x,p.pos.z-z)>.03)throw Error('Padel exit failed');
+    return [prompt,court,quick];
+  }),padelCourts.map(({mid})=>padel.xy(mid+.64,12.15)));
+  assert.deepEqual(matches,[['Play padel','Padel  /  01',false],['Play padel','Padel  /  02',true]]);
   const stations=await page.evaluate(points=>points.map(([x,z])=>{
     const p=window.toolkit.player;
     function toggle(){
@@ -63,16 +102,23 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
       p.update(1/60);
     }
     p.go(x,z);
+    p.look(.36,-.12);
     const prompt=p.prompt;
     toggle();
     const activity=p.state.activity;
-    for(let i=0;i<210;i++)p.update(1/60);
-    const counted=/[1-9] (hit|rep)/.test(p.prompt);
+    for(let i=0;i<256;i++)p.update(1/60);
+    if(activity==='workout'&&!p.rig.visible)throw Error(prompt+' obscured the avatar');
+    const counted=/[1-9] (hit|rep|crossing)/.test(p.prompt);
     toggle();
-    const exited=!p.state.activity&&Math.hypot(p.pos.x-x,p.pos.z-z)<.03;
+    const exited=!p.state.activity&&Math.hypot(p.pos.x-x,p.pos.z-z)<.03&&
+      p.state.camYaw===.36&&p.state.camPitch===-.12;
     return [prompt,activity,counted,exited];
   }),[front.xy(61.65,11.74),front.xy(31.55,5.98),front.xy(33.31,7.08),
-    gym.xy(-1.22,17.01),gym.xy(1.22,17.87)]);
+    gym.xy(-1.22,17.01),gym.xy(1.22,17.87),
+    gym.xy(0,-14),gym.xy(-1.17,-9.63),gym.xy(0,-10.98),gym.xy(1.17,-10.98),
+    gym.xy(1.96,-7.74),gym.xy(1.96,-7.1),gym.xy(1.08,0),gym.xy(2.03,7.52),gym.xy(-2.03,7.52)]);
   assert.deepEqual(stations,[['Sit down','bench',false,true],
-    ...['Bench press','Box','Chest press','Shoulder press'].map(name=>[name,'workout',true,true])]);
+    ...['Bench press','Box','Chest press','Shoulder press','Sit-ups','Incline push-ups','Triceps dips',
+      'Inverted rows','Parallel bar dips','Parallel bar dips','Ring pull-ups','Monkey bars','Monkey bars']
+      .map(name=>[name,'workout',true,true])]);
 }

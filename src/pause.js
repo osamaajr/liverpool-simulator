@@ -33,6 +33,11 @@ const bindings={
     ['Ride a scooter','W A S D'],['Boost on a scooter','Shift'],['Look around','Mouse / drag'],
     ['Find a car or bike','M']
   ],
+  padel:[
+    ['Join or leave','E'],['Move','W A S D'],['Sprint','Shift'],['Aim','Mouse / arrows'],
+    ['Serve or hit','Space / click'],['Lob','Q'],['Slice or bandeja','X'],
+    ['Add power','Hold shot'],['Change format before play','T'],['Toggle court sound','B']
+  ],
   fly:[
     ['Fly or drop here','F'],['Move','W A S D'],['Look around','Mouse / drag'],
     ['Rise','Space'],['Descend','C'],['Adjust speed','Wheel'],['Boost','Shift'],
@@ -136,8 +141,9 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
     open(state,place,focus='resume'){
       const {activity,flying}=state;
       const ride={bike:'Cycling',car:'Driving',scooter:'On a scooter'}[activity];
-      mode=flying?'fly':ride?'ride':'walk';
-      $('pause-mode').textContent=flying?'In flight':ride||(activity==='basketball'?'Basketball':activity?'Seated':'On foot');
+      mode=flying?'fly':ride?'ride':activity==='padel'?'padel':'walk';
+      const sport={basketball:'Basketball',workout:'Working out',padel:'Padel doubles'}[activity];
+      $('pause-mode').textContent=flying?'In flight':ride||sport||(activity?'Seated':'On foot');
       $('pause-place').textContent=place;
       $('pause-radar').getContext('2d').drawImage($('map'),0,0);
       panel('Paused',focus);

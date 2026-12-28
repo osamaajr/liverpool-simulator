@@ -422,3 +422,42 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
   #shortcuts dd,#shortcuts dt{min-height:27px}
 }
 @media(prefers-reduced-motion:reduce){#pause * ,#pause *:before{transition:none}}
+
+/* Match overlay shares the campus HUD's pause and map visibility. */
+aside.playing-padel :is(#place,#action,#speed,#help,#map){display:none}
+#padel{--shell:#0b1d34f5;--aqua:#63e7de;pointer-events:none;font-size:clamp(13px,1.7vh,18px)}
+#padel-score,#padel-call,#padel-keys{
+  position:fixed;background:var(--shell);border-radius:6px;box-shadow:0 3px 12px #03132936;
+  font-variant-numeric:tabular-nums;overflow:hidden
+}
+#padel-score{left:2vw;top:3vh;width:16.4em}
+#padel-score>div{display:grid;grid-template-columns:1fr 2.4em 3.2em 2.6em;align-items:center;border-bottom:1px solid #fff2}
+#padel-score>div:first-child{background:#1b3555;text-transform:uppercase;color:#d1e2f5;padding:.4em 0}
+#padel-score>div:first-child>*{font-size:.7em;letter-spacing:.05em}
+#padel-score>div:first-child b{padding-left:1.1em;color:var(--yellow);letter-spacing:.1em}
+#padel-score span{text-align:center}
+#padel-home,#padel-away{border-left:.24em solid var(--aqua)}
+#padel-away{border-left-color:#ff794f}
+#padel-score b{padding-left:.58em}
+#padel-score b.serving:after{content:"";display:inline-block;margin-left:.55em;width:.54em;height:.54em;background:#dfff44;border-radius:50%;vertical-align:.06em}
+#padel-score>div:not(:first-child) span{font-size:1.17em;padding:.24em 0}
+#padel-score>div:not(:first-child) span:last-child{background:#254064;color:var(--yellow)}
+#padel-score.quick>div{grid-template-columns:1fr 2.6em}
+#padel-score.quick span:not(:last-child){display:none}
+#padel-format{display:block;padding:.56em .85em;color:#c6daeb}
+#padel-call{top:3vh;right:2vw;padding:.57em .94em .68em;text-align:right;max-width:46vw}
+#padel-call strong{display:block;color:var(--yellow);font-size:1.4em;font-style:italic;line-height:1.23}
+#padel-call span{font-size:.94em}
+#padel-power{margin-top:.48em;height:.28em;background:#fff3;border-radius:.4em;overflow:hidden}
+#padel-power i{display:block;width:100%;height:100%;transform-origin:left;background:var(--aqua)}
+#padel-keys{bottom:4vh;left:50%;transform:translateX(-50%);display:flex;gap:.62em 1.25em;align-items:center;
+  justify-content:center;flex-wrap:wrap;width:max-content;max-width:95vw;padding:.77em 1.2em;font-size:.95em}
+#padel-keys span{white-space:nowrap}
+#padel-keys kbd{padding:.12em .42em;background:#203852;color:#fff;border:1px solid #66809c;vertical-align:.05em;margin-right:.18em;border-radius:.26em}
+#help[hidden]~#padel #padel-keys{display:none}
+@media(max-width:660px){
+  #padel{font-size:clamp(10px,2.8vw,13px)}
+  #padel-score,#padel-call{top:2vh}
+  #padel-call{padding:.5em .68em}
+  #padel-keys{font-size:11px;gap:.56em .89em}
+}

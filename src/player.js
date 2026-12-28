@@ -2,7 +2,10 @@ import {bodyLift,bodyTop} from './relief.js';
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
 import {driving,chaseDistance} from './driving.js';
+import {crossBump} from './landmarks/speed-bumps.js';
 import {basketball,courtAt} from './basketball.js';
+import {padelAt} from './landmarks/padel-plan.js';
+import {padel} from './padel.js';
 import {exerciseNames,workout} from './workout.js';
 import { inside, closest } from './geom.js';
 
@@ -18,7 +21,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
-  let current=null, parked=null;
+  let current=null, parked=null, looseBall=null;
   const canUseFirstPerson=()=>!current||current.kind==='basketball';
   function nearest(){
     if(!st.ground || st.flying)return null;
@@ -31,12 +34,21 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
         Math.abs(pos.y-parked.point.y)<1.05)return parked;
     }
     parked=null;
-    const court=courtAt(pos,shift(pos.x,pos.z));
-    if(court)return court;
+    const datum=shift(pos.x,pos.z);
+    const court=padelAt(pos,datum)??courtAt(pos,datum);
+    if(court)return looseBall?null:court;
     let best=null, distance=1.45**2;
     for(const target of buildings.interactions??[]){
       const {x,y,z}=target.point;
-      const d=(pos.x-x)**2+(pos.z-z)**2;
+      let dx=pos.x-x,dz=pos.z-z;
+      // Approach a long board, pair of rails or ladder from either end.
+      if(target.halfLength){
+        const s=Math.sin(target.yaw),c=Math.cos(target.yaw);
+        const along=THREE.MathUtils.clamp(dx*s+dz*c,-target.halfLength,target.halfLength);
+        dx-=along*s;
+        dz-=along*c;
+      }
+      const d=dx*dx+dz*dz;
       if(d<distance && Math.abs(pos.y-y)<1.05){
         best=target;
         distance=d;
@@ -79,8 +91,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     return false;
   }
   function leave(travelling=false){
+    if(travelling&&looseBall){
+      looseBall.stop();
+      looseBall=null;
+    }
     if(!current)return;
-    if(current.kind==='workout'){
+    if(current.kind==='workout'||current.kind==='padel'){
+      if(current.kind==='padel')keys.clear();
       current.stop();
       pos.copy(approach);
       rig.position.copy(pos);
@@ -118,7 +135,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(current?.kind==='basketball')return true;
     if(current){leave();return true}
     const target=nearest();
-    if(!target)return false;
+    if(!target)return !!looseBall;
     if(target.kind==='car'||target.kind==='bike'){
       const spawn=drive.start(target);
       if(spawn)mount(target,spawn);
@@ -131,7 +148,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     current=target;
     st.activity=target.kind;
     parked=null;
-    if(target.kind==='workout'){
+    if(target.kind==='padel'){
+      keys.clear();
+      current=padel(target,avatar,camera,pos,st,buildings,keys);
+    }else if(target.kind==='workout'){
       current=workout(target,avatar,pos,st);
     }else if(target.kind==='basketball'){
       current=shoot(target);
@@ -212,18 +232,33 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return;
     }
     if(e.code==='KeyE' && !st.flying && (e.repeat || interact()))return;
+    if(current?.kind==='padel'){
+      if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
+      if(!e.repeat)current.press(e.code);
+      keys.add(e.code);
+      return;
+    }
     if (e.code === 'Space') {
       e.preventDefault();
       if (!current && !st.flying && !e.repeat && st.ground) jumpQueued = true;
     }
     keys.add(e.code);
   });
-  addEventListener('keyup', e => keys.delete(e.code));
+  addEventListener('keyup', e => {
+    keys.delete(e.code);
+    if(current?.kind==='padel')current.release(e.code);
+  });
   addEventListener('blur', () => { keys.clear(); dragging = false; jumpQueued = false; });
   dom.addEventListener('mousedown', e => {
-    if (active && e.button === 0) { dragging = true; travel = 0; }
+    if (active && e.button === 0) {
+      dragging = true; travel = 0;
+      if(current?.kind==='padel')current.press('Mouse0');
+    }
   });
-  addEventListener('mouseup', () => { dragging = false; });
+  addEventListener('mouseup', e => {
+    dragging = false;
+    if(e.button===0&&current?.kind==='padel')current.release('Mouse0');
+  });
   dom.addEventListener('click', async () => {
     if (!active || travel > 5 || document.pointerLockElement === dom) return;
     try { await dom.requestPointerLock?.(); } catch { /* Drag to orbit if locked input is unavailable. */ }
@@ -233,6 +268,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     travel += Math.abs(e.movementX) + Math.abs(e.movementY);
     if(drivingNow())drive.orbit();
     const rate=.003*settings.sensitivity/100;
+    if(current?.kind==='padel'){
+      current.aim(e.movementX*rate*7,e.movementY*rate*8);
+      return;
+    }
     st.camYaw -= e.movementX*rate;
     st.camPitch = THREE.MathUtils.clamp(st.camPitch-e.movementY*rate*(settings.invert?-1:1),st.flying?-1.56:-1.14,st.flying?1.56:.99);
   });
@@ -290,6 +329,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return;
     }
     if(buildings.parkingArms)for(const lift of buildings.parkingArms)lift(dt,pos,st,current);
+    if(looseBall?.update(dt)){
+      looseBall.stop();
+      looseBall=null;
+    }
+    if(current?.kind==='padel'){
+      current.update(dt);
+      return;
+    }
     if(current?.kind==='workout'){
       current.update(dt);
       follow(dt,0);
@@ -297,9 +344,16 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     st.camYaw += (Number(keys.has('KeyQ')) - Number(keys.has('KeyE') || keys.has('KeyX'))) * dt * 2.15;
     if(current?.kind==='basketball'){
-      if(current.update(dt))leave();
-      follow(dt,0);
-      return;
+      current.update(dt);
+      if(current.sinceRelease<0){
+        follow(dt,0);
+        return;
+      }
+      // The shot keeps playing independently of walking, jumping and turning.
+      looseBall=current;
+      current=null;
+      st.activity=null;
+      dt=looseBall.sinceRelease;
     }
     if(drivingNow()){
       drive.update(dt,keys);
@@ -308,6 +362,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
         rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
         rig.position.set(0,.013,.174).applyEuler(rig.rotation).add(pos);
         pose(dt,st.phase,Math.abs(st.speed)/10,st.sprint,0,'bike',st.backstep);
+      }else if(current.cabin){
+        rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
+        rig.position.set(0,0,current.cabin.driver).applyMatrix4(current.frame);
+        pose(dt,0,st.steer,false,0,'car',current.cabin);
       }
       follow(dt,Math.abs(st.speed)*dt);
       return;
@@ -338,7 +396,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return;
     }
     st.sprint = move.lengthSq() > 0 && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
-    const x0 = pos.x, z0 = pos.z;
+    const x0 = pos.x, z0 = pos.z, yaw0=st.yaw;
     if(riding){
       const driving=move.lengthSq()>0;
       rideSpeed=THREE.MathUtils.damp(rideSpeed,driving?(st.sprint?13:9):0,driving?5:12,dt);
@@ -369,8 +427,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     jumpQueued = false;
     // Integrate a ballistic arc. Resolve descending landings on seats before lateral contacts.
     const prevY = pos.y;
-    pos.y += (st.vy - 8 * dt) * dt;
-    st.vy -= 16 * dt;
+    const gravity=looseBall?.airborne?looseBall.gravity:16;
+    pos.y += (st.vy - gravity * dt / 2) * dt;
+    st.vy -= gravity * dt;
     let ground = heightAt(pos.x, pos.z, prevY);
     for (const b of buildings.grid.at(pos.x,pos.z)) {
       const top=bodyTop(buildings,b,pos.x,pos.z);
@@ -392,9 +451,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     rig.rotation.y = st.yaw;
     if(riding){
       if(moved>.001)blockedExit=false;
+      if(st.ground)rideSpeed=crossBump(rideSpeed,x0,z0,yaw0,pos.x,pos.z,st.yaw,.45,0,-.12);
       current.ride(pos,st.yaw);
     }
-    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6),st.activity);
+    pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint, st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6),st.activity??looseBall?.followThrough);
 
     follow(dt,moved);
   }
@@ -417,6 +477,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     const datum=shift(pos.x,pos.z),localY=pos.y-datum;
     const cab=st.activity==='car',tall=cab&&(current.height??0)>1.85;
     const pivotY = current?.kind==='basketball'?current.pivot:
+      !current&&looseBall?.airborne?looseBall.pivot:
       tall?pos.y+current.height*.72-EYE:
       drivingNow()?pos.y+(st.activity==='car'?-.32:-.35):current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(localY,0)*.32);
     const training=current?.kind==='workout';
@@ -436,7 +497,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       const floor=shift(camera.position.x,camera.position.z)+buildings.cathedralFloor(camera.position.x,camera.position.z,localY+st.camDist*.58);
       camera.position.y=Math.max(camera.position.y,floor+.42);
     }
-    rig.visible = st.activity!=='car' && st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
+    rig.visible = st.activity==='car' ? !!current.cabin : st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
     // Keep the camera above ground even when looking up the clock tower.
     if(st.camPitch>.28||localY<0){
       camera.position.y=Math.max(camera.position.y,pivotY+.48,heightAt(camera.position.x,camera.position.z,pos.y)+.22);
@@ -447,13 +508,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   return {
     get prompt(){
       if(blockedExit)return 'Move to a clear space first';
-      if(current?.kind==='basketball')return '';
+      if(current?.kind==='basketball'||current?.kind==='padel')return '';
       if(current?.kind==='workout')return current.label;
       if(drivingNow())return st.activity==='car'?'Exit '+(current.name??'car'):'Dismount';
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';
       const target=nearest();
       if(target?.kind==='workout')return exerciseNames[target.id];
       if(target?.kind==='basketball')return 'Shoot ball';
+      if(target?.kind==='padel')return 'Play padel';
       if(target?.kind==='car'||target?.kind==='bike'){
         if(!drive.start(target))return '';
         return target.kind==='car'?'Drive '+(target.name??'car'):'Ride bike';
@@ -463,7 +525,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     get flightSpeed(){return flightSpeed()},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},
-    setActive(value) {active=value; keys.clear(); jumpQueued=false; dragging=false;},
+    setActive(value) {
+      active=value; keys.clear(); jumpQueued=false; dragging=false;
+      if(!active&&current?.kind==='padel')current.cancel();
+    },
     go(x, z) { leave(true); parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
   };

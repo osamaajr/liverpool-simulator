@@ -58,7 +58,21 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
 <div class="fan">Unofficial campus simulator</div>
 <footer><span><kbd>WASD</kbd> Walk</span><span><kbd>E</kbd> Drive / Ride</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>Mouse</kbd> Look</span><span><kbd>C</kbd> View</span><span><kbd>M</kbd> Map</span></footer>
 </main>
-<aside hidden><canvas id="map" width="340" height="340"></canvas><div id="place"></div><div id="help">WASD &nbsp; Walk　 Shift &nbsp; Run　 Space &nbsp; Jump　 Mouse &nbsp; Look　 C &nbsp; View　 M &nbsp; Map　 V &nbsp; Switch　 U &nbsp; Customize　 Esc &nbsp; Pause</div><div id="speed" hidden aria-label="Speed in miles per hour"></div><div id="action" hidden><kbd>E</kbd> <span id="verb"></span></div></aside>
+<aside hidden><canvas id="map" width="340" height="340"></canvas><div id="place"></div><div id="help">WASD &nbsp; Walk　 Shift &nbsp; Run　 Space &nbsp; Jump　 Mouse &nbsp; Look　 C &nbsp; View　 M &nbsp; Map　 V &nbsp; Switch　 U &nbsp; Customize　 Esc &nbsp; Pause</div><div id="speed" hidden aria-label="Speed in miles per hour"></div><div id="action" hidden><kbd>E</kbd> <span id="verb"></span></div>
+  <div id="padel" hidden>
+    <div id="padel-score" aria-label="Padel score">
+      <div><b id="court-number"></b><span>Sets</span><span>Games</span><span>Pts</span></div>
+      <div id="padel-home"><b>Your team</b><span></span><span></span><span></span></div>
+      <div id="padel-away"><b>Opponents</b><span></span><span></span><span></span></div>
+      <small id="padel-format"></small>
+    </div>
+    <div id="padel-call" role="status"><strong></strong><span></span><div id="padel-power" hidden><i></i></div></div>
+    <div id="padel-keys">
+      <span><kbd>WASD</kbd> Move</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Mouse</kbd> Aim</span>
+      <span><kbd>Space</kbd> Hit</span><span><kbd>Q</kbd> Lob</span><span><kbd>X</kbd> Slice</span><span><kbd>E</kbd> Leave</span>
+    </div>
+  </div>
+</aside>
 <dialog id="pause" aria-labelledby="pause-title">
   <div class="pause-panel">
     <div class="pause-brand">Liverpool Simulator</div>
@@ -93,6 +107,7 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
       <div class="control-modes" role="group" aria-label="Show controls for">
         <button data-mode="walk">On foot</button>
         <button data-mode="ride">Vehicles</button>
+        <button data-mode="padel">Padel</button>
         <button data-mode="fly">Flight</button>
       </div>
       <dl id="shortcuts"></dl>

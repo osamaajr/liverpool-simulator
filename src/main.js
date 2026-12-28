@@ -12,6 +12,7 @@ import {chemistryIds,courtTrees,inCourt,cutting,groveCourtMap} from './landmarks
 import {greatNewton} from './landmarks/great-newton.js';
 import {railCuts,inDerbyWorks,railLevel} from './landmarks/derby-plan.js';
 import {newtonIds,gnsTrees,inNewton,vetLevel} from './landmarks/newton-plan.js';
+import {bumpRise} from './landmarks/speed-bumps.js';
 import {hartPaving} from './landmarks/hart-plan.js';
 import {terraceLevel} from './landmarks/dif-plan.js';
 import {brownlowTrees} from './landmarks/brownlow-street-plan.js';
@@ -217,7 +218,7 @@ async function start(){
   const underlyingSurface=(x,z,feet)=>rearLevel(x,z)??buildings.magneticFloor?.(x,z,feet)??mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
     cambridgeLevel(x,z)??bedfordLevel(x,z)??peachLevel(x,z,feet)??walkLevel(x,z)??streetLevel(x,z)??buildings.alsopFloor(x,z)??Math.max(groveBank(x,z),beachLevel(x,z),lennonLevel(x,z),eastLawnHeight(x,z),cathedralHouseFloor(x,z)??0,heightAt(x,z),sportsLevel(x,z),oxfordLevel(x,z),libraryFloor(x,z),buildings.chathamFloor(x,z),buildings.steps502(x,z),gardenFloor(x,z),buildings.foundationSteps(x,z),buildings.quadFloor(x,z),buildings.guildFloor(x,z),buildings.squareFloor(x,z),buildings.electricalFloor(x,z),buildings.cohenFloor(x,z),buildings.hubFloor(x,z),buildings.mathsFloor(x,z),buildings.mathsParkingFloor(x,z),buildings.cathedralFloor(x,z,feet)));
-  const modelSurface=(x,z,feet)=>railLevel(x,z,feet)??walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet));
+  const modelSurface=(x,z,feet)=>railLevel(x,z,feet)??(walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet))+bumpRise(x,z));
   const avatar=createCharacterPicker(renderer,quadrangleView);
   const walkingSurface=buildings.surface=liftSurface(shift,modelSurface);
   const player=createPlayer({avatar,camera,settings,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
@@ -298,6 +299,7 @@ async function start(){
         const dy=shift(p.x,p.z),contact=dy+pavingTop(p.x,p.z,level-dy);
         if(!player.state.activity)player.rig.position.y=Math.max(p.y,contact);
         const air=Math.max(0,p.y-contact);
+        shadow.visible=player.state.activity!=='car';
         shadow.position.y=.056-air;
         shadow.material.opacity=1-air*.53;
         shadow.scale.setScalar(1+air*.32);
@@ -394,7 +396,10 @@ async function start(){
     boundary.update(aerial||menus.screen==='title'||avatar.editing?camera.position:player.pos,aerial?clearance:0);
     // Keep millimetre differences between surfacing, paint and tactile
     // paving visible at flying height. Preserve the close walking camera.
-    const near=aerial&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
+    // The elevated match camera sits in the trees behind the east court.
+    // Clip the foreground canopy while retaining the entire playing deck.
+    const match=player.state.activity==='padel'&&!aerial&&!avatar.editing&&menus.screen!=='title';
+    const near=match?6.25:aerial&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
       const y=terrain.heightAt(x,z);

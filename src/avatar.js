@@ -1,3 +1,4 @@
+import {createDriver} from './driver.js';
 // Articulated student in metres. Forward is -Z, the student's right is +X.
 import * as T from 'three';
 import {appearance} from './appearance.js';
@@ -142,6 +143,7 @@ export function createAvatar(character='male'){
   const limbs=[-1,1].map(side=>{
     const shoulder=(a.jacket==='Zip jacket'?.198:.218)*width*a.shoulders/100;
     const arm=group(torso,shoulder*side,.44,0),forearm=group(arm,0,-.30,0);
+    forearm.name=side>0?'rightForearm':'leftForearm';
     arm.scale.set(depth,1,depth);
     batch(arm,(add,box,oval)=>{
       if(short){
@@ -230,12 +232,14 @@ export function createAvatar(character='male'){
     return {side,arm,forearm,thigh,calf,shoe};
   });
 
+  const drive=createDriver({hips,torso,head,tail,limbs,pack,height});
   let speed = 0, run = 0, clock = 0, air = 0;
   function pose(dt, phase, effort, sprint, jump=0, activity=null, foot=null) {
     clock += dt;
     hips.position.z=0;
     pack.visible=true;
-    for(const {side,thigh,shoe,arm,glove} of limbs){
+    for(const {side,thigh,shoe,arm,forearm,glove} of limbs){
+      forearm.rotation.set(0,0,0);
       if(glove)glove.visible=false;
       arm.scale.set(depth,1,depth);
       thigh.position.x=side*stanceWidth;
@@ -245,6 +249,7 @@ export function createAvatar(character='male'){
     const gesture=typeof activity==='function';
     if(activity&&!gesture){
       air=run=speed=0;
+      if(activity==='car'&&foot){drive(foot,effort);return}
       if(activity==='bike'){
         // Slide forward clear of the saddle before lowering the right foot.
         // The left foot stays on its pedal and both hands stay on the bar.
@@ -355,7 +360,7 @@ export function createAvatar(character='male'){
         forearm.rotation.x=mix(forearm.rotation.x,.92,air);
       }
     }
-    if(gesture)activity({hips,torso,head,limbs,height,pack});
+    if(gesture)activity({hips,torso,head,limbs,height,pack,tail});
   }
   pose(0,0,0,false);
   function dispose(){

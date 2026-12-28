@@ -6,7 +6,7 @@ import {workout} from '../src/workout.js';
 import {exterior,line} from '../src/landmarks/exterior.js';
 import {container} from '../src/landmarks/sports-court.js';
 import {sportsFront} from '../src/landmarks/sports-plan.js';
-import {resistanceMachines} from '../src/landmarks/calisthenics.js';
+import {bodyweightStations,gymAxis,resistanceMachines} from '../src/landmarks/calisthenics.js';
 
 function stations(){
   const buildings={grid:{add(){}},shift:()=>-1.85};
@@ -34,6 +34,68 @@ function athlete(style){
 }
 
 const sizes=[{height:90,build:80,shoulders:88},{height:110,build:140,shoulders:112}];
+test('502 workouts use the actual lanes, rails, rings, footrests and ladder rungs',()=>{
+  const buildings={grid:{add(){}}};
+  const model=exterior(T,buildings,{paint:new T.MeshBasicMaterial()});
+  model.orient(gymAxis);
+  bodyweightStations(T,model);
+  const all=buildings.interactions;
+  assert.deepEqual(all.map(s=>s.id),['sitUps','pushUps','triceps','rows','dips','dips','rings','monkeyBars']);
+  assert.ok(all.every(s=>s.kind==='workout'));
+  assert.ok(Math.abs(all[4].point.distanceTo(all[5].point)-.64)<.001);
+  const up=new T.Vector3(0,1,0);
+  const grips={pushUps:[.325,.51],triceps:[.325,.87],rows:[.325,1.23],dips:[.32,1.23],rings:[.335,1.4]};
+  for(const station of all)station.point.y-=1.79;
+  for(const style of sizes){
+    const avatar=athlete(style);
+    for(const station of all){
+      const {point,id,yaw}=station;
+      const state={camYaw:-1,camPitch:.16};
+      const set=workout(station,avatar,new T.Vector3(),state);
+      const local=(joint,...p)=>joint.localToWorld(new T.Vector3(...p)).sub(point).applyAxisAngle(up,-yaw);
+      const rungs=new Set();
+      let first,motion=0;
+      for(let i=0;i<(id==='monkeyBars'?240:75);i++){
+        set.update(1/30);
+        const {limbs,head,pack}=avatar.body;
+        assert.equal(pack.visible,false);
+        const top=local(head,0,.12,0);
+        first??=top;
+        motion=Math.max(motion,top.distanceTo(first));
+        let supported=false;
+        for(const {forearm,shoe,side} of limbs){
+          const palm=local(forearm,0,-.333,0);
+          const foot=local(shoe,0,-.092,id==='pushUps'?-.204:id==='rows'?.093:0);
+          if(id==='sitUps'){
+            assert.ok(Math.abs(foot.y-(.489-.012*(foot.z+.03)))<.001);
+            assert.ok(foot.z<-.64&&foot.z>-.70);
+          }else if(id==='monkeyBars'){
+            const rung=Math.round(palm.z/.329);
+            if(Math.hypot(palm.y-2.48,palm.z-rung*.329)<.001){
+              supported=true;
+              rungs.add(rung);
+            }
+          }else{
+            const [x,y]=grips[id];
+            assert.ok(Math.hypot(palm.x-side*x,palm.y-y,palm.z)<.001,id+' grip');
+            if(id==='rings'||id==='dips')assert.ok(foot.y>.1,id+' shoe clearance');
+            else assert.ok(Math.abs(foot.y-.024)<.001,id+' planted shoe');
+          }
+        }
+        if(id==='monkeyBars')assert.ok(supported,'always hold at least one rung');
+      }
+      if(id==='monkeyBars')assert.deepEqual([...rungs].sort((a,b)=>a-b),[-3,-2,-1,0,1,2,3]);
+      assert.ok(motion>.13,id+' range of motion');
+      assert.match(set.label,id==='monkeyBars'?/2 crossings$/:/1 rep$/);
+      set.stop();
+      assert.equal(state.camYaw,-1);
+      assert.equal(state.camPitch,.16);
+      assert.ok(avatar.body.pack.visible);
+    }
+    avatar.dispose();
+  }
+});
+
 test('both hands follow each moving grip and soles stay planted throughout a rep',()=>{
   const all=stations();
   assert.deepEqual(all.map(s=>s.id),['bench','boxing','chest','shoulder']);

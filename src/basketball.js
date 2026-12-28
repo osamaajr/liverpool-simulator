@@ -17,22 +17,28 @@ export function courtAt(p,datum=0){
 }
 
 const shots=[
-  {name:'Dunk',rate:.82},
+  {name:'Dunk',rate:.82,dunk:true},
   {name:'Layup',rate:.72},
   {name:'Free throw',rate:.68},
-  {name:'Jump shot',rate:.56}
+  {name:'Jump shot',rate:.56},
+  {name:'Two-hand dunk',rate:.85,dunk:true},
+  {name:'360 dunk',rate:.68,dunk:true},
+  {name:'Windmill dunk',rate:.74,dunk:true},
+  {name:'Floater',rate:.64}
 ];
 
 function turn(a,b,t){
   return a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 }
 
-// A new attempt borrows the same meshes. Roll only on a press, never per frame.
+// Draw without replacement so all eight moves come up before a repeat.
 export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=()=>0){
-  let kit,previous;
+  let kit,previous,remaining=[];
   return function shoot(court){
-    const options=shots.filter(s=>s!==previous);
+    if(!remaining.length)remaining=shots.slice();
+    const options=remaining.filter(s=>s!==previous);
     const shot=options[Math.floor(roll()*options.length)];
+    remaining.splice(remaining.indexOf(shot),1);
     previous=shot;
     const scored=roll()<shot.rate;
     const side=roll()<.5?-1:1;
@@ -47,11 +53,13 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
     ball.visible=true;
     burst.visible=false;
 
-    const dunk=shot.name==='Dunk',layup=shot.name==='Layup',free=shot.name==='Free throw';
-    const drive=dunk||layup;
+    const {dunk}=shot;
+    const both=shot.name==='Two-hand dunk',spin=shot.name==='360 dunk',windmill=shot.name==='Windmill dunk';
+    const layup=shot.name==='Layup',free=shot.name==='Free throw',floater=shot.name==='Floater';
+    const drive=dunk||layup||floater;
     const startX=court.across(pos),startZ=court.down(pos);
-    const x=dunk?-.22:layup?.86:free?0:clamp(startX,-2.55,2.55);
-    const z=dunk?3.26:layup?3.92:free?freeThrowLine+.18:clamp(startZ,4.4,court.length-.4);
+    const x=both?0:dunk?-.22:layup?.86:floater?-1.15:free?0:clamp(startX,-2.55,2.55);
+    const z=dunk?3.26:layup?3.92:floater?4.7:free?freeThrowLine+.18:clamp(startZ,4.4,court.length-.4);
     const distance=Math.hypot(x-startX,z-startZ);
     const run=distance>.08?.16+distance/5.45:0;
     const yaw=st.yaw-court.yaw,runYaw=Math.atan2(startX-x,startZ-z);
@@ -59,13 +67,13 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
     let floor=pos.y;
     // Taller avatars need less elevation to reach the same basket.
     const finish=root.localToWorld(new T.Vector3(x,0,1.95));
-    const jump=dunk ? datum+rim.height+.25-heightAt(finish.x,finish.z)-(avatar.eyeHeight+.42)
-      : layup ? .59 : free ? 0 : .41;
+    const jump=dunk ? datum+rim.height+(both?.40:.30)-heightAt(finish.x,finish.z)-(avatar.eyeHeight+.42)
+      : layup ? .59 : floater ? .48 : free ? 0 : .41;
     const up=Math.sqrt(2*jump/gravity);
-    const set=run+(free?.55:.34),release=set+(free?.19:up*(dunk?1:.82)),land=set+2*up;
+    const set=run+(free?.55:.34),release=set+(free?.19:up*(dunk?1:.82)),land=free?release:set+2*up;
     const take=new T.Vector3(),hand=new T.Vector3(),target=new T.Vector3(0,rim.height,rim.depth);
     if(!scored)target.add(new T.Vector3(side*rim.radius*.8,radius,rim.radius*.6));
-    const flight=dunk?.135:layup?.68:1.02+.053*(z-4.4);
+    const flight=dunk?.135:layup?.68:floater?1.06:1.02+.053*(z-4.4);
     const hit=release+flight;
     const pop=hit+(scored?(dunk?.19:.128):.39);
     const end=pop+1.05;
@@ -76,11 +84,14 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
     let time=0,localYaw=yaw;
 
     function gesture({hips,torso,head,limbs}){
-      const plant=ease(time,run-.13,run+.13);
+      // Fade the follow-through onto the real walk cycle, even if the player
+      // starts running while the ball is still on its way to the hoop.
+      const plant=ease(time,run-.13,run+.13)*(1-ease(time,land,land+.2));
       const grip=ease(time,run-.12,run+.14);
       const lift=ease(time,set-.21,release-.1);
       const reach=ease(time,release-(dunk?.29:.21),release);
-      const relax=ease(time,release+.13,Math.max(land+.16,release+.58));
+      const relax=ease(time,release+.08,release+.46);
+      const split=drive&&!both?ease(time,windmill?set-.23:set-.06,windmill?set-.05:release-.04):0;
       const air=up?clamp((time-set)/(2*up),0,1):0;
       const tuck=Math.sin(Math.PI*air);
       const load=ease(time,run-.04,set-.16)*(1-ease(time,set-.16,set+.04));
@@ -88,49 +99,53 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
       const bend=.15+(free?.39:.58)*load+.44*landing;
       hips.position.y=mix(hips.position.y,.95-.87*(1-Math.cos(bend)),plant);
       torso.rotation.x=mix(torso.rotation.x,-.03-.23*load-.15*landing+.05*tuck,plant);
-      head.rotation.x=-torso.rotation.x+.24*plant;
+      head.rotation.x=mix(head.rotation.x,-torso.rotation.x+.24,plant);
       const cycle=(time*1.95)%1,dribble=(2*Math.min(cycle,1-cycle))**2;
       for(const {side:s,arm,forearm,thigh,calf,shoe} of limbs){
         const right=s>0;
-        const knee=drive?(right?1.37:.18):.46;
+        const lead=drive&&!both&&right;
+        const knee=both?.52:spin?.81:drive?(right?1.37:.18):.46;
         thigh.rotation.x=mix(thigh.rotation.x,mix(bend,knee,tuck),plant);
-        calf.rotation.x=mix(calf.rotation.x,mix(-2*bend,drive&&right?-1.48:-.97,tuck),plant);
-        shoe.rotation.x=mix(shoe.rotation.x,(drive&&right?.02:-.32)*tuck,plant);
+        calf.rotation.x=mix(calf.rotation.x,mix(-2*bend,spin||lead?-1.48:-.97,tuck),plant);
+        shoe.rotation.x=mix(shoe.rotation.x,(lead?.02:-.32)*tuck,plant);
 
         // Gather between the palms, raise to the brow, extend, then follow through.
-        const extension=drive&&right?2.63:right?2.19:1.94;
+        const extension=both?2.58:lead?(floater?2.42:2.63):right?2.19:1.94;
         let a=mix(mix(.31,1.16,lift),extension,reach);
         let elbow=mix(1.68,.28,reach);
         const offset=clamp((.142-Math.abs(arm.position.x))/(.30+.333*Math.cos(elbow)),-.8,.2);
         let spread=s*Math.asin(offset);
-        if(drive){
-          const split=ease(time,set-.06,release-.04);
+        if(split){
           spread=mix(spread,right?0:-.64,split);
           if(!right){
             a=mix(a,-.56,split);
             elbow=mix(elbow,.48,split);
+          }else if(windmill){
+            // Sweep the straight arm past the right hip and up to the rim.
+            const swing=ease(time,set-.08,release-.025);
+            a=mix(a,mix(-.98,extension,swing),split);
+            elbow=mix(elbow,.22,split);
+            spread+=.86*split*(1-swing);
           }
         }
-        if(dunk&&right)spread+=.62*ease(time,release,release+.14);
-        const weight=right?grip:grip*(1-relax);
-        arm.rotation.set(mix(right?.34:arm.rotation.x,a,weight),0,
-          mix(right?.24:arm.rotation.z,spread,weight));
-        forearm.rotation.x=mix(right?1.02-.77*dribble:forearm.rotation.x,elbow,weight);
-        if(right){
-          if(relax){
-            arm.rotation.x=mix(arm.rotation.x,-.12,relax);
-            arm.rotation.z=mix(arm.rotation.z,.11,relax);
-            forearm.rotation.x=mix(forearm.rotation.x,.23,relax);
-          }
+        if(dunk&&(right||both))spread+=s*.62*ease(time,release,release+.14);
+        if(right&&time<release){
+          arm.rotation.set(.34,0,.24);
+          forearm.rotation.x=1.02-.77*dribble;
+        }
+        const weight=grip*(1-relax);
+        arm.rotation.set(mix(arm.rotation.x,a,weight),0,mix(arm.rotation.z,spread,weight));
+        forearm.rotation.x=mix(forearm.rotation.x,elbow,weight);
+        if(right&&time<=release){
           // The actual hand transform includes the selected build and height.
           root.worldToLocal(forearm.localToWorld(hand.set(0,-.333,0)));
         }
       }
-      const oneHand=drive?ease(time,set-.06,release-.04):0;
-      const across=.142*grip*(1-oneHand),forward=.09*oneHand+.045;
+      if(time>release)return;
+      const across=.142*grip*(1-split),forward=.075*split+.045;
       hand.x-=across*Math.cos(localYaw)+forward*Math.sin(localYaw);
       hand.z+=across*Math.sin(localYaw)-forward*Math.cos(localYaw);
-      hand.y=mix(mix(hand.y-.137,floor-datum+radius,dribble),hand.y+.116*oneHand+.04*reach,grip);
+      hand.y=mix(mix(hand.y-.137,floor-datum+radius,dribble),hand.y+.08*split+.04*reach,grip);
     }
 
     function animate(t,dt){
@@ -138,9 +153,9 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
       const travel=run?ease(t,0,run):1;
       const air=up?clamp((t-set)/(2*up),0,1):0;
       const glide=1-(1-air)**2;
-      const u=mix(startX,x,travel)-(layup?.59*glide:0);
+      const u=mix(startX,x,travel)+(layup?-.59:floater?.34:0)*glide;
       // Clear the front lip on the way up and land outside the net.
-      const d=mix(startZ,z,travel)-(dunk?1.36*ease(air,.12,.55):layup?1.49*glide:0);
+      const d=mix(startZ,z,travel)-(dunk?(both?1.47:1.36)*ease(air,.12,.55):layup?1.49*glide:floater?.92*glide:0);
       const moved=Math.hypot(u-court.across(pos),d-court.down(pos));
       root.localToWorld(pos.set(u,0,d));
       const lift=4*jump*air*(1-air);
@@ -148,6 +163,11 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
       pos.y=floor+lift;
       localYaw=turn(yaw,run>.34?runYaw:aim,ease(t,0,.22));
       localYaw=turn(localYaw,aim,ease(t,run-.19,run+.14));
+      if(spin){
+        // Wind up on the plant, then turn the body and the held ball together.
+        const rotate=ease(t,set-.09,release-.025);
+        localYaw+=side*(2*Math.PI*rotate-.42*ease(t,run,set-.09)*(1-rotate));
+      }
       st.yaw=court.yaw+localYaw;
       st.ground=lift===0;
       st.phase=(st.phase+moved/3.15)%1;
@@ -158,12 +178,17 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
 
     function update(dt){
       const next=time+dt;
-      // Sample the exact release even when a slow frame straddles it.
-      if(time<release && next>=release){
-        animate(release,release-time);
-        take.copy(hand);
+      // Stop driving the avatar at the exact release, including on slow frames.
+      // The player integrates the rest of this frame and the landing.
+      if(time<release){
+        const t=Math.min(next,release);
+        animate(t,t-time);
+        if(t===release){
+          take.copy(hand);
+          st.vy=free?0:gravity*(set+up-release);
+        }
       }
-      animate(next,next-time);
+      time=next;
       const arc=time-release,after=time-hit;
       ball.rotation.set(arc*10,.4+localYaw,.3);
       if(time<release)ball.position.copy(hand);
@@ -182,11 +207,18 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
     }
     return {
       kind:'basketball',update,
+      get sinceRelease(){return time-release},
+      gravity,
+      get airborne(){return time<land},
+      get followThrough(){return time<Math.max(land+.2,release+.46)?gesture:null},
       get pivot(){return mix(floor,pos.y,.32)},
       stop(){
         root.removeFromParent();
-        pos.y=heightAt(pos.x,pos.z);
-        st.ground=true;
+        if(time<release){
+          pos.y=heightAt(pos.x,pos.z);
+          st.ground=true;
+          st.vy=0;
+        }
       }
     };
   };
