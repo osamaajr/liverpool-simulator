@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {U,palette} from './look.js';
+import {DEFAULT_TIME,campusOccupancy,solarState,wrapTime} from './time-of-day.js';
 import {bakeLights,lampGlows} from './fixtures.js';
 import {glazingUniforms} from './landmarks/glazing.js';
 
@@ -60,6 +61,13 @@ const accents={
     vec3 blue=mix(vec3(.01,.039,.46),vec3(.056,.39,1.2),lightRow*lightRow);
     outgoingLight+=blue*(.28+diffuseColor.b*.85);
   `,
+  tungPlinth:`
+    // The fluted base is lit from the soffit. Its original vertical UV
+    // survives the terrain fit, including on the curved Oxford Street corner.
+    float height=smoothstep(1.73,5.52,vMapUv.y*2.56);
+    outgoingLight+=diffuseColor.rgb*vec3(1.,.069,.018)*(.11+.63*height);
+  `,
+  tungLetters:`outgoingLight+=diffuseColor.rgb*vec3(.88,.78,.62);`,
   ribs:`outgoingLight+=diffuseColor.rgb*vec3(.94,.87,.69)*(.77+.23*cos(vNightWorld.y*.298));`,
   lantern:`
     if(vNightWorld.y>29.){
@@ -131,7 +139,7 @@ function lightMaterial(material,uniforms,kind=material.userData.night){
 }
 
 const smooth=T.MathUtils.smoothstep;
-export function nightCycle({scene,features,sun,hemisphere,terrain}){
+export function nightCycle({scene,features,sun,hemisphere,terrain,museum}){
   const baked=bakeLights(features,terrain.shift);
   const fixtures={value:0},driving=new T.Vector4(0,0,0,0),axis=new T.Vector3();
   const uniforms={streetMap:{value:baked.map},streetRect:{value:baked.rect},lampLevel:fixtures,
@@ -149,46 +157,104 @@ export function nightCycle({scene,features,sun,hemisphere,terrain}){
   const glows=lampGlows(baked.geometry,fixtures);
   scene.add(glows);
 
+  // Interpolate linear-light colours by elevation, not by wall-clock hour.
+  // Each row runs from deep night through blue hour, horizon, gold and day.
+  const elevations=[-11,-6,-.8,6,18];
   const colours=[
-    [scene.fog.color,0xd5e6ff,0x25365c],
-    [hemisphere.color,0xe4f1ff,0x52658c],
-    [hemisphere.groundColor,0xffe4d0,0x554f63],
-    [sun.color,0xffefd6,0x35466a],
-    [U.uHorizon.value,palette.horizon,0x25365c],
-    [U.uHorizonSun.value,palette.horizonSun,0x5a435b],
-    [U.uSkyTop.value,palette.skyTop,0x101a32],
-    [U.uSkyMid.value,palette.skyMid,0x253865],
-    [U.uSunColor.value,palette.sun,0x000000]
-  ].map(([target,day,dark])=>[target,new T.Color(day),new T.Color(dark)]);
+    [scene.fog.color,          0x263656,0x58678d,0xc299a4,0xffd4b4,0xd5e6ff],
+    [hemisphere.color,         0x576f9d,0x788cba,0xb8b5ce,0xd2d8f4,0xe4f1ff],
+    [hemisphere.groundColor,   0x554d61,0x655870,0xa27e7a,0xe1b098,0xffe4d0],
+    [sun.color,                0x455881,0x384572,0xff8967,0xffb976,0xffefd6],
+    [U.uHorizon.value,         0x303c62,0x686996,0xd59da7,0xffdcb9,palette.horizon],
+    [U.uHorizonSun.value,      0x493a54,0xec8167,0xffae68,0xffe0a1,palette.horizonSun],
+    [U.uSkyTop.value,          0x0c1531,0x162c62,0x394586,0x4066a8,palette.skyTop],
+    [U.uSkyMid.value,          0x1e3260,0x45559c,0x9974a3,0x95b0da,palette.skyMid],
+    [U.uSunColor.value,        0x000000,0xff9471,0xffe099,0xffefc4,palette.sun]
+  ].map(([target,...values])=>[target,values.map(v=>new T.Color(v))]);
   const tints=[
-    [U.uSunTint.value,palette.sunTint,[.073,.102,.185]],
-    [U.uShadeMul.value,palette.shadeMul,[.042,.055,.096]],
-    [U.uBounce.value,palette.bounce,[.012,.009,.007]]
-  ].map(([target,day,dark])=>[target,new T.Vector3(...day),new T.Vector3(...dark)]);
-  let progress=0;
-  function set(t){
-    progress=t;
-    const night=smooth(t,0,1),twilight=4*night*(1-night);
+    [U.uSunTint.value,[.084,.124,.218],[.16,.2,.35],[.64,.43,.37],[1,.72,.48],palette.sunTint],
+    [U.uShadeMul.value,[.045,.06,.11],[.085,.11,.2],[.28,.26,.38],[.49,.51,.68],palette.shadeMul],
+    [U.uBounce.value,[.012,.009,.007],[.025,.018,.024],[.065,.036,.034],[.095,.057,.031],palette.bounce]
+  ].map(([target,...values])=>[target,values.map(v=>new T.Vector3(...v))]);
+  const sky={},key=U.uKeyDir.value,moon=U.uMoonDir.value,solar=U.uSunDir.value;
+  const northPole=new T.Vector3(0,.803,-.596).normalize();
+  const dawn=new T.Color(0xffc9aa),morning=new T.Color(0x8b9fca);
+  let shown,offset=0,elapsed=0;
+
+  function set(minutes){
+    if(shown===minutes)return;
+    shown=minutes;
+    solarState(minutes,sky);
+    const {altitude,night,twilight,dusk}=sky;
+    solar.set(sky.x,sky.y,sky.z).normalize();
+    // A nearly full moon on the opposite side of the sky. Keep the direct
+    // light above ground and let it fade between sun and moon at twilight.
+    moon.copy(solar).negate().applyAxisAngle(northPole,.22);
+    key.lerpVectors(moon,solar,smooth(altitude,-5,0));
+    key.y=Math.max(.08,key.y);
+    key.normalize();
+    sun.position.copy(sun.target.position).addScaledVector(key,124);
+    sun.intensity=2.25*smooth(altitude,-2,9)+1.1*(1-smooth(altitude,-8,-2));
     U.uNight.value=night;
-    fixtures.value=smooth(t,.42,.94);
-    glazingUniforms.uRooms.value=smooth(t,.28,.88);
+    U.uTwilight.value=twilight;
+    U.uDusk.value=dusk;
+    U.uSkyRotation.value=sky.rotation;
+    fixtures.value=sky.lamps;
+    glazingUniforms.uRooms.value=sky.rooms;
+    glazingUniforms.uOccupancy.value=campusOccupancy(minutes);
     glows.visible=fixtures.value>0;
-    for(const [target,day,dark] of colours)target.lerpColors(day,dark,night);
-    for(const [target,day,dark] of tints)target.lerpVectors(day,dark,night);
-    // The sky holds colour briefly after the last direct sunlight.
-    U.uHorizonSun.value.r+=.23*twilight;
-    U.uHorizonSun.value.b*=1-.47*twilight;
-    sun.color.b*=1-.54*twilight;
+    let i=0;
+    while(i<elevations.length-2&&altitude>elevations[i+1])i++;
+    const f=smooth(altitude,elevations[i],elevations[i+1]);
+    for(const [target,values] of colours)target.lerpColors(values[i],values[i+1],f);
+    for(const [target,values] of tints)target.lerpVectors(values[i],values[i+1],f);
+    const firstLight=twilight*(1-dusk);
+    U.uHorizonSun.value.lerp(dawn,.64*firstLight);
+    U.uSkyMid.value.lerp(morning,.65*firstLight);
+    museum?.userData.setTime(minutes);
   }
-  set(progress);
-  function update(dt,night,player){
-    const end=+night;
-    if(progress!==end)set(T.MathUtils.clamp(end-progress,-dt*.55,dt*.55)+progress);
-    const car=player.drivenCar;
-    if(car&&progress>0){
+  set(DEFAULT_TIME);
+
+  // The N shortcut condenses a few hours into a short time lapse. Scrubbing
+  // in Settings is immediate, even when pausing halfway through that fade.
+  function skipTo(minutes){
+    // Cross sunrise on the way to noon and sunset on the way to night.
+    // During a skip, a second tap can reverse it along the shorter arc.
+    const reversing=offset!==0;
+    offset=-wrapTime(minutes-shown);
+    if(reversing&&offset< -720)offset+=1440;
+    elapsed=0;
+  }
+  function snap(minutes,player){
+    offset=0;
+    update(0,minutes,player);
+  }
+  function update(dt,minutes,player){
+    if(offset){
+      elapsed+=dt;
+      if(elapsed>=1.8)offset=0;
+    }
+    set(offset?wrapTime(minutes+offset*(1-smooth(elapsed,0,1.8))):minutes);
+    const car=player?.drivenCar;
+    const dipped=fixtures.value>.05;
+    car?.setLights?.(dipped,player.state);
+    if(car&&dipped){
       axis.setFromMatrixColumn(car.frame,0).normalize();
       driving.set(car.point.x+axis.x*car.length,car.point.y+.7,car.point.z+axis.z*car.length,car.width*.68);
     }else driving.w=0;
+  }
+
+  // Reuse the expensive campus shadow map between small changes of angle.
+  const shadowDirection=new T.Vector3();
+  const shadowStep=Math.cos(.55*Math.PI/180);
+  function updateShadows(shadowMap,x,z){
+    if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
+      sun.target.position.set(x,terrain.heightAt(x,z),z);
+      sun.position.copy(sun.target.position).addScaledVector(key,124);
+      shadowMap.needsUpdate=true;
+    }
+    if(shadowDirection.dot(key)<shadowStep)shadowMap.needsUpdate=true;
+    if(shadowMap.needsUpdate)shadowDirection.copy(key);
   }
   function lightPlayer(rig){
     // All outfits share one flat-shaded material.
@@ -200,5 +266,5 @@ export function nightCycle({scene,features,sun,hemisphere,terrain}){
       m.needsUpdate=true;
     });
   }
-  return {update,lightPlayer,snap:value=>set(+value),count:baked.count};
+  return {update,lightPlayer,snap,skipTo,updateShadows,count:baked.count};
 }

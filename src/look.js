@@ -9,6 +9,7 @@
 // Colours are sRGB hex here; THREE.Color converts them to linear for the shaders, and every material ends with the
 // same fog() call so nothing pops out at distance.
 import * as THREE from 'three';
+import {DEFAULT_TIME,solarState} from './time-of-day.js';
 
 export const palette = {
   // buildings (extruded OSM footprints)
@@ -28,7 +29,6 @@ export const palette = {
   body: '#f0ebe2', accent: '#5b7fa8',
   // sky and light
   skyTop: '#3274be', skyMid: '#89c7f3', horizon: '#e2ebf2', horizonSun: '#f4efe4', sun: '#fff7e2',
-  sunElevation: 52.8, sunAzimuth: 312.5,     // degrees; azimuth from north, clockwise
   sunTint: [1.0, 0.97, 0.92],             // lit = albedo * sunTint
   shadeMul: [0.62, 0.68, 0.80],           // shade = albedo * shadeMul (cool, borrowed from the sky)
   bounce: [0.08, 0.06, 0.04],             // warm light bounced off the ground onto walls
@@ -38,15 +38,14 @@ export const palette = {
 
 const v3 = a => new THREE.Vector3(...a);
 const lin = hex => new THREE.Color(hex);
-const sunDir = () => {
-  const e = THREE.MathUtils.degToRad(palette.sunElevation), a = THREE.MathUtils.degToRad(palette.sunAzimuth);
-  return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); // -z is north
-};
+const daylight=solarState(DEFAULT_TIME);
+const sunDir=new THREE.Vector3(daylight.x,daylight.y,daylight.z).normalize();
 
 // Shared uniforms: every material spreads these in, so changing one value here changes the whole world.
 export const U = {
-  uNight: {value:0},
-  uSunDir: { value: sunDir() }, uSunTint: { value: v3(palette.sunTint) }, uShadeMul: { value: v3(palette.shadeMul) },
+  uNight:{value:0}, uTwilight:{value:0}, uDusk:{value:daylight.dusk}, uSkyRotation:{value:daylight.rotation},
+  uMoonDir:{value:sunDir.clone().negate()}, uKeyDir:{value:sunDir.clone()},
+  uSunDir: { value: sunDir }, uSunTint: { value: v3(palette.sunTint) }, uShadeMul: { value: v3(palette.shadeMul) },
   uBounce: { value: v3(palette.bounce) }, uHorizon: { value: lin(palette.horizon) }, uHorizonSun: { value: lin(palette.horizonSun) },
   uFog: { value: new THREE.Vector4(...palette.fog) }, uFogDesat: { value: palette.fogDesat },
   uSkyTop: { value: lin(palette.skyTop) }, uSkyMid: { value: lin(palette.skyMid) }, uSunColor: { value: lin(palette.sun) },
@@ -56,11 +55,11 @@ export const U = {
 // surface's own colour (it keeps its hue: red stays red, grass stays green) and never gets brighter than ~60% of lit.
 // There are no shadow maps in the starter; `shadow` is there so you can plug one in (0 = in cast shadow, 1 = lit).
 export const LIGHT = /* glsl */`
-uniform vec3 uSunDir, uSunTint, uShadeMul, uBounce;
-uniform float uNight;
+uniform vec3 uSunDir, uKeyDir, uMoonDir, uSunTint, uShadeMul, uBounce;
+uniform float uNight, uTwilight, uDusk, uSkyRotation;
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 vec3 twoTone(vec3 albedo, vec3 n, float shadow) {
-  float ndl = dot(n, uSunDir);
+  float ndl = dot(n, uKeyDir);
   float lit = smoothstep(-0.05, 0.12, ndl) * shadow;
   float wall = 1.0 - abs(n.y);
   vec3 sun = albedo * uSunTint;

@@ -26,7 +26,9 @@ Press **Esc** to pause. Switching tabs or leaving the window also pauses the gam
 
 Use **↑** and **↓** to move through the pause menu and **Enter** to select. **Esc** backs out of a submenu. **Campus map** and **Character studio** return here when opened from pause. Picking a destination or starting a ride takes you straight into play.
 
-Press **N** during play to fade between daylight and night. You can also switch **Nighttime** on or off under **Esc → Settings**. The choice is saved in this browser when storage is available. Driving at night switches on the headlights automatically.
+Under **Esc → Settings → Time of day**, drag the slider to preview any minute, or jump to **Sunrise**, **Day**, **Sunset** or **Night**. Press **N** during play to skip between noon and 23:00. The Victoria Building clock follows game time, and headlights come on at dusk.
+
+One full day takes **30 minutes** of play by default. Choose 10, 30, 60 or 120 minutes per day, or turn off **Day/night cycle** to hold the time you picked. The clock pauses in menus and resumes from your last saved time when browser storage is available. The light follows an early May day in Liverpool, with sunrise at 05:37 and sunset at 20:41.
 
 **Settings** saves mouse sensitivity, vertical inversion, field of view, render resolution, minimap and control hints in this browser when storage is available. **Auto** adjusts resolution as you play. **Performance** reduces the 3D resolution and **High** keeps it at full game resolution. **Controls** shows the keys for each activity.
 

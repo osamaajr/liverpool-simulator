@@ -1,4 +1,3 @@
-import {U} from './look.js';
 import {rollingCabin} from './car-cabin.js';
 import {seatFrame} from './relief.js';
 // Parking uses +X for the nose. The player and camera use -Z for forward.
@@ -166,6 +165,11 @@ export function motorPool(T,root,buildings,paint){
     const ride={...spec,kind,point,length,width,frame,body,active:false,
       cabin:isCar?(custom?asset.userData.cabin:asset.layout):null,
       yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
+    if(isCar)ride.setLights=(on,state)=>{
+      const brakes=custom?ride.brakes:lights;
+      if(!custom)headlights.visible=on;
+      if(brakes)brakes.visible=on||state.braking||state.speed<-.02;
+    };
     rides.push(ride);
     function pickup(){
       if(ride.body){
@@ -183,7 +187,6 @@ export function motorPool(T,root,buildings,paint){
           const y=asset.spokes?(asset.layout.sport?.56:asset.layout.belt-.192)+.016:.675;
           headlights.position.set(length+(asset.spokes?.032:.024),y,0);
           headlights.scale.y=asset.spokes?.32:1;
-          headlights.visible=U.uNight.value>.54;
         }
         pool.dirty=true;
       }else show(asset,hidden);
@@ -198,13 +201,10 @@ export function motorPool(T,root,buildings,paint){
       moving.matrix.copy(frame);
       moving.matrixWorldNeedsUpdate=true;
       if(isCar){
-        const brakes=custom?ride.brakes:lights;
         if(!custom){
-          headlights.visible=U.uNight.value>.54;
           details.roll(state.roll);cabin.steer(state.steer);
         }
         else moving.userData.animate?.(state);
-        if(brakes)brakes.visible=state.braking||state.speed<-.02||U.uNight.value>.54;
         lamps.color.setHex(state.braking?0xff251c:state.speed<-.02?0xfff7dd:0xc91b13);
       }else{
         if(ride.fittings)ride.fittings.matrixWorldNeedsUpdate=true;

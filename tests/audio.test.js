@@ -71,7 +71,7 @@ test('footfalls alternate takes, keep soft terrain on a slope and soften ordinar
 });
 
 test('quiet streets, intermittent daytime birds and night crickets follow live lighting changes',()=>{
-  const settings={night:false},calls=[],pos={x:201,z:1,y:0},state={camYaw:0};
+  const settings={time:720},calls=[],pos={x:201,z:1,y:0},state={camYaw:0};
   let nearby=true,muted=false;
   const map={tree:()=>nearby?{x:206,z:8}:undefined,road:()=>({distance:0}),surface:()=>'stone'};
   const sound=campusSound(settings,map,{
@@ -84,10 +84,10 @@ test('quiet streets, intermittent daytime birds and night crickets follow live l
   }
   assert.deepEqual(advance(1),[]);
   assert.match(advance(3).join(''),/^(call|warble)$/);
-  settings.night=true;
+  settings.time=1380;
   assert.deepEqual(advance(1),[]);
   assert.deepEqual(advance(2),['cricket']);
-  settings.night=false;
+  settings.time=720;
   assert.match(advance(4).join(''),/^(call|warble)$/);
   nearby=false;
   assert.deepEqual(advance(20),[]);
@@ -95,6 +95,21 @@ test('quiet streets, intermittent daytime birds and night crickets follow live l
   assert.deepEqual(advance(20),[]);
   muted=true;state.flying=false;
   assert.deepEqual(advance(20),[]);
+});
+
+test('Jubilee tolls once on game quarters including midnight, never on a time jump',()=>{
+  const settings={time:1439},calls=[];
+  const sound=campusSound(settings,{tree:()=>null,surface:()=>'stone'},{
+    running:true,enabled:()=>true,sync(){},stop(){},hit:(bus,name)=>calls.push(name)
+  });
+  function tick(t){
+    settings.time=t;
+    sound.update(.05,{x:27,y:0,z:43},{camYaw:0},null,0,new Set());
+  }
+  tick(1439);tick(0);tick(.7);tick(14);tick(15);
+  assert.deepEqual(calls,['clock','clock']);
+  tick(1380);tick(1380);sound.sync(false);sound.sync(true);tick(1395);
+  assert.equal(calls.length,2);
 });
 
 test('the mixer caches samples, retunes loops, limits voices and silences pause or mute',()=>{

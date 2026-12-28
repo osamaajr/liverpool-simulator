@@ -1,8 +1,11 @@
+import {U} from '../look.js';
+
 // The player moves, the scenery doesn't. Share these startup captures between
 // the detailed landmark materials and the procedural windows on ordinary blocks.
 export const glazingUniforms={
   quadView:{value:null}, doverView:{value:null}, streetView:{value:null}, courtView:{value:null}, libraryView:{value:null},
-  glazingReady:{value:false},uRooms:{value:0}
+  glazingReady:{value:false},uRooms:{value:0},uOccupancy:{value:1},
+  glassTwilight:U.uTwilight,glassSun:U.uSunDir,glassHorizon:U.uHorizonSun
 };
 
 export function captureGlazing(T,renderer,scene,sky,street,library){
@@ -30,13 +33,20 @@ export function captureGlazing(T,renderer,scene,sky,street,library){
 export const glazingShader=/* glsl */`
   uniform samplerCube quadView, doverView, streetView, courtView, libraryView;
   uniform bool glazingReady;
-  uniform float uRooms;
-  // Stable occupancy for neighbouring bays. Warm desk lamps, brighter
-  // teaching rooms and occasional cooler circulation lighting.
-  vec3 roomLight(float seed){
-    vec3 warm=mix(vec3(.46,.21,.065),vec3(.97,.63,.28),fract(seed*15.1));
-    return seed>.91 ? vec3(.46,.59,.65) : warm;
+  uniform float uRooms, uOccupancy, glassTwilight;
+  uniform vec3 glassSun, glassHorizon;
+  // Keep neighbouring panes on the same timetable. Desk lamps switch on
+  // at different light levels, then rooms empty gradually after teaching.
+  // Leave a few circulation lights on even at the quietest hour.
+  vec3 roomLight(float seed,float occupancy){
+    float start=.36*fract(seed*19.73);
+    float closing=fract(seed*37.17+.25);
+    float on=smoothstep(start,start+.45,uRooms)
+      *smoothstep(closing-.065,closing+.065,.09+.98*occupancy);
+    vec3 warm=mix(vec3(.43,.19,.054),vec3(.95,.67,.35),fract(seed*15.1));
+    return on*(seed>.91 ? vec3(.47,.58,.64) : warm);
   }
+  vec3 roomLight(float seed){return roomLight(seed,uOccupancy);}
   vec3 campusView(vec3 p, vec3 ray, float blur){
     // Lift the view on upper floors. A soft focus keeps remote landmarks
     // indistinct, while the school's sharp garden glass keeps its own view.
@@ -61,7 +71,15 @@ export const glazingShader=/* glsl */`
     }else{
       image = textureLod(libraryView, ray, lod).rgb;
     }
-    return image * mix(vec3(.79,.93,1.),vec3(.045,.085,.18),uRooms);
+    // Recolour the daylight probes without rebuilding cubemaps each frame.
+    // Only panes reflecting the low sun catch the warm band at the horizon.
+    vec3 tint=mix(vec3(.79,.93,1.),vec3(.045,.085,.18),uRooms);
+    if(glassTwilight>0.){
+      float facing=max(dot(normalize(ray),glassSun),0.);
+      float band=pow(facing,6.)*(1.-smoothstep(.08,.54,abs(ray.y)));
+      tint=mix(tint,tint*vec3(.75,.72,.86)+glassHorizon*band,glassTwilight);
+    }
+    return image*tint;
   }
   float glassGrazing(vec3 incident, vec3 n){
     return pow(1.0 - min(1.0, abs(dot(incident,n))), 4.0);
@@ -86,6 +104,7 @@ export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=
     Object.assign(shader.uniforms,glazingUniforms);
     shader.uniforms.paneStrength={value:strength};
     shader.uniforms.paneBlur={value:blur};
+    shader.uniforms.overnight={value:material.userData.overnight??0};
     if(regions.length){
       shader.uniforms.paneBounds={value:new Float32Array(regions.flat())};
       shader.uniforms.paneWeights={value:new Float32Array(rects.map(r=>r[4]??1))};
@@ -100,8 +119,7 @@ export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=
       room=paneRoom;
     `);
     shader.fragmentShader=common+glazingShader+`
-      uniform float paneStrength;
-      uniform float paneBlur;
+      uniform float paneStrength, paneBlur, overnight;
     `+shader.fragmentShader.replace('#include <opaque_fragment>',`
       if(glazingReady && paneWeight > 0.0){
         vec3 incident = normalize(paneRay);
@@ -119,7 +137,7 @@ export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=
           float light=smoothstep(.023,.22,diffuseColor.g)*(1.-smoothstep(.48,.9,diffuseColor.r));
           light*=1.-smoothstep(.32,.78,abs(n.y));
           light*=mix(.54,1.14,smoothstep(.04,.94,room.y));
-          outgoingLight+=roomLight(room.x)*mask*light*uRooms*(.98-.53*grazing);
+          outgoingLight+=roomLight(room.x,max(overnight,uOccupancy))*mask*light*uRooms*(.98-.53*grazing);
         }`}
       }
       #include <opaque_fragment>

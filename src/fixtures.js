@@ -23,6 +23,9 @@ export function lens(y,w,h,d,colour){
   if((colour===0xefe7d1||colour===0xf5f5ec)&&w<.14&&h>1)return 'column';
   if(h>.14||h<.012||w<.07||d<.045)return;
   const warm=(colour>>16)>=246&&(colour>>8&255)>=225&&(colour&255)>=174&&(colour&255)<236;
+  // Compact fittings recessed into high entrance soffits, e.g. the Tung.
+  // A row of these should light the steps, not the entire street.
+  if(warm&&h<=.066&&Math.max(w,d)<.3)return 'downlight';
   if(warm)return y>4.15&&Math.max(w,d)>.18?'street':'porch';
 }
 
@@ -37,14 +40,16 @@ const optics={
   festoon: {radius:3.6,rgb:[1,.48,.15], strength:.094,size:.75},
   pool:    {radius:6,  rgb:[1,.66,.35], strength:.67, size:0},
   court:   {radius:13, rgb:[.78,.9,1],  strength:.62, size:2.3},
-  uplight: {radius:4,  rgb:[1,.62,.26], strength:.45, size:.68},
+  uplight: {radius:3.5,rgb:[1,.67,.31], strength:.34, size:.68, rise:3.75},
+  wash:    {radius:3.8,rgb:[1,.12,.04], strength:.23, size:0},
   signal:  {radius:0,  rgb:[.08,1,.49], strength:0,   size:1.05},
   stop:    {radius:0,  rgb:[1,.045,.015],strength:0,  size:1.05}
 };
 
 // Bake the stationary lights only once. One texel per metre, with a
-// zero-energy margin. Alpha is the local height of the brightest fitting
-// so street lighting falls away above its source even on the hill.
+// zero-energy margin. Alpha is the upper reach of the brightest fitting.
+// Downlights stop at the lens, while the Quad's recessed uplights reach
+// into the clipped crowns above the tree ring.
 export function bakeLights(root,shift){
   const lamps=[],bounds=new T.Box2();
   root.updateWorldMatrix(true,true);
@@ -70,11 +75,11 @@ export function bakeLights(root,shift){
     colours.push(...rgb);
   }
   for(const {pos,x,z,kind} of lamps){
-    const {radius:r,rgb,strength,size}=optics[kind];
+    const {radius:r,rgb,strength,size,rise=0}=optics[kind];
     if(kind==='column'){
       // A continuous diffuser with soft edges, no point-like bulb.
       for(let y=-1;y<=1;y+=.2)glow(pos,size,rgb,y,1);
-    }else if(size)glow(pos,size,rgb,kind==='street'||kind==='porch'?-.05:0);
+    }else if(size)glow(pos,size,rgb,kind==='street'||kind==='porch'||kind==='downlight'?-.05:0);
     if(!r)continue;
     const u=x-x0-.5,v=z-z0-.5;
     for(let j=Math.ceil(v-r);j<=v+r;j++){
@@ -85,7 +90,7 @@ export function bakeLights(root,shift){
         for(let c=0;c<3;c++)data[k*4+c]=Math.min(255,data[k*4+c]+Math.round(150*power*rgb[c]));
         if(power*200>peak[k]){
           peak[k]=Math.round(power*200);
-          data[k*4+3]=Math.max(0,Math.min(255,Math.round((pos.y+32)*4)));
+          data[k*4+3]=Math.max(0,Math.min(255,Math.round((pos.y+rise+32)*4)));
         }
       }
     }
@@ -112,7 +117,7 @@ export function lampGlows(geometry,brightness){
       attribute float diameter,profile;
       uniform float pixelHeight,brightness;
       varying vec3 light;
-      varying float style;
+      varying float style,core,fade;
       void main(){
         style=profile;
         vec4 p=modelViewMatrix*vec4(position,1.);
@@ -121,16 +126,19 @@ export function lampGlows(geometry,brightness){
         gl_Position=projectionMatrix*p;
         float size=.5*pixelHeight*projectionMatrix[1][1]*diameter/depth;
         gl_PointSize=clamp(size,4.,190.);
-        light=tint*brightness*(1.-smoothstep(110.,265.,depth))*smoothstep(.2,1.,depth);
+        // Keep the hot centre at least a pixel wide as the camera moves.
+        core=max(.112,3.15/gl_PointSize);
+        light=tint;
+        fade=brightness*(1.-smoothstep(110.,265.,depth))*smoothstep(.2,1.,depth);
       }`,
     fragmentShader:`
       varying vec3 light;
-      varying float style;
+      varying float style,core,fade;
       void main(){
         float r=length(gl_PointCoord-.5)*2.;
-        float glow=1.-smoothstep(.025,.108,r)+.29*exp(-6.*r)+.034*(1.-smoothstep(.0,1.,r));
+        float glow=.91*(1.-smoothstep(.025,core,r))+.27*exp(-5.6*r)+.033*exp(-1.8*r);
         if(style>.5)glow=.45*(1.-smoothstep(.04,.32,r))+.08*exp(-4.*r);
-        gl_FragColor=vec4(light,glow);
+        gl_FragColor=vec4(light,glow*fade*(1.-smoothstep(.64,1.,r)));
         #include <colorspace_fragment>
       }`
   });

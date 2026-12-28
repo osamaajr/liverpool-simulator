@@ -1,4 +1,5 @@
 import {exterior,line} from './exterior.js';
+import {fixture} from '../fixtures.js';
 import {lennon,deck,ground,world} from './lennon-plan.js';
 import {lennonArt} from './lennon-art.js';
 import {terraces} from './lennon-terraces.js';
@@ -56,8 +57,19 @@ export function lennonCentre(T,buildings){
   return m.root;
 }
 
-function elevations(T,m,{faceBrick,flutes,art,paint}){
+function elevations(T,m,{faceBrick,flutes,art,paint,decals}){
   const {box,arc,local,slab,post,glass,face,label,obstacle,overhang,rod}=m;
+  // Keep the illuminated lettering separate from the posters and road signs
+  // on this atlas. The wash follows the recessed, fluted plinth around the bend.
+  const lettering=decals.clone(),sign=new T.PlaneGeometry();
+  lettering.userData.night='tungLetters';
+  flutes.userData.night='tungPlinth';
+  for(let x=1.7;x<20.16;x+=3.35)fixture(m.root,m.matrix,x,soffit-.1,1.18,'wash');
+  for(const [x,z] of quarter(20.16,5.62,4.44,-1).filter((_,i)=>i===6||i===18))
+    fixture(m.root,m.matrix,x,soffit-.1,z,'wash');
+  for(let z=7.29;z<19.33;z+=3.35)fixture(m.root,m.matrix,24.6,soffit-.1,z,'wash');
+  for(let z=3.52;z<18.5;z+=3.35)fixture(m.root,m.matrix,-.47,soffit-.1,z,'wash');
+  for(const [x,z] of [[26.2,18.55],[.22,22.04]])fixture(m.root,m.matrix,x,4.65,z,'pool');
   // Facades run from left to right when viewed from the street.
   function wall(x,z,yaw,len,b,t,material=faceBrick,col=white,d=.27){
     local(x,z,yaw,()=>box(len/2,(b+t)/2,-d/2,len,t-b,d,col,material));
@@ -118,7 +130,7 @@ function elevations(T,m,{faceBrick,flutes,art,paint}){
   // Two lines of individual letters on stand-offs, also visible from Brett.
   for(const [x,z,a,y,w] of [[27.1,13.47,pi/2,7.58,9.78],[.03,6.23,-pi/2,7.62,9.52]])local(x,z,a,()=>{
     for(const d of [-.49,-.25,0,.24,.49])box(0,y+d,.085,w,.036,.12,0x443431);
-    face(0,y,.184,w,w*.144,art.legend);
+    m.solid(sign,0,y,.184,w,w*.144,1,white,lettering,art.legend);
   });
   function glazing(w,b,t,cols,rows){
     const h=(t-b)/rows,p=w/cols;

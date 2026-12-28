@@ -55,13 +55,13 @@ export default function victoria(T) {
       c.fillRect((j+i%2*.5)*512/12,i*25.6,42,23);
     }
   });
-  const dial = texture(512,512,c=>{
+  const clockFace = texture(512,512,c=>{
     c.translate(256,256);
     function circle(r,fill,edge,l) {
       c.beginPath();c.arc(0,0,r,0,2*pi);c.fillStyle=fill;c.fill();
       c.strokeStyle=edge;c.lineWidth=l;c.stroke();
     }
-    const gold='#ffdf83', ink='#282831';
+    const ink='#282831';
     circle(251,ink,'#96532f',9);
     circle(240,'#beb8a0',ink,4);
     circle(223,'#dfd5ae',ink,5);
@@ -85,15 +85,28 @@ export default function victoria(T) {
       c.fillStyle='#fff0b8';c.fillRect(-3,-124,6,7);c.rotate(pi/12);
     }
     circle(76,'#dbb874','#8b7448',4);
-    for(const [angle,len] of [[1.32,140],[3.9,211]]) {
+  });
+  // All four faces share this texture. Repaint only when the displayed
+  // minute changes and keep the original gilded hands and enamel dial.
+  const dial=texture(512,512,c=>c.translate(256,256));
+  let displayed=-1;
+  root.userData.setTime=time=>{
+    const minutes=Math.floor(time)%720;
+    if(minutes===displayed)return;
+    displayed=minutes;
+    const c=dial.image.getContext('2d'),ink='#282831';
+    c.drawImage(clockFace.image,-256,-256);
+    for(const [angle,len] of [[minutes*pi/360,140],[minutes*pi/30,211]]) {
       c.save(); c.rotate(angle);
       c.beginPath(); c.moveTo(-14,35);c.lineTo(-12,-len*.76);c.lineTo(-20,-len*.8);
       c.lineTo(0,-len);c.lineTo(20,-len*.8);c.lineTo(12,-len*.76);c.lineTo(14,35);c.closePath();
       c.strokeStyle=ink;c.lineWidth=19;c.lineJoin='round';c.stroke();
       c.fillStyle='#ffdc64';c.fill();c.restore();
     }
-    circle(21,gold,ink,10);
-  });
+    c.beginPath();c.arc(0,0,21,0,2*pi);c.fillStyle='#ffdf83';c.fill();
+    c.strokeStyle=ink;c.lineWidth=10;c.stroke();
+    dial.needsUpdate=true;
+  };
   const windowMaps=new Set();
   function windows(n,light) {
     const map=texture(512,512,c=>{

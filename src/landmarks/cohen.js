@@ -1,4 +1,5 @@
 import {clearGlass} from './glazing.js';
+import {fixture} from '../fixtures.js';
 // Harold Cohen Library, looking east from Ashton Street.
 // The treads, rails, tactile strip and walking surface share a common centre.
 import * as T from 'three';
@@ -197,7 +198,10 @@ export function cohenEntrance({group,buildings,m,mid,add,box,pane,glass}){
     box(s*.688,2.237,-1.967,1.244,3.077,.071,0x151e20);
     glass(s*.688,2.132,-1.883,1.147,2.692,0xb9c5bd);
     for(const y of [1.951,3.377,4.187])box(s*.686,y,-1.829,1.279,.062,.064,steel);
-    for(const z of [-1.261,.405])box(s*.775,4.793,z,.916,.047,.265,0xffffe5);
+    for(const z of [-1.261,.405]){
+      box(s*.775,4.793,z,.916,.047,.265,0xffffe5);
+      fixture(group,m,s*.775,4.793,z,'downlight');
+    }
     // The two glass wings angle back to the stone jambs.
     const near=1.113,far=2.11,dz=.223,width=far-near,angle=s*Math.atan2(dz,width);
     const center=(near+far)*.5*s;
@@ -219,6 +223,7 @@ export function cohenEntrance({group,buildings,m,mid,add,box,pane,glass}){
     for(const offset of [5.904,12.943]){
       box(s*offset,5.154,.355,.456,.073,.519,black);
       box(s*offset,5.107,.417,.39,.033,.329,chalk);
+      fixture(group,m,s*offset,5.107,.417,'porch',.65);
     }
   }
   // Keep the light from the lobby visible behind the reflection on the doors.

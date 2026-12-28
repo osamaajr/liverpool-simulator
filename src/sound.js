@@ -1,6 +1,7 @@
 import {rng} from './geom.js';
 import {spatial} from './sound-map.js';
 import {audioMixer} from './audio-mixer.js';
+import {SUNRISE,SUNSET} from './time-of-day.js';
 
 const clock={x:28.27,z:40.72}; // Jubilee clock, Victoria Building
 const heavy=new Set(['bus','lorry','loader','dumper','roller','excavator']);
@@ -12,7 +13,8 @@ const footLevel={stone:.17,step:.165,asphalt:.16,rubber:.144,grass:.14,sand:.132
 
 export function campusSound(settings,map,mix=audioMixer(settings)){
   const random=rng(2107);
-  let listener,yaw=0,time=0,nextClock=0,nextCall=2,night=settings.night,quarter;
+  const afterDark=()=>settings.time<SUNRISE||settings.time>=SUNSET;
+  let listener,yaw=0,time=0,nextCall=2,night=afterDark(),quarter;
   let lastFoot=0,nextContact=0,rollingSurface;
   let lastRide,previousSpeed=0,braking=false,nextHorn=0,nextImpact=0,nextBump=0;
   function hit(bus,name,gain,pitch=1,pan=0){
@@ -34,20 +36,18 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
   }
   function surroundings(flying){
     if(!mix.enabled('ambience'))return;
-    if(night!==settings.night){
-      night=settings.night;
+    if(night!==afterDark()){
+      night=afterDark();
       // Let the last call finish during the lighting fade.
       nextCall=time+1.85+random()*.86;
     }
     const {x,y,z}=listener;
-    if(time>=nextClock){
-      nextClock=time+1;
-      // Single toll on the quarter hour, with no catch-up on map travel.
-      const current=Math.floor(Date.now()/900000);
-      if(quarter!==undefined&&current===quarter+1&&Math.hypot(x-clock.x,z-clock.z)<132)
-        at('ambience','clock',clock,.21,1,58);
-      quarter=current;
-    }
+    // Follow the Jubilee dial, including the last quarter before midnight.
+    // Menu changes reset the previous quarter, and time jumps skip catch-up.
+    const current=Math.floor(settings.time/15);
+    if(current===(quarter+1)%96&&Math.hypot(x-clock.x,z-clock.z)<132)
+      at('ambience','clock',clock,.21,1,58);
+    quarter=current;
     // Discrete calls leave actual silence between them, even at the kerb.
     if(time<nextCall)return;
     nextCall=time+2;
@@ -146,7 +146,7 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
   }
   function reset(){
     lastRide=undefined;
-    nextClock=nextBump=nextHorn=nextImpact=0;
+    nextBump=nextHorn=nextImpact=0;
     quarter=undefined;
     nextCall=time+1.6+random()*2;
     for(const slot of ['motor','rolling','drive'])mix.stop(slot);
@@ -159,7 +159,6 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     rideAudio(transport.has(state.activity)?current:undefined,state,speed,keys,dt);
   }
   function sync(active){
-    nextClock=0;
     quarter=undefined;
     mix.sync(active);
   }

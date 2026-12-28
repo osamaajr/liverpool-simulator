@@ -1,9 +1,14 @@
 import {icon} from './studio-icons.js';
 import {volumes} from './audio-mixer.js';
+import {DEFAULT_TIME,DEFAULT_LENGTH,DAY_LENGTHS,SUNRISE,SUNSET,formatTime,phaseName} from './time-of-day.js';
 
 const $=id=>document.getElementById(id);
 const key='liverpool-simulator.settings.v1';
-const defaults={sensitivity:100,fov:62,quality:'auto',invert:false,minimap:true,hints:true,night:false};
+const presets={sunrise:SUNRISE,day:12*60,sunset:SUNSET,night:23*60};
+const defaults={
+  sensitivity:100,fov:62,quality:'auto',invert:false,minimap:true,hints:true,
+  time:DEFAULT_TIME,cycle:true,dayLength:DEFAULT_LENGTH
+};
 const audioDefaults={...volumes,muted:false};
 
 export function loadSettings(){
@@ -11,9 +16,12 @@ export function loadSettings(){
   try{
     const saved=JSON.parse(localStorage.getItem(key));
     if(saved&&typeof saved==='object'){
-      for(const name of ['invert','minimap','hints','muted','night']){
+      for(const name of ['invert','minimap','hints','muted','cycle']){
         if(typeof saved[name]==='boolean')result[name]=saved[name];
       }
+      if(Number.isFinite(saved.time)&&saved.time>=0&&saved.time<1440)result.time=saved.time;
+      else if(saved.night===true)result.time=presets.night;
+      if(DAY_LENGTHS.includes(saved.dayLength))result.dayLength=saved.dayLength;
       for(const name of Object.keys(volumes)){
         const level=saved[name];
         if(Number.isInteger(level)&&level>=0&&level<=100)result[name]=level;
@@ -55,12 +63,34 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
   const dialog=$('pause'),actions=$('pause-actions'),options=$('preferences'),controls=$('bindings');
   const audio=$('audio-options');
   const modes=controls.querySelectorAll('[data-mode]');
+  const time=$('time'),length=$('dayLength'),shortcuts=$('time-presets').querySelectorAll('button');
   let mode;
   for(const b of dialog.querySelectorAll('[data-symbol]'))b.prepend(icon(b.dataset.symbol));
   for(const id of ['pause-controls','pause-settings','pause-audio'])$(id).append(icon('next'));
+  time.style.setProperty('--rise',100*SUNRISE/1440+'%');
+  time.style.setProperty('--set',100*SUNSET/1440+'%');
+  for(const minutes of DAY_LENGTHS)length.add(new Option(minutes+' min/day',minutes));
+  for(const button of shortcuts)button.onclick=()=>{
+    settings.time=presets[button.dataset.phase];
+    save();
+  };
 
+  function refreshClock(){
+    const minute=Math.floor(settings.time),text=formatTime(minute),phase=phaseName(minute);
+    time.value=minute;
+    time.setAttribute('aria-valuetext',text+' · '+phase);
+    $('time-value').value=text;
+    $('time-phase').textContent=phase;
+    for(const button of shortcuts){
+      if(presets[button.dataset.phase]===minute)button.setAttribute('aria-current','time');
+      else button.removeAttribute('aria-current');
+    }
+    length.value=settings.dayLength;
+    length.disabled=!settings.cycle;
+  }
   function refresh(){
-    for(const el of dialog.querySelectorAll('input')){
+    refreshClock();
+    for(const el of dialog.querySelectorAll('input:not(#time)')){
       if(el.type==='radio')el.checked=settings.quality===el.value;
       else if(el.type==='checkbox')el.checked=settings[el.id];
       else{
@@ -74,17 +104,23 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
     $('help').hidden=!settings.hints;
     $('map').hidden=!settings.minimap;
   }
-  function save(){
-    refresh();
-    apply();
+  function persist(){
     try{
       localStorage.setItem(key,JSON.stringify(settings));
       $('session-only').hidden=true;
     }catch{$('session-only').hidden=false}
   }
+  function save(){
+    refresh();
+    apply();
+    persist();
+  }
+  // The clock advances during play. Save its final value without writing on every frame.
+  window.addEventListener('pagehide',persist);
   refresh();
   options.oninput=audio.oninput=({target:el})=>{
     if(el.type==='radio')settings.quality=el.value;
+    else if(el===length)settings.dayLength=Number(el.value);
     else settings[el.id]=el.type==='checkbox'?el.checked:el.valueAsNumber;
     save();
   };
@@ -148,9 +184,15 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
     e.stopPropagation();
   };
   return {
-    toggleNight(){settings.night=!settings.night;save()},
+    toggleNight(){
+      settings.time=settings.time<SUNRISE||settings.time>=SUNSET?presets.day:presets.night;
+      save();
+    },
     close:()=>dialog.close(),
     open(state,place,focus='resume'){
+      refreshClock();
+      // Finish an N shortcut before freezing the preview behind Settings.
+      apply();
       const {activity,flying}=state;
       const ride={bike:'Cycling',car:'Driving',scooter:'On a scooter'}[activity];
       mode=flying?'fly':ride?'ride':activity==='padel'?'padel':'walk';

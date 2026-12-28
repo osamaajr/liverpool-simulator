@@ -39,7 +39,10 @@ function finishes(T,{canvas,texture}){
     g.restore();
   }
   const finish=ctx=>new T.MeshLambertMaterial({map:texture(ctx),vertexColors:true});
-  return {stone:finish(stone),windows:reflectPanes(finish(g),[],.29,1.65)};
+  const windows=reflectPanes(finish(g),[],.29,1.65);
+  // The Harold Cohen's 24-hour study areas stay in use after teaching ends.
+  windows.userData.overnight=.56;
+  return {stone:finish(stone),windows};
 }
 
 export function cohenExterior(T,model,materials,ring,shape){

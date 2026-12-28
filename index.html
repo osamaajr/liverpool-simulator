@@ -126,6 +126,37 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
       <button id="pause-main" data-symbol="exit">Main menu</button>
     </div>
     <div id="preferences" hidden>
+      <div class="time-controls">
+        <div class="time-heading">
+          <label for="time">Time of day</label>
+          <span id="time-phase" aria-hidden="true"></span>
+          <output id="time-value" for="time"></output>
+        </div>
+        <input id="time" type="range" min="0" max="1439" step="1">
+        <div id="time-presets" class="control-modes" role="group" aria-label="Jump to time of day">
+          <button data-phase="sunrise">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M5 21h14M6 18a6 6 0 0 1 12 0M3 10l2 2m14 0 2-2M12 9V2m-3 3 3-3 3 3"/></svg>
+            Sunrise
+          </button>
+          <button data-phase="day">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+            Day
+          </button>
+          <button data-phase="sunset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M5 21h14M6 18a6 6 0 0 1 12 0M3 10l2 2m14 0 2-2M12 2v7m-3-3 3 3 3-3"/></svg>
+            Sunset
+          </button>
+          <button data-phase="night">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg>
+            Night
+          </button>
+        </div>
+        <div class="switch">
+          <label for="cycle">Day/night cycle</label>
+          <select id="dayLength" aria-label="Real time per full day and night"></select>
+          <input id="cycle" type="checkbox" role="switch">
+        </div>
+      </div>
       <label class="tuning" for="sensitivity">Mouse sensitivity <output for="sensitivity"></output>
         <input id="sensitivity" type="range" min="25" max="200" step="5">
       </label>
@@ -138,7 +169,6 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
         <label><input type="radio" name="quality" value="fast">Performance</label>
         <label><input type="radio" name="quality" value="high">High</label>
       </fieldset>
-      <label class="switch">Nighttime<input id="night" type="checkbox" role="switch"></label>
       <label class="switch">Invert vertical look<input id="invert" type="checkbox" role="switch"></label>
       <label class="switch">Minimap<input id="minimap" type="checkbox" role="switch"></label>
       <label class="switch">Control hints<input id="hints" type="checkbox" role="switch"></label>

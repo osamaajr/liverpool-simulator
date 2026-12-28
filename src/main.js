@@ -109,6 +109,7 @@ import {buildBuildings} from './buildings.js';
 import {buildTrees} from './trees.js';
 import {buildSky} from './sky.js';
 import {nightCycle} from './night.js';
+import {advanceTime} from './time-of-day.js';
 import {createCharacterPicker} from './characters.js';
 import {createPlayer} from './player.js';
 import {installDebug} from './debug.js';
@@ -181,10 +182,10 @@ async function start(){
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
   const hemisphere=new T.HemisphereLight(0xe4f1ff,0xffe4d0,1.68);
   scene.add(hemisphere);
-  const sun=new T.DirectionalLight(0xffefd6,2.25);sun.position.set(-45,84,-20);sun.target.position.set(2,0,23);
+  const sun=new T.DirectionalLight(0xffefd6,2.25);sun.target.position.set(2,0,23);
   renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-  Object.assign(sun.shadow.camera,{left:-90,right:90,top:86,bottom:-86,near:1,far:210});sun.shadow.camera.updateProjectionMatrix();
+  Object.assign(sun.shadow.camera,{left:-90,right:90,top:86,bottom:-86,near:1,far:260});sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.045;sun.shadow.bias=-.00018;scene.add(sun,sun.target);
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
   const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings,data),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees,...hillTrees]),crypt=cathedral(plot,buildings);
@@ -216,13 +217,13 @@ async function start(){
   fitCampus(T,terrain,buildings,floor,footways,features,trees.group);
   // Install the surface shaders before the first render. Capture the daytime
   // probes only once, even if the last session ended after dark.
-  const lighting=nightCycle({scene,features,sun,hemisphere,terrain});
+  const lighting=nightCycle({scene,features,sun,hemisphere,terrain,museum});
   road.visible=false;
   const streetView=captureStreet(T,renderer,scene,sky);
   road.visible=true;
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
-  lighting.snap(settings.night);
+  lighting.snap(settings.time);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
   const underlyingSurface=(x,z,feet)=>rearLevel(x,z)??buildings.magneticFloor?.(x,z,feet)??mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
     buildings.gillFloor?.(x,z)??buildings.tropicalFloor?.(x,z)??buildings.medicineFloor?.(x,z)??buildings.theatreFloor?.(x,z)??buildings.dentalFloor?.(x,z)??heightAt(x,z):
@@ -262,7 +263,8 @@ async function start(){
   const menus=gameMenus({
     player,canvas,atlas,avatar,location:locationName,localDev,settings,
     apply(){
-      if(menus.screen==='pause'){lighting.snap(settings.night);redraw=true}
+      if(menus.screen==='pause'){lighting.snap(settings.time,player);redraw=true}
+      else if(menus.screen==='game')lighting.skipTo(settings.time);
       if(quality===settings.quality)return;
       quality=settings.quality;
       scale=quality==='fast'?.72:1;
@@ -281,7 +283,7 @@ async function start(){
     });
   }
   const forward=new T.Vector3();
-  const frame=dt=>{
+  const frame=(dt,seconds=dt)=>{
     if(menus.screen==='map'||menus.screen==='studio')return;
     if(menus.screen==='pause'){
       // A resize (including the studio returning the canvas) clears WebGL.
@@ -297,6 +299,7 @@ async function start(){
       camera.position.set(3+t*1.6,7,-26);
       camera.lookAt(camera.aspect<1?22:47,17,32);
     }else{
+      if(settings.cycle)settings.time=advanceTime(settings.time,seconds,settings.dayLength);
       player.update(dt);
       const p=player.pos;
       const flying=player.state.flying;
@@ -344,7 +347,7 @@ async function start(){
     }
     const fc=window.toolkit.freeCam;
     if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
-    lighting.update(dt,settings.night,player);
+    if(menus.screen==='game')lighting.update(seconds,settings.time,player);
     renderCampus(camera);
   };
   // The studio borrows the campus canvas and scene. Only the camera orbits.
@@ -392,7 +395,6 @@ async function start(){
     };
   }
   function renderCampus(camera){
-    // Refresh the daylight shadow map only as the player enters another block.
     const {x,z}=camera.position;
     const clearance=camera.position.y-terrain.heightAt(x,z);
     const aerial=window.toolkit.freeCam||player.state.flying;
@@ -411,11 +413,7 @@ async function start(){
     const match=player.state.activity==='padel'&&!aerial&&!avatar.editing&&menus.screen!=='title';
     const near=match?6.25:aerial&&clearance>12?Math.min(1.5,Math.floor(clearance/10)*.18):.09;
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
-    if(Math.hypot(x-sun.target.position.x,z-sun.target.position.z)>56){
-      const y=terrain.heightAt(x,z);
-      sun.position.set(x-47,84+y,z-43);sun.target.position.set(x,y,z);
-      renderer.shadowMap.needsUpdate=true;
-    }
+    lighting.updateShadows(renderer.shadowMap,x,z);
     for(const {m,b} of distant)m.visible=inRange(camera.position,b,m.userData.limit??365,range);
     // The shops can be seen from deep in the Quadrangle through the wider vault.
     retail.visible=true;
@@ -457,7 +455,9 @@ async function start(){
         elapsed=0;samples=0;
       }
     }
-    frame(Math.min(.08,delta/1000));last=t;
+    // Physics has a short step limit. The clock still keeps real elapsed
+    // play time on slower machines. Resuming a menu resets the time origin.
+    frame(Math.min(.08,delta/1000),delta/1000);last=t;
   });
 }
 start().catch(e=>{console.error(e);$('status').textContent='Unable to load • '+e.message});
