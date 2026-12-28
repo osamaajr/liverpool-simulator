@@ -28,7 +28,7 @@ export function rampHeight(u,v){
   return datum+steps*rise*.5*(v<mid?2-t:t);
 }
 export function terraceLevel(x,z){
-  if(x< -90||x> -72||z< -70||z> -59)return;
+  if(x< -91||x> -72||z< -70||z> -59)return;
   const [X,Z]=rear.xy(0,0),c=Math.cos(rear.angle),s=Math.sin(rear.angle);
   const u=(x-X)*c-(z-Z)*s,v=(x-X)*s+(z-Z)*c;
   if(u>=deck[0]&&u<=deck[2]&&v>=0&&v<=deck[3])return landing;
@@ -36,7 +36,10 @@ export function terraceLevel(x,z){
     const d=f.side?f.x-u:v-f.z,w=f.side?v-f.z:u-f.x;
     if(w>=0&&w<=f.width&&d>=0){
       if(d<steps*going)return landing-rise*Math.floor(d/going);
-      if(d<steps*going+1.08)return datum;
+      // Ease the side apron into the path so the surveyed grade and the
+      // 46 mm paving lip cannot combine into a sixth step.
+      const remaining=steps*going+1.08-d;
+      if(remaining>0)return f.side?datum*Math.min(1,remaining/.54):datum;
     }
   }
   if(v>=ramp.top&&v<=ramp.end&&u>=1.18&&u<=ramp.turn)return rampHeight(u,v);

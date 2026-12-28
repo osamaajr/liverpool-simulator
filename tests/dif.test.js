@@ -43,6 +43,14 @@ test('Both flights meet the terrace at five even rises with a clear bottom landi
   }
 });
 
+test('The side apron meets the path gradually after five risers',()=>{
+  const f=flights.find(f=>f.side);
+  const apron=d=>y(f.x-steps*going-d,f.z+f.width/2);
+  close(apron(.54),datum);
+  close(apron(.81),datum/2);
+  assert.ok(apron(1.07)<.001);
+});
+
 test('The ramp has continuous slopes, a level turn and an unobstructed exit',()=>{
   const {left,right,top,mid,end,turn}=ramp;
   const beds=planters.map(area);
