@@ -27,8 +27,8 @@ function call(state,ball){
   return ['Rally · '+rally,receiver===1?'Partner receiving':'Move into position'];
 }
 
-export function padel(court,avatar,camera,pos,st,buildings,keys){
-  const sound=padelSound(),match=padelMatch(Math.random,sound.play);
+export function padel(court,avatar,camera,pos,st,buildings,keys,audio){
+  const sound=padelSound(audio),match=padelMatch(Math.random,sound.play);
   const view=padelView(court,avatar,camera,pos,st,buildings,match);
   const hud=$('padel'),board=$('padel-score'),format=$('padel-format'),meter=$('padel-power');
   const rows=[$('padel-home'),$('padel-away')],message=$('padel-call');
@@ -52,6 +52,7 @@ export function padel(court,avatar,camera,pos,st,buildings,keys){
     match.update(dt,keys);
     const state=match.state;
     view.update(dt,state);
+    sound.footwork(dt,match.players,state.phase);
     const {score,phase,server,started,charge}=state;
     const points=score.labels();
     board.classList.toggle('quick',score.quick);
@@ -94,7 +95,6 @@ export function padel(court,avatar,camera,pos,st,buildings,keys){
       help.onclick=resume.onclick=null;
       hud.hidden=true;
       hud.parentElement.classList.remove('playing-padel');
-      sound.stop();
       view.dispose();
     }
   };

@@ -121,6 +121,7 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
       <button id="pause-map" data-symbol="map">Campus map<kbd>M</kbd></button>
       <button id="pause-studio" data-symbol="person">Character studio<kbd>U</kbd></button>
       <button id="pause-settings" data-symbol="sliders">Settings</button>
+      <button id="pause-audio" data-symbol="speaker">Audio</button>
       <button id="pause-controls" data-symbol="keyboard">Controls</button>
       <button id="pause-main" data-symbol="exit">Main menu</button>
     </div>
@@ -140,7 +141,24 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
       <label class="switch">Invert vertical look<input id="invert" type="checkbox" role="switch"></label>
       <label class="switch">Minimap<input id="minimap" type="checkbox" role="switch"></label>
       <label class="switch">Control hints<input id="hints" type="checkbox" role="switch"></label>
-      <span id="session-only" role="status" hidden>Settings will last for this session.</span>
+    </div>
+    <div id="audio-options" hidden>
+      <label class="tuning" for="master">Master volume <output for="master"></output>
+        <input id="master" type="range" min="0" max="100">
+      </label>
+      <label class="tuning" for="actions">Footsteps and actions <output for="actions"></output>
+        <input id="actions" type="range" min="0" max="100">
+      </label>
+      <label class="tuning" for="vehicles">Vehicles <output for="vehicles"></output>
+        <input id="vehicles" type="range" min="0" max="100">
+      </label>
+      <label class="tuning" for="sports">Sports and gym <output for="sports"></output>
+        <input id="sports" type="range" min="0" max="100">
+      </label>
+      <label class="tuning" for="ambience">Campus ambience <output for="ambience"></output>
+        <input id="ambience" type="range" min="0" max="100">
+      </label>
+      <label class="switch">Mute all sounds<input id="muted" type="checkbox" role="switch"></label>
     </div>
     <div id="bindings" hidden>
       <div class="control-modes" role="group" aria-label="Show controls for">
@@ -151,9 +169,11 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
       </div>
       <dl id="shortcuts"></dl>
     </div>
+    <span id="session-only" role="status" hidden>Settings will last for this session.</span>
     <div id="pause-back" hidden>
       <button id="pause-return" data-symbol="back">Back <kbd>Esc</kbd></button>
       <button id="defaults" data-symbol="reset">Reset settings</button>
+      <button id="audio-defaults" data-symbol="reset">Reset audio</button>
     </div>
   </div>
   <div class="pause-location">

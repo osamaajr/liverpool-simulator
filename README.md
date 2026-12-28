@@ -28,6 +28,8 @@ Use **↑** and **↓** to move through the pause menu and **Enter** to select. 
 
 **Settings** saves mouse sensitivity, vertical inversion, field of view, render resolution, minimap and control hints in this browser when storage is available. **Auto** adjusts resolution as you play. **Performance** reduces the 3D resolution and **High** keeps it at full game resolution. **Controls** shows the keys for each activity.
 
+**Audio** lets you mute everything or adjust the master volume, footsteps and actions, vehicles, sports and gym, and campus ambience separately. The game remembers these settings in your browser. **Reset audio** leaves your other preferences alone. Sounds start when you play, pause with the game and work offline.
+
 ## Character studio
 
 Choose **Customize character** or press **U** while exploring. Start from your current character or one of 12 looks. **Outfits only** lets you try each look’s clothes, shoes and bag while keeping your character’s face, body, hair, headwear and jewellery.
@@ -56,6 +58,8 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Choose a sports or luxury car | Press M, pick **Sports coupé**, **Roadster**, **Luxury saloon** or **Luxury SUV** from the vehicle list and select **Drive**. You can also find them parked around campus. |
 | Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and Space brakes. Hold S or ↓ to slow to a stop and push backwards with one foot. Press E to dismount. |
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
+| Sound the horn or ring the bell | H while driving or riding |
+| Toggle padel sounds | B on court. H opens the padel guide. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |
 | Switch character | V |
 | Open character studio | U |

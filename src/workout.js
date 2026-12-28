@@ -65,11 +65,12 @@ const combo=[[.48,-1,.035,0],[.84,1,.012,0],[1.32,-1,-.09,1],
   [1.77,1,.03,0],[2.47,-1,.015,0],[2.86,1,-.14,1]];
 const round=3.55;
 
-export function workout(station,avatar,pos,st){
+export function workout(station,avatar,pos,st,sound){
   const {id,point,yaw,equipment,grip}=station;
   const bench=id==='bench',chest=id==='chest',boxing=id==='boxing';
   const seated=bench||chest;
   const routine=bodyweight[id];
+  const setup=bench?1.25:.44,period=bench?2.04:1.72;
   const rest=equipment?.position.clone(),startYaw=st.camYaw,startPitch=st.camPitch;
   const out=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
   pos.copy(point);
@@ -81,7 +82,6 @@ export function workout(station,avatar,pos,st){
   let time=0,count=0;
 
   function press({hips,torso,head,limbs,height}){
-    const setup=bench?1.25:.44,period=bench?2.04:1.72;
     const cycles=Math.max(0,time-setup)/period;
     const phase=cycles%1;
     const stroke=ease(phase,0,.46)-ease(phase,.51,.96);
@@ -192,10 +192,27 @@ export function workout(station,avatar,pos,st){
       return 'Stop · '+count+' '+unit+(count===1?'':'s');
     },
     update(dt){
+      const prev=time,last=count;
       time+=dt;
       avatar.rig.position.copy(point);
       avatar.rig.rotation.set(0,st.yaw,0);
       avatar.pose(dt,0,0,false,0,pose);
+      if(boxing&&count>last){
+        const [,side,,hook]=combo[(count-1)%combo.length];
+        sound?.hit('sports','punch',hook?.54:.41,hook?.84:1+.04*side,side*.13);
+      }else if(routine){
+        const cycles=(id==='monkeyBars'?14:2)/routine.period;
+        const offset=id==='monkeyBars'?.08:0;
+        if(Math.floor(time*cycles+offset)===Math.floor(prev*cycles+offset))return;
+        if(id==='monkeyBars'){
+          sound?.hit('sports','grip',.24,1+.08*Math.sin(time*5));
+        }else sound?.hit('sports',id==='rings'?'strap':'cloth',.155,1+.09*Math.cos(time*3));
+      }else if(!boxing){
+        if(bench&&prev<.92&&time>=.92)sound?.hit('sports','plates',.28);
+        if(count>last)sound?.hit('sports','plates',bench?.23:.28,bench?1.15:.88);
+        if(Math.floor((time-setup)/period+.5)>Math.floor((prev-setup)/period+.5)&&time>setup)
+          sound?.hit('sports','strap',.16,bench?.88:1.2);
+      }
     },
     stop(){
       if(equipment){

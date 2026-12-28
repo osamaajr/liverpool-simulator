@@ -130,6 +130,8 @@ import victoria from './landmarks/victoria.js';
 import quad from './landmarks/quad.js';
 import {gameMenus} from './menus.js';
 import {loadSettings} from './pause.js';
+import {campusSound} from './sound.js';
+import {soundMap} from './sound-map.js';
 const $=id=>document.getElementById(id);
 async function start(){
   const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
@@ -222,7 +224,8 @@ async function start(){
   const modelSurface=(x,z,feet)=>railLevel(x,z,feet)??(walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet))+bumpRise(x,z));
   const avatar=createCharacterPicker(renderer,quadrangleView);
   const walkingSurface=buildings.surface=liftSurface(shift,modelSurface);
-  const player=createPlayer({avatar,camera,settings,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
+  const sound=campusSound(settings,soundMap(data,trees.positions,ground,field,buildings));
+  const player=createPlayer({avatar,camera,settings,sound,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   const boundary=campusBoundary(data.edge,walkingSurface);
   scene.add(boundary.mesh);
   scene.add(player.rig);
@@ -314,9 +317,9 @@ async function start(){
         if($('verb').textContent!==verb)$('verb').textContent=verb;
         let help=walkHelp;
         if(flying)help=inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
-        else if(player.state.activity==='car')help='W  Accelerate　 S  Brake / reverse　 A D  Steer　 Space  Brake　 E  Exit';
-        else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S  Push back　 Space  Brake　 Shift  Sprint　 E  Dismount';
-        else if(player.state.activity==='scooter')help='WASD  Ride　 Shift  Boost　 E  Dismount';
+        else if(player.state.activity==='car')help='W  Accelerate　 S  Brake / reverse　 A D  Steer　 Space  Brake　 H  Horn　 E  Exit';
+        else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S  Push back　 Space  Brake　 Shift  Sprint　 H  Bell　 E  Dismount';
+        else if(player.state.activity==='scooter')help='WASD  Ride　 Shift  Boost　 H  Bell　 E  Dismount';
         else if(player.state.activity==='basketball')help='M  Map　 Esc  Pause';
         else if(player.state.activity==='workout')help='Mouse  Look　 E  Stop　 Esc  Pause';
         else if(player.state.activity)help='Mouse  Look　 E  Stand up';

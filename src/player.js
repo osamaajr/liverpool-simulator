@@ -11,12 +11,12 @@ import { inside, closest } from './geom.js';
 
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
-export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, settings={sensitivity:100,fov:62} }) {
+export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, sound, settings={sensitivity:100,fov:62} }) {
   const shift=buildings.shift??(()=>0);
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, firstPerson:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
-  const drive=driving(buildings,edge,heightAt,pos,st);
-  const shoot=basketball(avatar,pos,st,heightAt,()=>Math.random(),shift);
+  const drive=driving(buildings,edge,heightAt,pos,st,sound);
+  const shoot=basketball(avatar,pos,st,heightAt,()=>Math.random(),shift,sound);
   const drivingNow=()=>st.activity==='car'||st.activity==='bike';
   const keys = new Set();
   const eye=new THREE.Vector3();
@@ -56,7 +56,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     return drive.nearest(best,distance);
   }
-  let rideSpeed=0, blockedExit=false;
+  let rideSpeed=0,scooterMotion=0,blockedExit=false;
   function stepOff(){
     // Doors first, then the other side or past a bumper in a tight bay.
     const candidates=[];
@@ -126,9 +126,12 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       blockedExit=false;
       current.park();
       parked=travelling?null:current;
-      rideSpeed=0;
+      rideSpeed=scooterMotion=0;
       rig.rotation.set(0,st.yaw,0);
-    }else pos.copy(approach);
+    }else{
+      if(!travelling)sound?.hit('actions','cloth',.17);
+      pos.copy(approach);
+    }
     current=null;
     st.activity=null;
   }
@@ -151,9 +154,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     parked=null;
     if(target.kind==='padel'){
       keys.clear();
-      current=padel(target,avatar,camera,pos,st,buildings,keys);
+      current=padel(target,avatar,camera,pos,st,buildings,keys,sound);
     }else if(target.kind==='workout'){
-      current=workout(target,avatar,pos,st);
+      current=workout(target,avatar,pos,st,sound);
     }else if(target.kind==='basketball'){
       current=shoot(target);
     }else if(target.kind==='scooter'){
@@ -161,6 +164,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       st.yaw=st.camYaw;
       target.ride(pos,st.yaw);
     }else{
+      sound?.hit('actions','seat',.23);
       st.yaw=target.yaw;
       pos.copy(target.point);
     }
@@ -227,6 +231,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   },{passive:false});
   addEventListener('keydown', e => {
     if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(!e.repeat)sound?.resume();
+    if(e.code==='KeyH'&&(drivingNow()||current?.kind==='scooter')){
+      if(!e.repeat)sound?.horn(current);
+      return;
+    }
     if(e.code==='KeyC' && !st.flying && canUseFirstPerson() && !e.repeat){
       st.firstPerson=!st.firstPerson;
       if(st.firstPerson)st.camPitch=0;
@@ -253,6 +262,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   addEventListener('blur', () => { keys.clear(); dragging = false; jumpQueued = false; });
   dom.addEventListener('mousedown', e => {
     if (active && e.button === 0) {
+      sound?.resume();
       dragging = true; travel = 0;
       if(current?.kind==='padel')current.press('Mouse0');
     }
@@ -323,14 +333,18 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), move = new THREE.Vector3();
   function update(dt) {
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
+    integrate(dt);
+    sound?.update(dt,st.flying?eye:pos,st,current,scooterMotion,keys);
+  }
+  function integrate(dt){
     const riding=st.activity==='scooter';
     // Keep collision steps shorter than the player radius at boost speed.
     if((riding||drivingNow()) && dt>.021){
       const n=Math.ceil(dt/.02);
-      for(let i=0;i<n;i++)update(dt/n);
+      for(let i=0;i<n;i++)integrate(dt/n);
       return;
     }
-    if(buildings.parkingArms)for(const lift of buildings.parkingArms)lift(dt,pos,st,current);
+    if(buildings.parkingArms)for(const lift of buildings.parkingArms)lift(dt,pos,st,current,sound);
     if(looseBall?.update(dt)){
       looseBall.stop();
       looseBall=null;
@@ -424,11 +438,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       else {pos.x=x0;pos.z=z0}
     }
     if (jumpQueued && st.ground) {
+      sound?.step(pos,st.sprint,0,0,.8);
+      sound?.hit('actions','cloth',.14,1.3);
       st.vy = 5.85; st.ground = false;
     }
     jumpQueued = false;
     // Integrate a ballistic arc. Resolve descending landings on seats before lateral contacts.
-    const prevY = pos.y;
+    const prevY = pos.y,wasGrounded=st.ground;
     const gravity=looseBall?.airborne?looseBall.gravity:16;
     pos.y += (st.vy - gravity * dt / 2) * dt;
     st.vy -= gravity * dt;
@@ -444,16 +460,32 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     const followSteps = st.ground && prevY > ground && Math.abs(prevY-heightAt(x0,z0,prevY)) < .008
       && prevY - ground <= (Math.hypot(pos.x-x0,pos.z-z0) > .37 ? .43 : .22);
     st.ground = pos.y <= ground || followSteps;
+    const landing=!wasGrounded&&st.ground&&st.vy< -1.3;
+    if(landing&&!riding){
+      sound?.step(pos,false,0,0,1.15+Math.min(.65,-st.vy*.09));
+      sound?.hit('actions','bump',Math.min(.37,-st.vy*.046));
+    }
     if (st.ground) {pos.y = ground; st.vy = 0;}
     collide();
     if(edge && !inside(edge,pos.x,pos.z)) {pos.x=x0;pos.z=z0;st.atEdge=true}
     const moved = Math.hypot(pos.x - x0, pos.z - z0);
-    st.phase = (st.phase + moved / (st.sprint ? 3.58 : 1.86)) % 1;
+    const phase=st.phase;
+    st.phase = (phase + moved / (st.sprint ? 3.58 : 1.86)) % 1;
+    if(!riding&&wasGrounded&&st.ground&&Math.floor(phase*2)!==Math.floor(st.phase*2))
+      sound?.step(pos,st.sprint,st.phase<.5?1:-1,pos.y-prevY);
     rig.position.copy(pos);
     rig.rotation.y = st.yaw;
     if(riding){
       if(moved>.001)blockedExit=false;
-      if(st.ground)rideSpeed=crossBump(rideSpeed,x0,z0,yaw0,pos.x,pos.z,st.yaw,.456,0,-.12);
+      if(st.ground){
+        const before=rideSpeed;
+        rideSpeed=crossBump(rideSpeed,x0,z0,yaw0,pos.x,pos.z,st.yaw,.456,0,-.12);
+        if(before>rideSpeed)sound?.bump(before);
+        if(dt>0){
+          if(moved<dt*rideSpeed*.1&&scooterMotion>2)sound?.impact(scooterMotion);
+          scooterMotion=Math.min(rideSpeed,moved/dt);
+        }
+      }
       const pitch=current.ride(pos,st.yaw,st.ground);
       // Match the deck at the rider's feet, slightly behind its midpoint.
       rig.rotation.set(pitch,st.yaw,0,'YXZ');
@@ -531,10 +563,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},
     setActive(value) {
+      sound?.sync(value);
       active=value; keys.clear(); jumpQueued=false; dragging=false;
       if(!active&&current?.kind==='padel')current.cancel();
     },
-    go(x, z) { leave(true); parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
+    go(x, z) { leave(true); sound?.reset(); parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },
   };
 }

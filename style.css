@@ -366,8 +366,9 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
 }
 #pause:has(#pause-back:not([hidden])) .pause-panel{width:clamp(372px,31vw,515px);font-size:clamp(16px,1.21vw,20px)}
 #pause:has(#pause-back:not([hidden])) #pause-title{font-size:clamp(56px,min(6.5vw,11vh),106px)}
-#preferences,#bindings{margin-top:3.4vh}
-#preferences label{cursor:pointer}
+#preferences,#bindings,#audio-options{margin-top:3.4vh}
+#preferences label,#audio-options label{cursor:pointer}
+#audio-options .tuning:first-child{color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:1.8vh}
 #pause .tuning{display:block;margin-bottom:2vh}
 .tuning output{float:right;color:var(--accent);font-variant-numeric:tabular-nums}
 .tuning input{
@@ -393,8 +394,8 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
 #session-only{display:block;font-size:.85em;color:var(--accent)}
 #pause-back{display:flex;gap:1em;justify-content:space-between;border-top:1px solid var(--line);margin-top:1.4vh;padding-top:1.4vh}
 #pause-back button{min-height:38px;gap:.55em}
-#pause-back #defaults{font-size:.9em;color:#c9d8e8}
-#pause-back #defaults:hover{color:var(--accent)}
+#pause-back :is(#defaults,#audio-defaults){font-size:.9em;color:#c9d8e8}
+#pause-back :is(#defaults,#audio-defaults):hover{color:var(--accent)}
 #shortcuts{display:grid;grid-template-columns:1fr auto;align-items:center;margin:0}
 #shortcuts dd,#shortcuts dt{display:flex;align-items:center;margin:0;min-height:clamp(30px,4.6vh,52px);border-top:1px solid #ffffff1c}
 #shortcuts dd{justify-content:end}
@@ -416,7 +417,7 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
 @media(max-height:620px){
   #pause[open]{padding-block:4vh;--item:40px;--gap:5px;font-size:16px}
   #pause-title,#pause:has(#pause-back:not([hidden])) #pause-title{font-size:52px;margin-bottom:14px}
-  #preferences,#bindings{margin-top:1vh}
+  #preferences,#bindings,#audio-options{margin-top:1vh}
   #pause .tuning,.resolution,.control-modes{margin-bottom:9px}
   .switch{height:36px}
   #shortcuts dd,#shortcuts dt{min-height:27px}

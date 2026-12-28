@@ -45,7 +45,7 @@ export function chaseDistance(ride){
 }
 const chasePitch=ride=>ride.height>1.85?-.3:-.24;
 
-export function driving(buildings,edge,heightAt,pos,st){
+export function driving(buildings,edge,heightAt,pos,st,sound){
   const grid=buildings.grid,near=new Set();
   let vehicle=null,orbit=0,axle=0,track=0;
   function clear(target,x,y,z,yaw){
@@ -240,12 +240,15 @@ export function driving(buildings,edge,heightAt,pos,st){
     const y=heightAt(x,z,pos.y);
     st.atEdge=false;
     if(Math.abs(y-pos.y)<.31&&clear(vehicle,x,y,z,yaw)){
+      const before=st.speed;
       st.speed=crossBump(st.speed,pos.x,pos.z,st.yaw,x,z,yaw,axle,track);
+      if(before!==st.speed)sound?.bump(Math.abs(before));
       st.yaw=yaw;
       pos.set(x,y,z);
       st.roll=(st.roll+distance/(vehicle.radius??(car?.334:.343)))%(2*Math.PI);
       if(!car&&demand>0)st.phase=(st.phase+distance/5.6)%1;
     }else{
+      sound?.impact(Math.abs(st.speed));
       st.speed=0;
       st.atEdge=!!edge&&!inside(edge,x-Math.sign(distance)*Math.sin(yaw)*vehicle.length,z-Math.sign(distance)*Math.cos(yaw)*vehicle.length);
     }

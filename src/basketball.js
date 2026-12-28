@@ -32,7 +32,7 @@ function turn(a,b,t){
 }
 
 // Draw without replacement so all eight moves come up before a repeat.
-export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=()=>0){
+export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=()=>0,sound){
   let kit,previous,remaining=[];
   return function shoot(court){
     if(!remaining.length)remaining=shots.slice();
@@ -75,6 +75,7 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
     if(!scored)target.add(new T.Vector3(side*rim.radius*.8,radius,rim.radius*.6));
     const flight=dunk?.135:layup?.68:floater?1.06:1.02+.053*(z-4.4);
     const hit=release+flight;
+    const basket=root.localToWorld(target.clone());
     const pop=hit+(scored?(dunk?.19:.128):.39);
     const end=pop+1.05;
     const bounce=new T.Vector3(side*2.85,1.66,2.7);
@@ -178,6 +179,16 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
 
     function update(dt){
       const next=time+dt;
+      // A dribble touches the floor at the midpoint of the arm cycle.
+      // Crossing times keeps each contact audible once even on slow frames.
+      if(time<run&&Math.floor(time*1.95+.5)<Math.floor(Math.min(next,run)*1.95+.5))
+        sound?.hit('sports','dribble',.46,1+.05*Math.sin(next*7),.13);
+      if(time<set&&next>=set&&!free)sound?.hit('sports','squeak',.13,drive?1:1.14);
+      if(time<release&&next>=release)sound?.hit('sports','throw',.23,dunk?.84:1);
+      if(time<hit&&next>=hit){
+        if(!scored||dunk)sound?.at('sports','rim',basket,dunk?.48:.37,dunk?.86:1);
+        if(scored)sound?.at('sports','swish',basket,.49,dunk?1.1:1);
+      }
       // Stop driving the avatar at the exact release, including on slow frames.
       // The player integrates the rest of this frame and the landing.
       if(time<release){

@@ -178,5 +178,5 @@ export function quadLawn(group,rings,cx,cz,stone,turf,gravel,setts){
   geo.computeVertexNormals();
   const material=stone.clone();material.vertexColors=true;
   const mesh=new T.Mesh(geo,material);mesh.name='Quadrangle · curved stone inlays';group.add(mesh);
-  return (x,z,grassOnly)=>heightAt(x,z,grassOnly?grassBatch:null);
+  return (x,z,finish)=>heightAt(x,z,finish==='gravel'?treeWalk:finish?grassBatch:null);
 }

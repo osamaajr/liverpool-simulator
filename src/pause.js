@@ -1,16 +1,22 @@
 import {icon} from './studio-icons.js';
+import {volumes} from './audio-mixer.js';
 
 const $=id=>document.getElementById(id);
 const key='liverpool-simulator.settings.v1';
 const defaults={sensitivity:100,fov:62,quality:'auto',invert:false,minimap:true,hints:true};
+const audioDefaults={...volumes,muted:false};
 
 export function loadSettings(){
-  const result={...defaults};
+  const result={...defaults,...audioDefaults};
   try{
     const saved=JSON.parse(localStorage.getItem(key));
     if(saved&&typeof saved==='object'){
-      for(const name of ['invert','minimap','hints']){
+      for(const name of ['invert','minimap','hints','muted']){
         if(typeof saved[name]==='boolean')result[name]=saved[name];
+      }
+      for(const name of Object.keys(volumes)){
+        const level=saved[name];
+        if(Number.isInteger(level)&&level>=0&&level<=100)result[name]=level;
       }
       if(['auto','fast','high'].includes(saved.quality))result.quality=saved.quality;
       if(Number.isInteger(saved.sensitivity)&&saved.sensitivity%5===0&&saved.sensitivity>=25&&saved.sensitivity<=200)
@@ -31,7 +37,7 @@ const bindings={
     ['Get in or out','E'],['Accelerate or pedal','W'],['Steer','A / D'],
     ['Brake','Space'],['Reverse car / push bike back','S'],['Sprint on a bike','Shift'],
     ['Ride a scooter','W A S D'],['Boost on a scooter','Shift'],['Look around','Mouse / drag'],
-    ['Find a car or bike','M']
+    ['Horn or bell','H'],['Find a car or bike','M']
   ],
   padel:[
     ['Join or leave','E'],['How to play','H'],['Move','W A S D'],['Sprint','Shift'],['Aim','Mouse / arrows'],
@@ -47,13 +53,14 @@ const bindings={
 
 export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}){
   const dialog=$('pause'),actions=$('pause-actions'),options=$('preferences'),controls=$('bindings');
+  const audio=$('audio-options');
   const modes=controls.querySelectorAll('[data-mode]');
   let mode;
   for(const b of dialog.querySelectorAll('[data-symbol]'))b.prepend(icon(b.dataset.symbol));
-  for(const id of ['pause-controls','pause-settings'])$(id).append(icon('next'));
+  for(const id of ['pause-controls','pause-settings','pause-audio'])$(id).append(icon('next'));
 
   function refresh(){
-    for(const el of options.querySelectorAll('input')){
+    for(const el of dialog.querySelectorAll('input')){
       if(el.type==='radio')el.checked=settings.quality===el.value;
       else if(el.type==='checkbox')el.checked=settings[el.id];
       else{
@@ -76,12 +83,13 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
     }catch{$('session-only').hidden=false}
   }
   refresh();
-  options.oninput=({target:el})=>{
+  options.oninput=audio.oninput=({target:el})=>{
     if(el.type==='radio')settings.quality=el.value;
     else settings[el.id]=el.type==='checkbox'?el.checked:el.valueAsNumber;
     save();
   };
   $('defaults').onclick=()=>{Object.assign(settings,defaults);save()};
+  $('audio-defaults').onclick=()=>{Object.assign(settings,audioDefaults);save()};
 
   function showKeys(which){
     for(const button of modes)button.setAttribute('aria-pressed',button.dataset.mode===which);
@@ -100,23 +108,26 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
   function panel(name,focus){
     $('pause-title').textContent=name;
     options.hidden=name!=='Settings';
+    audio.hidden=name!=='Audio';
     controls.hidden=name!=='Controls';
     actions.hidden=name!=='Paused';
     $('pause-back').hidden=!actions.hidden;
     $('defaults').hidden=options.hidden;
+    $('audio-defaults').hidden=audio.hidden;
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;
     $(focus).focus({preventScroll:true});
   }
   function back(){
     if(!actions.hidden)play();
-    else panel('Paused',options.hidden?'pause-controls':'pause-settings');
+    else panel('Paused',!audio.hidden?'pause-audio':options.hidden?'pause-controls':'pause-settings');
   }
   $('resume').onclick=play;
   $('pause-map').onclick=openMap;
   $('pause-studio').onclick=customize;
   $('pause-main').onclick=title;
   $('pause-settings').onclick=()=>panel('Settings','pause-title');
+  $('pause-audio').onclick=()=>panel('Audio','pause-title');
   $('pause-controls').onclick=()=>{showKeys(mode);panel('Controls','pause-title')};
   $('pause-return').onclick=back;
   dialog.oncancel=e=>{e.preventDefault();back()};

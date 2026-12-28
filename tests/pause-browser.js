@@ -37,6 +37,11 @@ export async function checkPause(page){
   await page.click('#bindings [data-mode=ride]');
   assert.match(await page.textContent('#shortcuts'),/Steer/);
   await key('Escape');
+  await click('pause-audio');
+  await page.locator('#ambience').press('Home');
+  await click('muted');
+  assert.equal(await page.textContent('output[for="ambience"]'),'0%');
+  await key('Escape');
   await click('pause-settings');
   await page.locator('#sensitivity').press('End');
   await page.locator('#fov').press('Home');
@@ -59,6 +64,13 @@ export async function checkPause(page){
   assert.equal(flight.at(-1),true);
   await page.evaluate(()=>dispatchEvent(new Event('blur')));
   await paused();
+  await click('pause-audio');
+  assert.equal(await page.inputValue('#ambience'),'0');
+  assert.ok(await page.isChecked('#muted'));
+  await click('audio-defaults');
+  assert.equal(await page.inputValue('#ambience'),'55');
+  assert.ok(!await page.isChecked('#muted'));
+  await key('Escape');
   await click('pause-settings');
   assert.equal(await page.inputValue('#fov'),'50');
   await click('defaults');

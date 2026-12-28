@@ -45,8 +45,11 @@ test('each shot clears the rim or bounces out independently of the player after 
         gesture(parts);
       });
     }
-    const shoot=basketball({...student,rig,pose},pos,state,ground,()=>rolls.shift(),shift);
+    const sounds=[];
+    const record=(bus,name)=>{assert.equal(bus,'sports');sounds.push(name)};
+    const shoot=basketball({...student,rig,pose},pos,state,ground,()=>rolls.shift(),shift,{hit:record,at:record});
     for(const score of [true,false])for(const name of names){
+      sounds.length=0;
       // Always draw the first remaining shot to exercise the full rotation twice.
       rolls.push(0,score?.01:.99,i?.05:.95);
       pos.copy(point(b,-1.3,8.2));
@@ -107,6 +110,8 @@ test('each shot clears the rim or bounces out independently of the player after 
       }
       assert.ok(done&&above&&departed);
       assert.equal(through,score);
+      assert.deepEqual(sounds.filter(s=>s==='throw'||s==='swish'||s==='rim'),
+        ['throw',...(!score||/dunk/i.test(name)?['rim']:[]),...(score?['swish']:[])]);
       assert.equal(ball.visible,false);
       assert.ok(burst.visible);
       assert.deepEqual(burst.children.map(m=>m.visible),[score,!score]);

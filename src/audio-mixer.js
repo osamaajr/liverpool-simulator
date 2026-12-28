@@ -1,0 +1,116 @@
+import {rate,renderCue} from './sound-bank.js';
+
+export const volumes={master:75,actions:80,vehicles:70,sports:85,ambience:55};
+const buses=['actions','vehicles','sports','ambience'];
+
+// One device for the lifetime of the page. Menus and full mute silence
+// everything, including sounds which were already playing before the pause.
+export function audioMixer(settings,create=()=>new AudioContext()){
+  let ctx,output,active=false,running=false,sleep,unavailable=false;
+  const channels={},samples=new Map(),voices=new Set(),loops=new Map();
+  function open(){
+    ctx=create();
+    output=ctx.createGain();
+    output.gain.value=0;
+    const limiter=ctx.createDynamicsCompressor();
+    limiter.threshold.value=-8;limiter.knee.value=6;limiter.ratio.value=10;
+    limiter.attack.value=.003;limiter.release.value=.14;
+    output.connect(limiter);limiter.connect(ctx.destination);
+    for(const bus of buses){
+      channels[bus]=ctx.createGain();
+      channels[bus].connect(output);
+    }
+  }
+  function glide(param,value,time=.025){
+    param.setTargetAtTime(value,ctx.currentTime,time);
+  }
+  function resume(){
+    if(running&&ctx.state!=='running')ctx.resume().catch(()=>{});
+  }
+  function sync(playing=active){
+    active=playing;
+    const enable=active&&!settings.muted&&settings.master>0&&buses.some(k=>settings[k]>0);
+    if(!enable){
+      if(!running)return;
+      running=false;
+      glide(output.gain,0,.006);
+      for(const v of voices)v.source.stop(ctx.currentTime+.038);
+      voices.clear();
+      loops.clear();
+      sleep=setTimeout(()=>ctx.suspend().catch(()=>{}),65);
+      return;
+    }
+    if(unavailable)return;
+    if(!ctx){
+      try{open()}catch{
+        unavailable=true;
+        ctx?.close().catch(()=>{});
+        return;
+      }
+    }
+    clearTimeout(sleep);
+    running=true;
+    resume();
+    glide(output.gain,settings.master/100);
+    for(const bus of buses)glide(channels[bus].gain,settings[bus]/100);
+  }
+
+  function start(bus,name,gain,pitch,pan,loop,variant){
+    const key=name+variant;
+    if(!samples.has(key)){
+      const pcm=renderCue(name,variant);
+      const buffer=ctx.createBuffer(1,pcm.length,rate);
+      buffer.getChannelData(0).set(pcm);
+      samples.set(key,buffer);
+    }
+    const source=ctx.createBufferSource(),level=ctx.createGain();
+    const stereo=ctx.createStereoPanner?.();
+    source.buffer=samples.get(key);
+    source.loop=loop;
+    source.playbackRate.value=pitch;
+    level.gain.value=loop?0:gain;
+    source.connect(level);
+    if(stereo){
+      stereo.pan.value=pan;
+      level.connect(stereo);
+      stereo.connect(channels[bus]);
+    }else level.connect(channels[bus]);
+    const voice={source,level,stereo,bus,name};
+    voices.add(voice);
+    source.onended=()=>{
+      voices.delete(voice);
+      source.disconnect();level.disconnect();stereo?.disconnect();
+    };
+    source.start();
+    return voice;
+  }
+  function enabled(bus){return running&&settings[bus]>0}
+  function hit(bus,name,gain,pitch=1,pan=0,variant=0){
+    if(!enabled(bus)||voices.size>=26||gain<.002)return;
+    start(bus,name,gain,pitch,pan,false,variant);
+  }
+  function stop(slot){
+    const v=loops.get(slot);
+    if(!v)return;
+    loops.delete(slot);
+    glide(v.level.gain,0,.014);
+    v.source.stop(ctx.currentTime+.09);
+  }
+  // Only smooth changes to the live sources. Do not create new oscillators
+  // or enqueue constant parameter values on each physics substep.
+  function loop(slot,bus,name,gain,pitch=1,pan=0,variant=0){
+    if(!enabled(bus)||gain<.001){stop(slot);return}
+    let v=loops.get(slot);
+    if(v?.name!==name){
+      stop(slot);
+      if(voices.size>=26)return;
+      v=start(bus,name,gain,pitch,pan,true,variant);
+      loops.set(slot,v);
+    }
+    if(v.gain!==gain)glide(v.level.gain,gain,.05);
+    if(v.pitch!==pitch)glide(v.source.playbackRate,pitch,.044);
+    if(v.stereo&&v.pan!==pan)glide(v.stereo.pan,pan,.055);
+    v.gain=gain;v.pitch=pitch;v.pan=pan;
+  }
+  return {sync,resume,enabled,hit,loop,stop,get running(){return running}};
+}

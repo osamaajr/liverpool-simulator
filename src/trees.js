@@ -273,5 +273,5 @@ export function buildTrees(data, heightAt, buildings, ground) {
       mesh.geometry=variants[d<48?0:1];
     }
   };
-  return { group, update, stats: { trees: pts.length, drawCalls: group.children.length, triangles } };
+  return { group, update, positions:pts, stats: { trees: pts.length, drawCalls: group.children.length, triangles } };
 }
