@@ -154,7 +154,9 @@ export function courtGarden(T,m,mat,ground){
       const y=1.477+i*2.794,c=i?0xdbc477:0xb3a58b;
       box(0,y,0,6.09,2.76,2.483,c);
       for(const s of [-1,1]){
-        box(s*2.98,y,0,.13,2.786,2.559,steel);
+        // Frame the painted end with corner posts. A full-width steel
+        // plate here would share the wall's face at x = ±3.045 m.
+        for(const side of [-1,1])box(s*3.01,y,side*1.22,.13,2.53,.119,steel);
         box(0,y+s*1.321,0,6.174,.133,2.546,steel);
         for(let j=-13;j<=13;j++)box(j*.213,y,1.253*s,.039,2.547,.027,0x9d9168);
         box(-1.277,y+.23,1.276*s,1.714,1.229,.079,pale);

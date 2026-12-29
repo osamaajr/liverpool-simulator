@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {inside,toPts} from '../src/geom.js';
+import * as T from 'three';
+import {Grid,inside,toPts} from '../src/geom.js';
+import {exterior} from '../src/landmarks/exterior.js';
+import {courtGarden} from '../src/landmarks/mulberry-garden.js';
 import {openPassages,streetName} from '../src/streets.js';
 import {sportsTrees} from '../src/landmarks/sports-ground.js';
 import {streetPoint} from '../src/landmarks/pleasant-road.js';
@@ -27,6 +30,18 @@ test('The garden, service lane and car parks share unblocked destinations',()=>{
   assert.equal(streetName(x,z),'Mulberry Court');
   for(const id of ['w1509755885','w1509755886']){
     assert.equal(plan.buildings.find(b=>b.id===id).h,hallHeight);
+  }
+});
+test('Both ends of each Mulberry site office have a single exposed wall',()=>{
+  const mat={paint:new T.MeshBasicMaterial(),art:{text:()=>null}};
+  const m=exterior(T,{grid:new Grid(),interactions:[],bikes:[]},mat);
+  courtGarden(T,m,mat,()=>{});
+  // Look back along the lane from inside the site fence, clear of the frame.
+  for(const end of [-1,1])for(const y of [1.5,4.3])for(const u of [-.9,.35,.9]){
+    const [x,z]=aisle.xy(-11.39+u,30.891+4*end);
+    const [cx,cz]=aisle.xy(-11.39+u,30.891);
+    const ray=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(cx-x,0,cz-z).normalize(),0,1.2);
+    assert.equal(ray.intersectObjects(m.root.children,false).length,1,`end ${end}, height ${y}, offset ${u}`);
   }
 });
 test('The west and east rows leave the junction and the zebra clear',()=>{
