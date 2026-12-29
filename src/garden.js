@@ -7,8 +7,8 @@ import {rng,toPts} from './geom.js';
 import {quadLawn} from './quad-lawn.js';
 import {quadCourt} from './landmarks/quad-court.js';
 import {planting} from './planting.js';
-export function surface(grass,kind='york'){
-  if(!grass)return pavingMaterial(kind);
+
+function paintGrass(){
   const rand=rng(1892),c=document.createElement('canvas');c.width=c.height=512;
   const g=c.getContext('2d');
   g.fillStyle='#8ba247';g.fillRect(0,0,512,512);
@@ -28,8 +28,18 @@ export function surface(grass,kind='york'){
   g.putImageData(d,0,0);
   const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;map.repeat.setScalar(.165);
   map.userData.footing='grass';
-  return new T.MeshLambertMaterial({map,side:T.DoubleSide});
+  return map;
 }
+
+// The blades and grain always use the same seed. Share one image but
+// let each garden change its tint, repeat and rotation independently.
+let grassMap;
+export function surface(grass,kind='york'){
+  if(!grass)return pavingMaterial(kind);
+  grassMap??=paintGrass();
+  return new T.MeshLambertMaterial({map:grassMap.clone(),side:T.DoubleSide});
+}
+
 export function garden(plaza,buildings){
   const group=new T.Group(),stone=courtSurface('flags'),turf=surface(true);
   const {cx,cz,paving}=plan;
