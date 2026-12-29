@@ -31,7 +31,7 @@ export class Campus extends DurableObject {
       if (expired(state, this.ctx.getWebSocketAutoResponseTimestamp(socket), now)) {
         this.#leave(socket, 4003, 'Connection timed out');
       } else {
-        peers.push({id:state.id, pose:state.pose});
+        peers.push({id:state.id, pose:state.pose, look:state.look});
       }
     }
     return peers;

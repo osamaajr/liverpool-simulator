@@ -1,8 +1,17 @@
 import * as T from 'three';
 import {createAvatar} from './avatar.js';
+import {appearance} from './appearance.js';
 import {walkStride,runStride} from './gait.js';
 
 const labelHeight=24;
+
+// appearance() normalizes colours, drops unknown fields and provides a stable
+// key order even when two clients sent their options in a different order.
+function lookFor(style){
+  const normalized=appearance(style);
+  return {style:normalized,key:JSON.stringify(normalized)};
+}
+const starter=lookFor('male');
 
 function guestLabel(id){
   const canvas=document.createElement('canvas');
@@ -28,13 +37,12 @@ function guestLabel(id){
   const label=new T.Sprite(new T.SpriteMaterial({
     map,sizeAttenuation:false,transparent:true,depthWrite:false,toneMapped:false
   }));
-  label.position.y=2.02;
   label.center.set(.5,0);
   return label;
 }
 
-function overlaps(pos,point){
-  return point&&point.y>pos.y-.15&&point.y<pos.y+1.95&&
+function overlaps(pos,point,height){
+  return point&&point.y>pos.y-.15&&point.y<pos.y+height&&
     (point.x-pos.x)**2+(point.z-pos.z)**2<.55**2;
 }
 
@@ -59,25 +67,61 @@ function advance(peer,dt,blend){
 }
 
 export function guestAvatars(scene,camera,localPosition){
-  const guests=new Map(),labels=[];
+  const guests=new Map(),templates=new Map(),labels=[];
   const view=new T.Frustum(),clip=new T.Matrix4(),bounds=new T.Sphere();
   bounds.radius=1.7;
-  let template;
+
+  function release(peer){
+    if(!peer.avatar)return;
+    peer.root.remove(peer.avatar.rig);
+    peer.avatar=null;
+    const entry=templates.get(peer.look.key);
+    if(--entry.users===0){
+      entry.model.dispose();
+      templates.delete(peer.look.key);
+    }
+  }
+
+  function dress(peer){
+    const {key,style}=peer.look;
+    let entry=templates.get(key);
+    if(!entry){
+      entry={model:createAvatar(key===starter.key?'male':style),users:0};
+      templates.set(key,entry);
+    }
+    entry.users++;
+    peer.avatar=entry.model.instance();
+    peer.label.position.y=entry.model.eyeHeight+.36;
+    peer.root.add(peer.avatar.rig);
+  }
+
+  function setLook(id,style){
+    const peer=guests.get(id);
+    if(!peer)return;
+    const look=lookFor(style);
+    if(peer.look.key===look.key)return;
+    release(peer);
+    peer.look=look;
+    if(peer.root)peer.root.visible=false;
+  }
 
   function update(id,pose,offset=0){
-    if(!guests.has(id))guests.set(id,null);
-    if(!pose)return;
     let peer=guests.get(id);
     if(!peer){
-      template??=createAvatar();
-      const root=new T.Group(),avatar=template.instance(),label=guestLabel(id);
-      root.add(avatar.rig,label);
+      peer={look:starter};
+      guests.set(id,peer);
+    }
+    if(!pose)return;
+    if(!peer.root){
+      const root=new T.Group(),label=guestLabel(id);
+      root.add(label);
       root.position.fromArray(pose,offset);
       root.rotation.y=pose[offset+3];
-      peer={root,avatar,label,target:new T.Vector3(),screen:new T.Vector3(),
-        phase:0,speed:0,running:false,elapsed:0};
+      Object.assign(peer,{root,label,target:new T.Vector3(),screen:new T.Vector3(),
+        phase:0,speed:0,running:false,elapsed:0});
+      if(peer.look.key===starter.key||templates.has(peer.look.key))dress(peer);
+      root.visible=false;
       scene.add(root);
-      guests.set(id,peer);
     }
     peer.target.fromArray(pose,offset);
     peer.yaw=pose[offset+3];
@@ -85,16 +129,13 @@ export function guestAvatars(scene,camera,localPosition){
 
   function remove(id){
     const peer=guests.get(id);
-    if(peer){
+    if(peer?.root){
       scene.remove(peer.root);
+      release(peer);
       peer.label.material.map.dispose();
       peer.label.material.dispose();
     }
     guests.delete(id);
-    if(!guests.size&&template){
-      template.dispose();
-      template=null;
-    }
   }
 
   function showLabel({root,label,screen},height){
@@ -127,26 +168,42 @@ export function guestAvatars(scene,camera,localPosition){
       view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     }
     const blend=1-Math.exp(-14*dt);
+    let built=false;
     for(const peer of guests.values()){
-      if(!peer)continue;
+      if(!peer.root)continue;
       advance(peer,dt,blend);
-      const {avatar,root,label}=peer,pos=root.position;
+      const {root,label}=peer,pos=root.position;
       peer.elapsed=Math.min(.25,peer.elapsed+dt);
       bounds.center.copy(pos);
       bounds.center.y+=1;
       root.visible=!camera||view.intersectsSphere(bounds);
       if(!root.visible)continue;
+      // A full welcome may contain 19 unique outfits. Build at most one
+      // unfamiliar style per frame, skipping guests outside the camera.
+      if(!peer.avatar){
+        if(!templates.has(peer.look.key)){
+          if(built){root.visible=false;continue}
+          built=true;
+        }
+        dress(peer);
+      }
+      const {avatar}=peer;
       label.visible=showLabel(peer,height);
-      avatar.rig.visible=!overlaps(pos,localPosition)&&!overlaps(pos,camera?.position);
+      avatar.rig.visible=!overlaps(pos,localPosition,label.position.y)&&!overlaps(pos,camera?.position,label.position.y);
       if(!avatar.rig.visible)continue;
       avatar.pose(peer.elapsed,peer.phase,peer.speed<.02?0:Math.min(1,peer.speed/3.45),peer.running);
       peer.elapsed=0;
     }
   }
 
+  // The character studio temporarily borrows the campus scene.
+  function hide(){
+    for(const peer of guests.values())if(peer.root)peer.root.visible=false;
+  }
+
   function clear(){
     labels.length=0;
     for(const id of guests.keys())remove(id);
   }
-  return {update,remove,tick,clear,get size(){return guests.size}};
+  return {update,setLook,remove,tick,hide,clear,get size(){return guests.size}};
 }

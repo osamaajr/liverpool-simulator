@@ -13,7 +13,7 @@ export function createOnlineUI({player,menus,join,send,leave}){
     </button>`);
   const online=$('play-online');
   (play.closest('.actions')||online).insertAdjacentHTML('afterend',`
-    <p id="online-note">Everyone online can see your in-game location and read your chat.
+    <p id="online-note">Everyone online can see your character, in-game location and chat.
       <span id="online-status" role="status"></span>
     </p>`);
   const hud=document.createElement('div');
@@ -44,7 +44,7 @@ export function createOnlineUI({player,menus,join,send,leave}){
 
   const panel=$('chat-panel'),input=$('chat-input'),log=$('chat-log'),preview=$('chat-preview');
   const toggle=$('chat-toggle'),mute=$('chat-mute'),status=$('online-status');
-  let joining=false,guest=null,lock=null,expiry;
+  let joining=false,guest=null,lock=null,expiry,pendingNotice;
 
   function clearPreview(){
     clearTimeout(expiry);
@@ -140,6 +140,13 @@ export function createOnlineUI({player,menus,join,send,leave}){
   }
   function sync(){
     const playing=menus.screen==='game';
+    // A dropped connection during pause or tab suspension still needs to
+    // be visible when the player comes back.
+    if(pendingNotice&&!document.hidden&&(playing||menus.screen==='title')){
+      if(playing)showPreview(pendingNotice);
+      else status.textContent=pendingNotice;
+      pendingNotice=null;
+    }
     if(!playing&&panel.open)closeChat(false);
     const hidden=!playing||(!guest&&preview.hidden);
     if(hud.hidden!==hidden)hud.hidden=hidden;
@@ -147,7 +154,7 @@ export function createOnlineUI({player,menus,join,send,leave}){
   function reset(){
     setJoining(false);
     closeChat(false);
-    guest=null;
+    guest=pendingNotice=null;
     toggle.hidden=true;
     setMuted(false);
     clearPreview();
@@ -172,11 +179,8 @@ export function createOnlineUI({player,menus,join,send,leave}){
     notice(text){append(text)},
     disconnected(reason){
       reset();
-      if(menus.screen==='title')status.textContent=reason;
-      else{
-        showPreview(reason);
-        sync();
-      }
+      pendingNotice=reason;
+      sync();
     },
     sync,reset
   };

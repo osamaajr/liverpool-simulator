@@ -1,4 +1,5 @@
 import {samplePose,samePose,validPose} from './online-motion.js';
+import {encodeLook,decodeLook} from './online-look.js';
 
 const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}$/.test(id);
 const full='Campus is full (20 players). Try again shortly.';
@@ -25,8 +26,9 @@ function validRoster({id,peers}){
   return true;
 }
 
-export function campusSession({endpoint,menus,player,peers,ui,connect=url=>new WebSocket(url)}){
+export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url=>new WebSocket(url)}){
   let socket,guest,deadline,heartbeat,previous,lastPong,nextMove;
+  let lastStyle,nextLook;
   const others=new Set();
   const atTitle=()=>menus.screen==='title'&&!menus.guideOpen;
   function disconnect(reason){
@@ -36,7 +38,7 @@ export function campusSession({endpoint,menus,player,peers,ui,connect=url=>new W
       socket.onmessage=socket.onclose=socket.onerror=null;
       socket.close();
     }
-    socket=guest=previous=null;
+    socket=guest=previous=lastStyle=null;
     others.clear();
     peers.clear();
     if(reason)ui.disconnected(reason);
@@ -45,28 +47,45 @@ export function campusSession({endpoint,menus,player,peers,ui,connect=url=>new W
   function leave(){
     disconnect(guest&&menus.screen!=='title'?'Playing offline.':null);
   }
+  function applyLook(id,look){
+    const style=decodeLook(look);
+    if(style)peers.setLook(id,style);
+  }
+  // The picker replaces its style object on save. No serialization is
+  // needed on ordinary movement frames, even for a custom outfit.
+  function sendLook(now){
+    const style=avatar?.style;
+    if(!style||style===lastStyle||now<nextLook)return;
+    socket.send(JSON.stringify({type:'look',look:encodeLook(style)}));
+    lastStyle=style;
+    nextLook=now+4000;
+  }
   function welcome(msg){
     if(!atTitle())return leave();
     if(msg?.type!=='welcome'||!validRoster(msg))return disconnect(unavailable);
     clearTimeout(deadline);
     guest=msg.id;
-    for(const {id,pose} of msg.peers){
+    for(const {id,pose,look} of msg.peers){
       others.add(id);
-      peers.update(id,pose);
+      peers.update(id);
+      if(look)applyLook(id,look);
+      if(pose)peers.update(id,pose);
     }
     lastPong=Date.now();
     heartbeat=setInterval(()=>{
       if(Date.now()-lastPong>100000)return disconnect(lost);
       if(socket.readyState===1)socket.send('ping');
     },25000);
-    nextMove=0;
+    nextMove=nextLook=0;
+    sendLook(performance.now());
     menus.play();
     ui.connected(guest);
     ui.count(others.size+1);
   }
   function receive({data}){
     if(data==='pong'){lastPong=Date.now();return}
-    if(typeof data!=='string'||data.length>4096)return disconnect(guest?lost:unavailable);
+    // Only the initial roster can contain up to 19 poses and outfits.
+    if(typeof data!=='string'||data.length>(guest?1024:12288))return disconnect(guest?lost:unavailable);
     let msg;
     try{msg=JSON.parse(data)}catch{return disconnect(guest?lost:unavailable)}
     if(!guest)return welcome(msg);
@@ -87,6 +106,10 @@ export function campusSession({endpoint,menus,player,peers,ui,connect=url=>new W
         peers.remove(id);
         break;
       case 'retry': previous=null;return;
+      case 'retry-look': lastStyle=null;return;
+      case 'look':
+        if(others.has(id))applyLook(id,msg.look);
+        return;
       case 'notice':
         if(typeof text==='string')ui.notice(text);
         return;
@@ -119,6 +142,7 @@ export function campusSession({endpoint,menus,player,peers,ui,connect=url=>new W
     const now=performance.now();
     if(now<nextMove||socket.readyState!==1||socket.bufferedAmount>=4096)return;
     nextMove=now+100;
+    sendLook(now);
     const pose=samplePose(player);
     if(!validPose(pose)||samePose(pose,previous))return;
     socket.send(JSON.stringify(pose));

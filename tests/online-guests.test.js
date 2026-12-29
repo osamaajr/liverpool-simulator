@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {PerspectiveCamera,Scene,Vector3} from 'three';
 import {guestAvatars} from '../src/guest-avatars.js';
+import {appearance} from '../src/appearance.js';
 
-function setup(t,localPosition){
+function setup(t,localPosition,camera=new PerspectiveCamera(60,1,.1,100)){
   const previous=globalThis.document;
   const names=[];
   globalThis.document={createElement:()=>({getContext:()=>({
     beginPath(){},roundRect(){},fill(){},stroke(){},fillText(text){names.push(text)}
   })})};
-  const scene=new Scene(),camera=new PerspectiveCamera(60,1,.1,100);
+  const scene=new Scene();
   const guests=guestAvatars(scene,camera,localPosition);
   t.after(()=>{
     guests.clear();
@@ -104,4 +105,87 @@ test('the common spawn stays clear and labels separate as guests walk away',t=>{
   local.x=-1;
   guests.tick(.05);
   assert.equal(first.getObjectByName('male').visible,true);
+});
+
+test('matching custom looks share geometry, live edits retain labels and free only unused styles',t=>{
+  const {scene,guests,names}=setup(t);
+  const [a,b,c]=['00000000','00010000','00020000'];
+  const tall=appearance({...appearance('female'),height:110,top:'#aabbcc'});
+  guests.update(a);
+  guests.setLook(a,tall);
+  guests.update(b);
+  guests.setLook(b,{...Object.fromEntries(Object.entries(tall).reverse()),top:'#AABBCC'});
+  assert.equal(scene.children.length,0);
+  guests.update(a,[0,0,-6,0]);
+  guests.update(b,[2,0,-6,0]);
+  guests.update(c,[0,0,-8,0]);
+  guests.tick(.05);
+  const [first,second,third]=scene.children;
+  const mesh=root=>root.getObjectByProperty('isMesh',true);
+  const label=root=>root.getObjectByProperty('isSprite',true);
+  const buffer=mesh(first).geometry;
+  const firstModel=first.getObjectByName('custom');
+  const firstLabel=label(first);
+  assert.equal(firstModel.scale.y,1.1);
+  assert.ok(firstLabel.position.y>label(third).position.y+.14);
+  assert.equal(buffer,mesh(second).geometry);
+  assert.notEqual(buffer,mesh(third).geometry);
+  let disposed=0;
+  buffer.addEventListener('dispose',()=>disposed++);
+  guests.setLook(a,{...tall,unrelated:123});
+  guests.tick(.05);
+  assert.equal(first.getObjectByName('custom'),firstModel);
+  guests.setLook(a,appearance('male'));
+  guests.tick(.05);
+  assert.equal(disposed,0);
+  assert.equal(mesh(first).geometry,mesh(third).geometry);
+  assert.equal(label(first),firstLabel);
+  assert.equal(firstLabel.position.y,label(third).position.y);
+  assert.equal(names.length,3);
+  guests.remove(b);
+  assert.equal(disposed,1);
+  guests.setLook(b,tall);
+  assert.equal(guests.size,2);
+  guests.clear();
+  assert.equal(disposed,1);
+});
+
+test('build one unique visible style per frame, following the latest pose and outfit without a camera',t=>{
+  const {scene,guests}=setup(t,undefined,null);
+  const ids=['baba1234','dada1234','cafe1234'];
+  for(const [i,id] of ids.entries()){
+    guests.update(id);
+    guests.setLook(id,appearance({height:101+i}));
+    guests.update(id,[i,0,0,0]);
+  }
+  assert.equal(scene.children.length,3);
+  const visible=()=>scene.children.filter(root=>root.visible).length;
+  guests.tick(.05);
+  assert.equal(visible(),1);
+  guests.update(ids[1],[30,0,0,0]);
+  guests.setLook(ids[1],appearance({height:108}));
+  guests.tick(.05);
+  assert.equal(visible(),2);
+  assert.equal(scene.children[1].position.x,30);
+  assert.equal(scene.children[1].getObjectByName('custom').scale.y,1.08);
+  guests.remove(ids[2]);
+  guests.tick(.05);
+  assert.equal(scene.children.length,2);
+  assert.equal(visible(),2);
+});
+
+test('studio hides both existing and arriving guests until the next gameplay tick',t=>{
+  const {scene,guests}=setup(t);
+  guests.update('00000000',[0,0,-4,0]);
+  assert.equal(scene.children[0].visible,false);
+  guests.tick(.05);
+  assert.equal(scene.children[0].visible,true);
+  guests.update('00010000');
+  guests.hide();
+  guests.update('00000000',[0,0,-5,0]);
+  guests.update('00010000',[2,0,-6,0]);
+  assert.equal(scene.children.length,2);
+  assert.ok(scene.children.every(root=>!root.visible));
+  guests.tick(.05);
+  assert.ok(scene.children.every(root=>root.visible));
 });

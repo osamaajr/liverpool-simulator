@@ -1,3 +1,4 @@
+import {decodeLook} from '../src/online-look.js';
 import {samePose, validPose} from '../src/online-motion.js';
 
 const loopback = 'http://127.0.0.1:8791';
@@ -23,7 +24,7 @@ export function newGuest(peers, now) {
 }
 
 export function expired(state, lastPing, now) {
-  return now - Math.max(state.joined, state.lastMove, state.lastChat, Number(lastPing)) > staleAfter;
+  return now - Math.max(state.joined, state.lastMove, state.lastChat, state.lastLook ?? 0, Number(lastPing)) > staleAfter;
 }
 
 function notice(text) {
@@ -41,7 +42,19 @@ function chat(state, message, now) {
   return {broadcast:{type:'chat', id:state.id, text}, echo:true};
 }
 
-// The attachment holds only guest metadata and the most recent pose. Never retain chat.
+function changeLook(state, look, now) {
+  if (!decodeLook(look)) return {close:'Invalid look'};
+  if (state.look) {
+    if (state.look.every((n, i) => n === look[i])) return {};
+    // A new outfit can require every peer to build fresh avatar geometry.
+    if (now - state.lastLook < 3 * second) return {reply:{type:'retry-look'}};
+  }
+  state.look = look;
+  state.lastLook = now;
+  return {broadcast:{type:'look', id:state.id, look}};
+}
+
+// The attachment holds guest metadata, pose and encoded outfit. Never retain chat.
 export function receive(state, data, now) {
   if (typeof data !== 'string' || data.length > 512) return {close:'Invalid frame'};
   // A typical moving client sends ten updates per second. Count even ignored frames.
@@ -59,6 +72,7 @@ export function receive(state, data, now) {
   if (message?.type === 'chat' && typeof message.text === 'string') {
     return chat(state, message.text, now);
   }
+  if (message?.type === 'look') return changeLook(state, message.look, now);
   if (!validPose(message)) return {close:'Invalid frame'};
   if (samePose(state.pose, message)) return {};
   // A network burst can include the final stop. Ask for a fresh pose on the next tick.

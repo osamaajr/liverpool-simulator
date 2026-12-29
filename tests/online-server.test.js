@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {canJoin, expired, newGuest, receive} from '../multiplayer/server-protocol.js';
+import {encodeLook} from '../src/online-look.js';
 import {samePose, samplePose, validPose} from '../src/online-motion.js';
 
 const site = 'https://liverpool-simulator.vercel.app';
@@ -96,4 +97,33 @@ test('stale seats expire only when both activity and heartbeat have stopped', ()
   assert.ok(!expired(guest, new Date(now+90000), now+151000));
   receive(guest, '[1,2,3,0]', now+90000);
   assert.ok(!expired(guest, null, now+151000));
+});
+
+test('only validated look data and the server identity reach other guests', () => {
+  const guest = newGuest([], now);
+  const look = encodeLook('female');
+  const message = JSON.stringify({type:'look', look, id:'spoof', text:'private'});
+  assert.deepEqual(receive(guest, message, now), {broadcast:{type:'look', id:guest.id, look}});
+  assert.deepEqual(guest.look, look);
+  assert.ok(!JSON.stringify(guest).includes('private'));
+  for (const bad of [null, {}, [], [1], [...look, 0], look.with(4, 'private')]) {
+    assert.ok(receive(guest, JSON.stringify({type:'look', look:bad}), now+3000).close);
+    assert.deepEqual(guest.look, look);
+  }
+});
+
+test('outfit changes are throttled independently of chat and motion', () => {
+  const guest = newGuest([], now);
+  const initial = encodeLook('male'), update = encodeLook('female');
+  const send = (look, ms) => receive(guest, JSON.stringify({type:'look', look}), now+ms);
+  assert.ok(send(initial, 0).broadcast);
+  assert.deepEqual(send(initial, 500), {});
+  assert.ok(receive(guest, '[1,2,3,0]', now+1500).broadcast);
+  assert.ok(receive(guest, '{"type":"chat","text":"Hi"}', now+1500).broadcast);
+  assert.deepEqual(send(update, 2999), {reply:{type:'retry-look'}});
+  assert.deepEqual(guest.look, initial);
+  assert.ok(send(update, 3000).broadcast);
+  assert.deepEqual(guest.look, update);
+  assert.deepEqual(send(update, 6000), {});
+  assert.ok(send(initial, 6000).broadcast);
 });

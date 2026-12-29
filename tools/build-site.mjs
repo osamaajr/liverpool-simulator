@@ -4,6 +4,7 @@ import {copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wr
 import {basename, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readPack} from './reflection-pack.mjs';
+import {onlineEndpoint} from '../src/online-session.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
@@ -40,6 +41,20 @@ function publishFolder(folder) {
   }
 }
 
+// The public Worker subdomain is optional. Authentication is confined to
+// Wrangler at deploy time. The site and Worker share one allowed origin.
+function onlineMeta(){
+  const subdomain=process.env.CAMPUS_WORKERS_SUBDOMAIN;
+  if(!subdomain)return '';
+  const {name,vars}=JSON.parse(readFileSync(join(root,'wrangler.json'),'utf8'));
+  const origin=vars.GAME_ORIGIN;
+  const endpoint='wss://'+name+'.'+subdomain+'.workers.dev/campus';
+  if(new URL(origin).origin!==origin||!onlineEndpoint(origin,{origin,endpoint})){
+    throw Error('Invalid public campus origin or Workers subdomain');
+  }
+  return '\n<meta id="campus-online" data-origin="'+origin+'" data-endpoint="'+endpoint+'">';
+}
+
 // Keep the source tree addressable for guides and local development. Only
 // the hosted entry point needs to avoid hundreds of module fetches.
 async function publishGame() {
@@ -67,7 +82,7 @@ async function publishGame() {
     console.warn('Rendering reflections at startup. Run npm run bake:reflections to refresh the hosted pack.');
   }
   const html = index.replace(source, 'src="./' + basename(game.path) + '"')
-    .replace('</head>', preload + '\n</head>');
+    .replace('</head>', preload + onlineMeta() + '\n</head>');
   writeFileSync(join(output, 'index.html'), html);
   bytes += game.contents.length + Buffer.byteLength(html);
   const inputs = Object.values(metafile.inputs);

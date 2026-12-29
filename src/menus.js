@@ -130,7 +130,8 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     // Escape can be consumed by the browser. Ignore delayed unlocks from
     // leaving play for a dialog and release late grants to keep menus usable.
     const locked=document.pointerLockElement===canvas;
-    if(screen!=='game'){
+    if(screen!=='game'||$('chat-panel')?.open){
+      lockedDuringPlay=false;
       if(locked)document.exitPointerLock();
       return;
     }

@@ -1062,6 +1062,12 @@ aside:has(#campus-chat:not([hidden])):not(:has(#race-hud:not([hidden]))) #help{m
 aside:is(.playing-table-tennis,.playing-padel,.playing-volleyball,:has(#race-hud:not([hidden]))) #campus-chat{
   left:2vw;top:clamp(148px,24vh,200px)
 }
+@media(max-height:370px){
+  aside.touch:is(.playing-table-tennis,.playing-padel,.playing-volleyball,:has(#race-hud:not([hidden]))) #campus-chat{
+    left:calc(max(18px,env(safe-area-inset-left)) + 128px);
+    top:min(148px,42dvh)
+  }
+}
 aside:has(:is(#tt-guide,#padel-guide,#vb-guide):not([hidden])) #campus-chat{display:none}
 
 #chat-panel{

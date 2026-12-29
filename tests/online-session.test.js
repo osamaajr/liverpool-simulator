@@ -1,0 +1,120 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {campusSession,onlineEndpoint} from '../src/online-session.js';
+import {looks} from '../src/appearance.js';
+import {encodeLook} from '../src/online-look.js';
+
+const id='01234567', peer='ab123456', pose=[1,2,3,0];
+const origin='https://liverpool-simulator.vercel.app';
+const endpoint='wss://liverpool-campus-live.example.workers.dev/campus';
+
+function fixture(t){
+  const calls=[],sockets=[],roster=new Map(),styles=new Map();
+  const menus={screen:'title',play(){this.screen='game'}};
+  const player={pos:{x:1,y:2,z:3},state:{yaw:0}};
+  const avatar={style:looks[0].style};
+  const ui=new Proxy({},{get:(_,name)=>(...args)=>calls.push([name,...args])});
+  const peers={
+    update(key,value,offset=0){roster.set(key,value?.slice(offset))},
+    setLook(key,style){styles.set(key,style)},
+    remove(key){roster.delete(key);styles.delete(key)},
+    clear(){roster.clear();styles.clear()},
+    tick(){}
+  };
+  const session=campusSession({endpoint,menus,player,peers,ui,avatar,connect(url){
+    assert.equal(url,endpoint);
+    const socket={
+      readyState:1,bufferedAmount:0,sent:[],
+      close(){this.readyState=3},
+      send(raw){this.sent.push(JSON.parse(raw))},
+      receive(data){this.onmessage({data:JSON.stringify(data)})}
+    };
+    sockets.push(socket);
+    return socket;
+  }});
+  t.after(session.leave);
+  return {session,menus,roster,styles,calls,sockets};
+}
+
+test('the standalone file and previews never use the production campus',()=>{
+  const config={origin,endpoint};
+  assert.equal(onlineEndpoint(origin,config),endpoint);
+  assert.equal(onlineEndpoint('http://127.0.0.1:8791'),'ws://127.0.0.1:8791/campus');
+  for(const page of ['null','file://','http://localhost','https://preview.vercel.app',origin+'.example']){
+    assert.equal(onlineEndpoint(page,config),undefined);
+  }
+  for(const url of [undefined,endpoint.replace('wss:','ws:'),endpoint+'?test',endpoint+'.example']){
+    assert.equal(onlineEndpoint(origin,{origin,endpoint:url}),undefined);
+  }
+  assert.equal(onlineEndpoint(origin),undefined);
+});
+
+test('duplicate joins, cancellation and opening a guide during handshake do not enter online play',t=>{
+  const {session,menus,sockets}=fixture(t);
+  session.sync();
+  assert.equal(sockets.length,0);
+  session.join();
+  session.join();
+  assert.equal(sockets.length,1);
+  assert.equal(menus.screen,'title');
+  session.leave();
+  assert.equal(sockets[0].readyState,3);
+  assert.equal(sockets[0].onmessage,null);
+  session.join();
+  menus.guideOpen=true;
+  sockets[1].receive({type:'welcome',id,peers:[]});
+  assert.equal(menus.screen,'title');
+  assert.equal(sockets[1].readyState,3);
+  menus.guideOpen=false;
+  session.join();
+  menus.play();
+  session.sync();
+  assert.equal(sockets[2].readyState,3);
+});
+
+test('invalid and full rosters leave the title usable for retry or offline play',t=>{
+  const {session,sockets,menus,calls}=fixture(t);
+  for(const peers of [[{id}], [{id:peer,pose:[1,2,3]}], [{id:peer},{id:peer}], Array(20).fill({id:peer})]){
+    session.join();
+    sockets.at(-1).receive({type:'welcome',id,peers});
+    assert.equal(sockets.at(-1).readyState,3);
+    assert.equal(menus.screen,'title');
+  }
+  session.join();
+  sockets.at(-1).onclose({code:4001});
+  assert.match(calls.at(-1)[1],/full/);
+  assert.equal(menus.screen,'title');
+});
+
+test('apply roster, changes and chat only to known guests and keep playing on a lost socket',t=>{
+  const {session,sockets,calls,roster,styles,menus}=fixture(t);
+  session.join();
+  const ws=sockets[0];
+  ws.receive({type:'welcome',id,peers:[{id:peer,look:encodeLook(looks[1].style),pose}]});
+  assert.equal(menus.screen,'game');
+  assert.deepEqual(roster.get(peer),pose);
+  assert.deepEqual(styles.get(peer),looks[1].style);
+  assert.deepEqual(calls.at(-1),['count',2]);
+  session.update(.016);
+  session.update(.016);
+  assert.deepEqual(ws.sent,[{type:'look',look:encodeLook(looks[0].style)},pose]);
+  ws.receive({type:'look',id:peer,look:encodeLook(looks[2].style)});
+  assert.deepEqual(styles.get(peer),looks[2].style);
+  ws.receive([peer,2,2,2,1]);
+  assert.deepEqual(roster.get(peer),[2,2,2,1]);
+  ws.receive({type:'chat',id:peer,text:'hi'});
+  assert.deepEqual(calls.at(-1),['message',peer,'hi']);
+  ws.receive({type:'leave',id:peer});
+  ws.receive([peer,...pose]);
+  ws.receive({type:'chat',id:peer,text:'late'});
+  assert.equal(roster.size,0);
+  assert.deepEqual(calls.at(-1),['count',1]);
+  ws.receive({type:'join',id:peer});
+  assert.equal(roster.size,1);
+  ws.onerror();
+  assert.equal(menus.screen,'game');
+  assert.equal(roster.size,0);
+  assert.match(calls.at(-1)[1],/offline/);
+  session.send('disconnected');
+  assert.equal(ws.sent.length,2);
+});

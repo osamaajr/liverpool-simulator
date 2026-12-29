@@ -503,6 +503,7 @@ async function start(){
         lens=portraitLens(renderer);
         visible=player.rig.visible;
         player.rig.visible=false;
+        online?.hideGuests();
         host.append(canvas);
         scene.add(anchor);
       },
@@ -568,7 +569,7 @@ async function start(){
   frame(0);
   boot.finish();
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
-  online=campusOnline(scene,camera,player,menus);
+  online=campusOnline(scene,camera,player,menus,avatar);
   renderer.setAnimationLoop(t=>{
     online?.sync();
     const screen=menus.screen;

@@ -53,6 +53,7 @@ export function createCharacterPicker(renderer,quadrangleView){
   },quadrangleView);
   return {
     rig,
+    get style(){return styles[selected]},
     get editing(){return studio.open},
     edit(done){studio.show(styles[selected],done)},
     get eyeHeight(){return avatars[selected].eyeHeight},
