@@ -20,14 +20,29 @@ export function rng(seed) {
 export function inside(rings, x, z) {
   let c = false;
   for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const [xi, zi] = r[i], [xj, zj] = r[j];
-    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
+    const a = r[i], b = r[j], zi = a[1], zj = b[1];
+    if ((zi > z) !== (zj > z) && x < (b[0] - a[0]) * (z - zi) / (zj - zi) + a[0]) c = !c;
   }
   return c;
 }
 
 export const centroid = r => { let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]; } return [x / r.length, z / r.length]; };
 export const area = r => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+
+// Conservative broad phase. Recompute from the live outline so lifting
+// barriers and vehicles can change shape without invalidating a second grid.
+export function overlapsBox(rings, x0, z0, x1, z1) {
+  let left = true, right = true, above = true, below = true;
+  for (const ring of rings) for (const point of ring) {
+    const x = point[0], z = point[1];
+    if (x >= x0) left = false;
+    if (x <= x1) right = false;
+    if (z >= z0) above = false;
+    if (z <= z1) below = false;
+    if (!(left || right || above || below)) return true;
+  }
+  return false;
+}
 
 // Uniform grid over bounding boxes: "which footprints are near (x, z)" without scanning them all. No allocation
 // per query, so it is safe to call many times a frame (collision, camera, tree scatter).

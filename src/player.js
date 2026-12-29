@@ -11,7 +11,7 @@ import {padel} from './padel.js';
 import {tableTennis} from './table-tennis.js';
 import {tableTennisAt} from './table-tennis-plan.js';
 import {exerciseNames,workout} from './workout.js';
-import { inside, closest } from './geom.js';
+import { inside, closest, overlapsBox } from './geom.js';
 import {raceMatch} from './race-match.js';
 import {sprintAt,sprintMatch} from './sprint-match.js';
 
@@ -401,6 +401,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   }
   function collide() {
     for (const b of near(pos.x, pos.z)) {
+      const radius=R+inset(b,pos.x,pos.z);
+      if(!overlapsBox(b.rings,pos.x-radius,pos.z-radius,pos.x+radius,pos.z+radius))continue;
       const localY=pos.y-bodyLift(buildings,b,pos.x,pos.z);
       if (pos.y >= bodyTop(buildings,b,pos.x,pos.z) || localY + 1.8 < b.base) continue;
       let best = null;
@@ -410,14 +412,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       }
       if (!best) continue;
       const d = Math.sqrt(best[2]), into = inside(b.rings, pos.x, pos.z);
-      const radius=R+inset(b,pos.x,pos.z);
       if (!into && d >= radius) continue;
       const nx = (pos.x - best[0]) / (d || 1), nz = (pos.z - best[1]) / (d || 1), s = into ? -1 : 1; // inside: out past the nearest edge
       pos.x = best[0] + nx * s * radius; pos.z = best[1] + nz * s * radius;
     }
   }
+  const cameraBodies=[];
   function solid(x,y,z) {
-    for (const b of buildings.grid.at(x,z)) {
+    for (const b of cameraBodies) {
       const localY=y-bodyLift(buildings,b,x,z);
       if(y >= bodyTop(buildings,b,x,z)+.12 || localY <= b.base-.15)continue;
       if(inside(b.rings,x,z))return true;
@@ -426,6 +428,31 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
         inside(b.rings,x,z-pad)||inside(b.rings,x,z+pad)))return true;
     }
     return false;
+  }
+
+  // The chase camera takes many samples within each 16 m cell. Reject
+  // outlines outside the entire segment once per cell, then retain the
+  // original probe spacing, cell membership and first wall hit.
+  function clearance(pivot,dir,want,floor){
+    const endX=pivot.x+want*dir.x,endZ=pivot.z+want*dir.z;
+    const x0=Math.min(pivot.x,endX),x1=Math.max(pivot.x,endX);
+    const z0=Math.min(pivot.z,endZ),z1=Math.max(pivot.z,endZ);
+    let previous;
+    for(let t=.3;t<=want;t+=.25){
+      const x=pivot.x+t*dir.x,z=pivot.z+t*dir.z;
+      const cell=buildings.grid.at(x,z);
+      if(cell!==previous){
+        previous=cell;
+        cameraBodies.length=0;
+        for(const b of cell){
+          // The projecting sill applies only east of its threshold.
+          const pad=inset(b,x1,z1);
+          if(overlapsBox(b.rings,x0-pad,z0-pad,x1+pad,z1+pad))cameraBodies.push(b);
+        }
+      }
+      if(solid(x,Math.max(pivot.y+t*dir.y,floor),z))return Math.max(.3,t-.3);
+    }
+    return want;
   }
 
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), move = new THREE.Vector3();
@@ -645,8 +672,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     const pivot = training?current.focus:new THREE.Vector3(pos.x, pivotY + EYE, pos.z);
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
     const want = training?2.64:drivingNow()?chaseDistance(current)+.048*Math.abs(st.speed):DIST * (st.sprint ? 1.12 : 1);
-    let free = want;
-    for (let t = 0.3; t <= want; t += 0.25) { if (solid(pivot.x+t*dir.x, Math.max(pivot.y+t*dir.y,Math.min(datum,pos.y)+.48), pivot.z+t*dir.z)) { free = Math.max(0.3, t - 0.3); break; } }
+    const free=clearance(pivot,dir,want,Math.min(datum,pos.y)+.48);
     // Raise the chase view if backing towards a wall or a parked car.
     if(tall&&free<current.length+1.8)dir.y=Math.max(dir.y,(current.height*.32+.45)/free+.26);
     else if(drivingNow()&&free<3.4)dir.y=Math.max(dir.y,(2.8-free)*.68+.38);
