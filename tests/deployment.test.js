@@ -28,7 +28,9 @@ test('the site preserves image URLs and publishes only reflections matching this
   writeFileSync(join(root,'src/main.js'),"import './part.js';");
   writeFileSync(join(root,'src/part.js'),"window.loaded = true;");
   const out=path=>join(root,'dist',path);
-  const build=()=>execFileSync(process.execPath,['tools/build-site.mjs'],{cwd:root});
+  const build=(subdomain='')=>execFileSync(process.execPath,['tools/build-site.mjs'],{
+    cwd:root,env:{...process.env,CAMPUS_WORKERS_SUBDOMAIN:subdomain},stdio:'pipe'
+  });
   build();
   const game=()=>readFileSync(out('index.html'),'utf8').match(/src="\.\/(campus-[\w-]+\.js)"/)[1];
   const first=game();
@@ -43,12 +45,21 @@ test('the site preserves image URLs and publishes only reflections matching this
   }
   const html=()=>readFileSync(out('index.html'),'utf8');
   assert.doesNotMatch(html(),/campus-reflections/);
+  assert.doesNotMatch(html(),/campus-online/);
+  writeFileSync(join(root,'wrangler.json'),JSON.stringify({
+    name:'test-campus',vars:{GAME_ORIGIN:'https://campus.example'}
+  }));
+  build('school');
+  assert.ok(html().includes('data-origin="https://campus.example" data-endpoint="wss://test-campus.school.workers.dev/campus"'));
+  assert.ok(!existsSync(out('wrangler.json')));
+  assert.throws(()=>build('example.test'),/Invalid public campus/);
   const {sceneKey,packPath}=await import(pathToFileURL(join(root,'tools/reflection-pack.mjs')));
   const payload=gzipSync(Buffer.alloc(reflectionBytes));
   const digest=createHash('sha256').update(payload).digest();
   const packName='reflections-'+digest.toString('hex').slice(0,16)+'.bin';
   writeFileSync(packPath,Buffer.concat([sceneKey(),payload]));
   build();
+  assert.doesNotMatch(html(),/campus-online/);
   assert.ok(html().includes(packName));
   assert.ok(html().includes('sha256-'+digest.toString('base64')));
   assert.deepEqual(readFileSync(out(packName)),payload);

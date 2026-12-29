@@ -4,7 +4,6 @@ import {copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wr
 import {basename, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readPack} from './reflection-pack.mjs';
-import {onlineEndpoint} from '../src/online-session.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
@@ -49,7 +48,8 @@ function onlineMeta(){
   const {name,vars}=JSON.parse(readFileSync(join(root,'wrangler.json'),'utf8'));
   const origin=vars.GAME_ORIGIN;
   const endpoint='wss://'+name+'.'+subdomain+'.workers.dev/campus';
-  if(new URL(origin).origin!==origin||!onlineEndpoint(origin,{origin,endpoint})){
+  const hostPart=/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+  if(!hostPart.test(name)||!hostPart.test(subdomain)||!origin.startsWith('https://')||new URL(origin).origin!==origin){
     throw Error('Invalid public campus origin or Workers subdomain');
   }
   return '\n<meta id="campus-online" data-origin="'+origin+'" data-endpoint="'+endpoint+'">';
