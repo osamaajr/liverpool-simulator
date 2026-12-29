@@ -1,7 +1,7 @@
 export const paces=[
-  {name:'Easy',speed:13.8,grip:.74},
-  {name:'Sport',speed:17.3,grip:.89},
-  {name:'Pro',speed:21,grip:1}
+  {name:'Easy',speed:16.4,grip:.86,acceleration:7.4},
+  {name:'Sport',speed:19.5,grip:.97,acceleration:7.8},
+  {name:'Pro',speed:21.75,grip:1.06,acceleration:8.2}
 ];
 export const gateRadius=5.6;
 export function clock(seconds){
@@ -30,7 +30,7 @@ function crossing(gate,from,to){
   return Math.abs(x*c-z*s)<=gateRadius?t:null;
 }
 
-export function raceMatch(track,pace=paces[1],clear=()=>true){
+export function raceMatch(track,pace=paces[1],clear=()=>true,onCheckpoint){
   const cpu={distance:0,speed:0,braking:false,finish:null,pose:track.pose(0,1.38)};
   const race={track,pace,cpu,time:-3,passed:0,distance:0,offCourse:false,wrongWay:false,
     result:null,advance,reset,first:true};
@@ -63,7 +63,7 @@ export function raceMatch(track,pace=paces[1],clear=()=>true){
     // Its clock runs independently, even if the player stops or recovers.
     const target=Math.min(pace.speed,track.speeds[Math.floor(cpu.distance)]*pace.grip);
     const before=cpu.speed;
-    cpu.speed+=Math.max(-11*dt,Math.min(7.25*dt,target-before));
+    cpu.speed+=Math.max(-11*dt,Math.min(pace.acceleration*dt,target-before));
     cpu.braking=cpu.speed<before;
     const travel=(cpu.speed+before)*.5*dt;
     if(cpu.distance+travel>=length){
@@ -101,13 +101,18 @@ export function raceMatch(track,pace=paces[1],clear=()=>true){
     drive(dt);
     rival(dt,pos);
     const t=crossing(gates[race.passed],from,pos);
-    if(t!==null&&++race.passed===gates.length){
-      race.time+=t*dt;
-      race.distance=length;
-      race.first=cpu.finish===null||race.time<=cpu.finish;
-      race.result={time:race.time,cpu:cpu.finish,won:race.first};
-      state.speed=0;
-      return;
+    if(t!==null){
+      race.passed++;
+      const finish=race.passed===gates.length;
+      onCheckpoint?.(finish);
+      if(finish){
+        race.time+=t*dt;
+        race.distance=length;
+        race.first=cpu.finish===null||race.time<=cpu.finish;
+        race.result={time:race.time,cpu:cpu.finish,won:race.first};
+        state.speed=0;
+        return;
+      }
     }
     race.time+=dt;
     locate(pos,state.yaw);

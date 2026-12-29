@@ -210,7 +210,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     sound?.reset();
     st.flying=false;
     const car=buildings.raceCars().player;
-    race=raceMatch(track,pace,pose=>drive.canPlace(car,pose));
+    race=raceMatch(track,pace,pose=>drive.canPlace(car,pose),
+      finish=>sound?.hit('sports','checkpoint',.16,finish?1.18:1));
     mount(car,gridPosition(car));
   }
   function startSprint(track,pace){
@@ -737,7 +738,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},
     setActive(value) {
-      sound?.sync(value);
+      // The finish opens Results in the same frame as the last checkpoint.
+      sound?.sync(value,!value&&race?.result&&drivingNow()?'checkpoint':undefined);
       active=value; keys.clear(); jumpQueued=false; dragging=false;
       if(!active&&racketGame())current.cancel?.();
     },

@@ -3,8 +3,8 @@ import {rate,renderCue} from './sound-bank.js';
 export const volumes={master:75,actions:80,vehicles:70,sports:85,ambience:55};
 const buses=['actions','vehicles','sports','ambience'];
 
-// One device for the lifetime of the page. Menus and full mute silence
-// everything, including sounds which were already playing before the pause.
+// One device for the lifetime of the page. Only the race results can
+// allow a final one-shot to finish. Pause and full mute stop all voices.
 export function audioMixer(settings,create=()=>new AudioContext()){
   let ctx,output,active=false,running=false,sleep,unavailable=false;
   const channels={},samples=new Map(),voices=new Set(),loops=new Map();
@@ -27,17 +27,26 @@ export function audioMixer(settings,create=()=>new AudioContext()){
   function resume(){
     if(running&&ctx.state!=='running')ctx.resume().catch(()=>{});
   }
-  function sync(playing=active){
+  function sync(playing=active,tail){
     active=playing;
     const enable=active&&!settings.muted&&settings.master>0&&buses.some(k=>settings[k]>0);
     if(!enable){
-      if(!running)return;
+      if(!running&&!voices.size)return;
       running=false;
-      glide(output.gain,0,.006);
-      for(const v of voices)v.source.stop(ctx.currentTime+.038);
-      voices.clear();
+      let ringOut=0;
+      for(const v of voices){
+        if(!active&&v.name===tail&&!v.source.loop&&!settings.muted&&settings.master&&settings[v.bus]){
+          ringOut=Math.max(ringOut,v.source.buffer.duration/v.source.playbackRate.value);
+          continue;
+        }
+        glide(v.level.gain,0,.006);
+        v.source.stop(ctx.currentTime+.038);
+        voices.delete(v);
+      }
+      if(!ringOut)glide(output.gain,0,.006);
       loops.clear();
-      sleep=setTimeout(()=>ctx.suspend().catch(()=>{}),65);
+      clearTimeout(sleep);
+      sleep=setTimeout(()=>ctx.suspend().catch(()=>{}),65+1000*ringOut);
       return;
     }
     if(unavailable)return;

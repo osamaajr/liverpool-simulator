@@ -10,7 +10,7 @@ const lengths={
   ...steps,
   cloth:.36,seat:.43,
   unlock:.28,bump:.24,impact:.45,
-  horn:.39,bell:1.12,
+  horn:.39,bell:1.12,checkpoint:.3,
   dribble:.31,swish:.35,rim:.5,squeak:.19,throw:.18,punch:.33,plates:.46,grip:.21,strap:.35,
   strike:.135,floor:.155,glass:.21,mesh:.26,net:.18,
   bat:.089,table:.112,
@@ -184,6 +184,12 @@ export function renderCue(name,variant=0){
     case 'horn':
       for(const f of [395,492])for(let i=1;i<=6;i++)
         tone(0,.335,f*i,1/i,(f-2)*i,.24,1.1,.014);
+      break;
+    case 'checkpoint':
+      // A soft glass ping with a brief upward attack and a clean tail.
+      tone(0,.047,545,.22,841,3.3,0,.004);
+      tone(.009,.29,834,.64,848,4.6,0,.006);
+      tone(.009,.17,1670,.115,1696,5,0,.005);
       break;
     case 'bell':
       for(const t of [0,.109]){

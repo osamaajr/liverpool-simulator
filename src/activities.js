@@ -43,7 +43,7 @@ const activities=[
   },
   {
     id:'racing',name:'Racing',place:'Campus racing',
-    summary:'Beat the blue CPU car through every yellow gate. Follow the arrows and brake before sharp turns.',
+    summary:'Follow the pulsing arrows through each golden arch. Brake before tight turns and beat the blue car to the chequered finish.',
     keys:[['W / S','Accelerate or reverse'],['A / D','Steer'],['Space','Brake'],['R / E','Return to the last gate or leave the race']],
     choose:'Choose a track',choices:tracks.map(t=>[t.name,t]),action:'Start race'
   },

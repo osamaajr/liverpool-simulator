@@ -213,9 +213,9 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     surroundings(state.flying);
     rideAudio(transport.has(state.activity)?current:undefined,state,speed,keys,dt);
   }
-  function sync(active){
+  function sync(active,tail){
     quarter=undefined;
-    mix.sync(active);
+    mix.sync(active,tail);
   }
   return {update,reset,hit,at,step,horn,impact,bump,sync,resume:mix.resume};
 }

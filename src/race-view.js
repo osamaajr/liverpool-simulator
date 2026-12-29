@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {clock} from './race-match.js';
+import {clock,gateRadius} from './race-match.js';
 import {createAvatar} from './avatar.js';
 import {runStride} from './gait.js';
 import {topSpeed} from './sprint-match.js';
@@ -119,21 +119,44 @@ function sprinter(shadow){
   return {root,run};
 }
 
-function checkpoints(){
+// Map along the semicircle so the chequers stay square and the glow
+// fades across the width of the arc, including at the road surface.
+function arc(inner,outer,repeats=1){
+  const n=96,geometry=new T.RingGeometry(inner,outer,n,1,0,Math.PI);
+  const uv=geometry.attributes.uv;
+  for(let i=0;i<=n;i++){
+    uv.setXY(i,repeats*i/n,0);
+    uv.setXY(i+n+1,repeats*i/n,1);
+  }
+  return geometry;
+}
+
+function carGate(glow,flag){
+  const root=new T.Group();
+  const edge=new T.MeshBasicMaterial({side:T.DoubleSide});
+  const halo=new T.MeshBasicMaterial({map:glow,transparent:true,depthWrite:false,side:T.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  const core=new T.MeshBasicMaterial();
+  const finish=new T.Mesh(arc(gateRadius-.76,gateRadius-.12,3),new T.MeshBasicMaterial({map:flag,side:T.DoubleSide}));
+  root.add(new T.Mesh(arc(gateRadius-1.3,gateRadius+1.3),halo),
+    new T.Mesh(arc(gateRadius-.12,gateRadius+.12),edge),
+    new T.Mesh(new T.TorusGeometry(gateRadius,.066,8,96,Math.PI),core),finish);
+  function setFinish(final){
+    finish.visible=final;
+    edge.color.setHex(final?0x17eab2:0xffaf07);
+    halo.color.setHex(final?0x64ffcd:gold);
+    core.color.setHex(final?0xd6fff7:0xfff8ce);
+  }
+  return {root,setFinish};
+}
+
+function sprintGate(glow,flag){
   const gate=new T.Group();
-  const glow=canvasMap(128,128,c=>{
-    const g=c.createLinearGradient(0,0,128,0);
-    for(const [t,a] of [[0,0],[.32,.21],[.48,.93],[.52,.93],[.68,.21],[1,0]])
-      g.addColorStop(t,'rgba(255,255,255,'+a+')');
-    c.fillStyle=g;c.fillRect(0,0,128,128);
-  });
-  const pillar=new T.MeshBasicMaterial({map:glow,color:gold,transparent:true,depthWrite:false,side:T.DoubleSide});
-  const bright=new T.MeshBasicMaterial({color:gold});
-  const veil=new T.MeshBasicMaterial({color:gold,transparent:true,opacity:.105,side:T.DoubleSide,depthWrite:false});
-  const screen=new T.Mesh(new T.PlaneGeometry(7.8,5.4),veil);
-  screen.position.y=2.5;gate.add(screen);
+  gate.scale.set(.4,.61,1);
+  const pillar=new T.MeshBasicMaterial({map:glow,color:0x64ffcd,transparent:true,depthWrite:false,side:T.DoubleSide});
+  const bright=new T.MeshBasicMaterial({color:0x64ffcd});
   for(const side of [-1,1]){
-    const beam=new T.Mesh(new T.PlaneGeometry(2.05,5.55),pillar);
+    const beam=new T.Mesh(new T.PlaneGeometry(5.55,2.05).rotateZ(Math.PI/2),pillar);
     beam.position.set(side*3.9,2.43,0);
     const post=new T.Mesh(new T.BoxGeometry(.082,5.55,.082),bright);
     post.position.copy(beam.position);
@@ -141,23 +164,52 @@ function checkpoints(){
   }
   const top=new T.Mesh(new T.BoxGeometry(7.88,.097,.097),bright);
   top.position.y=5.18;gate.add(top);
+  const finish=new T.Mesh(new T.PlaneGeometry(7.8,.975),new T.MeshBasicMaterial({map:flag,side:T.DoubleSide}));
+  finish.position.y=4.65;gate.add(finish);
+  return gate;
+}
+
+function checkpoints(){
+  const gate=new T.Group();
+  const glow=canvasMap(128,128,c=>{
+    const g=c.createLinearGradient(0,0,0,128);
+    for(const [t,a] of [[0,0],[.32,.21],[.48,.93],[.52,.93],[.68,.21],[1,0]])
+      g.addColorStop(t,'rgba(255,255,255,'+a+')');
+    c.fillStyle=g;c.fillRect(0,0,128,128);
+  });
   const flag=canvasMap(768,96,c=>{
     c.fillStyle='white';c.fillRect(0,0,768,96);c.fillStyle='#0b1628';
     for(let i=0;i<24;i++)for(let j=0;j<3;j++)if((i+j)%2===0)c.fillRect(i*32,j*32,32,32);
   });
-  const finish=new T.Mesh(new T.PlaneGeometry(7.8,.975),new T.MeshBasicMaterial({map:flag,side:T.DoubleSide}));
-  finish.position.y=4.65;gate.add(finish);
+  flag.wrapS=T.RepeatWrapping;
+  const arch=carGate(glow,flag),foot=sprintGate(glow,flag);
+  gate.add(arch.root,foot);
   const arrow=new T.Shape();
   arrow.moveTo(0,-1);arrow.lineTo(1.06,.04);arrow.lineTo(1.06,.72);
   arrow.lineTo(0,-.23);arrow.lineTo(-1.06,.72);arrow.lineTo(-1.06,.04);
   const geometry=new T.ShapeGeometry(arrow).rotateX(Math.PI/2);
+  const pool=new T.PlaneGeometry(4,4).rotateX(-Math.PI/2);
+  const light=canvasMap(256,256,c=>{
+    // Only the blurred light falls on the texture. The solid arrow is a mesh.
+    c.translate(-128,128);c.scale(64,64);c.shadowOffsetX=256;
+    c.beginPath();
+    for(const p of arrow.getPoints())c.lineTo(p.x,p.y);
+    c.closePath();
+    c.fillStyle=c.shadowColor='white';
+    for(const blur of [32,22,12]){c.shadowBlur=blur;c.fill()}
+  });
   const markers=new T.Group();
   const ink=new T.MeshBasicMaterial({color:0x16243a,side:T.DoubleSide});
-  const fill=new T.MeshBasicMaterial({color:gold,side:T.DoubleSide});
+  const base=new T.Color(gold),peak=new T.Color(0xfffce2);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   for(let i=0;i<8;i++){
-    const marker=new T.Mesh(geometry,ink),face=new T.Mesh(geometry,fill);
+    const marker=new T.Mesh(geometry,ink);
+    const face=new T.Mesh(geometry,new T.MeshBasicMaterial({color:gold,side:T.DoubleSide}));
     face.scale.set(.86,1,.77);face.position.y=.017;
-    marker.add(face);markers.add(marker);
+    const halo=new T.Mesh(pool,new T.MeshBasicMaterial({map:light,color:0xffb112,transparent:true,
+      blending:T.AdditiveBlending,depthWrite:false}));
+    halo.position.y=.008;
+    marker.add(face,halo);markers.add(marker);
   }
   let last=null;
   function draw(race,heightAt){
@@ -170,19 +222,24 @@ function checkpoints(){
       last=target;
       gate.position.set(target.x,heightAt(target.x,target.z),target.z);
       gate.rotation.y=target.yaw;
-      if(sprint)gate.scale.set(.4,.61,1);
-      else gate.scale.setScalar(1);
-      screen.visible=!sprint;
-      finish.visible=passed===track.gates.length-1;
-      for(const mat of [pillar,bright,veil])mat.color.setHex(finish.visible?0x64ffcd:gold);
+      foot.visible=sprint;
+      arch.root.visible=!sprint;
+      if(!sprint)arch.setFinish(passed===track.gates.length-1);
     }
     if(sprint)return;
-    // Fixed stations, not camera-relative decals, so they pass under the car.
+    // Use fixed stations for the pulse phase too, so the light travels
+    // down the route without jumping when a marker is recycled.
     const start=Math.floor(distance/9)*9;
     for(const [i,marker] of markers.children.entries()){
       const d=start+i*9;
       marker.visible=d<track.length;
-      if(!marker.visible||marker.userData.station===d&&marker.userData.track===track)continue;
+      if(!marker.visible)continue;
+      const [face,halo]=marker.children;
+      const pulse=reduced.matches ? .35 : (.5+.5*Math.cos(2*Math.PI*(race.time-d/36)))**2;
+      face.material.color.lerpColors(base,peak,pulse);
+      halo.material.opacity=.16+.84*pulse;
+      halo.scale.setScalar(1+.20*pulse);
+      if(marker.userData.station===d&&marker.userData.track===track)continue;
       marker.userData.station=d;marker.userData.track=track;
       const {x,z,yaw}=track.pose(d);
       const a=track.pose(d+1),b=track.pose(d-1);

@@ -141,7 +141,7 @@ test('the mixer caches samples, retunes loops, limits voices and silences pause 
       createGain:()=>({...node,gain:param()}),
       createDynamicsCompressor:()=>({...node,threshold:{},knee:{},ratio:{},attack:{},release:{}}),
       createStereoPanner:()=>({...node,pan:param()}),
-      createBuffer:(_,n)=>({getChannelData:()=>new Float32Array(n)}),
+      createBuffer:(_,n,rate)=>({duration:n/rate,getChannelData:()=>new Float32Array(n)}),
       createBufferSource:()=>({...node,playbackRate:param(),start(){sources.push(this)},stop(){this.stopped=true}})
     };
   });
@@ -169,6 +169,14 @@ test('the mixer caches samples, retunes loops, limits voices and silences pause 
   assert.equal(sources.length,27);
   mixer.hit('vehicles','horn',.3);
   assert.equal(sources.length,28);
+  mixer.hit('sports','checkpoint',.16,1.18);
+  const finish=sources.at(-1);
+  mixer.sync(false,'checkpoint');
+  assert.ok(!mixer.running&&sources.at(-2).stopped&&!finish.stopped);
+  mixer.sync(false);
+  assert.ok(finish.stopped);
+  mixer.sync(true);
+  mixer.hit('sports','checkpoint',.16);
   assert.equal(opens,1);
   settings.master=0;
   mixer.sync(true);
