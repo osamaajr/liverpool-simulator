@@ -94,7 +94,7 @@ const activities=[
   {
     id:'person',name:'Character studio',place:'Your character',
     summary:'Start with a preset or build your own look. Change your hair, outfit and accessories, then save your custom character.',
-    keys:[['Mouse','Drag the preview to turn'],['Wheel','Zoom in and out'],['U','Open the studio while exploring'],['V','Switch characters during play']],
+    keys:[['Mouse','Drag the preview to turn'],['Wheel','Zoom in and out'],['U','Open the studio while exploring']],
     action:'Customize character'
   }
 ];

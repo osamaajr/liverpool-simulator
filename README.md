@@ -18,7 +18,7 @@ Choose **Activities** on the main menu or press **Esc** during play and choose *
 2. Walk along the right side of the lawn, past Harrison Hughes. Go through Victoria Arch to reach Brownlow Hill.
 3. Press **M**, type **Cathedral** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.
 
-Press **V** to switch characters without moving, or choose **Main menu** from the pause menu to select a portrait. Your browser remembers your choice when local storage is available.
+To switch characters, press **Esc**, choose **Main menu**, select a portrait and press **Play**. You’ll resume in the same place. Your browser remembers your choice when local storage is available.
 
 Choose **Campus map** on the title screen or press **M** during play. Pick a main destination or type a building, department or abbreviation such as **Physics** or **SJL**. Press **Enter** to go to the first match. Clear the search to restore the overview. The [walking map](https://liverpool-simulator.vercel.app/#waypoints) also lets you search for the detailed stops in the campus walks.
 
@@ -84,7 +84,7 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Volleyball format | Win by two. T switches between 7 and 21 before the first serve. H opens the guide, B toggles sound, Space starts a rematch and E leaves. |
 | Play table tennis | Press M, search **Table tennis**, then press Enter. Press E at either Sports Centre table or in Roxby courtyard to play singles against the computer. Aim with the mouse, WASD or arrows. Press Space or click to serve and drive. When the ball comes back, press Q for topspin or X for slice. Footwork is automatic. First to 11 wins by two. H opens the guide, B toggles table sounds and E leaves. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |
-| Switch character | V |
+| Switch character | Esc → Main menu → select a portrait → Play |
 | Open character studio | U |
 | Open the campus map | M |
 | Pause, resume or go back | Esc |

@@ -147,7 +147,6 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
       if(e.code==='Enter'&&e.target.tagName!=='BUTTON')play();
     }else if(e.code==='Escape'){e.preventDefault();suspend()}
     else if(e.code==='KeyN')pause.toggleNight();
-    else if(!player.state.flying&&e.code==='KeyV')avatar.cycle();
     else if(localDev&&e.code==='KeyF')player.fly(!player.state.flying);
   });
   addEventListener('blur',suspend);

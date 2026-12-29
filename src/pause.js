@@ -40,7 +40,7 @@ const bindings={
     ['Move','W A S D'],['Run','Shift'],['Jump','Space'],['Look around','Mouse / drag'],
     ['Turn camera','Q / X'],['Switch view','C'],['Join or leave an activity','E'],
     ['100 m sprint or gym rep','Tap Space repeatedly'],
-    ['Switch character','V'],['Character studio','U'],['Campus map','M']
+    ['Character studio','U'],['Campus map','M']
   ],
   ride:[
     ['Get in or out','E'],['Accelerate or pedal','W'],['Steer','A / D'],

@@ -215,9 +215,19 @@ try{
   await page.keyboard.press('Escape');
   assert.ok(await page.isHidden('#studio'));
   assert.deepEqual(await custom(),look);
+  await page.keyboard.press('v');
+  assert.equal(await chosen(),'custom');
+  assert.deepEqual(await rig(),['custom','shadow']);
+  assert.doesNotMatch(await page.textContent('#help'),/\bV\b/);
   for(const id of ['female','male','custom']){
-    await page.keyboard.press('v');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>document.querySelector('#pause').open&&!document.pointerLockElement);
+    await page.click('#pause-main');
+    await page.click('label:has(input[name=character][value="'+id+'"])');
+    await page.click('#play');
+    assert.equal(await chosen(),id);
     assert.deepEqual(await rig(),[id,'shadow']);
+    assert.deepEqual(await position(),start);
   }
   await page.keyboard.press('u');
   await page.setViewportSize({width:390,height:844});
@@ -247,5 +257,5 @@ try{
   assert.equal(await page.locator('#storage-note').evaluate(el=>el.hidden),false);
   assert.equal(await page.evaluate(()=>toolkit.renderer.getContext().getError()),0);
   assert.deepEqual(errors,[]);
-  console.log('Character studio, 3D controls, customisation, persistence and in-game switching passed.');
+  console.log('Character studio, 3D controls, customisation, persistence and menu switching passed.');
 }finally{await browser.close()}

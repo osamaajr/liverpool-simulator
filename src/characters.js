@@ -56,10 +56,6 @@ export function createCharacterPicker(renderer,quadrangleView){
     get editing(){return studio.open},
     edit(done){studio.show(styles[selected],done)},
     get eyeHeight(){return avatars[selected].eyeHeight},
-    pose(...args){avatars[selected].pose(...args)},
-    cycle(){
-      const available=choices.filter(input=>!input.disabled);
-      select(available[(available.findIndex(input=>input.checked)+1)%available.length]);
-    }
+    pose(...args){avatars[selected].pose(...args)}
   };
 }
