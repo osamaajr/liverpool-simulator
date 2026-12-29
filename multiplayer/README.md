@@ -17,9 +17,18 @@ With the local server running and all other clients disconnected, run the checks
 ```sh
 BROWSER_CHANNEL=chrome npm run test:online
 BROWSER_CHANNEL=chrome node multiplayer/crowd.mjs
+GUEST_VEHICLES=1 BROWSER_CHANNEL=chrome node multiplayer/crowd.mjs
 ```
 
-The first test uses desktop and touch clients plus 18 real sockets. It checks the capacity limit, a late arrival, malformed input, muting and cleanup. The second loads one full city with 19 moving guests. This measures local rendering without wide-area latency. Set `CAPTURE=1` to keep the title and group views in `.snaps/`.
+The first test uses desktop and touch clients plus 18 real sockets. It checks vehicle changes, a table tennis point, a paired sprint and its saved rankings, the capacity limit, late arrival, malformed input, muting and cleanup. Run it only against the loopback Worker. The other two runs load one full city with 19 guests on foot or in vehicles. These measure local rendering without wide-area latency. Set `CAPTURE=1` to keep the title and group views in `.snaps/`.
+
+## Shared play
+
+The Worker announces protocol version 2 at welcome. Older clients retain movement, outfits and chat. A mounted guest sends the vehicle model and slot on change, then uses the normal movement stream. Steering and wheel animation are derived locally. Remote guests reuse the fleet geometry and have no local collision bodies.
+
+The campus pairs competitors by course, direction or table. Match messages go only to the two participants. The Worker runs the table simulation from bounded inputs and checks ordered race gates, sprint lanes, speed and time against received positions. Network latency can affect close finishes. Races still rely on client positions, so the boards are for casual competition. Queues and active matches are transient. Disconnects and timeouts release places without awarding a win.
+
+Only the match controllers can record results. The Durable Object creates its SQLite scores table on demand, keeps one row per player and event, and queries the indexed top ten when opened. Wins accumulate and times improve only on faster finishes. A random browser key travels in a private socket message. The server stores its digest alongside the score and temporary guest ID. Neither the key nor digest is sent to other players. A browser profile is not an authenticated account.
 
 ## Releases
 
@@ -34,4 +43,4 @@ Vercel serves the game. A separate Cloudflare Worker handles only the WebSocket 
 3. Verify `/health` at the deployed Worker URL. Set the Vercel build variable `CAMPUS_WORKERS_SUBDOMAIN` to the account subdomain only. For example, a Worker at `liverpool-campus-live.example.workers.dev` uses `example`. Rebuild the site. Only the configured game origin will offer the public connection.
 4. Verify two browsers can join, exchange messages and leave. To disable the public button, remove the variable and redeploy the site. Disabling the Worker itself ends active connections.
 
-The server assigns temporary identities. It accepts movement up to 20 times per second, while ordinary clients send changed poses at most 10 times per second. Chat is limited to 160 characters and one message per second per connection. Common link patterns are filtered. Messages are displayed as plain text. The last 40 lines exist only on each receiving client until muted or disconnected. A reconnect gives a new identity. Origin checks guard browser joins but do not authenticate players or stop a determined client. Validate race and sport results server-side before adding competitive leaderboards.
+The server assigns temporary identities. It accepts movement up to 20 times per second, while ordinary clients send changed poses at most 10 times per second. Chat is limited to 160 characters and one message per second per connection. Common link patterns are filtered. Messages display as plain text. The last 40 lines exist only on each receiving client until muted or disconnected. Reconnecting gives a new guest name.

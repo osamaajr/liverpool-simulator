@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {checkChallenges} from './challenges.mjs';
 
 const {dev}=JSON.parse(readFileSync(new URL('../wrangler.json',import.meta.url),'utf8'));
 const origin='http://'+dev.ip+':'+dev.port;
@@ -14,10 +15,16 @@ try{
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     page.on('websocket',ws=>{
       page.connections++;
+      ws.on('framereceived',({payload})=>{
+        if(!payload.includes('"ride"'))return;
+        const packet=JSON.parse(payload);
+        if(packet.type==='ride')page.rides.push(packet.ride);
+      });
       ws.on('socketerror',error=>console.error(error));
     });
     page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,150))});
     page.connections=0;
+    page.rides=[];
     // Navigate to the real loopback origin so Chrome can verify the address space.
     await page.route('**/favicon.ico',route=>route.fulfill({status:204}));
     await page.goto(origin+'/health');
@@ -62,6 +69,7 @@ try{
   await a.keyboard.press('Escape');
   assert.equal(await a.evaluate(()=>player.active),true);
   console.log('Offline isolation, desktop and touch join, movement and chat passed');
+  await checkChallenges(a,b);
 
   await a.evaluate(async()=>{
     const {encodeLook}=await import('/src/online-look.js');

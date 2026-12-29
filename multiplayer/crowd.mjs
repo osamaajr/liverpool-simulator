@@ -22,7 +22,8 @@ try {
   await page.keyboard.type('Meet at the quad');
   await page.keyboard.press('Enter');
   await page.locator('#chat-preview').getByText('Meet at the quad').waitFor();
-  const n=await page.evaluate(async()=>{
+  const fleet=process.env.GUEST_VEHICLES==='1';
+  const n=await page.evaluate(async fleet=>{
     const {encodeLook}=await import('/src/online-look.js');
     const {looks}=await import('/src/appearance.js');
     const {player,heightAt}=window.toolkit;
@@ -36,25 +37,33 @@ try {
       });
       sockets.push(socket);
       socket.send(JSON.stringify({type:'look',look:encodeLook(looks[i%looks.length].style)}));
+      if(fleet){
+        const model=['race','motorbike','rally hatch','bike','police car'][i%5];
+        socket.send(JSON.stringify({type:'ride',ride:[model,0,model==='police car'?1:0]}));
+      }
     }
     const origin=player.pos.clone();
     const move=setInterval(()=>{
       sockets.forEach((socket,i)=>{
-        const x=origin.x-4.5+(i%7)*1.5+Math.sin(performance.now()/500+i)*.4;
-        const z=origin.z+5+Math.floor(i/7)*2;
+        const x=origin.x+(i%7-3)*(fleet?2.6:1.5)+Math.sin(performance.now()/500+i)*.4;
+        const z=origin.z+5+Math.floor(i/7)*(fleet?6:2);
         socket.send(JSON.stringify([x,heightAt(x,z),z,0].map(n=>Math.round(n*100)/100)));
       });
     },110);
     window.stopGuests=()=>{clearInterval(move); sockets.forEach(s=>s.close())};
     return original;
-  });
+  },fleet);
   await page.getByText(/^20 online/).waitFor();
   await page.waitForFunction(count=>toolkit.player.rig.parent.children.length===count+19,n);
   // Distinct outfit templates are intentionally created across several frames.
   await page.evaluate(async()=>{
     for(let i=0;i<20;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
   });
-  if(process.env.CAPTURE)await page.screenshot({path:'.snaps/online-group.jpg'});
+  if(fleet){
+    await page.waitForFunction(()=>toolkit.player.rig.parent.children.filter(root=>
+      root.children.some(c=>c.name.startsWith('Guest ride · '))).length===19);
+  }
+  if(process.env.CAPTURE)await page.screenshot({path:fleet?'.snaps/online-fleet.jpg':'.snaps/online-group.jpg'});
   const data=await page.evaluate(async()=>{
     const {renderer}=toolkit;
     const intervals=[];
