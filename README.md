@@ -75,6 +75,7 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Sound the horn or ring the bell | H while driving or riding |
 | Race on foot | Choose **Activities → 100 m sprint** for direction and difficulty, or press E at either end of the Chatham Street track. Tap Space repeatedly after GO to build speed. E leaves the race. |
 | Race by car | Choose **Activities → Racing** and pick a track. Use WASD to drive through the gates in order and Space to brake. R returns you to the last gate and E leaves the race. Best times are saved in this browser when storage is available. |
+| After a win | Keep driving or moving on foot. While the victory banner is visible, press R to race again or T to choose a track or sprint direction. |
 | Work out | Press E at a station. Tap Space repeatedly to fill the meter for each rep. Later reps need more taps. Boxing and monkey bars run automatically. Press E to finish. |
 | Toggle padel sounds | B on court. H opens the padel guide. |
 | Play table tennis | Press M, search **Table tennis**, then press Enter. Press E at either Sports Centre table or in Roxby courtyard to play singles against the computer. Aim with the mouse, WASD or arrows. Press Space or click to serve and drive. When the ball comes back, press Q for topspin or X for slice. Footwork is automatic. First to 11 wins by two. H opens the guide, B toggles table sounds and E leaves. |

@@ -120,6 +120,28 @@ export async function checkActivities(page){
     assert.deepEqual(run,[name,'sports coupé',0,true,true]);
     await press('r');
     assert.equal(await page.evaluate(()=>toolkit.player.race.distance),0);
+    if(name===tracks[0]){
+      // Drive through the last gate with the accelerator held. Neither the
+      // finish nor the victory graphic should stop the car or release W.
+      const rolling=await page.evaluate(()=>{
+        const p=toolkit.player,r=p.race,car=p.drivenCar;
+        r.passed=r.track.gates.length-1;
+        const {x,z,yaw}=r.track.pose(r.track.length-.1);
+        p.pos.set(x,toolkit.heightAt(x,z),z);
+        Object.assign(p.state,{yaw,camYaw:yaw,speed:15});
+        dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+        toolkit.step(1);
+        const finish=p.pos.clone();
+        for(let i=0;i<12;i++)p.update(.02);
+        dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+        return !p.race&&p.drivenCar===car&&p.state.speed>15&&finish.distanceTo(p.pos)>3;
+      });
+      assert.ok(rolling);
+      assert.ok(await page.isVisible('#victory')&&await page.isHidden('#race-results'));
+      await press('r');
+      assert.ok(await page.isHidden('#victory'));
+      assert.deepEqual(await page.evaluate(()=>[toolkit.player.race.track.name,toolkit.player.race.time]),[name,-3]);
+    }
     await press('e');
     assert.ok(await page.evaluate(()=>!toolkit.player.race&&!toolkit.player.state.activity));
     await pause();
@@ -150,11 +172,18 @@ export async function checkActivities(page){
   });
   assert.deepEqual(sprint,['sprint','Pro',0,true,100,true]);
   await press('Space');
-  assert.ok(await page.isVisible('#race-results'));
-  await click('race-exit');
+  assert.ok(await page.isVisible('#victory')&&await page.isHidden('#race-results')&&await page.isHidden('#race-hud'));
+  assert.match(await page.textContent('#win-time'),/^0:\d\d\.\d\d$/);
+  assert.ok(await page.evaluate(()=>{
+    const p=toolkit.player,finish=p.pos.clone();
+    for(let i=0;i<45;i++)p.update(1/60);
+    const travel=p.pos.distanceTo(finish);
+    return !p.race&&!p.state.activity&&p.state.ground&&travel>2.9&&travel<3.4;
+  }));
   assert.match(await page.evaluate(()=>toolkit.player.prompt),/100 m/);
   await press('e');
   assert.equal(await page.evaluate(()=>toolkit.player.race.track.direction),'Southbound');
+  assert.ok(await page.isHidden('#victory'));
   await press('r');
   await pause();
   assert.equal(await page.textContent('#pause-mode'),'100 m sprint');

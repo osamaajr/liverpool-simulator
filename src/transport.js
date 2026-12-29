@@ -159,7 +159,7 @@ export function motorPool(T,root,buildings,paint){
     const isCar=kind==='car',moving=custom?asset:isCar?car:bike;
     seatFrame(frame,buildings.shift,length*.65,width);
     const point=new T.Vector3().setFromMatrixPosition(frame);
-    const ride={...spec,kind,point,length,width,frame,body,active:false,
+    const ride={...spec,kind,point,length,width,frame,body,temporary,active:false,
       cabin:isCar?(custom?asset.userData.cabin:asset.layout):null,
       yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
     if(isCar)ride.setLights=(on,state)=>{

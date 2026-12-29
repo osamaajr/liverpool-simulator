@@ -27,7 +27,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
-  let current=null, parked=null, looseBall=null, race=null;
+  let current=null, parked=null, looseBall=null, race=null, runOut=0;
   const racketGame=()=>current?.kind==='padel'||current?.kind==='tableTennis';
   const canUseFirstPerson=()=>!current||current.kind==='basketball';
   function nearest(){
@@ -100,6 +100,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     return false;
   }
   function leave(travelling=false){
+    runOut=0;
     if(travelling&&looseBall){
       looseBall.stop();
       looseBall=null;
@@ -118,13 +119,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       current.stop();
     }else if(drivingNow()){
       const centre=pos.clone();
-      if(!travelling&&!race&&!stepOff()){blockedExit=true;return}
+      if(!travelling&&!current.temporary&&!stepOff()){blockedExit=true;return}
       const exit=pos.clone();
       pos.copy(centre);
       drive.park();
       pos.copy(exit);
       st.sprint=blockedExit=false;
-      parked=travelling||race?null:current;
+      parked=travelling||current.temporary?null:current;
       race=null;
       rig.rotation.set(0,st.yaw,0);
       keys.clear();
@@ -150,6 +151,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     st.activity=null;
   }
   function interact(){
+    runOut=0;
     if(current?.kind==='basketball')return true;
     if(current){leave();return true}
     const target=nearest();
@@ -225,6 +227,16 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     Object.assign(st,{activity:'sprint',flying:false,atEdge:false,ground:true,vy:0,sprint:false,
       yaw,camYaw:yaw,camPitch:-.18,camDist:DIST,phase:0});
     runStraight(0);
+  }
+  // Keep the car mounted with its current speed and steering. A runner
+  // returns to normal foot movement with a few strides of momentum.
+  function finishWin(){
+    if(current===race){
+      runOut=race.speed;
+      current=null;
+      st.activity=null;
+    }
+    race=null;
   }
   function runStraight(dt){
     const {distance}=race;
@@ -346,7 +358,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     if (code === 'Space') {
       if((current?.kind==='workout'||current?.kind==='sprint')&&!repeat&&!keys.has('Space'))current.tap();
-      if (!current && !st.flying && !repeat && st.ground) jumpQueued = true;
+      if (!current && !runOut && !st.flying && !repeat && st.ground) jumpQueued = true;
     }
     keys.add(code);
   }
@@ -511,7 +523,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       dt=looseBall.sinceRelease;
     }
     if(drivingNow()){
-      if(race)race.advance(dt,pos,st,step=>drive.update(step,keys));
+      if(race&&!race.result?.won)race.advance(dt,pos,st,step=>drive.update(step,keys));
       else drive.update(dt,keys);
       if(st.speed)blockedExit=false;
       if(st.activity==='bike'){
@@ -551,7 +563,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       follow(dt,0);
       return;
     }
-    st.sprint = move.lengthSq() > 0 && (keys.has('ShiftLeft') || keys.has('ShiftRight'));
+    if(move.lengthSq())runOut=0;
+    st.sprint = runOut>WALK || (move.lengthSq() > 0 && (keys.has('ShiftLeft') || keys.has('ShiftRight')));
     const x0 = pos.x, z0 = pos.z, yaw0=st.yaw;
     if(riding){
       const driving=move.lengthSq()>0;
@@ -563,6 +576,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       }
       pos.x-=Math.sin(st.yaw)*rideSpeed*dt;
       pos.z-=Math.cos(st.yaw)*rideSpeed*dt;
+    }else if(runOut>0){
+      // At top speed it takes 3.14 m to stop, inside either run-off.
+      const next=Math.max(0,runOut-20*dt);
+      const travel=(runOut*runOut-next*next)/40;
+      pos.x-=Math.sin(st.yaw)*travel;
+      pos.z-=Math.cos(st.yaw)*travel;
+      runOut=next;
     }else if (move.lengthSq() > 0) {
       move.normalize().multiplyScalar((st.sprint ? SPRINT : WALK) * dt);
       pos.add(move);
@@ -726,8 +746,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     get flightSpeed(){return flightSpeed()},
     get effort(){return current?.effort??null},
     get race(){return race},
-    startRace,startSprint,press,release,turn,
-    quitRace(){if(race)leave()},
+    startRace,startSprint,finishWin,press,release,turn,
+    quitRace(){if(race||current?.temporary)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
     // Use the same clear bay and paint finish as Start, without mounting.
     previewRide(kind){
@@ -738,7 +758,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},
     setActive(value) {
-      // The finish opens Results in the same frame as the last checkpoint.
+      // A loss opens Results in the same frame as the last checkpoint.
       sound?.sync(value,!value&&race?.result&&drivingNow()?'checkpoint':undefined);
       active=value; keys.clear(); jumpQueued=false; dragging=false;
       if(!active&&racketGame())current.cancel?.();

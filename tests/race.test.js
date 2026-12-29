@@ -9,7 +9,7 @@ function driver(track,pace){
   let metres=0;
   const tick=(speed=0,step=.02)=>race.advance(step,pos,pos,dt=>{
     metres+=dt*speed;
-    Object.assign(pos,track.pose(metres));
+    Object.assign(pos,track.pose(metres),{speed});
   });
   return {race,pos,tick,events};
 }
@@ -34,10 +34,11 @@ test('all tracks have mandatory gates, smooth bends and a beatable computer',()=
       previous=gate.s;
     }
     assert.ok(Math.abs(previous-track.length)<1e-6);
-    const {race,tick,events}=driver(track,paces.at(-1));
+    const {race,tick,events,pos}=driver(track,paces.at(-1));
     for(let i=0;i<10000&&!race.result;i++)tick(22);
     assert.equal(race.passed,track.gates.length,track.name);
     assert.ok(race.result.won,track.name);
+    assert.equal(pos.speed,22,'The winner drives through the finish');
     assert.ok(Math.abs(race.time-track.length/22)<.001);
     assert.equal(race.result.cpu,null);
     tick(22);
@@ -55,6 +56,7 @@ test('all tracks have mandatory gates, smooth bends and a beatable computer',()=
       assert.ok(braking);
       assert.ok(track.length/slow.race.result.cpu>minimum,track.name+' '+pace.name);
       assert.ok(!slow.race.result.won&&slow.race.result.cpu<last,track.name+' '+pace.name);
+      assert.equal(slow.pos.speed,0,'The second-place results still stop the car');
       last=slow.race.result.cpu;
     }
   }

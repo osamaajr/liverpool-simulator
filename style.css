@@ -762,6 +762,40 @@ aside.playing-table-tennis :is(#place,#action,#speed,#help,#map){display:none}
 #race-signal.warning{top:27vh;font:1em Barlow,sans-serif;padding:.7em 1em;background:#87293eef;color:white;text-shadow:none}
 #race-signal:empty{display:none}
 aside:has(#race-hud:not([hidden])) #help{max-width:27vw;text-align:center;line-height:1.6;text-wrap:balance}
+/* Winners are already in free roam. Leave the road, speed and map visible. */
+#victory,#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#victory{z-index:2;overflow:hidden}
+aside:has(#victory:not([hidden])) #help{visibility:hidden}
+.win-banner{position:absolute;top:3vh;left:50%;width:min(94vw,81vh,760px);transform:translateX(-50%);text-align:center;font-size:clamp(13px,min(2.75vw,2.3vh),21px)}
+.win-art{display:block;width:100%;overflow:visible;filter:drop-shadow(0 5px 5px #05152c59)}
+.win-type,.win-trophy,.win-wings,.win-stars{transform-box:fill-box;transform-origin:center}
+#win-words{font:normal 115px Display,sans-serif;letter-spacing:-.017em;filter:drop-shadow(0 5px 0 #336183)}
+.win-stats,.win-keys{display:flex;justify-content:center;align-items:center;width:max-content;margin:auto}
+.win-stats{position:relative;gap:.45em;padding:.4em 1.35em .47em;margin-top:-.5em;color:white;background:#0a1c35;clip-path:polygon(0 0,100% 0,calc(100% - .65em) 100%,.65em 100%);font-variant-numeric:tabular-nums}
+.win-label{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.win-stats svg{width:1em;height:1em;color:#74efff}
+#win-time{font-size:1.08em;font-style:italic}
+#win-best{color:var(--yellow)}
+#win-best,#win-gap{display:flex;align-items:center;gap:.6em;font-size:.86em}
+#win-best::before,#win-gap::before{content:"";width:.22em;height:.22em;background:#95b3cf;transform:rotate(45deg)}
+.win-keys{gap:.55em;margin-top:.48em}
+.win-keys button{pointer-events:auto;margin:0;gap:.48em;border-radius:5px;padding:.39em .68em .39em .42em;color:#fff;background:#081931e8;font-size:max(12px,.74em);letter-spacing:0;text-transform:none}
+.win-keys kbd{border:0;border-radius:3px;padding:.16em .48em;background:var(--yellow);color:#0c1d38;font-size:.94em}
+.win-keys button:is(:hover,:focus-visible){background:#15406b;outline:2px solid #9ff7ff}
+@media (prefers-reduced-motion:no-preference){
+  .win-type{animation:win-pop .41s cubic-bezier(.17,.83,.17,1.32) both}
+  .win-trophy{animation:win-pop .48s .1s cubic-bezier(.2,.95,.22,1.45) both}
+  .win-wings{animation:win-unfurl .36s .14s cubic-bezier(.18,.81,.18,1) both}
+  .win-stars{animation:win-shine 1.1s .5s ease-in-out 3}
+  .win-stats,.win-keys{animation:win-rise .32s .26s ease-out both}
+  .win-keys{animation-delay:.38s}
+  #victory.departing .win-banner{animation:win-away .36s ease-in both}
+}
+@keyframes win-pop{from{opacity:0;transform:scale(.38) translateY(-12%)}}
+@keyframes win-unfurl{from{transform:scaleX(.35);opacity:0}}
+@keyframes win-shine{50%{opacity:.32;transform:scale(.94)}}
+@keyframes win-rise{from{transform:translateY(.7em);opacity:0}}
+@keyframes win-away{to{opacity:0;transform:translate(-50%,-36%) scale(.82)}}
 #race-results{background:#0d203b;color:#fffaf0;width:min(92vw,495px);padding:0;border:none;border-radius:10px;box-shadow:0 20px 80px #0513268c;font-size:clamp(15px,1.35vw,18px)}
 #race-results::backdrop{background:#04132787;backdrop-filter:blur(4px)}
 .race-ribbon{height:24px;background:repeating-conic-gradient(#0b1e39 0 25%,var(--yellow) 25% 50%) 0/24px 24px}

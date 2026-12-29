@@ -389,6 +389,7 @@ async function start(){
     }else{
       if(settings.cycle)settings.time=advanceTime(settings.time,seconds,settings.dayLength);
       player.update(dt);
+      if(menus.screen==='game')menus.updateRace(seconds);
       racing.update(player.race,player.pos,dt);
       const p=player.pos;
       const flying=player.state.flying;
@@ -449,7 +450,6 @@ async function start(){
     if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
     if(menus.screen==='game')lighting.update(seconds,settings.time,player);
     renderCampus(camera,dt);
-    if(menus.screen==='game'&&player.race?.result)menus.finishRace();
   };
   // The studio borrows the campus canvas and scene. Only the camera orbits.
   // The gameplay rig keeps its location, seat, vehicle and camera state.

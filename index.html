@@ -78,6 +78,82 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
       <div class="sprint-bar"><i></i></div>
     </div>
   </div>
+  <div id="victory" hidden>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="win-banner">
+      <div role="status" aria-atomic="true">
+        <svg class="win-art" viewBox="0 0 760 222" aria-hidden="true">
+          <defs>
+            <linearGradient id="win-gold" x2="0" y2="1">
+              <stop stop-color="#fff9a0"/><stop offset=".37" stop-color="#ffdf47"/>
+              <stop offset="1" stop-color="#ffab17"/>
+            </linearGradient>
+            <linearGradient id="win-silver" x2="0" y2="1">
+              <stop stop-color="white"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="#b1e8ff"/>
+            </linearGradient>
+            <pattern id="win-check" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="skewX(24) rotate(6)">
+              <rect width="34" height="34" fill="#0c1c35"/>
+              <path d="M0 0h17v17H0zM17 17h17v17H17z" fill="#f5fcff"/>
+            </pattern>
+            <path id="win-spark" d="M0-17Q2-2 13 0Q2 2 0 17Q-2 2-13 0Q-2-2 0-17" />
+            <g id="win-wing">
+              <path fill="#0a1931" d="M188 93 41 68l30 30-47 2 56 31-26 10 119 49z"/>
+              <path fill="url(#win-check)" d="M170 104 61 80l29 24-44 1 53 26-24 8 89 32z"/>
+              <path fill="#ffca2c" d="M163 88 11 50l135 22zm-6 95L6 129l133 60z"/>
+              <path fill="#57efff" d="M111 78 4 66l84 1zm31 121-80-31 58 31z"/>
+              <path d="m239 74-83-26 34 26z" fill="white"/>
+              <path d="m265 82-47-33 15 26z" fill="#ffcc29"/>
+            </g>
+            <g id="win-laurel" fill="url(#win-gold)" stroke="#101e35" stroke-linejoin="round" stroke-width="4">
+              <path d="M349 95q-46-7-62-52 22 37 65 42z"/>
+              <path d="M300 70q-23-7-25-37 23 13 25 37zm17 14q-26 1-41-16 25-1 41 16zm-10-9q-12-16-6-34 16 14 6 34zm27 18q-27 10-40-2 20-9 40 2zm-6-5q-15-7-14-25 16 6 14 25z"/>
+            </g>
+            <g id="win-cup" stroke="#0b1c36" stroke-linejoin="round" stroke-width="5">
+              <path d="M348 24h-18q-2 31 31 33m51-33h18q2 31-31 33" fill="none" stroke-width="13"/>
+              <path d="M348 24h-18q-2 31 31 33m51-33h18q2 31-31 33" fill="none" stroke="#ffd13e" stroke-width="5"/>
+              <path d="M374 58h12l2 17 11 6v7h-38v-7l11-6z" fill="#ffb81c"/>
+              <path d="M345 16h70q-4 51-35 51t-35-51z" fill="url(#win-gold)"/>
+              <path d="M401 21h10q-4 39-30 43 17-11 20-43" fill="#ed8517" stroke="none"/>
+              <path d="M354 24q1 14 7 23" fill="none" stroke="#fffab1" stroke-linecap="round"/>
+              <rect x="341" y="9" width="78" height="12" rx="5" fill="#ffe668"/>
+              <path fill="#a65114" stroke="none" d="m380 27 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/>
+            </g>
+          </defs>
+          <g class="win-wings">
+            <use href="#win-wing"/><use href="#win-wing" transform="translate(760 0) scale(-1 1)"/>
+          </g>
+          <g class="win-trophy">
+            <use href="#win-laurel"/><use href="#win-laurel" transform="translate(760 0) scale(-1 1)"/>
+            <use href="#win-cup"/>
+            <g class="win-stars" fill="#fff8a5">
+              <use href="#win-spark" x="248" y="33"/><use href="#win-spark" x="512" y="33"/>
+              <use href="#win-spark" transform="translate(462 19) scale(.54)"/>
+              <use href="#win-spark" transform="translate(318 19) scale(.54)"/>
+            </g>
+          </g>
+          <g class="win-type">
+            <path fill="#0b1c36" d="M149 88 644 82l-24 121-493 5z"/>
+            <path fill="#44e1f5" d="M127 207h491l-14 9z"/>
+            <g transform="translate(380 143) skewX(-11)" text-anchor="middle" stroke-linejoin="round" paint-order="stroke">
+              <text id="win-words" y="40" textLength="454" lengthAdjust="spacingAndGlyphs" stroke="#091932" stroke-width="11" fill="url(#win-silver)">YOU <tspan fill="url(#win-gold)">WON!</tspan></text>
+            </g>
+            <use href="#win-spark" x="617" y="95" fill="white"/>
+          </g>
+        </svg>
+        <div class="win-stats">
+          <span class="win-label">You won!</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 8v4l3 1m3-7 2-2"/>
+          </svg>
+          <span id="win-time"></span><span id="win-gap"></span><span id="win-best"></span>
+        </div>
+      </div>
+      <div class="win-keys">
+        <button id="win-retry"><kbd>R</kbd> Race again</button>
+        <button id="win-tracks"><kbd>T</kbd> <span>Change track</span></button>
+      </div>
+    </div>
+  </div>
   <div id="strength" hidden>
     <div><span id="exercise"></span><strong id="rep-count" role="status"></strong></div>
     <div id="effort" role="progressbar" aria-label="Space taps for this rep" aria-valuemin="0"></div>

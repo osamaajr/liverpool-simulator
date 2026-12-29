@@ -110,7 +110,7 @@ export function raceMatch(track,pace=paces[1],clear=()=>true,onCheckpoint){
         race.distance=length;
         race.first=cpu.finish===null||race.time<=cpu.finish;
         race.result={time:race.time,cpu:cpu.finish,won:race.first};
-        state.speed=0;
+        if(!race.first)state.speed=0;
         return;
       }
     }

@@ -2,6 +2,7 @@ import {touchControls} from './touch.js';
 import {pauseMenu} from './pause.js';
 import {activityGuide} from './activities.js';
 import {bestTime,clock} from './race-match.js';
+import {victoryBanner} from './victory.js';
 
 const $=id=>document.getElementById(id);
 
@@ -15,7 +16,10 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
 
   const touch=touchControls(canvas,player,openMap,suspend);
 
+  const victory=victoryBanner();
+
   function show(next,focus){
+    victory.clear();
     if(screen==='pause')pause.close();
     if(screen==='results')$('race-results').close();
     screen=next;
@@ -58,14 +62,25 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     // Keep an open map or unsaved outfit intact when switching windows.
     else if((screen==='map'||screen==='studio')&&origin==='game')origin='pause';
   }
-  function finishRace(){
-    const {track,pace,result,cpu,distance,kind}=player.race;
+  function updateRace(seconds){
+    const race=player.race;
+    if(!race?.result){
+      if(race)victory.clear();
+      else victory.update(seconds);
+      return;
+    }
+    const {track,pace,result,cpu,distance,kind}=race;
     const sprint=kind==='sprint';
-    show('results');
     const best=bestTime(track,result.time);
+    if(result.won){
+      player.finishWin();
+      victory.show(race,best);
+      return;
+    }
+    show('results');
     $('race-event').textContent=track.name+' · '+(sprint?track.direction+' · ':'')+pace.name;
     $('race-tracks').textContent=sprint?'Sprint options':'Change track';
-    $('race-verdict').textContent=result.won?'You won!':'Second place';
+    $('race-verdict').textContent='Second place';
     $('race-time').textContent=result.time===null?Math.floor(distance)+' m · DNF':clock(result.time);
     const gap=track.length-cpu.distance;
     $('rival-time').textContent=result.cpu===null?(gap<1?'< 1':Math.round(gap))+' m behind':clock(result.cpu);
@@ -77,19 +92,23 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     // presses off the retry button until the player chooses an action.
     if(sprint)$('race-verdict').focus();
   }
-  $('race-retry').onclick=()=>{
-    const {track,pace,kind}=player.race;
+  function retry({track,pace,kind}){
+    victory.clear();
     if(kind==='sprint')player.startSprint(track,pace);
     else player.startRace(track,pace);
-    play();
-  };
-  $('race-tracks').onclick=()=>{
-    const tab=player.race.kind==='sprint'?'activity-sprint':'activity-racing';
+    if(screen!=='game')play();
+  }
+  function chooseTrack({kind}){
+    const tab=kind==='sprint'?'activity-sprint':'activity-racing';
     player.quitRace();
     show('title','open-activities');
     $('open-activities').click();
     $(tab).click();
-  };
+  }
+  $('race-retry').onclick=()=>retry(player.race);
+  $('race-tracks').onclick=()=>chooseTrack(player.race);
+  $('win-retry').onclick=()=>retry(victory.race);
+  $('win-tracks').onclick=()=>chooseTrack(victory.race);
   $('race-exit').onclick=()=>{player.quitRace();play()};
   $('race-results').oncancel=e=>{e.preventDefault();$('race-exit').click()};
   $('customize').onclick=customize;
@@ -117,6 +136,11 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
       }
       return;
     }
+    if(victory.race){
+      if(e.code==='KeyR'){e.preventDefault();retry(victory.race);return}
+      if(e.code==='KeyT'){e.preventDefault();chooseTrack(victory.race);return}
+      if(e.code==='KeyE'||e.code==='KeyF')victory.clear();
+    }
     if(e.code==='KeyM'){e.preventDefault();openMap()}
     else if(e.code==='KeyU'){e.preventDefault();customize()}
     else if(screen==='title'){
@@ -139,5 +163,5 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     if(lockedDuringPlay&&!locked)suspend();
     lockedDuringPlay=locked;
   });
-  return {play,finishRace,touch,get screen(){return screen}};
+  return {play,updateRace,touch,get screen(){return screen}};
 }
