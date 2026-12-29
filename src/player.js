@@ -20,7 +20,7 @@ import {sprintAt,sprintMatch} from './sprint-match.js';
 
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
-export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, sound, settings={sensitivity:100,fov:62} }) {
+export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, sound, skids, settings={sensitivity:100,fov:62} }) {
   const shift=buildings.shift??(()=>0);
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, firstPerson:false, cabView:0, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
@@ -510,6 +510,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     integrate(dt);
     // Advance the burst once per rendered frame, including grid countdowns.
     current?.effects?.update(dt,current,st,sound);
+    st.skid=skids?.(dt,current,st)??0;
     if(padelResult&&padelResult.update(dt,st.firstPerson))clearPadelResult();
     sound?.update(dt,st.flying?eye:pos,st,current,scooterMotion,keys,race);
   }

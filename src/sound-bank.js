@@ -16,7 +16,7 @@ const lengths={
   bat:.089,table:.112,volley:.185,
   call:.93,warble:1.28,cricket:1.42,clock:4.8
 };
-const loops={electric:.86,wheels:1.73,tracks:1,siren:2.4,horn:1};
+const loops={electric:.86,wheels:1.73,tracks:1,siren:2.4,horn:1,screech:1.91};
 const clips={door,chain,freehub,stand};
 const engines=['engine','sport','diesel'];
 export const cueNames=[...Object.keys(lengths),...Object.keys(loops),...engines,...Object.keys(clips),'starter'];
@@ -147,6 +147,22 @@ export function renderCue(name,variant=0){
         const level=.28+random()*.51;
         rub(t,.046,117,740,level,.003,3.6);
         rub(t+.087,.053,99,640,level*.71,.004,4);
+      }
+    }else if(name==='screech'){
+      // Sliding rubber alternately catches and lets go. Two independently
+      // wandering resonances sit above the lower, rough contact sound.
+      rub(0,span,180,1850,.91,.003,0);
+      for(const base of [937,1216]){
+        let phase=0,drift=0,flutter=0,grain=0;
+        for(let i=0;i<samples.length;i++){
+          drift=.998*drift+.002*(2*random()-1);
+          flutter=.96*flutter+.04*(2*random()-1);
+          grain=.67*grain+.33*(2*random()-1);
+          const t=i/rate;
+          phase+=tau*base/rate*(1+1.8*drift+.37*flutter+.023*Math.sin(37*t));
+          const pressure=.29+.13*Math.sin(29*t+base)+.15*flutter;
+          samples[i]+=pressure*((1+.54*grain)*Math.sin(phase)+.21*Math.sin(2*phase));
+        }
       }
     }else if(name==='horn'){
       // Both reeds and their slight pitch movement finish whole cycles in

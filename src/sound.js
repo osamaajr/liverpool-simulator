@@ -21,7 +21,7 @@ function profile(ride){
   return heavy.has(ride.name)?diesel:profiles.get(ride.name)??standard;
 }
 const transport=new Set(['car','bike','scooter']);
-const rideLoops=['motor','rival','rolling','drive','siren'];
+const rideLoops=['motor','rival','rolling','drive','siren','skid'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const footLevel={stone:.018,step:.017,asphalt:.017,rubber:.014,grass:.014,sand:.013,gravel:.016,mulch:.015};
 // Normalised road speeds. Separate downshift points prevent gear hunting
@@ -262,6 +262,12 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
         return;
       }
       motor(state,limit,powered);
+      if(ride.shiftAction==='drift'){
+        if(state.skid>0){
+          const load=state.skid;
+          mix.loop('skid','vehicles','screech',.092*load,.75+.22*load+.14*rev);
+        }else mix.stop('skid');
+      }
       if(race&&race.cpu.speed>0&&race.cpu.finish===null){
         const {cpu,pace}=race;
         const {pan,gain}=spatial(listener,yaw,cpu.pose,7);

@@ -151,6 +151,7 @@ import {loadSettings} from './pause.js';
 import {campusSound} from './sound.js';
 import {showResult,clearResult} from './result-banner.js';
 import {soundMap} from './sound-map.js';
+import {skidMarks} from './skid-marks.js';
 const $=id=>document.getElementById(id);
 function showEffort(set){
   const panel=$('strength');
@@ -338,8 +339,14 @@ async function start(){
   const modelSurface=(x,z,feet)=>railLevel(x,z,feet)??(walks.level(x,z,inLane(x,z)?-1:underlyingSurface(x,z,feet))+bumpRise(x,z));
   const avatar=createCharacterPicker(renderer,quadrangleView);
   const walkingSurface=buildings.surface=liftSurface(shift,modelSurface);
-  const sound=campusSound(settings,soundMap(data,trees.positions,ground,buildings,pavingTop));
-  const player=createPlayer({avatar,camera,settings,sound,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
+  function contactHeight(x,z,feet){
+    const level=walkingSurface(x,z,feet),dy=shift(x,z);
+    return dy+pavingTop(x,z,level-dy);
+  }
+  const surfaces=soundMap(data,trees.positions,ground,buildings,pavingTop);
+  const sound=campusSound(settings,surfaces);
+  const skids=skidMarks(T,scene,contactHeight,surfaces.surface);
+  const player=createPlayer({avatar,camera,settings,sound,skids,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
   const boundary=campusBoundary(data.edge,walkingSurface);
   scene.add(boundary.mesh);
   scene.add(player.rig);
@@ -424,8 +431,7 @@ async function start(){
         // The finish can be a few centimetres above the structural floor.
         // Seat the shoes on it without shortening an adjoining stair or
         // moving the reference point for ramps, seating or transport.
-        const level=walkingSurface(p.x,p.z,p.y);
-        const dy=shift(p.x,p.z),contact=dy+pavingTop(p.x,p.z,level-dy);
+        const contact=contactHeight(p.x,p.z,p.y);
         if(!player.state.activity)player.rig.position.y=Math.max(p.y,contact);
         const air=Math.max(0,p.y-contact);
         shadow.visible=player.state.activity!=='car';

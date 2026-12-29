@@ -75,7 +75,7 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Drive a car | Press E beside a parked car or open the map with M and select **Drive a car**. W accelerates, A and D steer, S brakes then reverses, and Space stops the car. Press E to park and exit. |
 | Choose a vehicle | Open **Activities → Vehicles** to preview each ride and its controls. Choose **Drive** or **Ride** to start. You can also press E beside a parked vehicle. |
 | Exhaust pops | Tap Shift in the sports coupé, roadster, classic GT, track car or speedster for three pops and twin exhaust flames. This also works in the race coupé. Use the outside camera to see the flames. |
-| Rally drift | In the rally hatch, build up speed and hold Shift while steering with A or D. Release Shift or straighten out to regain grip. |
+| Rally drift | In the rally hatch, build up speed and hold Shift while steering with A or D. Sliding on pavement makes the tyres screech and leaves skid marks that fade over ten seconds. Release Shift or straighten out to regain grip. |
 | Change vehicle view | Press C on any vehicle to switch between first person and the outside camera. Buses also have passenger views. Look around with the mouse or Q and X. In first person on a scooter, W and S move forwards and backwards and A and D steer. |
 | Emergency lights and siren | In a response vehicle, press L once for lights, again for lights and siren, and a third time to switch both off. |
 | Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and Space brakes. Hold S or ↓ to slow to a stop and push backwards with one foot. Press E to dismount. |
