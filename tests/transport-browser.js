@@ -49,6 +49,15 @@ export async function checkTransport(page){
         dispatchEvent(new KeyboardEvent('keyup',{code}));
       }
       const start=p.pos.clone(),activity=p.state.activity;
+      const jets=p.rig.parent.getObjectByName('Exhaust flames');
+      dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftLeft'}));
+      p.update(1/60);
+      const burst=jets.visible;
+      for(let i=0;i<30;i++)p.update(1/60);
+      dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftLeft',repeat:true}));
+      p.update(1/60);
+      if(jets.visible)throw Error('A held Shift retriggered the exhaust');
+      dispatchEvent(new KeyboardEvent('keyup',{code:'ShiftLeft'}));
       const signals=[],views=[],head=p.rig.getObjectByName('Eye line').parent;
       const count=p.drivenCar?.cabin?.views?.length??1;
       for(let i=0;i<=count;i++){
@@ -81,10 +90,11 @@ export async function checkTransport(page){
       const back=p.state.activity,parked=p.drivenCar?.signals;
       p.go(0,0);
       p.update(1/60);
-      return {activity,moved,rider,turn,braked,reverse,off,exit,verb,back,signals,parked,views,look,lookAfter,outside,reset:p.state.activity};
+      return {activity,burst,moved,rider,turn,braked,reverse,off,exit,verb,back,signals,parked,views,look,lookAfter,outside,reset:p.state.activity};
     },special);
     const info=name+' '+JSON.stringify(result);
     assert.equal(result.activity,kind,info);
+    assert.equal(result.burst,['sports coupé','roadster','speedster','classic GT','track car'].includes(name),info);
     if(name==='police car'||name==='paramedic SUV'){
       assert.deepEqual(result.signals,[1,2,0,1,2],info);
       assert.equal(result.parked,0,info);

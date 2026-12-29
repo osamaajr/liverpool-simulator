@@ -41,6 +41,55 @@ test('Car steering follows the wheels, brakes to rest and reverses',()=>{
   assert.deepEqual(ride.point,pos);
 });
 
+function rally(){
+  const f=fixture();
+  Object.assign(f.ride,{shiftAction:'drift',acceleration:7.9,speed:20.8,turnRadius:3.78,length:1.94});
+  f.drive.enter(f.ride,f.drive.start(f.ride));
+  return f;
+}
+
+test('Both Shift keys slide a moving rally hatch sideways and release restores grip',()=>{
+  for(const [key,turn,sign] of [['ShiftLeft','KeyA',1],['ShiftRight','KeyD',-1]]){
+    const {pos,st,step,drive}=rally();
+    step(25,'KeyW',turn,key);
+    assert.equal(st.slip,0);
+    step(75,'KeyW',key);
+    assert.equal(st.slip,0);
+    step(23,'KeyW',turn,key);
+    assert.ok(sign*st.slip>.36&&Math.abs(st.slip)<.6);
+    const from=pos.clone();
+    step(1,'KeyW',turn,key);
+    const direction=Math.atan2(from.x-pos.x,from.z-pos.z);
+    assert.ok(Math.abs(st.yaw-direction-st.slip)<.04);
+    step(1,'KeyW');
+    assert.ok(sign*st.slip>.3);
+    step(64,'KeyW');
+    assert.ok(Math.abs(st.slip)<.01);
+    step(20,'KeyW',turn,key);
+    assert.ok(sign*st.slip>.3);
+    drive.park();
+    assert.equal(st.slip,0);
+  }
+});
+
+test('Rally slides respect collisions, and reversing or driving other cars never drifts',()=>{
+  const {st,pos,step,wall}=rally();
+  wall(-12,-12,24,.1);
+  step(85,'KeyW');
+  for(let i=0;i<30&&st.speed>0;i++)step(1,'KeyW','KeyD','ShiftLeft');
+  assert.equal(st.speed,0);
+  assert.equal(st.slip,0);
+  assert.ok(pos.z> -11);
+  step(60,'KeyS','KeyA','ShiftRight');
+  assert.ok(st.speed<0);
+  assert.equal(st.slip,0);
+  const normal=fixture();
+  normal.drive.enter(normal.ride,normal.drive.start(normal.ride));
+  normal.step(132,'KeyW');
+  normal.step(30,'KeyW','KeyA','ShiftLeft');
+  assert.equal(normal.st.slip,0);
+});
+
 test('Bumpers and corners stop before thin posts and the campus edge',()=>{
   const {ride,pos,drive,step,wall}=fixture();
   wall(.82,-9,.05,.05);

@@ -50,7 +50,7 @@ const activities=[
   {
     id:'racing',name:'Racing',place:'Campus racing',
     summary:'Follow the pulsing arrows through each golden arch. Brake before tight turns and beat the blue car to the chequered finish.',
-    keys:[['W / S','Accelerate or reverse'],['A / D','Steer'],['Space','Brake'],['C','Switch driving view'],['R / E','Return to the last gate or leave the race']],
+    keys:[['W / S','Accelerate or reverse'],['A / D','Steer'],['Space','Brake'],['Shift','Exhaust pops and flames'],['C','Switch driving view'],['R / E','Return to the last gate or leave the race']],
     choose:'Choose a track',choices:tracks.map(t=>[t.name,t]),action:'Start race'
   },
   {
@@ -105,7 +105,7 @@ const drivingTips={
   motorbike:'A fast sports bike with a low riding position. Ease off the throttle before you lean into a bend.',
   scrambler:'An upright bike with a high front mudguard. Slow down for tight bends and lean through the turn.',
   moped:'The smallest turning circle of the motorbikes makes this a good pick for narrow streets and car parks.',
-  'rally hatch':'A short wheelbase and quick acceleration make the rally hatch ideal for tight corners.',
+  'rally hatch':'Build up speed, then hold Shift and steer to slide the rear out. Release Shift to regain grip.',
   'classic GT':'Take the whitewall tyres and chrome grille out for a cruise along Brownlow Hill.',
   'track car':'The fastest car in the fleet. Give yourself room to brake before the next junction.',
   speedster:'An open two-seater with a pair of roll hoops. Try the short wheelbase on the bends around campus.',
@@ -202,6 +202,9 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
         keys=[['W S','Throttle, brake and back up'],['A D','Lean into turns'],['Space','Brake to a stop'],['H','Tap or hold the horn'],['E','Dismount']];
       }else if(ride?.response){
         keys=[...keys.slice(0,3),['L','Cycle blue lights, lights with siren and off'],keys[3]];
+      }else if(ride?.shiftAction){
+        const action=ride.shiftAction==='drift'?'Hold while turning to drift':'Tap for exhaust pops and flames';
+        keys=[...keys.slice(0,2),['Shift',action],...keys.slice(2)];
       }
       if(ride?.cabin?.views){
         const views=ride.cabin.views.map(v=>v.name).concat('Outside').join(' → ');

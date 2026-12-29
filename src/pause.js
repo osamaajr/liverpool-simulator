@@ -45,6 +45,7 @@ const bindings={
   ride:[
     ['Get in or out','E'],['Accelerate or pedal','W'],['Steer','A / D'],
     ['Brake','Space'],['Reverse car / push bike back','S'],['Sprint on a bike','Shift'],
+    ['Sports car exhaust pops','Tap Shift'],['Rally hatch drift','Hold Shift + A / D'],
     ['Ride a scooter','W A S D'],['Boost on a scooter','Shift'],['Look around','Mouse / drag'],
     ['Switch vehicle view','C'],['Horn or bell','H'],['Find a car or bike','M']
   ],

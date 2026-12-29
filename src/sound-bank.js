@@ -9,7 +9,7 @@ const steps={stone:.21,asphalt:.23,grass:.275,gravel:.264,sand:.29,step:.19,rubb
 const lengths={
   ...steps,
   cloth:.36,seat:.43,
-  unlock:.28,bump:.24,impact:.45,
+  unlock:.28,bump:.24,impact:.45,backfire:.17,
   bell:1.12,checkpoint:.3,
   dribble:.31,swish:.35,rim:.5,squeak:.19,throw:.18,punch:.33,plates:.46,grip:.21,strap:.35,
   strike:.135,floor:.155,glass:.21,mesh:.26,net:.18,
@@ -184,6 +184,16 @@ export function renderCue(name,variant=0){
       noise(0,.29,380,4100,.55,3,.064);noise(.092,.22,780,6000,.36,4,.053);break;
     case 'unlock':
       tap(0,660,.33);tone(.022,.19,1280,.38,1510,3,0,.01);break;
+    case 'backfire':
+      // A sharp pressure wave, a low, short-lived exhaust resonance and
+      // a much quieter ragged tail. No change to the sustained engine loop.
+      noise(0,.016,620,7200,1.45,4,.0003);
+      rub(.001,.078,85,1350,1.18,.0006,4.8);
+      tone(.001,.061,161,.85,61,3.8,0,.0008);
+      tone(.003,.113,91,.55,58,4.6);
+      noise(.012,.045,340,4600,.57,5);
+      rub(.024,.14,65,770,.45,.003,4.6);
+      break;
     case 'impact':
       noise(.025,.38,55,1900,1.44);scatter(.04,24,.21,.38,350,5900);tap(.059,210,.44);
       // fall through

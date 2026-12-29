@@ -355,6 +355,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(!repeat&&race.time>=0&&!race.result)drive.enter(current,gridPosition());
       return;
     }
+    if((code==='ShiftLeft'||code==='ShiftRight')&&current?.shiftAction==='pops'){
+      if(!repeat)current.effects.burst();
+      return;
+    }
     if(code==='KeyH'&&(drivingNow()||current?.kind==='scooter')){
       if(!repeat)sound?.horn(current);
       return;
@@ -397,7 +401,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     press(e.code,e.repeat);
   });
   addEventListener('keyup', e => release(e.code));
-  addEventListener('blur', () => { sound?.releaseHorn(); keys.clear(); dragging = false; jumpQueued = false; });
+  addEventListener('blur', () => { sound?.releaseHorn(); current?.effects?.reset(); keys.clear(); dragging = false; jumpQueued = false; });
   dom.addEventListener('mousedown', e => {
     if (active && e.button === 0) {
       sound?.resume();
@@ -504,6 +508,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   function update(dt) {
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
     integrate(dt);
+    // Advance the burst once per rendered frame, including grid countdowns.
+    current?.effects?.update(dt,current,st,sound);
     if(padelResult&&padelResult.update(dt,st.firstPerson))clearPadelResult();
     sound?.update(dt,st.flying?eye:pos,st,current,scooterMotion,keys,race);
   }
@@ -803,6 +809,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       // Let the finish chime ring out if play stops on the final checkpoint.
       sound?.sync(value,!value&&race?.result&&drivingNow()?'checkpoint':undefined);
       active=value; keys.clear(); jumpQueued=false; dragging=false;
+      if(!active)current?.effects?.reset();
       if(!active&&courtGame())current.cancel?.();
     },
     go(x, z) { leave(true); sound?.reset(); strideRise=0; parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },

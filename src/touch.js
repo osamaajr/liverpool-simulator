@@ -54,7 +54,9 @@ export function touchControls(canvas,player,openMap,pause) {
   }
   function drag(e) {
     const x=e.clientX-originX,y=e.clientY-originY;
-    steer(stickKeys(x/radius,y/radius));
+    // Full throttle should not also trigger the performance car button.
+    const next=stickKeys(x/radius,y/radius);
+    steer(player.drivenCar?.shiftAction?next.filter(key=>key!=='ShiftLeft'):next);
     const scale=.62*radius/Math.max(radius,Math.hypot(x,y));
     stick.firstElementChild.style.transform='translate('+x*scale+'px,'+y*scale+'px)';
   }
@@ -90,6 +92,7 @@ export function touchControls(canvas,player,openMap,pause) {
     const labels={
       KeyC:(!activity||riding)&&'View',
       KeyE:activity?'Leave':verb&&'Use',
+      ShiftRight:player.drivenCar?.shiftAction==='drift'?'Drift':player.drivenCar?.shiftAction==='pops'&&'Pops',
       KeyR:player.effort?.failed?'Retry':player.race&&riding&&'Reset',
       KeyH:riding?'Horn':court&&'Help',
       KeyL:player.drivenCar?.response&&'Lights',

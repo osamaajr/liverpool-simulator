@@ -63,14 +63,14 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     st.camPitch=view?.pitch??chaseTilt;
     orbit=0;
   }
-  function clear(target,x,y,z,yaw){
+  function clear(target,x,y,z,yaw,margin=0){
     // On a map switch the outgoing vehicle rejoins the grid after this
     // search. Leave space for it at the point where it will be parked.
     if((vehicle&&vehicle!==target)||st.activity==='scooter'){
       if((pos.x-x)**2+(pos.z-z)**2<(target.length+(vehicle?.length??.65)+.5)**2)return false;
     }
     const c=Math.cos(yaw),s=Math.sin(yaw),car=target.kind==='car';
-    const l=target.length,w=car?target.width:.25;
+    const l=target.length,w=car?target.width+margin:.25;
     const dx=Math.abs(c)*w+Math.abs(s)*l,dz=Math.abs(s)*w+Math.abs(c)*l;
     if(edge){
       for(const u of [-w,w])for(const v of [-l,l])
@@ -113,7 +113,10 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     const dx=-Math.sin(yaw),dz=-Math.cos(yaw);
     for(let d=1;d<=length;d++){
       const X=x+dx*d,Z=z+dz*d,h=heightAt(X,Z,y);
-      if(Math.abs(h-y)>.3||!clear(target,X,h,Z,yaw))return false;
+      // Prefer a rally start with room for the rear to swing either way
+      // once the driver has accelerated out of the parking bay.
+      const margin=target.shiftAction==='drift'&&length>=16&&d>=7?1.35:0;
+      if(Math.abs(h-y)>.3||!clear(target,X,h,Z,yaw,margin))return false;
       y=h;
     }
     return true;
@@ -152,7 +155,8 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
       const fleet=buildings.rides.filter(v=>!v.active&&v.name===kind);
       // A car picked from the map should have room to accelerate. Work
       // vehicles still start in their yards, even when space is tight.
-      const runs=fleet[0]?.acceleration?[24,12,7,4,1,0]:[4,1,0];
+      const runs=fleet[0]?.shiftAction==='drift'?[24,16,12,7,4,1,0]:
+        fleet[0]?.acceleration?[24,12,7,4,1,0]:[4,1,0];
       for(const run of runs)for(const target of fleet){
         const spawn=start(target,run);
         if(spawn)return {target,spawn};
@@ -209,14 +213,14 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     target.pickup();
     pos.set(spawn.x,spawn.y,spawn.z);
     Object.assign(st,{activity:target.kind,cabView:0,yaw:spawn.yaw,camYaw:spawn.yaw,camPitch:chasePitch(target),
-      camDist:chaseDistance(target),ground:true,speed:0,steer:0,braking:false,phase:0,roll:0,vy:0});
+      camDist:chaseDistance(target),ground:true,speed:0,steer:0,slip:0,braking:false,phase:0,roll:0,vy:0});
     st.backstep=target.kind==='bike'?{amount:0,travel:0,lift:0,reach:0,ground:0}:null;
     settle();
     if(keepView)setView(keepView);
   }
   function park(){
     if(st.cabView)setView(0);
-    st.speed=st.steer=0;
+    st.speed=st.steer=st.slip=0;
     st.braking=false;
     settle();
     vehicle.park();
@@ -251,15 +255,37 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     const acceleration=car?(vehicle.acceleration??Math.min(5.4,(vehicle.speed??15.6)*.5)):3.8;
     st.speed=toward(st.speed,demand,(st.braking?(car?13:7.4):demand?acceleration:car?2.1:1.55)*dt);
     st.steer=damp(st.steer,turn,turn?7:10,dt);
+    // Slip is the angle between the nose and the direction of travel.
+    // The rear steps out under steering load, then the tyres regain grip
+    // progressively as the driver straightens up, lifts Shift or brakes.
+    const beforeSlip=st.slip;
+    if(vehicle.shiftAction==='drift'){
+      const gripLoss=fast&&!st.braking&&!reverse?MathUtils.smoothstep(st.speed,4,10):0;
+      const target=.59*st.steer*gripLoss;
+      const next=damp(beforeSlip,target,gripLoss?6:5,dt);
+      st.slip=st.speed<=1||Math.abs(next)<.0001?0:toward(beforeSlip,next,2.45*dt);
+      // Tyre scrub bleeds speed even at full throttle.
+      if(st.slip)st.speed=Math.max(0,st.speed-Math.abs(st.slip)*(.56*st.speed+1.5)*dt);
+    }
     const distance=st.speed*dt;
     // Tracks counter-rotate to turn on the spot. Long vehicles describe
     // a wider arc, and their full swept corners must clear the kerbside.
-    const delta=st.steer*(vehicle.tracked?(st.braking?0:dt*.93):
+    let delta=st.steer*(vehicle.tracked?(st.braking?0:dt*.93):
       vehicle.motorcycle?clamp(distance/vehicle.turnRadius,-1.7*dt,1.7*dt):
       car?clamp(distance/(vehicle.turnRadius??Math.max(4.45,vehicle.length*2)),-1.28*dt,1.28*dt):
       st.backstep.amount ? distance*.64 : clamp(dt*1.25+distance*.22,0,2.35*dt));
+    let heading=st.yaw+delta*.5;
+    if(st.speed>1&&(beforeSlip||st.slip)){
+      const change=st.slip-beforeSlip;
+      // On recovery the car's line and its nose meet partway. Sweep the
+      // actual rotated body through the same collision checks as any car.
+      const catchUp=change*beforeSlip<0?-.55*change:0;
+      const arc=delta*(1+.58*Math.abs(st.slip))+catchUp;
+      heading=st.yaw-beforeSlip+arc*.5;
+      delta=arc+change;
+    }
     const yaw=st.yaw+delta;
-    const x=pos.x-Math.sin(st.yaw+delta*.5)*distance,z=pos.z-Math.cos(st.yaw+delta*.5)*distance;
+    const x=pos.x-Math.sin(heading)*distance,z=pos.z-Math.cos(heading)*distance;
     const y=heightAt(x,z,pos.y);
     st.atEdge=false;
     if(Math.abs(y-pos.y)<.31&&clear(vehicle,x,y,z,yaw)){
@@ -273,7 +299,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
       if(!car&&demand>0)st.phase=(st.phase+distance/5.6)%1;
     }else{
       sound?.impact(Math.abs(st.speed));
-      st.speed=0;
+      st.speed=st.slip=0;
       st.atEdge=!!edge&&!inside(edge,x-Math.sign(distance)*Math.sin(yaw)*vehicle.length,z-Math.sign(distance)*Math.cos(yaw)*vehicle.length);
     }
     if(!car)backstep(st.backstep,st.speed*dt,st.speed<0?delta:0,dt);
@@ -283,7 +309,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     if(held('KeyQ','KeyX'))orbit=1;
     orbit=Math.max(0,orbit-dt);
     if(!orbit&&(Math.abs(st.speed)>.1||turn)){
-      st.camYaw+=angle(st.yaw-st.camYaw)*(1-Math.exp(-5.8*dt));
+      st.camYaw+=angle(st.yaw-.76*st.slip-st.camYaw)*(1-Math.exp(-5.8*dt));
       st.camPitch=damp(st.camPitch,chasePitch(vehicle),2.6,dt);
     }
   }

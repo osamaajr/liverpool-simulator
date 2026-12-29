@@ -157,8 +157,12 @@ export async function checkActivities(page){
     const run=await page.evaluate(()=>{
       const p=toolkit.player,r=p.race;
       const start=p.pos.clone();
+      dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftRight'}));
+      dispatchEvent(new KeyboardEvent('keyup',{code:'ShiftRight'}));
+      p.update(.02);
+      if(!p.rig.parent.getObjectByName('Exhaust flames').visible)throw Error('Missing race exhaust burst');
       dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
-      for(let i=0;i<140;i++)p.update(.02);
+      for(let i=0;i<139;i++)p.update(.02);
       const still=p.pos.distanceTo(start);
       for(let i=0;i<105;i++)p.update(.02);
       dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));

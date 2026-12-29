@@ -7,6 +7,7 @@ import {exterior} from './landmarks/exterior.js';
 import {bicycle} from './landmarks/bicycle.js';
 import {vehicleShadow} from './vehicle-shadow.js';
 import {beacons} from './response-cars.js';
+import {performanceEffects} from './performance-effects.js';
 
 // One set of moving details is shared between the different body styles.
 export function carDetails(T,car,paint){
@@ -71,11 +72,17 @@ export function motorPool(T,root,buildings,paint){
   const axis=new T.Matrix4().makeRotationY(Math.PI/2),angles=new T.Euler();
   const pool={dirty:false,models:[],special,
     car(frame,body,mesh,trim,temporary=false){
-      const {name,speed,turnRadius,acceleration,radius,height,length,response}=mesh.layout;
-      return register('car',frame,body,mesh,length??(trim===0?1.94:2.21),.91,
+      const {name,speed,turnRadius,acceleration,radius,height,length,response,sport,drift}=mesh.layout;
+      const ride=register('car',frame,body,mesh,length??(trim===0?1.94:2.21),.91,
         {name,speed,turnRadius,acceleration,radius,response,height:height??[1.48,1.41,1.66][trim]},false,temporary);
+      if(sport){
+        ride.shiftAction=drift?'drift':'pops';
+        ride.effects=effects;
+      }
+      return ride;
     }};
   const car=new T.Group(),lights=new T.Group(),lamps=new T.MeshBasicMaterial({color:0xff2920});
+  const effects=performanceEffects(T,car,root);
   const cabin=rollingCabin(car,paint);
   const lightbar=beacons(T,car);
   const {geometry,material}=vehicleShadow(T);
@@ -184,6 +191,7 @@ export function motorPool(T,root,buildings,paint){
         grid.remove(ride.body,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
       }
       ride.active=true;
+      ride.effects?.reset();
       if(isCar){
         if(ride.response){ride.signals=0;ride.flashTime=0}
         if(!custom){
@@ -220,6 +228,7 @@ export function motorPool(T,root,buildings,paint){
       }
     }
     function park(){
+      ride.effects?.reset();
       ride.active=false;
       moving.visible=custom;
       if(temporary)return; // A race loan never occupies a parking bay or the collision grid.

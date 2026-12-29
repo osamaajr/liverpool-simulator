@@ -63,6 +63,27 @@ try {
     if(manualFrames)await page.evaluate(()=>toolkit.step());
     await page.waitForFunction(value=>toolkit.player.state.sprint===value,expected);
   }
+  async function checkPerformanceControls(){
+    const shift=page.locator('#touch-actions [data-key=ShiftRight]');
+    for(const [name,label] of [['sports coupé','Pops'],['rally hatch','Drift']]){
+      assert.ok(await page.evaluate(name=>toolkit.player.startRide(name),name));
+      // The HUD refreshes on wall time, even when CI steps manually.
+      await page.waitForFunction(({label,manualFrames})=>{
+        if(manualFrames)toolkit.step();
+        const button=document.querySelector('#touch-actions [data-key=ShiftRight]');
+        return !button.hidden&&button.textContent===label;
+      },{label,manualFrames},{timeout:15000});
+      const buttons=await page.locator('#touch-actions').boundingBox(),speed=await page.locator('#speed').boundingBox();
+      assert.ok(speed.y+speed.height<=buttons.y,'Driving controls obscure the speedometer');
+      await shift.tap();
+      if(manualFrames)assert.equal(await page.evaluate(()=>{
+        const p=toolkit.player;
+        p.update(1/60);
+        return p.rig.parent.getObjectByName('Exhaust flames').visible;
+      }),label==='Pops');
+    }
+    await page.evaluate(()=>toolkit.player.go(0,0));
+  }
   const state=()=>page.evaluate(()=>{
     const {pos,state}=toolkit.player;
     return {x:pos.x,z:pos.z,yaw:state.camYaw,sprint:state.sprint};
@@ -89,6 +110,7 @@ try {
       return renderer.info.render.calls>0&&!gl.isContextLost()&&gl.getError()===gl.NO_ERROR;
     }),'The phone viewport must render a valid frame');
     if(process.env.CAPTURE_TOUCH)await page.screenshot({path:'.snaps/touch-'+width+'.png'});
+    await checkPerformanceControls();
     await page.tap('#touch-pause');
     await page.waitForSelector('#pause[open]');
     await page.tap('#pause-settings');

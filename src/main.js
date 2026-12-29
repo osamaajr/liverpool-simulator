@@ -438,7 +438,8 @@ async function start(){
         const verb=player.prompt,effort=player.effort;
         showEffort(effort);
         menus.touch?.update(verb);
-        $('action').hidden=!!effort||!verb||Math.abs(player.state.speed)>.5;
+        // Leave the exhausts visible even when popping in a parking bay.
+        $('action').hidden=!!effort||!verb||Math.abs(player.state.speed)>.5||!!player.drivenCar?.effects?.popping;
         $('action').classList.toggle('training',player.state.activity==='workout');
         if($('verb').textContent!==verb)$('verb').textContent=verb;
         let help=walkHelp;
@@ -454,6 +455,7 @@ async function start(){
         else if(player.state.activity==='workout')help='Mouse  Look　 E  Stop　 Esc  Pause';
         else if(player.state.activity)help='Mouse  Look　 E  Stand up';
         const {activity,speed}=player.state;
+        if(player.drivenCar?.shiftAction)help+='　 Shift  '+(player.drivenCar.shiftAction==='drift'?'Drift':'Exhaust pops');
         if(activity==='car'||activity==='bike'||activity==='scooter')help+='　 C  '+player.nextView;
         const meter=$('speed');
         meter.hidden=activity!=='car'&&activity!=='bike';
