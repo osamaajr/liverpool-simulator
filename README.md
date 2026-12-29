@@ -12,11 +12,11 @@ Use a desktop browser with WebGL 2, a keyboard and a mouse. No installation is n
 
 1. Pick **Frankie**, **Alex** or **Customize character**, then choose **Play** or press **Enter** to start in the Quadrangle.
 2. Walk along the right side of the lawn, past Harrison Hughes. Go through Victoria Arch to reach Brownlow Hill.
-3. Press **M**, type **Cathedral Steps** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.
+3. Press **M**, type **Cathedral** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.
 
 Press **V** to switch characters without moving, or choose **Main menu** from the pause menu to select a portrait. Your browser remembers your choice when local storage is available.
 
-Want to start somewhere else? Choose **Campus map** on the title screen. Pick a marker or search by name to jump straight there.
+Choose **Campus map** on the title screen or press **M** during play. Pick a main destination or type a building, department or abbreviation such as **Physics** or **SJL**. Press **Enter** to go to the first match. Clear the search to restore the overview. The [walking map](https://liverpool-simulator.vercel.app/#waypoints) also lets you search for the detailed stops in the campus walks.
 
 The dashed turquoise line on both maps marks the playable boundary. The city beyond it is grey. As you approach, a translucent barrier appears along the same line. Turn back or press **M** to travel elsewhere on campus.
 

@@ -78,6 +78,26 @@ try {
     await page.waitForFunction(()=>!document.pointerLockElement);
   }
   await openAtlas();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'search');
+  assert.ok(await page.evaluate(()=>{
+    const board=document.querySelector('#board').getBoundingClientRect();
+    const paper=document.querySelector('.paper').getBoundingClientRect();
+    return board.height>0&&board.top>=paper.top-1&&board.bottom<=paper.bottom+1&&
+      board.left>=paper.left-1&&board.right<=paper.right+1;
+  }),'The entire campus should fit in the map panel');
+  const places=()=>page.locator('#places button').allTextContents();
+  const overview=await places();
+  assert.equal(overview.length,16);
+  for(const [q,expected] of [
+    ['502',['502 Teaching Hub']],['Guild',['Guild of Students']],
+    ['SJL',['Sydney Jones Library']],['library',['Harold Cohen Library','Sydney Jones Library']],
+    ['table tennis',['Table tennis']],['car park',[]],['ramp',[]],['',overview]
+  ]){
+    await page.fill('#search',q);
+    assert.deepEqual(await places(),expected,q);
+    assert.deepEqual(await page.$$eval('#board .pin',pins=>pins.map(p=>p.title)),expected,q);
+    assert.equal(await page.isVisible('#none'),!expected.length);
+  }
   const [name, x, z] = stops.find(([label]) => label === 'School of Architecture');
   await page.fill('#search', name);
   await page.keyboard.press('Enter');
@@ -247,6 +267,8 @@ try {
     assert.deepEqual(result.steps,expected,name);
     assert.ok(!result.airborne&&result.error<.06,name+' '+JSON.stringify(result));
   }
+  // Follow the Campus walks link for the detailed route starts below.
+  await page.evaluate(()=>{location.hash='waypoints'});
   await checkResearch(page,openAtlas,checkLocation,checkWalk);
   await checkQuadrangle(page,openAtlas,checkLocation,checkWalk);
   await checkSports(page,openAtlas,checkLocation,checkWalk);
@@ -574,6 +596,7 @@ try {
   assert.equal(interactions.parked,'Ride scooter');
   assert.equal(interactions.remounted,'scooter');
   assert.equal(interactions.reset,null);
+  await page.evaluate(()=>{location.hash=''});
   await checkTransport(page);
   await checkPause(page);
   assert.deepEqual(errors, []);

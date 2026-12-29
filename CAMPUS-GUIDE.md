@@ -1,8 +1,8 @@
 # Campus walks
 
-[Play Liverpool Simulator](https://liverpool-simulator.vercel.app/) · [Controls](README.md#controls)
+[Open the walking map](https://liverpool-simulator.vercel.app/#waypoints) · [Controls](README.md#controls)
 
-The links along each route open screenshots from the game. Use the names in bold to find a starting point on the campus map.
+Use the walking map above to search for the detailed stops in **bold**. For the offline game, add `#waypoints` to the end of the file URL. The links along each route open screenshots from the game.
 
 Press **M** and pick a numbered marker or a name. You can also type a place name and press **Enter** to travel to the first match. The blue ring shows where you are. The minimap marks the walk down Ashton Street, Chatham Street, the passages, shop frontage and cathedral stairs in yellow.
 

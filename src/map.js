@@ -1,3 +1,4 @@
+import {searchCampus,resultLimit} from './map-directory.js';
 import {chatham as crownDrive} from './landmarks/chatham-lane-plan.js';
 import {mathsMap,mathsParkingRing} from './landmarks/maths-parking-plan.js';
 import {libraryMap} from './landmarks/cohen-plan.js';
@@ -99,7 +100,7 @@ export const stops=[
  ['Vine Court',240.5,626.02,.52,.22,'halls of residence reception Vine Core Myrtle Street'],
  [cafeName,...vineFront.xy(bertieDoor,6.5),vineFront.angle,.081,"Bertie and Bella's Berties and Bellas Bertie's and Bella's Bertie & Bella's Bertie and Bella’s Berties & Bellas restaurant cafe Vine Court Chatham Street"]
 ];
-// Additional landmarks use small points on the map and full directory entries.
+// Detailed arrivals for routes, location labels and local inspection.
 export const more=[
  ['Brownlow Street',...brownlow(-232.8,.42),3.061,.065,'Pembroke Place visitor car park 28'],
  ['Waterhouse · Circular Ward',...brownlow(-186,.56),-2.01,.31,'Royal Infirmary Brownlow Street round ward'],
@@ -346,7 +347,6 @@ export const more=[
  ['Foundation Entrance',...foundation.xy(68.91,-11.06),pi+foundation.angle,.28,'Brownlow Hill revolving doors'],
  ['Victoria Building',21,58,.17,.39,'clock tower Brownlow Hill']
 ];
-const headings={0:'Quadrangle & Brownlow Hill',6:'North campus',13:'Central campus & Paddington',21:'South campus'};
 const $=id=>document.getElementById(id);
 // Allow the entire rotating radar to fit, including at the last crossing.
 export function chartBounds(edge){
@@ -472,7 +472,7 @@ function plan(data,{left,top,W,H}){
 export function campusMap(data,player,buildings,markers,travel){
   const bounds=chartBounds(data.edge),{left,top,W,H}=bounds;
   const chart=plan(data,bounds),ctx=$('map').getContext('2d'),board=$('board'),list=$('places'),search=$('search');
-  board.style.aspectRatio=W+'/'+H;
+  $('atlas').style.setProperty('--chart-ratio',W/H);
   $('scale').style.width=100*100/W+'%';
   board.prepend(chart);
   const px=x=>100*(x-left)/W+'%',pz=z=>100*(z-top)/H+'%';
@@ -510,34 +510,47 @@ export function campusMap(data,player,buildings,markers,travel){
     }
     return fallback;
   }
-  const extras=more.concat(markers.filter(m=>!stops.some(s=>s[0]===m.name))
-    .map(m=>[m.name,m.x+Math.sin(m.a)*6,m.z+Math.cos(m.a)*6,m.a,.14]))
-    .sort((a,b)=>a[0].localeCompare(b[0]));
-  const rows=[];
+  // Keep fine-grained labels for walking and route inspection. A door on
+  // the 3D model is not itself a destination on the player map.
+  const locations=[],routes=new Map();
+  for(const stop of [...stops,...more]){
+    const dest=arrival(stop);
+    if(!dest)continue;
+    const [name,x,z]=dest;
+    locations.push({name,x,z});
+    routes.set(name,{name,stop:name,dest,detail:(name+' '+(stop[5]||'')).toLowerCase()});
+  }
+  for(const m of markers){
+    if(routes.has(m.name))continue;
+    const dest=arrival([m.name,m.x+Math.sin(m.a)*6,m.z+Math.cos(m.a)*6,m.a,.14]);
+    if(dest)locations.push({name:m.name,x:dest[1],z:dest[2]});
+  }
+  // Campus walks link to #waypoints to find a precise starting point.
+  // These route descriptions never participate in normal building search.
+  function waypoints(q){
+    const matches=[];
+    for(const route of routes.values()){
+      if(route.name.toLowerCase()===q)return [route];
+      if(matches.length<resultLimit&&route.detail.includes(q))matches.push(route);
+    }
+    return matches;
+  }
+
+  let rows=[];
   function button(name,parent){
     const el=document.createElement('button');el.textContent=name;parent.append(el);return el;
   }
-  const titles=new Map();
-  for(const [title] of extras)titles.set(title,(titles.get(title)??0)+1);
-  for(const stop of extras){
-    const name=stop[0];
-    if(!(titles.get(name)>1))continue;
-    const rank=extras.filter(s=>s[0]===name).sort((a,b)=>a[2]-b[2]);
-    for(const [index,item] of rank.entries())item[0]=name+' · '+['North','Central','South'][index===rank.length-1?2:index];
-  }
-  function add(stop,i){
-    const dest=arrival(stop);
+  function add({name,stop}){
+    const dest=routes.get(stop)?.dest;
     if(!dest)return;
-    const [name,x,z]=dest;
-    const group=headings[i]||(i===stops.length?'More buildings':'');
-    if(group){const h=document.createElement('h3');h.textContent=group;list.append(h)}
+    const [,x,z]=dest;
+    const number=rows.length+1;
     const row=button(name,list);
-    row.dataset.n=i<stops.length?String(i+1).padStart(2,'0'):'•';
+    row.dataset.n=String(number).padStart(2,'0');
     row.onclick=()=>travel(...dest.slice(1));
-    const pin=button(i<stops.length?i+1:'',board);
+    const pin=button(number,board);
     pin.className='pin';pin.title=name;pin.setAttribute('aria-label',name);pin.tabIndex=-1;
     pin.style.left=px(x);pin.style.top=pz(z);pin.onclick=row.onclick;
-    if(i>=stops.length)pin.classList.add('minor');
     for(const [el,other] of [[pin,row],[row,pin]]){
       el.onmouseenter=el.onfocus=()=>{
         other.classList.add('hot');
@@ -545,18 +558,14 @@ export function campusMap(data,player,buildings,markers,travel){
       };
       el.onmouseleave=el.onblur=()=>other.classList.remove('hot');
     }
-
-    rows.push({row,pin,x,z,name,full:(name+' '+(stop[5]||'')).toLowerCase()});
+    rows.push({row,pin,x,z});
   }
-  stops.forEach(add);
-  extras.forEach((m,i)=>add(m,i+stops.length));
   // Separate close pins at the current zoom without moving arrival points.
   function spread(){
     const w=board.clientWidth,h=board.clientHeight;
     if(!w||!h)return;
-    const busy=[];
+    const busy=[],rad=(rows[0]?.pin.offsetWidth??0)/2;
     for(const {pin,x,z} of rows){
-      const small=pin.classList.contains('minor'),rad=small?Math.min(4,Math.max(2.5,innerHeight*.0041)):Math.min(13.5,Math.max(8.5,innerHeight*.01325));
       const cx=(x-left)*w/W,cy=(z-top)*h/H;
       for(let i=0;i<220;i++){
         const u=cx+Math.cos(i*2.4)*Math.sqrt(i)*3.3,v=cy+Math.sin(i*2.4)*Math.sqrt(i)*3.3;
@@ -571,31 +580,23 @@ export function campusMap(data,player,buildings,markers,travel){
   }
   new ResizeObserver(spread).observe(board);
   search.oninput=()=>{
-    const q=search.value.toLowerCase().trim();
-    let count=0;
-    for(const {row,pin,full} of rows){
-      row.hidden=pin.hidden=!full.includes(q);
-      if(!row.hidden)count++;
-    }
-    for(const h of list.querySelectorAll('h3'))h.hidden=!!q;
-    // When filtering the directory, return each remaining point to its
-    // true location instead of retaining offsets for now-hidden neighbours.
-    if(!q)spread();
-    else for(const {pin,x,z} of rows)if(!pin.hidden){
-      pin.style.left=px(x);pin.style.top=pz(z);
-    }
-    $('none').hidden=!!count;
+    const q=search.value.trim().toLowerCase();
+    const walk=window.location.hash==='#waypoints';
+    const results=walk&&q?waypoints(q):searchCampus(q);
+    for(const {row,pin} of rows){row.remove();pin.remove()}
+    rows=[];
+    results.forEach(add);
+    $('place-heading').textContent=walk?'Campus walks':q?'Search results':'Main destinations';
+    $('none').hidden=!!rows.length;
     list.scrollTop=0;
+    spread();
   };
   function open(){
+    search.placeholder=window.location.hash==='#waypoints'?'Find a walking route stop':'Building or department';
     search.value='';search.oninput();
     here.style.left=px(player.pos.x);here.style.top=pz(player.pos.z);
     here.style.setProperty('--heading',-player.state.camYaw+'rad');
-    const nearest=rows.reduce((a,b)=>dist(b)<dist(a)?b:a);
-    function dist(q){return Math.hypot(player.pos.x-q.x,player.pos.z-q.z)}
-    for(const r of rows)r.row.classList.toggle('near',r===nearest);
-    if(dist(nearest)<40&&nearest!==rows[0])nearest.row.scrollIntoView({block:'center'});
-    $('close-map').focus({preventScroll:true});
+    search.focus({preventScroll:true});
   }
   const roads=data.paths.filter(p=>p.name&&p.w>=2);
   const cafeApproach=[[.8,0],[17.7,0],[17.7,4],[14,7],[8.6,7],[.8,4]].map(p=>vineFront.xy(...p));
@@ -617,7 +618,7 @@ export function campusMap(data,player,buildings,markers,travel){
     }
     if(label)return label;
     best=19;
-    for(const q of rows){
+    for(const q of locations){
       const d=Math.hypot(q.x-x,q.z-z);
       if(d<best){label=q.name.split(' (')[0];best=d}
     }
