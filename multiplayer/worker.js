@@ -1,4 +1,5 @@
 import {DurableObject} from 'cloudflare:workers';
+import {options} from '../src/appearance.js';
 import {canJoin, expired, newGuest, receive} from './server-protocol.js';
 import {competitions} from './competitions.js';
 import {profileId} from './leaderboards.js';
@@ -69,7 +70,7 @@ export class Campus extends DurableObject {
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment(guest);
       this.#players.set(guest.id,{socket:server});
-      server.send(JSON.stringify({type:'welcome',id:guest.id,peers,version:2,time:now}));
+      server.send(JSON.stringify({type:'welcome',id:guest.id,peers,version:2,time:now,hairCount:options.hair.length}));
       this.#broadcast(server, {type:'join', id:guest.id});
     }
     return new Response(null, {status:101, webSocket:client});

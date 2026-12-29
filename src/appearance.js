@@ -1,7 +1,8 @@
 // The save file contains only validated style identifiers, sRGB colours and proportions.
 export const options={
   hair:['Curls','Ponytail','Coils','Fade','Waves','Cornrows','Pixie','Quiff','Bob','Locs','Straight','Bun',
-    'Afro','Curtains','Braids','Twin puffs','Parted','Twists','Space buns','High top','Fringe','Mullet','Buzz cut','Bald'],
+    'Afro','Curtains','Braids','Twin puffs','Parted','Twists','Space buns','High top','Fringe','Mullet','Buzz cut','Bald',
+    'Long curls'],
   headwear:['None','Beanie','Cap','Bucket hat','Beret','Hijab','Turban'],
   face:['Oval','Round','Angular','Long'],
   brows:['Soft','Arched','Straight','Bold'],
