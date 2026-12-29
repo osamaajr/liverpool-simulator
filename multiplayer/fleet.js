@@ -107,7 +107,7 @@ export function sharedFleet({players,sql,save,broadcast}){
     broadcast({...packet,id});
   }
 
-  function drive(state,ride,position){
+  function drive(state,ride,position,start){
     const {id}=state;
     const key=ride?.[3];
     if(state.seat)return denied('ride','Leave the passenger seat first.',key);
@@ -133,7 +133,15 @@ export function sharedFleet({players,sql,save,broadcast}){
       drivers.set(key,id);
     }
     state.ride=ride;
-    broadcast({type:'ride',id,...riding(ride)});
+    const message={type:'ride',id,...riding(ride)};
+    if(start&&key!==previous?.[3]){
+      // Publish the new chassis at its actual location in the same event
+      // as the claim. Legacy clients still consume the compact pose below.
+      state.pose=message.start=start;
+      state.lastMove=state.lastRide;
+    }
+    broadcast(message);
+    if(message.start)broadcast([id,...start]);
   }
 
   function leave(state){

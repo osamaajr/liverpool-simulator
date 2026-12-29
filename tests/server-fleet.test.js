@@ -32,7 +32,7 @@ function campus(t){
     const now=10000+at;
     const result=receive(state,JSON.stringify(message),now);
     if(result.drive){
-      const denial=fleet.drive(state,result.drive.ride,result.drive.park);
+      const denial=fleet.drive(state,result.drive.ride,result.drive.park,result.drive.start);
       if(denial)return denial;
     }
     if(result.board)return fleet.board(state,result.board.driver,now);
@@ -76,6 +76,17 @@ test('the first driver owns a stable bay across array reordering and clients rec
   assert.deepEqual(b.ride,shifted);
   restart();
   assert.deepEqual(snapshot(),[]);
+});
+
+test('the first ride event places the chassis at the bay even when the last movement arrived moments ago',t=>{
+  const {join,send,peer,events}=campus(t);
+  const d=join(),start=[1,0,2,.33];
+  send(d,[0,0,6,0],10);
+  send(d,{...ride(bus),start},20);
+  assert.deepEqual(events.at(-2).start,start);
+  assert.deepEqual(events.at(-1),[d.id,...start]);
+  assert.deepEqual(peer(d).pose,start);
+  assert.equal(send(d,{...ride(car),start:[1,0]},600),'Invalid vehicle');
 });
 
 test('a stopped two-seater takes a single nearby passenger, cannot be steered from that seat and admits the next person on exit',t=>{

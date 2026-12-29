@@ -111,7 +111,7 @@ export class Campus extends DurableObject {
       });
     }
     if(action.drive){
-      const denial=this.#fleet.drive(state,action.drive.ride,action.drive.park);
+      const denial=this.#fleet.drive(state,action.drive.ride,action.drive.park,action.drive.start);
       if(denial)action.reply=denial;
     }
     if(action.board)action.reply=this.#fleet.board(state,action.board.driver,now);

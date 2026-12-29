@@ -85,8 +85,9 @@ export function receive(state, data, now) {
     return {broadcast:{type:'action',id:state.id,action}};
   }
   if (message?.type === 'ride') {
-    const {ride,park}=message;
-    if(!validRide(ride)||(park!==undefined&&!validPose(park)))return {close:'Invalid vehicle'};
+    const {ride,park,start}=message;
+    if(!validRide(ride)||(park!==undefined&&!validPose(park))||
+       (start!==undefined&&(!ride?.[3]||!validPose(start))))return {close:'Invalid vehicle'};
     if(sameRide(state.ride??null,ride))return {};
     // Always let a driver park before leaving the scene. A subsequent claim,
     // including the next one after a very short drive, is still throttled.
@@ -97,7 +98,7 @@ export function receive(state, data, now) {
     }
     state.lastRide=now;
     // Shared vehicles need a room-wide check before mutating the attachment.
-    if(ride?.[3]||state.ride?.[3]||state.seat)return {drive:{ride,park}};
+    if(ride?.[3]||state.ride?.[3]||state.seat)return {drive:{ride,park,start}};
     state.ride=ride;
     return {broadcast:{type:'ride',id:state.id,ride}};
   }
