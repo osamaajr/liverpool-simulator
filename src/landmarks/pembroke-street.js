@@ -107,7 +107,8 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
       block(0,0,w,.053,1.12);
     }
   }
-  guard(-243.8,-234.61,-6.58);
+  // Stop the railing on the footway before the Anson slip bends across it.
+  guard(-254.2,-245.1,-6.58);
   guard(59.4,C-2.53,-5.89);guard(C+2.53,99.52,-5.89);guard(-23.68,-17.84,-5.97);
   daulbyJunction(T,m,mat,{place,block,guard,heightAt});
   for(const u of [61,64.15,67.25,70.46,73.53,76.7,85.17,88.3,91.5,94.6,97.73]){
@@ -119,7 +120,8 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
     box(0,.336,0,2.04,.098,.096,0x435374);
     block(0,0,2.47,.113,.38);
   }
-  for(const [u,s] of [[-250.89,1],[-242.49,-1],[-222.31,1],[-200,-1],[-179,1],[-159,-1],[-140,1],[-116,1],[-104,-1],[-80,1],[-59,1],[-43,-1],[-22.24,-1],[-27,1],[4.95,1],[40.75,-1],[57.2,1],[75.89,-1],[99,1]]){
+  // Keep lamps on the straight kerbs either side of the Anson and Great Newton turns.
+  for(const [u,s] of [[-250.89,1],[-249.8,-1],[-215.27,1],[-200,-1],[-179,1],[-159,-1],[-140,1],[-116,1],[-104,-1],[-80,1],[-59,1],[-43,-1],[-22.24,-1],[-27,1],[4.95,1],[40.75,-1],[57.2,1],[75.89,-1],[99,1]]){
     place(u,s*6.11,s>0?pi:0);
     post(0,4.74,0,.083,9.62,0x4c5359);
     post(0,.84,0,.132,1.78,0x45474a);

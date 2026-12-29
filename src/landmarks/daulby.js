@@ -97,7 +97,7 @@ export function daulbyJunction(T,m,mat,{place,block,guard,heightAt}){
     signal(-207+s*2.146,s*5.982,s*pi/2,s>0?pi:0);
     signal(-207-s*2.146,s*5.982,null,s>0?pi:0);
   }
-  // Splitter refuge between the Anson slip and the two through lanes.
+  // Only the two low keep-left markers belong on the Anson splitter.
   place(-226.16,-3.25);
   matrix.elements[1]=heightAt(...road(-225.66,-3.25))-heightAt(...road(-226.66,-3.25));
   const island=[[-6.82,-.73],[-4.61,-1.44],[2.68,-1.12],[5.66,-.694],[5.99,-.387],[5.861,.39],[5.457,.663],[-6.72,.772],[-7.12,.518],[-7.12,-.218]];
@@ -114,10 +114,6 @@ export function daulbyJunction(T,m,mat,{place,block,guard,heightAt}){
     box(-.076,.875,.181,.107,.032,.016,white);box(-.11,.913,.181,.039,.098,.017,white);
     block(0,0,.395,.324,1.27);
   }
-  signal(-231.87,-3.57,-pi/2);
-  signal(-231.21,-2.94,-pi/2,undefined,true);
-  signal(-233.84,-6.73,pi/2);
-  signal(-228.31,6.34,-pi/2);
   signal(-66.89,-1.646,pi/2,0);
   signal(-63.53,-1.56,-pi/2,pi,true);
   signal(-67.05,5.95,pi/2,pi);

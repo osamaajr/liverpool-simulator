@@ -17,6 +17,8 @@ export async function checkPembroke(page,openAtlas,checkLocation,checkWalk){
       [-215.69,48.1],[-224.4,9.2],[-224.4,4],[-218.45,0],[-218.45,-5.75],[-225.82,-8.71],[-235.73,-34]
     ]],
     ['Great Newton shop pavement',street,[[-228.48,9.4],[-221.61,38.9]]],
+    ['Great Newton turn across the former lamp and signal bases',street,[[-228.65,6.34],[-222.31,6.11],[-221.4,6.11]]],
+    ['Anson slip beside the splitter',street,[[-233.1,-6.73],[-227.2,-6.73],[-226.1,-9.7]]],
     ['Old School entrance',line([-124.4,-236.4],[-164.3,-239.6]),[[11.63,6.781],[11.63,.988]],[17,16,16,16,16,16,16]],
     ['Pembroke Street beneath the link',street,[[-166.65,4.6],[-166.25,35.21]]],
     ['Old School pavement',street,[[-94,7.13],[-124,7.13],[-166,7.13],[-214.3,7.13]]],
