@@ -1,4 +1,5 @@
 import {U} from '../look.js';
+import {fillReflection,probeSizes} from '../reflections.js';
 
 // Only a subset of bays can be lit, even at peak occupancy.
 export const roomThreshold=.48;
@@ -11,9 +12,10 @@ export const glazingUniforms={
   glassTwilight:U.uTwilight,glassSun:U.uSunDir,glassHorizon:U.uHorizonSun
 };
 
-export function captureGlazing(T,renderer,scene,sky,street,library){
-  function capture(x,y,z){
-    const target=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+export function captureGlazing(T,renderer,scene,sky,street,library,pack){
+  function capture(name,x,y,z){
+    const target=new T.WebGLCubeRenderTarget(probeSizes[name],{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+    if(fillReflection(T,target,pack?.[name]))return target.texture;
     const camera=new T.CubeCamera(.25,9000,target);
     camera.position.set(x,y+(scene?.userData?.shift?.(x,z)??0),z);
     sky.update(camera.position);
@@ -22,10 +24,10 @@ export function captureGlazing(T,renderer,scene,sky,street,library){
   }
   // No glass samples a target while it's being written.
   glazingUniforms.glazingReady.value=false;
-  glazingUniforms.quadView.value=capture(4.5,4.2,0);
+  glazingUniforms.quadView.value=capture('quad',4.5,4.2,0);
   // Street-level glazing here faces the former infirmary and its arcades.
-  glazingUniforms.doverView.value=capture(-80.23,4.25,-88.83);
-  glazingUniforms.courtView.value=capture(96,4.2,242);
+  glazingUniforms.doverView.value=capture('dover',-80.23,4.25,-88.83);
+  glazingUniforms.courtView.value=capture('court',96,4.2,242);
   glazingUniforms.streetView.value=street;
   glazingUniforms.libraryView.value=library;
   glazingUniforms.glazingReady.value=true;

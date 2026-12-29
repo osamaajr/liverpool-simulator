@@ -77,6 +77,7 @@ import {alsopCut} from './landmarks/alsop-passage.js';
 import {captureGlazing} from './landmarks/glazing.js';
 import {captureLibrary} from './landmarks/library-interior.js';
 import {captureStreet} from './landmarks/pleasant-art.js';
+import {loadReflections} from './reflections.js';
 import labs,{ids as labsIds} from './landmarks/labs.js';
 import {clatterbridgeId} from './landmarks/clatterbridge.js';
 import royalFront,{ids as royalIds} from './landmarks/royal-front.js';
@@ -190,6 +191,7 @@ async function start(){
   // walking height to high flight without jumping the near clipping plane.
   const canvas=$('view'),renderer=campusRenderer(canvas);
   boot.attach(renderer);
+  const reflections=loadReflections();
   await boot.stage('data');
   const data=await loadMap();
   await boot.stage('terrain');
@@ -292,11 +294,13 @@ async function start(){
   await yieldToBrowser();
   compactDistricts(scene,features);
   await boot.stage('frame');
+  const pack=await reflections;
+  boot.assertContext();
   road.visible=false;
-  const streetView=captureStreet(T,renderer,scene,sky);
+  const streetView=captureStreet(T,renderer,scene,sky,pack?.street);
   road.visible=true;
-  const libraryView=captureLibrary(T,renderer,scene,sky);
-  captureGlazing(T,renderer,scene,sky,streetView,libraryView);
+  const libraryView=captureLibrary(T,renderer,scene,sky,pack?.library);
+  captureGlazing(T,renderer,scene,sky,streetView,libraryView,pack);
   const gulls=buildGulls(buildings.records,terrain.heightAt);
   scene.add(gulls.mesh);
   lighting.snap(settings.time);

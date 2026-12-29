@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {basename, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {readPack} from './reflection-pack.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'dist');
@@ -53,7 +54,18 @@ async function publishGame() {
   const [game] = outputFiles;
   if (outputFiles.length !== 1) throw new Error('Unexpected game assets');
   writeFileSync(game.path, game.contents);
-  const preload = '<link rel="preload" href="./data/liverpool.json" as="fetch" crossorigin>';
+  let preload = '<link rel="preload" href="./data/liverpool.json" as="fetch" crossorigin>';
+  const pack = readPack();
+  if (pack) {
+    writeFileSync(join(output, pack.name), pack.bytes);
+    bytes += pack.bytes.length;
+    // Start this optional request after the game script and WebGL are ready.
+    // Competing with the map and entry script hurts slower connections.
+    preload += `\n<meta id="campus-reflections" name="campus-reflections" content="./${pack.name}" data-integrity="${pack.integrity}">`;
+    console.log(`Reflections: ${pack.bytes.length} bytes`);
+  } else {
+    console.warn('Rendering reflections at startup. Run npm run bake:reflections to refresh the hosted pack.');
+  }
   const html = index.replace(source, 'src="./' + basename(game.path) + '"')
     .replace('</head>', preload + '\n</head>');
   writeFileSync(join(output, 'index.html'), html);

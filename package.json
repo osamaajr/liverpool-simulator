@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bake:reflections": "node tools/bake-reflections.mjs",
     "build:offline": "python3 tools/offline.py",
     "build:site": "node tools/build-site.mjs",
     "test": "node --import ./tests/import-map.js --test --test-concurrency=1 tests/*.test.js",

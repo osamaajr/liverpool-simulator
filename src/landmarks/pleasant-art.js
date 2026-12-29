@@ -1,4 +1,5 @@
 import {surfaces,atlas} from './surfaces.js';
+import {fillReflection,probeSizes} from '../reflections.js';
 import {campusArt} from './campus-art.js';
 
 let materials;
@@ -122,7 +123,7 @@ export function pleasantArt(T){
   }
   const ashlar=new T.MeshLambertMaterial({vertexColors:true,map:texture(g)});
   ashlar.userData.tileSize=[4.1,4.1];
-  const target=new T.WebGLCubeRenderTarget(384,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+  const target=new T.WebGLCubeRenderTarget(probeSizes.street,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   const mirror=new T.MeshBasicMaterial({envMap:target.texture,vertexColors:true,transparent:true,opacity:.56,depthWrite:false});
   materials={...surfaces(T),art,decals,ashlar,mirror,target};
   return materials;
@@ -130,8 +131,9 @@ export function pleasantArt(T){
 
 // Capture the built scene once. The view vector still changes per pixel as
 // the player rounds the bow. Omit the glass itself from its own reflection.
-export function captureStreet(T,renderer,scene,sky){
+export function captureStreet(T,renderer,scene,sky,faces){
   const {target,mirror}=pleasantArt(T);
+  if(fillReflection(T,target,faces))return target.texture;
   const camera=new T.CubeCamera(.16,9000,target),hidden=[];
   camera.position.set(43,4.1+(scene?.userData?.shift?.(43,68)??0),68);
   scene.traverse(o=>{

@@ -1,4 +1,5 @@
 import {entranceFront} from './library-doors.js';
+import {fillReflection,probeSizes} from '../reflections.js';
 import {plaza,deck} from './library-walk.js';
 import {surfaces} from './surfaces.js';
 
@@ -6,7 +7,7 @@ import {surfaces} from './surfaces.js';
 let windows;
 export function libraryGlass(T){
   if(windows)return windows;
-  const target=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+  const target=new T.WebGLCubeRenderTarget(probeSizes.library,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   const pane=opacity=>{
     const material=new T.MeshBasicMaterial({envMap:target.texture,vertexColors:true,
       transparent:true,opacity,side:T.DoubleSide,depthWrite:false});
@@ -31,8 +32,9 @@ export function libraryGlass(T){
   return windows={target,clear:pane(.145),reflective:pane(.54)};
 }
 
-export function captureLibrary(T,renderer,scene,sky){
+export function captureLibrary(T,renderer,scene,sky,faces){
   const {target,clear,reflective}=libraryGlass(T),hidden=[];
+  if(fillReflection(T,target,faces))return target.texture;
   const camera=new T.CubeCamera(.18,9000,target);
   camera.position.set(197,4.6+(scene?.userData?.shift?.(197,445)??0),445);
   scene.traverse(o=>{
