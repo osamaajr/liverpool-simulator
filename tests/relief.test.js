@@ -153,3 +153,17 @@ test('parking, collision and re-parking use the survey only once',()=>{
   close(bodyTop(b,{top:11,lift:4},12,-27),15);
   close(bodyTop(b,{top:1.6,absolute:true},12,-27),1.6);
 });
+
+test('roof pads advance one metre per pass and preserve neighbouring roof priorities',()=>{
+  function pad(x,z,lift){
+    const ring=[[x-.25,z-.25],[x+.25,z-.25],[x+.25,z+.25],[x-.25,z+.25]];
+    return {h:10,lift,rings:[ring],box:[x-.25,z-.25,x+.25,z+.25]};
+  }
+  const bounds={x0:-8,z0:-8,x1:8,z1:8,shift:()=>0};
+  const single=roofPads(bounds,[pad(0,0,5)]);
+  for(let z=-8;z<=8;z++)for(let x=-8;x<=8;x++){
+    assert.equal(single(x,z),Math.abs(x)+Math.abs(z)<=3?5:0);
+  }
+  const ring=[pad(0,-1,1),pad(0,1,2),pad(-1,0,3),pad(1,0,4)];
+  for(let i=0;i<ring.length;i++)assert.equal(roofPads(bounds,ring.slice(i))(0,0),i+1);
+});

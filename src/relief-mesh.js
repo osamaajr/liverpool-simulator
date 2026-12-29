@@ -32,12 +32,24 @@ export function roofPads({x0,z0,x1,z1,shift},records){
       }
     }
   }
+  // Expand one metre per pass, preferring north, south, west then east.
+  // Keep the original row as we go so a fresh pad never propagates twice
+  // in one pass. The south and east neighbours have not yet been visited.
+  const above=new Float32Array(nx);
   for(let pass=0;pass<3;pass++){
-    const prev=pad.slice();
-    for(let i=nx;i<pad.length-nx;i++){
-      if(!Number.isNaN(prev[i])||i%nx===0||i%nx===nx-1)continue;
-      for(const j of [i-nx,i+nx,i-1,i+1])if(!Number.isNaN(prev[j])){
-        pad[i]=prev[j];break;
+    above.set(pad.subarray(0,nx));
+    for(let row=nx;row<pad.length-nx;row+=nx){
+      let left=pad[row];
+      for(let x=1;x<nx-1;x++){
+        const i=row+x,north=above[x],value=pad[i];
+        above[x]=value;
+        if(Number.isNaN(value)){
+          if(!Number.isNaN(north))pad[i]=north;
+          else if(!Number.isNaN(pad[i+nx]))pad[i]=pad[i+nx];
+          else if(!Number.isNaN(left))pad[i]=left;
+          else pad[i]=pad[i+1];
+        }
+        left=value;
       }
     }
   }
