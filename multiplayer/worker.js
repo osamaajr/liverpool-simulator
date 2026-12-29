@@ -1,5 +1,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import {canJoin, expired, newGuest, receive} from './server-protocol.js';
+import {competitions} from './competitions.js';
+import {profileId} from './leaderboards.js';
 
 const capacity = 20;
 
@@ -15,10 +17,26 @@ export default {
 
 export class Campus extends DurableObject {
   #nextSweep = 0;
+  #players = new Map();
+  #games;
 
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    // Hibernation retains open sockets but discards JS objects. Restore only
+    // the routing table. Match clients handle interruptions as cancellations.
+    for(const socket of ctx.getWebSockets()){
+      const state=socket.deserializeAttachment();
+      if(state)this.#players.set(state.id,{socket,profile:state.profile});
+    }
+    this.#games=competitions({
+      profile:id=>this.#players.get(id)?.profile,
+      sql:ctx.storage.sql,
+      send:(id,game,data)=>{
+        const socket=this.#players.get(id)?.socket;
+        if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'play',game,data}));
+      }
+    });
   }
 
   // Clear abandoned slots on admission and during play, without a timer waking an idle campus.
@@ -28,10 +46,11 @@ export class Campus extends DurableObject {
     for (const socket of this.ctx.getWebSockets()) {
       if (socket.readyState !== WebSocket.OPEN) continue;
       const state = socket.deserializeAttachment();
+      if(!state)continue;
       if (expired(state, this.ctx.getWebSocketAutoResponseTimestamp(socket), now)) {
         this.#leave(socket, 4003, 'Connection timed out');
       } else {
-        peers.push({id:state.id, pose:state.pose, look:state.look});
+        peers.push({id:state.id, pose:state.pose, look:state.look,ride:state.ride??undefined});
       }
     }
     return peers;
@@ -49,7 +68,8 @@ export class Campus extends DurableObject {
       const guest = newGuest(peers, now);
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment(guest);
-      server.send(JSON.stringify({type:'welcome', id:guest.id, peers}));
+      this.#players.set(guest.id,{socket:server});
+      server.send(JSON.stringify({type:'welcome',id:guest.id,peers,version:2,time:now}));
       this.#broadcast(server, {type:'join', id:guest.id});
     }
     return new Response(null, {status:101, webSocket:client});
@@ -67,10 +87,23 @@ export class Campus extends DurableObject {
     if (now >= this.#nextSweep) this.#roster(now);
     if (socket.readyState !== WebSocket.OPEN) return;
     const state = socket.deserializeAttachment();
+    if(!state)return;
     const action = receive(state, data, now);
     if (action.close) return this.#leave(socket, 4002, action.close);
+    if(action.sync){
+      // Complete this once per connection, before a queue request can arrive.
+      return this.ctx.blockConcurrencyWhile(async()=>{
+        state.profile=await profileId(action.sync.key);
+        if(socket.readyState!==WebSocket.OPEN)return;
+        this.#players.get(state.id).profile=state.profile;
+        socket.serializeAttachment(state);
+        socket.send(JSON.stringify({type:'sync',stamp:action.sync.stamp,time:Date.now()}));
+      });
+    }
     socket.serializeAttachment(state);
     if (action.reply) socket.send(JSON.stringify(action.reply));
+    if(action.game)this.#games.message(state.id,action.game,action.data,now);
+    if(Array.isArray(action.broadcast))this.#games.move(state.id,state.pose,now);
     if (action.broadcast) this.#broadcast(action.echo ? null : socket, action.broadcast);
   }
 
@@ -79,6 +112,8 @@ export class Campus extends DurableObject {
     if (!state) return;
     // A server-initiated close can be followed by a close event for the same socket.
     socket.serializeAttachment(null);
+    this.#players.delete(state.id);
+    this.#games.leave(state.id,Date.now());
     socket.close(code, reason);
     this.#broadcast(socket, {type:'leave', id:state.id});
   }

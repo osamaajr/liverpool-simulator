@@ -1,5 +1,7 @@
 import {samplePose,samePose,validPose} from './online-motion.js';
 import {encodeLook,decodeLook} from './online-look.js';
+import {validRide,sampleRide,sameRide} from './online-ride.js';
+import {playerKey} from './online-games.js';
 
 const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}$/.test(id);
 const full='Campus is full (20 players). Try again shortly.';
@@ -26,9 +28,10 @@ function validRoster({id,peers}){
   return true;
 }
 
-export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url=>new WebSocket(url)}){
+export function campusSession({endpoint,menus,player,peers,ui,avatar,games,connect=url=>new WebSocket(url)}){
   let socket,guest,deadline,heartbeat,previous,lastPong,nextMove;
   let lastStyle,nextLook;
+  let lastRide=null,nextRide=0;
   const others=new Set();
   const atTitle=()=>menus.screen==='title'&&!menus.guideOpen;
   function disconnect(reason){
@@ -39,6 +42,8 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
       socket.close();
     }
     socket=guest=previous=lastStyle=null;
+    lastRide=null;
+    games?.disconnect();
     others.clear();
     peers.clear();
     if(reason)ui.disconnected(reason);
@@ -49,7 +54,23 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
   }
   function applyLook(id,look){
     const style=decodeLook(look);
-    if(style)peers.setLook(id,style);
+    if(!style)return;
+    games?.setStyle(id,style);
+    peers.setLook(id,style);
+  }
+  function transmit(message){
+    if(!guest||socket.readyState!==1||socket.bufferedAmount>=4096)return false;
+    // Refine the initial clock sample if loading graphics delayed the first reply.
+    if(message.game==='race'&&message.data.op==='join')message.stamp=performance.now();
+    socket.send(JSON.stringify(message));
+    return true;
+  }
+  function sendRide(now){
+    if(!games?.id||now<nextRide)return;
+    const ride=sampleRide(player);
+    if(sameRide(ride,lastRide)||!transmit({type:'ride',ride}))return;
+    lastRide=ride;
+    nextRide=now+250;
   }
   // The picker replaces its style object on save. No serialization is
   // needed on ordinary movement frames, even for a custom outfit.
@@ -65,10 +86,16 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
     if(msg?.type!=='welcome'||!validRoster(msg))return disconnect(unavailable);
     clearTimeout(deadline);
     guest=msg.id;
-    for(const {id,pose,look} of msg.peers){
+    // Old cached builds and the original Worker can still share a campus.
+    if(games&&msg.version===2&&Number.isFinite(msg.time)){
+      games.connect(guest,transmit,peers.hideGuest,msg.time);
+      transmit({type:'sync',stamp:performance.now(),key:playerKey()});
+    }
+    for(const {id,pose,look,ride} of msg.peers){
       others.add(id);
       peers.update(id);
       if(look)applyLook(id,look);
+      if(ride&&validRide(ride))peers.setRide(id,ride);
       if(pose)peers.update(id,pose);
     }
     lastPong=Date.now();
@@ -76,7 +103,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
       if(Date.now()-lastPong>100000)return disconnect(lost);
       if(socket.readyState===1)socket.send('ping');
     },25000);
-    nextMove=nextLook=0;
+    nextMove=nextLook=nextRide=0;
     sendLook(performance.now());
     menus.play();
     ui.connected(guest);
@@ -85,7 +112,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
   function receive({data}){
     if(data==='pong'){lastPong=Date.now();return}
     // Only the initial roster can contain up to 19 poses and outfits.
-    if(typeof data!=='string'||data.length>(guest?1024:12288))return disconnect(guest?lost:unavailable);
+    if(typeof data!=='string'||data.length>(guest?3072:12288))return disconnect(guest?lost:unavailable);
     let msg;
     try{msg=JSON.parse(data)}catch{return disconnect(guest?lost:unavailable)}
     if(!guest)return welcome(msg);
@@ -103,8 +130,17 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
         break;
       case 'leave':
         if(!others.delete(id))return;
+        games?.setStyle(id,null);
         peers.remove(id);
         break;
+      case 'sync':games?.clock(msg.stamp,msg.time);return;
+      case 'play':
+        if(games?.id&&msg.data&&typeof msg.data==='object')games.dispatch(msg.game,msg.data);
+        return;
+      case 'retry-ride':lastRide=undefined;return;
+      case 'ride':
+        if(others.has(id)&&validRide(msg.ride))peers.setRide(id,msg.ride);
+        return;
       case 'retry': previous=null;return;
       case 'retry-look': lastStyle=null;return;
       case 'look':
@@ -143,6 +179,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
     if(now<nextMove||socket.readyState!==1||socket.bufferedAmount>=4096)return;
     nextMove=now+100;
     sendLook(now);
+    sendRide(now);
     const pose=samplePose(player);
     if(!validPose(pose)||samePose(pose,previous))return;
     socket.send(JSON.stringify(pose));

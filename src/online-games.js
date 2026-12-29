@@ -53,7 +53,7 @@ export function createOnlineGames(){
 
 export const onlineGames=createOnlineGames();
 
-// The key stays on the device and is sent only to the campus Worker. Public
+// The key is saved on the device and sent only to the campus Worker. Public
 // records show the guest name used in the game, never this random secret.
 const keyName='liverpool-simulator.online.player.v1';
 export function playerKey(){

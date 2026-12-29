@@ -1,5 +1,6 @@
 import {decodeLook} from '../src/online-look.js';
 import {samePose, validPose} from '../src/online-motion.js';
+import {sameRide,validRide} from '../src/online-ride.js';
 
 const loopback = 'http://127.0.0.1:8791';
 const second = 1000;
@@ -24,7 +25,7 @@ export function newGuest(peers, now) {
 }
 
 export function expired(state, lastPing, now) {
-  return now - Math.max(state.joined, state.lastMove, state.lastChat, state.lastLook ?? 0, Number(lastPing)) > staleAfter;
+  return now - Math.max(state.joined,state.lastMove,state.lastChat,state.lastLook??0,state.lastPlay??0,Number(lastPing)) > staleAfter;
 }
 
 function notice(text) {
@@ -73,6 +74,32 @@ export function receive(state, data, now) {
     return chat(state, message.text, now);
   }
   if (message?.type === 'look') return changeLook(state, message.look, now);
+  if (message?.type === 'ride') {
+    if(!validRide(message.ride))return {close:'Invalid vehicle'};
+    if(sameRide(state.ride??null,message.ride))return {};
+    if(now-state.lastRide<180)return {reply:{type:'retry-ride'}};
+    state.ride=message.ride;
+    state.lastRide=now;
+    return {broadcast:{type:'ride',id:state.id,ride:message.ride}};
+  }
+  if (message?.type === 'sync' && !state.syncing && !state.profile &&
+      Number.isFinite(message.stamp) && typeof message.key==='string' && /^[a-f0-9]{32}$/.test(message.key)) {
+    state.syncing=true;
+    return {sync:{stamp:message.stamp,key:message.key}};
+  }
+  if (message?.type === 'play' && ['race','tennis','boards'].includes(message.game) &&
+      message.data && typeof message.data==='object' && !Array.isArray(message.data)) {
+    if(message.game==='boards'){
+      if(now-state.lastBoard<200)return {reply:{type:'play',game:'boards',data:{retry:true}}};
+      state.lastBoard=now;
+    }
+    state.lastPlay=now;
+    const action={game:message.game,data:message.data};
+    if(message.game==='race'&&message.data.op==='join'&&Number.isFinite(message.stamp)){
+      action.reply={type:'sync',stamp:message.stamp,time:now};
+    }
+    return action;
+  }
   if (!validPose(message)) return {close:'Invalid frame'};
   if (samePose(state.pose, message)) return {};
   // A network burst can include the final stop. Ask for a fresh pose on the next tick.

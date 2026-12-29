@@ -1,9 +1,9 @@
 import {tracks} from '../src/race-tracks.js';
 import {crossing,gridPose,projectCourse} from '../src/race-match.js';
 import {straights,topSpeed} from '../src/sprint-match.js';
+import {countdownMs} from '../src/online-race.js';
 
 const courses=new Map([...tracks,...straights].map(track=>[track.id,track]));
-const countdown=3000;
 const carSpeed=22; // Campus sports coupé in metres per second.
 const heartbeatLimit=12000;
 const separation=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -72,7 +72,7 @@ export function createRacing({send,record}){
     const me={id,ticket,track,sprint:straights.includes(track),joined:now,seen:now};
     seats.set(id,me);
     if(!rival)return tell(me,{op:'waiting'});
-    const start=now+countdown;
+    const start=now+countdownMs;
     for(const p of [rival,me]){
       const other=p===me?rival:me;
       Object.assign(p,{rival:other,side:p===me?1:-1,start,advanced:start,peak:0,passed:0,nextReport:start});

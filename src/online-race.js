@@ -1,6 +1,7 @@
 // Match messages are scoped to the current attempt. Leaving and immediately
 // starting again must not apply a delayed reset or finish to the next race.
 let nextTicket=0;
+export const countdownMs=3000;
 
 export function connectRace(race,games,{place,checkpoint}={}){
   const ticket=++nextTicket,step=race.advance;
@@ -95,7 +96,7 @@ export function connectRace(race,games,{place,checkpoint}={}){
       nextBeat=now+3000;
     }
     if(!start)return;
-    const time=(now-start)/1000;
+    const time=Math.max(-countdownMs,now-start)/1000;
     race.time=time;
     if(time<=0||reset)return;
     step(Math.min(time,dt),pos,state,drive);
