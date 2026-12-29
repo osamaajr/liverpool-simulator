@@ -55,8 +55,8 @@ const activities=[
   },
   {
     group:'Training',id:'gym',name:'Outdoor gym',place:'502 Teaching Hub',
-    summary:'Try the rings, rails and press machines. Each rep takes more taps, up to twelve. The monkey bars count crossings automatically.',
-    keys:[['E','Start or finish a set'],['Space','Tap repeatedly to fill the rep meter'],['Mouse','Look around while you train']],
+    summary:'Beat your best on the rings, rails or machines. Finish each rep before time runs out. Fatigue slows the lift. Monkey bars count crossings automatically.',
+    keys:[['E','Start or finish a set'],['Space','Tap repeatedly for each rep'],['R','Retry after a failed rep']],
     choose:'Choose an exercise',choices:[
       station('rings',1.08,0,quarterTurn),station('sitUps',0,-14,halfTurn),
       station('pushUps',-1.17,-9.63),station('triceps',0,-10.98,halfTurn),
@@ -66,8 +66,8 @@ const activities=[
   },
   {
     id:'weights',name:'Weights & boxing',place:'Container gym',
-    summary:'Build up a set on the bench press or work the heavy bag. Punches land automatically and the counter tracks your hits.',
-    keys:[['E','Start or stop at the bench or bag'],['Space','Tap repeatedly for each bench press'],['Mouse','Change your view']],
+    summary:'Tap to press the bar before the timer runs out. Each lift gets tougher. At the heavy bag, punches land automatically.',
+    keys:[['E','Start or stop at the bench or bag'],['Space','Tap repeatedly for each bench press'],['R','Retry after a failed rep']],
     choose:'Choose an exercise',choices:[
       [exerciseNames.bench,[...sportsFront.xy(31.55,5.98),sportsFront.angle+.5,-.26]],
       ['Boxing',[...sportsFront.xy(33.31,7.08),sportsFront.angle,-.24]]

@@ -48,9 +48,21 @@ a{bottom:9px;right:14px;color:#fff;font-size:11px;text-decoration:none}
 #strength{position:fixed;bottom:clamp(10px,16vh - 100px,6vh);left:50%;transform:translateX(-50%);width:min(288px,94vw);padding:13px 16px 15px;background:#112138f2;border-radius:8px;box-shadow:0 3px 12px #0004;font-variant-numeric:tabular-nums}
 #strength>div{display:flex;align-items:center;justify-content:space-between}
 #rep-count{color:var(--yellow)}
-#effort{gap:4px;margin:10px 0 13px}
-#effort span{flex:1;height:8px;background:#40526a;border-radius:2px}
+#effort{gap:4px;margin:11px 0 8px}
+#effort span{flex:1;height:9px;background:#40526a;border-radius:2px}
 #effort .filled{background:var(--yellow)}
+#strength.straining .filled{background:#ff9947}
+#rep-info{font-size:13px;gap:9px;margin-bottom:11px;color:#d1dfec}
+#rep-clock{flex:1;height:4px;border-radius:3px;background:#40526a;overflow:hidden}
+#rep-clock i{display:block;height:100%;background:#6fe0c5;transform-origin:left}
+#strength.urgent #rep-clock i{background:#ff7468}
+#strength.urgent #rep-time{color:#ff998c}
+#strength #rep-result{display:none}
+#strength.failed #rep-result{display:flex;color:#ff998c;font:italic 22px Display,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:9px 0 4px}
+#strength.failed :is(#effort,#rep-clock){display:none}
+#rep-best.record{color:var(--yellow)}
+.touch #strength>div:last-child{display:none}
+.touch #rep-info{margin-bottom:0}
 #strength>div:last-child{font-size:14px;color:#e3eaf3}
 #strength kbd{display:inline-block;padding:2px 6px;margin-right:3px;border-radius:4px}
 #strength span:first-child kbd{background:var(--yellow);color:#112138;border-color:var(--yellow);border-bottom-color:#d99820}
@@ -875,7 +887,9 @@ body:has(aside.touch:not([hidden])) > #view,
 .touch #action {bottom:calc(142px + env(safe-area-inset-bottom));pointer-events:none;max-width:90vw;white-space:normal}
 .touch #map {left:14px;top:14px;bottom:auto;width:clamp(72px,18vw,108px);pointer-events:none}
 .touch #place {top:calc(22px + clamp(72px,18vw,108px));bottom:auto;left:14px;font-size:16px;pointer-events:none}
-.touch:has(#race-hud:not([hidden])) :is(#map,#place) {display:none}
+.touch:has(#race-hud:not([hidden]),#strength:not([hidden])) :is(#map,#place) {display:none}
+/* Keep Retry and Leave clear of the spot the player is still tapping. */
+.touch:has(#strength.failed:not([hidden])) #touch-actions {padding-bottom:62px}
 .touch #speed,.touch:has(#race-hud:not([hidden])) #speed {bottom:142px;padding:4px 10px;font-size:20px}
 .touch #sprint-meter {bottom:128px}
 .touch #race-call {top:72px}

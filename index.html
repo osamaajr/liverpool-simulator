@@ -156,8 +156,13 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
   </div>
   <div id="strength" hidden>
     <div><span id="exercise"></span><strong id="rep-count" role="status"></strong></div>
-    <div id="effort" role="progressbar" aria-label="Space taps for this rep" aria-valuemin="0"></div>
-    <div><span><kbd>Space</kbd> Tap repeatedly</span><span><kbd>E</kbd> Stop</span></div>
+    <div id="effort" role="progressbar" aria-label="Taps for this rep" aria-valuemin="0"></div>
+    <div id="rep-result" role="status"></div>
+    <div id="rep-info">
+      <span id="rep-time"></span><span id="rep-clock" aria-hidden="true"><i></i></span>
+      <span id="rep-best"></span>
+    </div>
+    <div><span><kbd id="rep-key">Space</kbd> <span id="rep-action">Tap repeatedly</span></span><span><kbd>E</kbd> Leave</span></div>
   </div>
   <div id="table-tennis" hidden>
     <div id="tt-score" aria-label="Table tennis score">

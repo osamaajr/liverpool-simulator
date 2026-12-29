@@ -89,12 +89,12 @@ export function touchControls(canvas,player,openMap,pause) {
     const labels={
       KeyC:(!activity||player.drivenCar?.cabin?.views)&&'View',
       KeyE:activity?'Leave':verb&&'Use',
-      KeyR:player.race&&riding&&'Reset',
+      KeyR:player.effort?.failed?'Retry':player.race&&riding&&'Reset',
       KeyH:riding?'Horn':court&&'Help',
       KeyL:player.drivenCar?.response&&'Lights',
       KeyQ:court&&(activity==='padel'?'Lob':'Spin'),
       KeyX:court&&'Slice',
-      Space:court?'Hit':tap?'Tap':activity==='car'||activity==='bike'?'Brake':!activity&&'Jump'
+      Space:court?'Hit':player.effort?.failed?false:tap?'Tap':activity==='car'||activity==='bike'?'Brake':!activity&&'Jump'
     };
     if(stick.hidden!==tap)stick.hidden=tap;
     for(const button of buttons) {

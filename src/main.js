@@ -156,10 +156,25 @@ function showEffort(set){
     if(!panel.hidden)panel.hidden=true;
     return;
   }
-  const meter=$('effort'),{name,reps,taps,goal}=set;
-  if($('exercise').textContent!==name)$('exercise').textContent=name;
-  const label=reps+(reps===1?' rep':' reps');
-  if($('rep-count').textContent!==label)$('rep-count').textContent=label;
+  const meter=$('effort'),{name,reps,taps,goal,failed,best,remaining,fatigue}=set;
+  const label=(id,text)=>{
+    const node=$(id);
+    if(node.textContent!==text)node.textContent=text;
+  };
+  label('exercise',name);
+  label('rep-count',reps+(reps===1?' rep':' reps'));
+  label('rep-result',failed?'Rep failed':'');
+  label('rep-time',failed||(Math.ceil(set.seconds*10)/10).toFixed(1)+' s');
+  const record=reps>best&&(best>0||!!failed);
+  const challenge=best?'Best '+best:'Target '+set.target;
+  label('rep-best',record?'New personal best':challenge);
+  label('rep-key',failed?'R':'Space');
+  label('rep-action',failed?'New set':taps===goal?'Lifting…':'Tap '+taps+' / '+goal);
+  panel.classList.toggle('failed',!!failed);
+  panel.classList.toggle('urgent',!failed&&remaining<.32);
+  panel.classList.toggle('straining',fatigue>=.75);
+  $('rep-best').classList.toggle('record',record||(!best&&reps>=set.target));
+  $('rep-clock').firstElementChild.style.transform='scaleX('+remaining+')';
   if(meter.childElementCount!==goal){
     meter.replaceChildren(...Array.from({length:goal},()=>document.createElement('span')));
     meter.setAttribute('aria-valuemax',goal);

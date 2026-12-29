@@ -215,6 +215,15 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
     }
     if(activity==='workout'&&!p.rig.visible)throw Error(prompt+' obscured the avatar');
     const counted=/[1-9] (hit|rep|crossing)/.test(p.prompt);
+    if(prompt==='Incline push-ups'){
+      tap('Space');
+      for(let i=0;i<180;i++)p.update(1/60);
+      tap('Space');
+      if(!p.effort.failed||p.effort.reps!==1)throw Error('A missed lift must end the set');
+      tap('KeyR');
+      if(p.effort.failed||p.effort.reps||p.effort.taps||p.effort.best!==1)
+        throw Error('Retry should clear fatigue and keep the record');
+    }
     toggle();
     const exited=!p.state.activity&&!p.effort&&Math.hypot(p.pos.x-x,p.pos.z-z)<.03&&
       p.state.camYaw===.36&&p.state.camPitch===-.12;

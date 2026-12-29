@@ -140,45 +140,84 @@ test('both hands follow each moving grip and soles stay planted throughout a rep
   }
 });
 
-test('only repeated taps finish a lift and the next rep takes more effort',()=>{
-  const chest=stations().find(s=>s.id==='chest');
-  const avatar=athlete(sizes[0]);
-  const start=()=>workout(chest,avatar,new T.Vector3(),{});
-  const set=start(),{effort}=set;
+test('only a completed lift scores, missing a rep ends the set and retry resets fatigue',()=>{
+  const chest=stations().find(s=>s.id==='chest'),avatar=athlete(sizes[0]);
+  const set=workout(chest,avatar,new T.Vector3(),{}),{effort}=set;
   function run(seconds){
     for(let i=0;i<Math.round(seconds*60);i++)set.update(1/60);
   }
+  const first=effort.goal;
   run(4);
   assert.equal(effort.reps,0);
+  assert.equal(effort.remaining,1);
   assert.equal(chest.equipment.rotation.x,0);
   set.tap();
   run(.2);
   assert.ok(chest.equipment.rotation.x>0);
-  run(2);
-  assert.equal(chest.equipment.rotation.x,0);
-  assert.equal(effort.taps,0);
-  const first=effort.goal;
-  for(let rep=0;rep<13;rep++){
-    assert.equal(effort.goal,Math.min(first+rep,12));
-    for(let i=1;i<effort.goal;i++){
-      set.tap();
-      run(.18);
-    }
-    assert.equal(effort.reps,rep);
-    assert.equal(effort.taps,effort.goal-1);
+  for(let i=1;i<first;i++){
     set.tap();
-    run(1.3);
-    assert.equal(effort.reps,rep+1);
-    assert.equal(effort.taps,0);
+    run(.16);
   }
+  run(1.5);
+  assert.equal(effort.reps,1);
+  assert.equal(effort.taps,0);
+  assert.ok(effort.goal>first);
   run(4);
-  assert.equal(effort.reps,13);
+  assert.equal(effort.remaining,1,'rest between reps');
+  assert.ok(effort.fatigue>0);
+  set.tap();
+  run(3);
+  assert.equal(effort.failed,'Out of time');
+  assert.equal(effort.remaining,0);
+  assert.equal(chest.equipment.rotation.x,0);
+  for(let i=0;i<30;i++)set.tap();
+  run(2);
+  assert.equal(effort.reps,1);
+  assert.equal(effort.taps,1);
+  effort.retry();
+  assert.equal(effort.best,1);
+  assert.equal(effort.reps,0);
+  assert.equal(effort.goal,first);
+  assert.equal(effort.taps,0);
+  assert.equal(effort.remaining,1);
+  assert.equal(effort.fatigue,0);
   set.stop();
-  const fresh=start();
-  assert.equal(fresh.effort.goal,first);
-  assert.equal(fresh.effort.reps,0);
-  fresh.stop();
   avatar.dispose();
+});
+
+test('each exercise rewards pace but even instant input eventually fails mid-lift',()=>{
+  const buildings={grid:{add(){}}};
+  const model=exterior(T,buildings,{paint:new T.MeshBasicMaterial()});
+  model.orient(gymAxis);
+  bodyweightStations(T,model);
+  const all=[...stations(),...buildings.interactions];
+  // Run the real station timing independently of mesh rendering.
+  const avatar={rig:new T.Group(),pose(){}};
+  function score(station,tapsPerSecond,fps){
+    const set=workout(station,avatar,new T.Vector3(),{}),{effort}=set;
+    for(let frame=0;frame<90*fps&&!effort.failed;frame++){
+      if(tapsPerSecond===Infinity){
+        for(let i=0;i<20;i++)set.tap();
+      }else if(frame%(fps/tapsPerSecond)===0)set.tap();
+      set.update(1/fps);
+    }
+    assert.ok(effort.failed,station.id+' must end');
+    if(tapsPerSecond===Infinity){
+      assert.equal(effort.failed,'Muscle failure');
+      assert.equal(effort.taps,effort.goal);
+    }
+    set.stop();
+    return effort.reps;
+  }
+  for(const [id,target] of Object.entries({
+    rings:6,dips:9,bench:10,shoulder:11,rows:13,chest:14,triceps:17,pushUps:23,sitUps:26
+  })){
+    const station=all.find(s=>s.id===id);
+    const slow=score(station,3,60),fast=score(station,6,60),limit=score(station,Infinity,60);
+    assert.ok(slow<fast&&fast<limit,id+' rewards faster taps');
+    assert.ok(Math.abs(fast-target)<=1&&limit<=target+3,id+' fatigue range');
+    assert.equal(score(station,Infinity,30),limit,id+' frame rate');
+  }
 });
 
 test('rapid taps during bench setup commit one press and leave the next rep empty',()=>{

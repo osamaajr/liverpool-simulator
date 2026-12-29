@@ -341,6 +341,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   function press(code,repeat=false) {
     if(!active||padelResult&&repeat&&!keys.has(code))return;
     if(!repeat)sound?.resume();
+    if(current?.effort&&code==='KeyR'){
+      if(!repeat)current.effort.retry();
+      return;
+    }
     if(race&&drivingNow()&&code==='KeyR'){
       if(!repeat&&race.time>=0&&!race.result)drive.enter(current,gridPosition());
       return;
