@@ -59,6 +59,21 @@ Push feature branches for review and CI. Only main deploys automatically.
 Run `npm run build:site` to generate the static site in `dist/`. Keep the
 offline simulator, guide links and images in Git exactly as before.
 
+The hosted game can load the five daylight reflections without rendering
+30 extra views at startup. After changes to `src/`, vendor scripts, fonts
+or map data, run `npm run bake:reflections` from the final checkout with
+Playwright Chromium or `BROWSER_CHANNEL=chrome`. Review and stage
+`assets/reflections.bin` with the source changes. The file contains a
+32-byte source fingerprint followed by losslessly compressed RGBA8 cube
+faces. It is a runtime texture asset. Never merge two binary packs by hand.
+
+The site build checks the fingerprint, omits stale reflections and prints
+the size of a matching pack. The standalone offline game and hosted builds
+without a usable pack capture the same views locally. Keep that path working.
+Run `npm run test:desktop` to check the hosted build, graphics allocations,
+keyboard movement and frame pixels. Windows CI runs this in Chromium.
+The touch suite also covers graphics and download recovery.
+
 `tools/guide-images.json` maps paths to SHA-256 hashes of public images
 verified against Vercel Blob. The build omits matching files. Vercel serves
 local files first and rewrites missing image paths to the archive. New and

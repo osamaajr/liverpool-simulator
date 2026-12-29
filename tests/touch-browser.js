@@ -2,7 +2,7 @@
 // without exposing a development server or requiring a second game window.
 import {sceneStorage} from '../tools/frame-stats.mjs';
 import {chromium} from 'playwright';
-import {resolve,sep} from 'node:path';
+import {serveBuild} from './hosted-site.js';
 import assert from 'node:assert/strict';
 
 const browser=await chromium.launch({
@@ -15,16 +15,22 @@ try {
   });
   const manualFrames=Boolean(process.env.CI);
   if(manualFrames)page.setDefaultTimeout(120000);
-  const errors=[],requests=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  const root=resolve('dist');
-  await page.route('**/*',route=>{
-    const url=new URL(route.request().url());
-    const file=resolve(root,decodeURIComponent(url.pathname.slice(1))||'index.html');
-    if(url.origin!=='http://localhost'||!file.startsWith(root+sep))return route.abort();
-    requests.push(url.pathname);
-    return route.fulfill({path:file});
+  const errors=[];
+  const site=await serveBuild(page),{requests}=site;
+  // Exercise the hybrid-GPU fallback without downgrading the requested
+  // WebGL version or anti-aliasing on the second attempt.
+  await page.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    window.adapters=[];
+    HTMLCanvasElement.prototype.getContext=function(type,options){
+      if(this.id==='view'&&type==='webgl2'){
+        window.adapters.push([options?.powerPreference,options?.antialias]);
+        if(options?.powerPreference==='high-performance')return null;
+      }
+      return get.call(this,type,options);
+    };
   });
+  page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://localhost/',{waitUntil:'commit'});
   await page.waitForFunction(manual=>{
     const status=document.getElementById('status')?.textContent;
@@ -37,11 +43,17 @@ try {
     return true;
   },manualFrames,{timeout:240000});
   assert.equal(requests.filter(url=>url.startsWith('/campus-')).length,1);
+  assert.deepEqual(await page.evaluate(()=>window.adapters.slice(0,2)),[['high-performance',true],['default',true]]);
   assert.ok(!requests.some(url=>url.startsWith('/src/')));
-  // The fitted campus uses ~996 MB of unique buffers and ~1,099 MB
-  // of texture sources. Leave 10% headroom for new landmarks.
+  if(await page.locator('#campus-reflections').count()){
+    assert.equal(requests.filter(url=>url.startsWith('/reflections-')).length,1);
+    // Rendering all 30 cube faces uploads >300 textures before play.
+    const resident=await page.evaluate(()=>toolkit.renderer.info.memory.textures);
+    assert.ok(resident>0&&resident<260,'Check startup texture uploads: '+resident);
+  }
+  // Count full-detail CPU sources separately from textures resident on the GPU.
   const {geometryBytes,textureSourceBytes}=await page.evaluate(sceneStorage);
-  assert.ok(geometryBytes>0 && geometryBytes<=1_096_000_000,'Review geometry usage: '+geometryBytes);
+  assert.ok(geometryBytes>0 && geometryBytes<=1_003_000_000,'Review geometry usage: '+geometryBytes);
   assert.ok(textureSourceBytes>0 && textureSourceBytes<=1_209_000_000,'Review texture usage: '+textureSourceBytes);
   await page.tap('#play');
   await page.waitForSelector('#touch-stick');
@@ -98,6 +110,47 @@ try {
   await page.waitForSelector('#touch-stick');
   assert.deepEqual(errors,[]);
   console.log('Hosted build, simultaneous move and look, cancellation, memory setting, pause and map passed');
+
+  // Exercise failure paths in an actual browser. Reuse this session so
+  // retry must preserve the player's settings across a real navigation.
+  async function recovery(title){
+    await page.waitForSelector('#startup-error[open]');
+    assert.equal(await page.textContent('#startup-title'),title);
+    assert.ok(await page.isEnabled('#startup-retry'));
+    assert.ok(await page.isDisabled('#play'));
+  }
+  const preferences=()=>page.evaluate(()=>[
+    localStorage.getItem('liverpool-simulator.character'),
+    localStorage.getItem('liverpool-simulator.settings.v1')
+  ]);
+  await page.evaluate(()=>{
+    localStorage.setItem('liverpool-simulator.character','male');
+    const canvas=toolkit.renderer.domElement;
+    const lose=toolkit.renderer.getContext().getExtension('WEBGL_lose_context');
+    if(lose)lose.loseContext();
+    else canvas.dispatchEvent(new Event('webglcontextlost'));
+  });
+  await recovery('Graphics interrupted');
+  const saved=await preferences();
+  assert.ok(saved.every(Boolean));
+  site.failure='module';
+  await Promise.all([page.waitForEvent('load'),page.click('#startup-retry')]);
+  await recovery('Game files unavailable');
+  assert.deepEqual(await preferences(),saved);
+  site.failure='map';
+  await page.reload();
+  await recovery('Map data unavailable');
+  site.failure=null;
+  await page.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type==='webgl2'?null:get.call(this,type,...args);
+    };
+  });
+  await page.reload();
+  await recovery('WebGL 2 unavailable');
+  assert.deepEqual(await preferences(),saved);
+  console.log('Graphics loss, retry, missing script, invalid map and disabled WebGL recovery passed');
 } finally {
   await browser.close();
 }
