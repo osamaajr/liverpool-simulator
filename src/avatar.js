@@ -234,6 +234,28 @@ export function createAvatar(character='male'){
     return {side,arm,upperArm,forearm,thigh,calf,shoe};
   });
 
+  const joints={hips,trousers,torso,head,tail,pack,collar,body};
+  const pose=animate(joints,limbs,height,stanceWidth,depth);
+  // Three clones the joint hierarchy but shares mesh buffers and materials.
+  // Only the template should dispose its geometry, after every instance leaves.
+  function instance(){
+    const copy=rig.clone(),parts=new Map();
+    function pair(source,target){
+      parts.set(source,target);
+      source.children.forEach((child,i)=>pair(child,target.children[i]));
+    }
+    pair(rig,copy);
+    const bind=nodes=>Object.fromEntries(Object.entries(nodes).map(([key,node])=>
+      [key,node?.isObject3D?parts.get(node):node]));
+    return {rig:copy,pose:animate(bind(joints),limbs.map(bind),height,stanceWidth,depth)};
+  }
+  function dispose(){
+    rig.traverse(part=>part.geometry?.dispose());
+  }
+  return {rig,pose,instance,dispose,eyes,eyeHeight:1.515*height+.147};
+}
+
+function animate({hips,trousers,torso,head,tail,pack,collar,body},limbs,height,stanceWidth,depth){
   const drive=createDriver({hips,trousers,torso,head,tail,limbs,pack,height});
   const gait=createGait({hips,trousers,torso,head,tail,pack,limbs,stanceWidth,height});
   let clock=0;
@@ -333,8 +355,5 @@ export function createAvatar(character='male'){
     if(gesture)activity({hips,torso,head,limbs,height,pack,tail});
   }
   pose(0,0,0,false);
-  function dispose(){
-    rig.traverse(part=>part.geometry?.dispose());
-  }
-  return {rig,pose,dispose,eyes,eyeHeight:1.515*height+.147};
+  return pose;
 }

@@ -31,7 +31,7 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     $('atlas').hidden=next!=='map';
     if(next==='map')$('dispatch').textContent='Drive';
     if(playing){
-      $('status').textContent='Resume';
+      if(!$('play-online'))$('status').textContent='Resume';
       resumed();
       document.activeElement?.blur();
       if(document.pointerLockElement===canvas)lockedDuringPlay=true;
@@ -137,5 +137,9 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     if(lockedDuringPlay&&!locked)suspend();
     lockedDuringPlay=locked;
   });
-  return {play,updateRace,touch,get screen(){return screen}};
+  function unlockForChat(){
+    lockedDuringPlay=false;
+    if(document.pointerLockElement===canvas)document.exitPointerLock();
+  }
+  return {play,updateRace,touch,unlockForChat,get screen(){return screen},get guideOpen(){return guide.open}};
 }

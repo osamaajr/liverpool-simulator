@@ -1014,3 +1014,85 @@ body:has(aside.touch:not([hidden])) > #view,
 #startup-error p{line-height:1.45;color:#dce8f8;margin:1em 0 1.4em}
 #startup-retry{margin:0;min-height:44px;font-size:14px}
 #startup-retry:focus-visible{outline:2px solid white;outline-offset:4px}
+
+/* Shared campus controls only appear where a multiplayer endpoint is configured. */
+main:has(#play-online){overflow-y:auto}
+#play-online svg,#chat-toggle svg{
+  width:1.45em;height:1.45em;flex:none;fill:none;stroke:var(--yellow);
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round
+}
+#online-note{
+  margin:.8em 0 0;color:#eef6ff;font-size:clamp(13px,1vw,16px);line-height:1.35;
+  text-shadow:0 1px 4px #041326,0 0 10px #041326
+}
+#online-status:not(:empty){display:block;color:var(--yellow);margin-top:.25em}
+@media(max-width:900px){
+  .actions:has(#play-online){gap:8px}
+  .actions:has(#play-online) button{letter-spacing:.045em;gap:8px;padding:10px 8px;min-height:44px}
+}
+@media(max-width:660px){
+  .actions:has(#play-online){display:grid;grid-template-columns:1fr 1fr}
+  .actions:has(#play-online) #play{grid-column:auto}
+}
+
+#campus-chat{
+  position:fixed;left:2vw;top:3vh;z-index:3;
+  font:14px/1.4 Barlow,sans-serif;font-variant-numeric:tabular-nums
+}
+aside:has(#campus-chat:not([hidden])):not(:has(#race-hud:not([hidden]))) #help{max-width:calc(94vw - 170px)}
+#campus-chat button{
+  margin:0;padding:0 12px;gap:8px;font:inherit;text-transform:none;letter-spacing:0;
+  color:white;border-radius:6px;box-shadow:none;transform:none;background:#233e5e;
+  min-height:40px;touch-action:manipulation
+}
+#campus-chat button:is(:hover,:focus-visible){color:var(--yellow);background:#304e70}
+#campus-chat :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+#campus-chat #chat-toggle{background:#0d2039e6;border:1px solid #ffffff47;min-height:38px}
+#chat-toggle kbd{color:#d1dff0;border-color:#ffffff57;padding:.05em .45em}
+#chat-preview{
+  position:absolute;top:calc(100% + 7px);left:0;width:max-content;max-width:min(314px,68vw);
+  padding:8px 12px;border-radius:6px;background:#0d2039e6;color:white;pointer-events:none;
+  overflow:hidden;overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical
+}
+#chat-preview:not([hidden]){display:-webkit-box}
+#campus-chat strong{color:var(--yellow);margin-right:.25em}
+.touch #campus-chat{left:calc(22px + clamp(72px,18vw,108px));top:max(14px,env(safe-area-inset-top))}
+.touch #campus-chat #chat-toggle{min-height:48px;border-radius:22px;gap:5px;padding:0 8px;font-size:12px}
+.touch #chat-toggle kbd{display:none}
+aside:is(.playing-table-tennis,.playing-padel,.playing-volleyball,:has(#race-hud:not([hidden]))) #campus-chat{
+  left:2vw;top:clamp(148px,24vh,200px)
+}
+aside:has(:is(#tt-guide,#padel-guide,#vb-guide):not([hidden])) #campus-chat{display:none}
+
+#chat-panel{
+  position:fixed;inset:max(12px,env(safe-area-inset-top)) auto auto max(12px,2vw);
+  margin:0;width:min(370px,94vw);max-width:calc(100vw - 24px);padding:8px 12px;
+  border:1px solid #ffffff38;border-radius:12px;box-shadow:0 14px 52px #08142759;
+  color:#e2ebfb;background:#0e2038
+}
+#chat-panel::backdrop{background:#06122647}
+#chat-panel :is(.chat-heading,form,.chat-options){display:flex;align-items:center;gap:8px}
+#chat-panel .chat-heading{margin-bottom:6px}
+#chat-title{font-size:18px}
+#chat-guest{color:#c0d5ec}
+#chat-panel #chat-close{margin-left:auto;min-width:40px;font:24px/1 system-ui}
+#chat-log{
+  height:clamp(80px,26dvh,225px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  padding:10px;overflow-wrap:anywhere;background:#09182c;border-radius:6px;color:white
+}
+#chat-log:empty::before{content:'Messages appear here while you play.';color:#abc0d5}
+#chat-log div+div{margin-top:7px}
+#chat-panel form{margin:10px 0 6px}
+#chat-input{
+  flex:1;min-width:0;height:44px;border:1px solid #ffffff47;border-radius:6px;
+  font:16px Barlow,sans-serif;background:#193150;color:white;padding:0 10px
+}
+#chat-input::placeholder{color:#c1d2e8}
+#chat-panel #chat-send{min-height:44px;background:var(--yellow);color:#0e2038;padding:0 16px}
+#chat-panel button:disabled{opacity:.45;cursor:default}
+#chat-panel .chat-options{justify-content:space-between}
+#chat-panel .chat-options button{background:none;padding:0 4px}
+@media(pointer:coarse) and (max-height:520px){
+  #chat-panel[open]{display:flex;flex-direction:column}
+  #chat-panel form{order:-1;margin-block:0 6px}
+}

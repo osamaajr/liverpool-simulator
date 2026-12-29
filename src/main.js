@@ -143,6 +143,7 @@ import {portraitLens} from './portrait-lens.js';
 import {inside,toPts} from './geom.js';
 import victoria from './landmarks/victoria.js';
 import quad from './landmarks/quad.js';
+import {campusOnline} from './online.js';
 import {gameMenus} from './menus.js';
 import {vehiclePreview} from './vehicle-preview.js';
 import {raceView} from './race-view.js';
@@ -395,7 +396,7 @@ async function start(){
       distant.push({m,b:bounds.boundingSphere.clone().applyMatrix4(m.matrixWorld)});
     });
   }
-  let trimGeometry,streamTextures;
+  let trimGeometry,streamTextures,online;
   const frame=(dt,seconds=dt)=>{
     if(menus.screen==='map'||menus.screen==='studio')return;
     if(menus.screen==='pause'){
@@ -473,7 +474,10 @@ async function start(){
     }
     const fc=window.toolkit.freeCam;
     if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
-    if(menus.screen==='game')lighting.update(seconds,settings.time,player);
+    if(menus.screen==='game'){
+      online?.update(dt);
+      lighting.update(seconds,settings.time,player);
+    }
     renderCampus(camera,dt);
   };
   // The studio borrows the campus canvas and scene. Only the camera orbits.
@@ -564,7 +568,9 @@ async function start(){
   frame(0);
   boot.finish();
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
+  online=campusOnline(scene,camera,player,menus);
   renderer.setAnimationLoop(t=>{
+    online?.sync();
     const screen=menus.screen;
     if(document.hidden||screen==='map'||screen==='studio'||(screen==='pause'&&!redraw)||
        (screen==='title'&&t-last<1000/30-1))return;

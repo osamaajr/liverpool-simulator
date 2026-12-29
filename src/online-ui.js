@@ -1,0 +1,183 @@
+const $=id=>document.getElementById(id);
+const guestName=id=>'Guest '+id.slice(0,4).toUpperCase();
+
+export function createOnlineUI({player,menus,join,send,leave}){
+  const play=$('play');
+  $('status').textContent='Play offline';
+  play.insertAdjacentHTML('afterend',`
+    <button id="play-online" aria-describedby="online-note">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/>
+      </svg>
+      <span>Play online</span>
+    </button>`);
+  const online=$('play-online');
+  (play.closest('.actions')||online).insertAdjacentHTML('afterend',`
+    <p id="online-note">Everyone online can see your in-game location and read your chat.
+      <span id="online-status" role="status"></span>
+    </p>`);
+  const hud=document.createElement('div');
+  hud.id='campus-chat';
+  hud.hidden=true;
+  hud.innerHTML=`
+    <button id="chat-toggle" aria-haspopup="dialog" aria-controls="chat-panel" title="Campus chat">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v9q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2Z M8 10h8"/></svg>
+      <span id="chat-count"></span><kbd>Enter</kbd>
+    </button>
+    <div id="chat-preview" role="status" hidden></div>
+    <dialog id="chat-panel" aria-labelledby="chat-title">
+      <div class="chat-heading">
+        <strong id="chat-title">Campus chat</strong><span id="chat-guest"></span>
+        <button id="chat-close" aria-label="Close chat">×</button>
+      </div>
+      <div id="chat-log" role="log" aria-label="Campus messages" tabindex="0"></div>
+      <form>
+        <input id="chat-input" maxlength="160" placeholder="Message everyone" aria-label="Message everyone" autocomplete="off" enterkeyhint="send" autofocus>
+        <button id="chat-send">Send</button>
+      </form>
+      <div class="chat-options">
+        <button id="chat-mute">Mute chat</button>
+        <button id="chat-leave">Go offline</button>
+      </div>
+    </dialog>`;
+  (document.querySelector('aside')||document.body).append(hud);
+
+  const panel=$('chat-panel'),input=$('chat-input'),log=$('chat-log'),preview=$('chat-preview');
+  const toggle=$('chat-toggle'),mute=$('chat-mute'),status=$('online-status');
+  let joining=false,guest=null,lock=null,expiry;
+
+  function clearPreview(){
+    clearTimeout(expiry);
+    preview.hidden=true;
+    preview.replaceChildren();
+  }
+  function showPreview(line){
+    clearPreview();
+    preview.append(line);
+    preview.hidden=false;
+    expiry=setTimeout(clearPreview,6000);
+  }
+  function append(text,id){
+    // Treat guest text as plain, bidirectionally isolated text in both views.
+    const line=document.createElement('div'),body=document.createElement('bdi');
+    if(id){
+      const sender=document.createElement('strong');
+      sender.textContent=id===guest?'You':guestName(id);
+      line.append(sender,' ');
+    }
+    body.textContent=text;
+    line.append(body);
+    const follow=panel.open&&log.scrollHeight-log.scrollTop-log.clientHeight<24;
+    log.append(line);
+    if(log.childElementCount>40)log.firstElementChild.remove();
+    if(follow)log.scrollTop=log.scrollHeight;
+    if(!panel.open)showPreview(line.cloneNode(true));
+  }
+  function setMuted(value){
+    input.disabled=$('chat-send').disabled=value;
+    input.placeholder=value?'Chat muted':'Message everyone';
+    mute.textContent=value?'Unmute chat':'Mute chat';
+    if(value){
+      input.value='';
+      log.replaceChildren();
+      clearPreview();
+    }
+  }
+  function openChat(){
+    if(!guest||menus.screen!=='game'||panel.open)return;
+    clearPreview();
+    lock=document.pointerLockElement;
+    menus.unlockForChat?.();
+    menus.touch?.reset();
+    player.setActive(false);
+    panel.showModal();
+    (input.disabled?mute:input).focus();
+    log.scrollTop=log.scrollHeight;
+  }
+  function closeChat(restoreLock){
+    if(!panel.open)return;
+    panel.close();
+    input.value='';
+    toggle.blur();
+    if(menus.screen==='game'){
+      player.setActive(true);
+      if(restoreLock)lock?.requestPointerLock?.()?.catch(()=>{});
+    }
+    lock=null;
+  }
+  toggle.onclick=openChat;
+  $('chat-close').onclick=()=>closeChat(true);
+  $('chat-leave').onclick=()=>{closeChat(true);leave()};
+  mute.onclick=()=>{
+    setMuted(!input.disabled);
+    if(!input.disabled)input.focus();
+  };
+  panel.oncancel=e=>{e.preventDefault();closeChat(true)};
+  input.form.onsubmit=e=>{
+    e.preventDefault();
+    const text=input.value.trim();
+    if(text&&!input.disabled)send(text);
+    closeChat(true);
+  };
+
+  // Capture only the opening shortcut. Keep the court guides' own Enter key
+  // and let the browser handle text composition, shortcuts and form submit.
+  addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.repeat||e.isComposing||e.metaKey||e.ctrlKey||e.altKey||
+       !guest||panel.open||menus.screen!=='game'||e.target.closest?.('button,input')||
+       document.querySelector('#tt-guide:not([hidden]),#vb-guide:not([hidden]),#padel-guide:not([hidden])'))return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    openChat();
+  },true);
+  panel.onkeydown=panel.onkeyup=e=>e.stopPropagation();
+
+  online.onclick=()=>joining?leave():join();
+  function setJoining(value){
+    joining=value;
+    online.lastElementChild.textContent=value?'Cancel':'Play online';
+    status.textContent=value?'Connecting to campus…':'';
+  }
+  function sync(){
+    const playing=menus.screen==='game';
+    if(!playing&&panel.open)closeChat(false);
+    const hidden=!playing||(!guest&&preview.hidden);
+    if(hud.hidden!==hidden)hud.hidden=hidden;
+  }
+  function reset(){
+    setJoining(false);
+    closeChat(false);
+    guest=null;
+    toggle.hidden=true;
+    setMuted(false);
+    clearPreview();
+    log.replaceChildren();
+    hud.hidden=true;
+  }
+  return {
+    connecting(){setJoining(true)},
+    connected(id){
+      setJoining(false);
+      guest=id;
+      online.blur();
+      toggle.hidden=false;
+      $('chat-guest').textContent=guestName(id);
+      sync();
+    },
+    count(n){
+      $('chat-count').textContent=n+' online';
+      toggle.setAttribute('aria-label','Campus chat, '+n+' online');
+    },
+    message(id,text){if(!input.disabled)append(text,id)},
+    notice(text){append(text)},
+    disconnected(reason){
+      reset();
+      if(menus.screen==='title')status.textContent=reason;
+      else{
+        showPreview(reason);
+        sync();
+      }
+    },
+    sync,reset
+  };
+}
