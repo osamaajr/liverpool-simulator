@@ -1,0 +1,12 @@
+{
+  "name": "liverpool-campus-worker",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev --cwd .. --local --assets dist --inspector-port 0",
+    "deploy": "wrangler deploy --cwd .."
+  }
+}

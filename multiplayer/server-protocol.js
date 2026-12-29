@@ -1,0 +1,69 @@
+import {samePose, validPose} from '../src/online-motion.js';
+
+const loopback = 'http://127.0.0.1:8791';
+const second = 1000;
+const staleAfter = 150 * second;
+
+export function canJoin(request, gameOrigin) {
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.pathname !== '/campus' || url.search ||
+      request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return false;
+  const origin = request.headers.get('Origin');
+  if (url.origin === loopback) return origin === loopback;
+  return url.protocol === 'https:' && origin === gameOrigin && origin?.startsWith('https://');
+}
+
+export function newGuest(peers, now) {
+  // The first four digits are the short name shown above the avatar.
+  let id;
+  do {
+    id = crypto.randomUUID().slice(0, 8);
+  } while (peers.some(peer => peer.id.startsWith(id.slice(0, 4))));
+  return {id, joined:now, lastMove:0, lastChat:0, windowStart:now, frames:0};
+}
+
+export function expired(state, lastPing, now) {
+  return now - Math.max(state.joined, state.lastMove, state.lastChat, Number(lastPing)) > staleAfter;
+}
+
+function notice(text) {
+  return {reply:{type:'notice', text}};
+}
+
+function chat(state, message, now) {
+  if (now - state.lastChat < second) return notice('Wait one second between messages.');
+  const text = message.replace(/\s+/gu, ' ').replace(/\p{C}/gu, '').trim();
+  if (!text || text.length > 160) return notice('Write a message of up to 160 characters.');
+  // Catch common links, including full-width punctuation and invisible separators.
+  const link = /:\/\/|(?:www|localhost)[.:]|[\p{L}\d][-\p{L}\d]*[.。][\p{L}]{2}|(?:\d+\.){3}\d+/iu;
+  if (link.test(text.normalize('NFKC'))) return notice('Links are disabled in campus chat.');
+  state.lastChat = now;
+  return {broadcast:{type:'chat', id:state.id, text}, echo:true};
+}
+
+// The attachment holds only guest metadata and the most recent pose. Never retain chat.
+export function receive(state, data, now) {
+  if (typeof data !== 'string' || data.length > 512) return {close:'Invalid frame'};
+  // A typical moving client sends ten updates per second. Count even ignored frames.
+  if (now - state.windowStart >= second) {
+    state.frames = 0;
+    state.windowStart = now;
+  }
+  if (++state.frames > 32) return {close:'Too many messages'};
+  let message;
+  try {
+    message = JSON.parse(data);
+  } catch {
+    return {close:'Invalid frame'};
+  }
+  if (message?.type === 'chat' && typeof message.text === 'string') {
+    return chat(state, message.text, now);
+  }
+  if (!validPose(message)) return {close:'Invalid frame'};
+  if (samePose(state.pose, message)) return {};
+  // A network burst can include the final stop. Ask for a fresh pose on the next tick.
+  if (now - state.lastMove < 50) return {reply:{type:'retry'}};
+  state.lastMove = now;
+  state.pose = message;
+  return {broadcast:[state.id, ...message]};
+}

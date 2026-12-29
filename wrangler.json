@@ -1,0 +1,11 @@
+{
+  "name": "liverpool-campus-live",
+  "main": "multiplayer/worker.js",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "dev": {"ip": "127.0.0.1", "port": 8791},
+  "vars": {"GAME_ORIGIN": "https://liverpool-simulator.vercel.app"},
+  "durable_objects": {"bindings": [{"name": "CAMPUS", "class_name": "Campus"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Campus"]}]
+}

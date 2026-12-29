@@ -19,3 +19,8 @@ __pycache__/
 /*.[hH][eE][iI][cC]
 .env*
 /dist/
+
+# Local Workers tooling, development variables and state
+/multiplayer/node_modules
+.wrangler/
+.dev.vars*
