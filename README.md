@@ -24,6 +24,12 @@ Choose **Campus map** on the title screen or press **M** during play. Pick a mai
 
 The dashed turquoise line on both maps marks the playable boundary. The city beyond it is grey. As you approach, a translucent barrier appears along the same line. Turn back or press **M** to travel elsewhere on campus.
 
+## Playing together
+
+Where **Play online** is available, choose it to join one shared campus with up to 20 guests. Your character, in-game location and messages are visible to everyone there. Use **Enter** or tap the chat bubble to talk. **Mute chat** clears the messages on your device and hides new ones. **Go offline** keeps you in the game. Returning to the main menu also disconnects you.
+
+Movement, character styles and chat are shared. Vehicles, matches, races and scores still run on your own device. The downloaded game always works offline.
+
 ## Pause and settings
 
 Press **Esc** to pause. Switching tabs or leaving the window also pauses the game. Press **Esc** again or choose **Resume** to continue from the same spot. If the mouse pointer stays visible, click the campus to capture it or drag to look around.

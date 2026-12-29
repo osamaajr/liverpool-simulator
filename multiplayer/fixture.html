@@ -1,0 +1,27 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"/vendor/BufferGeometryUtils.js"}}</script>
+<main><section><div class="actions"><button id="play"><span id="status">Play</span></button></div></section></main>
+<aside hidden></aside>
+<script type="module">
+  import {Scene,Vector3} from 'three';
+  import {looks} from '/src/appearance.js';
+  import {campusOnline} from '/src/online.js';
+  if(navigator.maxTouchPoints)document.documentElement.classList.add('touch');
+  window.scene=new Scene();
+  window.player={pos:new Vector3(),state:{yaw:0},setActive(value){this.active=value}};
+  window.menus={screen:'title',play(){
+    this.screen='game';
+    document.querySelector('main').hidden=true;
+    document.querySelector('aside').hidden=false;
+    player.setActive(true);
+  }};
+  document.querySelector('#play').onclick=()=>menus.play();
+  window.avatar={style:looks[navigator.maxTouchPoints?1:0].style};
+  const online=campusOnline(scene,null,player,menus,avatar);
+  setInterval(()=>{
+    online.sync();
+    if(menus.screen==='game')online.update(.05);
+  },50);
+</script>

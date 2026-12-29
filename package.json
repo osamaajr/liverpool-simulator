@@ -13,6 +13,7 @@
     "check": "npm test && npm run build:offline && git diff --exit-code --stat HEAD -- 'Liverpool Simulator.html' && npm run test:browser && npm run test:characters && npm run test:touch",
     "benchmark": "node tools/performance.mjs",
     "test:touch": "npm run build:site && node tests/touch-browser.js",
+    "test:online": "node multiplayer/smoke.mjs",
     "dev:online": "npm run build:site && npm --prefix multiplayer run dev"
   },
   "devDependencies": {
