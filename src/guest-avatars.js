@@ -4,6 +4,7 @@ import {appearance} from './appearance.js';
 import {walkStride,runStride} from './gait.js';
 import {guestRide} from './guest-rides.js';
 import {validRide} from './online-ride.js';
+import {displayName} from './online-name.js';
 
 const labelHeight=24;
 
@@ -15,22 +16,25 @@ function lookFor(style){
 }
 const starter=lookFor('male');
 
-function guestLabel(id){
+function guestLabel(name){
   const canvas=document.createElement('canvas');
-  canvas.width=256;
-  canvas.height=64;
   const c=canvas.getContext('2d');
+  const font='bold 34px sans-serif';
+  c.font=font;
+  const width=Math.min(496,Math.max(112,Math.ceil(c.measureText(name).width)+40));
+  canvas.width=width;
+  canvas.height=64;
   c.beginPath();
-  c.roundRect(3,3,250,58,18);
+  c.roundRect(3,3,width-6,58,18);
   c.fillStyle='#0f213cee';
   c.fill();
   c.lineWidth=4;
   c.strokeStyle='#54d5ff';
   c.stroke();
-  c.font='bold 34px sans-serif';
+  c.font=font;
   c.fillStyle='#fffaf0';
   c.textAlign='center';
-  c.fillText('Guest '+id.slice(0,4).toUpperCase(),128,44);
+  c.fillText(name,width/2,44,width-32);
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   map.generateMipmaps=false;
@@ -148,15 +152,16 @@ export function guestAvatars(scene,camera,localPosition,player){
     if(hidden&&peer.root)peer.root.visible=false;
   }
 
+  function add(id,name=displayName(id)){
+    if(!guests.has(id))guests.set(id,{look:starter,name});
+    return guests.get(id);
+  }
+
   function update(id,pose,offset=0){
-    let peer=guests.get(id);
-    if(!peer){
-      peer={look:starter};
-      guests.set(id,peer);
-    }
+    const peer=guests.get(id)??add(id);
     if(!pose)return;
     if(!peer.root){
-      const root=new T.Group(),label=guestLabel(id);
+      const root=new T.Group(),label=guestLabel(peer.name);
       root.add(label);
       root.position.fromArray(pose,offset);
       root.rotation.y=pose[offset+3];
@@ -193,13 +198,14 @@ export function guestAvatars(scene,camera,localPosition,player){
     if(screen.z< -1||screen.z>1)return false;
     // Avoid stacking names at the common spawn. Width and height are in
     // projected coordinates to stay consistent as the field of view changes.
-    const width=height*4/camera.aspect;
+    const aspect=label.material.map.image.width/64;
+    screen.halfWidth=height*aspect/(2*camera.aspect);
     for(const other of labels){
-      if(Math.abs(other.x-screen.x)<width&&Math.abs(other.y-screen.y)<height)return false;
+      if(Math.abs(other.x-screen.x)<screen.halfWidth+other.halfWidth&&Math.abs(other.y-screen.y)<height)return false;
     }
     labels.push(screen);
     const size=height/camera.projectionMatrix.elements[5];
-    label.scale.set(size*4,size,1);
+    label.scale.set(size*aspect,size,1);
     label.material.opacity=1-T.MathUtils.smoothstep(distance,30,40);
     return true;
   }
@@ -268,5 +274,5 @@ export function guestAvatars(scene,camera,localPosition,player){
     labels.length=0;
     for(const id of guests.keys())remove(id);
   }
-  return {update,setLook,setRide,hideGuest,remove,tick,hide,clear,get size(){return guests.size}};
+  return {add,update,setLook,setRide,hideGuest,remove,tick,hide,clear,get size(){return guests.size}};
 }

@@ -10,7 +10,7 @@ export function campusOnline(scene,camera,player,menus,avatar){
   const peers=guestAvatars(scene,camera,player.pos,player);
   const ui=createOnlineUI({
     menus,player,
-    join:()=>session.join(),
+    join:name=>session.join(name),
     leave:()=>session.leave(),
     send:text=>session.send(text)
   });

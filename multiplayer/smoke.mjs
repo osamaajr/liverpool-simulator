@@ -34,6 +34,7 @@ try{
     return page;
   }
   const offline=await client();
+  await offline.fill('#online-name','Offline');
   await offline.click('#play');
   assert.equal(offline.connections,0);
   await offline.close();
@@ -43,11 +44,26 @@ try{
     if(error&&!error.startsWith('Connecting'))throw Error(error);
     return document.querySelector('#chat-count').textContent===n+' online';
   },n);
+  await a.fill('#online-name','<b>');
   await a.click('#play-online');
+  assert.equal(await a.getAttribute('#online-name','aria-invalid'),'true');
+  assert.equal(a.connections,0);
+  await a.fill('#online-name','  Osama  ');
+  await a.press('#online-name','Enter');
   await count(a,1);
+  assert.equal(await a.textContent('#chat-guest'),'Osama');
+  await b.fill('#online-name','OSAMA');
+  await b.tap('#play-online');
+  await b.locator('#online-status').getByText(/in use/).waitFor();
+  assert.equal(await b.evaluate(()=>menus.screen),'title');
+  assert.equal(await a.textContent('#chat-log'),'');
+  await b.fill('#online-name','Mina_7');
   await b.tap('#play-online');
   await count(a,2);
   await count(b,2);
+  assert.equal(await a.textContent('#chat-preview'),'Mina_7 joined');
+  assert.equal(await b.textContent('#chat-log'),'');
+  assert.equal(await b.evaluate(()=>localStorage.getItem('liverpool-simulator.username.v1')),'Mina_7');
   await a.waitForFunction(()=>scene.children.length===1);
   await b.evaluate(()=>{player.pos.x=3});
   await a.waitForFunction(()=>scene.children[0].position.x>2.9);
@@ -55,12 +71,14 @@ try{
   await b.fill('#chat-input','Hello <campus>');
   await b.tap('#chat-send');
   await a.locator('#chat-preview').getByText('Hello <campus>').waitFor();
+  assert.equal(await a.textContent('#chat-preview .chat-sender'),'Mina_7');
   assert.equal(await a.locator('#chat-preview campus').count(),0);
   await a.keyboard.press('Enter');
   assert.equal(await a.evaluate(()=>player.active),false);
   await a.keyboard.type('On my way');
   await a.keyboard.press('Enter');
   await b.locator('#chat-preview').getByText('On my way').waitFor();
+  assert.equal(await b.locator('#chat-preview .chat-sender').last().textContent(),'Osama');
   assert.equal(await a.evaluate(()=>player.active),true);
   await b.tap('#chat-toggle');
   await b.tap('#chat-mute');
@@ -68,8 +86,14 @@ try{
   await a.keyboard.press('Enter');
   await a.keyboard.press('Escape');
   assert.equal(await a.evaluate(()=>player.active),true);
-  console.log('Offline isolation, desktop and touch join, movement and chat passed');
+  console.log('Offline isolation, duplicate name retry, desktop and touch join, movement and named chat passed');
   await checkChallenges(a,b);
+  const rival=await b.evaluate(()=>challenge.onlineGames.id);
+  assert.equal(await a.evaluate(id=>challenge.onlineGames.label(id),rival),'Mina_7');
+  await a.click('#chat-toggle');
+  await a.click('#chat-scores');
+  await a.click('#back-chat');
+  await a.click('#chat-close');
 
   await a.evaluate(async()=>{
     const {encodeLook}=await import('/src/online-look.js');
@@ -110,6 +134,8 @@ try{
   // The retry now receives the largest possible roster on its first frame.
   await full.click('#play-online');
   await count(full,20);
+  assert.match(await full.textContent('#chat-guest'),/^Guest [A-F0-9]{4}$/);
+  assert.equal(await full.textContent('#chat-log'),'');
   await full.waitForFunction(()=>scene.children.length===19);
   await full.close();
   await count(a,19);
@@ -118,9 +144,19 @@ try{
   await b.tap('#chat-toggle');
   await b.tap('#chat-leave');
   await count(a,1);
+  assert.match(await a.evaluate(id=>challenge.onlineGames.label(id),rival),/^Guest [A-F0-9]{4}$/);
+  assert.equal(await a.locator('#chat-log .chat-departure').last().textContent(),'Mina_7 left');
+  assert.equal(await a.locator('#chat-log>div').count(),40);
   for(const page of [a,b])assert.equal(await page.evaluate(()=>scene.children.length),0);
   await a.evaluate(()=>{menus.screen='title'});
   await a.locator('#campus-chat').waitFor({state:'hidden'});
+  await a.evaluate(()=>{document.querySelector('main').hidden=false});
+  await a.click('#clear-name');
+  await a.click('#play-online');
+  await a.locator('#chat-toggle').waitFor();
+  await count(a,1);
+  assert.match(await a.textContent('#chat-guest'),/^Guest [A-F0-9]{4}$/);
+  assert.equal(await a.evaluate(()=>localStorage.getItem('liverpool-simulator.username.v1')),null);
   assert.deepEqual(errors,[]);
   console.log('20 guests, heartbeat, mute, capacity, invalid frame, leave and cleanup passed');
 }finally{await browser.close()}

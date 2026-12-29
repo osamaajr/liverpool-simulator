@@ -16,7 +16,7 @@ try {
   await page.locator('#play-online').waitFor({timeout:180000});
   if(process.env.CAPTURE)await page.screenshot({path:'.snaps/online-title.jpg'});
   await page.click('#play-online');
-  await page.getByText(/^1 online/).waitFor();
+  await page.getByRole('button',{name:'Campus chat, 1 online'}).waitFor();
   await page.keyboard.press('Enter');
   await page.locator('#chat-input').waitFor();
   await page.keyboard.type('Meet at the quad');
@@ -44,7 +44,7 @@ async function measure(page,fleet){
     const original=player.rig.parent.children.length;
     const sockets=[];
     for(let i=0;i<19;i++){
-      const socket=new WebSocket('ws://'+location.host+'/campus');
+      const socket=new WebSocket('ws://'+location.host+'/campus'+(i%2?'?name=Player_'+i:''));
       await new Promise((resolve,reject)=>{
         socket.onerror=()=>reject(new Error('Connection failed at guest '+i));
         socket.onmessage=e=>{if(JSON.parse(e.data).type==='welcome')resolve()};
@@ -95,7 +95,7 @@ async function measure(page,fleet){
     return {calls,triangles,width,height,intervals};
   });
   assert.ok(data.triangles>0);
-  await page.getByText(/^1 online/).waitFor();
+  await page.getByRole('button',{name:'Campus chat, 1 online'}).waitFor();
   await page.waitForFunction(count=>toolkit.player.rig.parent.children.length===count,n);
   console.log(JSON.stringify({fleet,...summarize({...data,submit:[],gpu:[]})}));
 }

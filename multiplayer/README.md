@@ -10,7 +10,7 @@ npm ci --prefix multiplayer
 npm run dev:online
 ```
 
-Open http://127.0.0.1:8791/ in two windows and choose **Play online**. Move away from the common spawn. Try changing an outfit in the studio, then press **Enter** to chat or tap the speech bubble. Switch to **Go offline** to leave without losing your position. Restart the development command to rebuild edited game files.
+Open http://127.0.0.1:8791/ in two windows. Pick different usernames or clear the field for a guest tag. Choose **Play online** in each window. Check that the first player sees the second join. Move away from the common spawn to see nameplates. Try changing an outfit in the studio, then press **Enter** to chat or tap the speech bubble. Switch to **Go offline** to leave without losing your position and check the other window for the departure notice. Restart the development command to rebuild edited game files.
 
 With the local server running and all other clients disconnected, run the checks below in a second terminal. Use the installed Chrome channel as shown or omit the prefix after installing Playwright Chromium.
 
@@ -34,6 +34,8 @@ Only the match controllers can record results. The Durable Object creates its SQ
 Pushing to the linked GitHub repository’s main branch updates the Vercel game. The Worker deploys separately. For changes to the shared protocol, keep older clients compatible, deploy the Worker first and verify it before releasing the client. Changes confined to the static game do not need a Worker deployment.
 
 ## Deploy
+
+Release the Worker first for username support. The optional `name` query parameter on the WebSocket request is a public display name and may appear in request logs. The Worker validates it, checks for duplicates in the room and sends it with the welcome, initial roster and subsequent joins. Older clients can still use the bare `/campus` endpoint. Chat and departure events use the server-assigned ID. The client looks up names locally and only announces changes after the initial roster.
 
 Vercel serves the game. A separate Cloudflare Worker handles only the WebSocket endpoint and health check. Wrangler assets are enabled only in local development. The Worker uses a SQLite-backed Durable Object with WebSocket hibernation. It needs no external database.
 

@@ -14,15 +14,33 @@ test('only the configured secure game or same-origin local dev can upgrade', () 
     new Request(host + path, {method, headers:{Origin:origin, Upgrade:'WebSocket'}});
   assert.ok(canJoin(request(worker, site), site));
   assert.ok(canJoin(request(local, local), site));
+  assert.ok(canJoin(request(worker, site, '/campus?name=Alex+Smith'), site));
   assert.ok(!canJoin(request(worker, site), undefined));
   for (const req of [
     request(worker, local), request(local, site), request(worker, site + '.example'),
     request(worker, 'null'), request(worker, site, '/campus?world=other'),
+    request(worker, site, '/campus?name=Sam&name=Guest'), request(worker, site, '/campus?name=X&id=1'),
     request(worker, site, '/campus/other'), request(worker, site, '/campus', 'POST'),
     request('http://campus.example', site), request('http://127.0.0.1:8792', local),
     new Request(worker + '/campus', {headers:{Origin:site}}),
     new Request(worker + '/campus', {headers:{Upgrade:'websocket'}})
   ]) assert.ok(!canJoin(req, site));
+});
+
+test('names are normalized, unique while connected and never accepted as chat identity', () => {
+  assert.equal(newGuest([], now, '   ').name, undefined);
+  const player = newGuest([], now, '  OＳama   7  ');
+  assert.equal(player.name, 'OSama 7');
+  assert.equal(newGuest([player], now, 'osama 7').error, 4005);
+  assert.equal(newGuest([], now, 'osama 7').name, 'osama 7');
+  for (const name of ['Zoë', 'ليلى', '李雷', 'O’Neill', 'J_2-B', 'a'.repeat(16)]) {
+    assert.equal(newGuest([player], now, name).name, name);
+  }
+  for (const name of ['a'.repeat(17), 'Guest AB23', 'Guest1234', 'System', 'You', '<b>', 'X\u202eZ', 'a\u034fb', {}]) {
+    assert.equal(newGuest([], now, name).error, 4004);
+  }
+  const data = JSON.stringify({type:'chat', id:'ffffffff', name:'Someone', text:'hello'});
+  assert.deepEqual(receive(player, data, now).broadcast, {type:'chat', id:player.id, text:'hello'});
 });
 
 test('the server assigns guests unique short names', () => {

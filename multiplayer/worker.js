@@ -51,27 +51,28 @@ export class Campus extends DurableObject {
       if (expired(state, this.ctx.getWebSocketAutoResponseTimestamp(socket), now)) {
         this.#leave(socket, 4003, 'Connection timed out');
       } else {
-        peers.push({id:state.id, pose:state.pose, look:state.look,ride:state.ride??undefined});
+        peers.push({id:state.id, name:state.name, pose:state.pose, look:state.look,ride:state.ride??undefined});
       }
     }
     return peers;
   }
 
-  fetch() {
+  fetch(request) {
     const now = Date.now();
     const peers = this.#roster(now);
     const [client, server] = Object.values(new WebSocketPair());
-    if (peers.length >= capacity) {
+    const name = new URL(request.url).searchParams.get('name') ?? '';
+    const guest = peers.length >= capacity ? {error:4001} : newGuest(peers, now, name);
+    if (guest.error) {
       // Browsers hide HTTP upgrade errors. Send a code without admitting another guest.
       server.accept();
-      server.close(4001, 'Campus full');
+      server.close(guest.error, guest.error === 4001 ? 'Campus full' : 'Username unavailable');
     } else {
-      const guest = newGuest(peers, now);
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment(guest);
       this.#players.set(guest.id,{socket:server});
-      server.send(JSON.stringify({type:'welcome',id:guest.id,peers,version:2,time:now,hairCount:options.hair.length}));
-      this.#broadcast(server, {type:'join', id:guest.id});
+      server.send(JSON.stringify({type:'welcome',id:guest.id,name:guest.name,peers,version:2,time:now,hairCount:options.hair.length}));
+      this.#broadcast(server, {type:'join', id:guest.id, name:guest.name});
     }
     return new Response(null, {status:101, webSocket:client});
   }

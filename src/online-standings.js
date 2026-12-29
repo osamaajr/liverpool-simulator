@@ -55,7 +55,9 @@ export function standings(panel){
       const row=document.createElement('li');
       const position=document.createElement('b'),name=document.createElement('span'),value=document.createElement('strong');
       position.textContent=rank;
-      name.textContent='Guest '+guest.slice(0,4).toUpperCase()+(mine?' · You':'');
+      const label=document.createElement('bdi');
+      label.textContent=onlineGames.label(guest);
+      name.append(label,mine?' · You':'');
       if(mine)row.classList.add('mine');
       value.textContent=format(score);
       row.append(position,name,value);

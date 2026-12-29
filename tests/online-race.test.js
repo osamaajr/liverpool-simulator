@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {displayName} from '../src/online-name.js';
 import {createRacing} from '../multiplayer/racing.js';
 import {tracks} from '../src/race-tracks.js';
 import {gridPose,raceMatch} from '../src/race-match.js';
@@ -163,7 +164,7 @@ function fixture(){
   let now=0;
   function enter(id,track){
     const games={
-      id,now:()=>now,
+      id,now:()=>now,label:displayName,
       send(game,data){assert.equal(game,'race');server.message(id,data,now);return true},
       on(game,fn){assert.equal(game,'race');callbacks.set(id,fn);return ()=>callbacks.delete(id)}
     };
