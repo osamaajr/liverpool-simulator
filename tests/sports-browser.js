@@ -164,10 +164,10 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
       p.update(.08);
     }
     const last=p.pos.clone(),root=()=>p.rig.parent.getObjectByName('Padel match');
-    const [home,away]=$('padel-tally').textContent.split(' – ').map(Number);
+    const [home,away]=$('match-tally').textContent.split(' – ').map(Number);
     if(!Number.isFinite(away)||Math.max(home,away)<7||Math.abs(home-away)<2||
-       $('padel-outcome').textContent!==(home>away?'WON!':'LOST')||
-       $('padel-result').hidden||!$('padel').hidden||p.state.activity||p.state.firstPerson||
+       $('match-outcome').textContent!==(home>away?'WON!':'LOST')||
+       $('match-result').hidden||!$('padel').hidden||p.state.activity||p.state.firstPerson||
        !p.rig.visible||p.rig.getObjectByName('Padel racket'))throw Error('Incorrect padel finish');
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
       for(let i=0;i<5;i++)p.update(.08);
@@ -180,7 +180,7 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
       throw Error('Padel must release the players and keep the last position');
     tap('KeyE');
     p.update(.02);
-    if(!$('padel-result').hidden||p.state.activity!=='padel'||!$('padel-score').classList.contains('quick'))
+    if(!$('match-result').hidden||p.state.activity!=='padel'||!$('padel-score').classList.contains('quick'))
       throw Error('Padel rematch lost its format');
     tap('KeyE');
   },padel.xy(padelCourts[0].mid+.64,12.15));

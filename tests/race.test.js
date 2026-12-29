@@ -56,7 +56,7 @@ test('all tracks have mandatory gates, smooth bends and a beatable computer',()=
       assert.ok(braking);
       assert.ok(track.length/slow.race.result.cpu>minimum,track.name+' '+pace.name);
       assert.ok(!slow.race.result.won&&slow.race.result.cpu<last,track.name+' '+pace.name);
-      assert.equal(slow.pos.speed,0,'The second-place results still stop the car');
+      assert.equal(slow.pos.speed,10,'The runner-up also drives through the finish');
       last=slow.race.result.cpu;
     }
   }

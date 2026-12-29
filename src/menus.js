@@ -1,7 +1,7 @@
 import {touchControls} from './touch.js';
 import {pauseMenu} from './pause.js';
 import {activityGuide} from './activities.js';
-import {bestTime,clock} from './race-match.js';
+import {bestTime} from './race-match.js';
 import {victoryBanner} from './victory.js';
 
 const $=id=>document.getElementById(id);
@@ -21,7 +21,6 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
   function show(next,focus){
     victory.clear();
     if(screen==='pause')pause.close();
-    if(screen==='results')$('race-results').close();
     screen=next;
     lockedDuringPlay=false;
     const playing=next==='game';
@@ -69,34 +68,14 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
       else victory.update(seconds);
       return;
     }
-    const {track,pace,result,cpu,distance,kind}=race;
-    const sprint=kind==='sprint';
-    const best=bestTime(track,result.time);
-    if(result.won){
-      player.finishWin();
-      victory.show(race,best);
-      return;
-    }
-    show('results');
-    $('race-event').textContent=track.name+' · '+(sprint?track.direction+' · ':'')+pace.name;
-    $('race-tracks').textContent=sprint?'Sprint options':'Change track';
-    $('race-verdict').textContent='Second place';
-    $('race-time').textContent=result.time===null?Math.floor(distance)+' m · DNF':clock(result.time);
-    const gap=track.length-cpu.distance;
-    $('rival-time').textContent=result.cpu===null?(gap<1?'< 1':Math.round(gap))+' m behind':clock(result.cpu);
-    $('race-record').textContent=result.time===null?'Keep tapping Space to reach the finish line.':
-      best===null?'First finish':result.time<best?'New personal best  ·  −'+clock(best-result.time):'Personal best  '+clock(best);
-    const results=$('race-results');
-    results.showModal();
-    // The last stride often lands just after crossing. Keep stray Space
-    // presses off the retry button until the player chooses an action.
-    if(sprint)$('race-verdict').focus();
+    const best=bestTime(race.track,race.result.time);
+    player.finishRace();
+    victory.show(race,best);
   }
   function retry({track,pace,kind}){
     victory.clear();
     if(kind==='sprint')player.startSprint(track,pace);
     else player.startRace(track,pace);
-    if(screen!=='game')play();
   }
   function chooseTrack({kind}){
     const tab=kind==='sprint'?'activity-sprint':'activity-racing';
@@ -105,12 +84,8 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     $('open-activities').click();
     $(tab).click();
   }
-  $('race-retry').onclick=()=>retry(player.race);
-  $('race-tracks').onclick=()=>chooseTrack(player.race);
   $('win-retry').onclick=()=>retry(victory.race);
   $('win-tracks').onclick=()=>chooseTrack(victory.race);
-  $('race-exit').onclick=()=>{player.quitRace();play()};
-  $('race-results').oncancel=e=>{e.preventDefault();$('race-exit').click()};
   $('customize').onclick=customize;
   $('play').onclick=play;
   $('open-map').onclick=openMap;
@@ -124,7 +99,7 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     button.onclick=()=>{if(player.startRide(button.dataset.kind))play()};
   }
   addEventListener('keydown',e=>{
-    if(guide.open||screen==='results'||screen==='studio'||screen==='pause'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(guide.open||screen==='studio'||screen==='pause'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
     if(screen==='map'){
       if(e.code==='Escape'||(e.code==='KeyM'&&e.target!==$('search'))){
         e.preventDefault();closeMap();

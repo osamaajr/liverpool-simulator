@@ -1,3 +1,4 @@
+import {courtFinish} from './result-banner.js';
 import {volleyballMatch} from './volleyball-match.js';
 import {volleyballView} from './volleyball-view.js';
 
@@ -28,7 +29,7 @@ function message(s,touch){
 
 export function volleyball(pitch,avatar,camera,pos,st,buildings,keys,audio){
   const hud=$('volleyball'),score=$('vb-score'),guide=$('vb-guide'),call=$('vb-call');
-  const help=$('vb-help'),resume=$('vb-resume'),result=$('vb-result'),meter=$('vb-timing');
+  const help=$('vb-help'),resume=$('vb-resume'),meter=$('vb-timing');
   const length=$('vb-length');
   const touch=hud.parentElement.classList.contains('touch');
   let muted=false;
@@ -41,6 +42,7 @@ export function volleyball(pitch,avatar,camera,pos,st,buildings,keys,audio){
   });
   const view=volleyballView(pitch,avatar,camera,pos,st,buildings,match);
   const s=match.state;
+  const finish=courtFinish('volleyball',hud);
   hud.hidden=false;
   hud.parentElement.classList.add('playing-volleyball');
   function displayLength(){
@@ -61,18 +63,7 @@ export function volleyball(pitch,avatar,camera,pos,st,buildings,keys,audio){
     if(!guide.hidden)return;
     match.update(dt,keys);
     view.update(dt);
-    const over=s.phase==='over';
-    result.hidden=!over;
-    call.hidden=score.hidden=over;
-    $('vb-keys').hidden=over;
-    if(over){
-      const win=s.winner===0;
-      result.classList.toggle('lost',!win);
-      write($('vb-outcome'),win?'You won!':'You lost');
-      write($('vb-tally'),s.score.join(' – '));
-      write($('vb-again'),touch?'Hit to play again':'Space to play again   ·   E to leave');
-      return;
-    }
+    if(finish.update(s))return;
     for(let i=0;i<2;i++){
       const row=score.children[i+1];
       row.classList.toggle('serving',s.phase!=='point'&&Math.floor(s.server/2)===i);
@@ -103,6 +94,7 @@ export function volleyball(pitch,avatar,camera,pos,st,buildings,keys,audio){
       else if((code==='KeyQ'||code==='KeyX')&&s.phase==='live'&&s.action==='attack')match.hit(code==='KeyQ'?'tip':'spike');
     },
     stop(){
+      finish.clear();
       guide.hidden=hud.hidden=true;
       help.onclick=resume.onclick=length.onclick=null;
       hud.parentElement.classList.remove('playing-volleyball');

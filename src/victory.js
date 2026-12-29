@@ -53,14 +53,22 @@ export function victoryBanner(){
     race=match;
     age=0;
     const {result,track,cpu}=match,gap=track.length-cpu.distance;
-    $('win-time').textContent=clock(result.time);
-    $('win-gap').textContent=gap<1?'Photo finish':Math.round(gap)+' m ahead';
-    $('win-best').textContent=best===null?'Personal best':
-      result.time<best?'New best  −'+clock(best-result.time):'Best '+clock(best);
-    $('win-tracks').querySelector('span').textContent=match.kind==='sprint'?'Sprint options':'Change track';
+    const {won,time}=result,sprint=match.kind==='sprint';
+    const dnf=time===null;
+    overlay.classList.toggle('lost',!won);
+    overlay.classList.toggle('sprint',sprint);
+    $('win-outcome').textContent=won?'WON!':'LOST';
+    overlay.querySelector('.win-label').textContent=won?'You won!':'You lost.';
+    $('win-event').textContent=track.name+'  ·  '+(sprint?track.direction+'  ·  ':'')+match.pace.name;
+    $('win-time').textContent=dnf?Math.floor(match.distance)+' m · DNF':clock(time);
+    $('win-gap').textContent=won?(gap<1?'Photo finish':Math.round(gap)+' m ahead'):'CPU '+clock(result.cpu);
+    $('win-best').textContent=dnf?'':best===null?'Personal best':
+      time<best?'New best  −'+clock(best-time):'Best '+clock(best);
+    $('win-tracks').querySelector('span').textContent=sprint?'Sprint options':'Change track';
     overlay.classList.remove('departing');
     overlay.hidden=false;
-    if(!reduced.matches){launch();draw()}
+    if(won&&!reduced.matches){launch();draw()}
+    else stopConfetti();
   }
   function clear(){
     if(!race)return;

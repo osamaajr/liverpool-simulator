@@ -248,7 +248,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   }
   // Keep the car mounted with its current speed and steering. A runner
   // returns to normal foot movement with a few strides of momentum.
-  function finishWin(){
+  function finishRace(){
     if(current===race){
       runOut=race.speed;
       current=null;
@@ -557,7 +557,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       dt=looseBall.sinceRelease;
     }
     if(drivingNow()){
-      if(race&&!race.result?.won)race.advance(dt,pos,st,step=>drive.update(step,keys));
+      if(race)race.advance(dt,pos,st,step=>drive.update(step,keys));
       else drive.update(dt,keys);
       if(st.speed)blockedExit=false;
       if(st.activity==='bike'){
@@ -787,7 +787,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     get effort(){return current?.effort??null},
     get padelNear(){return st.activity==='padel'?6.25:padelResult?.near??.09},
     get race(){return race},
-    startRace,startSprint,finishWin,press,release,turn,
+    startRace,startSprint,finishRace,press,release,turn,
     quitRace(){if(race||current?.temporary)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
     get nextView(){return rideViews(current)?.[st.cabView]?.name??'Outside'},
@@ -800,7 +800,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},
     setActive(value) {
-      // A loss opens Results in the same frame as the last checkpoint.
+      // Let the finish chime ring out if play stops on the final checkpoint.
       sound?.sync(value,!value&&race?.result&&drivingNow()?'checkpoint':undefined);
       active=value; keys.clear(); jumpQueued=false; dragging=false;
       if(!active&&courtGame())current.cancel?.();

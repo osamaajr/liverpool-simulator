@@ -1,3 +1,4 @@
+import {courtFinish} from './result-banner.js';
 import {tableTennisMatch} from './table-tennis-match.js';
 import {tableTennisView} from './table-tennis-view.js';
 
@@ -7,7 +8,6 @@ function write(el,value){
 }
 
 function message({phase,winner,score,reason,server,receiver,shots,canHit,queued}){
-  if(phase==='over')return [winner===0?'You win!':'CPU wins','Space to play again'];
   if(phase==='point')return [winner===null?'Let':winner===0?'Your point':'CPU point',
     winner===null?'Replay serve':reason+'  ·  '+shots+(shots===1?' shot':' shots')];
   if(phase==='ready'){
@@ -29,6 +29,7 @@ export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
   const hud=$('table-tennis'),guide=$('tt-guide'),call=$('tt-call'),score=$('tt-score');
   const help=$('tt-keys').querySelector('button'),resume=guide.querySelector('button');
   hud.parentElement.classList.add('playing-table-tennis');
+  const finish=courtFinish('tableTennis',hud);
   hud.hidden=false;
   function showGuide(open){
     keys.clear();
@@ -43,9 +44,10 @@ export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
     match.update(dt,keys);
     view.update(dt);
     const s=match.state;
+    if(finish.update(s))return;
     for(let i=0;i<2;i++){
       const row=score.children[i+1];
-      row.classList.toggle('serving',s.phase!=='over'&&s.server===i);
+      row.classList.toggle('serving',s.server===i);
       write(row.lastElementChild,s.score[i]);
     }
     write(score.querySelector('small'),muted?'Muted':Math.min(...s.score)>=10?'Win by 2':'To 11');
@@ -68,6 +70,7 @@ export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
       else if(match.state.phase==='live'&&(code==='KeyQ'||code==='KeyX'))match.hit(code==='KeyQ'?'topspin':'slice');
     },
     stop(){
+      finish.clear();
       guide.hidden=hud.hidden=true;
       help.onclick=resume.onclick=null;
       hud.parentElement.classList.remove('playing-table-tennis');

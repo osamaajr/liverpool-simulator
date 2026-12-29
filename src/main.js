@@ -148,30 +148,42 @@ import {vehiclePreview} from './vehicle-preview.js';
 import {raceView} from './race-view.js';
 import {loadSettings} from './pause.js';
 import {campusSound} from './sound.js';
+import {showResult,clearResult} from './result-banner.js';
 import {soundMap} from './sound-map.js';
 const $=id=>document.getElementById(id);
 function showEffort(set){
   const panel=$('strength');
-  if(!set){
-    if(!panel.hidden)panel.hidden=true;
+  if(!set&&panel.hidden)return;
+  if(!set?.failed&&panel.classList.contains('failed')){
+    clearResult('strength');
+    panel.classList.remove('failed');
+  }
+  if(!set){panel.hidden=true;return}
+  if(panel.hidden)panel.hidden=false;
+  const meter=$('effort'),{name,reps,taps,goal,failed,best,remaining,fatigue}=set;
+  if(failed){
+    if(!panel.classList.contains('failed')){
+      panel.classList.add('failed');
+      showResult('strength',{
+        won:reps>best,name:'Gym',mode:'Training',
+        home:name,tally:reps+(reps===1?' rep':' reps'),away:best?(reps>best?'Was ':'Best ')+best:'Target '+set.target,
+        detail:failed,action:panel.parentElement.classList.contains('touch')?'Retry for a new set  ·  Leave to exit':'R for a new set  ·  E to leave'
+      });
+    }
     return;
   }
-  const meter=$('effort'),{name,reps,taps,goal,failed,best,remaining,fatigue}=set;
   const label=(id,text)=>{
     const node=$(id);
     if(node.textContent!==text)node.textContent=text;
   };
   label('exercise',name);
   label('rep-count',reps+(reps===1?' rep':' reps'));
-  label('rep-result',failed?'Rep failed':'');
-  label('rep-time',failed||(Math.ceil(set.seconds*10)/10).toFixed(1)+' s');
-  const record=reps>best&&(best>0||!!failed);
+  label('rep-time',(Math.ceil(set.seconds*10)/10).toFixed(1)+' s');
+  const record=reps>best&&best>0;
   const challenge=best?'Best '+best:'Target '+set.target;
   label('rep-best',record?'New personal best':challenge);
-  label('rep-key',failed?'R':'Space');
-  label('rep-action',failed?'New set':taps===goal?'Lifting…':'Tap '+taps+' / '+goal);
-  panel.classList.toggle('failed',!!failed);
-  panel.classList.toggle('urgent',!failed&&remaining<.32);
+  label('rep-action',taps===goal?'Lifting…':'Tap '+taps+' / '+goal);
+  panel.classList.toggle('urgent',remaining<.32);
   panel.classList.toggle('straining',fatigue>=.75);
   $('rep-best').classList.toggle('record',record||(!best&&reps>=set.target));
   $('rep-clock').firstElementChild.style.transform='scaleX('+remaining+')';
@@ -184,7 +196,6 @@ function showEffort(set){
     meter.setAttribute('aria-valuenow',taps);
     for(let i=0;i<goal;i++)meter.children[i].classList.toggle('filled',i<taps);
   }
-  if(panel.hidden)panel.hidden=false;
 }
 async function loadMap(){
   let data=window.campusData;
@@ -387,7 +398,7 @@ async function start(){
   let trimGeometry,streamTextures;
   const frame=(dt,seconds=dt)=>{
     if(menus.screen==='map'||menus.screen==='studio')return;
-    if(menus.screen==='pause'||menus.screen==='results'){
+    if(menus.screen==='pause'){
       // A resize (including the studio returning the canvas) clears WebGL.
       // Repaint the same camera once, without integrating a frame of physics.
       if(redraw){renderCampus(camera);redraw=false}
@@ -553,7 +564,7 @@ async function start(){
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
   renderer.setAnimationLoop(t=>{
     const screen=menus.screen;
-    if(document.hidden||screen==='map'||screen==='studio'||((screen==='pause'||screen==='results')&&!redraw)||
+    if(document.hidden||screen==='map'||screen==='studio'||(screen==='pause'&&!redraw)||
        (screen==='title'&&t-last<1000/30-1))return;
     const delta=Math.max(0,t-last);
     if(screen==='game'&&scale.sample(delta))resize();

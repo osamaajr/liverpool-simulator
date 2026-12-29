@@ -47,6 +47,53 @@ export async function checkActivities(page){
     for(const label of labels){
       await choose(label);
       assert.equal(await go(),prompt??(label==='Boxing'?'Box':label),label);
+      if(label==='Blue table'||tab==='volleyball'){
+        // Serve but miss the returns. The last point must give way to the
+        // final score and a single rematch must restore the live HUD.
+        await press('e');
+        const tally=await page.evaluate(id=>{
+          const p=toolkit.player,call=document.querySelector('#'+id+'-call strong');
+          const banner=document.getElementById('match-result');
+          for(let i=0;i<4500&&banner.hidden;i++){
+            if(call.textContent==='Your serve'){
+              for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'Space'}));
+            }
+            p.update(1/30);
+          }
+          for(let i=0;i<15;i++)p.update(1/30);
+          return [banner.dataset.sport,document.getElementById('match-outcome').textContent,
+            document.getElementById('match-tally').textContent,call.getClientRects().length];
+        },tab==='volleyball'?'vb':'tt');
+        assert.equal(tally[0],tab);
+        assert.equal(tally[1],'LOST');
+        const [home,away]=tally[2].split(' – ').map(Number);
+        assert.ok(away>=(tab==='volleyball'?7:11)&&away-home>=2);
+        assert.equal(tally[3],0);
+        assert.ok(await page.isVisible('#match-result.lost'));
+        await press('Space');
+        await page.evaluate(()=>toolkit.player.update(1/30));
+        assert.ok(await page.isHidden('#match-result'));
+        assert.ok(await page.isVisible(tab==='volleyball'?'#vb-score':'#tt-score'));
+        await press('e');
+      }
+      if(label==='Triceps dips'){
+        await press('e');
+        await press('Space');
+        await page.evaluate(()=>{
+          for(let i=0;i<90;i++)toolkit.player.update(1/30);
+          toolkit.step(1);
+        });
+        assert.ok(await page.isVisible('#match-result[data-sport=strength].lost'));
+        assert.equal(await page.textContent('#match-outcome'),'OVER');
+        assert.equal(await page.textContent('#match-tally'),'0 reps');
+        await press('r');
+        await page.waitForFunction(()=>{
+          toolkit.step(1);
+          return document.getElementById('match-result').hidden;
+        });
+        assert.ok(await page.isVisible('#effort'));
+        await press('e');
+      }
       if(label==='Sit-ups'){
         await press('e');
         await press('Space');
@@ -122,12 +169,17 @@ export async function checkActivities(page){
     await press('r');
     assert.deepEqual(await page.evaluate(()=>[toolkit.player.race.distance,toolkit.player.state.cabView]),[0,1]);
     await press('c');
-    if(name===tracks[0]){
+    if(name===tracks[0]||name===tracks[1]){
       // Drive through the last gate with the accelerator held. Neither the
       // finish nor the victory graphic should stop the car or release W.
-      const rolling=await page.evaluate(()=>{
+      const lost=name===tracks[1];
+      const rolling=await page.evaluate(lost=>{
         const p=toolkit.player,r=p.race,car=p.drivenCar;
         r.passed=r.track.gates.length-1;
+        if(lost){
+          r.cpu.distance=r.track.length;
+          r.cpu.finish=r.time-.5;
+        }
         const {x,z,yaw}=r.track.pose(r.track.length-.1);
         p.pos.set(x,toolkit.heightAt(x,z),z);
         Object.assign(p.state,{yaw,camYaw:yaw,speed:15});
@@ -137,9 +189,13 @@ export async function checkActivities(page){
         for(let i=0;i<12;i++)p.update(.02);
         dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
         return !p.race&&p.drivenCar===car&&p.state.speed>15&&finish.distanceTo(p.pos)>3;
-      });
+      },lost);
       assert.ok(rolling);
-      assert.ok(await page.isVisible('#victory')&&await page.isHidden('#race-results'));
+      assert.ok(await page.isVisible('#victory')&&await page.isHidden('#race-hud'));
+      assert.equal(await page.textContent('#win-outcome'),lost?'LOST':'WON!');
+      assert.equal(await page.isVisible('.win-watch'),lost);
+      assert.equal(await page.isVisible('.win-trophy'),!lost);
+      assert.ok((await page.textContent('#win-event')).includes(name));
       await press('r');
       assert.ok(await page.isHidden('#victory'));
       assert.deepEqual(await page.evaluate(()=>[toolkit.player.race.track.name,toolkit.player.race.time]),[name,-3]);
@@ -174,7 +230,7 @@ export async function checkActivities(page){
   });
   assert.deepEqual(sprint,['sprint','Pro',0,true,100,true]);
   await press('Space');
-  assert.ok(await page.isVisible('#victory')&&await page.isHidden('#race-results')&&await page.isHidden('#race-hud'));
+  assert.ok(await page.isVisible('#victory.sprint .win-trophy')&&await page.isHidden('#race-hud'));
   assert.match(await page.textContent('#win-time'),/^0:\d\d\.\d\d$/);
   assert.ok(await page.evaluate(()=>{
     const p=toolkit.player,finish=p.pos.clone();
@@ -192,6 +248,16 @@ export async function checkActivities(page){
   await click('resume');
   await page.evaluate(()=>toolkit.step(1));
   assert.ok(await page.isVisible('#sprint-meter')&&await page.isHidden('#race-call'));
+  await page.evaluate(()=>{
+    const p=toolkit.player;
+    for(let i=0;i<900&&!p.race.result;i++)p.update(1/30);
+    toolkit.step(1);
+  });
+  assert.ok(await page.isVisible('#victory.sprint.lost .win-watch'));
+  assert.match(await page.textContent('#win-time'),/DNF/);
+  assert.equal(await page.textContent('#win-best'),'');
+  await press('r');
+  assert.ok(await page.isHidden('#victory'));
   await press('e');
   await page.evaluate(()=>toolkit.step(1));
   assert.ok(await page.isHidden('#race-hud'));
