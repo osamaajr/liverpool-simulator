@@ -15,7 +15,9 @@ import {volleyballAt} from './volleyball-match.js';
 import {tableTennisAt} from './table-tennis-plan.js';
 import {exerciseNames,workout} from './workout.js';
 import { inside, closest, overlapsBox } from './geom.js';
-import {raceMatch} from './race-match.js';
+import {gridPose,raceMatch} from './race-match.js';
+import {onlineGames} from './online-games.js';
+import {connectRace} from './online-race.js';
 import {sprintAt,sprintMatch} from './sprint-match.js';
 
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
@@ -116,6 +118,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       looseBall=null;
     }
     if(!current)return;
+    race?.stop?.();
     if(current.kind==='sprint'){
       race=null;
       st.sprint=false;
@@ -221,7 +224,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     // A free-roam vehicle may have been left across a starting slot.
     // Back up along the same street instead of spawning inside its body.
     for(let i=1;i<=6&&!drive.canPlace(car,spawn);i++)
-      spawn=race.track.pose(race.distance-i*3,race.passed?0:-1.38);
+      spawn=gridPose(race.track,race.passed,race.side,i*3);
     spawn.y=heightAt(spawn.x,spawn.z);
     return spawn;
   }
@@ -230,9 +233,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     sound?.reset();
     st.flying=false;
     const car=buildings.raceCars().player;
-    race=raceMatch(track,pace,pose=>drive.canPlace(car,pose),
-      finish=>sound?.hit('sports','checkpoint',.16,finish?1.18:1));
+    const checkpoint=finish=>sound?.hit('sports','checkpoint',.16,finish?1.18:1);
+    race=raceMatch(track,pace,pose=>drive.canPlace(car,pose),checkpoint);
     mount(car,gridPosition(car));
+    if(pace?.online)connectRace(race,onlineGames,{checkpoint,place:()=>drive.enter(car,gridPosition(car))});
   }
   function startSprint(track,pace){
     leave(true);
@@ -241,6 +245,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     parked=null;
     jumpQueued=blockedExit=false;
     current=race=sprintMatch(track,pace);
+    if(pace?.online)connectRace(race,onlineGames);
     const {yaw}=track.pose(0);
     Object.assign(st,{activity:'sprint',flying:false,atEdge:false,ground:true,vy:0,sprint:false,
       yaw,camYaw:yaw,camPitch:-.18,camDist:DIST,phase:0});
@@ -249,6 +254,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   // Keep the car mounted with its current speed and steering. A runner
   // returns to normal foot movement with a few strides of momentum.
   function finishRace(){
+    race?.stop?.();
     if(current===race){
       runOut=race.speed;
       current=null;
@@ -260,7 +266,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     const {distance}=race;
     race.advance(dt);
     const moved=race.distance-distance;
-    const {x,z,yaw}=race.track.pose(race.distance,-1);
+    const side=race.side??-1;
+    const {x,z,yaw}=race.track.pose(race.distance,side);
     pos.set(x,heightAt(x,z),z);
     st.sprint=race.speed>.1;
     const phase=st.phase;
@@ -274,10 +281,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     // As the opponent drops behind, move the lens over to our lane so
     // they run out of frame naturally without crossing the camera.
     const lead=THREE.MathUtils.smoothstep(race.distance-race.cpu.distance,.4,4.6);
-    const focus=race.track.pose(race.distance,-.25-.75*lead);
+    const focus=race.track.pose(race.distance,side*(.25+.75*lead));
     const back=DIST+race.speed*.06;
-    camera.position.set(focus.x+Math.sin(yaw)*back-.55*lead*Math.cos(yaw),pos.y+2.22,
-      focus.z+Math.cos(yaw)*back+.55*lead*Math.sin(yaw));
+    camera.position.set(focus.x+Math.sin(yaw)*back+side*.55*lead*Math.cos(yaw),pos.y+2.22,
+      focus.z+Math.cos(yaw)*back-side*.55*lead*Math.sin(yaw));
     camera.lookAt(focus.x,pos.y+1.18,focus.z);
     lens(dt,moved);
   }
@@ -352,7 +359,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return;
     }
     if(race&&drivingNow()&&code==='KeyR'){
-      if(!repeat&&race.time>=0&&!race.result)drive.enter(current,gridPosition());
+      if(!repeat&&race.time>=0&&!race.result){
+        if(race.recover)race.recover();
+        else drive.enter(current,gridPosition());
+      }
       return;
     }
     if((code==='ShiftLeft'||code==='ShiftRight')&&current?.shiftAction==='pops'){
@@ -508,6 +518,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   function update(dt) {
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
     integrate(dt);
+    if(race?.dismiss)leave();
     // Advance the burst once per rendered frame, including grid countdowns.
     current?.effects?.update(dt,current,st,sound);
     st.skid=skids?.(dt,current,st)??0;
@@ -797,6 +808,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     startRace,startSprint,finishRace,press,release,turn,
     quitRace(){if(race||current?.temporary)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
+    get rideLibrary(){return buildings.rideLibrary},
     get nextView(){return rideViews(current)?.[st.cabView]?.name??'Outside'},
     // Use the same clear bay and paint finish as Start, without mounting.
     previewRide(kind){

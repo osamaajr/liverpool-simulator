@@ -76,14 +76,19 @@ function opponent({paint,rival}){
 }
 
 function sprinter(shadow){
-  const runner=createAvatar({skin:'#935638',hair:'Fade',bag:'None',jacket:'Track top',top:'#008cd6',
-    sleeves:'#e3f6ff',pants:'Shorts',bottom:'#152943',shoes:'Runners',shoeTrim:'#00b7f4',wrist:'Sport band'});
-  const root=new T.Group(),badge=cpuBadge(.46),contact=shadow.clone();
-  contact.visible=true;
-  contact.position.y=.052;
-  contact.scale.setScalar(1);
-  runner.rig.add(badge,contact);
-  root.add(runner.rig);
+  const root=new T.Group();
+  let runner,badge;
+  function createRival(){
+    runner=createAvatar({skin:'#935638',hair:'Fade',bag:'None',jacket:'Track top',top:'#008cd6',
+      sleeves:'#e3f6ff',pants:'Shorts',bottom:'#152943',shoes:'Runners',shoeTrim:'#00b7f4',wrist:'Sport band'});
+    badge=cpuBadge(.46);
+    const contact=shadow.clone();
+    contact.visible=true;
+    contact.position.y=.052;
+    contact.scale.setScalar(1);
+    runner.rig.add(badge,contact);
+    root.add(runner.rig);
+  }
   const splits=[25,50,75].map(m=>{
     const map=canvasMap(192,104,c=>{
       c.fillStyle='#10223a';c.fillRect(0,0,192,104);
@@ -106,6 +111,12 @@ function sprinter(shadow){
         marker.rotation.set(-.22,yaw,0,'YXZ');
       }
     }
+    // The guest avatar already draws the other online runner.
+    if(race.pace.online){
+      if(runner)runner.rig.visible=false;
+      return;
+    }
+    if(!runner)createRival();
     const {x,z,yaw}=cpu.pose;
     const lead=cpu.distance-race.distance;
     runner.rig.visible=lead> -6;
@@ -258,7 +269,7 @@ function display(race){
   };
   const sprint=race.kind==='sprint';
   set('race-title',sprint?track.name+'  ·  '+race.pace.name:track.name);
-  set('race-place',race.first?'1':'2');
+  set('race-place',race.waiting?'–':race.first?'1':'2');
   set('race-unit',sprint?'Distance':'Gate');
   set('race-gate',String(sprint?Math.floor(distance):passed));
   set('race-count',sprint?' m':' / '+track.gates.length);
@@ -266,8 +277,10 @@ function display(race){
   $('race-progress').style.width=(100*distance/track.length)+'%';
   $('cpu-progress').style.left=(100*cpu.distance/track.length)+'%';
   const gap=distance-cpu.distance;
-  set('race-gap',cpu.finish!==null?'CPU finished  ·  '+clock(cpu.finish):
-    Math.abs(gap)<1?'Side by side':Math.round(Math.abs(gap))+' m '+(gap>0?'ahead of CPU':'behind CPU'));
+  const rival=race.pace.online?race.pace.name:'CPU';
+  set('race-gap',race.waiting?'Choose the same course to join':cpu.finish!==null?rival+' finished  ·  '+clock(cpu.finish):
+    Math.abs(gap)<1?(race.pace.online?'Rival  ·  '+rival:'Side by side'):
+      Math.round(Math.abs(gap))+' m '+(gap>0?'ahead of ':'behind ')+rival);
   const call=$('race-call'),meter=$('sprint-meter');
   call.hidden=sprint;
   meter.hidden=!sprint;
@@ -283,13 +296,14 @@ function display(race){
     call.classList.toggle('near',metres<45);
   }
   const signal=$('race-signal');
-  const message=time<0?String(Math.ceil(-time)):time<.84?'GO!':
-    race.offCourse?'Off course  ·  R to recover':race.wrongWay?'Wrong way  ·  R to recover':'';
+  const message=race.signal||(time<0?String(Math.ceil(-time)):time<.84?'GO!':
+    race.offCourse?'Off course  ·  R to recover':race.wrongWay?'Wrong way  ·  R to recover':'');
   if(signal.textContent!==message){
-    signal.classList.toggle('warning',time>=.84);
+    signal.classList.toggle('warning',!!race.signal||time>=.84);
+    signal.style.backgroundColor=race.waiting?'var(--shell)':'';
     signal.textContent=message;
     signal.getAnimations().forEach(a=>a.cancel());
-    if(message&&time<.84&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if(message&&!race.signal&&time<.84&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
       signal.animate([{transform:'scale(1.4)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:170});
   }
 }
@@ -313,15 +327,14 @@ export function raceView(scene,cars,heightAt,shadow){
       runner=sprinter(shadow);
       root.add(runner.root);
     }
-    if(!sprint&&!rival){
+    if(!sprint&&!race.pace.online&&!rival){
       rival=opponent(cars());
       root.add(rival.model);
     }
     if(runner)runner.root.visible=sprint;
-    if(sprint){
-      if(rival)rival.model.visible=false;
-      runner.run(race,heightAt,dt);
-    }else rival.drive(race.cpu,player,heightAt);
+    if(rival&&(sprint||race.pace.online))rival.model.visible=false;
+    if(sprint)runner.run(race,heightAt,dt);
+    else if(!race.pace.online)rival.drive(race.cpu,player,heightAt);
     course.draw(race,heightAt);
     display(race);
   }

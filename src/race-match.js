@@ -20,7 +20,7 @@ export function bestTime(track,time){
 
 // Signed travel through a gate, tested on the swept segment. Crossing
 // backwards or driving parallel to the finish cannot win the race.
-function crossing(gate,from,to){
+export function crossing(gate,from,to){
   const s=Math.sin(gate.yaw),c=Math.cos(gate.yaw);
   const a=(from.x-gate.x)*s+(from.z-gate.z)*c;
   const b=(to.x-gate.x)*s+(to.z-gate.z)*c;
@@ -30,15 +30,37 @@ function crossing(gate,from,to){
   return Math.abs(x*c-z*s)<=gateRadius?t:null;
 }
 
+export function projectCourse({gates,samples},passed,pos){
+  // Project only between the gates currently in play. The shared
+  // start/finish of a circuit must never count as a completed lap.
+  const lo=gates[passed-1]?.s??0,hi=gates[passed].s;
+  let best=Infinity,station=lo;
+  for(let i=Math.floor(lo);i<hi;i++){
+    const [x,z]=samples[i],[u,v]=samples[i+1];
+    const dx=u-x,dz=v-z;
+    const t=Math.max(0,Math.min(1,((pos.x-x)*dx+(pos.z-z)*dz)/(dx*dx+dz*dz)));
+    const dist=(pos.x-x-t*dx)**2+(pos.z-z-t*dz)**2;
+    if(dist<best){best=dist;station=i+t}
+  }
+  return {distance:Math.max(lo,Math.min(hi,station)),missSq:best};
+}
+
+// Cars are non-contact, but lined up in opposite lanes on the grid.
+// A reset backs up in three-metre steps if a parked car blocks the gate.
+export function gridPose(track,passed,side=-1,back=0){
+  const station=track.gates[passed-1]?.s??0;
+  return track.pose(station-back,passed?0:side*1.38);
+}
+
 export function raceMatch(track,pace=paces[1],clear=()=>true,onCheckpoint){
   const cpu={distance:0,speed:0,braking:false,finish:null,pose:track.pose(0,1.38)};
   const race={track,pace,cpu,time:-3,passed:0,distance:0,offCourse:false,wrongWay:false,
     result:null,advance,reset,first:true};
-  const {gates,length,samples}=track;
+  const {gates,length}=track;
   function reset(){
     race.offCourse=race.wrongWay=false;
     race.distance=gates[race.passed-1]?.s??0;
-    return track.pose(race.distance,race.passed?0:-1.38);
+    return gridPose(track,race.passed,race.side);
   }
   // Pick an open side for a pass. Look far enough ahead to merge back
   // before a parked vehicle, crossing island or narrow corner.
@@ -73,19 +95,9 @@ export function raceMatch(track,pace=paces[1],clear=()=>true,onCheckpoint){
     overtake(dt,player);
   }
   function locate(pos,yaw){
-    // Project only between the gates currently in play. The shared
-    // start/finish of a circuit must never count as a completed lap.
-    const lo=gates[race.passed-1]?.s??0,hi=gates[race.passed].s;
-    let best=Infinity,station=lo;
-    for(let i=Math.floor(lo);i<hi;i++){
-      const [x,z]=samples[i],[u,v]=samples[i+1];
-      const dx=u-x,dz=v-z;
-      const t=Math.max(0,Math.min(1,((pos.x-x)*dx+(pos.z-z)*dz)/(dx*dx+dz*dz)));
-      const dist=(pos.x-x-t*dx)**2+(pos.z-z-t*dz)**2;
-      if(dist<best){best=dist;station=i+t}
-    }
-    race.distance=Math.max(lo,Math.min(hi,station));
-    race.offCourse=best>8**2;
+    const {distance,missSq}=projectCourse(track,race.passed,pos);
+    race.distance=distance;
+    race.offCourse=missSq>8**2;
     race.wrongWay=Math.cos(yaw-track.pose(race.distance).yaw)<-.32;
     race.first=cpu.finish===null&&race.distance>=cpu.distance;
   }
@@ -97,6 +109,12 @@ export function raceMatch(track,pace=paces[1],clear=()=>true,onCheckpoint){
       dt-=wait;
     }
     if(!dt)return;
+    if(pace.online){
+      // Local steering stays immediate. The Worker counts gates and finishes.
+      drive(dt);
+      locate(pos,state.yaw);
+      return;
+    }
     const from={x:pos.x,z:pos.z};
     drive(dt);
     rival(dt,pos);

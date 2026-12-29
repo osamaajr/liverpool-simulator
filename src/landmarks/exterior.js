@@ -2,14 +2,10 @@ import {seating} from '../interactions.js';
 import {fixture,lens} from '../fixtures.js';
 import {liftingArm} from '../parking-arm.js';
 
+export {line} from './line.js';
+
 // Street-facing model coordinates in metres. +x points to the viewer's
 // right and +z out into the street. All like materials share a draw call.
-export function line(a,b) {
-  const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  const dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len;
-  return {len,angle:Math.atan2(-dz,dx),xy:(x,z)=>[a[0]+x*dx-z*dz,a[1]+x*dz+z*dx]};
-}
-
 export function exterior(T,buildings,materials,ground){
   const {paint,panes,brick,timber,art,decals,soft}=materials;
   const root=new T.Group(),pi=Math.PI;

@@ -1,5 +1,4 @@
-import {at,axis,offset,station} from './landmarks/chatham-plan.js';
-import {track} from './landmarks/chatham-track.js';
+import {at,axis,offset,station,track} from './sprint-track.js';
 
 const {start,length,lane}=track;
 export const topSpeed=11.2;
@@ -43,7 +42,7 @@ export function sprintMatch(track=straights[0],pace=sprintPaces[1]){
     result:null,lastTap:-Infinity,tap,advance};
   let energy=0;
   function tap(){
-    if(race.time<0||race.result)return;
+    if(race.time<0||race.result||race.atLine)return;
     race.lastTap=race.time;
     // Each fresh press gives a short push. Cap the reserve so a fast burst
     // can't bank a whole race, then smooth it into a continuous stride.
@@ -60,7 +59,7 @@ export function sprintMatch(track=straights[0],pace=sprintPaces[1]){
     return step>=left?race.time+dt*left/step:null;
   }
   function advance(dt){
-    if(race.result)return;
+    if(race.result||race.atLine)return;
     if(race.time<0){
       const wait=Math.min(dt,-race.time);
       dt-=wait;
@@ -75,6 +74,14 @@ export function sprintMatch(track=straights[0],pace=sprintPaces[1]){
       const decay=Math.exp(-step);
       const finish=move(race,topSpeed*Math.min(1,energy*decay),step);
       energy*=decay*decay;
+      if(pace.online){
+        race.time+=step;
+        race.first=cpu.finish===null&&race.distance>=cpu.distance;
+        // Hold the exact finishing pose until the Worker confirms the time.
+        if(finish!==null){race.atLine=true;break}
+        dt-=step;
+        continue;
+      }
       if(cpu.finish===null){
         const drive=1-Math.exp(-Math.max(0,race.time+step*.5-pace.reaction)/pace.ramp);
         cpu.finish=move(cpu,pace.speed*drive,step);
@@ -92,7 +99,7 @@ export function sprintMatch(track=straights[0],pace=sprintPaces[1]){
       }
       dt-=step;
     }
-    cpu.pose=track.pose(cpu.distance,1);
+    if(!pace.online)cpu.pose=track.pose(cpu.distance,1);
   }
   return race;
 }

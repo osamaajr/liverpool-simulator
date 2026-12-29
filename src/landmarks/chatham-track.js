@@ -2,10 +2,12 @@ import {courtTrees} from './chadwick-tower-plan.js';
 import {at} from './chatham-plan.js';
 import {rng} from '../geom.js';
 import {bark} from './ashton-planting.js';
+import {track} from '../sprint-track.js';
+
+export {track};
 
 // Offsets from the track centre and distances south along the 100 m straight.
 // Keep the surveyed rows slightly asymmetric and leave the cross paths open.
-export const track={start:6.76,length:100,lane:1.22,half:1.68,from:3,to:111.6};
 export const treeBeds=[
   [-5.04,3.8,20.96],[-4.74,24.1,42.17],[-4.26,44.75,51.15],[-4.12,54.46,68.66],
   [-3.95,73.1,78.58],[-4.37,81.46,91.54],[-4.74,95.74,109.31],
