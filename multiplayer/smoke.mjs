@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {checkChallenges} from './challenges.mjs';
+import {checkSharedRide} from './ride-clients.mjs';
 
 const {dev}=JSON.parse(readFileSync(new URL('../wrangler.json',import.meta.url),'utf8'));
 const origin='http://'+dev.ip+':'+dev.port;
@@ -123,4 +124,7 @@ try{
   await a.locator('#campus-chat').waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);
   console.log('20 guests, heartbeat, mute, capacity, invalid frame, leave and cleanup passed');
+  await a.close();
+  await b.close();
+  await checkSharedRide(browser,origin);
 }finally{await browser.close()}
