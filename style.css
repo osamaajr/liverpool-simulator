@@ -38,8 +38,10 @@ a{bottom:9px;right:14px;color:#fff;font-size:11px;text-decoration:none}
 @media(max-width:460px){.characters{gap:8px}.characters label{min-width:0;flex:1;padding:5px 8px 5px 5px;gap:7px;font-size:14px}.characters canvas{width:34px}}
 @media(max-height:580px){main{padding-block:4vh 8vh}section{margin-block:auto}h1{font-size:min(18vw,17vh)}.characters{margin-top:12px}.characters legend{margin-bottom:5px}.characters canvas{width:32px}.actions{margin-top:10px}.actions button{padding:10px 18px}footer{display:none}}
 .actions button{margin:0}
-#open-map{background:#14253ad1;color:white;padding:1em 1.65em;box-shadow:inset 0 0 0 1px #ffffff70}
-#open-map:hover,#open-map:focus-visible{color:var(--yellow);background:#172945}
+.actions button:not(#play){background:#14253ad1;color:white;padding:1em 1.65em;box-shadow:inset 0 0 0 1px #ffffff70}
+.actions button:not(#play):is(:hover,:focus-visible){color:var(--yellow);background:#172945}
+#open-activities svg,#activities button svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#open-activities svg{color:var(--yellow);width:1.55em;height:1.55em}
 #action{position:fixed;bottom:16vh;left:50%;transform:translateX(-50%);padding:.72em 1em;background:#112138ed;border-radius:6px;white-space:nowrap}
 #action kbd{display:inline-block;background:var(--yellow);color:#112138;padding:.1em .44em;border-radius:3px;font:inherit;margin-right:.35em}
 #action.training{bottom:6vh}
@@ -463,7 +465,102 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
   .switch{height:36px}
   #shortcuts dd,#shortcuts dt{min-height:27px}
 }
-@media(prefers-reduced-motion:reduce){#pause * ,#pause *:before{transition:none}}
+@media(max-width:720px){
+  .actions button,.actions button:not(#play){padding:12px 14px;gap:8px;letter-spacing:.08em}
+}
+@media(max-width:505px){
+  main{overflow-y:auto}
+  main section{margin-block:auto; padding-block:14px}
+  .actions{display:grid;grid-template-columns:1fr 1fr}
+  .actions button:not(#play){padding:11px 4px;letter-spacing:.045em}
+  #play{grid-column:1/-1}
+}
+@media(max-width:505px) and (max-height:700px){footer{display:none}}
+
+/* Activities uses the title and pause menus as its return screens. */
+body:has(#activities[open]) :is(main,#pause){opacity:0}
+#activities{
+  --accent:var(--yellow);--inset:clamp(20px,2.45vw,38px);
+  width:min(94vw,1060px);max-width:none;max-height:94vh;max-height:94dvh;
+  padding:0;border:none;border-radius:12px;color:#fffaf1;background:#122740;
+  box-shadow:0 25px 105px #01091cc9;overscroll-behavior:contain;scrollbar-color:#547291 #0d1c32;
+  font-size:clamp(15px,1.32vw,19px)
+}
+#activities[open]{display:grid;grid-template-columns:30% minmax(0,1fr)}
+#activities::backdrop{background:#061529a6;backdrop-filter:blur(7px)}
+#activities button{margin:0;padding:0;box-shadow:none;transform:none;font:inherit;text-transform:none;letter-spacing:0;gap:.7em;transition:background .12s,color .12s}
+#activities :is(button,select):focus-visible{outline:2px solid white;outline-offset:2px}
+#activities [hidden]{display:none}
+.activity-rail{background:#0b1b30;padding:clamp(18px,3.5vh,38px) min(1.25vw,18px)}
+#activities-title{font-size:min(5.68vw,63px);margin-left:.17em}
+#activity-list>div{
+  display:flex;gap:1em;align-items:center;margin:clamp(13px,2.6vh,27px) .85em .55em;
+  color:var(--accent);font-size:.72em;letter-spacing:.16em;text-transform:uppercase
+}
+#activity-list>div:after{content:'';flex:1;height:1px;background:#ffffff25}
+#activity-list button{
+  justify-content:flex-start;width:100%;padding:0 .72em;min-height:clamp(39px,5.8vh,60px);
+  color:#d4e1f1;background:transparent;border-radius:6px;text-align:left
+}
+#activity-list button:hover{background:#1d3859;color:white}
+#activity-list button[aria-selected=true]{color:#0a1c32;background:var(--accent)}
+#activity-list button svg:last-child{width:1em;margin-left:auto;visibility:hidden}
+#activity-list button[aria-selected=true] svg:last-child{visibility:visible}
+#activity-info{display:flex;flex-direction:column;min-width:0}
+.activity-banner{position:relative;display:flex;align-items:flex-end;flex:auto;min-height:clamp(175px,28vh,280px);padding:var(--inset)}
+#activity-art,#activity-art:after,#activity-art svg{position:absolute;inset:0;width:100%;height:100%}
+#activity-art:after{content:'';background:linear-gradient(70deg,#061831e6,transparent 68%),linear-gradient(0deg,#091c36a6,transparent 60%)}
+.activity-caption{position:relative;text-shadow:0 2px 10px #0311244d}
+#activity-place{font-size:.72em;letter-spacing:.155em}
+#activity-name{margin:.15em 0 0 -.02em;font:normal clamp(48px,6vw,88px)/.94 Display,sans-serif;text-transform:uppercase}
+.activity-body{padding:calc(.82 * var(--inset)) var(--inset) var(--inset)}
+#activity-summary{line-height:1.42;margin:0;color:#e0e9f7;min-height:2.84em;text-wrap:pretty}
+#activity-keys{display:grid;grid-template-columns:auto 1fr;gap:.5em 1.1em;margin:1.1em 0 1.35em;color:#d0def1;align-items:center;font-size:.93em}
+#activity-keys dd{margin:0}
+#activity-keys kbd{display:block;padding:.27em .54em;text-align:center;background:#ffffff0c;border-color:#9db7d075;color:white;min-width:2.2em}
+.activity-actions{display:flex;gap:.75em;padding-top:1.12em;border-top:1px solid #c2daf329}
+#activity-destination,#activity-start{min-height:clamp(44px,6vh,58px);border-radius:5px}
+#activity-destination{flex:1;min-width:0;font:inherit;color-scheme:dark;color:white;background:#203c5d;border:1px solid #b5cfeb4d;padding:0 .88em;cursor:pointer}
+#activities #activity-start{padding:0 1.5em;font-size:.95em}
+#activity-destination[hidden]+#activity-start{width:100%}
+#activities #activity-start svg{width:1.05em}
+#activities #close-activities{position:absolute;top:1.2em;left:calc(30% + var(--inset));padding:.55em .83em;background:#0a1c34cc;color:white;font-size:.86em;gap:.6em}
+#activities #close-activities:hover{background:#172945}
+#close-activities kbd{padding:.1em .42em;border-radius:3px}
+#activity-notice{margin:.6em 0 0;font-size:.83em;color:#ffdb86}
+@media(min-width:701px) and (max-height:720px){
+  #activities{--inset:23px;font-size:16px}
+  .activity-rail{padding-block:20px}
+  #activities-title{font-size:min(5.68vw,53px)}
+  #activity-list>div{margin-top:15px}
+  #activity-list button{min-height:40px}
+  #activity-name{font-size:56px}
+  #activity-keys{margin-block:14px;gap:6px 14px}
+}
+@media(max-width:900px){
+  #activities{font-size:15px}
+  #activity-list button{padding-inline:.56em}
+  #activity-list button svg:last-child{display:none}
+  #activities #activity-start{padding-inline:1em}
+}
+@media(max-width:700px){
+  #activities[open]{display:block;--inset:17px}
+  #activities #close-activities{top:1em;left:auto;right:1em}
+  .activity-rail{padding:13px}
+  #activities-title{font-size:38px;margin:0 0 10px}
+  #activity-list{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #activity-list>div{display:none}
+  #activity-list button{min-height:34px;font-size:clamp(12px,3.6vw,15px);gap:.45em;background:#172f4d}
+  #activity-list button svg:first-child{width:1.2em}
+  .activity-banner{min-height:clamp(128px,35vw,205px)}
+  #activity-name{font-size:clamp(32px,10vw,48px)}
+  #activity-place{font-size:10px;letter-spacing:.1em}
+  #activity-keys{margin-block:13px;gap:6px 12px}
+  .activity-actions{padding-top:13px;gap:7px;font-size:14px}
+  #activity-destination{padding-inline:6px}
+  #activities #activity-start{padding-inline:.7em;gap:.3em}
+}
+@media(prefers-reduced-motion:reduce){#pause *,#pause *:before,#activities *{transition:none}}
 
 /* Match overlay shares the campus HUD's pause and map visibility. */
 aside.playing-padel :is(#place,#action,#speed,#help,#map){display:none}

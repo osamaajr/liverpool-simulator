@@ -53,10 +53,11 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
 </fieldset>
 <p id="storage-note" role="status" hidden>Browser storage unavailable. This look lasts for this session.</p>
 <div class="actions"><button id="play" disabled><svg width="16" height="18" viewBox="0 0 16 18"><path fill="currentColor" d="M1 1L15 9L1 17Z"/></svg><span id="status">Loading campus…</span></button>
+<button id="open-activities" disabled aria-haspopup="dialog" aria-controls="activities">Activities</button>
 <button id="open-map" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21Z M9 3V19 M15 5V21"/></svg>Campus map</button></div>
 </section>
 <div class="fan">Unofficial campus simulator</div>
-<footer><span><kbd>WASD</kbd> Walk</span><span><kbd>E</kbd> Drive / Ride</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>Mouse</kbd> Look</span><span><kbd>C</kbd> View</span><span><kbd>M</kbd> Map</span></footer>
+<footer><span><kbd>WASD</kbd> Walk</span><span><kbd>E</kbd> Interact</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>Mouse</kbd> Look</span><span><kbd>C</kbd> View</span><span><kbd>M</kbd> Map</span></footer>
 </main>
 <aside hidden><canvas id="map" width="340" height="340"></canvas><div id="place"></div><div id="help">WASD &nbsp; Walk　 Shift &nbsp; Run　 Space &nbsp; Jump　 Mouse &nbsp; Look　 C &nbsp; View　 M &nbsp; Map　 V &nbsp; Switch　 U &nbsp; Customize　 N &nbsp; Day / night　 Esc &nbsp; Pause</div><div id="speed" hidden aria-label="Speed in miles per hour"></div><div id="action" hidden><kbd>E</kbd> <span id="verb"></span></div>
   <div id="strength" hidden>
@@ -148,6 +149,7 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
     <div id="pause-actions">
       <button id="resume" data-symbol="play" autofocus>Resume<kbd>Esc</kbd></button>
       <button id="pause-map" data-symbol="map">Campus map<kbd>M</kbd></button>
+      <button id="pause-activities" data-symbol="gamepad" aria-haspopup="dialog" aria-controls="activities">Activities</button>
       <button id="pause-studio" data-symbol="person">Character studio<kbd>U</kbd></button>
       <button id="pause-settings" data-symbol="sliders">Settings</button>
       <button id="pause-audio" data-symbol="speaker">Audio</button>
@@ -241,6 +243,31 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
     <div><span id="pause-mode"></span><div id="pause-place"></div></div>
     <canvas id="pause-radar" width="340" height="340" aria-hidden="true"></canvas>
   </div>
+</dialog>
+<dialog id="activities" aria-labelledby="activities-title">
+  <div class="activity-rail">
+    <h2 id="activities-title">Activities</h2>
+    <div id="activity-list" role="tablist" aria-labelledby="activities-title" aria-orientation="vertical"></div>
+  </div>
+  <div id="activity-info" role="tabpanel">
+    <div class="activity-banner">
+      <div id="activity-art" aria-hidden="true"></div>
+      <div class="activity-caption">
+        <div id="activity-place" class="pause-brand"></div>
+        <h3 id="activity-name"></h3>
+      </div>
+    </div>
+    <div class="activity-body">
+      <p id="activity-summary"></p>
+      <dl id="activity-keys"></dl>
+      <div class="activity-actions">
+        <select id="activity-destination"></select>
+        <button id="activity-start"></button>
+      </div>
+      <p id="activity-notice" role="status" hidden></p>
+    </div>
+  </div>
+  <button id="close-activities">Back <kbd>Esc</kbd></button>
 </dialog>
 <dialog id="studio" aria-labelledby="studio-title">
   <div class="studio-top">

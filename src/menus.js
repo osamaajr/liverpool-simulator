@@ -1,4 +1,5 @@
 import {pauseMenu} from './pause.js';
+import {activityGuide} from './activities.js';
 
 const $=id=>document.getElementById(id);
 
@@ -8,6 +9,7 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
   const main=document.querySelector('main'),hud=document.querySelector('aside');
   let screen='title',origin,lockedDuringPlay=false;
   const pause=pauseMenu({settings,apply,localDev,play,openMap,customize,title:()=>show('title','play')});
+  const guide=activityGuide({player,atlas,play,openMap,customize});
 
   function show(next,focus){
     if(screen==='pause')pause.close();
@@ -63,7 +65,7 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     button.onclick=()=>{if(player.startRide(button.dataset.kind))play()};
   }
   addEventListener('keydown',e=>{
-    if(screen==='studio'||screen==='pause'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(guide.open||screen==='studio'||screen==='pause'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
     if(screen==='map'){
       if(e.code==='Escape'||(e.code==='KeyM'&&e.target!==$('search'))){
         e.preventDefault();closeMap();

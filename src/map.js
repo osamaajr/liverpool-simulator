@@ -635,5 +635,13 @@ export function campusMap(data,player,buildings,markers,travel){
     ctx.beginPath();ctx.moveTo(170,146);ctx.lineTo(187,186);ctx.lineTo(170,178);ctx.lineTo(153,186);ctx.closePath();
     ctx.strokeStyle='#13223a';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle='#ffcf48';ctx.fill();
   }
-  return {draw,open,location};
+  // Activities share map arrivals. Equipment needs a closer approach than
+  // a building, so accept a precise spot without adding it to search.
+  function visit(stop){
+    const point=Array.isArray(stop)?stop:routes.get(stop)?.dest.slice(1);
+    if(!point)return false;
+    travel(...point);
+    return true;
+  }
+  return {draw,open,location,visit};
 }

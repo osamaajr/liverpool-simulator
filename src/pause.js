@@ -72,7 +72,7 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
   const time=$('time'),length=$('dayLength'),shortcuts=$('time-presets').querySelectorAll('button');
   let mode;
   for(const b of dialog.querySelectorAll('[data-symbol]'))b.prepend(icon(b.dataset.symbol));
-  for(const id of ['pause-controls','pause-settings','pause-audio'])$(id).append(icon('next'));
+  for(const id of ['pause-activities','pause-controls','pause-settings','pause-audio'])$(id).append(icon('next'));
   time.style.setProperty('--rise',100*SUNRISE/1440+'%');
   time.style.setProperty('--set',100*SUNSET/1440+'%');
   for(const minutes of DAY_LENGTHS)length.add(new Option(minutes+' min/day',minutes));

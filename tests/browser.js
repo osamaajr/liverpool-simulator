@@ -1,4 +1,5 @@
 import {checkPause} from './pause-browser.js';
+import {checkActivities} from './activities-browser.js';
 import {checkTransport} from './transport-browser.js';
 import {checkResearch} from './research-browser.js';
 import {checkGreatNewton} from './newton-browser.js';
@@ -71,6 +72,7 @@ try {
   if (process.env.CI) {
     await page.evaluate(() => window.toolkit.renderer.setPixelRatio(0.25));
   }
+  await checkActivities(page);
   await page.click('#play');
   async function openAtlas(){
     await page.keyboard.press('m');
