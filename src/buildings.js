@@ -19,14 +19,25 @@ const SMALL = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'bu
 // Per vertex: position, normal, color, aFac (u along the wall, v above the pad, wall top above the pad, kind),
 // aStyle (floor height, window width, bay width, span of whole bays). kind 0 = roof, 1 = facade, 2 = plain wall.
 class Batch {
-  constructor() { this.P = []; this.N = []; this.C = []; this.F = []; this.S = []; }
-  tri(verts, n, col, fac = [], style = NO_STYLE) { // verts: [[x, y, z], [u, v]?]
+  constructor() { this.P = []; this.N = []; this.C = []; this.F = []; this.S = []; this.indices = []; }
+  vertices(verts, n, col, fac = [], style = NO_STYLE) { // verts: [[x, y, z], [u, v]?]
     for (const [p, uv] of verts) {
       this.P.push(...p); this.N.push(...n); this.C.push(...col);
       this.F.push(uv ? uv[0] : 0, uv ? uv[1] : 0, fac[0] ?? 0, fac[1] ?? 0); this.S.push(...style);
     }
   }
-  quad(a, b, c, d, n, col, fac, style) { this.tri([a, b, c, a, c, d], n, col, fac, style); }
+  tri(verts, n, col, fac, style) {
+    const i = this.P.length / 3;
+    this.vertices(verts, n, col, fac, style);
+    this.indices.push(i, i+1, i+2);
+  }
+  wall(a, b, c, d, n, col, fac, style) {
+    // Only share the two corners within a wall. Adjacent walls have their
+    // own window coordinates and roof triangles get independent finishes.
+    const i = this.P.length / 3;
+    this.vertices([a, b, c, d], n, col, fac, style);
+    this.indices.push(i, i+1, i+2, i, i+2, i+3);
+  }
   mesh(material) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3));
@@ -34,6 +45,7 @@ class Batch {
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, 3));
     g.setAttribute('aFac', new THREE.Float32BufferAttribute(this.F, 4));
     g.setAttribute('aStyle', new THREE.Float32BufferAttribute(this.S, 4));
+    g.setIndex(this.indices);
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, material);
     mesh.castShadow = true;
@@ -65,7 +77,7 @@ function walls(B, r, y0, y1, base, top, col, kind, style) {
     if (L < 0.05) continue;
     const count = Math.max(0, Math.floor((L - 1) / bay)), o = (L - count * bay) / 2, st = [style[0], style[1], bay, count * bay];
     const v0 = y0 - base, v1 = y1 - base;
-    B.quad([[a[0], y0, a[1]], [-o, v0]], [[b[0], y0, b[1]], [L - o, v0]], [[b[0], y1, b[1]], [L - o, v1]], [[a[0], y1, a[1]], [-o, v1]],
+    B.wall([[a[0], y0, a[1]], [-o, v0]], [[b[0], y0, b[1]], [L - o, v0]], [[b[0], y1, b[1]], [L - o, v1]], [[a[0], y1, a[1]], [-o, v1]],
       outward(a, b), col, [top, kind], st);
   }
 }
@@ -195,7 +207,10 @@ export function buildBuildings(data, heightAt, skip = new Set(), shift) {
       for (const r of ins) walls(B, [...r].reverse(), top, par, base, 0, trim, 2, NO_STYLE); // inner face, facing the roof
       rings.forEach((r, k) => { const s = ins[k]; // parapet top
         for (let i = 0; i < r.length; i++) { const n = (i + 1) % r.length;
-          B.quad([[r[i][0], par, r[i][1]]], [[r[n][0], par, r[n][1]]], [[s[n][0], par, s[n][1]]], [[s[i][0], par, s[i][1]]], [0, 1, 0], trim); } });
+          const a=[[r[i][0], par, r[i][1]]], b=[[r[n][0], par, r[n][1]]];
+          const c=[[s[n][0], par, s[n][1]]], d=[[s[i][0], par, s[i][1]]];
+          B.tri([a,b,c], [0,1,0], trim);
+          B.tri([a,c,d], [0,1,0], trim); } });
       cap(B, ins, top, rgb(palette.roof, 0.94 + j * 0.12));
     } else {
       for (const r of rings) walls(B, r, foot, top, base, top - base, wall, 1, style);
@@ -205,7 +220,7 @@ export function buildBuildings(data, heightAt, skip = new Set(), shift) {
 
   const material = buildingMaterial(), group = new THREE.Group();
   let triangles = 0;
-  for (const B of chunks.values()) { const m = B.mesh(material); triangles += B.P.length / 9; group.add(m); }
+  for (const B of chunks.values()) { const m = B.mesh(material); triangles += m.geometry.index.count / 3; group.add(m); }
   return { group, grid, records, heightAt, shift, material, stats: { buildings: extruded, chunks: chunks.size, drawCalls: chunks.size, triangles } };
 }
 
