@@ -56,6 +56,9 @@ export async function checkPause(page){
   await key('Escape');
   await click('pause-settings');
   assert.equal(await page.textContent('#time-value'),'23:00');
+  assert.equal(await page.isChecked('#streaming'),false);
+  await click('streaming');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('liverpool-simulator.settings.v1')).streaming),true);
   await page.selectOption('#dayLength','60');
   await click('cycle');
   assert.ok(await page.isDisabled('#dayLength'));
@@ -128,7 +131,9 @@ export async function checkPause(page){
   assert.equal(await page.inputValue('#fov'),'50');
   assert.equal(await page.inputValue('#dayLength'),'60');
   assert.equal(await page.textContent('#time-value'),'12:00');
+  assert.equal(await page.isChecked('#streaming'),true);
   await click('defaults');
+  assert.equal(await page.isChecked('#streaming'),false);
   assert.equal(await page.inputValue('#dayLength'),'30');
   assert.ok(await page.isEnabled('#dayLength')&&await page.isChecked('#cycle'));
   assert.equal(await page.textContent('#time-value'),'14:00');

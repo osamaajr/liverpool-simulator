@@ -1,3 +1,6 @@
+import {districtGeometry} from './district-geometry.js';
+import {districtTextures} from './district-textures.js';
+import {withinDistrict} from './district-range.js';
 import {tileGround} from './ground-tiles.js';
 import {renderScale} from './render-scale.js';
 import {dropUnusedUVs} from './static-geometry.js';
@@ -321,6 +324,7 @@ async function start(){
       distant.push({m,b:bounds.boundingSphere.clone().applyMatrix4(m.matrixWorld)});
     });
   }
+  let trimGeometry,streamTextures;
   const frame=(dt,seconds=dt)=>{
     if(menus.screen==='map'||menus.screen==='studio')return;
     if(menus.screen==='pause'||menus.screen==='results'){
@@ -464,7 +468,7 @@ async function start(){
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     lighting.updateShadows(renderer.shadowMap,x,z);
     gulls.update(dt,camera.position,U.uSunDir.value.y);
-    for(const {m,b} of distant)m.visible=inRange(camera.position,b,m.userData.limit??365,range);
+    for(const entry of distant)entry.m.visible=withinDistrict(camera.position,entry,range);
     grass.material.uniforms.clearance.value=clearance;
     grass.visible=clearance<7&&!(x>-155&&x<112&&z>-64&&z<90)&&!(x>0&&x<83&&z>75&&z<163);
     lawn.userData.grass.visible=Math.hypot(x-7,z,clearance)<35;
@@ -472,7 +476,20 @@ async function start(){
       const b=m.geometry.boundingSphere;
       m.visible=inRange(camera.position,b,m.userData.limit,range);
     }
-    vehicles.userData.update(camera.position,range);sky.update(camera.position);trees.update(camera.position,range);renderer.render(scene,camera);
+    vehicles.userData.update(camera.position,range);
+    sky.update(camera.position);
+    trees.update(camera.position,range);
+    renderer.render(scene,camera);
+    if(settings.streaming){
+      trimGeometry??=districtGeometry(scene,distant);
+      streamTextures??=districtTextures(scene,distant,renderer);
+      const now=performance.now();
+      trimGeometry(camera.position,range,now);
+      streamTextures(camera.position,range,now);
+    }else if(trimGeometry){
+      // Stop releasing immediately. Start a fresh grace period if re-enabled.
+      trimGeometry=streamTextures=null;
+    }
   }
   installDebug({renderer,frame,player,heightAt:walkingSurface,shift,info:{fixtures:lighting.count,parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);

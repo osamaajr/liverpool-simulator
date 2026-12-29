@@ -31,11 +31,11 @@ try {
   },null,{timeout:240000});
   assert.equal(requests.filter(url=>url.startsWith('/campus-')).length,1);
   assert.ok(!requests.some(url=>url.startsWith('/src/')));
-  // The fitted campus uses ~996 MB of unique buffers and ~1,146 MB
+  // The fitted campus uses ~996 MB of unique buffers and ~1,099 MB
   // of texture sources. Leave 10% headroom for new landmarks.
   const {geometryBytes,textureSourceBytes}=await page.evaluate(sceneStorage);
   assert.ok(geometryBytes>0 && geometryBytes<=1_096_000_000,'Review geometry usage: '+geometryBytes);
-  assert.ok(textureSourceBytes>0 && textureSourceBytes<=1_261_000_000,'Review texture usage: '+textureSourceBytes);
+  assert.ok(textureSourceBytes>0 && textureSourceBytes<=1_209_000_000,'Review texture usage: '+textureSourceBytes);
   await page.tap('#play');
   await page.waitForSelector('#touch-stick');
   const client=await page.context().newCDPSession(page);
@@ -63,6 +63,14 @@ try {
     if(process.env.CAPTURE_TOUCH)await page.screenshot({path:'.snaps/touch-'+width+'.png'});
     await page.tap('#touch-pause');
     await page.waitForSelector('#pause[open]');
+    await page.tap('#pause-settings');
+    const portrait=height>width;
+    assert.equal(await page.isChecked('#streaming'),!portrait);
+    await page.tap('#streaming');
+    assert.equal(await page.isChecked('#streaming'),portrait);
+    assert.equal(await page.isChecked('[name=quality][value=auto]'),true);
+    if(process.env.CAPTURE_TOUCH)await page.screenshot({path:'.snaps/settings-'+width+'.png'});
+    await page.tap('#pause-return');
     await page.tap('#resume');
   }
   await page.tap('#touch-actions [data-key=KeyC]');
@@ -73,7 +81,7 @@ try {
   await page.tap('#close-map');
   await page.waitForSelector('#touch-stick');
   assert.deepEqual(errors,[]);
-  console.log('Hosted build, simultaneous move and look, cancellation, pause and map passed');
+  console.log('Hosted build, simultaneous move and look, cancellation, memory setting, pause and map passed');
 } finally {
   await browser.close();
 }

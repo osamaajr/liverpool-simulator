@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const key='liverpool-simulator.settings.v1';
 const presets={sunrise:SUNRISE,day:12*60,sunset:SUNSET,night:23*60};
 const defaults={
-  sensitivity:100,fov:62,quality:'auto',invert:false,minimap:true,hints:true,
+  sensitivity:100,fov:62,quality:'auto',streaming:false,invert:false,minimap:true,hints:true,
   time:DEFAULT_TIME,cycle:true,dayLength:DEFAULT_LENGTH
 };
 const audioDefaults={...volumes,muted:false};
@@ -16,7 +16,7 @@ export function loadSettings(){
   try{
     const saved=JSON.parse(localStorage.getItem(key));
     if(saved&&typeof saved==='object'){
-      for(const name of ['invert','minimap','hints','muted','cycle']){
+      for(const name of ['invert','minimap','hints','muted','cycle','streaming']){
         if(typeof saved[name]==='boolean')result[name]=saved[name];
       }
       if(Number.isFinite(saved.time)&&saved.time>=0&&saved.time<1440)result.time=saved.time;

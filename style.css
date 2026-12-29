@@ -402,6 +402,9 @@ h2{font:normal clamp(25px,3.5vw,52px)/1 Display,sans-serif;text-transform:upperc
 .switch input:before{content:'';display:block;width:16px;height:16px;border-radius:50%;background:white;transition:translate .14s}
 .switch input:checked{background:var(--accent)}
 .switch input:checked:before{translate:19px;background:var(--ink)}
+#preferences .district-option{height:auto;min-height:3.25em;gap:10px;padding-block:.42em}
+#streaming-hint{display:block;margin-top:.16em;line-height:1.15;color:#c6d5e6;font-size:.8em}
+#streaming{flex:none}
 .time-controls{margin-bottom:1.8vh;border-bottom:1px solid var(--line)}
 .time-heading{display:flex;align-items:baseline;gap:.6em}
 #time-phase{margin-left:auto;color:#c9d8e8;font-size:.87em}

@@ -36,6 +36,8 @@ One full day takes **30 minutes** of play by default. Choose 10, 30, 60 or 120 m
 
 **Settings** saves mouse sensitivity, vertical inversion, field of view, render resolution, minimap and control hints in this browser when storage is available. **Auto** adjusts resolution as you play. **Performance** reduces the 3D resolution and **High** keeps it at full game resolution. **Controls** shows the keys for each activity.
 
+**Save graphics memory** is off by default. Turn it on in **Pause → Settings** to release graphics memory for distant buildings after 20 seconds away. The game keeps the original artwork and geometry locally, so revisiting a district works offline at the same detail. Jumping across the map can take longer. The full campus still loads at startup.
+
 **Audio** lets you mute everything or adjust the master volume, footsteps and actions, vehicles, sports and gym, and campus ambience separately. The game remembers these settings in your browser. **Reset audio** leaves your other preferences alone. Sounds start when you play, pause with the game and work offline.
 
 Footsteps change as you move between surfaces. Try walking from the paving onto the gravel and grass in the Quadrangle, or across the sand on the volleyball court. Listen near trees for birds during the day and crickets at night.
