@@ -137,8 +137,9 @@ export function createAvatar(character='male'){
     if(a.bag==='Satchel')satchel(add,box,a);
     if(a.bag==='Rucksack')rucksack(add,box,a.bagColour);
   });
-  batch(torso,add=>add(loft([[.51,.072,.065],[.62,.065,.067]]),skin));
-  if(a.headwear==='Hijab')batch(torso,add=>shoulderWrap(add,a));
+  const collar=group(torso,0,0,0);
+  batch(collar,add=>add(loft([[.51,.072,.065],[.62,.065,.067]]),skin));
+  if(a.headwear==='Hijab')batch(collar,add=>shoulderWrap(add,a));
   const {eyes,tail}=studentHead(head,a);
   head.scale.y/=height;
   const limbs=[-1,1].map(side=>{
@@ -146,7 +147,7 @@ export function createAvatar(character='male'){
     const arm=group(torso,shoulder*side,.44,0),forearm=group(arm,0,-.30,0);
     forearm.name=side>0?'rightForearm':'leftForearm';
     arm.scale.set(depth,1,depth);
-    batch(arm,(add,box,oval)=>{
+    const upperArm=batch(arm,(add,box,oval)=>{
       if(short){
         add(loft([[-.31,.052,.056],[-.13,.065,.068]]),skin);
         add(loft([[-.176,.081,.085],[-.039,.087,.09],[.034,.075,.075],[.065,.034,.038]]),sleeve);
@@ -230,7 +231,7 @@ export function createAvatar(character='male'){
       box(boot?leather:a.top,0,.005,.081,.083,.035,.009);
       box(a.top,0,-.039,.092,.104,.019,.008);
     });
-    return {side,arm,forearm,thigh,calf,shoe};
+    return {side,arm,upperArm,forearm,thigh,calf,shoe};
   });
 
   const drive=createDriver({hips,trousers,torso,head,tail,limbs,pack,height});
@@ -238,13 +239,17 @@ export function createAvatar(character='male'){
   let clock=0;
   function pose(dt, phase, effort, sprint, jump=0, activity=null, foot=null, hideHead=false) {
     clock += dt;
-    head.visible=!hideHead;
+    head.visible=collar.visible=!hideHead;
+    // A leaning rider's chest, shoulders and backpack cross the eye line.
+    // Keep the animated forearms, hands and legs around the bars and pedals.
+    body.visible=!hideHead||activity==='car'&&!foot?.motorcycle;
     hips.position.x=hips.position.z=0;
     trousers.rotation.set(0,0,0);
     pack.position.y=0;
     torso.scale.y=1;
     pack.visible=true;
-    for(const {side,thigh,shoe,arm,forearm,glove} of limbs){
+    for(const {side,thigh,shoe,arm,upperArm,forearm,glove} of limbs){
+      upperArm.visible=body.visible;
       forearm.rotation.set(0,0,0);
       if(glove)glove.visible=false;
       arm.scale.set(depth,1,depth);

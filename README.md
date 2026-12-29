@@ -68,7 +68,7 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Sit down or stand up | E near a seat |
 | Drive a car | Press E beside a parked car or open the map with M and select **Drive a car**. W accelerates, A and D steer, S brakes then reverses, and Space stops the car. Press E to park and exit. |
 | Choose a vehicle | Open **Activities → Vehicles** to preview each ride and its controls. Choose **Drive** or **Ride** to start. You can also press E beside a parked vehicle. |
-| Change vehicle view | Press C in a bus or supported work vehicle to cycle through the driver’s seat, available passenger views and the outside camera. |
+| Change vehicle view | Press C on any vehicle to switch between first person and the outside camera. Buses also have passenger views. Look around with the mouse or Q and X. In first person on a scooter, W and S move forwards and backwards and A and D steer. |
 | Emergency lights and siren | In a response vehicle, press L once for lights, again for lights and siren, and a third time to switch both off. |
 | Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and Space brakes. Hold S or ↓ to slow to a stop and push backwards with one foot. Press E to dismount. |
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |

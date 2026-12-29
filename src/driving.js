@@ -1,4 +1,5 @@
 import {bodyLift} from './relief.js';
+import {rideViews} from './vehicle-views.js';
 import {streetPoint} from './landmarks/pleasant-road.js';
 import {hill} from './landmarks/brownlow-east.js';
 import {inside,overlapsBox} from './geom.js';
@@ -51,8 +52,8 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
   const grid=buildings.grid,near=new Set();
   let vehicle=null,orbit=0,axle=0,track=0;
   let chaseYaw=0,chaseTilt=0;
-  function setView(index){
-    const view=vehicle.cabin.views[index-1];
+  function setView(index,target=vehicle){
+    const view=rideViews(target)[index-1];
     if(!st.cabView){
       chaseYaw=st.camYaw-st.yaw;
       chaseTilt=st.camPitch;
@@ -200,6 +201,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     vehicle.place(pos,st.yaw,st);
   }
   function enter(target,spawn){
+    const keepView=vehicle===target&&st.cabView;
     vehicle=target;
     axle=target.axle??(target.kind==='car'?target.length-.62:.533);
     track=target.kind==='car'&&!target.motorcycle?target.width*.88:0;
@@ -210,6 +212,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
       camDist:chaseDistance(target),ground:true,speed:0,steer:0,braking:false,phase:0,roll:0,vy:0});
     st.backstep=target.kind==='bike'?{amount:0,travel:0,lift:0,reach:0,ground:0}:null;
     settle();
+    if(keepView)setView(keepView);
   }
   function park(){
     if(st.cabView)setView(0);
@@ -287,5 +290,6 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
   function canPlace(target,{x,z,yaw}){
     return clear(target,x,heightAt(x,z),z,yaw);
   }
-  return {start,quickStart,nearest,enter,park,update,canPlace,cycleView(){setView(st.cabView+1)},orbit(){orbit=1.55}};
+  return {start,quickStart,nearest,enter,park,update,canPlace,
+    cycleView(target){setView(st.cabView+1,target)},orbit(){orbit=1.55}};
 }

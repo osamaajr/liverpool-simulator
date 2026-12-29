@@ -118,8 +118,10 @@ export async function checkActivities(page){
       return [r.track.name,p.drivenCar.name,still,r.distance>10,r.cpu.distance>10];
     });
     assert.deepEqual(run,[name,'sports coupé',0,true,true]);
+    await press('c');
     await press('r');
-    assert.equal(await page.evaluate(()=>toolkit.player.race.distance),0);
+    assert.deepEqual(await page.evaluate(()=>[toolkit.player.race.distance,toolkit.player.state.cabView]),[0,1]);
+    await press('c');
     if(name===tracks[0]){
       // Drive through the last gate with the accelerator held. Neither the
       // finish nor the victory graphic should stop the car or release W.

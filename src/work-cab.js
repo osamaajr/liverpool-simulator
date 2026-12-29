@@ -47,6 +47,40 @@ export function operatorSeat(m,cab,cloth=trim){
   box(x-.211,hip+.614,z,.133,.184,.319,rubber);
 }
 
+// The box vans and lorry use an upright screen. The shorter panel vans
+// have a raked one. Stop the cargo body at the partition behind the seats.
+export function deliveryCab(T,m,{rear,front,rake=0,half,sill,top,floor,seat,colour,speed}){
+  const {box,solid,rod}=m;
+  const roof=front-rake,depth=front-rear,mid=(front+rear)/2;
+  const hip=floor+.49,driver=half*.465;
+  const cab={x:seat,hip,driver,floor,top,wheelX:.487,wheelY:hip+.411,reach:.711};
+  const glass=clearGlass(T,.176,1.4),tint=0xc3e3ec;
+  const height=top-sill,centre=sill+height/2;
+  const screen=new T.PlaneGeometry(half*2,height).rotateY(Math.PI/2);
+  const side=new T.PlaneGeometry(depth,height);
+  for(const i of [0,1])screen.attributes.position.setX(i,-rake);
+  side.attributes.position.setX(1,depth/2-rake);
+  screen.computeVertexNormals();
+  solid(screen,front,centre,0,1,1,1,tint,glass);
+  box(mid,(floor+.26)/2,0,depth,floor-.26,2*half,iron);
+  box(rear+.018,(floor+top)/2,0,.04,top-floor,half*2,trim);
+  box(front-.14,sill-.181,0,.28,.362,2*half-.05,black);
+  box(front-.203,sill-.04,0,.395,.068,2*half-.075,trim);
+  box(roof,top-.014,0,.073,.061,2*half,iron);
+  for(const s of [-1,1]){
+    const z=half*s;
+    solid(side,mid,centre,z,1,1,1,tint,glass);
+    box(mid,(floor+sill)/2,z,depth,sill-floor,.067,colour);
+    box(mid,sill-.13,z-s*.055,depth,.264,.061,black);
+    box(seat+.154,sill-.16,z-s*.103,.287,.046,.049,alloy);
+    box(rear+.045,centre,z,.093,height,.076,colour);
+    rod(front,sill-.035,z,roof,top,z,.056,colour);
+    rod(front-.03,sill-.01,z-s*.031,roof-.03,top,z-s*.031,.039,iron);
+    operatorSeat(m,{...cab,driver:s*driver});
+  }
+  return workControls(T,m,cab,speed);
+}
+
 // Finish the stationary cabin before drawing each independently moving part.
 export function workControls(T,m,cab,limit,passengers=[]){
   const {box,solid,piece,rod,post,root}=m;

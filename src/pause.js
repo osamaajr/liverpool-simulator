@@ -46,7 +46,7 @@ const bindings={
     ['Get in or out','E'],['Accelerate or pedal','W'],['Steer','A / D'],
     ['Brake','Space'],['Reverse car / push bike back','S'],['Sprint on a bike','Shift'],
     ['Ride a scooter','W A S D'],['Boost on a scooter','Shift'],['Look around','Mouse / drag'],
-    ['Horn or bell','H'],['Find a car or bike','M']
+    ['Switch vehicle view','C'],['Horn or bell','H'],['Find a car or bike','M']
   ],
   volleyball:[
     ['Join or leave','E'],['How to play','H'],['Move or sprint','WASD / Shift'],['Aim','Mouse / arrows'],

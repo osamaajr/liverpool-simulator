@@ -1,4 +1,5 @@
 import {exterior,line} from './exterior.js';
+import {deliveryCab} from '../work-cab.js';
 import {hospitalGround} from './dental-ground.js';
 import {derby,yaw} from './west-derby-plan.js';
 import {derbyStreet} from './west-derby.js';
@@ -183,9 +184,10 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
     m.parkVehicle({name:'panel van',length:2.32,width:.97,height:i?1.94:2.24,axle:1.53,
       speed:13,lights:[.827,1.35,2.29]},m=>{
       const {box,solid}=m;
-      m.profile([[-2.24,.23],[-2.27,1.67],[-2.17,1.94],[.65,1.94],[.86,1.87],[1.59,1.15],[2.15,.965],[2.231,.701],[2.23,.28]],-.91,1.82,body);
+      m.profile([[-2.24,.23],[-2.27,1.67],[-2.17,1.94],[.09,1.94],[.09,.25]],-.91,1.82,body);
+      m.profile([[.09,1.94],[.65,1.94],[.86,1.87],[.86,1.835],[.09,1.835]],-.91,1.82,body);
+      m.profile([[1.59,.28],[1.59,1.109],[2.15,.965],[2.231,.701],[2.23,.28]],-.91,1.82,body);
       box(0,.219,0,4.29,.167,1.8,ink);
-      m.piece(1.245,1.545,0,1.011,.035,1.662,0x314454,-.778);
       box(2.231,.447,0,.134,.346,1.82,ink);
       box(2.224,.772,0,.081,.327,1.19,ink);
       for(let k=0;k<4;k++)box(2.271,.684+k*.061,0,.01,.018,1.159,metal);
@@ -193,8 +195,7 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
       box(-2.273,.943,0,.047,1.491,.023,metal);
       box(-2.29,.634,-.448,.063,.132,.526,yellow);
       for(const s of [-1,1]){
-        m.profile([[.109,1.086],[.109,1.796],[.777,1.796],[1.455,1.086]],s*.915-.013,.026,0x283a48);
-        box(.987,1.394,s*.929,.036,.599,.018,ink);
+        box(.987,1.394,s*.892,.036,.599,.028,ink);
         box(1.31,1.153,s*1.012,.174,.188,.259,ink);
         box(2.183,.816,s*.735,.114,.142,.316,0xe6e9e4);
         box(-2.241,1.407,s*.827,.086,.596,.154,0xa4271f);
@@ -218,6 +219,8 @@ export default function pembrokeStreet(T,data,buildings,heightAt){
         }
       }
       if(!i)for(let j=0;j<12;j++)box(j*.312-2.21,2.166,0,.068,.062,.546,silver);
+      return deliveryCab(T,m,{rear:.09,front:1.59,rake:.73,half:.88,sill:1.109,top:1.835,
+        floor:.36,seat:.465,colour:body,speed:13});
     });
   }
   const forecourt=[

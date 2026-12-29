@@ -9,6 +9,12 @@ import {siteVehicle} from '../src/landmarks/site-vehicles.js';
 import {excavator} from '../src/landmarks/laboratory-yard.js';
 import {londonBus,singleDecker} from '../src/landmarks/london-bus.js';
 import {buildDoubleDecker,doubleDecker} from '../src/double-decker.js';
+import {buildCar,rollingCabin} from '../src/car-cabin.js';
+import {models,buildPerformanceCar} from '../src/performance-cars.js';
+import {sportFleet} from '../src/sport-fleet.js';
+import {adventureFleet} from '../src/adventure-fleet.js';
+import {responseCars} from '../src/response-cars.js';
+import {seatView} from '../src/vehicle-views.js';
 
 const paint=new T.MeshLambertMaterial({vertexColors:true});
 const buildings={grid:new Grid(8)};
@@ -17,6 +23,24 @@ for(const name of ['loader','dumper','roller'])siteVehicle(T,yard,name);
 excavator(T,yard);
 yard.parkVehicle(singleDecker,m=>londonBus(T,m,{text:()=>[0,0,1,1]}));
 const vehicles=[...buildings.vehicles,{spec:doubleDecker,model:buildDoubleDecker(T,paint)}];
+
+test('driver views clear the wheel, roof and body for every passenger car shape',()=>{
+  const group=new T.Group(),car=rollingCabin(group,paint);
+  const details=[0,1,2].map(i=>buildCar(paint,0x365379,i,i));
+  for(const model of [...models,...sportFleet,...adventureFleet,...responseCars])
+    details.push(buildPerformanceCar(paint,model,model.colours[0]).detail);
+  for(const detail of details){
+    car.load(detail);
+    group.updateMatrixWorld(true);
+    const {x,y,z}=seatView(detail.layout);
+    assert.ok(z>0&&y<detail.layout.top-.1);
+    for(const offset of [-.062,.063]){
+      const ray=new T.Raycaster(new T.Vector3(x,y,z+offset),new T.Vector3(1,0,0));
+      const hits=ray.intersectObject(group,true);
+      assert.ok(hits.length&&hits.every(h=>h.object.material.transparent),detail.layout.name+' windscreen');
+    }
+  }
+});
 
 test('all six driving positions face clear windscreens and both bus aisles are open',()=>{
   for(const {spec,model} of vehicles){

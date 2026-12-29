@@ -1,4 +1,5 @@
 import {line} from './exterior.js';
+import {deliveryCab} from '../work-cab.js';
 import {front,world,rect,wall,drive,yard,vans} from './donnan-plan.js';
 
 const iron=0x222725,metal=0xa2a7a5,steel=0x72797b,white=0xf1eee4,navy=0x193969,
@@ -113,17 +114,15 @@ export function donnanYard(T,m,mat,{asphalt,patch,chip,bed,uni}){
       box(0,.422,0,l-.61,.204,w-.49,iron);
       box(-cab/2,h*.5+.245,0,l-cab-.052,h-.49,w,truck?0x30603f:white);
       box(-cab/2,h,0,l-cab,.086,w+.03,white);
-      box(x,.94,0,cab,1.089,w-.063,white);
-      box(x-.15,truck?1.888:1.667,0,cab-.32,truck?1.175:.843,w-.142,glass);
-      box(x-.147,truck?2.542:2.155,0,cab-.237,.176,w-.071,white);
+      const sill=truck?1.49:1.37,roof=truck?2.542:2.155;
+      box(l/2-.16,(sill+.395)/2,0,.32,sill-.395,w-.063,white);
+      box(x-.147,roof,0,cab-.237,.176,w-.071,white);
       box(l/2,.863,0,.047,.437,w-.75,iron);
       for(const y of [.802,.883,.964])box(l/2+.026,y,0,.012,.02,w-.819,steel);
       box(l/2+.034,.71,0,.03,.125,.49,white);
       box(-l/2,.688,0,.08,.169,.491,amber);
       for(const s of [-1,1]){
-        const roof=truck?2.542:2.155;
-        for(const u of [-cab/2+.05,-.571,cab/2-.322])
-          box(x+u,(roof+1.4)/2,s*(w/2-.055),.108,roof-1.4,.06,white);
+        box(x-.571,(roof+sill)/2,s*(w/2-.055),.072,roof-sill,.06,white);
         box(x+.618,1.637,s*w/2,.095,.071,.193,iron);
         box(x+.618,1.739,s*(w/2+.103),.186,.317,.12,iron);
         box(l/2,1.027,s*(w*.397),.058,.181,.32,0xdce6ed);
@@ -137,6 +136,8 @@ export function donnanYard(T,m,mat,{asphalt,patch,chip,bed,uni}){
           solid(wheel,a,r+.006,s*(w/2+.041),.6*r,.6*r,.037,metal);
         }
       }
+      return deliveryCab(T,parts,{rear:x-cab/2,front:l/2-.32,half:w/2-.064,sill,
+        top:roof-.088,floor:truck?.828:.601,seat:x-.39,colour:white,speed:truck?10:13});
     });
   }
   local(...front.xy(0,0),front.angle,()=>{

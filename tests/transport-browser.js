@@ -33,7 +33,6 @@ export async function checkTransport(page){
     'rally hatch','speedster','classic GT','track car','estate','camper van','off-roader','pickup',
     'police car','paramedic SUV','campus cart','double-decker',...bikes];
   const fleet=[...cars,'van','panel van','bus','lorry','taxi','excavator','dumper','loader','roller'];
-  const cabins=['bus','double-decker','excavator','dumper','loader','roller'];
   for(const name of ['car','bike',...fleet]){
     const special=fleet.includes(name),kind=special?'car':name;
     await page.keyboard.press('m');
@@ -50,16 +49,15 @@ export async function checkTransport(page){
         dispatchEvent(new KeyboardEvent('keyup',{code}));
       }
       const start=p.pos.clone(),activity=p.state.activity;
-      const signals=[],views=[];
-      const cameras=p.drivenCar?.cabin?.views;
-      if(cameras){
-        for(let i=0;i<=cameras.length;i++){
-          press('KeyC');
-          views.push(p.state.cabView);
-        }
+      const signals=[],views=[],head=p.rig.getObjectByName('Eye line').parent;
+      const count=p.drivenCar?.cabin?.views?.length??1;
+      for(let i=0;i<=count;i++){
         press('KeyC');
-        press('KeyQ',7);
+        views.push(p.state.cabView);
+        if(head.visible!==(p.state.cabView!==1))throw Error('Wrong driver visibility in view '+p.state.cabView);
       }
+      press('KeyC');
+      press('KeyQ',7);
       const look=p.state.camYaw-p.state.yaw;
       if(p.drivenCar?.response)for(let i=0;i<5;i++){
         press('KeyL');
@@ -93,12 +91,10 @@ export async function checkTransport(page){
     }
     if(special)assert.ok(result.moved>.9,info);
     else assert.ok(result.moved>3.8&&result.turn<-.01,info);
-    assert.equal(result.rider,!special||name==='taxi'||cars.includes(name)||cabins.includes(name),info);
-    if(cabins.includes(name)){
-      assert.deepEqual(result.views,name==='double-decker'?[1,2,3,0]:name==='bus'?[1,2,0]:[1,0],info);
-      assert.ok(result.look>.15&&Math.abs(result.lookAfter-result.look)<.001,info);
-      assert.equal(result.outside,0,info);
-    }
+    assert.ok(result.rider,info);
+    assert.deepEqual(result.views,name==='double-decker'?[1,2,3,0]:name==='bus'?[1,2,0]:[1,0],info);
+    assert.ok(result.look>.15&&Math.abs(result.lookAfter-result.look)<.001,info);
+    assert.equal(result.outside,0,info);
     assert.equal(result.braked,0,info);
     assert.ok(result.reverse<0,info);
     assert.ok(!result.off&&result.exit>.5,info);

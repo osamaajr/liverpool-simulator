@@ -104,6 +104,12 @@ try {
   await page.tap('#touch-actions [data-key=KeyC]');
   assert.equal(await page.evaluate(()=>toolkit.player.state.firstPerson),true);
   await page.tap('#touch-actions [data-key=KeyC]');
+  assert.ok(await page.evaluate(()=>toolkit.player.startRide('bike')));
+  for(const view of [1,0]){
+    await page.tap('#touch-actions [data-key=KeyC]');
+    assert.equal(await page.evaluate(()=>toolkit.player.state.cabView),view);
+  }
+  await page.evaluate(()=>toolkit.player.go(0,0));
   await page.tap('#touch-map');
   await page.waitForSelector('#atlas');
   await page.tap('#close-map');

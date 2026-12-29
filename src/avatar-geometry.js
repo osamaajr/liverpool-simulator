@@ -51,5 +51,6 @@ export function batch(joint, build) {
   const mesh = new T.Mesh(mergeGeometries(shapes), material);
   mesh.receiveShadow = true;
   joint.add(mesh);
+  return mesh;
 }
 

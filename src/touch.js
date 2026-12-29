@@ -88,7 +88,7 @@ export function touchControls(canvas,player,openMap,pause) {
     const tap=activity==='workout'||activity==='sprint';
     const riding=['bike','car','scooter'].includes(activity);
     const labels={
-      KeyC:(!activity||player.drivenCar?.cabin?.views)&&'View',
+      KeyC:(!activity||riding)&&'View',
       KeyE:activity?'Leave':verb&&'Use',
       KeyR:player.effort?.failed?'Retry':player.race&&riding&&'Reset',
       KeyH:riding?'Horn':court&&'Help',

@@ -1,5 +1,6 @@
 import {CycleFleet} from './parked-instances.js';
 import {rollingCabin} from './car-cabin.js';
+import {seatView} from './vehicle-views.js';
 import {seatFrame} from './relief.js';
 // Parking uses +X for the nose. The player and camera use -Z for forward.
 import {exterior} from './landmarks/exterior.js';
@@ -162,6 +163,9 @@ export function motorPool(T,root,buildings,paint){
     const ride={...spec,kind,point,length,width,frame,body,temporary,active:false,
       cabin:isCar?(custom?asset.userData.cabin:asset.layout):null,
       yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
+    // Layouts are shared between cars of the same trim. Keep bespoke bus
+    // passenger seats and machine cameras supplied by their builders.
+    if(ride.cabin)ride.cabin.views??=[seatView(ride.cabin)];
     if(isCar)ride.setLights=(on,state)=>{
       const brakes=custom?ride.brakes:lights;
       if(custom)asset.userData.setLights?.(on,state);

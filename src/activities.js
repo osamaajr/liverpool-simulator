@@ -50,7 +50,7 @@ const activities=[
   {
     id:'racing',name:'Racing',place:'Campus racing',
     summary:'Follow the pulsing arrows through each golden arch. Brake before tight turns and beat the blue car to the chequered finish.',
-    keys:[['W / S','Accelerate or reverse'],['A / D','Steer'],['Space','Brake'],['R / E','Return to the last gate or leave the race']],
+    keys:[['W / S','Accelerate or reverse'],['A / D','Steer'],['Space','Brake'],['C','Switch driving view'],['R / E','Return to the last gate or leave the race']],
     choose:'Choose a track',choices:tracks.map(t=>[t.name,t]),action:'Start race'
   },
   {
@@ -202,7 +202,8 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
         keys=[['W S','Throttle, brake and back up'],['A D','Lean into turns'],['Space','Brake to a stop'],['H','Tap or hold the horn'],['E','Dismount']];
       }else if(ride?.response){
         keys=[...keys.slice(0,3),['L','Cycle blue lights, lights with siren and off'],keys[3]];
-      }else if(ride?.cabin?.views){
+      }
+      if(ride?.cabin?.views){
         const views=ride.cabin.views.map(v=>v.name).concat('Outside').join(' → ');
         keys=[...keys.slice(0,2),['C',views],...keys.slice(2)];
       }
@@ -221,7 +222,7 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
       const bike=option==='bike';
       action=bike?'Ride bike':'Find scooters';
       keys=[['E',bike?'Mount or dismount':'Pick up or park a scooter'],['WASD',bike?'Pedal, steer or push backwards':'Ride and steer'],
-        ['Shift',bike?'Sprint':'Boost'],['H','Ring the bell']];
+        ['C','Rider → Outside'],['Shift',bike?'Sprint':'Boost'],['H','Ring the bell']];
     }else if((id==='gym'&&option===exerciseNames.monkeyBars)||(id==='weights'&&option==='Boxing')){
       keys=[['E',id==='gym'?'Start crossing the bars':'Start boxing'],['Mouse','Look around while you train'],['E','End the set and step away']];
     }

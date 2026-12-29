@@ -3,6 +3,7 @@ import {bodyLift,bodyTop} from './relief.js';
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
 import {driving,chaseDistance} from './driving.js';
+import {rideViews,placeLens} from './vehicle-views.js';
 import {forkAngle} from './motorcycles.js';
 import {crossBump} from './landmarks/speed-bumps.js';
 import {basketball,courtAt} from './basketball.js';
@@ -149,6 +150,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
         current.ride(new THREE.Vector3(pos.x,base,pos.z),st.yaw);
       }
       blockedExit=false;
+      if(st.cabView)drive.cycleView(current);
       current.park();
       parked=travelling?null:current;
       rideSpeed=scooterMotion=0;
@@ -361,8 +363,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(!repeat)current.signals=(current.signals+1)%3;
       return;
     }
-    if(code==='KeyC'&&current?.cabin?.views){
-      if(!repeat)drive.cycleView();
+    if(code==='KeyC'&&rideViews(current)){
+      if(!repeat)drive.cycleView(current);
       return;
     }
     if(code==='KeyC' && !st.flying && canUseFirstPerson() && !repeat){
@@ -561,7 +563,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(st.activity==='bike'){
         rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
         rig.position.set(0,.013,.174).applyEuler(rig.rotation).add(pos);
-        pose(dt,st.phase,Math.abs(st.speed)/10,st.sprint,0,'bike',st.backstep);
+        pose(dt,st.phase,Math.abs(st.speed)/10,st.sprint,0,'bike',st.backstep,st.cabView===1);
       }else if(current.cabin){
         rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
         rig.position.set(current.cabin.x??0,0,current.cabin.driver).applyMatrix4(current.frame);
@@ -599,10 +601,20 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     st.sprint = runOut>WALK || (move.lengthSq() > 0 && (keys.has('ShiftLeft') || keys.has('ShiftRight')));
     const x0 = pos.x, z0 = pos.z, yaw0=st.yaw;
     if(riding){
+      // In rider view the bars steer independently of looking around.
+      // Camera-relative strafing here would feed each turn back into itself.
       const driving=move.lengthSq()>0;
-      rideSpeed=THREE.MathUtils.damp(rideSpeed,driving?(st.sprint?13:9):0,driving?5:12,dt);
-      if(rideSpeed<.015)rideSpeed=0;
-      if(driving){
+      let demand=driving?(st.sprint?13:9):0;
+      if(st.cabView){
+        const turn=Number(keys.has('KeyA')||keys.has('ArrowLeft'))-Number(keys.has('KeyD')||keys.has('ArrowRight'));
+        const delta=turn*2.45*dt;
+        st.yaw+=delta;
+        st.camYaw+=delta;
+        demand=keys.has('KeyS')||keys.has('ArrowDown')?-2:keys.has('KeyW')||keys.has('ArrowUp')?demand:0;
+      }
+      rideSpeed=THREE.MathUtils.damp(rideSpeed,demand,demand?5:12,dt);
+      if(Math.abs(rideSpeed)<.015)rideSpeed=0;
+      if(driving&&!st.cabView){
         const delta=Math.atan2(-move.x,-move.z)-st.yaw;
         st.yaw+=THREE.MathUtils.clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-8*dt,8*dt);
       }
@@ -682,8 +694,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
         rideSpeed=crossBump(rideSpeed,x0,z0,yaw0,pos.x,pos.z,st.yaw,.456,0,-.12);
         if(before>rideSpeed)sound?.bump(before);
         if(dt>0){
-          if(moved<dt*rideSpeed*.1&&scooterMotion>2)sound?.impact(scooterMotion);
-          scooterMotion=Math.min(rideSpeed,moved/dt);
+          if(moved<dt*Math.abs(rideSpeed)*.1&&scooterMotion>2)sound?.impact(scooterMotion);
+          scooterMotion=Math.min(Math.abs(rideSpeed),moved/dt);
         }
       }
       const pitch=current.ride(pos,st.yaw,st.ground);
@@ -693,7 +705,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     footing.turn=dt>0?(st.yaw-yaw0)/(dt*8):0;
     pose(dt, st.phase, Math.min(1, moved / Math.max(1e-5, dt * WALK)), st.sprint,
-      st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6),st.activity??looseBall?.followThrough,footing);
+      st.ground ? 0 : Math.min(1, .3 + (pos.y-ground)*1.6),st.activity??looseBall?.followThrough,footing,riding&&st.cabView===1);
 
     follow(dt,moved);
   }
@@ -708,12 +720,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(st.cabView){
       // Keep the lens in the vehicle's frame, including roll and road grade.
       // The normal chase-camera wall test would push it through the windscreen.
-      const view=current.cabin.views[st.cabView-1];
-      camera.position.set(view.x,view.y,view.z).applyMatrix4(current.frame);
-      camera.quaternion.copy(rig.quaternion);
-      camera.rotateY(st.camYaw-st.yaw);
-      camera.rotateX(st.camPitch);
-      rig.visible=true;
+      placeLens(camera,rig,current,st);
       return;
     }
     if(st.firstPerson && canUseFirstPerson()){
@@ -783,6 +790,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     startRace,startSprint,finishWin,press,release,turn,
     quitRace(){if(race||current?.temporary)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
+    get nextView(){return rideViews(current)?.[st.cabView]?.name??'Outside'},
     // Use the same clear bay and paint finish as Start, without mounting.
     previewRide(kind){
       if(kind==='scooter')return {preview:buildings.scooterPreview,speed:13};
