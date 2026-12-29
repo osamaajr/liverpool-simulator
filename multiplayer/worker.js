@@ -3,6 +3,7 @@ import {options} from '../src/appearance.js';
 import {canJoin, expired, newGuest, receive} from './server-protocol.js';
 import {competitions} from './competitions.js';
 import {profileId} from './leaderboards.js';
+import {sharedFleet} from './fleet.js';
 
 const capacity = 20;
 
@@ -19,19 +20,27 @@ export default {
 export class Campus extends DurableObject {
   #nextSweep = 0;
   #players = new Map();
+  #states = new Map();
+  #fleet;
   #games;
 
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
-    // Hibernation retains open sockets but discards JS objects. Restore only
-    // the routing table. Match clients handle interruptions as cancellations.
+    // Rehydrate once per wake, then route movement without walking all socket
+    // attachments or asking the runtime to rebuild a list for every frame.
     for(const socket of ctx.getWebSockets()){
       const state=socket.deserializeAttachment();
-      if(state)this.#players.set(state.id,{socket,profile:state.profile});
+      if(state)this.#track(socket,state);
     }
+    this.#fleet=sharedFleet({
+      players:this.#players,
+      sql:ctx.storage.sql,
+      save:state=>this.#players.get(state.id)?.socket.serializeAttachment(state),
+      broadcast:packet=>this.#broadcast(null,packet)
+    });
     this.#games=competitions({
-      profile:id=>this.#players.get(id)?.profile,
+      profile:id=>this.#players.get(id)?.state.profile,
       sql:ctx.storage.sql,
       send:(id,game,data)=>{
         const socket=this.#players.get(id)?.socket;
@@ -40,26 +49,26 @@ export class Campus extends DurableObject {
     });
   }
 
+  #track(socket,state){
+    this.#states.set(socket,state);
+    this.#players.set(state.id,{socket,state});
+  }
+
   // Clear abandoned slots on admission and during play, without a timer waking an idle campus.
-  #roster(now) {
+  #sweep(now) {
     this.#nextSweep = now + 30000;
-    const peers = [];
-    for (const socket of this.ctx.getWebSockets()) {
-      if (socket.readyState !== WebSocket.OPEN) continue;
-      const state = socket.deserializeAttachment();
-      if(!state)continue;
-      if (expired(state, this.ctx.getWebSocketAutoResponseTimestamp(socket), now)) {
+    for (const [socket,state] of this.#states) {
+      if (socket.readyState !== WebSocket.OPEN || expired(state, this.ctx.getWebSocketAutoResponseTimestamp(socket), now)) {
         this.#leave(socket, 4003, 'Connection timed out');
-      } else {
-        peers.push({id:state.id, pose:state.pose, look:state.look,ride:state.ride??undefined});
       }
     }
-    return peers;
   }
 
   fetch() {
     const now = Date.now();
-    const peers = this.#roster(now);
+    this.#sweep(now);
+    // An expired driver may have dropped off a passenger earlier in the list.
+    const peers = Array.from(this.#states.values(),this.#fleet.publicPeer);
     const [client, server] = Object.values(new WebSocketPair());
     if (peers.length >= capacity) {
       // Browsers hide HTTP upgrade errors. Send a code without admitting another guest.
@@ -69,8 +78,9 @@ export class Campus extends DurableObject {
       const guest = newGuest(peers, now);
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment(guest);
-      this.#players.set(guest.id,{socket:server});
-      server.send(JSON.stringify({type:'welcome',id:guest.id,peers,version:2,time:now,hairCount:options.hair.length}));
+      this.#track(server,guest);
+      server.send(JSON.stringify({type:'welcome',id:guest.id,peers,version:2,fleet:1,time:now,hairCount:options.hair.length}));
+      this.#fleet.snapshot(packet=>server.send(JSON.stringify(packet)));
       this.#broadcast(server, {type:'join', id:guest.id});
     }
     return new Response(null, {status:101, webSocket:client});
@@ -78,16 +88,16 @@ export class Campus extends DurableObject {
 
   #broadcast(sender, message) {
     const data = JSON.stringify(message);
-    for (const socket of this.ctx.getWebSockets()) {
+    for (const socket of this.#states.keys()) {
       if (socket !== sender && socket.readyState === WebSocket.OPEN) socket.send(data);
     }
   }
 
   webSocketMessage(socket, data) {
     const now = Date.now();
-    if (now >= this.#nextSweep) this.#roster(now);
+    if (now >= this.#nextSweep) this.#sweep(now);
     if (socket.readyState !== WebSocket.OPEN) return;
-    const state = socket.deserializeAttachment();
+    const state = this.#states.get(socket);
     if(!state)return;
     const action = receive(state, data, now);
     if (action.close) return this.#leave(socket, 4002, action.close);
@@ -96,11 +106,15 @@ export class Campus extends DurableObject {
       return this.ctx.blockConcurrencyWhile(async()=>{
         state.profile=await profileId(action.sync.key);
         if(socket.readyState!==WebSocket.OPEN)return;
-        this.#players.get(state.id).profile=state.profile;
         socket.serializeAttachment(state);
         socket.send(JSON.stringify({type:'sync',stamp:action.sync.stamp,time:Date.now()}));
       });
     }
+    if(action.drive){
+      const denial=this.#fleet.drive(state,action.drive.ride,action.drive.park);
+      if(denial)action.reply=denial;
+    }
+    if(action.board)action.reply=this.#fleet.board(state,action.board.driver,now);
     socket.serializeAttachment(state);
     if (action.reply) socket.send(JSON.stringify(action.reply));
     if(action.game)this.#games.message(state.id,action.game,action.data,now);
@@ -109,11 +123,13 @@ export class Campus extends DurableObject {
   }
 
   #leave(socket, code = 1000, reason = '') {
-    const state = socket.deserializeAttachment();
+    const state = this.#states.get(socket);
     if (!state) return;
     // A server-initiated close can be followed by a close event for the same socket.
-    socket.serializeAttachment(null);
+    this.#states.delete(socket);
+    this.#fleet.leave(state);
     this.#players.delete(state.id);
+    socket.serializeAttachment(null);
     this.#games.leave(state.id,Date.now());
     socket.close(code, reason);
     this.#broadcast(socket, {type:'leave', id:state.id});

@@ -5,6 +5,7 @@ import {sameRide,validRide} from '../src/online-ride.js';
 const loopback = 'http://127.0.0.1:8791';
 const second = 1000;
 const staleAfter = 150 * second;
+const actions = new Set(['seat','fly','jump','workout','basketball','sprint','tableTennis','padel','volleyball',null]);
 
 export function canJoin(request, gameOrigin) {
   const url = new URL(request.url);
@@ -25,7 +26,8 @@ export function newGuest(peers, now) {
 }
 
 export function expired(state, lastPing, now) {
-  return now - Math.max(state.joined,state.lastMove,state.lastChat,state.lastLook??0,state.lastPlay??0,Number(lastPing)) > staleAfter;
+  return now - Math.max(state.joined,state.lastMove,state.lastChat,state.lastLook??0,state.lastPlay??0,
+    state.lastRide??0,state.lastSeat??0,state.lastAction??0,Number(lastPing??0)) > staleAfter;
 }
 
 function notice(text) {
@@ -74,13 +76,38 @@ export function receive(state, data, now) {
     return chat(state, message.text, now);
   }
   if (message?.type === 'look') return changeLook(state, message.look, now);
+  if (message?.type === 'action') {
+    const {action}=message;
+    if(!actions.has(action)||action===(state.action??null))return {};
+    if(now-state.lastAction<80)return {reply:{type:'retry-action'}};
+    state.action=action;
+    state.lastAction=now;
+    return {broadcast:{type:'action',id:state.id,action}};
+  }
   if (message?.type === 'ride') {
-    if(!validRide(message.ride))return {close:'Invalid vehicle'};
-    if(sameRide(state.ride??null,message.ride))return {};
-    if(now-state.lastRide<180)return {reply:{type:'retry-ride'}};
-    state.ride=message.ride;
+    const {ride,park}=message;
+    if(!validRide(ride)||(park!==undefined&&!validPose(park)))return {close:'Invalid vehicle'};
+    if(sameRide(state.ride??null,ride))return {};
+    // Always let a driver park before leaving the scene. A subsequent claim,
+    // including the next one after a very short drive, is still throttled.
+    const switching=state.ride?.[3]&&state.ride[3]!==ride?.[3];
+    if(now-state.lastRide<180){
+      if(!switching)return {reply:{type:'retry-ride'}};
+      return {drive:{ride:null,park},reply:ride?{type:'retry-ride'}:undefined};
+    }
     state.lastRide=now;
-    return {broadcast:{type:'ride',id:state.id,ride:message.ride}};
+    // Shared vehicles need a room-wide check before mutating the attachment.
+    if(ride?.[3]||state.ride?.[3]||state.seat)return {drive:{ride,park}};
+    state.ride=ride;
+    return {broadcast:{type:'ride',id:state.id,ride}};
+  }
+  if (message?.type === 'seat') {
+    const {driver}=message;
+    if(driver!==null&&(typeof driver!=='string'||!/^[a-f0-9]{8}$/.test(driver)))return {close:'Invalid driver'};
+    if(driver===(state.seat?.[0]??null))return {};
+    if(driver&&now-state.lastSeat<250)return {reply:{type:'denied',action:'seat',reason:'Try again shortly.'}};
+    state.lastSeat=now;
+    return {board:{driver}};
   }
   if (message?.type === 'sync' && !state.syncing && !state.profile &&
       Number.isFinite(message.stamp) && typeof message.key==='string' && /^[a-f0-9]{32}$/.test(message.key)) {
@@ -101,9 +128,18 @@ export function receive(state, data, now) {
     return action;
   }
   if (!validPose(message)) return {close:'Invalid frame'};
-  if (samePose(state.pose, message)) return {};
+  // Seated players move with the driver. A stale position from a passenger
+  // can neither move a vehicle nor advance a competition.
+  if (state.seat || samePose(state.pose, message)) return {};
   // A network burst can include the final stop. Ask for a fresh pose on the next tick.
   if (now - state.lastMove < 50) return {reply:{type:'retry'}};
+  if(state.ride?.[3]&&state.pose){
+    // A stopped driver sends no poses. Cap the sample window so the first
+    // acceleration after waiting at a stop isn't averaged over the wait.
+    const dt=Math.min(200,now-state.lastMove)/second;
+    const dx=message[0]-state.pose[0],dz=message[2]-state.pose[2];
+    if(dx*dx+dz*dz>(2*dt)**2)state.lastDriving=now;
+  }
   state.lastMove = now;
   state.pose = message;
   return {broadcast:[state.id, ...message]};
