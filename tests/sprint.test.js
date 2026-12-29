@@ -55,9 +55,9 @@ test('taps before GO give no advantage, one push fades, and idle races end witho
   assert.equal(r.time,t);
 });
 
-function run(pace,period,dt=.02){
+function run(pace,period,dt=.02,reaction=.2){
   const r=sprintMatch(straights[0],pace);
-  r.advance(3.2);
+  r.advance(3+reaction);
   for(let i=0;i<150&&!r.result;i++){
     r.tap();
     for(let t=0;t<period-1e-8;t+=dt)r.advance(Math.min(dt,period-t));
@@ -66,14 +66,26 @@ function run(pace,period,dt=.02){
   assert.equal(r.distance,100);
   return r.result;
 }
-test('cadence controls the sprint, all three rivals can win or lose',()=>{
-  for(const pace of sprintPaces){
-    const slow=run(pace,.5),fast=run(pace,.2);
-    assert.ok(!slow.won&&slow.cpu<slow.time);
-    assert.ok(fast.won&&fast.time<slow.time);
+test('each difficulty demands a faster sustained rhythm after a 200 ms reaction',()=>{
+  for(const [pace,losingRate,winningRate] of [
+    [sprintPaces[0],3,3.5],
+    [sprintPaces[1],4.5,5],
+    [sprintPaces[2],6.5,7.5]
+  ]){
+    const slow=run(pace,1/losingRate),fast=run(pace,1/winningRate);
+    assert.ok(!slow.won&&slow.cpu<slow.time,pace.name+' is too slow');
+    assert.ok(fast.won&&fast.time<slow.cpu,pace.name+' is too fast');
   }
-  assert.equal(run(sprintPaces[1],.25).won,true);
-  assert.equal(run(sprintPaces[2],.25).won,false);
+});
+test('Pro rewards a quick start without slowing the player down',()=>{
+  const pro=sprintPaces[2];
+  const fast=run(pro,1/7.5);
+  const late=run(pro,1/7.5,.02,.4);
+  assert.ok(fast.won&&!late.won);
+  assert.equal(fast.time,run(sprintPaces[0],1/7.5).time);
+  const idle=sprintMatch(straights[1],pro);
+  idle.advance(15);
+  assert.ok(Math.abs(late.cpu-idle.cpu.finish)<.001);
 });
 test('the same rhythm at 20 and 120 fps finishes within one millisecond',()=>{
   const a=run(sprintPaces[2],.25,1/20),b=run(sprintPaces[2],.25,1/120);

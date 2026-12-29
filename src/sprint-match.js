@@ -1,13 +1,15 @@
 import {at,axis,offset,station} from './landmarks/chatham-plan.js';
 import {track} from './landmarks/chatham-track.js';
 
-export const sprintPaces=[
-  {name:'Easy',speed:5.8},
-  {name:'Sport',speed:8.05},
-  {name:'Pro',speed:9.85}
-];
 const {start,length,lane}=track;
 export const topSpeed=11.2;
+// Reaction and acceleration time constants are in seconds. Every rival
+// runs its own pace, independent of the player's position and tap rate.
+export const sprintPaces=[
+  {name:'Easy',speed:7.8,reaction:.22,ramp:.55},
+  {name:'Sport',speed:10.55,reaction:.17,ramp:.46},
+  {name:'Pro',speed:topSpeed,reaction:.13,ramp:.39}
+];
 
 // Always put the player on the left in the chase view. Measure the race
 // from the white lines on the rubber, excluding the run-off at each end.
@@ -74,7 +76,7 @@ export function sprintMatch(track=straights[0],pace=sprintPaces[1]){
       const finish=move(race,topSpeed*Math.min(1,energy*decay),step);
       energy*=decay*decay;
       if(cpu.finish===null){
-        const drive=1-Math.exp(-Math.max(0,race.time+step*.5-.16)/.46);
+        const drive=1-Math.exp(-Math.max(0,race.time+step*.5-pace.reaction)/pace.ramp);
         cpu.finish=move(cpu,pace.speed*drive,step);
       }else cpu.speed=0;
       race.time=finish??race.time+step;

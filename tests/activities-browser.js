@@ -138,7 +138,8 @@ export async function checkActivities(page){
     for(let i=0;i<180;i++)p.update(1/60);
     const still=start.distanceTo(p.pos);
     for(let i=0;i<900&&!r.result;i++){
-      if(i%12===0){
+      // React after 200 ms and sustain 7.5 taps per second.
+      if(i>=12&&(i-12)%8===0){
         dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));
         dispatchEvent(new KeyboardEvent('keyup',{code:'Space'}));
       }
