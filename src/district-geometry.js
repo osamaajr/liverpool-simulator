@@ -1,17 +1,10 @@
 import {BufferAttribute,StaticDrawUsage} from 'three';
-import {inRange} from './flight-view.js';
+import {coldMs,fixedTransform,releaseMargin,withinDistrict} from './district-range.js';
 
 // Keep nearby districts warm for a return trip. Small buffers are cheap
 // to retain and would consume the same disposal budget as a large batch.
-const warmMargin=40, coldMs=20000, minBytes=64*1024;
+const minBytes=64*1024;
 const scanPerFrame=64, releasesPerFrame=2;
-
-function fixedTransform(mesh,scene){
-  for(let node=mesh;node!==scene;node=node.parent){
-    if(!node||node.matrixAutoUpdate||node.userData.mobile||node.animations.length)return false;
-  }
-  return true;
-}
 
 function candidates(scene,distant){
   // Count all consumers, including objects outside the distance list.
@@ -59,15 +52,14 @@ export function districtGeometry(scene,distant){
     for(let i=0;i<scan&&remaining;i++){
       const entry=list[cursor];
       if(++cursor===list.length)cursor=0;
-      const {m,b,g}=entry;
+      const {m,g}=entry;
       if(m.visible){
         entry.hiddenSince=null;
         entry.released=false;
         continue;
       }
       if(entry.released||m.geometry!==g)continue;
-      const reach=(m.userData.limit??365)+warmMargin;
-      if(inRange(camera,b,reach,range?range+warmMargin:0)){
+      if(withinDistrict(camera,entry,range,releaseMargin)){
         entry.hiddenSince=null;
         continue;
       }

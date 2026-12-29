@@ -6,14 +6,14 @@ export function flightRadius(clearance) {
   return Math.min(1500, Math.max(0, clearance - 12) * 1.65);
 }
 
-export function inRange(camera, sphere, limit, radius) {
+export function inRange(camera, sphere, limit, radius, margin=0) {
   const {center, radius: size} = sphere;
-  if (!radius) return center.distanceToSquared(camera) < (size + limit) ** 2;
+  if (!radius) return center.distanceToSquared(camera) < (size + limit + margin) ** 2;
   const dx = camera.x - center.x, dz = camera.z - center.z;
   // Keep close-range fittings cheap. Roofs and their plant, trees, cars
   // and the ground all need to reach the corners of an overhead frame.
   const reach = limit < 90 && size < 12 ? limit : Math.max(limit, radius);
-  return dx*dx + dz*dz < (size + reach) ** 2;
+  return dx*dx + dz*dz < (size + reach + margin) ** 2;
 }
 
 export function flightHaze(clearance) {
