@@ -179,7 +179,7 @@ export function villageArt(T){
     }
   }
   const brick=new T.MeshLambertMaterial({map:common.texture(g),vertexColors:true});
-  return {...common,brick,art,decals};
+  return {...common,brick,art,decals,spine:spineSkin(T)};
 }
 
 // Perforated anodised panels. Cut out the wide diagonals first, vary
@@ -337,5 +337,8 @@ export function spineSkin(T){
   g.font='bold 107px Arial';g.fillText('The Base',2000,1265,575);
   const mat=new T.MeshLambertMaterial({map:texture(g),vertexColors:true});
   mat.userData.uv=true;
+  // Leave some offices lit on each side after the evening wind-down.
+  mat.userData.overnight=.22;
+  mat.defines={...mat.defines,FRITTED_GLASS:1};
   return reflectPanes(mat,[[0,0,2752,865],[0,866,2752,252,.35]],.28,2.25);
 }

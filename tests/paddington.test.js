@@ -3,15 +3,59 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {Grid,inside,toPts} from '../src/geom.js';
-import {exterior} from '../src/landmarks/exterior.js';
+import {exterior,line} from '../src/landmarks/exterior.js';
+import {fitSpine,spineTower} from '../src/landmarks/spine.js';
+import {markRooms} from '../src/night.js';
 import {hotelGate} from '../src/landmarks/paddington-yards.js';
 import {roofPads} from '../src/relief-mesh.js';
-import {paddingtonPlan,villageIds,collegeId,hotelId,heights,garage,smith,plazaSteps,landingDepth,square,squareBeds,
+import {paddingtonPlan,villageIds,collegeId,hotelId,spineId,heights,garage,smith,plazaSteps,landingDepth,square,squareBeds,
   villageFloor,onNmrLawn,collegePlan,hotelPlan,villageTrees,hotelDrive} from '../src/landmarks/paddington-plan.js';
 
 const source=JSON.parse(readFileSync('data/liverpool.json','utf8'));
 const data=paddingtonPlan(source);
 const find=id=>data.buildings.find(b=>b.id===id);
+
+test('The Spine lights separate rooms on all four faces without breaking the printed glass',()=>{
+  const materials={paint:new T.MeshLambertMaterial(),panes:new T.MeshLambertMaterial(),spine:new T.MeshLambertMaterial()};
+  const m=exterior(T,{grid:new Grid()},materials);
+  spineTower(T,m,materials,find(spineId).footprint,heights[spineId],null,(points,draw)=>{
+    points.forEach((a,i)=>{
+      const frame=line(points[(i+1)%points.length],a);
+      m.orient(frame);draw(frame.len,i);
+    });
+  });
+  const sheets=m.root.children.filter(o=>o.material===materials.spine);
+  assert.equal(sheets.length,1,'the whole tower glass stays in one batch');
+  const {geometry}=sheets[0];
+  fitSpine(geometry,()=>0);
+  markRooms(geometry);
+  const {uv,normal,paneRoom,position}=geometry.attributes;
+  const faces=new Map(),coverage=new Uint8Array(86*12);
+  for(let i=0;i<uv.count;i+=4){
+    // The top 864 pixels of the atlas wrap all four elevations in 86 bays.
+    if(uv.getY(i)<1-864/1344)continue;
+    const face=[normal.getX(i),normal.getZ(i)].map(Math.round).join(',');
+    if(!faces.has(face))faces.set(face,new Set());
+    faces.get(face).add(paneRoom.getX(i));
+    const row=Math.round((1-uv.getY(i))*1344/72);
+    const left=Math.round(uv.getX(i)*86),right=Math.round(uv.getX(i+1)*86);
+    assert.ok(right-left>=2&&right-left<=4);
+    assert.equal(Math.round((1-uv.getY(i+2))*1344/72),row+1);
+    const height=position.getY(i)-position.getY(i+2);
+    assert.ok(height>3&&height<4,'each office spans one floor');
+    for(let j=0;j<4;j++){
+      assert.equal(paneRoom.getX(i+j),paneRoom.getX(i));
+      assert.equal(paneRoom.getY(i+j),j<2?1:0);
+    }
+    for(let bay=left;bay<right;bay++)coverage[row*86+bay]++;
+  }
+  assert.ok(coverage.every(count=>count===1));
+  assert.equal(faces.size,4);
+  for(const [face,seeds] of faces){
+    // The glazing shader lights eligible rooms above the .59 threshold.
+    assert.ok(Math.min(...seeds)<.59&&Math.max(...seeds)>.59,face);
+  }
+});
 
 test('Grove Street has a clear drive past the lamps and a lifting hotel gate in both directions',()=>{
   const {surface,lights}=hotelDrive;

@@ -1,8 +1,7 @@
 import {line} from './exterior.js';
-import {spineSkin} from './paddington-art.js';
 
 const ink=0x20282e,steel=0x697781,white=0xfffdfa;
-const lobby=9.45,transom=5.22;
+const lobby=9.45,transom=5.22,officeFloors=12;
 
 // The square slopes below the building datum. Keep the doors on the
 // paving, taking up the difference in the clear glass over their heads.
@@ -17,11 +16,11 @@ export function fitSpine(geometry,heightAt){
 
 export function spineTower(T,m,materials,spine,cap,entrance,around){
   const {orient,slab,solid,finish,box,glass}=m;
-  const world=line([0,0],[1,0]),sheet=new T.PlaneGeometry(),skin=spineSkin(T);
+  const world=line([0,0],[1,0]),sheet=new T.PlaneGeometry(),skin=materials.spine;
   const tile=(x,y,w,h)=>[x/2752,1-(y+h)/1344,w/2752,h/1344];
   const panel=(x,y,z,w,h,uv,tint=0xffffff)=>solid(sheet,x,y,z,w,h,1,tint,skin,uv);
   const logo=tile(2,1124,568,216),rcp=tile(584,1124,800,216),fins=tile(1410,1125,540,213);
-  const top=cap-3.08,floor=(top-lobby)/12,roof=top+.32;
+  const top=cap-3.08,floor=(top-lobby)/officeFloors,roof=top+.32;
   orient(world);slab(spine,roof,.38,0x586067);slab(spine,lobby,.35,0x836e54);
   // The two revolving doors straddle the column on the 15th grid line.
   // Counted from the south-west corner in the exterior photo in ATJ 149.
@@ -134,9 +133,11 @@ export function spineTower(T,m,materials,spine,cap,entrance,around){
       box(x+side*r,cap/2,.69,.69,cap,1.67,0x474b4d);
       box(x+side*r,cap/2,1.53,.65,cap,.07,0x767e82);
     }
-    const levels=[0,transom,...Array.from({length:13},(_,j)=>lobby+j*floor)];
+    const levels=[0,transom,...Array.from({length:officeFloors+1},(_,j)=>lobby+j*floor)];
+    glass(x,(top+cap)/2,1.46,2*r,cap-top,0x7b9aae);
     for(let j=1;j<levels.length;j++){
       const y=levels[j-1],rise=(levels[j]-y)/2;
+      glass(x,y+rise,1.46,2*r,2*rise,0x7b9aae);
       for(const side of [-1,1]){
         const mid=y+rise/2,z=side===1?1.02:.85;
         for(const k of [0,1]){
@@ -151,7 +152,6 @@ export function spineTower(T,m,materials,spine,cap,entrance,around){
       box(x,levels[j],1.496,2*r,.075,.108,ink);
     }
     for(let j=-3;j<=3;j++)box(x+q*j,cap/2,1.55,.078,cap,.124,ink);
-    glass(x,cap/2,1.46,2*r,cap,0x7b9aae);
     box(x,cap-.07,.8,2*r+.73,.19,1.66,ink);
     box(x,.16,.82,2*r+.7,.32,1.64,steel);
     m.obstacle(x,.8,2*r+.7,1.6,cap);
@@ -164,10 +164,21 @@ export function spineTower(T,m,materials,spine,cap,entrance,around){
     // stair tower between the two wings on the Novotel side.
     const upper=(a,b,start)=>{
       const u=(a+b)*q/2,span=(b-a)*q;
-      box(u,(top+lobby)/2,-.21,span,top-lobby,.38,ink);
-      panel(u,(top+lobby)/2,.012,span,top-lobby,tile(start*32,.5,(b-a)*32,863));
+      // The printed panels are opaque. A second wall behind them leaked
+      // narrow dark lines through the corners at shallow viewing angles.
+      // markRooms assigns one light per rectangle. Split the continuous
+      // print at mullions and slab edges, keeping the UVs of the full sheet.
+      const rooms=Math.round((b-a)/3),rowHeight=863/officeFloors;
+      for(let k=0;k<rooms;k++){
+        const left=Math.round(k*(b-a)/rooms),right=Math.round((k+1)*(b-a)/rooms);
+        const x=(a+(left+right)/2)*q,width=(right-left)*q;
+        for(let row=0;row<officeFloors;row++){
+          const uv=tile((start+left)*32,.5+row*rowHeight,(right-left)*32,rowHeight);
+          panel(x,top-(row+.5)*floor,.012,width,floor,uv);
+        }
+      }
       for(let j=a;j<=b;j++)box(j*q,(top+lobby)/2,.059,j===0||j===n?.136:.052,top-lobby,.086,ink);
-      for(let j=1;j<12;j++)box(u,lobby+floor*j,.046,span,.06,.082,ink);
+      for(let j=1;j<officeFloors;j++)box(u,lobby+floor*j,.046,span,.06,.082,ink);
     };
     if(i===0){upper(0,11,75);upper(17,n,0);stairwell(w,q)}
     else upper(0,n,[0,57,29,11][i]);

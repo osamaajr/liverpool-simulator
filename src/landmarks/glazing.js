@@ -135,6 +135,16 @@ export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=
         if(uRooms>0. && room.x>.59){
           // Preserve mullions, blinds and dark window frames in the atlas.
           float light=smoothstep(.023,.22,diffuseColor.g)*(1.-smoothstep(.48,.9,diffuseColor.r));
+          #ifdef FRITTED_GLASS
+            // Full-strength panes are offices. The pale ceramic dots on
+            // their glass soften the glow rather than punching holes in it.
+            if(paneWeight>.99){
+              float opening=smoothstep(.05,.12,room.y)*(1.-smoothstep(.80,.86,room.y));
+              float interior=smoothstep(.012,.09,diffuseColor.g);
+              float fixture=smoothstep(.08,.28,diffuseColor.r-diffuseColor.b);
+              light=opening*(interior*(.77-.44*diffuseColor.r)+.65*fixture);
+            }
+          #endif
           light*=1.-smoothstep(.32,.78,abs(n.y));
           light*=mix(.54,1.14,smoothstep(.04,.94,room.y));
           outgoingLight+=roomLight(room.x,max(overnight,uOccupancy))*mask*light*uRooms*(.98-.53*grazing);
