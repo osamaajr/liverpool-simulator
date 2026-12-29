@@ -66,9 +66,58 @@ function braids(add,oval,base,light){
   }
 }
 
+// A soft part with tighter spirals towards the tips. Keep the front
+// ringlets over the shoulders and lift the back layers clear of the bag.
+export function longCurls(add,oval,a){
+  const base=a.hairColour,hat=a.headwear!=='None',depth=Math.sqrt(a.build/100);
+  const shadow=tint(base,.71),shine=tint(base,1.47);
+  const light=a.highlights?a.streakColour:shine;
+  const bag=a.bag!=='None';
+  if(!hat)for(const s of sides){
+    oval(base,s*.047,.259,.006,.088,.068,.135);
+    // Sweep the hairline away from the part, above the eyebrows.
+    lock(add,s<0?shine:base,[[-.014,.266,-.101],[s*.029,.285,-.121],
+      [s*.063,.267,-.124],[s*.093,.234,-.103],[s*.123,.218,-.069]],.024);
+  }
+  add(loft([[-.084,.106,.037,.153],[-.02,.141,.078,.122],
+    [.095,.143,.098,.069],[.164,.118,.103,.042],[.21,.093,.072,.041]],1,16),shadow);
+
+  // Offset the phase, pitch and fall of adjacent locks so the ends
+  // overlap in irregular scallops, including on the rear gameplay camera.
+  for(let i=-8;i<=8;i++){
+    const angle=i*.224,s=Math.sin(angle),c=Math.cos(angle);
+    const points=hat?[[s*.099,.209,c*.106+.01]]:
+      [[s*.025,.293,c*.051],[s*.084,.292,c*.099],[s*.123,.244,c*.132]];
+    const end=(bag?-.126:-.225)+.054*s*s+.021*Math.sin(12+i*4);
+    for(let j=0;j<=24;j++){
+      const t=j/24,turn=i*2.36+t*(16+2.1*Math.sin(5*i));
+      const spread=.124+.035*Math.sin(pi*t)+.014*t;
+      const curl=.009+.014*Math.sin(2.3*t);
+      const x=spread*s+curl*Math.cos(turn);
+      const z=.014+c*spread+curl*Math.sin(turn)+t*t*(.135-(bag?.038:.082)*c);
+      points.push([x,.198+(end-.198)*t,z]);
+    }
+    lock(add,i===-6||i===2||i===7?light:i%3?base:shine,points,.033+.004*Math.cos(i*7),32);
+  }
+  for(const s of sides)for(let i=0;i<3;i++){
+    const points=hat?[[s*.089,.201,-.052]]:
+      [[-.012,.281,-.054+.044*i],[s*.049,.303,-.098+.038*i],
+        [s*.096,.267,-.106+.027*i],[s*.122,.226,-.082+.026*i]];
+    const end=[-.186,-.231,-.117][i]+s*.014;
+    for(let j=0;j<=26;j++){
+      const t=j/26,turn=2.4*i+.81*s+(16+i)*t;
+      const x=.114+.017*i+.021*Math.sin(turn)-.023*t*t;
+      const z=-.078+i*.024-.112*depth*T.MathUtils.smoothstep(t,.19,.82)+.017*Math.cos(turn);
+      points.push([s*x,.19+(end-.19)*t,z]);
+    }
+    lock(add,i===0?(s<0?light:shine):base,points,i===0?.019:.029,36);
+  }
+}
+
 export function sculptHair(add,oval,a,light){
   const style=a.hair,base=a.hairColour,low=tint(base,.68);
   switch(style){
+    case 'Long curls': longCurls(add,oval,a);break;
     case 'Afro':
       puff(add,oval,base,light,0,.252,.05,.17);
       for(const s of sides)puff(add,oval,base,light,.109*s,.206,.022,.084);

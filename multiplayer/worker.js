@@ -1,4 +1,5 @@
 import {DurableObject} from 'cloudflare:workers';
+import {options} from '../src/appearance.js';
 import {canJoin, expired, newGuest, receive} from './server-protocol.js';
 
 const capacity = 20;
@@ -49,7 +50,7 @@ export class Campus extends DurableObject {
       const guest = newGuest(peers, now);
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment(guest);
-      server.send(JSON.stringify({type:'welcome', id:guest.id, peers}));
+      server.send(JSON.stringify({type:'welcome', id:guest.id, peers, hairCount:options.hair.length}));
       this.#broadcast(server, {type:'join', id:guest.id});
     }
     return new Response(null, {status:101, webSocket:client});

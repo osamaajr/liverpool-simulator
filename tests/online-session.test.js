@@ -33,8 +33,19 @@ function fixture(t){
     return socket;
   }});
   t.after(session.leave);
-  return {session,menus,roster,styles,calls,sockets};
+  return {session,menus,roster,styles,calls,sockets,avatar};
 }
+
+test('Long curls keep their local style when joining rooms with older look validation',t=>{
+  for(const [hairCount,hair] of [[undefined,'Waves'],[25,'Long curls']]){
+    const {session,sockets,avatar}=fixture(t);
+    avatar.style={...avatar.style,hair:'Long curls'};
+    session.join();
+    sockets[0].receive({type:'welcome',id,peers:[],hairCount});
+    assert.deepEqual(sockets[0].sent.find(m=>m.type==='look').look,encodeLook({...avatar.style,hair}));
+    assert.equal(avatar.style.hair,'Long curls');
+  }
+});
 
 test('the standalone file and previews never use the production campus',()=>{
   const config={origin,endpoint};

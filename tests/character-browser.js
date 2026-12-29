@@ -126,6 +126,8 @@ try{
   assert.equal(await selected('outfits'),'10');
   await page.click('#tab-hair');
   assert.equal(await selected('hair'),'Ponytail');
+  await pick('hair','Long curls');
+  assert.equal(await selected('hair'),'Long curls');
   await page.click('#tab-outfit');
   assert.equal(await selected('jacket'),'Rugby');
   await page.click('#tab-looks');

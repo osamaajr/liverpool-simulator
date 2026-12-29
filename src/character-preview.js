@@ -21,7 +21,7 @@ export function portrait(renderer,canvas,style,background=null,framing='head'){
     legs:[.48*scale,.54*scale,.85,-1.8],
     feet:[.125*scale,.27,1.45,-1.25],
     back:[1.21*scale,.47*Math.max(1,scale),-.83,1.8]
-  })[framing]||[avatar.eyeHeight,.30,.59,-1.8];
+  })[framing]||(style.hair==='Long curls'?[avatar.eyeHeight-.094,.335,.59,-1.8]:[avatar.eyeHeight,.30,.59,-1.8]);
   const camera=new T.OrthographicCamera(-r,r,r,-r,.01,5);
   camera.position.set(x,h+(framing==='feet'?.53:.09),z);
   camera.lookAt(0,h,0);
@@ -79,9 +79,10 @@ export function createPreview(stage,quadrangleView){
     const aspect=w/h,t=progress,focus=eyes.y-anchor.position.y;
     const centre=(focus+.16)*.5;
     const body=Math.max((centre+.04)*1.31,.57/aspect);
-    const close=Math.max(.305,.268/aspect);
+    const curls=style.hair==='Long curls';
+    const close=Math.max(curls?.347:.305,.268/aspect);
     const half=T.MathUtils.lerp(body,close,t);
-    const frameCentre=T.MathUtils.lerp(centre,focus,t);
+    const frameCentre=T.MathUtils.lerp(centre,focus-(curls?.096:0),t);
     const bearing=anchor.rotation.y-angle;
     const distance=T.MathUtils.lerp(3.45,1.7,t);
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(half/distance));

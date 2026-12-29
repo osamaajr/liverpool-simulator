@@ -1,5 +1,6 @@
 import {samplePose,samePose,validPose} from './online-motion.js';
 import {encodeLook,decodeLook} from './online-look.js';
+import {options} from './appearance.js';
 
 const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}$/.test(id);
 const full='Campus is full (20 players). Try again shortly.';
@@ -28,7 +29,7 @@ function validRoster({id,peers}){
 
 export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url=>new WebSocket(url)}){
   let socket,guest,deadline,heartbeat,previous,lastPong,nextMove;
-  let lastStyle,nextLook;
+  let lastStyle,nextLook,hairCount;
   const others=new Set();
   const atTitle=()=>menus.screen==='title'&&!menus.guideOpen;
   function disconnect(reason){
@@ -56,7 +57,10 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
   function sendLook(now){
     const style=avatar?.style;
     if(!style||style===lastStyle||now<nextLook)return;
-    socket.send(JSON.stringify({type:'look',look:encodeLook(style)}));
+    // The hosted client and room server deploy independently. Older rooms
+    // reject unknown hair indices, so only downgrade what the room receives.
+    const shared=options.hair.indexOf(style.hair)>=hairCount?{...style,hair:'Waves'}:style;
+    socket.send(JSON.stringify({type:'look',look:encodeLook(shared)}));
     lastStyle=style;
     nextLook=now+4000;
   }
@@ -65,6 +69,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,connect=url
     if(msg?.type!=='welcome'||!validRoster(msg))return disconnect(unavailable);
     clearTimeout(deadline);
     guest=msg.id;
+    hairCount=msg.hairCount??24;
     for(const {id,pose,look} of msg.peers){
       others.add(id);
       peers.update(id);

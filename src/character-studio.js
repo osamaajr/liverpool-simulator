@@ -194,7 +194,9 @@ export function createStudio(save,quadrangleView){
     }else{
       const illustrated=!!frames[key];
       if(illustrated)row.classList.add('tiles');
-      for(const value of options[key]??[false,true]){
+      // Group the curl lengths without changing the multiplayer indices.
+      const choices=key==='hair'?['Curls','Long curls',...options.hair.filter(h=>h!=='Curls'&&h!=='Long curls')]:options[key]??[false,true];
+      for(const value of choices){
         const values={[key]:value};
         if(key==='hair')values.headwear='None';
         const text=typeof value==='boolean'?value?'On':'Off':value;

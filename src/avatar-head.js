@@ -1,4 +1,4 @@
-import {sculptHair} from './hairstyles.js';
+import {longCurls,sculptHair} from './hairstyles.js';
 import * as T from 'three';
 import {batch,group,loft,tint} from './avatar-geometry.js';
 
@@ -14,7 +14,7 @@ export function studentHead(head,a){
   const eyes=group(head,0,.147,-.123);
   eyes.name='Eye line';
   const skin=a.skin,hair=a.hairColour,wrap=['Hijab','Turban'].includes(a.headwear);
-  const long=['Straight','Bob','Locs','Waves','Braids','Mullet'].includes(a.hair);
+  const long=['Straight','Bob','Locs','Waves','Long curls','Braids','Mullet'].includes(a.hair);
   const brow=new T.Color(hair).lerp(new T.Color(black),.48);
   const lip=new T.Color(skin).multiply(new T.Color(0xb3666b));
   batch(head,(add,box,oval)=>{
@@ -297,6 +297,7 @@ function headwear(add,oval,a,hair){
   }
   if(a.hair!=='Bald'){
     oval(hair,0,.156,.062,.111,.09,.067);
+    if(a.hair==='Long curls')longCurls(add,oval,a);
     if(['Straight','Bob','Locs','Twists','Waves','Mullet'].includes(a.hair)){
       const end=['Bob','Twists'].includes(a.hair)?.04:-.055;
       back(add,hair,end,.132);
