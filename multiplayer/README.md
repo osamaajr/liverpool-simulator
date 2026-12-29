@@ -16,11 +16,10 @@ With the local server running and all other clients disconnected, run the checks
 
 ```sh
 BROWSER_CHANNEL=chrome npm run test:online
-BROWSER_CHANNEL=chrome node multiplayer/crowd.mjs
-GUEST_VEHICLES=1 BROWSER_CHANNEL=chrome node multiplayer/crowd.mjs
+GUEST_VEHICLES=both BROWSER_CHANNEL=chrome node multiplayer/crowd.mjs
 ```
 
-The first test uses desktop and touch clients plus 18 real sockets. It checks vehicle changes, a table tennis point, a paired sprint and its saved rankings, the capacity limit, late arrival, malformed input, muting and cleanup. Run it only against the loopback Worker. The other two runs load one full city with 19 guests on foot or in vehicles. These measure local rendering without wide-area latency. Set `CAPTURE=1` to keep the title and group views in `.snaps/`.
+The first test uses desktop and touch clients plus 18 real sockets. It checks vehicle changes, a table tennis point, a paired sprint and its saved rankings, the capacity limit, late arrival, malformed input, muting and cleanup. Run it only against the loopback Worker. The second command loads the city once, then measures local rendering with 19 guests on foot and again with 19 vehicles. Set `CAPTURE=1` to keep the title and group views in `.snaps/`.
 
 ## Shared play
 

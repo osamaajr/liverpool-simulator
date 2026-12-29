@@ -22,7 +22,21 @@ try {
   await page.keyboard.type('Meet at the quad');
   await page.keyboard.press('Enter');
   await page.locator('#chat-preview').getByText('Meet at the quad').waitFor();
-  const fleet=process.env.GUEST_VEHICLES==='1';
+  const mode=process.env.GUEST_VEHICLES;
+  for(const fleet of mode==='both'?[false,true]:[mode==='1']){
+    await measure(page,fleet);
+  }
+  await page.keyboard.press('Enter');
+  await page.click('#chat-leave');
+  await page.waitForFunction(()=>document.querySelector('#chat-toggle').hidden);
+  const start=await page.evaluate(()=>toolkit.player.pos.toArray());
+  await page.keyboard.down('w');
+  await page.waitForFunction(p=>toolkit.player.pos.toArray().some((v,i)=>Math.abs(v-p[i])>.1),start);
+  await page.keyboard.up('w');
+  assert.deepEqual(errors,[]);
+}finally{await browser.close()}
+
+async function measure(page,fleet){
   const n=await page.evaluate(async fleet=>{
     const {encodeLook}=await import('/src/online-look.js');
     const {looks}=await import('/src/appearance.js');
@@ -83,13 +97,5 @@ try {
   assert.ok(data.triangles>0);
   await page.getByText(/^1 online/).waitFor();
   await page.waitForFunction(count=>toolkit.player.rig.parent.children.length===count,n);
-  await page.keyboard.press('Enter');
-  await page.click('#chat-leave');
-  await page.waitForFunction(()=>document.querySelector('#chat-toggle').hidden);
-  const start=await page.evaluate(()=>toolkit.player.pos.toArray());
-  await page.keyboard.down('w');
-  await page.waitForFunction(p=>toolkit.player.pos.toArray().some((v,i)=>Math.abs(v-p[i])>.1),start);
-  await page.keyboard.up('w');
-  assert.deepEqual(errors,[]);
-  console.log(JSON.stringify(summarize({...data,submit:[],gpu:[]})));
-}finally{await browser.close()}
+  console.log(JSON.stringify({fleet,...summarize({...data,submit:[],gpu:[]})}));
+}
