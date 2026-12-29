@@ -1,6 +1,7 @@
 import {clearGlass} from './glazing.js';
 import {operatorSeat,workControls,passengerCabin} from '../work-cab.js';
 import {grip} from '../driver.js';
+import {busRows} from '../vehicle-seats.js';
 
 const iron=0x606b72,gold=0xf0bd31,ink=0x151c20,light=0xf7f5e2,alloy=0xa5a9a8,
   dark=0x1c3647,cloth=0x24748a,trim=0x445463,cream=0xe3e2d7;
@@ -147,19 +148,16 @@ function saloon(m,cab,lamps){
     box(x+.112,.416+h,0,.033,.022,.638,gold);
   }
   for(const k of [-1,1]){
-    for(const [start,rows,floor] of [[-4.592,2,1.066],[-2.411,k<0?4:6,.416]]){
-      for(let i=0;i<rows;i++){
-        const x=start+i*.818,z=k*.769;
-        box(x,floor+.193,z,.146,.386,.421,trim);
-        box(x,floor+.387,z,.415,.064,.863,dark);
-        for(const s of [-1,1]){
-          const u=z+s*.217;
-          box(x,floor+.442,u,.408,.079,.409,cloth);
-          piece(x-.21,floor+.721,u,.064,.655,.414,dark,.127);
-          piece(x-.169,floor+.725,u,.046,.562,.395,cloth,.127);
-          box(x-.244,floor+.992,u,.085,.101,.389,0x2e91a4);
-          rod(x-.261,floor+1.046,u-.141,x-.261,floor+1.046,u+.141,.018,gold);
-        }
+    for(const {x,z,floor,spacing} of busRows(k)){
+      box(x,floor+.193,z,.146,.386,.421,trim);
+      box(x,floor+.387,z,.415,.064,.863,dark);
+      for(const s of [-1,1]){
+        const u=z+s*spacing;
+        box(x,floor+.442,u,.408,.079,.409,cloth);
+        piece(x-.21,floor+.721,u,.064,.655,.414,dark,.127);
+        piece(x-.169,floor+.725,u,.046,.562,.395,cloth,.127);
+        box(x-.244,floor+.992,u,.085,.101,.389,0x2e91a4);
+        rod(x-.261,floor+1.046,u-.141,x-.261,floor+1.046,u+.141,.018,gold);
       }
     }
     // High-level rails and suspended loops follow each side of the aisle.

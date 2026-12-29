@@ -3,6 +3,8 @@ import {bodyLift,bodyTop} from './relief.js';
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
 import {driving,chaseDistance} from './driving.js';
+import {playerContacts} from './player-contacts.js';
+import {boarding,sitInVehicle,passengerView} from './passenger.js';
 import {rideViews,placeLens} from './vehicle-views.js';
 import {forkAngle} from './motorcycles.js';
 import {crossBump} from './landmarks/speed-bumps.js';
@@ -26,13 +28,15 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const shift=buildings.shift??(()=>0);
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, firstPerson:false, cabView:0, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
-  const drive=driving(buildings,edge,heightAt,pos,st,sound);
+  const contacts=playerContacts(R);
+  const drive=driving(buildings,edge,heightAt,pos,st,sound,contacts);
   const shoot=basketball(avatar,pos,st,heightAt,()=>Math.random(),shift,sound);
   const drivingNow=()=>st.activity==='car'||st.activity==='bike';
   const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
   let current=null, parked=null, looseBall=null, race=null, runOut=0;
+  let passengers=null;
   let padelResult=null;
   function clearPadelResult(){
     padelResult?.clear();
@@ -43,6 +47,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const canUseFirstPerson=()=>!current||current.kind==='basketball';
   function nearest(){
     if(!st.ground || st.flying)return null;
+    const seat=passengers?.nearest(pos);
+    if(seat)return {...seat,kind:'passenger'};
+    if(parked?.sharedDriver||parked?.active)parked=null;
     // Let E remount the same vehicle when a rack or seat is beside the exit.
     if(parked&&parked.kind!=='car'&&pos.distanceToSquared(parked.point)<1.35**2)return parked;
     if(parked?.kind==='car'){
@@ -59,6 +66,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(court)return looseBall?null:court;
     let best=null, distance=1.45**2;
     for(const target of buildings.interactions??[]){
+      if(target.sharedDriver)continue;
       const {x,y,z}=target.point;
       let dx=pos.x-x,dz=pos.z-z;
       // Approach a long board, pair of rails or ladder from either end.
@@ -80,11 +88,20 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   function stepOff(){
     // Doors first, then the other side or past a bumper in a tight bay.
     const candidates=[];
-    if(drivingNow()){
+    const {journey,place}=current;
+    const point=journey?.point??current.point,yaw=journey?.yaw??st.yaw;
+    if(drivingNow()||journey){
+      const ride=journey?.ride??current;
+      // Prefer the door nearest the allocated seat. Test other rows and
+      // both ends too, in case the driver's side is against a wall.
+      if(journey)candidates.push([Math.sign(place.x||-1)*(ride.width+.56),place.z]);
       for(const s of [1,-1]){
-        for(const v of [0,.7,-.7])candidates.push([s*(current.width+.56),v]);
+        for(const v of [0,.7,-.7])candidates.push([s*(ride.width+.56),v]);
+        if(journey)for(let v=1.4;v<ride.length;v+=.7){
+          candidates.push([s*(ride.width+.56),v],[s*(ride.width+.56),-v]);
+        }
       }
-      for(const s of [1,-1])for(const u of [0,.65,-.65])candidates.push([u,s*(current.length+.52)]);
+      for(const s of [1,-1])for(const u of [0,.65,-.65])candidates.push([u,s*(ride.length+.52)]);
     }else{
       for(const angle of [Math.PI/2,-Math.PI/2,Math.PI,0,2.2,-2.2,.94,-.94]){
         const distance=Math.abs(Math.sin(angle))>.99?.76:1.13;
@@ -92,10 +109,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       }
     }
     for(const [u,v] of candidates){
-      const x=current.point.x+u*Math.cos(st.yaw)+v*Math.sin(st.yaw);
-      const z=current.point.z-u*Math.sin(st.yaw)+v*Math.cos(st.yaw);
-      const y=heightAt(x,z,pos.y);
-      if(Math.abs(y-pos.y)>.38 || (edge && !inside(edge,x,z)))continue;
+      const x=point.x+u*Math.cos(yaw)+v*Math.sin(yaw);
+      const z=point.z-u*Math.sin(yaw)+v*Math.cos(yaw);
+      const base=journey?point.y:pos.y,y=heightAt(x,z,base);
+      if(Math.abs(y-base)>.38 || (edge && !inside(edge,x,z)))continue;
       let clear=true;
       for(const b of near(x,z)){
         const localY=y-bodyLift(buildings,b,x,z);
@@ -106,9 +123,44 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
           clear=false;break;
         }
       }
-      if(clear){pos.set(x,y,z);return true}
+      if(clear&&contacts.free(x,y,z)){pos.set(x,y,z);return true}
     }
     return false;
+  }
+  function boardPassenger(journey){
+    if(!passengers||current||st.flying||!st.ground)return false;
+    const trip=boarding(journey,pos);
+    if(!trip)return false;
+    clearPadelResult();
+    approach.copy(pos);
+    runOut=0;
+    parked=null;
+    current=trip;
+    jumpQueued=blockedExit=false;
+    keys.clear();
+    Object.assign(st,{activity:'passenger',yaw:journey.yaw,camYaw:journey.yaw,camPitch:-.24,
+      camDist:chaseDistance(journey.ride),ground:true,cabView:0,sprint:false,atEdge:false,vy:0,speed:0});
+    alignSeat();
+    return true;
+  }
+  function alignSeat(){
+    sitInVehicle(current,pos,st,rig);
+  }
+  function exitPassenger(forced=false){
+    if(!current?.journey)return;
+    if(!stepOff()){
+      if(!forced){blockedExit=true;return}
+      // An offline transition may restore parked vehicles around the bus.
+      // Fall back to the last safe approach if all exits are blocked.
+      pos.copy(approach);
+    }
+    current=null;
+    keys.clear();
+    blockedExit=jumpQueued=false;
+    Object.assign(st,{activity:null,cabView:0,camDist:DIST,camPitch:-.18,ground:true,vy:0});
+    rig.position.copy(pos);
+    rig.rotation.set(0,st.yaw,0);
+    if(!forced)passengers?.leave();
   }
   function leave(travelling=false){
     runOut=0;
@@ -119,7 +171,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     if(!current)return;
     race?.stop?.();
-    if(current.kind==='sprint'){
+    if(current.journey){
+      if(!travelling)return exitPassenger();
+      // Travel immediately supplies the destination, so no door is needed.
+      st.cabView=0;
+      blockedExit=false;
+      keys.clear();
+      passengers?.leave();
+    }else if(current.kind==='sprint'){
       race=null;
       st.sprint=false;
       keys.clear();
@@ -171,6 +230,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(current){leave();return true}
     const target=nearest();
     if(!target)return !!looseBall;
+    if(target.kind==='passenger'){
+      if(!target.full&&!target.moving)passengers.request(target.driver);
+      return true;
+    }
     const quickRematch=padelResult?.court===target&&padelResult.quick;
     clearPadelResult();
     if(target.kind==='sprint'){
@@ -216,8 +279,24 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     jumpQueued=blockedExit=st.sprint=st.atEdge=false;
     keys.clear();
     parked=null;
+    approach.copy(pos);
     current=target;
     drive.enter(target,spawn);
+  }
+  function cancelRide(){
+    if(!drivingNow()&&st.activity!=='scooter')return;
+    leave();
+    // A lost claim must release immediately, even against a wall or
+    // halfway through a scooter jump.
+    if(current){
+      leave(true);
+      pos.copy(approach);
+    }
+    parked=null;
+    blockedExit=false;
+    st.ground=true;
+    st.vy=0;
+    rig.position.copy(pos);
   }
   function gridPosition(car=current){
     let spawn=race.reset();
@@ -375,6 +454,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     if(code==='KeyL'&&current?.response){
       if(!repeat)current.signals=(current.signals+1)%3;
+      return;
+    }
+    if(code==='KeyC'&&current?.journey){
+      if(!repeat){
+        st.cabView=st.cabView?0:1;
+        st.camYaw=st.yaw;
+        st.camPitch=st.cabView?-.12:-.24;
+      }
       return;
     }
     if(code==='KeyC'&&rideViews(current)){
@@ -574,6 +661,12 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       st.activity=null;
       dt=looseBall.sinceRelease;
     }
+    if(current?.journey){
+      alignSeat();
+      pose(dt,0,0,false,0,'car',current.place.cabin,!!st.cabView);
+      follow(dt,0);
+      return;
+    }
     if(drivingNow()){
       if(race)race.advance(dt,pos,st,step=>drive.update(step,keys));
       else drive.update(dt,keys);
@@ -688,6 +781,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     if (st.ground) {pos.y = ground; st.vy = 0;}
     collide();
+    contacts.walk(pos,x0,z0,collide,edge,riding);
     if(edge && !inside(edge,pos.x,pos.z)) {pos.x=x0;pos.z=z0;st.atEdge=true}
     const moved = Math.hypot(pos.x - x0, pos.z - z0);
     const phase=st.phase;
@@ -736,6 +830,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   function follow(dt,moved){
     lens(dt,moved);
     if(st.cabView){
+      if(current.journey)return passengerView(camera,rig,st,current.place);
       // Keep the lens in the vehicle's frame, including roll and road grade.
       // The normal chase-camera wall test would push it through the windscreen.
       placeLens(camera,rig,current,st);
@@ -750,19 +845,20 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     // camera: orbit the pivot, pull in when blocked
     // Cap the shoulder drop on elevated plazas so the lens stays above the paving.
     const datum=shift(pos.x,pos.z),localY=pos.y-datum;
-    const cab=st.activity==='car',tall=cab&&(current.height??0)>1.85;
+    const vehicle=current?.journey?.ride??(drivingNow()?current:null);
+    const tall=vehicle?.kind==='car'&&vehicle.height>1.85;
     const pivotY = current?.kind==='basketball'?current.pivot:
       !current&&looseBall?.airborne?looseBall.pivot:
-      tall?pos.y+current.height*.72-EYE:
-      drivingNow()?pos.y+(st.activity==='car'?-.32:-.35):current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(localY,0)*.32);
+      tall?pos.y+vehicle.height*.72-EYE:
+      vehicle?pos.y+(vehicle.kind==='car'?-.32:-.35):current && current.kind!=='scooter' ? pos.y-.9 : pos.y - Math.min(.32, Math.max(localY,0)*.32);
     const training=current?.kind==='workout';
     const pivot = training?current.focus:new THREE.Vector3(pos.x, pivotY + EYE, pos.z);
     const dir = new THREE.Vector3(Math.sin(st.camYaw) * Math.cos(st.camPitch), -Math.sin(st.camPitch), Math.cos(st.camYaw) * Math.cos(st.camPitch));
-    const want = training?2.64:drivingNow()?chaseDistance(current)+.048*Math.abs(st.speed):DIST * (st.sprint ? 1.12 : 1);
+    const want = training?2.64:vehicle?chaseDistance(vehicle)+.048*Math.abs(st.speed):DIST * (st.sprint ? 1.12 : 1);
     const free=clearance(pivot,dir,want,Math.min(datum,pos.y)+.48);
     // Raise the chase view if backing towards a wall or a parked car.
-    if(tall&&free<current.length+1.8)dir.y=Math.max(dir.y,(current.height*.32+.45)/free+.26);
-    else if(drivingNow()&&free<3.4)dir.y=Math.max(dir.y,(2.8-free)*.68+.38);
+    if(tall&&free<vehicle.length+1.8)dir.y=Math.max(dir.y,(vehicle.height*.32+.45)/free+.26);
+    else if(vehicle&&free<3.4)dir.y=Math.max(dir.y,(2.8-free)*.68+.38);
     st.camDist = free < st.camDist ? free : st.camDist + (free - st.camDist) * Math.min(1, dt * 3);
     camera.position.copy(pivot).addScaledVector(dir, st.camDist);
     // On the descent the steps behind the player rise into the follow camera.
@@ -771,7 +867,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       const floor=shift(camera.position.x,camera.position.z)+buildings.cathedralFloor(camera.position.x,camera.position.z,localY+st.camDist*.58);
       camera.position.y=Math.max(camera.position.y,floor+.42);
     }
-    rig.visible = st.activity==='car' ? !!current.cabin : st.camDist > 1.2; // pressed against a wall: don't fill the screen with the back of the character
+    rig.visible = vehicle?.kind==='car' ? !!vehicle.cabin : st.camDist > 1.2;
     // Keep the camera above ground even when looking up the clock tower.
     if(st.camPitch>.28||localY<0){
       camera.position.y=Math.max(camera.position.y,pivotY+.48,heightAt(camera.position.x,camera.position.z,pos.y)+.22);
@@ -782,12 +878,18 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   return {
     get prompt(){
       if(race)return '';
-      if(blockedExit)return 'Move to a clear space first';
+      if(blockedExit)return current?.journey?'Wait for a clear exit':'Move to a clear space first';
+      if(current?.journey)return 'Leave '+(current.journey.ride.name??'car');
       if(st.cabView||current?.kind==='basketball'||courtGame())return '';
       if(current?.kind==='workout')return current.label;
       if(drivingNow())return st.activity==='car'&&!current.motorcycle?'Exit '+(current.name??'car'):'Dismount';
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';
       const target=nearest();
+      if(target?.kind==='passenger'){
+        if(target.full)return 'No seats available';
+        if(target.moving)return 'Wait for the vehicle to stop';
+        return 'Board '+target.model;
+      }
       if(target?.kind==='workout')return exerciseNames[target.id];
       if(target?.kind==='sprint')return 'Race 100 m against CPU';
       if(target?.kind==='basketball')return 'Shoot ball';
@@ -808,8 +910,25 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     startRace,startSprint,finishRace,press,release,turn,
     quitRace(){if(race||current?.temporary)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
+    get currentRide(){return drivingNow()||st.activity==='scooter'?current:null},
+    get passenger(){return current?.journey??null},
+    setPassengers(service){
+      if(!service)exitPassenger(true);
+      passengers=service;
+    },
+    contacts,boardPassenger,cancelRide,
+    exitPassenger(){exitPassenger(true)},
+    // Interpolation can move the driver's rig after local physics has
+    // run. Match the vehicle before drawing the passenger or their view.
+    syncPassenger(){
+      if(!current?.journey)return;
+      const {point,yaw,pitch=0,bank=0}=current.journey;
+      if(pos.equals(point)&&st.yaw===yaw&&rig.rotation.x===pitch&&rig.rotation.z===bank)return;
+      alignSeat();
+      follow(0,0);
+    },
     get rideLibrary(){return buildings.rideLibrary},
-    get nextView(){return rideViews(current)?.[st.cabView]?.name??'Outside'},
+    get nextView(){return current?.journey&&!st.cabView?'Passenger':rideViews(current)?.[st.cabView]?.name??'Outside'},
     // Use the same clear bay and paint finish as Start, without mounting.
     previewRide(kind){
       if(kind==='scooter')return {preview:buildings.scooterPreview,speed:13};

@@ -434,7 +434,7 @@ async function start(){
         const contact=contactHeight(p.x,p.z,p.y);
         if(!player.state.activity)player.rig.position.y=Math.max(p.y,contact);
         const air=Math.max(0,p.y-contact);
-        shadow.visible=player.state.activity!=='car';
+        shadow.visible=player.state.activity!=='car'&&player.state.activity!=='passenger';
         shadow.position.y=.056-air;
         shadow.material.opacity=1-air*.53;
         shadow.scale.setScalar(1+air*.32);
@@ -451,6 +451,7 @@ async function start(){
         if($('verb').textContent!==verb)$('verb').textContent=verb;
         let help=walkHelp;
         if(flying)help=inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
+        else if(player.passenger)help='Passenger　 Mouse  Look　 C  '+player.nextView+'　 E  Leave';
         else if(player.state.activity==='sprint')help='Space  Tap to sprint　 E  Quit　 Esc  Pause';
         else if(player.race)help='WASD\u00a0Drive　 Space\u00a0Brake　 R\u00a0Recover　 E\u00a0Quit　 Esc\u00a0Pause';
         else if(player.drivenCar?.motorcycle)help='W  Throttle　 S  Brake / back up　 A D  Lean　 Space  Brake　 H  Horn　 E  Dismount';
@@ -482,6 +483,7 @@ async function start(){
     if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
     if(menus.screen==='game'){
       online?.update(dt);
+      if(player.passenger)player.syncPassenger();
       lighting.update(seconds,settings.time,player);
     }
     renderCampus(camera,dt);

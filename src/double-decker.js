@@ -1,6 +1,7 @@
 import {exterior} from './landmarks/exterior.js';
 import {clearGlass} from './landmarks/glazing.js';
 import {workControls,passengerCabin} from './work-cab.js';
+import {deckRows} from './vehicle-seats.js';
 
 export const doubleDecker={name:'double-decker',length:5.42,width:1.28,height:4.33,
   axle:3.04,radius:.478,speed:12.8,acceleration:2.55,turnRadius:7.88,lights:[1.035,.663,5.404]};
@@ -228,15 +229,11 @@ function interior(T,m,cab){
   for(const s of [-1,1]){
     for(const upper of [false,true]){
       const floor=upper?2.265:.318;
-      const n=upper?12:6;
-      for(let i=0;i<n;i++){
-        const x=upper?-4.742+i*.815:-2.287+i*.813;
-        if(s>0&&(upper?x>1.36&&x<3.881:x>1.256))continue;
-        const z=s*.736;
+      for(const {x,z,spacing} of deckRows(s,upper)){
         box(x+.133,floor+.184,z,.216,.378,.324,deep);
         box(x+.139,floor+.376,z,.451,.113,.839,0x26637b);
         m.piece(x-.045,floor+.687,z,.106,.659,.831,0x225272,.124);
-        for(const t of [-1,1])box(x-.08,floor+1,z+t*.208,.125,.086,.364,teal);
+        for(const t of [-1,1])box(x-.08,floor+1,z+t*spacing,.125,.086,.364,teal);
         box(x-.081,floor+1.046,s*.976,.056,.041,.311,gold);
       }
       const ceiling=upper?4.054:2.087;

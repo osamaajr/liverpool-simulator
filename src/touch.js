@@ -89,8 +89,9 @@ export function touchControls(canvas,player,openMap,pause) {
     const court=activity==='padel'||activity==='tableTennis'||volley;
     const tap=activity==='workout'||activity==='sprint';
     const riding=['bike','car','scooter'].includes(activity);
+    const passenger=activity==='passenger';
     const labels={
-      KeyC:(!activity||riding)&&'View',
+      KeyC:(!activity||riding||passenger)&&'View',
       KeyE:activity?'Leave':verb&&'Use',
       ShiftRight:player.drivenCar?.shiftAction==='drift'?'Drift':player.drivenCar?.shiftAction==='pops'&&'Pops',
       KeyR:player.effort?.failed?'Retry':player.race&&riding&&'Reset',
@@ -100,7 +101,7 @@ export function touchControls(canvas,player,openMap,pause) {
       KeyX:court&&(volley?'Spike':'Slice'),
       Space:court?'Hit':player.effort?.failed?false:tap?'Tap':activity==='car'||activity==='bike'?'Brake':!activity&&'Jump'
     };
-    if(stick.hidden!==tap)stick.hidden=tap;
+    if(stick.hidden!==(tap||passenger))stick.hidden=tap||passenger;
     for(const button of buttons) {
       const label=labels[button.dataset.key];
       if(button.hidden!==!label)button.hidden=!label;
