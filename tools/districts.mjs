@@ -1,5 +1,5 @@
 // Run from a checkout with an up-to-date offline file, e.g.
-// BROWSER_CHANNEL=chrome node tools/districts.mjs --virtual > /tmp/districts.json
+// BROWSER_CHANNEL=chrome node tools/districts.mjs --virtual --streaming > /tmp/districts.json
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 
@@ -96,7 +96,8 @@ export function instrument(api = WebGL2RenderingContext.prototype) {
 
 async function run() {
   const {values} = parseArgs({options:{
-    virtual:{type:'boolean',default:false}, hold:{type:'string',default:'24'}, frames:{type:'string',default:'120'}
+    virtual:{type:'boolean',default:false}, streaming:{type:'boolean',default:false},
+    hold:{type:'string',default:'24'}, frames:{type:'string',default:'120'}
   }});
   const hold = Number(values.hold), frames = Number(values.frames);
   if (![hold,frames].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('Use positive whole seconds and frames');
@@ -111,15 +112,19 @@ async function run() {
     const errors = [];
     page.on('pageerror',error => errors.push(error.message));
     await page.addInitScript(instrument);
+    if(values.streaming)await page.addInitScript(()=>{
+      localStorage.setItem('liverpool-simulator.settings.v1',JSON.stringify({streaming:true}));
+    });
     await page.goto(pathToFileURL('Liverpool Simulator.html').href,{waitUntil:'commit'});
     await page.waitForFunction(() => {
       const status = document.querySelector('#status')?.textContent;
       if (status?.startsWith('Unable to load')) throw new Error(status);
       return window.toolkit && !document.querySelector('#play').disabled;
     },null,{timeout:240000});
-    const report = await page.evaluate(async ({route,hold,frames,virtual}) => {
+    const report = await page.evaluate(async ({route,hold,frames,virtual,streaming}) => {
       const {renderer,player,step} = window.toolkit;
       renderer.setAnimationLoop(null);
+      if(Boolean(document.getElementById('streaming')?.checked)!==streaming)throw new Error('Unexpected district streaming setting');
       const gl = renderer.getContext();
       const results = [];
       function record(name,stage) {
@@ -148,8 +153,8 @@ async function run() {
         for (let i=0; i<frames; i++) await frame();
         record(name,'settled');
       }
-      return {holdSeconds:hold,trailingFrames:frames,virtual,pixels:[gl.drawingBufferWidth,gl.drawingBufferHeight],results};
-    },{route:route.map(name=>stops.find(stop=>stop[0]===name).slice(0,5)),hold,frames,virtual:values.virtual});
+      return {holdSeconds:hold,trailingFrames:frames,virtual,streaming,pixels:[gl.drawingBufferWidth,gl.drawingBufferHeight],results};
+    },{route:route.map(name=>stops.find(stop=>stop[0]===name).slice(0,5)),hold,frames,virtual:values.virtual,streaming:values.streaming});
     if (errors.length) throw new Error(errors.join('\n'));
     console.log(JSON.stringify({
       browser:browser.version(),

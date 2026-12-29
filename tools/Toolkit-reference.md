@@ -105,6 +105,29 @@ CDP JS heap and backing storage. These fields overlap. Scene storage estimates c
 attribute buffers once and assume four bytes per canvas pixel. They exclude GPU overhead,
 mipmaps and resources outside the scene. Use OS profiling tools for process memory.
 
+## District memory
+
+Run the same route with **Save graphics memory** off and on. Build the current
+offline file first. Use a fresh browser for each run.
+
+```sh
+BROWSER_CHANNEL=chrome node tools/districts.mjs --virtual > /tmp/campus-resident.json
+BROWSER_CHANNEL=chrome node tools/districts.mjs --virtual --streaming > /tmp/campus-streaming.json
+```
+
+Compare the arrival and settled samples at each stop, including the return to
+the Quadrangle. By default the probe holds for 24 seconds and renders another
+120 frames to allow bounded releases. `--virtual` advances the clock used by
+the residency checks. Omit it for real waits. Adjust `--hold` and `--frames`
+to check shorter visits or extended play.
+
+The counters track requested WebGL buffer and immutable 2D texture storage,
+including mip levels. They subtract replacements and explicit deletes. Driver
+overhead, deferred frees, renderbuffers and CPU copies are outside this count.
+Use the separate frame benchmark for timing. On a physical phone, try both
+orientations, visit two distant stops and return. Check the first frame, signs,
+shadows, map controls and day/night transitions with the switch in both states.
+
 ## Restyle it
 
 Everything visual comes from `src/look.js`:
