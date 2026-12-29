@@ -103,6 +103,14 @@ export function audioMixer(settings,create=()=>new AudioContext()){
     const v=loops.get(slot);
     if(!v)return;
     loops.delete(slot);
+    if(slot==='horn'){
+      // Down and up can arrive in one audio block. Preserve a short chirp
+      // while freeing the slot immediately for the next press.
+      const end=Math.max(ctx.currentTime,v.started+.025);
+      v.level.gain.setTargetAtTime(0,end,.004);
+      v.source.stop(end+.03);
+      return;
+    }
     glide(v.level.gain,0,.014);
     v.source.stop(ctx.currentTime+.09);
   }
@@ -140,6 +148,7 @@ export function audioMixer(settings,create=()=>new AudioContext()){
       stop(slot);
       if(voices.size>=26)return;
       v=start(bus,name,gain,pitch,pan,true,variant);
+      if(slot==='horn')v.started=ctx.currentTime;
       loops.set(slot,v);
     }
     const engine=slot==='rival'||(slot==='motor'&&name!=='electric');
@@ -155,7 +164,10 @@ export function audioMixer(settings,create=()=>new AudioContext()){
       v.bite=bite;
     }
     v.exhaust=exhaust;
-    if(v.gain!==gain)glide(v.level.gain,gain,engine&&gain<v.gain ? .17 : .05);
+    if(v.gain!==gain){
+      const response=engine&&gain<v.gain ? .17 : .05;
+      glide(v.level.gain,gain,slot==='horn' ? .003 : response);
+    }
     if(v.pitch!==pitch){
       const response=exhaust ? (pitch<v.pitch ? .045 : .072) : (engine ? .115 : .044);
       glide(v.source.playbackRate,pitch,response);

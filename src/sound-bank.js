@@ -10,13 +10,13 @@ const lengths={
   ...steps,
   cloth:.36,seat:.43,
   unlock:.28,bump:.24,impact:.45,
-  horn:.39,bell:1.12,checkpoint:.3,
+  bell:1.12,checkpoint:.3,
   dribble:.31,swish:.35,rim:.5,squeak:.19,throw:.18,punch:.33,plates:.46,grip:.21,strap:.35,
   strike:.135,floor:.155,glass:.21,mesh:.26,net:.18,
   bat:.089,table:.112,
   call:.93,warble:1.28,cricket:1.42,clock:4.8
 };
-const loops={electric:.86,wheels:1.73,tracks:1,siren:2.4};
+const loops={electric:.86,wheels:1.73,tracks:1,siren:2.4,horn:1};
 const clips={door,chain,freehub,stand};
 const engines=['engine','sport','diesel'];
 export const cueNames=[...Object.keys(lengths),...Object.keys(loops),...engines,...Object.keys(clips),'starter'];
@@ -62,7 +62,7 @@ export function renderCue(name,variant=0){
   const duration=lengths[name]??loops[name];
   if(!duration)throw Error('Unknown sound '+name);
   const frames=Math.round(rate*duration);
-  const overlap=loops[name]?1920:0;
+  const overlap=loops[name]&&name!=='horn'?1920:0;
   const samples=new Float32Array(frames+overlap);
 
   // Short resonances, with an optional pitch sweep and vibrato. Frequency
@@ -148,6 +148,14 @@ export function renderCue(name,variant=0){
         rub(t,.046,117,740,level,.003,3.6);
         rub(t+.087,.053,99,640,level*.71,.004,4);
       }
+    }else if(name==='horn'){
+      // Both reeds and their slight pitch movement finish whole cycles in
+      // one second. The mixer shapes each press, so a hold has no seam.
+      for(let i=0;i<frames;i++){
+        const t=tau*i/rate;
+        const low=395*t+.17*Math.sin(6*t),high=492*t+.14*Math.sin(7*t);
+        for(let h=1;h<=6;h++)samples[i]+=(Math.sin(h*low)+Math.sin(h*high))/h;
+      }
     }else if(name==='siren'){
       // A continuous up/down wail, with the oscillator in phase each lap.
       for(let i=0;i<samples.length;i++){
@@ -162,7 +170,7 @@ export function renderCue(name,variant=0){
         tone(at,.117,179,amp*.22);
       }
     }
-    // Equal-power splice across the seam of every sustained sound.
+    // Equal-power splice for sounds with an overlap.
     for(let i=0;i<overlap;i++){
       const t=i/overlap*Math.PI/2;
       samples[i]=samples[i]*Math.sin(t)+samples[frames+i]*Math.cos(t);
@@ -181,10 +189,6 @@ export function renderCue(name,variant=0){
       // fall through
     case 'bump':
       tone(0,.2,94,.77,44);noise(0,.154,65,670,1.26);tap(.032,155,.39);break;
-    case 'horn':
-      for(const f of [395,492])for(let i=1;i<=6;i++)
-        tone(0,.335,f*i,1/i,(f-2)*i,.24,1.1,.014);
-      break;
     case 'checkpoint':
       // A soft glass ping with a brief upward attack and a clean tail.
       tone(0,.047,545,.22,841,3.3,0,.004);
@@ -263,7 +267,7 @@ export function renderCue(name,variant=0){
   }
   let peak=.001,energy=0;
   for(let i=0;i<frames;i++){
-    if(!overlap)samples[i]*=Math.min(1,i/12,(frames-i)/384);
+    if(!loops[name])samples[i]*=Math.min(1,i/12,(frames-i)/384);
     peak=Math.max(peak,Math.abs(samples[i]));
     energy+=samples[i]*samples[i];
   }

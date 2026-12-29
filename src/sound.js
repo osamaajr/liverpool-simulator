@@ -51,7 +51,7 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
   const afterDark=()=>settings.time<SUNRISE||settings.time>=SUNSET;
   let listener,yaw=0,time=0,nextCall=2,night=afterDark(),quarter;
   let lastFoot=0,nextContact=0,rollingSurface;
-  let lastRide,previousSpeed=0,nextHorn=0,nextImpact=0,nextBump=0;
+  let lastRide,hornRide,previousSpeed=0,nextBell=0,nextImpact=0,nextBump=0;
   let motor,opponent;
   function hit(bus,name,gain,pitch=1,pan=0){
     mix.hit(bus,name,gain,pitch,pan);
@@ -100,14 +100,21 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     nextCall=time+(night?3.5+random()*6:5+random()*10);
   }
 
+  function releaseHorn(){
+    if(!hornRide)return;
+    hornRide=undefined;
+    mix.stop('horn');
+  }
   function horn(ride){
-    if(time<nextHorn)return;
     if(ride.kind==='car'){
-      hit('vehicles','horn',.235,ride.motorcycle?1.42:ride.electric?1.23:heavy.has(ride.name)?.69:1);
-      nextHorn=time+.44;
-    }else{
+      if(hornRide===ride||!mix.enabled('vehicles'))return;
+      releaseHorn();
+      hornRide=ride;
+      const pitch=ride.motorcycle?1.42:ride.electric?1.23:heavy.has(ride.name)?.69:1;
+      mix.loop('horn','vehicles','horn',.235,pitch);
+    }else if(time>=nextBell){
       hit('vehicles','bell',.18,ride.kind==='bike'?1:1.26);
-      nextHorn=time+.55;
+      nextBell=time+.55;
     }
   }
   function impact(speed){
@@ -205,6 +212,8 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
   }
   function rideAudio(ride,state,scooterSpeed,keys,dt,race){
     const car=ride?.kind==='car',bike=ride?.kind==='bike';
+    // H can go down immediately after mounting, before the first drive frame.
+    if(hornRide&&hornRide!==ride)releaseHorn();
     if(ride!==lastRide){
       for(const slot of rideLoops)mix.stop(slot);
       if(ride){
@@ -269,8 +278,9 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     }
   }
   function reset(){
+    releaseHorn();
     lastRide=undefined;
-    nextBump=nextHorn=nextImpact=0;
+    nextBump=nextBell=nextImpact=0;
     quarter=undefined;
     nextCall=time+1.6+random()*2;
     for(const slot of rideLoops)mix.stop(slot);
@@ -285,6 +295,7 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
   function sync(active,tail){
     quarter=undefined;
     mix.sync(active,tail);
+    if(hornRide&&!mix.enabled('vehicles'))releaseHorn();
   }
-  return {update,reset,hit,at,step,horn,impact,bump,sync,resume:mix.resume};
+  return {update,reset,hit,at,step,horn,releaseHorn,impact,bump,sync,resume:mix.resume};
 }

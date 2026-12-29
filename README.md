@@ -72,7 +72,7 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Emergency lights and siren | In a response vehicle, press L once for lights, again for lights and siren, and a third time to switch both off. |
 | Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and Space brakes. Hold S or ↓ to slow to a stop and push backwards with one foot. Press E to dismount. |
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
-| Sound the horn or ring the bell | H while driving or riding |
+| Sound the horn or ring the bell | Tap or hold H for the horn. Tap H on a bike or scooter to ring the bell. |
 | Race on foot | Choose **Activities → 100 m sprint** for direction and difficulty, or press E at either end of the Chatham Street track. Tap Space repeatedly after GO to build speed. E leaves the race. |
 | Race by car | Choose **Activities → Racing** and pick a track. Use WASD to drive through the gates in order and Space to brake. R returns you to the last gate and E leaves the race. Best times are saved in this browser when storage is available. |
 | After a win | Keep driving or moving on foot. While the victory banner is visible, press R to race again or T to choose a track or sprint direction. |

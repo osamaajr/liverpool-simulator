@@ -126,6 +126,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }else if(drivingNow()){
       const centre=pos.clone();
       if(!travelling&&!current.temporary&&!stepOff()){blockedExit=true;return}
+      sound?.releaseHorn();
       const exit=pos.clone();
       pos.copy(centre);
       drive.park();
@@ -380,6 +381,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   }
   function release(code) {
     keys.delete(code);
+    if(code==='KeyH')sound?.releaseHorn();
     if(racketGame())current.release?.(code);
   }
   addEventListener('keydown', e => {
@@ -390,7 +392,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     press(e.code,e.repeat);
   });
   addEventListener('keyup', e => release(e.code));
-  addEventListener('blur', () => { keys.clear(); dragging = false; jumpQueued = false; });
+  addEventListener('blur', () => { sound?.releaseHorn(); keys.clear(); dragging = false; jumpQueued = false; });
   dom.addEventListener('mousedown', e => {
     if (active && e.button === 0) {
       sound?.resume();

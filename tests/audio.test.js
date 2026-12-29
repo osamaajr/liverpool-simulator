@@ -132,7 +132,7 @@ test('Jubilee tolls once on game quarters including midnight, never on a time ju
 
 test('the mixer caches samples, retunes loops, limits voices and silences pause or mute',()=>{
   const settings={...volumes,muted:true},sources=[],shapers=[],gains=[],filters=[];
-  const param=()=>({setTargetAtTime(v){this.value=v}});
+  const param=()=>({setTargetAtTime(v,at){this.value=v;this.at=at}});
   const node={connect(next){return next},disconnect(){}};
   let opens=0;
   const mixer=audioMixer(settings,()=>{
@@ -188,8 +188,15 @@ test('the mixer caches samples, retunes loops, limits voices and silences pause 
   mixer.sync(true);
   mixer.hit('actions','stone',.3);
   assert.equal(sources.length,27);
-  mixer.hit('vehicles','horn',.3);
+  mixer.loop('horn','vehicles','horn',.235);
   assert.equal(sources.length,28);
+  const tap=sources.at(-1),level=gains.at(-1);
+  assert.ok(tap.loop&&level.value>0);
+  mixer.stop('horn');
+  assert.ok(tap.stopped&&level.value===0&&level.at>0&&level.at<.05,'a same-frame tap stays audible');
+  mixer.loop('horn','vehicles','horn',.235);
+  assert.notEqual(sources.at(-1),tap);
+  assert.equal(sources.at(-1).buffer,tap.buffer);
   mixer.hit('sports','checkpoint',.16,1.18);
   const finish=sources.at(-1);
   mixer.sync(false,'checkpoint');
@@ -214,6 +221,51 @@ test('barrier arms and brakes have no sound effects',()=>{
   for(const cue of ['servo','latch','brake','bikeBrake'])assert.ok(!cueNames.includes(cue),cue);
 });
 
+test('the horn sustains through the wrap without a repeated attack or a gap',()=>{
+  const horn=renderCue('horn'),block=rate*.02,levels=[];
+  for(let i=0;i<horn.length;i+=block){
+    const part=horn.subarray(i,i+block);
+    levels.push(Math.sqrt(part.reduce((sum,x)=>sum+x*x,0)/part.length));
+  }
+  assert.ok(Math.min(...levels)>.85*Math.max(...levels));
+  const before=horn[0]-horn.at(-1),after=horn[1]-horn[0];
+  assert.ok(Math.abs(before-after)<.01,'continuous slope through wrap');
+});
+
+test('quick horn presses retrigger between frames and a hold lasts until release',()=>{
+  const starts=[],stops=[],bells=[],car={kind:'car'},bus={kind:'car',name:'bus'};
+  const sound=campusSound(volumes,{},{
+    running:true,enabled:bus=>bus==='vehicles',
+    loop(slot,bus,name,gain,pitch){if(slot==='horn')starts.push([bus,name,pitch])},
+    stop(slot){if(slot==='horn')stops.push(slot)},
+    hit(bus,name){if(name==='bell')bells.push(name)}
+  });
+  const frame=ride=>sound.update(1/60,{x:0,y:0,z:0},{activity:'car',speed:0},ride,0,new Set());
+  for(let i=0;i<5;i++){
+    sound.horn(car);
+    sound.releaseHorn();
+  }
+  assert.equal(starts.length,5);
+  assert.equal(stops.length,5);
+  // Start before the first drive update, like a player pressing E then H.
+  sound.horn(car);
+  for(let i=0;i<300;i++)frame(car);
+  sound.horn(car);
+  assert.equal(starts.length,6);
+  assert.deepEqual(starts.at(-1),['vehicles','horn',1]);
+  assert.equal(stops.length,5);
+  frame(bus);
+  assert.equal(stops.length,6);
+  sound.horn(bus);
+  assert.equal(starts.at(-1)[2],.69);
+  sound.reset();
+  assert.equal(stops.length,7);
+  sound.horn({kind:'bike'});
+  sound.horn({kind:'bike'});
+  assert.deepEqual(bells,['bell']);
+  assert.equal(starts.length,7);
+});
+
 test('movement and parking keep their effects while braking stays silent',()=>{
   const hits=[],loops=new Map();
   const sound=campusSound(volumes,{surface:()=>'sand'},{
@@ -233,10 +285,11 @@ test('movement and parking keep their effects while braking stays silent',()=>{
   assert.ok(loops.get('motor').pitch>idle.pitch);
   move(car,3,true);move(car,2.5,true);
   assert.deepEqual([...loops.values()].map(v=>v.name),['engine']);
-  sound.horn(car);sound.horn(car);
+  sound.horn(car);
+  assert.equal(loops.get('horn').name,'horn');
   move(null,0);
   assert.equal(loops.size,0);
-  assert.deepEqual(hits,['sand','sand','door','starter','horn','door']);
+  assert.deepEqual(hits,['sand','sand','door','starter','door']);
   move({kind:'car',name:'sports coupé'},4);
   assert.equal(loops.get('motor').name,'sport');
   move({kind:'car',name:'excavator',tracked:true},2);

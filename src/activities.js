@@ -82,7 +82,7 @@ const activities=[
   {
     id:'vehicles',name:'Vehicles',place:'Around campus',
     summary:'Pick a vehicle to start driving, or walk up to one parked on campus and press E.',
-    keys:[['WASD','Accelerate, brake, reverse and steer'],['Space','Brake to a stop'],['H','Sound the horn'],['E','Park and get out']],
+    keys:[['WASD','Accelerate, brake, reverse and steer'],['Space','Brake to a stop'],['H','Tap or hold the horn'],['E','Park and get out']],
     choose:'Choose a vehicle',action:'Drive'
   },
   {
@@ -193,7 +193,7 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
       else $('activity-art').innerHTML=activityArt('vehicles');
       if(ride?.motorcycle){
         action='Ride';
-        keys=[['W S','Throttle, brake and back up'],['A D','Lean into turns'],['Space','Brake to a stop'],['H','Sound the horn'],['E','Dismount']];
+        keys=[['W S','Throttle, brake and back up'],['A D','Lean into turns'],['Space','Brake to a stop'],['H','Tap or hold the horn'],['E','Dismount']];
       }else if(ride?.response){
         keys=[...keys.slice(0,3),['L','Cycle blue lights, lights with siren and off'],keys[3]];
       }else if(ride?.cabin?.views){
