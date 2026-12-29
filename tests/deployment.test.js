@@ -5,13 +5,18 @@ import {createHash} from 'node:crypto';
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {gzipSync} from 'node:zlib';
+import {reflectionBytes} from '../src/reflections.js';
 
-test('the site skips only verified images and keeps new or edited images at their original URLs', t=>{
+test('the site preserves image URLs and publishes only reflections matching this campus', async t=>{
   const root=mkdtempSync(join(tmpdir(),'campus-site-'));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
-  for(const folder of ['tools','docs/images','src','vendor','data'])mkdirSync(join(root,folder),{recursive:true});
-  symlinkSync(join(process.cwd(), 'node_modules'), join(root,'node_modules'), 'dir');
-  copyFileSync('tools/build-site.mjs',join(root,'tools/build-site.mjs'));
+  for(const folder of ['tools','docs/images','src','vendor','data','assets'])mkdirSync(join(root,folder),{recursive:true});
+  symlinkSync(join(process.cwd(), 'node_modules'), join(root,'node_modules'), process.platform==='win32'?'junction':'dir');
+  for(const file of ['package.json','tools/build-site.mjs','tools/reflection-pack.mjs','src/reflections.js']){
+    copyFileSync(file,join(root,file));
+  }
   const hash=createHash('sha256').update('original').digest('hex');
   const archived='docs/images/One View.jpg', changed='docs/images/Changed.jpg', added='docs/images/New.jpg';
   writeFileSync(join(root,'tools/guide-images.json'),JSON.stringify({[archived]:hash,[changed]:hash}));
@@ -36,12 +41,25 @@ test('the site skips only verified images and keeps new or edited images at thei
   for(const path of [changed,added,'Guide.md']){
     assert.deepEqual(readFileSync(out(path)),readFileSync(join(root,path)));
   }
+  const html=()=>readFileSync(out('index.html'),'utf8');
+  assert.doesNotMatch(html(),/campus-reflections/);
+  const {sceneKey,packPath}=await import(pathToFileURL(join(root,'tools/reflection-pack.mjs')));
+  const payload=gzipSync(Buffer.alloc(reflectionBytes));
+  const digest=createHash('sha256').update(payload).digest();
+  const packName='reflections-'+digest.toString('hex').slice(0,16)+'.bin';
+  writeFileSync(packPath,Buffer.concat([sceneKey(),payload]));
+  build();
+  assert.ok(html().includes(packName));
+  assert.ok(html().includes('sha256-'+digest.toString('base64')));
+  assert.deepEqual(readFileSync(out(packName)),payload);
   writeFileSync(join(root,changed),'original');
   writeFileSync(join(root,'src/part.js'), 'window.updated = true;');
   build();
   assert.notEqual(game(), first);
   assert.ok(!existsSync(out(first)));
   assert.ok(!existsSync(out(changed)));
+  assert.ok(!existsSync(out(packName)));
+  assert.doesNotMatch(html(),/campus-reflections/);
 });
 
 test('only main deploys automatically and image fallback stays on the public Blob store',()=>{
