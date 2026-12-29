@@ -1,3 +1,4 @@
+import {tileGround} from './ground-tiles.js';
 import {renderScale} from './render-scale.js';
 import {dropUnusedUVs} from './static-geometry.js';
 import {campusRelief,liftSurface} from './relief.js';
@@ -245,6 +246,7 @@ async function start(){
   features.traverse(o=>{if(!o.userData.mobile)o.matrixAutoUpdate=false});
   const pavingTop=pavingLevel(features,heightAt,ground.paving,field,footways);
   fitCampus(T,terrain,buildings,floor,footways,features,trees.group);
+  tileGround(floor,footways);
   // Install the surface shaders before the first render. Capture the daytime
   // probes only once, even if the last session ended after dark.
   const lighting=nightCycle({scene,features,sun,hemisphere,terrain,museum});
