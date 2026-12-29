@@ -7,7 +7,7 @@ import {onlineGames} from './online-games.js';
 
 const $=id=>document.getElementById(id);
 
-// The map and studio can both be opened from the title, play or pause.
+// The map and studio remember the screen from which they were opened.
 // Only choosing a destination or starting a ride bypasses the return screen.
 export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings,apply,resumed,preview}){
   const main=document.querySelector('main'),hud=document.querySelector('aside');
@@ -124,7 +124,6 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
       if(e.code==='KeyE'||e.code==='KeyF')victory.clear();
     }
     if(e.code==='KeyM'){e.preventDefault();openMap()}
-    else if(e.code==='KeyU'){e.preventDefault();customize()}
     else if(screen==='title'){
       if(e.code==='Enter'&&e.target.tagName!=='BUTTON')play();
     }else if(e.code==='Escape'){e.preventDefault();suspend()}

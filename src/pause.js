@@ -40,7 +40,7 @@ const bindings={
     ['Move','W A S D'],['Run','Shift'],['Jump','Space'],['Look around','Mouse / drag'],
     ['Turn camera','Q / X'],['Switch view','C'],['Join or leave an activity','E'],
     ['100 m sprint or gym rep','Tap Space repeatedly'],
-    ['Character studio','U'],['Campus map','M']
+    ['Campus map','M']
   ],
   ride:[
     ['Get in or out','E'],['Accelerate or pedal','W'],['Steer','A / D'],
@@ -78,7 +78,7 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
   const time=$('time'),length=$('dayLength'),shortcuts=$('time-presets').querySelectorAll('button');
   let mode;
   for(const b of dialog.querySelectorAll('[data-symbol]'))b.prepend(icon(b.dataset.symbol));
-  for(const id of ['pause-activities','pause-controls','pause-settings','pause-audio'])$(id).append(icon('next'));
+  for(const id of ['pause-activities','pause-studio','pause-controls','pause-settings','pause-audio'])$(id).append(icon('next'));
   time.style.setProperty('--rise',100*SUNRISE/1440+'%');
   time.style.setProperty('--set',100*SUNSET/1440+'%');
   for(const minutes of DAY_LENGTHS)length.add(new Option(minutes+' min/day',minutes));
@@ -190,7 +190,6 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
         const buttons=[...actions.children],i=buttons.indexOf(document.activeElement);
         buttons[(i+(e.key==='ArrowUp'?-1:1)+buttons.length)%buttons.length].focus();
       }else if(!e.repeat&&e.code==='KeyM')openMap();
-      else if(!e.repeat&&e.code==='KeyU')customize();
     }
     // Closing the dialog can switch the active screen during this same key.
     e.stopPropagation();

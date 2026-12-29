@@ -49,6 +49,8 @@ try{
     };
   });
   await observeCamera();
+  await page.keyboard.press('u');
+  assert.ok(await page.isVisible('main')&&await page.isHidden('#studio'));
   await page.click('#customize');
   assert.equal(await page.locator('[data-key=looks] button').count(),12);
   const canvas=page.locator('#stage .orbit');
@@ -203,6 +205,14 @@ try{
   const position=()=>page.evaluate(()=>toolkit.player.pos.toArray());
   const start=await position();
   await page.keyboard.press('u');
+  assert.ok(await page.isVisible('#help')&&await page.isHidden('#studio'));
+  assert.doesNotMatch(await page.textContent('#help'),/\bU\b|Customize/);
+  const pause=async()=>{
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>document.querySelector('#pause').open&&!document.pointerLockElement);
+  };
+  await pause();
+  await page.click('#pause-studio');
   await page.waitForFunction(()=>document.querySelector('#studio').open&&!document.pointerLockElement);
   assert.ok(await canvas.evaluate(el=>document.activeElement===el),'open with keyboard focus on the camera');
   await page.keyboard.down('w');
@@ -215,13 +225,13 @@ try{
   await page.keyboard.press('Escape');
   assert.ok(await page.isHidden('#studio'));
   assert.deepEqual(await custom(),look);
+  await page.click('#resume');
   await page.keyboard.press('v');
   assert.equal(await chosen(),'custom');
   assert.deepEqual(await rig(),['custom','shadow']);
   assert.doesNotMatch(await page.textContent('#help'),/\bV\b/);
   for(const id of ['female','male','custom']){
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(()=>document.querySelector('#pause').open&&!document.pointerLockElement);
+    await pause();
     await page.click('#pause-main');
     await page.click('label:has(input[name=character][value="'+id+'"])');
     await page.click('#play');
@@ -229,7 +239,8 @@ try{
     assert.deepEqual(await rig(),[id,'shadow']);
     assert.deepEqual(await position(),start);
   }
-  await page.keyboard.press('u');
+  await pause();
+  await page.click('#pause-studio');
   await page.setViewportSize({width:390,height:844});
   await page.click('#tab-body');
   assert.equal(await page.locator('[data-key=skin] input').inputValue(),'#624931');
@@ -241,7 +252,7 @@ try{
   assert.equal((await custom()).height,90);
   assert.deepEqual(await position(),start);
   assert.deepEqual(await rig(),['custom','shadow']);
-  await page.keyboard.press('u');
+  await page.click('#pause-studio');
   await page.click('#tab-hair');
   await pick('hair','Bald');
   await page.click('#discard');
@@ -249,7 +260,7 @@ try{
   await page.evaluate(()=>{
     Storage.prototype.setItem=()=>{throw new DOMException('Storage blocked','SecurityError')};
   });
-  await page.keyboard.press('u');
+  await page.click('#pause-studio');
   await pick('looks',4);
   await page.click('#save-look');
   assert.equal(await page.evaluate(()=>toolkit.player.rig.getObjectByName('custom').scale.y),1.04);

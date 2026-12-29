@@ -32,6 +32,7 @@ export async function checkActivities(page){
   assert.ok(await page.isVisible('main'));
   await click('open-activities');
   await click('activity-person');
+  assert.doesNotMatch(await page.textContent('#activity-keys'),/\bU\b/);
   await click('activity-start');
   assert.ok(await page.isVisible('#studio'));
   await press('Escape');

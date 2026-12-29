@@ -42,10 +42,15 @@ export async function checkPause(page){
   await key('Escape');
   await paused();
   await key('u');
+  await paused();
+  assert.ok(await page.isHidden('#studio'));
+  assert.equal(await page.locator('#pause-studio kbd').count(),0);
+  await click('pause-studio');
   assert.ok(await page.isVisible('#studio'));
   await key('Escape');
   await paused();
   await click('pause-controls');
+  assert.doesNotMatch(await page.textContent('#shortcuts'),/Character studio/);
   await page.click('#bindings [data-mode=ride]');
   assert.match(await page.textContent('#shortcuts'),/Steer/);
   await key('Escape');

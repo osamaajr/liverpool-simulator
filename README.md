@@ -67,7 +67,7 @@ Footsteps change as you move between surfaces. Try walking from the paving onto 
 
 ## Character studio
 
-Choose **Customize character** or press **U** while exploring. Start from your current character or one of 12 looks. **Outfits only** lets you try each look’s clothes, shoes and bag while keeping your character’s face, body, hair, headwear and jewellery.
+Choose **Customize character** on the title screen. While exploring, press **Esc** and choose **Character studio**. Start from your current character or one of 12 looks. **Outfits only** lets you try each look’s clothes, shoes and bag while keeping your character’s face, body, hair, headwear and jewellery.
 
 ![The character studio showing a full-body 3D preview and 12 starting looks](docs/images/character-studio.jpg)
 
@@ -110,7 +110,7 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Play table tennis | Press M, search **Table tennis**, then press Enter. Press E at either Sports Centre table or in Roxby courtyard to play singles against the computer. Aim with the mouse, WASD or arrows. Press Space or click to serve and drive. When the ball comes back, press Q for topspin or X for slice. Footwork is automatic. First to 11 wins by two. H opens the guide, B toggles table sounds and E leaves. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |
 | Switch character | Esc → Main menu → select a portrait → Play |
-| Open character studio | U |
+| Open character studio | Esc → **Character studio** |
 | Open the campus map | M |
 | Pause, resume or go back | Esc |
 
