@@ -88,7 +88,7 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     hit('vehicles','bump',.085+.25*clamp((speed-2.5)/10),.94+random()*.16);
     nextBump=time+.19;
   }
-  function scooter(speed,dt){
+  function scooter(speed,dt,powered){
     const acceleration=(speed-previousSpeed)/Math.max(dt,.001);
     previousSpeed=speed;
     if(speed<.22){
@@ -104,9 +104,9 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     const roll=clamp(speed/11);
     mix.loop('rolling','vehicles','wheels',roll*(soft ? .029 : rough ? .085 : .054),
       (soft ? .55 : rough ? .91 : .7)+.035*speed);
-    // The hub falls silent at steady speed and on release.
-    if(acceleration>.6)
-      mix.loop('motor','vehicles','electric',.044*clamp(acceleration/14)*clamp(speed/2),.8+.035*speed);
+    // The hub still drives the wheels at constant speed. Acceleration adds a little load.
+    if(powered)
+      mix.loop('motor','vehicles','electric',(.032+.012*clamp(acceleration/14))*clamp(speed/2),.8+.035*speed);
     else mix.stop('motor');
   }
   function bicycle(state,throttle){
@@ -144,13 +144,19 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
       previousSpeed=0; gear=0; nextContact=0;
     }
     if(!ride||!mix.enabled('vehicles'))return;
-    if(ride.kind==='scooter')return scooter(state.ground===false?0:scooterSpeed,dt);
     const throttle=keys.has('KeyW')||keys.has('ArrowUp');
     if(bike)return bicycle(state,throttle);
+    const reverse=keys.has('KeyS')||keys.has('ArrowDown');
+    if(ride.kind==='scooter'){
+      // A scooter drives in any movement direction, including sideways turns.
+      const left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');
+      const powered=!state.braking&&(throttle!==reverse||left!==right);
+      return scooter(state.ground===false?0:scooterSpeed,dt,powered);
+    }
     if(car){
       const diesel=heavy.has(ride.name),sport=sportsCars.has(ride.name),quiet=luxuryCars.has(ride.name);
       const limit=ride.speed??15.6;
-      const powered=!state.braking&&(throttle||keys.has('KeyS')||keys.has('ArrowDown'));
+      const powered=!state.braking&&(throttle||reverse);
       const rev=clamp(Math.abs(state.speed)/limit);
       // Machinery and reverse stay in one low gear.
       const single=limit<7||state.speed<0;
@@ -159,14 +165,15 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
         while(gear<up.length&&rev>=up[gear])gear++;
         while(gear>0&&rev<down[gear-1])gear--;
       }
-      // After the last shift, blend out the pull of the engine. Leave a flat
-      // band at the limiter so small speed changes cannot kick the revs back up.
+      // Settle onto a steady engine note near the limiter. Only the extra
+      // pull fades away, so holding the accelerator keeps the motor audible.
       const t=clamp((rev-lastShift)/(cruiseSpeed-lastShift));
       const load=powered ? 1-t*t*(3-2*t) : 0;
       const pull=single ? .6+.42*rev : Math.max(.6,rev*ratios[gear]);
-      const coast=.6+.24*Math.min(rev,cruiseSpeed);
+      const pace=Math.min(rev,cruiseSpeed);
+      const coast=.6+.45*pace;
       const rate=coast+(pull+.075-coast)*load;
-      const gain=powered ? .027+(.097+.025*rev)*load : .02+.047*clamp(1-2*rev);
+      const gain=powered ? .11+(.014+.025*rev)*load : .067+.008*pace;
       const pitch=rate*(sport ? 1.12 : diesel ? .88 : quiet ? .94 : 1);
       const volume=gain*(quiet ? .72 : sport ? .97 : 1);
       mix.loop('motor','vehicles',diesel?'diesel':sport?'sport':'engine',volume,pitch);

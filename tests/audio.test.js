@@ -193,9 +193,9 @@ test('movement and parking keep their effects while braking stays silent',()=>{
     loop:(slot,bus,name,gain,pitch)=>loops.set(slot,{name,gain,pitch})
   });
   const pos={x:0,y:0,z:0},car={kind:'car'},bike={kind:'bike'},scooter={kind:'scooter'};
-  function move(ride,speed,braking=false){
+  function move(ride,speed,braking=false,keys=['KeyW']){
     const st={activity:ride?.kind,speed,braking,camYaw:0,steer:0};
-    sound.update(.07,pos,st,ride,speed,new Set(['KeyW']));
+    sound.update(.07,pos,st,ride,speed,new Set(keys));
   }
   sound.step(pos,false,1,0);sound.step(pos,false,-1,.2);
   move(car,0);
@@ -220,9 +220,18 @@ test('movement and parking keep their effects while braking stays silent',()=>{
   assert.equal(loops.get('motor').name,'electric');
   assert.equal(loops.get('rolling').name,'wheels');
   assert.ok(loops.get('rolling').gain<.05);
-  move(scooter,5);
+  const launch=loops.get('motor').gain;
+  for(const [speed,keys] of [[9,['KeyW']],[13,['ArrowRight','ShiftLeft']]]){
+    for(let i=0;i<60;i++){
+      move(scooter,speed,false,keys);
+      assert.equal(loops.get('motor')?.name,'electric');
+      assert.ok(loops.get('motor').gain>=launch*.6);
+    }
+  }
+  move(scooter,5,false,[]);
   assert.deepEqual([...loops.keys()],['rolling']);
   move(scooter,3,true);
+  assert.deepEqual([...loops.keys()],['rolling']);
   assert.equal(hits.at(-1),'unlock');
   move(scooter,0);
   assert.equal(loops.size,0);
@@ -266,7 +275,7 @@ test('bicycle chain follows the pedals, with a quiet hub only when freewheeling'
   }
 });
 
-test('cars shift under load, coast down smoothly and never start a tyre hiss loop',()=>{
+test('engines stay audible at full speed and coast down smoothly without tyre hiss',()=>{
   const loops=new Map(),pos={x:0,y:0,z:0};
   const sound=campusSound(volumes,{},{
     running:true,enabled:bus=>bus==='vehicles',hit(){},stop:slot=>loops.delete(slot),
@@ -276,7 +285,7 @@ test('cars shift under load, coast down smoothly and never start a tyre hiss loo
   for(const [name,speed,cue] of [
     ['car',15.6,'engine'],['van',13,'engine'],['sports coupé',22,'sport'],
     ['roadster',19,'sport'],['luxury saloon',18.5,'engine'],['luxury SUV',16.5,'engine'],
-    ['lorry',10,'diesel'],['bus',11,'diesel']
+    ['lorry',10,'diesel'],['bus',11,'diesel'],['loader',6.3,'diesel'],['dumper',5.4,'diesel']
   ]){
     const ride={kind:'car',name,speed};
     function drive(fraction,power=true){
@@ -289,22 +298,26 @@ test('cars shift under load, coast down smoothly and never start a tyre hiss loo
       return motor;
     }
     const run=Array.from({length:101},(_,i)=>drive(i/100));
-    assert.equal(run.filter((r,i)=>i&&r.pitch<run[i-1].pitch-.1).length,3,name);
+    assert.equal(run.filter((r,i)=>i&&r.pitch<run[i-1].pitch-.1).length,speed<7?0:3,name);
     const cruise=run[100];
-    assert.ok(cruise.gain<run[80].gain*.25&&cruise.pitch<run[80].pitch,name);
+    // Settle within 3 dB of the pull into top gear, even on the quieter cars.
+    assert.ok(cruise.gain>=run[80].gain*10**(-3/20)&&cruise.gain<run[80].gain,name);
+    assert.ok(cruise.pitch>=run[82].pitch,name);
     // Holding the accelerator through small speed fluctuations must not
     // bring back acceleration audio, even after several seconds at the cap.
     for(let i=0;i<300;i++)assert.deepEqual(drive(1-(i%4)*.01),cruise,name);
     let previous=drive(1,false);
-    assert.ok(previous.gain<cruise.gain,name);
+    assert.ok(previous.gain>=cruise.gain*.5&&previous.gain<cruise.gain,name);
     assert.equal(previous.pitch,cruise.pitch,name);
     for(let i=99;i>=0;i--){
       const next=drive(i/100,false);
       assert.ok(next.pitch<=previous.pitch,name);
       previous=next;
     }
-    const before=drive(.35),after=drive(.37);
-    assert.ok(drive(.35).pitch<=after.pitch&&after.pitch<before.pitch,name);
+    if(speed>=7){
+      const before=drive(.35),after=drive(.37);
+      assert.ok(drive(.35).pitch<=after.pitch&&after.pitch<before.pitch,name);
+    }
   }
 });
 

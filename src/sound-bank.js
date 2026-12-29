@@ -134,8 +134,8 @@ export function renderCue(name,variant=0){
   if(loops[name]){
     const span=samples.length/rate;
     if(name==='wheels'||name==='electric'){
-      // Small rubber tyres over imperfections. The short, low hub vibration
-      // is mixed separately and only under acceleration.
+      // Mix the low hub vibration separately from the sound of the tyres
+      // so the wheels can keep rolling after the rider releases the controls.
       const hub=name==='electric';
       rub(0,span,hub?76:96,hub?196:356,hub?1:.59,.012,0);
       rub(0,span,230,hub?410:1060,hub?.15:.12,.015,0);
