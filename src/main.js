@@ -1,3 +1,4 @@
+import {renderScale} from './render-scale.js';
 import {dropUnusedUVs} from './static-geometry.js';
 import {campusRelief,liftSurface} from './relief.js';
 import {fitCampus} from './relief-mesh.js';
@@ -168,11 +169,12 @@ async function start(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,1,.09,9000);
   // Decrease only the 3D render scale on slow displays. DOM labels and radar stay sharp.
   const settings=loadSettings();
-  let quality=settings.quality,scale=quality==='fast'?.72:1,elapsed=0,samples=0,redraw=false;
+  let quality=settings.quality,scale=renderScale(quality),redraw=false;
   const resize=()=>{
     if(canvas.parentElement!==document.body)return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1920/innerWidth)*scale);
-    renderer.setSize(innerWidth,innerHeight,false);
+    if(!innerWidth||!innerHeight)return;
+    const ratio=Math.min(devicePixelRatio,1.5,1920/innerWidth)*scale.value;
+    renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio);
     redraw=true;
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   };
@@ -299,11 +301,10 @@ async function start(){
       else if(menus.screen==='game')lighting.skipTo(settings.time);
       if(quality===settings.quality)return;
       quality=settings.quality;
-      scale=quality==='fast'?.72:1;
-      elapsed=samples=0;
+      scale=renderScale(quality);
       resize();
     },
-    resumed(){last=performance.now();next=0}
+    resumed(){last=performance.now();next=0;scale.reset()}
   });
   const distant=[];
   // Cull the central streets by their own bounds as well. Hiding whole
@@ -355,7 +356,7 @@ async function start(){
         if(arch(camera.position.x,camera.position.z))camera.position.y=Math.min(camera.position.y,3.6+shift(camera.position.x,camera.position.z));
       }
       if(now>next){
-        atlas.draw();
+        if(settings.minimap)atlas.draw();
         const verb=player.prompt,effort=player.effort;
         showEffort(effort);
         $('action').hidden=!!effort||!verb||Math.abs(player.state.speed)>.5;
@@ -385,9 +386,10 @@ async function start(){
           meter.textContent=String(Math.round(Math.abs(speed)*2.23694));
         }
         if($('help').textContent!==help)$('help').textContent=help;
-        $('place').textContent=flying
+        const place=flying
           ? 'Flight  ·  '+Number(player.flightSpeed.toFixed(2))+' m/s  ·  X '+p.x.toFixed(1)+'   Y '+p.y.toFixed(1)+'   Z '+p.z.toFixed(1)
           : locationName();
+        if($('place').textContent!==place)$('place').textContent=place;
         next=now+50;
       }
     }
@@ -424,8 +426,7 @@ async function start(){
         scene.add(anchor);
       },
       resize(w,h){
-        renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1920/Math.max(w,h)));
-        renderer.setSize(w,h,false);
+        renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,1.5,1920/Math.max(w,h)));
       },
       render(view,changed,distance,zoom){
         if(changed)renderer.shadowMap.needsUpdate=true;
@@ -478,15 +479,7 @@ async function start(){
     if(document.hidden||screen==='map'||screen==='studio'||((screen==='pause'||screen==='results')&&!redraw)||
        (screen==='title'&&t-last<1000/30-1))return;
     const delta=Math.max(0,t-last);
-    if(screen==='game'&&quality==='auto'&&delta>0&&delta<95){
-      elapsed+=delta;samples++;
-      if(samples===90){
-        const mean=elapsed/samples;
-        const nextScale=mean>23?Math.max(.72,scale-.1):mean<17.4?Math.min(1,scale+.05):scale;
-        if(nextScale!==scale){scale=nextScale;resize()}
-        elapsed=0;samples=0;
-      }
-    }
+    if(screen==='game'&&scale.sample(delta))resize();
     // Physics has a short step limit. The clock still keeps real elapsed
     // play time on slower machines. Resuming a menu resets the time origin.
     frame(Math.min(.08,delta/1000),delta/1000);last=t;
