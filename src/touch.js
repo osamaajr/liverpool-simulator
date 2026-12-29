@@ -83,7 +83,8 @@ export function touchControls(canvas,player,openMap,pause) {
 
   function update(verb) {
     const {activity}=player.state;
-    const court=activity==='padel'||activity==='tableTennis';
+    const volley=activity==='volleyball';
+    const court=activity==='padel'||activity==='tableTennis'||volley;
     const tap=activity==='workout'||activity==='sprint';
     const riding=['bike','car','scooter'].includes(activity);
     const labels={
@@ -92,8 +93,8 @@ export function touchControls(canvas,player,openMap,pause) {
       KeyR:player.effort?.failed?'Retry':player.race&&riding&&'Reset',
       KeyH:riding?'Horn':court&&'Help',
       KeyL:player.drivenCar?.response&&'Lights',
-      KeyQ:court&&(activity==='padel'?'Lob':'Spin'),
-      KeyX:court&&'Slice',
+      KeyQ:court&&(volley?'Tip':activity==='padel'?'Lob':'Spin'),
+      KeyX:court&&(volley?'Spike':'Slice'),
       Space:court?'Hit':player.effort?.failed?false:tap?'Tap':activity==='car'||activity==='bike'?'Brake':!activity&&'Jump'
     };
     if(stick.hidden!==tap)stick.hidden=tap;

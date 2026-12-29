@@ -60,7 +60,7 @@ function racket(rig,colour,sweetSpot,table){
 // segment. The bend plane follows the elbow outwards on a high take-back.
 const pole=new T.Vector3(),axis=new T.Vector3(),upper=new T.Vector3(),basis=new T.Matrix4();
 const normal=new T.Vector3(),point=new T.Vector3();
-function reach({arm,forearm,side},p,body,high){
+export function reach({arm,forearm,side},p,body,high){
   p.y/=body.height;
   body.torso.worldToLocal(body.hips.parent.localToWorld(p));
   const a=-forearm.position.y,b=.333;

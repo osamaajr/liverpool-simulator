@@ -9,6 +9,8 @@ import {basketball,courtAt} from './basketball.js';
 import {padelAt} from './landmarks/padel-plan.js';
 import {padel} from './padel.js';
 import {tableTennis} from './table-tennis.js';
+import {volleyball} from './volleyball.js';
+import {volleyballAt} from './volleyball-match.js';
 import {tableTennisAt} from './table-tennis-plan.js';
 import {exerciseNames,workout} from './workout.js';
 import { inside, closest, overlapsBox } from './geom.js';
@@ -33,7 +35,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     padelResult?.clear();
     padelResult=null;
   }
-  const racketGame=()=>current?.kind==='padel'||current?.kind==='tableTennis';
+  const courtGames={padel,tableTennis,volleyball};
+  const courtGame=()=>Object.hasOwn(courtGames,current?.kind);
   const canUseFirstPerson=()=>!current||current.kind==='basketball';
   function nearest(){
     if(!st.ground || st.flying)return null;
@@ -49,7 +52,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     const datum=shift(pos.x,pos.z);
     const straight=sprintAt(pos,datum);
     if(straight)return {kind:'sprint',track:straight};
-    const court=tableTennisAt(pos,datum)??padelAt(pos,datum)??courtAt(pos,datum);
+    const court=volleyballAt(pos,datum)??tableTennisAt(pos,datum)??padelAt(pos,datum)??courtAt(pos,datum);
     if(court)return looseBall?null:court;
     let best=null, distance=1.45**2;
     for(const target of buildings.interactions??[]){
@@ -116,8 +119,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       race=null;
       st.sprint=false;
       keys.clear();
-    }else if(current.kind==='workout'||racketGame()){
-      if(racketGame())keys.clear();
+    }else if(current.kind==='workout'||courtGame()){
+      if(courtGame())keys.clear();
       current.stop();
       pos.copy(approach);
       rig.position.copy(pos);
@@ -181,9 +184,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     current=target;
     st.activity=target.kind;
     parked=null;
-    if(racketGame()){
+    if(courtGame()){
       keys.clear();
-      const start=target.kind==='padel'?padel:tableTennis;
+      const start=courtGames[target.kind];
       current=start(target,avatar,camera,pos,st,buildings,keys,sound);
       if(target.kind==='padel'){
         st.camDist=DIST;
@@ -368,7 +371,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return;
     }
     if(code==='KeyE' && !st.flying && (repeat || interact()))return;
-    if(racketGame()){
+    if(courtGame()){
       if(!repeat)current.press(code);
       keys.add(code);
       return;
@@ -382,13 +385,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   function release(code) {
     keys.delete(code);
     if(code==='KeyH')sound?.releaseHorn();
-    if(racketGame())current.release?.(code);
+    if(courtGame())current.release?.(code);
   }
   addEventListener('keydown', e => {
     if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
-    if(racketGame()&&e.target.matches?.('#padel button, #table-tennis button')&&
+    if(courtGame()&&e.target.matches?.('#padel button, #table-tennis button, #volleyball button')&&
        ['Space','Enter','NumpadEnter'].includes(e.code))return;
-    if(e.code==='Space'||(racketGame()&&e.code.startsWith('Arrow')))e.preventDefault();
+    if(e.code==='Space'||(courtGame()&&e.code.startsWith('Arrow')))e.preventDefault();
     press(e.code,e.repeat);
   });
   addEventListener('keyup', e => release(e.code));
@@ -397,12 +400,12 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if (active && e.button === 0) {
       sound?.resume();
       dragging = true; travel = 0;
-      if(racketGame())current.press('Mouse0');
+      if(courtGame())current.press('Mouse0');
     }
   });
   addEventListener('mouseup', e => {
     dragging = false;
-    if(e.button===0&&racketGame())current.release?.('Mouse0');
+    if(e.button===0&&courtGame())current.release?.('Mouse0');
   });
   dom.addEventListener('click', async e => {
     if (e.pointerType==='touch' || !active || travel > 5 || document.pointerLockElement === dom) return;
@@ -418,7 +421,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(current?.kind==='sprint')return;
     if(drivingNow())drive.orbit();
     const rate=.003*settings.sensitivity/100;
-    if(racketGame()){
+    if(courtGame()){
       current.aim(dx*rate*7,dy*rate*8);
       return;
     }
@@ -519,7 +522,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       runStraight(dt);
       return;
     }
-    if(racketGame()){
+    if(courtGame()){
       const result=current.update(dt);
       if(current.kind==='padel'&&result){
         // A completed match hands off in place. Only a manual exit
@@ -755,7 +758,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     get prompt(){
       if(race)return '';
       if(blockedExit)return 'Move to a clear space first';
-      if(st.cabView||current?.kind==='basketball'||racketGame())return '';
+      if(st.cabView||current?.kind==='basketball'||courtGame())return '';
       if(current?.kind==='workout')return current.label;
       if(drivingNow())return st.activity==='car'&&!current.motorcycle?'Exit '+(current.name??'car'):'Dismount';
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';
@@ -763,6 +766,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(target?.kind==='workout')return exerciseNames[target.id];
       if(target?.kind==='sprint')return 'Race 100 m against CPU';
       if(target?.kind==='basketball')return 'Shoot ball';
+      if(target?.kind==='volleyball')return 'Play beach volleyball';
       if(target?.kind==='tableTennis')return 'Play table tennis';
       if(target?.kind==='padel')return target===padelResult?.court?'Rematch':'Play padel';
       if(target?.kind==='car'||target?.kind==='bike'){
@@ -791,7 +795,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       // A loss opens Results in the same frame as the last checkpoint.
       sound?.sync(value,!value&&race?.result&&drivingNow()?'checkpoint':undefined);
       active=value; keys.clear(); jumpQueued=false; dragging=false;
-      if(!active&&racketGame())current.cancel?.();
+      if(!active&&courtGame())current.cancel?.();
     },
     go(x, z) { leave(true); sound?.reset(); strideRise=0; parked=null; st.flying=false; keys.clear(); st.camDist=DIST; pos.set(x, heightAt(x, z), z); st.vy = 0; st.ground=true; jumpQueued=false; },
     look(yaw, pitch = st.camPitch) { st.camYaw = yaw; st.camPitch = pitch; },

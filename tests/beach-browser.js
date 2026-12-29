@@ -11,6 +11,37 @@ export async function checkBeach(page,checkWalk,checkLocation,openAtlas){
     await page.fill('#search',name);
     await page.keyboard.press('Enter');
     await checkLocation(x,z,.07);
+    if(name==='Beach Volleyball Court'){
+      const match=await page.evaluate(()=>{
+        const p=window.toolkit.player,spot=p.pos.clone();
+        function tap(code){
+          for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code}));
+          p.update(1/60);
+        }
+        const call=()=>document.querySelector('#vb-call strong').textContent;
+        const active=()=>!!p.rig.parent.getObjectByName('Beach volleyball match');
+        tap('KeyE');
+        const entry=[p.state.activity,call(),active()];
+        tap('KeyT');
+        const format=document.querySelector('#vb-rule').textContent;
+        tap('Space');
+        tap('KeyH');
+        for(let i=0;i<90;i++)p.update(1/60);
+        const paused=[call(),!document.querySelector('#vb-guide').hidden];
+        tap('Enter');
+        for(let i=0;i<48;i++)p.update(1/60);
+        const live=call();
+        tap('KeyE');
+        const exit=[p.state.activity,active(),document.querySelector('#volleyball').hidden,p.pos.distanceTo(spot)];
+        return {entry,format,paused,live,exit};
+      });
+      assert.deepEqual(match.entry,['volleyball','Your serve',true]);
+      assert.equal(match.format,'To 21');
+      assert.deepEqual(match.paused,['Serving',true]);
+      assert.equal(match.live,'CPU receiving');
+      assert.deepEqual(match.exit.slice(0,3),[null,false,true]);
+      assert.ok(match.exit[3]<.07);
+    }
   }
   const court=[[drive,3],[drive,pathZ],[2.68,pathZ],[2.68,-24.72],[10,-24.72],
     [10,-18],[5.53,-18],[5.53,-10],[10.09,-7.14],[17.76,-10],[17.76,-19]];

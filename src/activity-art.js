@@ -116,7 +116,30 @@ const studio=`
     ${repeat(6,i=>'<circle cx="-10" cy="'+(i*22-38)+'" r="3.5" fill="#fff7ed"/>')}
   </g>`;
 
+const volleyball=`
+  <defs>
+    <pattern id="vb-mesh" patternUnits="userSpaceOnUse" width="21" height="21">
+      <path d="M0 21V0H21" fill="none" stroke="#073851" stroke-width="3"/>
+    </pattern>
+    <path id="vb-stripe" d="M0 0C-18-22-19-52-14-76A78 78 0 0 1 30-72Q25-41 43-20Z"/>
+  </defs>
+  <circle cx="555" cy="85" r="60" fill="#fff5c4"/>
+  <path d="M0 180Q168 132 337 183T660 160V248H0Z" fill="#efbb67"/>
+  <g transform="translate(0 120) rotate(-9)">
+    <path d="M0 0H690V109H0Z" fill="url(#vb-mesh)"/>
+    <path d="M0 0H690" stroke="#fff7d8" stroke-width="10"/>
+    <path d="M0 110H690" stroke="#082842" stroke-width="5"/>
+  </g>
+  <ellipse cx="446" cy="222" rx="77" ry="9" fill="#b77b43"/>
+  <g transform="translate(445 114) rotate(24)" stroke="#122c4c" stroke-width="3">
+    <circle r="79" fill="#fffcdf"/>
+    <use href="#vb-stripe" fill="#ffcb38"/>
+    <use href="#vb-stripe" transform="rotate(120)" fill="#0771ba"/>
+    <use href="#vb-stripe" transform="rotate(240)" fill="#ffcb38"/>
+  </g>`;
+
 const posters={
+  volleyball:['#119eac',volleyball],
   padel:['#0986be',padel],tableTennis:['#138892',tableTennis],basketball:['#614d9f',basketball],
   sprint:['#177c99',sprint],gym:['#178a75',rings],weights:['#5365af',weights],map:['#ee915c',walk],vehicles:['#148aa5',car],person:['#ba5965',studio]
 };

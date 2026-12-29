@@ -79,6 +79,9 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Work out | Press E at a station. Tap Space repeatedly to finish each rep before the timer runs out. Later reps need faster taps and the lift slows as you tire. A failed rep ends the set. Press R to retry or E to leave. Best counts are saved per exercise in this browser when storage is available. Boxing and monkey bars run automatically. |
 | Finish a padel match | You stay where the last point ended. While the score is on screen, press E on the same court for a rematch in the same format. |
 | Toggle padel sounds | B on court. H opens the padel guide. |
+| Play beach volleyball | Choose **Activities → Beach volleyball → Go to court** or search **Beach Volleyball Court** on the map. Press E on the sand to join a computer partner against two opponents. |
+| Dig, set and attack | Press Space or click to serve, then play when the call turns green. Aim with the mouse or arrows. WASD overrides automatic footwork. Q tips short and X spikes on the third touch. |
+| Volleyball format | Win by two. T switches between 7 and 21 before the first serve. H opens the guide, B toggles sound, Space starts a rematch and E leaves. |
 | Play table tennis | Press M, search **Table tennis**, then press Enter. Press E at either Sports Centre table or in Roxby courtyard to play singles against the computer. Aim with the mouse, WASD or arrows. Press Space or click to serve and drive. When the ball comes back, press Q for topspin or X for slice. Footwork is automatic. First to 11 wins by two. H opens the guide, B toggles table sounds and E leaves. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |
 | Switch character | V |

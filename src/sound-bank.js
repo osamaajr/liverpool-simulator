@@ -13,7 +13,7 @@ const lengths={
   bell:1.12,checkpoint:.3,
   dribble:.31,swish:.35,rim:.5,squeak:.19,throw:.18,punch:.33,plates:.46,grip:.21,strap:.35,
   strike:.135,floor:.155,glass:.21,mesh:.26,net:.18,
-  bat:.089,table:.112,
+  bat:.089,table:.112,volley:.185,
   call:.93,warble:1.28,cricket:1.42,clock:4.8
 };
 const loops={electric:.86,wheels:1.73,tracks:1,siren:2.4,horn:1};
@@ -222,6 +222,11 @@ export function renderCue(name,variant=0){
       break;
     case 'grip':noise(0,.112,280,2700,.91);tap(.013,196,.39);tone(.022,.17,827,.06);break;
     case 'strap':noise(0,.28,340,3200,.56,3,.067);tone(.035,.27,641,.063,318,3,57,.034);break;
+    case 'volley':
+      tone(0,.176,188,.8,119,5);
+      tone(.002,.12,327,.29,245,6);
+      noise(0,.063,470,4700,.77,5);
+      noise(.008,.139,110,910,.42,4);break;
     case 'bat':case 'table':{
       const hz=(name==='bat'?1010:668)*(1+.035*random());
       noise(0,.017,920,8800,.9,6,.0003);

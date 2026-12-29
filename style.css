@@ -728,6 +728,72 @@ aside.playing-padel :is(#place,#action,#speed,#help,#map){display:none}
   #padel-keys{font-size:11px;gap:.56em .89em}
 }
 
+/* Beach doubles */
+aside.playing-volleyball :is(#place,#action,#speed,#help,#map){display:none}
+#volleyball{--sea:#54efcb;--navy:#091e35f5;pointer-events:none;font-size:clamp(13px,1.84vh,18px)}
+#vb-score,#vb-call,#vb-keys,#vb-result{
+  position:fixed;overflow:hidden;background:var(--navy);color:white;border-radius:.62em;
+  box-shadow:0 5px 20px #07183747;border:1px solid #ffffff2b
+}
+#vb-score{top:3vh;left:2vw;width:15.7em;font-variant-numeric:tabular-nums}
+#vb-score>div{display:flex;align-items:center;justify-content:space-between}
+#vb-score>div:first-child{background:#1b3b58;padding:.52em .86em;gap:.48em;color:#fff;letter-spacing:.055em;text-transform:uppercase;font-size:.84em}
+#vb-score svg{width:1.62em}
+#vb-rule{margin-left:auto;font-size:.9em;color:var(--yellow);letter-spacing:.03em}
+#vb-score>div+div{border-left:.3em solid var(--sea);border-top:1px solid #fff2}
+#vb-score>div:last-child{border-left-color:#ff7653}
+#vb-score b{padding-left:.75em}
+#vb-score strong{font-size:1.3em;background:#ffffff0f;width:2.4em;text-align:center;padding:.18em 0}
+#vb-score .serving b:after{content:"";display:inline-block;width:.48em;height:.48em;border-radius:50%;background:var(--yellow);margin-left:.55em;vertical-align:.09em}
+#vb-call{top:3vh;right:2vw;text-align:right;min-width:13em;padding:.62em 1em .77em}
+#vb-call strong{display:block;font-size:1.55em;color:var(--yellow);font-style:italic;line-height:1.15}
+#vb-call span{font-size:.93em;color:#dcedff}
+#vb-timing{background:#ffffff24;margin-top:.52em;height:.32em;border-radius:1em;overflow:hidden}
+#vb-timing i{display:block;height:100%;transform-origin:left;background:var(--yellow)}
+#vb-call.hit{background:#063f3bf5;border-color:var(--sea)}
+#vb-call.hit strong{color:var(--sea)}
+#vb-call.hit i{background:var(--sea)}
+#vb-keys:not([hidden]){bottom:2.8vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;
+  gap:.64em 1.13em;padding:.65em 1.02em;font-size:.92em;width:max-content;max-width:95vw;flex-wrap:wrap}
+#vb-keys span{white-space:nowrap}
+#volleyball kbd{color:white;background:#203852;padding:.12em .45em;border-color:#7b94ac;border-radius:.3em}
+#vb-help{pointer-events:auto;margin:0;gap:.36em;font:inherit;letter-spacing:normal;text-transform:none;background:none;color:white;padding:0}
+#vb-help:hover,#vb-help:focus-visible{color:var(--yellow)}
+#vb-guide{position:fixed;inset:0;pointer-events:auto;background:#0412268f;outline:none;overflow:auto;padding:3vh 3vw;z-index:5}
+#vb-guide:not([hidden]){display:flex}
+#vb-guide>div{margin:auto;background:var(--navy);width:min(35em,100%);border:1px solid #fff3;border-radius:.85em;padding:1.86em}
+#vb-guide h2{font:normal 2.9em/1 Display,sans-serif;text-transform:uppercase;margin:.25em 0 .4em}
+#vb-guide b{color:var(--sea);margin-right:.3em}
+#vb-guide p{line-height:1.43;color:#dbedff}
+#vb-guide button{margin:0;width:100%;padding:.8em 1em}
+#vb-guide small{display:block;text-align:center;margin-top:.9em;color:#c6daeb}
+#vb-guide .vb-touch,.touch #vb-guide .vb-desktop{display:none}
+.touch #vb-guide .vb-touch:not([hidden]){display:inline}
+.touch #vb-guide #vb-length{background:#1b3b58;color:white;margin-bottom:.75em}
+#vb-result{left:50%;top:18%;transform:translateX(-50%);text-align:center;width:min(89vw,26em);padding:1.25em;
+  background:linear-gradient(130deg,#0f3444f7,#0a1b34fa 75%);border-top:.32em solid var(--sea)}
+#vb-result.lost{--sea:#ff966b}
+#vb-result>div{font-size:.83em;color:var(--sea);letter-spacing:.17em;text-transform:uppercase}
+#vb-result strong{display:block;font:italic clamp(50px,9vh,106px)/1 Display,sans-serif;text-transform:uppercase;margin:.12em 0;color:var(--sea);text-shadow:0 .05em #061825}
+#vb-tally{display:block;font-size:2.25em;font-variant-numeric:tabular-nums;margin-bottom:.35em}
+#vb-again{color:var(--yellow);white-space:pre-wrap}
+@media(prefers-reduced-motion:no-preference){
+  #vb-call.point,#vb-result{animation:vb-in .22s ease-out both}
+  @keyframes vb-in{from{opacity:0;translate:0 .7em}to{opacity:1;translate:0 0}}
+}
+#help[hidden]~#volleyball #vb-keys,.touch #vb-keys,.touch:has(#vb-guide:not([hidden])) #touch-controls{display:none}
+.touch #vb-call{top:max(72px,env(safe-area-inset-top))}
+.control-modes{flex-wrap:wrap}
+@media(max-width:680px),(max-height:490px){
+  #volleyball{font-size:clamp(10px,2.65vw,12px)}
+  #vb-score{width:15.35em}
+  #vb-guide{font-size:14px}
+  #vb-call{max-width:44vw}
+}
+@media(max-width:570px){
+  .touch #vb-call{top:auto;right:50%;transform:translateX(50%);bottom:25vh;text-align:center;min-width:14em}
+}
+
 /* Singles scoreboard and stroke cues */
 aside.playing-table-tennis :is(#place,#action,#speed,#help,#map){display:none}
 #table-tennis{--shell:#0b1d34f5;--aqua:#63e7de;pointer-events:none;font-size:clamp(13px,1.85vh,18px)}

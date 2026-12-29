@@ -39,7 +39,7 @@ export async function checkActivities(page){
 
   for(const [tab,count,prompt] of [
     ['padel',2,'Play padel'],['tableTennis',3,'Play table tennis'],['basketball',2,'Shoot ball'],
-    ['gym',9],['weights',2]
+    ['volleyball',1,'Play beach volleyball'],['gym',9],['weights',2]
   ]){
     await click('activity-'+tab);
     const labels=await page.locator('#activity-destination option').allTextContents();

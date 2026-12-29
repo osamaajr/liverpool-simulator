@@ -36,6 +36,12 @@ const activities=[
     choose:'Choose a table',choices:[['Blue table','Table tennis'],['Grey table','Table tennis · Sports Centre'],['Roxby courtyard','Roxby · Table Tennis']],action:'Go to table'
   },
   {
+    id:'volleyball',name:'Beach volleyball',place:'Oxford Street · Oliver Lodge',
+    summary:'Play doubles on the sand with a computer partner. Dig, set and attack against two opponents. First to 7 wins by two.',
+    keys:[['E','Join or leave the court'],['Space','Serve or play when the call turns green'],['Mouse','Aim at open sand'],['Q / X','Tip short or spike'],['H','Open the match guide']],
+    choose:'Choose a court',choices:[['Sand court','Beach Volleyball Court']],action:'Go to court'
+  },
+  {
     id:'basketball',name:'Basketball',place:'Sports Centre & Oxford Street',
     summary:'Shoot around on either half court. You’ll get eight moves in random order, from a layup to a windmill or 360 dunk.',
     keys:[['E','Take a shot from inside the court'],['Mouse','Follow the ball with the camera'],['WASD','Move as soon as the ball leaves your hands']],
