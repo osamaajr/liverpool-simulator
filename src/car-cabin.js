@@ -219,6 +219,18 @@ export function rollingCabin(parent,paint){
   return {load,steer};
 }
 
+// The occupied slots change on pickup, parking and LOD transitions.
+// Bound the refreshed prefix, including the shear of sloping bays, before
+// Three.js tests this batch against each camera's frustum.
+export function refreshParkedBounds(mesh,count){
+  mesh.count=count;
+  mesh.visible=count>0;
+  if(!count)return;
+  mesh.computeBoundingBox();
+  mesh.boundingSphere??=new T.Sphere();
+  mesh.boundingBox.getBoundingSphere(mesh.boundingSphere);
+}
+
 // Batch nearby cars in two passes per finish, irrespective of the number
 // of vehicles. Both passes must use the exact same transforms on slopes.
 export function nearbyCars(root,paint,windows,detail,capacity){
@@ -229,14 +241,13 @@ export function nearbyCars(root,paint,windows,detail,capacity){
   panes.name='Parked car windows';
   for(const mesh of [bodies,panes]){
     mesh.userData.mobile=true;
-    mesh.frustumCulled=false;
     root.add(mesh);
   }
   return {
     add(index,matrix){bodies.setMatrixAt(index,matrix)},
     flush(count){
-      bodies.visible=panes.visible=count>0;
-      bodies.count=panes.count=count;
+      refreshParkedBounds(bodies,count);
+      refreshParkedBounds(panes,count);
       if(count)bodies.instanceMatrix.needsUpdate=true;
     }
   };

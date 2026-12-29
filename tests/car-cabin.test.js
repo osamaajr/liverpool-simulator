@@ -114,3 +114,33 @@ test('Drivers clear the roof and underbody and keep both hands on the turning wh
     }
   }
 });
+
+test('parked interiors and glass follow sloped bays and release vacated visibility bounds',()=>{
+  const root=new T.Group(),fleet=nearbyCars(root,paint,new T.MeshBasicMaterial(),cars[0],2);
+  const camera=new T.PerspectiveCamera(62,1,.09,100);
+  const view=new T.Frustum().setFromProjectionMatrix(camera.projectionMatrix);
+  const front=new T.Matrix4().makeRotationY(.35).setPosition(0,0,-20);
+  front.elements[1]=.21;
+  front.elements[9]=-.14;
+  const rear=new T.Matrix4().makeTranslation(0,0,20);
+  fleet.add(0,rear);
+  fleet.add(1,front);
+  fleet.flush(2);
+  for(const mesh of root.children){
+    assert.ok(mesh.frustumCulled && view.intersectsObject(mesh));
+    const point=new T.Vector3(),matrix=new T.Matrix4(),p=mesh.geometry.attributes.position;
+    for(let slot=0;slot<mesh.count;slot++){
+      mesh.getMatrixAt(slot,matrix);
+      for(let i=0;i<p.count;i++){
+        point.fromBufferAttribute(p,i).applyMatrix4(matrix);
+        assert.ok(mesh.boundingSphere.containsPoint(point));
+      }
+    }
+  }
+  fleet.flush(1);
+  assert.ok(root.children.every(mesh=>!view.intersectsObject(mesh)));
+  fleet.flush(0);
+  fleet.add(0,front);
+  fleet.flush(1);
+  assert.ok(root.children.every(mesh=>mesh.visible&&view.intersectsObject(mesh)));
+});

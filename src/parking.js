@@ -1,4 +1,4 @@
-import {buildCar,nearbyCars} from './car-cabin.js';
+import {buildCar,nearbyCars,refreshParkedBounds} from './car-cabin.js';
 import {bayFinish,buildPerformanceCar,models} from './performance-cars.js';
 import {fleetFinish,smallVehicle,hillBus} from './fleet.js';
 import {clearGlass} from './landmarks/glazing.js';
@@ -381,7 +381,6 @@ export function parking(T,data,buildings){
     const cars=new T.InstancedMesh(geometry,paint,matrices.length);
     fleets.push({cars,near,matrices});
     cars.userData.mobile=true;
-    cars.frustumCulled=false;
     cars.name='Parked vehicles';root.add(cars);
   }
   // Keep a detailed cabin within walking distance and a lightweight
@@ -409,7 +408,8 @@ export function parking(T,data,buildings){
         }
       }
       near.flush(detailed);
-      cars.visible=n>0;cars.count=n;cars.instanceMatrix.needsUpdate=true;
+      refreshParkedBounds(cars,n);
+      if(n)cars.instanceMatrix.needsUpdate=true;
     }
     for(const {model,ride} of pool.models){
       const p=ride.point;
