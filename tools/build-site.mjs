@@ -1,6 +1,7 @@
+import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
-import {copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync} from 'node:fs';
-import {dirname, join} from 'node:path';
+import {copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {basename, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -38,9 +39,35 @@ function publishFolder(folder) {
   }
 }
 
+// Keep the source tree addressable for guides and local development. Only
+// the hosted entry point needs to avoid hundreds of module fetches.
+async function publishGame() {
+  const index = readFileSync(join(root, 'index.html'), 'utf8');
+  const source = 'src="./src/main.js"';
+  if (!index.includes(source)) throw new Error('Missing game entry in index.html');
+  const {outputFiles, metafile} = await build({
+    absWorkingDir: root, entryPoints: ['src/main.js'], bundle: true,
+    format: 'esm', minify: true, external: ['three'], metafile: true,
+    outdir: output, entryNames: 'campus-[hash]', write: false
+  });
+  const [game] = outputFiles;
+  if (outputFiles.length !== 1) throw new Error('Unexpected game assets');
+  writeFileSync(game.path, game.contents);
+  const preload = '<link rel="preload" href="./data/liverpool.json" as="fetch" crossorigin>';
+  const html = index.replace(source, 'src="./' + basename(game.path) + '"')
+    .replace('</head>', preload + '\n</head>');
+  writeFileSync(join(output, 'index.html'), html);
+  bytes += game.contents.length + Buffer.byteLength(html);
+  const inputs = Object.values(metafile.inputs);
+  const original = inputs.reduce((n, input) => n + input.bytes, 0);
+  console.log(`Game: ${inputs.length} modules (${original} bytes) bundled into ${game.contents.length} bytes`);
+}
+
 rmSync(output, {recursive: true, force: true});
 for (const folder of ['src', 'vendor', 'data', 'docs/images']) publishFolder(folder);
+await publishGame();
 for (const name of readdirSync(root)) {
+  if (name === 'index.html') continue;
   if (/^[^.].*\.(html|md)$/.test(name) || name === 'style.css' || name === 'LICENSE') publish(name);
 }
 console.log(`Site: ${bytes} bytes, ${archived} archived images, ${local} local images`);
