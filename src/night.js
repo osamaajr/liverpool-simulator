@@ -78,6 +78,7 @@ const accents={
       stained=mix(stained,vec3(1.,.65,.093),smoothstep(.9,1.,key));
       outgoingLight+=stained*glass;
     }`,
+  saloon:`outgoingLight+=diffuseColor.rgb*vec3(.43,.39,.324);`,
   avatar:`outgoingLight+=diffuseColor.rgb*vec3(.057,.056,.067);`
 };
 

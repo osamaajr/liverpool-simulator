@@ -1,5 +1,5 @@
 import {clearGlass} from './glazing.js';
-import {operatorSeat,workControls} from '../work-cab.js';
+import {operatorSeat,workControls,passengerCabin} from '../work-cab.js';
 import {grip} from '../driver.js';
 
 const iron=0x606b72,gold=0xf0bd31,ink=0x151c20,light=0xf7f5e2,alloy=0xa5a9a8,
@@ -96,7 +96,8 @@ export function londonBus(T,m,art,barrier){
     box(0,.613,.049,.569,.143,.057,gold);
     for(const k of [-1,1])box(k*1.041,.776,.047,.148,.429,.054,0xab3b27);
   });
-  saloon(T,m,cab,lamps);
+  if(barrier)saloon(m,cab,lamps);
+  else passengerCabin(T,m.root,inside=>saloon(inside,cab,lamps));
   barrier?.(.05,0,11.82,2.533,3.31);
   finish('London Road · eastbound 10A',188);
   const cylinder=new T.CylinderGeometry(1,1,1,20).rotateX(Math.PI/2);
@@ -136,13 +137,14 @@ export function londonBus(T,m,art,barrier){
   };
 }
 
-function saloon(T,m,cab,lamps){
+function saloon(m,cab,lamps){
   const {box,piece,rod,post}=m;
+  box(-.014,2.683,0,11.5,.026,2.415,cream);
   box(-4.004,.738,0,2.344,.644,1.786,trim);
-  for(let i=0;i<2;i++){
-    const x=-2.775+.248*i;
-    box(x,.57-.087*i,0,.263,.286-.173*i,.637,iron);
-    box(x,.72-.173*i,0,.273,.025,.65,gold);
+  for(let i=0;i<3;i++){
+    const x=-2.705+.254*i,h=.161*(3-i);
+    box(x,.416+h/2,0,.254,h,.637,iron);
+    box(x+.112,.416+h,0,.033,.022,.638,gold);
   }
   for(const k of [-1,1]){
     for(const [start,rows,floor] of [[-4.592,2,1.066],[-2.411,k<0?4:6,.416]]){

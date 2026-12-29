@@ -1,7 +1,19 @@
 import {grip,tilt,steeringAngle,leverShift,pedal} from './driver.js';
 import {clearGlass} from './landmarks/glazing.js';
+import {exterior} from './landmarks/exterior.js';
 
 const iron=0x303b43,black=0x141b22,alloy=0x9caab1,rubber=0x222b31,trim=0x465968;
+
+// Only cabin fittings pick up the warm ceiling light at dusk. Keep them in
+// one batch, using the existing night shader without extra point lights.
+export function passengerCabin(T,model,draw){
+  const paint=new T.MeshLambertMaterial({vertexColors:true});
+  paint.userData.night='saloon';
+  const inside=exterior(T,null,{paint});
+  draw(inside);
+  inside.finish('Passenger cabin');
+  model.add(...inside.root.children);
+}
 
 // Windscreen, rear window and two door panes, with an open footwell.
 export function cabWindows(T,m,x,z,half,depth,floor,ceiling,paint){
@@ -62,7 +74,7 @@ export function workControls(T,m,cab,limit,passengers=[]){
         const a=j*.412;
         solid(disc,u+.059*Math.sin(a),dy+.059*Math.cos(a),.03,.004,.004,.004,j>3?0xff6741:0xe2f3ee,glow);
       }
-      if(u>0)piece(u-.012,dy+.016,.033,.005,.047,.005,0xed833f,.65);
+      if(u>0)solid(new T.BoxGeometry(.005,.047,.005).rotateZ(.65),u-.012,dy+.016,.033,1,1,1,0xed833f,glow);
       solid(disc,u,dy,.038,.011,.011,.007,iron);
     }
     for(const s of [-1,1])for(let j=-1;j<=1;j++){

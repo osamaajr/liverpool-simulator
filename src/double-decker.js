@@ -1,6 +1,6 @@
 import {exterior} from './landmarks/exterior.js';
 import {clearGlass} from './landmarks/glazing.js';
-import {workControls} from './work-cab.js';
+import {workControls,passengerCabin} from './work-cab.js';
 
 export const doubleDecker={name:'double-decker',length:5.42,width:1.28,height:4.33,
   axle:3.04,radius:.478,speed:12.8,acceleration:2.55,turnRadius:7.88,lights:[1.035,.663,5.404]};
@@ -218,6 +218,13 @@ function waterfront(T,m,s){
 
 function interior(T,m,cab){
   const {box,rod,profile}=m;
+  for(const [floor,ceiling] of [[.318,2.063],[2.265,4.038]]){
+    box(.269,floor+.005,0,7.823,.011,.494,0x56616a);
+    box(-.113,ceiling-.011,-.476,9.967,.022,1.534,0xe4e0d4);
+    // Preserve the stair opening through the lower deck ceiling.
+    for(const [a,b] of floor<1?[[-5.096,1.489],[3.698,4.87]]:[[-5.096,4.87]])
+      box((a+b)/2,ceiling-.011,.756,b-a,.022,.926,0xe4e0d4);
+  }
   for(const s of [-1,1]){
     for(const upper of [false,true]){
       const floor=upper?2.265:.318;
@@ -302,9 +309,9 @@ export function buildDoubleDecker(T,paint){
   const night=new T.MeshBasicMaterial({color:0xfff1cd,toneMapped:false});
   const cab={x:4.204,driver:.681,hip:.842,floor:.318,top:2.061,wheelX:.484,wheelY:1.266};
   chassis(T,m,night);
-  interior(T,m,cab);
   glazing(T,m);
   m.finish('79 · Liverpool ONE');
+  passengerCabin(T,model,inside=>interior(T,inside,cab));
   const controls=workControls(T,m,cab,doubleDecker.speed,[
     {name:'Lower deck',x:-2.948,y:1.675,z:0,pitch:-.134},
     {name:'Upper deck',x:-2.897,y:3.589,z:0,pitch:-.141}
