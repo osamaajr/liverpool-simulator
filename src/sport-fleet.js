@@ -3,7 +3,7 @@ import * as T from 'three';
 const carbon=0x141a23,ivory=0xfff1ce,silver=0xd8e3ea,white=0xf6f9ff,yellow=0xffca18;
 
 export const sportFleet=[
-  {name:'rally hatch',sport:true,colours:[0x184acb,0xd42a24],length:1.94,height:1.514,
+  {name:'rally hatch',sport:true,drift:true,colours:[0x184acb,0xd42a24,0xffa41b,0x0b9b79],length:1.94,height:1.514,
     speed:20.8,acceleration:7.9,turnRadius:3.78,radius:.339,spokes:8,
     belt:.904,tail:-1.794,rear:-1.49,front:.625,hip:.532,roof:white,
     leather:[0x192335,0x30518c,0xffce42],decorate:rally},

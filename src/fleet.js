@@ -9,6 +9,7 @@ import {hillFront,busStops,kerbAt} from './landmarks/brownlow-plan.js';
 
 const models=[...sportFleet,...adventureFleet];
 const compact=models.filter(m=>m.length===1.94),standard=models.filter(m=>m.length===2.21);
+const rally=compact.find(m=>m.drift);
 
 // Substitute existing surveyed bays with clear approaches. Keep the emergency
 // vehicles near the hospital and put both finishes of each two-wheeler in town.
@@ -30,6 +31,11 @@ export function fleetFinish(x,z,small){
     return {model,colour,special:!model.response};
   }
   const fraction=hash([Math.round(x*100),Math.round(z*100),'fleet']);
+  // The extra rally colours only replace anonymous compact cars. Existing
+  // sports cars, special vehicles and parking footprints stay in place.
+  if(small&&fraction>=.18&&fraction<.29){
+    return {model:rally,colour:rally.colours[fraction<.235?2:3]};
+  }
   if(fraction>=.18)return null;
   const list=small?compact:standard;
   const choice=fraction/.18*list.length;
