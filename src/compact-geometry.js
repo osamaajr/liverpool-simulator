@@ -90,12 +90,8 @@ function compact(g,attributes,cache,remap){
   g.setIndex(new BufferAttribute(out,1));
 }
 
-// Run once after all surface attributes have been generated, before the
-// first reflection capture uploads buffers to WebGL. Keep triangle order,
-// material groups, draw ranges and the original geometry object intact.
-export function compactDistricts(scene,features){
-  const owners=exclusiveBuffers(scene),materials=new Map(),cache=new Uint32Array(1<<cacheBits);
-  let remap=new Uint32Array(0);
+export function forEachStaticBatch(scene,features,visit){
+  const owners=exclusiveBuffers(scene),materials=new Map();
   features.traverse(m=>{
     const g=m.geometry,p=g?.attributes.position;
     if(!m.isMesh||!p||p.count<2*sampleSize||p.itemSize!==3||!(p.array instanceof Float32Array)||
@@ -111,7 +107,19 @@ export function compactDistricts(scene,features){
        a.isInterleavedBufferAttribute||a.isInstancedBufferAttribute||
        a.onUploadCallback!==BufferAttribute.prototype.onUploadCallback||
        !words[a.array.BYTES_PER_ELEMENT]))return;
-    if(p.count>remap.length)remap=new Uint32Array(p.count);
+    visit(m,attrs);
+  });
+}
+
+// Run once after all surface attributes have been generated, before the
+// first reflection capture uploads buffers to WebGL. Keep triangle order,
+// material groups, draw ranges and the original geometry object intact.
+export function compactDistricts(scene,features){
+  const cache=new Uint32Array(1<<cacheBits);
+  let remap=new Uint32Array(0);
+  forEachStaticBatch(scene,features,({geometry:g},attrs)=>{
+    const count=g.attributes.position.count;
+    if(count>remap.length)remap=new Uint32Array(count);
     compact(g,attrs,cache,remap);
   });
 }
