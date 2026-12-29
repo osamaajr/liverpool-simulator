@@ -150,8 +150,11 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
   assert.deepEqual(matches,[['Play padel','Padel  /  01',false],['Play padel','Padel  /  02',true]]);
   const stations=await page.evaluate(points=>points.map(([x,z])=>{
     const p=window.toolkit.player;
+    function tap(code){
+      for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code}));
+    }
     function toggle(){
-      for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:'KeyE'}));
+      tap('KeyE');
       p.update(1/60);
     }
     p.go(x,z);
@@ -160,10 +163,24 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
     toggle();
     const activity=p.state.activity;
     for(let i=0;i<256;i++)p.update(1/60);
+    if(activity==='workout'&&prompt!=='Box'&&prompt!=='Monkey bars'){
+      if(p.effort?.reps!==0)throw Error(prompt+' counted without input');
+      dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));
+      for(let i=0;i<12;i++)dispatchEvent(new KeyboardEvent('keydown',{code:'Space',repeat:true}));
+      if(p.effort.taps!==1)throw Error(prompt+' counted held Space');
+      dispatchEvent(new KeyboardEvent('keyup',{code:'Space'}));
+      const first=p.effort.goal;
+      for(let i=1;i<first;i++){
+        for(let j=0;j<10;j++)p.update(1/60);
+        tap('Space');
+      }
+      for(let i=0;i<96;i++)p.update(1/60);
+      if(p.effort.reps!==1||p.effort.goal<=first)throw Error(prompt+' did not advance to a harder rep');
+    }
     if(activity==='workout'&&!p.rig.visible)throw Error(prompt+' obscured the avatar');
     const counted=/[1-9] (hit|rep|crossing)/.test(p.prompt);
     toggle();
-    const exited=!p.state.activity&&Math.hypot(p.pos.x-x,p.pos.z-z)<.03&&
+    const exited=!p.state.activity&&!p.effort&&Math.hypot(p.pos.x-x,p.pos.z-z)<.03&&
       p.state.camYaw===.36&&p.state.camPitch===-.12;
     return [prompt,activity,counted,exited];
   }),[front.xy(61.65,11.74),front.xy(31.55,5.98),front.xy(33.31,7.08),

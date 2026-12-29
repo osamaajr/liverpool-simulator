@@ -8,7 +8,7 @@ import {monkeyBars} from './monkey-bars.js';
 
 const {smoothstep:ease,lerp:mix,clamp}=T.MathUtils;
 const pi=Math.PI;
-// Time for a complete loop and the camera focus in the station's local frame.
+// Movement timing and camera focus in the station's local frame.
 const bodyweight={
   sitUps:    {name:'Sit-ups',pose:sitUps,period:2.35,y:.84,z:-.08,view:2.2,pitch:-.28},
   pushUps:   {name:'Incline push-ups',pose:inclinePushUps,period:1.9,y:.72,z:.29,view:-2.18,pitch:-.34},
@@ -70,7 +70,7 @@ export function workout(station,avatar,pos,st,sound){
   const bench=id==='bench',chest=id==='chest',boxing=id==='boxing';
   const seated=bench||chest;
   const routine=bodyweight[id];
-  const setup=bench?1.25:.44,period=bench?2.04:1.72;
+  const setup=bench?1.25:routine?0:.44,period=routine?.period??(bench?2.04:1.72);
   const rest=equipment?.position.clone(),startYaw=st.camYaw,startPitch=st.camPitch;
   const out=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
   pos.copy(point);
@@ -79,13 +79,54 @@ export function workout(station,avatar,pos,st,sound){
   st.camPitch=routine?(routine.pitch??-.23):bench?-.34:-.17;
   const focus=point.clone().addScaledVector(out,routine?.z??(bench?-.12:chest?.18:boxing?-.39:-.26));
   focus.y+=routine?.y??(bench?.35:chest?.4:1.03);
-  let time=0,count=0;
+  let time=0,count=0,phase=0,slipIn=0;
+  const bars=id==='monkeyBars';
+  const effort=boxing||bars?null:{
+    name:exerciseNames[id],taps:0,goal:(id==='sitUps'||id==='pushUps')?3:4,
+    get reps(){return count}
+  };
+  // A press from the rack, dip, push-up or sit-up starts by lowering.
+  // Rows, ring pull-ups and the two machines start with the effort itself.
+  const liftFirst=chest||id==='shoulder'||id==='rows'||id==='rings';
+  const peak=liftFirst?.5:1;
+
+  function tap(){
+    if(!effort||effort.taps===effort.goal)return;
+    effort.taps++;
+    slipIn=Math.max(.36,.78-.04*count);
+  }
+
+  function advanceRep(dt){
+    // Pausing between taps lets an unfinished lift slip. Once the meter
+    // fills, finish the stroke even if the last tap came during setup.
+    if(effort.taps>0&&effort.taps<effort.goal){
+      slipIn-=dt;
+      while(effort.taps&&slipIn<=0){
+        effort.taps--;
+        slipIn+=.28;
+      }
+    }
+    // Limit the speed even if several key presses arrive in a single frame.
+    const step=dt/(period*.62);
+    if(liftFirst&&phase>=.5){
+      // Return under control. Taps here already feed the next rep.
+      phase+=step;
+      if(phase>=1)phase=0;
+      return;
+    }
+    if(!phase&&!effort.taps)return;
+    const target=peak-.5+.5*effort.taps/effort.goal;
+    phase+=clamp(target-phase,-step,step);
+    if(phase===peak){
+      count++;
+      effort.taps=0;
+      effort.goal=Math.min(12,effort.goal+1);
+      if(!liftFirst)phase=0;
+    }
+  }
 
   function press({hips,torso,head,limbs,height}){
-    const cycles=Math.max(0,time-setup)/period;
-    const phase=cycles%1;
     const stroke=ease(phase,0,.46)-ease(phase,.51,.96);
-    count=Math.floor(cycles);
     if(bench){
       const recline=ease(time,0,.62),lift=ease(time,.83,1.04),unrack=ease(time,.93,setup);
       hips.position.y=mix(.1,.137,recline)/height;
@@ -178,40 +219,41 @@ export function workout(station,avatar,pos,st,sound){
 
   function pose(body){
     body.pack.visible=false;
-    if(routine){
-      const cycles=time/routine.period;
-      count=Math.floor(cycles*(id==='monkeyBars'?2:1));
-      routine.pose(body,cycles%1,reach);
-    }else if(boxing)box(body);
+    if(routine)routine.pose(body,phase,reach);
+    else if(boxing)box(body);
     else press(body);
   }
   return {
-    kind:'workout',focus,
+    kind:'workout',focus,effort,tap,
     get label(){
-      const unit=boxing?'hit':id==='monkeyBars'?'crossing':'rep';
+      const unit=boxing?'hit':bars?'crossing':'rep';
       return 'Stop · '+count+' '+unit+(count===1?'':'s');
     },
     update(dt){
-      const prev=time,last=count;
+      const prev=time,last=count,before=phase;
       time+=dt;
+      if(bars){
+        phase=(time/period)%1;
+        count=Math.floor(2*time/period);
+      }else if(effort&&time>setup)advanceRep(Math.min(dt,time-setup));
       avatar.rig.position.copy(point);
       avatar.rig.rotation.set(0,st.yaw,0);
       avatar.pose(dt,0,0,false,0,pose);
       if(boxing&&count>last){
         const [,side,,hook]=combo[(count-1)%combo.length];
         sound?.hit('sports','punch',hook?.54:.41,hook?.84:1+.04*side,side*.13);
-      }else if(routine){
-        const cycles=(id==='monkeyBars'?14:2)/routine.period;
-        const offset=id==='monkeyBars'?.08:0;
-        if(Math.floor(time*cycles+offset)===Math.floor(prev*cycles+offset))return;
-        if(id==='monkeyBars'){
+      }else if(bars){
+        if(Math.floor(time*14/period+.08)!==Math.floor(prev*14/period+.08))
           sound?.hit('sports','grip',.24,1+.08*Math.sin(time*5));
-        }else sound?.hit('sports',id==='rings'?'strap':'cloth',.155,1+.09*Math.cos(time*3));
-      }else if(!boxing){
+      }else if(effort){
+        const midpoint=before<.5&&phase>=.5,returned=before>=.5&&phase===0;
+        if(routine){
+          if(midpoint||returned)sound?.hit('sports',id==='rings'?'strap':'cloth',.155,1+.09*Math.cos(time*3));
+          return;
+        }
         if(bench&&prev<.92&&time>=.92)sound?.hit('sports','plates',.28);
-        if(count>last)sound?.hit('sports','plates',bench?.23:.28,bench?1.15:.88);
-        if(Math.floor((time-setup)/period+.5)>Math.floor((prev-setup)/period+.5)&&time>setup)
-          sound?.hit('sports','strap',.16,bench?.88:1.2);
+        if(returned)sound?.hit('sports','plates',bench?.23:.28,bench?1.15:.88);
+        if(midpoint)sound?.hit('sports','strap',.16,bench?.88:1.2);
       }
     },
     stop(){

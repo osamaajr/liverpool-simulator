@@ -344,7 +344,9 @@ For the opposite side, choose **502 East Steps** by the [outdoor gym](docs/image
 
 Search **calisthenics** on the map. At the [board and bars](docs/images/Outdoor%20Gym.jpg) near the Guild, press **E** for sit-ups. At the three graduated rails, the low bar offers incline push-ups, the middle bar triceps dips and the high bar inverted rows. Both lanes of the parallel bars support dips.
 
-Follow the path south to the rings opposite 502 for L-sit pull-ups. On the monkey bars, each trip across the seven rungs counts as one crossing. Continue to the [blue machines](docs/images/Outdoor%20Gym%20Machines.jpg) for chest and shoulder presses. At each station, press **E** to start, move the mouse to look around and press **E** again to step off where you started.
+Follow the path south to the rings opposite 502 for L-sit pull-ups. The monkey bars run automatically and each trip across the seven rungs counts as one crossing. Continue to the [blue machines](docs/images/Outdoor%20Gym%20Machines.jpg) for chest and shoulder presses.
+
+Press **E** to start a set. Tap **Space** repeatedly to fill the meter for each rep. Each press fills one segment. Pause too long between taps and the meter drains. Later reps take more taps, up to twelve. Move the mouse to look around and press **E** to step off. Your next set starts fresh.
 
 [View the area from above](docs/images/Guild%20and%20Sports%20Centre.jpg) or [compare the parking on South Campus](docs/images/South%20Campus%20Parking.jpg).
 
@@ -352,7 +354,7 @@ Follow the path south to the rings opposite 502 for L-sit pull-ups. On the monke
 
 Press **M** and choose **Sports and Fitness Centre** for the [main entrance](docs/images/Sports%20Centre.jpg). Turn left at the round stair tower for the [outdoor facilities](docs/images/Sports%20Centre%20Courts.jpg). Search **Basketball and table tennis** to start at the [hoop beside the tower](docs/images/Sports%20Centre%20Basketball.jpg). Follow the hedge towards the [blue table](docs/images/Sports%20Centre%20Table%20Tennis.jpg) and the [running loop](docs/images/Sports%20Centre%20Loop.jpg).
 
-Choose **Container gym** for the [outdoor weights](docs/images/Container%20Gym.jpg). Press **E** beside the weight bench to bench press, or beside the hanging bag to box. At **Outdoor gym** near Teaching Hub 502, the two blue machines on the gold pad offer seated chest presses and standing shoulder presses. Each exercise repeats and counts your reps or hits until you press **E** again.
+Choose **Container gym** for the [outdoor weights](docs/images/Container%20Gym.jpg). Press **E** at the bench and tap **Space** repeatedly for each bench press. At the hanging bag, press **E** to start boxing. Punches and the hit counter run automatically. Press **E** again to stop.
 
 Continue south to [Oxford Street basketball](docs/images/Oxford%20Street%20Basketball.jpg), or search for it directly. On either court, press **E** to shoot. Each set of eight attempts includes a layup, a floater, a free throw, a jump shot and four dunks in random order. Keep looking around with the mouse and hold **WASD** to move as soon as the ball leaves your hands. Press **E** beside the courtside bench to sit down.
 

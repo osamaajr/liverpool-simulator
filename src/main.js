@@ -136,6 +136,27 @@ import {loadSettings} from './pause.js';
 import {campusSound} from './sound.js';
 import {soundMap} from './sound-map.js';
 const $=id=>document.getElementById(id);
+function showEffort(set){
+  const panel=$('strength');
+  if(!set){
+    if(!panel.hidden)panel.hidden=true;
+    return;
+  }
+  const meter=$('effort'),{name,reps,taps,goal}=set;
+  if($('exercise').textContent!==name)$('exercise').textContent=name;
+  const label=reps+(reps===1?' rep':' reps');
+  if($('rep-count').textContent!==label)$('rep-count').textContent=label;
+  if(meter.childElementCount!==goal){
+    meter.replaceChildren(...Array.from({length:goal},()=>document.createElement('span')));
+    meter.setAttribute('aria-valuemax',goal);
+    meter.removeAttribute('aria-valuenow');
+  }
+  if(meter.getAttribute('aria-valuenow')!==String(taps)){
+    meter.setAttribute('aria-valuenow',taps);
+    for(let i=0;i<goal;i++)meter.children[i].classList.toggle('filled',i<taps);
+  }
+  if(panel.hidden)panel.hidden=false;
+}
 async function start(){
   // Preserve the millimetres between kerbs, road paint and paving from
   // walking height to high flight without jumping the near clipping plane.
@@ -327,8 +348,9 @@ async function start(){
       }
       if(now>next){
         atlas.draw();
-        const verb=player.prompt;
-        $('action').hidden=!verb||Math.abs(player.state.speed)>.5;
+        const verb=player.prompt,effort=player.effort;
+        showEffort(effort);
+        $('action').hidden=!!effort||!verb||Math.abs(player.state.speed)>.5;
         $('action').classList.toggle('training',player.state.activity==='workout');
         if($('verb').textContent!==verb)$('verb').textContent=verb;
         let help=walkHelp;

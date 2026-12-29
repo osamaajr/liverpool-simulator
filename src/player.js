@@ -267,6 +267,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     if (e.code === 'Space') {
       e.preventDefault();
+      if(current?.kind==='workout'&&!e.repeat&&!keys.has('Space'))current.tap();
       if (!current && !st.flying && !e.repeat && st.ground) jumpQueued = true;
     }
     keys.add(e.code);
@@ -587,6 +588,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return !target?'':target.kind==='scooter'?'Ride scooter':'Sit down';
     },
     get flightSpeed(){return flightSpeed()},
+    get effort(){return current?.effort??null},
     get drivenCar(){return st.activity==='car'?current:null},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},

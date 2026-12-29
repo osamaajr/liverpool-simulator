@@ -38,7 +38,8 @@ export function loadSettings(){
 const bindings={
   walk:[
     ['Move','W A S D'],['Run','Shift'],['Jump','Space'],['Look around','Mouse / drag'],
-    ['Turn camera','Q / X'],['Switch view','C'],['Sit, stand or ride','E'],
+    ['Turn camera','Q / X'],['Switch view','C'],['Sit, stand, ride or work out','E'],
+    ['Complete a gym rep','Tap Space repeatedly'],
     ['Switch character','V'],['Character studio','U'],['Campus map','M']
   ],
   ride:[

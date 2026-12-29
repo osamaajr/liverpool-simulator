@@ -5,7 +5,8 @@ const hand=new Vector3(),pole=new Vector3();
 
 // L-sit pull-ups keep the legs clear of the pad under these low rings.
 export function gymRings({hips,torso,head,limbs,height},phase,reach){
-  const pull=ease(phase,.03,.41)-ease(phase,.48,.97);
+  // Keep pulling through the final tap, then lower on the return stroke.
+  const pull=ease(phase,0,.5)-ease(phase,.5,1);
   const lean=.045+.12*pull,back=.186+.066*pull;
   // At full extension the shoulder drop depends on the student's span.
   const offset=.335-Math.abs(limbs[0].arm.position.x);

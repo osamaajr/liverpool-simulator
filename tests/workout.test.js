@@ -53,9 +53,10 @@ test('502 workouts use the actual lanes, rails, rings, footrests and ladder rung
       const state={camYaw:-1,camPitch:.16};
       const set=workout(station,avatar,new T.Vector3(),state);
       const local=(joint,...p)=>joint.localToWorld(new T.Vector3(...p)).sub(point).applyAxisAngle(up,-yaw);
-      const rungs=new Set();
+      const rungs=new Set(),taps=set.effort?.goal??0;
       let first,motion=0;
       for(let i=0;i<(id==='monkeyBars'?240:75);i++){
+        if(i%6===0&&i/6<taps)set.tap();
         set.update(1/30);
         const {limbs,head,pack}=avatar.body;
         assert.equal(pack.visible,false);
@@ -109,6 +110,7 @@ test('both hands follow each moving grip and soles stay planted throughout a rep
       const set=workout(station,avatar,new T.Vector3(),state);
       let moved=false;
       for(let i=1;i<=210;i++){
+        if([78,90,102,114].includes(i))set.tap();
         set.update(1/60);
         const {limbs,pack,head}=avatar.body;
         assert.equal(pack.visible,false);
@@ -136,6 +138,62 @@ test('both hands follow each moving grip and soles stay planted throughout a rep
     }
     avatar.dispose();
   }
+});
+
+test('only repeated taps finish a lift and the next rep takes more effort',()=>{
+  const chest=stations().find(s=>s.id==='chest');
+  const avatar=athlete(sizes[0]);
+  const start=()=>workout(chest,avatar,new T.Vector3(),{});
+  const set=start(),{effort}=set;
+  function run(seconds){
+    for(let i=0;i<Math.round(seconds*60);i++)set.update(1/60);
+  }
+  run(4);
+  assert.equal(effort.reps,0);
+  assert.equal(chest.equipment.rotation.x,0);
+  set.tap();
+  run(.2);
+  assert.ok(chest.equipment.rotation.x>0);
+  run(2);
+  assert.equal(chest.equipment.rotation.x,0);
+  assert.equal(effort.taps,0);
+  const first=effort.goal;
+  for(let rep=0;rep<13;rep++){
+    assert.equal(effort.goal,Math.min(first+rep,12));
+    for(let i=1;i<effort.goal;i++){
+      set.tap();
+      run(.18);
+    }
+    assert.equal(effort.reps,rep);
+    assert.equal(effort.taps,effort.goal-1);
+    set.tap();
+    run(1.3);
+    assert.equal(effort.reps,rep+1);
+    assert.equal(effort.taps,0);
+  }
+  run(4);
+  assert.equal(effort.reps,13);
+  set.stop();
+  const fresh=start();
+  assert.equal(fresh.effort.goal,first);
+  assert.equal(fresh.effort.reps,0);
+  fresh.stop();
+  avatar.dispose();
+});
+
+test('rapid taps during bench setup commit one press and leave the next rep empty',()=>{
+  const bench=stations().find(s=>s.id==='bench'),avatar=athlete(sizes[0]);
+  const hits=[];
+  const set=workout(bench,avatar,new T.Vector3(),{},{hit:(_,event)=>hits.push(event)});
+  for(let i=0;i<20;i++)set.tap();
+  assert.equal(set.effort.taps,set.effort.goal);
+  assert.equal(set.effort.reps,0);
+  for(let i=0;i<300;i++)set.update(1/30);
+  assert.equal(set.effort.reps,1);
+  assert.equal(set.effort.taps,0);
+  assert.deepEqual(hits,['plates','strap','plates']);
+  set.stop();
+  avatar.dispose();
 });
 
 test('boxing impacts move the bag from its hanger and stopping restores the kit',()=>{
