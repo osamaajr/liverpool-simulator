@@ -281,6 +281,11 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
   <div id="activity-info" role="tabpanel">
     <div class="activity-banner">
       <div id="activity-art" aria-hidden="true"></div>
+      <div id="vehicle-browser" hidden>
+        <button id="vehicle-prev" aria-label="Previous vehicle"></button>
+        <span id="vehicle-count"></span>
+        <button id="vehicle-next" aria-label="Next vehicle"></button>
+      </div>
       <div class="activity-caption">
         <div id="activity-place" class="pause-brand"></div>
         <h3 id="activity-name"></h3>
@@ -348,11 +353,36 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
     </div>
     <div id="fleet">
       <select id="vehicle" aria-label="Other vehicles">
-        <optgroup label="Sports and luxury">
+        <optgroup label="Sports and classics">
           <option value="sports coupé">Sports coupé</option>
           <option value="roadster">Roadster</option>
+          <option value="rally hatch">Rally hatch</option>
+          <option value="classic GT">Classic GT</option>
+          <option value="track car">Track car</option>
+          <option value="speedster">Speedster</option>
+        </optgroup>
+        <optgroup label="Motorcycles">
+          <option value="motorbike">Sports motorbike</option>
+          <option value="scrambler">Scrambler</option>
+          <option value="moped">Moped</option>
+        </optgroup>
+        <optgroup label="Touring and utility">
           <option value="luxury saloon">Luxury saloon</option>
           <option value="luxury SUV">Luxury SUV</option>
+          <option value="estate">Estate</option>
+          <option value="pickup">Pickup</option>
+          <option value="off-roader">Off-roader</option>
+          <option value="camper van">Camper van</option>
+        </optgroup>
+        <optgroup label="Campus and response">
+          <option value="campus cart">Electric campus cart</option>
+          <option value="police car">Police car</option>
+          <option value="paramedic SUV">Paramedic SUV</option>
+        </optgroup>
+        <optgroup label="Public transport">
+          <option value="taxi">Taxi</option>
+          <option value="bus">10A bus</option>
+          <option value="double-decker">79 double-decker</option>
         </optgroup>
         <optgroup label="Construction">
           <option value="excavator">Tracked excavator</option>
@@ -360,12 +390,10 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
           <option value="dumper">Site dumper</option>
           <option value="roller">Road roller</option>
         </optgroup>
-        <optgroup label="Road vehicles">
+        <optgroup label="Goods vehicles">
           <option value="van">Delivery van</option>
           <option value="panel van">Panel van</option>
           <option value="lorry">Box lorry</option>
-          <option value="taxi">Taxi</option>
-          <option value="bus">10A bus</option>
         </optgroup>
       </select>
       <button id="dispatch" type="button">Drive</button>

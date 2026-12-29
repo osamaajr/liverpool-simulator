@@ -3,6 +3,7 @@ import {bodyLift,bodyTop} from './relief.js';
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
 import {driving,chaseDistance} from './driving.js';
+import {forkAngle} from './motorcycles.js';
 import {crossBump} from './landmarks/speed-bumps.js';
 import {basketball,courtAt} from './basketball.js';
 import {padelAt} from './landmarks/padel-plan.js';
@@ -323,6 +324,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(!e.repeat)sound?.horn(current);
       return;
     }
+    if(e.code==='KeyL'&&current?.response){
+      if(!e.repeat)current.signals=(current.signals+1)%3;
+      return;
+    }
     if(e.code==='KeyC' && !st.flying && canUseFirstPerson() && !e.repeat){
       st.firstPerson=!st.firstPerson;
       if(st.firstPerson)st.camPitch=0;
@@ -474,8 +479,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
         pose(dt,st.phase,Math.abs(st.speed)/10,st.sprint,0,'bike',st.backstep);
       }else if(current.cabin){
         rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
-        rig.position.set(0,0,current.cabin.driver).applyMatrix4(current.frame);
-        pose(dt,0,st.steer,false,0,'car',current.cabin);
+        rig.position.set(current.cabin.x??0,0,current.cabin.driver).applyMatrix4(current.frame);
+        pose(dt,st.speed,current.motorcycle?forkAngle(st):st.steer,false,0,'car',current.cabin);
       }
       follow(dt,Math.abs(st.speed)*dt);
       return;
@@ -652,7 +657,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(blockedExit)return 'Move to a clear space first';
       if(current?.kind==='basketball'||racketGame())return '';
       if(current?.kind==='workout')return current.label;
-      if(drivingNow())return st.activity==='car'?'Exit '+(current.name??'car'):'Dismount';
+      if(drivingNow())return st.activity==='car'&&!current.motorcycle?'Exit '+(current.name??'car'):'Dismount';
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';
       const target=nearest();
       if(target?.kind==='workout')return exerciseNames[target.id];
@@ -662,6 +667,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(target?.kind==='padel')return 'Play padel';
       if(target?.kind==='car'||target?.kind==='bike'){
         if(!drive.start(target))return '';
+        if(target.motorcycle)return 'Ride '+target.name;
         return target.kind==='car'?'Drive '+(target.name??'car'):'Ride bike';
       }
       return !target?'':target.kind==='scooter'?'Ride scooter':'Sit down';
@@ -672,6 +678,12 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     startRace,startSprint,
     quitRace(){if(race)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
+    // Use the same clear bay and paint finish as Start, without mounting.
+    previewRide(kind){
+      if(kind==='scooter')return {preview:buildings.scooterPreview,speed:13};
+      if(!race&&(current?.name??current?.kind)===kind)return current;
+      return drive.quickStart(kind)?.target??buildings.rides.find(v=>(v.name??v.kind)===kind);
+    },
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},
     setActive(value) {

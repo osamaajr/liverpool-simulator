@@ -81,7 +81,7 @@ const activities=[
   },
   {
     id:'vehicles',name:'Vehicles',place:'Around campus',
-    summary:'Choose a ride below or look for parked vehicles as you explore. You can drive a sports car, the 10A bus or even a road roller.',
+    summary:'Pick a vehicle to start driving, or walk up to one parked on campus and press E.',
     keys:[['WASD','Accelerate, brake, reverse and steer'],['Space','Brake to a stop'],['H','Sound the horn'],['E','Park and get out']],
     choose:'Choose a vehicle',action:'Drive'
   },
@@ -93,13 +93,42 @@ const activities=[
   }
 ];
 
+const drivingTips={
+  bike:'Set off from the Mount Pleasant stands. Hold Shift to sprint, or stop and hold S to walk the bike backwards.',
+  scooter:'Visit the scooter rack on Brownlow Hill. Walk up to a green scooter and press E to ride.',
+  motorbike:'A fast sports bike with a low riding position. Ease off the throttle before you lean into a bend.',
+  scrambler:'An upright bike with a high front mudguard. Slow down for tight bends and lean through the turn.',
+  moped:'The smallest turning circle of the motorbikes makes this a good pick for narrow streets and car parks.',
+  'rally hatch':'A short wheelbase and quick acceleration make the rally hatch ideal for tight corners.',
+  'classic GT':'Take the whitewall tyres and chrome grille out for a cruise along Brownlow Hill.',
+  'track car':'The fastest car in the fleet. Give yourself room to brake before the next junction.',
+  speedster:'An open two-seater with a pair of roll hoops. Try the short wheelbase on the bends around campus.',
+  pickup:'The open bed extends behind the cab. Allow extra room for the tail when reversing into a bay.',
+  estate:'With its long roof and luggage box, the estate is ready for a tour of the campus.',
+  'off-roader':'Sit high in a two-tone 4×4. Take tight corners slowly to keep the rear wheels clear of the kerb.',
+  'camper van':'A two-tone camper with a raised roof. Take turns wide and leave room for the back wheels.',
+  'campus cart':'A quiet electric runabout with a tight turning circle. Try parking it in the smallest space you can find.',
+  'police car':'Take the patrol car out for a drive. Press L once for blue lights and again to add the siren.',
+  'paramedic SUV':'This response vehicle has a roof light bar and siren. A third press of L switches both off.',
+  'double-decker':'Drive the 79 towards Liverpool ONE. Pull out gently from the stop and take junctions wide to clear the kerb.',
+  bus:'Drive the 10A. Watch the back wheels as you turn and leave extra space to pull in at stops.',
+  excavator:'Use A and D to turn the tracks in opposite directions and pivot on the spot.'
+};
+
 // The guide sits over the menu that opened it. Browsing never changes the
 // avatar, clock or match, and Escape returns to the same menu and focus.
-export function activityGuide({player,atlas,play,openMap,customize}){
+export function activityGuide({player,atlas,play,openMap,customize,preview}){
   const dialog=$('activities'),list=$('activity-list'),panel=$('activity-info');
   const destination=$('activity-destination'),start=$('activity-start');
   const pace=$('race-pace');
   const difficulty=new Map();
+  for(const [id,step] of [['vehicle-prev',-1],['vehicle-next',1]]){
+    $(id).append(icon('next'));
+    $(id).onclick=()=>{
+      destination.selectedIndex=(destination.selectedIndex+step+destination.length)%destination.length;
+      destination.onchange();
+    };
+  }
   const choices=new Map();
   const tabs=activities.map((entry,i)=>{
     if(entry.group){
@@ -126,7 +155,7 @@ export function activityGuide({player,atlas,play,openMap,customize}){
       tab.tabIndex=tab===tabs[i]?0:-1;
     }
     panel.setAttribute('aria-labelledby',tabs[i].id);
-    if(entry.id!=='racing')$('activity-art').innerHTML=activityArt(entry.id);
+    if(entry.id!=='racing'&&entry.id!=='vehicles')$('activity-art').innerHTML=activityArt(entry.id);
     if(entry.id==='sprint'||entry.id==='racing'){
       const levels=entry.id==='sprint'?sprintPaces:paces;
       pace.replaceChildren(...levels.map(p=>new Option(p.name)));
@@ -150,6 +179,25 @@ export function activityGuide({player,atlas,play,openMap,customize}){
   function instructions(){
     let {id,keys,action,choose}=activities[index];
     const option=destination.value;
+    $('vehicle-browser').hidden=id!=='vehicles';
+    panel.classList.toggle('showroom',id==='vehicles');
+    if(id==='vehicles'){
+      const ride=player.previewRide(option);
+      const label=destination.selectedOptions[0].label;
+      const mph=Math.round((ride?.speed??(option==='bike'?10.4:15.6))*2.23694);
+      $('activity-name').textContent=label;
+      $('activity-place').textContent='Top speed  ·  '+mph+' mph';
+      $('vehicle-count').textContent=String(destination.selectedIndex+1).padStart(2,'0')+' / '+destination.length;
+      $('activity-summary').textContent=drivingTips[option]??activities[index].summary;
+      if(ride?.preview)$('activity-art').replaceChildren(preview(ride.preview));
+      else $('activity-art').innerHTML=activityArt('vehicles');
+      if(ride?.motorcycle){
+        action='Ride';
+        keys=[['W S','Throttle, brake and back up'],['A D','Lean into turns'],['Space','Brake to a stop'],['H','Sound the horn'],['E','Dismount']];
+      }else if(ride?.response){
+        keys=[...keys.slice(0,3),['L','Cycle blue lights, lights with siren and off'],keys[3]];
+      }
+    }
     $('race-settings').hidden=id!=='racing'&&id!=='sprint';
     if(id==='racing'||id==='sprint'){
       const track=activities[index].choices[destination.selectedIndex][1],best=bestTime(track);

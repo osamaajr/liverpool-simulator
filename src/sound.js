@@ -4,8 +4,8 @@ import {audioMixer} from './audio-mixer.js';
 import {SUNRISE,SUNSET} from './time-of-day.js';
 
 const clock={x:28.27,z:40.72}; // Jubilee clock, Victoria Building
-const heavy=new Set(['bus','lorry','loader','dumper','roller','excavator']);
-const sportsCars=new Set(['sports coupé','roadster']);
+const heavy=new Set(['bus','double-decker','lorry','loader','dumper','roller','excavator','pickup','camper van','off-roader']);
+const sportsCars=new Set(['sports coupé','roadster','rally hatch','classic GT','track car','speedster','police car']);
 const luxuryCars=new Set(['luxury saloon','luxury SUV']);
 const transport=new Set(['car','bike','scooter']);
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -71,7 +71,7 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
   function horn(ride){
     if(time<nextHorn)return;
     if(ride.kind==='car'){
-      hit('vehicles','horn',.235,heavy.has(ride.name)?.69:1);
+      hit('vehicles','horn',.235,ride.motorcycle?1.42:ride.electric?1.23:heavy.has(ride.name)?.69:1);
       nextHorn=time+.44;
     }else{
       hit('vehicles','bell',.18,ride.kind==='bike'?1:1.26);
@@ -129,15 +129,17 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
   function rideAudio(ride,state,scooterSpeed,keys,dt){
     const car=ride?.kind==='car',bike=ride?.kind==='bike';
     if(ride!==lastRide){
-      for(const slot of ['motor','rolling','drive'])mix.stop(slot);
+      for(const slot of ['motor','rolling','drive','siren'])mix.stop(slot);
       if(ride){
-        if(car){
-          hit('vehicles','door',.16);
-          hit('vehicles','starter',.105,heavy.has(ride.name) ? .83 : 1);
+        if(ride.electric)hit('vehicles','unlock',.22);
+        else if(car){
+          if(ride.motorcycle)hit('vehicles','stand',.058);
+          else hit('vehicles','door',.16);
+          hit('vehicles','starter',.105,ride.motorcycle?1.31:heavy.has(ride.name) ? .83 : 1);
         }else if(bike)hit('vehicles','stand',.058);
         else hit('vehicles','unlock',.36);
       }else if(lastRide){
-        if(lastRide.kind==='car')hit('vehicles','door',.16,.92);
+        if(lastRide.kind==='car'&&!lastRide.motorcycle&&!lastRide.electric)hit('vehicles','door',.16,.92);
         else hit('vehicles','stand',.054,.92);
       }
       lastRide=ride;
@@ -158,6 +160,20 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
       const limit=ride.speed??15.6;
       const powered=!state.braking&&(throttle||reverse);
       const rev=clamp(Math.abs(state.speed)/limit);
+      if(ride.response){
+        if(ride.signals===2)mix.loop('siren','vehicles','siren',.073,ride.name==='paramedic SUV'?1.14:1);
+        else mix.stop('siren');
+      }
+      if(ride.electric){
+        mix.loop('motor','vehicles','electric',clamp(rev*7)*(powered?.092:.05),.65+.92*rev);
+        return;
+      }
+      if(ride.name==='moped'){
+        // A small twist-and-go engine holds its revs as the belt changes ratio.
+        const pace=Math.sqrt(rev);
+        mix.loop('motor','vehicles','engine',powered?.087:.057,1.07+.85*pace+(powered?.13:0));
+        return;
+      }
       // Machinery and reverse stay in one low gear.
       const single=limit<7||state.speed<0;
       if(single)gear=0;
@@ -174,9 +190,9 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
       const coast=.6+.45*pace;
       const rate=coast+(pull+.075-coast)*load;
       const gain=powered ? .11+(.014+.025*rev)*load : .067+.008*pace;
-      const pitch=rate*(sport ? 1.12 : diesel ? .88 : quiet ? .94 : 1);
-      const volume=gain*(quiet ? .72 : sport ? .97 : 1);
-      mix.loop('motor','vehicles',diesel?'diesel':sport?'sport':'engine',volume,pitch);
+      const pitch=rate*(ride.motorcycle?(ride.name==='motorbike'?1.84:1.35):sport?1.12:diesel?.88:quiet?.94:1);
+      const volume=gain*(ride.motorcycle?.83:quiet?.72:sport?.97:1);
+      mix.loop('motor','vehicles',diesel?'diesel':sport||ride.motorcycle?'sport':'engine',volume,pitch);
       if(ride.tracked||ride.name==='roller'){
         const track=clamp(rev+(ride.tracked?Math.abs(state.steer)*.6:0));
         mix.loop('drive','vehicles','tracks',track*.27,.53+track*1.15);
@@ -188,7 +204,7 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     nextBump=nextHorn=nextImpact=0;
     quarter=undefined;
     nextCall=time+1.6+random()*2;
-    for(const slot of ['motor','rolling','drive'])mix.stop(slot);
+    for(const slot of ['motor','rolling','drive','siren'])mix.stop(slot);
   }
   function update(dt,p,state,current,speed,keys){
     if(!mix.running)return;

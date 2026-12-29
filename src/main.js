@@ -132,6 +132,7 @@ import {inside,toPts} from './geom.js';
 import victoria from './landmarks/victoria.js';
 import quad from './landmarks/quad.js';
 import {gameMenus} from './menus.js';
+import {vehiclePreview} from './vehicle-preview.js';
 import {raceView} from './race-view.js';
 import {loadSettings} from './pause.js';
 import {campusSound} from './sound.js';
@@ -290,6 +291,7 @@ async function start(){
   }
   const menus=gameMenus({
     player,canvas,atlas,avatar,location:locationName,localDev,settings,
+    preview:vehiclePreview(T,renderer),
     apply(){
       if(menus.screen==='pause'){lighting.snap(settings.time,player);redraw=true}
       else if(menus.screen==='game')lighting.skipTo(settings.time);
@@ -361,6 +363,8 @@ async function start(){
         if(flying)help=inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
         else if(player.state.activity==='sprint')help='Space  Tap to sprint　 E  Quit　 Esc  Pause';
         else if(player.race)help='WASD\u00a0Drive　 Space\u00a0Brake　 R\u00a0Recover　 E\u00a0Quit　 Esc\u00a0Pause';
+        else if(player.drivenCar?.motorcycle)help='W  Throttle　 S  Brake / back up　 A D  Lean　 Space  Brake　 H  Horn　 E  Dismount';
+        else if(player.drivenCar?.response)help='WASD  Drive　 Space  Brake　 H  Horn　 L  '+['Blue lights','Add siren','Lights off'][player.drivenCar.signals]+'　 E  Exit';
         else if(player.state.activity==='car')help='W  Accelerate　 S  Brake / reverse　 A D  Steer　 Space  Brake　 H  Horn　 E  Exit';
         else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S  Push back　 Space  Brake　 Shift  Sprint　 H  Bell　 E  Dismount';
         else if(player.state.activity==='scooter')help='WASD  Ride　 Shift  Boost　 H  Bell　 E  Dismount';

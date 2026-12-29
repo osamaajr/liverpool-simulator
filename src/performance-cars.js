@@ -50,7 +50,7 @@ function alloys(paint,count,sport){
 
 // One tapered glass canopy. Keep the same surfaces in the distant mesh,
 // replacing the clear glass with opaque shaded panes at the LOD change.
-function windows(m,l,far){
+export function windows(m,l,far){
   const {belt,tail,cowl,rear,front,top,open,sport,suv}=l;
   const base=.79,cap=suv?.742:.676;
   const points=[],colours=[],index=[];
@@ -130,9 +130,11 @@ function body(m,l,paint,far){
   box(0,lip+.058,0,2*L-.32,.11,1.54,black);
   // Leave an open cockpit between the bulkheads, including on the convertible.
   profile([[L,.29],...bonnet.slice().reverse(),[frontWall,belt-.11],[frontWall,lip+.06]],-inner,2*inner,paint);
-  profile([[-L,.29],[-L,boot],[rearWall,boot],[rearWall,lip+.06]],-inner,2*inner,paint);
-  // Span both wings with one boot lid so there are no seams across the paint.
-  profile(deck,-outer,2*outer,paint);
+  if(!l.bed){
+    profile([[-L,.29],[-L,boot],[rearWall,boot],[rearWall,lip+.06]],-inner,2*inner,paint);
+    // Span both wings with one boot lid so there are no seams across the paint.
+    profile(deck,-outer,2*outer,paint);
+  }
   const tyre=new T.CylinderGeometry(1,1,1,far?12:24).rotateX(pi/2);
   const disc=(x,z,rad,depth,colour)=>solid(tyre,x,r,z,rad,rad,depth,colour);
   for(const s of [-1,1]){
@@ -155,9 +157,9 @@ function body(m,l,paint,far){
     box(0,lip+.041,s*.884,2*axle-2*r-.105,.084,.042,black);
     box(.16,belt-.102,s*.896,.212,.024,.015,sport?black:chrome);
     if(!sport){
-      box(-.911,belt-.102,s*.896,.189,.025,.015,chrome);
+      if(!l.bed)box(-.911,belt-.102,s*.896,.189,.025,.015,chrome);
       box(0,lip+.089,s*.905,2*axle-2*r-.141,.026,.009,chrome);
-    }else if(!open){
+    }else if(!open&&!l.decorate){
       profile([[-1.172,.332],[-1.105,.725],[-.51,.643],[-.827,.519]],s*.895-.005,.01,black);
       m.piece(-.915,.665,s*.901,.363,.026,.012,grille,-.11);
     }
@@ -177,6 +179,7 @@ function body(m,l,paint,far){
       }
     }
   }
+  return {bonnet,deck};
 }
 
 function trim(m,l,far){
@@ -213,7 +216,7 @@ function trim(m,l,far){
       }
       box(-L-.017,.566,0,.018,.018,.744,chrome);
     }
-    if(!open){
+    if(!open&&!l.decorate){
       // Fixed rear wing and a vented engine cover.
       for(const z of [-.52,.52])box(-1.929,.882,z,.078,.17,.054,black);
       box(-1.966,.977,0,.21,.043,1.693,black);
@@ -231,21 +234,22 @@ function trim(m,l,far){
     box(L-.017,suv?.38:.321,0,.071,.094,1.576,black);
     if(suv){
       box(-L-.012,.297,0,.064,.069,.803,chrome);
-      box(-1.94,l.top+.039,0,.291,.042,1.54,black);
+      if(!l.bed)box(-1.94,l.top+.039,0,.291,.042,1.54,black);
     }
   }
 }
 
 export function buildPerformanceCar(paint,model,colour){
   const {suv,sport}=model;
-  const layout={...model,colour,roof:suv||sport?black:colour,
-    top:model.height-(suv?.121:.065),cowl:1.256,axle:model.length-.62,driver:.385,
-    wheelY:model.hip+.424,wheelX:.484,rearSeat:sport?null:-.778};
+  const layout={roof:suv||sport?black:colour,top:model.height-(suv?.121:.065),
+    cowl:1.256,axle:model.length-.62,driver:.385,
+    wheelY:model.hip+.424,wheelX:.484,rearSeat:sport?null:-.778,...model,colour};
   function build(far){
     const m=exterior(T,null,{paint});
-    body(m,layout,colour,far);
+    const panels=body(m,layout,colour,far);
     trim(m,layout,far);
-    const glass=windows(m,layout,far);
+    const glass=(layout.windows??windows)(m,layout,far);
+    layout.decorate?.(m,layout,colour,far,panels);
     if(far){
       m.finish(model.name);
       return m.root.children[0].geometry;

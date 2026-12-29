@@ -41,6 +41,7 @@ function hits(rings,x,z,c,s,w,l){
 
 export function chaseDistance(ride){
   if(ride.kind==='bike')return 4.55;
+  if(ride.motorcycle)return 4.95;
   return Math.max(6.9,ride.length*1.65+(ride.height??1.62)*1.95);
 }
 const chasePitch=ride=>ride.height>1.85?-.3:-.24;
@@ -67,7 +68,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
         for(const b of grid.at((i+.5)*grid.cell,(j+.5)*grid.cell))near.add(b);
     for(const b of near){
       const localY=y-bodyLift(buildings,b,x,z);
-      if(b===target.body||b.base>localY+(target.height??(car?1.62:1.89))||b.top<=localY+.12)continue;
+      if(b===target.body||b.base>localY+(target.motorcycle?1.91:target.height??(car?1.62:1.89))||b.top<=localY+.12)continue;
       if(hits(b.rings,x,z,c,s,w,l))return false;
     }
     return true;
@@ -174,7 +175,8 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     const front=(leftFront+rightFront)*.5,back=(leftRear+rightRear)*.5;
     pos.y=(front+back)*.5;
     st.pitch=Math.atan2(front-back,2*axle);
-    st.bank=car?Math.atan2(rightFront+rightRear-leftFront-leftRear,4*track):st.steer*clamp(st.speed*.026,0,.24);
+    if(vehicle.motorcycle)st.bank=st.steer*clamp(st.speed*.038,0,.44);
+    else st.bank=car?Math.atan2(rightFront+rightRear-leftFront-leftRear,4*track):st.steer*clamp(st.speed*.026,0,.24);
     if(st.backstep?.amount){
       // Account for crossfall beyond the line between the bike's wheels.
       const v=.174-.24-st.backstep.reach;
@@ -185,7 +187,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
   function enter(target,spawn){
     vehicle=target;
     axle=target.axle??(target.kind==='car'?target.length-.62:.533);
-    track=target.kind==='car'?target.width*.88:0;
+    track=target.kind==='car'&&!target.motorcycle?target.width*.88:0;
     orbit=0;
     target.pickup();
     pos.set(spawn.x,spawn.y,spawn.z);
@@ -207,6 +209,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
 
   function update(dt,keys){
     const car=vehicle.kind==='car';
+    if(vehicle.signals)vehicle.flashTime+=dt;
     const held=(key,other)=>keys.has(key)||keys.has(other);
     const forward=held('KeyW','ArrowUp'),reverse=held('KeyS','ArrowDown');
     const turn=Number(held('KeyA','ArrowLeft'))-Number(held('KeyD','ArrowRight'));
@@ -215,7 +218,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     let demand=0;
     if(car){
       const limit=vehicle.speed??15.6;
-      if(!st.braking)demand=forward?limit:reverse?-Math.min(5,limit*.65):0;
+      if(!st.braking)demand=forward?limit:reverse?-(vehicle.motorcycle?1.45:Math.min(5,limit*.65)):0;
       if(demand*st.speed<0)st.braking=true;
     }else{
       // Brake to a complete stop, step off the saddle, then push. Space
@@ -233,6 +236,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     // Tracks counter-rotate to turn on the spot. Long vehicles describe
     // a wider arc, and their full swept corners must clear the kerbside.
     const delta=st.steer*(vehicle.tracked?(st.braking?0:dt*.93):
+      vehicle.motorcycle?clamp(distance/vehicle.turnRadius,-1.7*dt,1.7*dt):
       car?clamp(distance/(vehicle.turnRadius??Math.max(4.45,vehicle.length*2)),-1.28*dt,1.28*dt):
       st.backstep.amount ? distance*.64 : clamp(dt*1.25+distance*.22,0,2.35*dt));
     const yaw=st.yaw+delta;

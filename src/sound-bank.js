@@ -16,7 +16,7 @@ const lengths={
   bat:.089,table:.112,
   call:.93,warble:1.28,cricket:1.42,clock:4.8
 };
-const loops={electric:.86,wheels:1.73,tracks:1};
+const loops={electric:.86,wheels:1.73,tracks:1,siren:2.4};
 const clips={door,chain,freehub,stand};
 const engines=['engine','sport','diesel'];
 export const cueNames=[...Object.keys(lengths),...Object.keys(loops),...engines,...Object.keys(clips),'starter'];
@@ -147,6 +147,12 @@ export function renderCue(name,variant=0){
         const level=.28+random()*.51;
         rub(t,.046,117,740,level,.003,3.6);
         rub(t+.087,.053,99,640,level*.71,.004,4);
+      }
+    }else if(name==='siren'){
+      // A continuous up/down wail, with the oscillator in phase each lap.
+      for(let i=0;i<samples.length;i++){
+        const t=i/rate,w=tau*840*t-240*duration*Math.sin(tau*t/duration);
+        samples[i]=Math.sin(w)+.18*Math.sin(3*w);
       }
     }else if(name==='tracks'){
       const n=9;

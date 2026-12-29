@@ -28,7 +28,10 @@ export async function checkTransport(page){
     },point);
     assert.deepEqual(result,{prompt,activity:kind});
   }
-  const cars=['sports coupé','roadster','luxury saloon','luxury SUV'];
+  const bikes=['motorbike','moped','scrambler'];
+  const cars=['sports coupé','roadster','luxury saloon','luxury SUV',
+    'rally hatch','speedster','classic GT','track car','estate','camper van','off-roader','pickup',
+    'police car','paramedic SUV','campus cart','double-decker',...bikes];
   const fleet=[...cars,'van','panel van','bus','lorry','taxi','excavator','dumper','loader','roller'];
   for(const name of ['car','bike',...fleet]){
     const special=fleet.includes(name),kind=special?'car':name;
@@ -46,6 +49,11 @@ export async function checkTransport(page){
         dispatchEvent(new KeyboardEvent('keyup',{code}));
       }
       const start=p.pos.clone(),activity=p.state.activity;
+      const signals=[];
+      if(p.drivenCar?.response)for(let i=0;i<5;i++){
+        press('KeyL');
+        signals.push(p.drivenCar.signals);
+      }
       press('KeyW',special?72:92);
       const moved=p.pos.distanceTo(start),rider=p.rig.visible;
       const yaw=p.state.yaw;
@@ -60,20 +68,24 @@ export async function checkTransport(page){
       press('KeyE');
       const off=p.state.activity,exit=p.pos.distanceTo(stop),verb=p.prompt;
       press('KeyE');
-      const back=p.state.activity;
+      const back=p.state.activity,parked=p.drivenCar?.signals;
       p.go(0,0);
       p.update(1/60);
-      return {activity,moved,rider,turn,braked,reverse,off,exit,verb,back,reset:p.state.activity};
+      return {activity,moved,rider,turn,braked,reverse,off,exit,verb,back,signals,parked,reset:p.state.activity};
     },special);
     const info=name+' '+JSON.stringify(result);
     assert.equal(result.activity,kind,info);
+    if(name==='police car'||name==='paramedic SUV'){
+      assert.deepEqual(result.signals,[1,2,0,1,2],info);
+      assert.equal(result.parked,0,info);
+    }
     if(special)assert.ok(result.moved>.9,info);
     else assert.ok(result.moved>3.8&&result.turn<-.01,info);
     assert.equal(result.rider,!special||name==='taxi'||cars.includes(name),info);
     assert.equal(result.braked,0,info);
     assert.ok(result.reverse<0,info);
     assert.ok(!result.off&&result.exit>.5,info);
-    assert.equal(result.verb,kind==='car'?'Drive '+name:'Ride bike',info);
+    assert.equal(result.verb,bikes.includes(name)?'Ride '+name:kind==='car'?'Drive '+name:'Ride bike',info);
     assert.equal(result.back,kind,info);
     assert.equal(result.reset,null,info);
   }

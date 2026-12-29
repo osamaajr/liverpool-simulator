@@ -4,6 +4,7 @@ import {seatFrame} from './relief.js';
 import {exterior} from './landmarks/exterior.js';
 import {bicycle} from './landmarks/bicycle.js';
 import {vehicleShadow} from './vehicle-shadow.js';
+import {beacons} from './response-cars.js';
 
 // One set of moving details is shared between the different body styles.
 export function carDetails(T,car,paint){
@@ -68,12 +69,13 @@ export function motorPool(T,root,buildings,paint){
   const axis=new T.Matrix4().makeRotationY(Math.PI/2),angles=new T.Euler();
   const pool={dirty:false,models:[],special,
     car(frame,body,mesh,trim,temporary=false){
-      const {name,speed,turnRadius,acceleration,radius,height,length}=mesh.layout;
+      const {name,speed,turnRadius,acceleration,radius,height,length,response}=mesh.layout;
       return register('car',frame,body,mesh,length??(trim===0?1.94:2.21),.91,
-        {name,speed,turnRadius,acceleration,radius,height:height??[1.48,1.41,1.66][trim]},false,temporary);
+        {name,speed,turnRadius,acceleration,radius,response,height:height??[1.48,1.41,1.66][trim]},false,temporary);
     }};
   const car=new T.Group(),lights=new T.Group(),lamps=new T.MeshBasicMaterial({color:0xff2920});
   const cabin=rollingCabin(car,paint);
+  const lightbar=beacons(T,car);
   const {geometry,material}=vehicleShadow(T);
   const shadow=new T.Mesh(geometry,material);
   shadow.name='Driven car shadow';
@@ -167,10 +169,16 @@ export function motorPool(T,root,buildings,paint){
       yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
     if(isCar)ride.setLights=(on,state)=>{
       const brakes=custom?ride.brakes:lights;
-      if(!custom)headlights.visible=on;
+      if(custom)asset.userData.setLights?.(on,state);
+      else headlights.visible=on;
+      if(ride.response)lightbar(ride.signals&&ride.cabin.top,ride.flashTime);
       if(brakes)brakes.visible=on||state.braking||state.speed<-.02;
     };
-    if(!temporary)rides.push(ride);
+    if(!temporary){
+      rides.push(ride);
+      // The activity banner borrows existing meshes, never a second fleet.
+      ride.preview=isCar?asset:staticBike.root;
+    }
     function pickup(){
       if(ride.body){
         const xs=ride.body.rings[0].map(p=>p[0]),zs=ride.body.rings[0].map(p=>p[1]);
@@ -178,6 +186,7 @@ export function motorPool(T,root,buildings,paint){
       }
       ride.active=true;
       if(isCar){
+        if(ride.response){ride.signals=0;ride.flashTime=0}
         if(!custom){
           cabin.load(asset);
           details.load(length,asset);
@@ -215,6 +224,8 @@ export function motorPool(T,root,buildings,paint){
       ride.active=false;
       moving.visible=custom;
       if(temporary)return; // A race loan never occupies a parking bay or the collision grid.
+      if(custom)asset.userData.setLights?.(false);
+      if(ride.response){ride.signals=0;lightbar(0)}
       if(ride.brakes)ride.brakes.visible=false;
       if(isCar)pool.dirty=true;
       else show(asset,frame);

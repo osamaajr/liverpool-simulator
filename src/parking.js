@@ -1,5 +1,6 @@
 import {buildCar,nearbyCars} from './car-cabin.js';
 import {bayFinish,buildPerformanceCar,models} from './performance-cars.js';
+import {fleetFinish,smallVehicle,hillBus} from './fleet.js';
 import {clearGlass} from './landmarks/glazing.js';
 import {grade,station as carStation} from './landmarks/chatham-grade.js';
 import {chathamCars} from './landmarks/chatham-lane-plan.js';
@@ -121,8 +122,9 @@ export function parking(T,data,buildings){
   }));
   const pool=motorPool(T,root,buildings,paint),premium=new Map();
   function sports(model,colour){
-    if(!premium.has(colour))premium.set(colour,buildPerformanceCar(paint,model,colour));
-    return premium.get(colour);
+    const key=model.name+'-'+colour;
+    if(!premium.has(key))premium.set(key,buildPerformanceCar(paint,model,colour));
+    return premium.get(key);
   }
   // Use the normal driving rig and a separate mesh for the computer.
   // Reuse the same pair across restarts without moving any campus cars.
@@ -137,9 +139,22 @@ export function parking(T,data,buildings){
   };
   function store(i,body){
     const frame=draw.matrix.clone(),e=frame.elements;
-    const finish=bayFinish(e[12],e[14],i%3===0);
+    const small=i%3===0;
+    const finish=inside([data.edge],e[12],e[14])&&
+      (bayFinish(e[12],e[14],small)??fleetFinish(e[12],e[14],small));
     let variant=variants[i];
-    if(finish&&inside([data.edge],e[12],e[14])){
+    if(finish?.special){
+      const [model,spec]=smallVehicle(T,paint,finish);
+      // Shrink the bay collider to the actual bike or cart. In particular
+      // leave the area next to a parked bike clear for mounting on foot.
+      const xs=body.rings[0].map(p=>p[0]),zs=body.rings[0].map(p=>p[1]);
+      buildings.grid.remove(body,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
+      const base=body.base;
+      const bounds=obstacle(0,0,2*spec.length,2*spec.width,base+spec.height,base);
+      pool.special(frame,bounds,model,spec);
+      return;
+    }
+    if(finish){
       const {model,colour}=finish;
       variant=sports(model,colour);
       body.top=e[13]+model.height;
@@ -346,6 +361,7 @@ export function parking(T,data,buildings){
     store(i,obstacle(0,0,i%3===0?3.9:4.43,1.82,base+1.56,base));
   });
   finish('Parking bay markings');
+  hillBus(T,paint,draw,pool,buildings.heightAt);
   // Only extend the draw list after bay allocation. Adding finishes must
   // never change the random model indices or the size of an existing bay.
   variants.push(...premium.values());

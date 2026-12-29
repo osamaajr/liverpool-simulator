@@ -123,6 +123,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   const count=fan.length+squareScooters.length+west.length+victoria.length+
     engineeringScooters.length+sphinx.length+oxfordScooters.length+streetParking.length;
   const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,count);
+  buildings.scooterPreview={parked:bikes.geometry};
   bikes.name='Campus · green scooters';
   const shadows=new T.InstancedMesh(plane,shadow,bikes.count);
   const offset=new T.Matrix4().compose(new T.Vector3(0,.032,0),tilt,new T.Vector3(1.789,.638,1));

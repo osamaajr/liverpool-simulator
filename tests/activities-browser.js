@@ -67,6 +67,19 @@ export async function checkActivities(page){
     }
   }
   await click('activity-vehicles');
+  const choices=page.locator('#activity-destination option');
+  assert.equal(await choices.count(),31);
+  await click('vehicle-prev');
+  assert.equal(await page.inputValue('#activity-destination'),'lorry');
+  await click('vehicle-next');
+  assert.equal(await page.inputValue('#activity-destination'),'car');
+  await choose('Police car');
+  assert.match(await page.textContent('#activity-keys'),/siren/);
+  await choose('Sports motorbike');
+  assert.equal(await page.textContent('#activity-name'),'Sports motorbike');
+  assert.match(await page.textContent('#activity-place'),/51 mph/);
+  assert.ok(await page.locator('#activity-art canvas').evaluate(c=>
+    c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v>0)));
   await choose('Green scooters');
   assert.equal(await go(),'Ride scooter');
   await pause();

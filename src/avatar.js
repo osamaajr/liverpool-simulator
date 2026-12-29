@@ -233,7 +233,7 @@ export function createAvatar(character='male'){
     return {side,arm,forearm,thigh,calf,shoe};
   });
 
-  const drive=createDriver({hips,torso,head,tail,limbs,pack,height});
+  const drive=createDriver({hips,trousers,torso,head,tail,limbs,pack,height});
   const gait=createGait({hips,trousers,torso,head,tail,pack,limbs,stanceWidth,height});
   let clock=0;
   function pose(dt, phase, effort, sprint, jump=0, activity=null, foot=null) {
@@ -255,7 +255,7 @@ export function createAvatar(character='male'){
     const gesture=typeof activity==='function';
     if(activity&&!gesture){
       gait.reset();
-      if(activity==='car'&&foot){drive(foot,effort);return}
+      if(activity==='car'&&foot){drive(foot,effort,phase);return}
       if(activity==='bike'){
         // Slide forward clear of the saddle before lowering the right foot.
         // The left foot stays on its pedal and both hands stay on the bar.

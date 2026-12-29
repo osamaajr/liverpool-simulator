@@ -63,7 +63,8 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Switch between first and third person | C while on foot |
 | Sit down or stand up | E near a seat |
 | Drive a car | Press E beside a parked car or open the map with M and select **Drive a car**. W accelerates, A and D steer, S brakes then reverses, and Space stops the car. Press E to park and exit. |
-| Choose a sports or luxury car | Press M, pick **Sports coupé**, **Roadster**, **Luxury saloon** or **Luxury SUV** from the vehicle list and select **Drive**. You can also find them parked around campus. |
+| Choose a vehicle | Open **Activities → Vehicles** to preview each ride and its controls. Choose **Drive** or **Ride** to start. You can also press E beside a parked vehicle. |
+| Emergency lights and siren | In a response vehicle, press L once for lights, again for lights and siren, and a third time to switch both off. |
 | Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and Space brakes. Hold S or ↓ to slow to a stop and push backwards with one foot. Press E to dismount. |
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
 | Sound the horn or ring the bell | H while driving or riding |
