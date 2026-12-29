@@ -48,7 +48,7 @@ export function chaseDistance(ride){
 }
 const chasePitch=ride=>ride.height>1.85?-.3:-.24;
 
-export function driving(buildings,edge,heightAt,pos,st,sound){
+export function driving(buildings,edge,heightAt,pos,st,sound,contacts){
   const grid=buildings.grid,near=new Set();
   let vehicle=null,orbit=0,axle=0,track=0;
   let chaseYaw=0,chaseTilt=0;
@@ -71,6 +71,9 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     }
     const c=Math.cos(yaw),s=Math.sin(yaw),car=target.kind==='car';
     const l=target.length,w=car?target.width+margin:.25;
+    const height=target.motorcycle?1.91:target.height??(car?1.62:1.89);
+    // Race loans are non-contact and keep their validated starting lanes.
+    if(contacts&&!target.temporary&&!contacts.canDrive(x,y,z,c,s,w,l,height,target===vehicle?pos:null,st.yaw))return false;
     const dx=Math.abs(c)*w+Math.abs(s)*l,dz=Math.abs(s)*w+Math.abs(c)*l;
     if(edge){
       for(const u of [-w,w])for(const v of [-l,l])
@@ -84,7 +87,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
         }
     for(const b of near){
       const localY=y-bodyLift(buildings,b,x,z);
-      if(b.base>localY+(target.motorcycle?1.91:target.height??(car?1.62:1.89))||b.top<=localY+.12)continue;
+      if(b.base>localY+height||b.top<=localY+.12)continue;
       if(hits(b.rings,x,z,c,s,w,l))return false;
     }
     return true;
@@ -93,6 +96,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
   // Measure proximity to the doors and bumpers, not just the vehicle centre.
   function nearest(best,distance){
     for(const target of buildings.rides??[]){
+      if(target.active||target.sharedDriver)continue;
       const dx=pos.x-target.point.x,dz=pos.z-target.point.z;
       const reach=target.length+target.width+1.25;
       if(Math.abs(dx)>reach||Math.abs(dz)>reach||Math.abs(pos.y-target.point.y)>1.05)continue;
@@ -122,6 +126,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     return true;
   }
   function start(target,run=0){
+    if(target.active||target.sharedDriver)return null;
     const {point,kind}=target,car=kind==='car';
     if(car){
       const y=heightAt(point.x,point.z,point.y);
@@ -152,7 +157,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
   function quickStart(kind){
     // Use the actual cab at its site, including any move since the last ride.
     if(kind!=='car'&&kind!=='bike'){
-      const fleet=buildings.rides.filter(v=>!v.active&&v.name===kind);
+      const fleet=buildings.rides.filter(v=>!v.active&&!v.sharedDriver&&v.name===kind);
       // A car picked from the map should have room to accelerate. Work
       // vehicles still start in their yards, even when space is tight.
       const runs=fleet[0]?.shiftAction==='drift'?[24,16,12,7,4,1,0]:
@@ -168,7 +173,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     const car=kind==='car',origin=car?hill.xy(10,5.1):streetPoint(54,-8.6);
     const lane=car?d=>hill.xy(10-d,1.96):d=>streetPoint(54+d,-2.55);
     const distance=v=>(v.point.x-origin[0])**2+(v.point.z-origin[1])**2;
-    const choices=buildings.rides.filter(v=>v.kind===kind&&!v.name&&!v.active).sort((a,b)=>distance(a)-distance(b));
+    const choices=buildings.rides.filter(v=>v.kind===kind&&!v.name&&!v.active&&!v.sharedDriver).sort((a,b)=>distance(a)-distance(b));
     const target=choices[0];
     if(!target)return null;
     for(const d of [0,6,-6]){
@@ -300,6 +305,11 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     }else{
       sound?.impact(Math.abs(st.speed));
       st.speed=st.slip=0;
+      const push=contacts?.separate(vehicle,pos,st.yaw,dt);
+      if(push){
+        const u=pos.x+push.x,v=pos.z+push.z,h=heightAt(u,v,pos.y);
+        if(Math.abs(h-pos.y)<.31&&clear(vehicle,u,h,v,st.yaw))pos.set(u,h,v);
+      }
       st.atEdge=!!edge&&!inside(edge,x-Math.sign(distance)*Math.sin(yaw)*vehicle.length,z-Math.sign(distance)*Math.cos(yaw)*vehicle.length);
     }
     if(!car)backstep(st.backstep,st.speed*dt,st.speed<0?delta:0,dt);
