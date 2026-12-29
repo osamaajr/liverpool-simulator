@@ -21,6 +21,10 @@ BROWSER_CHANNEL=chrome node multiplayer/crowd.mjs
 
 The first test uses desktop and touch clients plus 18 real sockets. It checks the capacity limit, a late arrival, malformed input, muting and cleanup. The second loads one full city with 19 moving guests. This measures local rendering without wide-area latency. Set `CAPTURE=1` to keep the title and group views in `.snaps/`.
 
+## Releases
+
+Pushing to the linked GitHub repository’s main branch updates the Vercel game. The Worker deploys separately. For changes to the shared protocol, keep older clients compatible, deploy the Worker first and verify it before releasing the client. Changes confined to the static game do not need a Worker deployment.
+
 ## Deploy
 
 Vercel serves the game. A separate Cloudflare Worker handles only the WebSocket endpoint and health check. Wrangler assets are enabled only in local development. The Worker uses a SQLite-backed Durable Object with WebSocket hibernation. It needs no external database.
