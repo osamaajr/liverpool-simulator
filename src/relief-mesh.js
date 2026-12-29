@@ -57,14 +57,21 @@ export function roofPads({x0,z0,x1,z1,shift},records){
   return sampler({x0,z0,nx,nz,step:1},pad);
 }
 
+function scratch(count){
+  return {X:new Float64Array(count),Z:new Float64Array(count),level:new Float32Array(count)};
+}
+
+export function fitGeometry(T,geometry,matrix,model,floor=false){
+  fitMesh(T,geometry,matrix,model,floor,scratch(geometry.attributes.position.count));
+}
+
 // Cut long road, pavement, paint and ground triangles at the SAME grid
 // edges. Keep existing indices for the small faces in detailed models.
 // Record splits as edge fractions so UVs, colours and packed attributes
 // can be interpolated one buffer at a time, even for the large city batches.
-export function fitGeometry(T,geometry,matrix,{shift,original,step,roof},floor=false){
+function fitMesh(T,geometry,matrix,{shift,original,step,roof},floor,{X,Z,level}){
   const p=geometry.attributes.position,src=geometry.index?.array,n=p.count;
   const m=matrix.elements,inv=matrix.clone().invert().elements;
-  const X=new Float64Array(n),Z=new Float64Array(n),level=new Float32Array(n);
   for(let i=0;i<n;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
     X[i]=m[0]*x+m[4]*y+m[8]*z+m[12];
@@ -168,16 +175,21 @@ export function fitGeometry(T,geometry,matrix,{shift,original,step,roof},floor=f
   if(geometry.boundingSphere)geometry.computeBoundingSphere();
 }
 
-export function fitCampus(T,terrain,buildings,floor,...roots){
+// Stay responsive during fitting, but never yield with a half-written mesh.
+const sliceMs=32;
+export async function fitCampus(T,terrain,buildings,floor,...roots){
+  let deadline=performance.now()+sliceMs;
   const {shift}=terrain,frame=new T.Matrix4(),shared=new Map();
   const {x0,z0,nx,nz,step}=terrain;
   const roof=roofPads({x0,z0,shift,x1:x0+(nx-1)*step,z1:z0+(nz-1)*step},buildings.records);
   const model={...terrain,roof};
   const objects=[];
+  let largest=0;
   function collect(o){
     if(o.userData.mobile)return;
     if(o.isMesh){
       objects.push(o);
+      if(!o.isInstancedMesh)largest=Math.max(largest,o.geometry.attributes.position.count);
       shared.set(o.geometry,1+(shared.get(o.geometry)??0));
     }
     for(const child of o.children)collect(child);
@@ -186,7 +198,15 @@ export function fitCampus(T,terrain,buildings,floor,...roots){
     root.updateWorldMatrix(true,true);
     collect(root);
   }
+  // Only original vertices use these arrays. Every mesh rewrites its own
+  // prefix. Keep one workspace per invocation, bounded by the largest input.
+  const work=scratch(largest);
   for(const mesh of objects){
+    if(performance.now()>=deadline){
+      if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+      else await new Promise(resolve=>setTimeout(resolve,0));
+      deadline=performance.now()+sliceMs;
+    }
     if(mesh.isInstancedMesh){
       const inv=mesh.matrixWorld.clone().invert();
       for(let i=0;i<mesh.count;i++){
@@ -200,7 +220,7 @@ export function fitCampus(T,terrain,buildings,floor,...roots){
       mesh.computeBoundingSphere();
     }else{
       if(shared.get(mesh.geometry)>1)mesh.geometry=mesh.geometry.clone();
-      fitGeometry(T,mesh.geometry,mesh.matrixWorld,model,mesh===floor);
+      fitMesh(T,mesh.geometry,mesh.matrixWorld,model,mesh===floor,work);
     }
   }
   for(const {point,kind} of buildings.interactions??[]){

@@ -15,7 +15,7 @@ import {alsopCut} from '../src/landmarks/alsop-passage.js';
 import {laneCut,grade} from '../src/landmarks/chatham-grade.js';
 import {mountFloor} from '../src/landmarks/paddington-mount.js';
 import {campusRelief,liftSurface,bodyTop,bodyLift,seatFrame} from '../src/relief.js';
-import {fitGeometry,roofPads} from '../src/relief-mesh.js';
+import {fitCampus,fitGeometry,roofPads} from '../src/relief-mesh.js';
 
 const hill=ashtonGrade(),terrain=campusRelief(hill),{heightAt,shift,datum}=terrain;
 const close=(a,b,tol=.0001)=>assert.ok(Math.abs(a-b)<tol,`${a} vs ${b}`);
@@ -166,4 +166,43 @@ test('roof pads advance one metre per pass and preserve neighbouring roof priori
   }
   const ring=[pad(0,-1,1),pad(0,1,2),pad(-1,0,3),pad(1,0,4)];
   for(let i=0;i<ring.length;i++)assert.equal(roofPads(bounds,ring.slice(i))(0,0),i+1);
+});
+
+test('campus fitting yields between meshes and matches independent synchronous fits exactly',async t=>{
+  const shift=(x,z)=>.08*x-.035*z;
+  const field={x0:-20,z0:-20,nx:9,nz:9,step:5,shift,original:()=>0};
+  const roof=roofPads({...field,x1:20,z1:20},[]);
+  const floor=new T.Mesh(new T.PlaneGeometry(25,25,8,8).rotateX(-Math.PI/2));
+  const slab=new T.BoxGeometry(7,4,6);
+  const a=new T.Mesh(slab),b=new T.Mesh(slab);
+  a.position.set(-5,2,0);
+  b.position.set(4,2,5);
+  b.rotation.y=.37;
+  const mobile=new T.Mesh(new T.BoxGeometry());
+  mobile.userData.mobile=true;
+  const root=new T.Group().add(a,mobile,b);
+  root.updateWorldMatrix(true,true);
+  const meshes=[floor,a,b];
+  const expected=meshes.map(mesh=>{
+    const g=mesh.geometry.clone();
+    assert.equal(fitGeometry(T,g,mesh.matrixWorld,{...field,roof},mesh===floor),undefined);
+    return g;
+  });
+  // Force the time budget to expire without sleeping or relying on CPU speed.
+  let now=0;
+  t.mock.method(performance,'now',()=>now+=100);
+  const original=floor.geometry.attributes.position;
+  const fitting=fitCampus(T,field,{records:[]},floor,root);
+  assert.equal(floor.geometry.attributes.position,original);
+  await fitting;
+  assert.notEqual(a.geometry,b.geometry);
+  assert.equal(mobile.geometry.attributes.position.version,0);
+  meshes.forEach(({geometry},i)=>{
+    const ref=expected[i];
+    assert.deepEqual(geometry.index.array,ref.index.array);
+    assert.deepEqual(geometry.groups,ref.groups);
+    for(const [name,attribute] of Object.entries(ref.attributes)){
+      assert.deepEqual(geometry.attributes[name].array,attribute.array);
+    }
+  });
 });
