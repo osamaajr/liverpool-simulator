@@ -12,6 +12,7 @@ import {tableTennisAt} from './table-tennis-plan.js';
 import {exerciseNames,workout} from './workout.js';
 import { inside, closest } from './geom.js';
 import {raceMatch} from './race-match.js';
+import {sprintAt,sprintMatch} from './sprint-match.js';
 
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
@@ -40,6 +41,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     parked=null;
     const datum=shift(pos.x,pos.z);
+    const straight=sprintAt(pos,datum);
+    if(straight)return {kind:'sprint',track:straight};
     const court=tableTennisAt(pos,datum)??padelAt(pos,datum)??courtAt(pos,datum);
     if(court)return looseBall?null:court;
     let best=null, distance=1.45**2;
@@ -101,7 +104,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       looseBall=null;
     }
     if(!current)return;
-    if(current.kind==='workout'||racketGame()){
+    if(current.kind==='sprint'){
+      race=null;
+      st.sprint=false;
+      keys.clear();
+    }else if(current.kind==='workout'||racketGame()){
       if(racketGame())keys.clear();
       current.stop();
       pos.copy(approach);
@@ -146,6 +153,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(current){leave();return true}
     const target=nearest();
     if(!target)return !!looseBall;
+    if(target.kind==='sprint'){
+      startSprint(target.track);
+      return true;
+    }
     if(target.kind==='car'||target.kind==='bike'){
       const spawn=drive.start(target);
       if(spawn)mount(target,spawn);
@@ -200,6 +211,43 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     const car=buildings.raceCars().player;
     race=raceMatch(track,pace,pose=>drive.canPlace(car,pose));
     mount(car,gridPosition(car));
+  }
+  function startSprint(track,pace){
+    leave(true);
+    sound?.reset();
+    keys.clear();
+    parked=null;
+    jumpQueued=blockedExit=false;
+    current=race=sprintMatch(track,pace);
+    const {yaw}=track.pose(0);
+    Object.assign(st,{activity:'sprint',flying:false,atEdge:false,ground:true,vy:0,sprint:false,
+      yaw,camYaw:yaw,camPitch:-.18,camDist:DIST,phase:0});
+    runStraight(0);
+  }
+  function runStraight(dt){
+    const {distance}=race;
+    race.advance(dt);
+    const moved=race.distance-distance;
+    const {x,z,yaw}=race.track.pose(race.distance,-1);
+    pos.set(x,heightAt(x,z),z);
+    st.sprint=race.speed>.1;
+    const phase=st.phase;
+    st.phase=(race.distance/runStride)%1;
+    if(Math.floor(phase*2)!==Math.floor(st.phase*2))sound?.step(pos,true,st.phase<.5?1:-1,0);
+    rig.visible=true;
+    rig.position.copy(pos);
+    rig.rotation.set(0,yaw,0);
+    pose(dt,st.phase,Math.min(1,race.speed/WALK),st.sprint);
+    // Keep both lanes in view without requiring steering or camera input.
+    // As the opponent drops behind, move the lens over to our lane so
+    // they run out of frame naturally without crossing the camera.
+    const lead=THREE.MathUtils.smoothstep(race.distance-race.cpu.distance,.4,4.6);
+    const focus=race.track.pose(race.distance,-.25-.75*lead);
+    const back=DIST+race.speed*.06;
+    camera.position.set(focus.x+Math.sin(yaw)*back-.55*lead*Math.cos(yaw),pos.y+2.22,
+      focus.z+Math.cos(yaw)*back+.55*lead*Math.sin(yaw));
+    camera.lookAt(focus.x,pos.y+1.18,focus.z);
+    lens(dt,moved);
   }
   function startRide(kind){
     if(!race&&(current?.name??current?.kind)===kind)return true;
@@ -267,7 +315,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   addEventListener('keydown', e => {
     if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
     if(!e.repeat)sound?.resume();
-    if(race&&e.code==='KeyR'){
+    if(race&&drivingNow()&&e.code==='KeyR'){
       if(!e.repeat&&race.time>=0&&!race.result)drive.enter(current,gridPosition());
       return;
     }
@@ -290,7 +338,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     if (e.code === 'Space') {
       e.preventDefault();
-      if(current?.kind==='workout'&&!e.repeat&&!keys.has('Space'))current.tap();
+      if((current?.kind==='workout'||current?.kind==='sprint')&&!e.repeat&&!keys.has('Space'))current.tap();
       if (!current && !st.flying && !e.repeat && st.ground) jumpQueued = true;
     }
     keys.add(e.code);
@@ -318,6 +366,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   addEventListener('mousemove', e => {
     if (!active || (!dragging && document.pointerLockElement !== dom)) return;
     travel += Math.abs(e.movementX) + Math.abs(e.movementY);
+    if(current?.kind==='sprint')return;
     if(drivingNow())drive.orbit();
     const rate=.003*settings.sensitivity/100;
     if(racketGame()){
@@ -388,6 +437,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(looseBall?.update(dt)){
       looseBall.stop();
       looseBall=null;
+    }
+    if(current?.kind==='sprint'){
+      runStraight(dt);
+      return;
     }
     if(racketGame()){
       current.update(dt);
@@ -603,6 +656,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';
       const target=nearest();
       if(target?.kind==='workout')return exerciseNames[target.id];
+      if(target?.kind==='sprint')return 'Race 100 m against CPU';
       if(target?.kind==='basketball')return 'Shoot ball';
       if(target?.kind==='tableTennis')return 'Play table tennis';
       if(target?.kind==='padel')return 'Play padel';
@@ -615,7 +669,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     get flightSpeed(){return flightSpeed()},
     get effort(){return current?.effort??null},
     get race(){return race},
-    startRace,
+    startRace,startSprint,
     quitRace(){if(race)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,

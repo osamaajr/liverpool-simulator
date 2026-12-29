@@ -65,7 +65,7 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
       <div id="race-title"></div>
       <div class="race-stats">
         <div><span>Position</span><b id="race-place"></b><small> / 2</small></div>
-        <div><span>Gate</span><b id="race-gate"></b><small id="race-count"></small></div>
+        <div><span id="race-unit">Gate</span><b id="race-gate"></b><small id="race-count"></small></div>
         <div><span>Time</span><b id="race-clock"></b></div>
       </div>
       <div class="race-progress"><i id="cpu-progress"></i><i id="race-progress"></i></div>
@@ -73,6 +73,10 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
     </div>
     <div id="race-call"><b aria-hidden="true"></b><span></span></div>
     <div id="race-signal" role="status"></div>
+    <div id="sprint-meter" hidden>
+      <div><kbd>Space</kbd><span>Tap to sprint</span><strong id="sprint-speed"></strong> m/s</div>
+      <div class="sprint-bar"><i></i></div>
+    </div>
   </div>
   <div id="strength" hidden>
     <div><span id="exercise"></span><strong id="rep-count" role="status"></strong></div>
@@ -262,7 +266,7 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
   <div class="race-ribbon"></div>
   <div class="race-score">
     <div class="pause-brand" id="race-event"></div>
-    <h2 id="race-verdict"></h2>
+    <h2 id="race-verdict" tabindex="-1"></h2>
     <div class="race-row"><span>You</span><strong id="race-time"></strong></div>
     <div class="race-row"><span>CPU</span><strong id="rival-time"></strong></div>
     <p id="race-record"></p>

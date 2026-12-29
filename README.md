@@ -12,8 +12,6 @@ Use a desktop browser with WebGL 2, a keyboard and a mouse. No installation is n
 
 Choose **Activities** on the main menu or press **Esc** during play and choose **Activities**. Browse the games, gym stations and ways to explore. Choose a court, table or exercise and travel there, then press **E** to start. Use **Back** to keep your current position or match. Travelling to another activity ends the one you’re doing.
 
-For **Activities → Racing**, choose a track and opponent pace, then select **Start race**. Drive with WASD, brake with Space and pass through each yellow gate in order. Press R to recover at the last gate or E to leave. Best times are saved in this browser when storage is available.
-
 1. Pick **Frankie**, **Alex** or **Customize character**, then choose **Play** or press **Enter** to start in the Quadrangle.
 2. Walk along the right side of the lawn, past Harrison Hughes. Go through Victoria Arch to reach Brownlow Hill.
 3. Press **M**, type **Cathedral** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.
@@ -69,6 +67,8 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and Space brakes. Hold S or ↓ to slow to a stop and push backwards with one foot. Press E to dismount. |
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
 | Sound the horn or ring the bell | H while driving or riding |
+| Race on foot | Choose **Activities → 100 m sprint** for direction and difficulty, or press E at either end of the Chatham Street track. Tap Space repeatedly after GO to build speed. E leaves the race. |
+| Race by car | Choose **Activities → Racing** and pick a track. Use WASD to drive through the gates in order and Space to brake. R returns you to the last gate and E leaves the race. Best times are saved in this browser when storage is available. |
 | Work out | Press E at a station. Tap Space repeatedly to fill the meter for each rep. Later reps need more taps. Boxing and monkey bars run automatically. Press E to finish. |
 | Toggle padel sounds | B on court. H opens the padel guide. |
 | Play table tennis | Press M, search **Table tennis**, then press Enter. Press E at either Sports Centre table or in Roxby courtyard to play singles against the computer. Aim with the mouse, WASD or arrows. Press Space or click to serve and drive. When the ball comes back, press Q for topspin or X for slice. Footwork is automatic. First to 11 wins by two. H opens the guide, B toggles table sounds and E leaves. |

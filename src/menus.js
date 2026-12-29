@@ -55,27 +55,36 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     else if((screen==='map'||screen==='studio')&&origin==='game')origin='pause';
   }
   function finishRace(){
-    const {track,pace,result}=player.race;
+    const {track,pace,result,cpu,distance,kind}=player.race;
+    const sprint=kind==='sprint';
     show('results');
     const best=bestTime(track,result.time);
-    $('race-event').textContent=track.name+' · '+pace.name;
+    $('race-event').textContent=track.name+' · '+(sprint?track.direction+' · ':'')+pace.name;
+    $('race-tracks').textContent=sprint?'Sprint options':'Change track';
     $('race-verdict').textContent=result.won?'You won!':'Second place';
-    $('race-time').textContent=clock(result.time);
-    const gap=track.length-player.race.cpu.distance;
+    $('race-time').textContent=result.time===null?Math.floor(distance)+' m · DNF':clock(result.time);
+    const gap=track.length-cpu.distance;
     $('rival-time').textContent=result.cpu===null?(gap<1?'< 1':Math.round(gap))+' m behind':clock(result.cpu);
-    $('race-record').textContent=best===null?'First finish':result.time<best?'New personal best  ·  −'+clock(best-result.time):'Personal best  '+clock(best);
-    $('race-results').showModal();
+    $('race-record').textContent=result.time===null?'Keep tapping Space to reach the finish line.':
+      best===null?'First finish':result.time<best?'New personal best  ·  −'+clock(best-result.time):'Personal best  '+clock(best);
+    const results=$('race-results');
+    results.showModal();
+    // The last stride often lands just after crossing. Keep stray Space
+    // presses off the retry button until the player chooses an action.
+    if(sprint)$('race-verdict').focus();
   }
   $('race-retry').onclick=()=>{
-    const {track,pace}=player.race;
-    player.startRace(track,pace);
+    const {track,pace,kind}=player.race;
+    if(kind==='sprint')player.startSprint(track,pace);
+    else player.startRace(track,pace);
     play();
   };
   $('race-tracks').onclick=()=>{
+    const tab=player.race.kind==='sprint'?'activity-sprint':'activity-racing';
     player.quitRace();
     show('title','open-activities');
     $('open-activities').click();
-    $('activity-racing').click();
+    $(tab).click();
   };
   $('race-exit').onclick=()=>{player.quitRace();play()};
   $('race-results').oncancel=e=>{e.preventDefault();$('race-exit').click()};

@@ -2,6 +2,7 @@ import {icon} from './studio-icons.js';
 import {activityArt,raceArt} from './activity-art.js';
 import {tracks} from './race-tracks.js';
 import {paces,bestTime,clock} from './race-match.js';
+import {straights,sprintPaces} from './sprint-match.js';
 import {exerciseNames} from './workout.js';
 import {gymAxis} from './landmarks/calisthenics.js';
 import {sportsFront,baskets,freeThrowLine} from './landmarks/sports-plan.js';
@@ -45,6 +46,12 @@ const activities=[
     summary:'Beat the blue CPU car through every yellow gate. Follow the arrows and brake before sharp turns.',
     keys:[['W / S','Accelerate or reverse'],['A / D','Steer'],['Space','Brake'],['R / E','Return to the last gate or leave the race']],
     choose:'Choose a track',choices:tracks.map(t=>[t.name,t]),action:'Start race'
+  },
+  {
+    id:'sprint',name:'100 m sprint',place:'Chatham Street',
+    summary:'Race the computer down the two-lane track. Start tapping when you see GO! Keep a steady rhythm to build speed.',
+    keys:[['Space','Tap repeatedly to sprint. You stay in your lane.'],['E','Leave the race'],['Esc','Pause']],
+    choose:'Choose a direction',choices:straights.map(t=>[t.direction,t]),action:'Start sprint'
   },
   {
     group:'Training',id:'gym',name:'Outdoor gym',place:'502 Teaching Hub',
@@ -92,8 +99,7 @@ export function activityGuide({player,atlas,play,openMap,customize}){
   const dialog=$('activities'),list=$('activity-list'),panel=$('activity-info');
   const destination=$('activity-destination'),start=$('activity-start');
   const pace=$('race-pace');
-  pace.replaceChildren(...paces.map(p=>new Option(p.name)));
-  pace.selectedIndex=1;
+  const difficulty=new Map();
   const choices=new Map();
   const tabs=activities.map((entry,i)=>{
     if(entry.group){
@@ -121,6 +127,11 @@ export function activityGuide({player,atlas,play,openMap,customize}){
     }
     panel.setAttribute('aria-labelledby',tabs[i].id);
     if(entry.id!=='racing')$('activity-art').innerHTML=activityArt(entry.id);
+    if(entry.id==='sprint'||entry.id==='racing'){
+      const levels=entry.id==='sprint'?sprintPaces:paces;
+      pace.replaceChildren(...levels.map(p=>new Option(p.name)));
+      pace.selectedIndex=difficulty.get(entry.id)??1;
+    }
     $('activity-name').textContent=entry.name;
     $('activity-place').textContent=entry.place;
     $('activity-summary').textContent=entry.summary;
@@ -139,12 +150,14 @@ export function activityGuide({player,atlas,play,openMap,customize}){
   function instructions(){
     let {id,keys,action,choose}=activities[index];
     const option=destination.value;
-    $('race-settings').hidden=id!=='racing';
-    if(id==='racing'){
-      const track=tracks[destination.selectedIndex],best=bestTime(track);
-      $('activity-art').innerHTML=raceArt(track);
-      $('activity-name').textContent=track.name;
-      $('activity-place').textContent=(track.finish?'Sprint':'1 lap')+'  ·  '+(track.length/1000).toFixed(2)+' km  ·  '+track.turns.length+' turns';
+    $('race-settings').hidden=id!=='racing'&&id!=='sprint';
+    if(id==='racing'||id==='sprint'){
+      const track=activities[index].choices[destination.selectedIndex][1],best=bestTime(track);
+      if(id==='racing'){
+        $('activity-art').innerHTML=raceArt(track);
+        $('activity-name').textContent=track.name;
+        $('activity-place').textContent=(track.finish?'Sprint':'1 lap')+'  ·  '+(track.length/1000).toFixed(2)+' km  ·  '+track.turns.length+' turns';
+      }
       $('race-best').textContent=best?'Best  '+clock(best):'No time set';
     }
     if(id==='vehicles'&&(option==='bike'||option==='scooter')){
@@ -168,14 +181,17 @@ export function activityGuide({player,atlas,play,openMap,customize}){
     notice.hidden=!choose||!player.state.activity;
     notice.textContent=notice.hidden?'':'Travelling ends your current activity.';
   }
+  pace.onchange=()=>difficulty.set(activities[index].id,pace.selectedIndex);
   destination.onchange=()=>{
     choices.set(index,destination.selectedIndex);
     instructions();
   };
   start.onclick=()=>{
     const entry=activities[index];
-    if(entry.id==='racing'){
-      player.startRace(tracks[destination.selectedIndex],paces[pace.selectedIndex]);
+    if(entry.id==='racing'||entry.id==='sprint'){
+      const track=entry.choices[destination.selectedIndex][1];
+      if(entry.id==='sprint')player.startSprint(track,sprintPaces[pace.selectedIndex]);
+      else player.startRace(track,paces[pace.selectedIndex]);
       dialog.close();
       play();
       return;

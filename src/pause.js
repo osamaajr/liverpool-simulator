@@ -38,8 +38,8 @@ export function loadSettings(){
 const bindings={
   walk:[
     ['Move','W A S D'],['Run','Shift'],['Jump','Space'],['Look around','Mouse / drag'],
-    ['Turn camera','Q / X'],['Switch view','C'],['Sit, stand, ride or work out','E'],
-    ['Complete a gym rep','Tap Space repeatedly'],
+    ['Turn camera','Q / X'],['Switch view','C'],['Join or leave an activity','E'],
+    ['100 m sprint or gym rep','Tap Space repeatedly'],
     ['Switch character','V'],['Character studio','U'],['Campus map','M']
   ],
   ride:[
@@ -202,7 +202,7 @@ export function pauseMenu({settings,apply,play,openMap,customize,title,localDev}
       const {activity,flying}=state;
       const ride={bike:'Cycling',car:'Driving',scooter:'On a scooter'}[activity];
       mode=flying?'fly':ride?'ride':activity==='padel'||activity==='tableTennis'?activity:'walk';
-      const sport={basketball:'Basketball',workout:'Working out',padel:'Padel doubles',tableTennis:'Table tennis'}[activity];
+      const sport={sprint:'100 m sprint',basketball:'Basketball',workout:'Working out',padel:'Padel doubles',tableTennis:'Table tennis'}[activity];
       $('pause-mode').textContent=flying?'In flight':ride||sport||(activity?'Seated':'On foot');
       $('pause-place').textContent=place;
       $('pause-radar').getContext('2d').drawImage($('map'),0,0);

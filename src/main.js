@@ -260,7 +260,6 @@ async function start(){
   const walkingSurface=buildings.surface=liftSurface(shift,modelSurface);
   const sound=campusSound(settings,soundMap(data,trees.positions,ground,buildings,pavingTop));
   const player=createPlayer({avatar,camera,settings,sound,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
-  const racing=raceView(scene,buildings.raceCars,walkingSurface);
   const boundary=campusBoundary(data.edge,walkingSurface);
   scene.add(boundary.mesh);
   scene.add(player.rig);
@@ -274,6 +273,7 @@ async function start(){
   brush.fillStyle=gradient;brush.fillRect(0,0,64,64);
   const shadow=new T.Mesh(new T.PlaneGeometry(1.1,.75).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}));
   shadow.position.y=.052;player.rig.add(shadow);
+  const racing=raceView(scene,buildings.raceCars,walkingSurface,shadow);
   let next=0,last=performance.now();
   function placePlayer(x,z,yaw,pitch){
     player.go(x,z);
@@ -333,7 +333,7 @@ async function start(){
     }else{
       if(settings.cycle)settings.time=advanceTime(settings.time,seconds,settings.dayLength);
       player.update(dt);
-      racing.update(player.race,player.pos);
+      racing.update(player.race,player.pos,dt);
       const p=player.pos;
       const flying=player.state.flying;
       if(!flying){
@@ -359,6 +359,7 @@ async function start(){
         if($('verb').textContent!==verb)$('verb').textContent=verb;
         let help=walkHelp;
         if(flying)help=inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
+        else if(player.state.activity==='sprint')help='Space  Tap to sprint　 E  Quit　 Esc  Pause';
         else if(player.race)help='WASD\u00a0Drive　 Space\u00a0Brake　 R\u00a0Recover　 E\u00a0Quit　 Esc\u00a0Pause';
         else if(player.state.activity==='car')help='W  Accelerate　 S  Brake / reverse　 A D  Steer　 Space  Brake　 H  Horn　 E  Exit';
         else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S  Push back　 Space  Brake　 Shift  Sprint　 H  Bell　 E  Dismount';

@@ -42,6 +42,20 @@ const basketball=`
     <path d="M-78-42Q-62-86 4-89Q-39-78-78-42" fill="#ffc260"/>
     <path d="M-103 0q103-28 206 0M-18-102q-38 102 0 204M-84-60q74 51 7 130M65-80Q-22-14 61 82" fill="none" stroke="#301e32" stroke-width="7"/>
   </g>`;
+const sprint=`
+  <path d="M0 226 660 51V248H0Z" fill="#ce5442"/>
+  <path d="M0 262 660 69M162 293 670 99M395 302 670 143" stroke="#ffd8aa" stroke-width="5"/>
+  <g transform="translate(488 112) rotate(17)" stroke-linejoin="round">
+    <path d="M-210 0H-76M-245 21H-108M-199 42H-85" stroke="#ffc742" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-103 20-98-25Q-97-38-87-33L-60-21Q-32-15-23-49Q-20-58-8-50L25-17 85 7Q124 12 121 38L84 57H-102Z" fill="#0e2441" opacity=".38" transform="translate(-18 25)"/>
+    <path d="M-108 27-99-26Q-97-41-86-35L-65-23Q-35-13-23-48Q-17-63-6-51L23-25 72-3 95 1Q120 6 121 28L74 46H-98Z" fill="#ffcc43" stroke="#0e2340" stroke-width="5"/>
+    <path d="M-99-26Q-94-38-86-34L-65-23Q-35-13-23-48L-1-19Q-27 11-70-6Z" fill="#12355b"/>
+    <path d="M-106 20-102-4Q-75-11-52 27ZM25 31 60-4Q72-1 92 4L77 26Z" fill="#f48939"/>
+    <path d="m-46 25 24-29L-9 1-34 32M-24 32 0 4l12 5-21 25" fill="#fff4d6"/>
+    <path d="M-10-41-24-27M6-30-9-17M22-22 7-10M39-15 25-4" stroke="white" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-105 11Q-57 21-24 25T84 24Q107 22 121 12L124 26Q111 52 53 54L-107 48Q-119 31-105 11Z" fill="#fff3d9" stroke="#0e2340" stroke-width="5"/>
+    <path d="M-96 35-55 39M-38 39l74 4M49 43Q84 45 102 34" stroke="#12b7d2" stroke-width="6" stroke-linecap="round"/>
+  </g>`;
 const rings=`
   <path d="M120 260 328-10h65L190 260zm101 0L427-10h21L242 260z" fill="#97ffd4" opacity=".15"/>
   ${[0,1].map(i=>`<g transform="translate(${422+i*137} ${103+i*27}) rotate(${i?-5:6})">
@@ -104,7 +118,7 @@ const studio=`
 
 const posters={
   padel:['#0986be',padel],tableTennis:['#138892',tableTennis],basketball:['#614d9f',basketball],
-  gym:['#178a75',rings],weights:['#5365af',weights],map:['#ee915c',walk],vehicles:['#148aa5',car],person:['#ba5965',studio]
+  sprint:['#177c99',sprint],gym:['#178a75',rings],weights:['#5365af',weights],map:['#ee915c',walk],vehicles:['#148aa5',car],person:['#ba5965',studio]
 };
 export function activityArt(id){
   const [colour,art]=posters[id];

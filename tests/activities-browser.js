@@ -112,6 +112,48 @@ export async function checkActivities(page){
     await pause();
     await click('pause-activities');
   }
+  // Launch the footrace, then use the finish line to run back. Space
+  // during the countdown or after finishing must never jump or retry.
+  await click('activity-sprint');
+  await choose('Northbound');
+  await page.selectOption('#race-pace',{label:'Pro'});
+  await click('activity-start');
+  await press('Space');
+  const sprint=await page.evaluate(()=>{
+    const p=toolkit.player,r=p.race;
+    const start=p.pos.clone();
+    for(let i=0;i<180;i++)p.update(1/60);
+    const still=start.distanceTo(p.pos);
+    for(let i=0;i<900&&!r.result;i++){
+      if(i%12===0){
+        dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));
+        dispatchEvent(new KeyboardEvent('keyup',{code:'Space'}));
+      }
+      p.update(1/60);
+    }
+    toolkit.step(1);
+    return [r.kind,r.pace.name,still,r.result?.won,r.distance,p.state.ground];
+  });
+  assert.deepEqual(sprint,['sprint','Pro',0,true,100,true]);
+  await press('Space');
+  assert.ok(await page.isVisible('#race-results'));
+  await click('race-exit');
+  assert.match(await page.evaluate(()=>toolkit.player.prompt),/100 m/);
+  await press('e');
+  assert.equal(await page.evaluate(()=>toolkit.player.race.track.direction),'Southbound');
+  await press('r');
+  await pause();
+  assert.equal(await page.textContent('#pause-mode'),'100 m sprint');
+  await click('resume');
+  await page.evaluate(()=>toolkit.step(1));
+  assert.ok(await page.isVisible('#sprint-meter')&&await page.isHidden('#race-call'));
+  await press('e');
+  await page.evaluate(()=>toolkit.step(1));
+  assert.ok(await page.isHidden('#race-hud'));
+  assert.ok(await page.isVisible('#help')&&await page.isVisible('#map'));
+  await pause();
+  await click('pause-activities');
+  assert.match(await page.textContent('#race-best'),/Best/);
   await click('close-activities');
   await click('pause-main');
 }

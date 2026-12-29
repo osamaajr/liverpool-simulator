@@ -1,5 +1,8 @@
 import * as T from 'three';
 import {clock} from './race-match.js';
+import {createAvatar} from './avatar.js';
+import {runStride} from './gait.js';
+import {topSpeed} from './sprint-match.js';
 import {carDetails} from './transport.js';
 import {vehicleShadow} from './vehicle-shadow.js';
 
@@ -17,6 +20,15 @@ function sign(map,w,h){
   const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}));
   sprite.scale.set(w,h,1);
   return sprite;
+}
+
+function cpuBadge(width){
+  return sign(canvasMap(192,96,c=>{
+    c.fillStyle='#0f213c';c.beginPath();c.roundRect(4,4,184,66,12);c.fill();
+    c.lineWidth=6;c.strokeStyle='#54d5ff';c.stroke();
+    c.fillStyle='#54d5ff';c.beginPath();c.moveTo(73,70);c.lineTo(119,70);c.lineTo(96,95);c.fill();
+    c.font='bold 48px sans-serif';c.fillStyle='white';c.textAlign='center';c.fillText('CPU',96,55);
+  }),width,width/2);
 }
 
 function opponent({paint,rival}){
@@ -38,12 +50,7 @@ function opponent({paint,rival}){
     lamp.position.set(length+.033,.576,.64*side);
     body.add(tail,lamp);
   }
-  const badge=sign(canvasMap(192,96,c=>{
-    c.fillStyle='#0f213c';c.beginPath();c.roundRect(4,4,184,66,12);c.fill();
-    c.lineWidth=6;c.strokeStyle='#54d5ff';c.stroke();
-    c.fillStyle='#54d5ff';c.beginPath();c.moveTo(73,70);c.lineTo(119,70);c.lineTo(96,95);c.fill();
-    c.font='bold 48px sans-serif';c.fillStyle='white';c.textAlign='center';c.fillText('CPU',96,55);
-  }),1.24,.62);
+  const badge=cpuBadge(1.24);
   badge.position.y=2.14;body.add(badge);
   const model=new T.Group();
   body.rotation.y=Math.PI/2;
@@ -66,6 +73,50 @@ function opponent({paint,rival}){
     badge.position.y=1.83+badge.scale.y*.5;
   }
   return {model,drive};
+}
+
+function sprinter(shadow){
+  const runner=createAvatar({skin:'#935638',hair:'Fade',bag:'None',jacket:'Track top',top:'#008cd6',
+    sleeves:'#e3f6ff',pants:'Shorts',bottom:'#152943',shoes:'Runners',shoeTrim:'#00b7f4',wrist:'Sport band'});
+  const root=new T.Group(),badge=cpuBadge(.46),contact=shadow.clone();
+  contact.visible=true;
+  contact.position.y=.052;
+  contact.scale.setScalar(1);
+  runner.rig.add(badge,contact);
+  root.add(runner.rig);
+  const splits=[25,50,75].map(m=>{
+    const map=canvasMap(192,104,c=>{
+      c.fillStyle='#10223a';c.fillRect(0,0,192,104);
+      c.fillStyle='#ffcc43';c.fillRect(0,0,192,10);
+      c.font='italic bold 66px sans-serif';c.textAlign='center';
+      c.fillStyle='white';c.fillText(m+' m',96,80);
+    });
+    const marker=new T.Mesh(new T.PlaneGeometry(.62,.34),new T.MeshBasicMaterial({map}));
+    root.add(marker);
+    return {m,marker};
+  });
+  let last=null;
+  function run(race,heightAt,dt){
+    const {cpu,track}=race;
+    if(last!==track){
+      last=track;
+      for(const {m,marker} of splits){
+        const {x,z,yaw}=track.pose(m,2.52);
+        marker.position.set(x,heightAt(x,z)+.19,z);
+        marker.rotation.set(-.22,yaw,0,'YXZ');
+      }
+    }
+    const {x,z,yaw}=cpu.pose;
+    const lead=cpu.distance-race.distance;
+    runner.rig.visible=lead> -6;
+    runner.rig.position.set(x,heightAt(x,z),z);
+    runner.rig.rotation.y=yaw;
+    const size=lead<0?Math.max(0,.46+.1*lead):Math.max(.46,(lead+4)*.052);
+    badge.scale.set(size,size/2,1);
+    badge.position.y=1.96+size/4;
+    runner.pose(dt,(cpu.distance/runStride+.5)%1,Math.min(1,cpu.speed/3.45),cpu.speed>.1);
+  }
+  return {root,run};
 }
 
 function checkpoints(){
@@ -112,14 +163,20 @@ function checkpoints(){
   function draw(race,heightAt){
     const {track,passed,distance}=race;
     const target=track.gates[passed];
+    const sprint=race.kind==='sprint';
     gate.visible=!!target;
+    markers.visible=!sprint;
     if(target&&last!==target){
       last=target;
       gate.position.set(target.x,heightAt(target.x,target.z),target.z);
       gate.rotation.y=target.yaw;
+      if(sprint)gate.scale.set(.4,.61,1);
+      else gate.scale.setScalar(1);
+      screen.visible=!sprint;
       finish.visible=passed===track.gates.length-1;
       for(const mat of [pillar,bright,veil])mat.color.setHex(finish.visible?0x64ffcd:gold);
     }
+    if(sprint)return;
     // Fixed stations, not camera-relative decals, so they pass under the car.
     const start=Math.floor(distance/9)*9;
     for(const [i,marker] of markers.children.entries()){
@@ -142,22 +199,32 @@ function display(race){
     const el=$(id);
     if(el.textContent!==value)el.textContent=value;
   };
-  set('race-title',track.name);
+  const sprint=race.kind==='sprint';
+  set('race-title',sprint?track.name+'  ·  '+race.pace.name:track.name);
   set('race-place',race.first?'1':'2');
-  set('race-gate',String(passed));
-  set('race-count',' / '+track.gates.length);
+  set('race-unit',sprint?'Distance':'Gate');
+  set('race-gate',String(sprint?Math.floor(distance):passed));
+  set('race-count',sprint?' m':' / '+track.gates.length);
   set('race-clock',clock(time));
   $('race-progress').style.width=(100*distance/track.length)+'%';
   $('cpu-progress').style.left=(100*cpu.distance/track.length)+'%';
   const gap=distance-cpu.distance;
   set('race-gap',cpu.finish!==null?'CPU finished  ·  '+clock(cpu.finish):
     Math.abs(gap)<1?'Side by side':Math.round(Math.abs(gap))+' m '+(gap>0?'ahead of CPU':'behind CPU'));
-  const turn=track.turns.find(t=>t.at>distance-3);
-  const call=$('race-call');
-  const metres=Math.max(0,Math.ceil((turn?.at??track.length)-distance));
-  call.firstElementChild.textContent=!turn?'⚑':turn.left?'↰':'↱';
-  call.lastElementChild.textContent=(turn?.street??'Finish')+'  ·  '+(metres>4?metres+' m':'Now');
-  call.classList.toggle('near',metres<45);
+  const call=$('race-call'),meter=$('sprint-meter');
+  call.hidden=sprint;
+  meter.hidden=!sprint;
+  if(sprint){
+    set('sprint-speed',race.speed.toFixed(1));
+    meter.classList.toggle('pressed',time-race.lastTap<.09);
+    meter.style.setProperty('--speed',race.speed/topSpeed);
+  }else{
+    const turn=track.turns.find(t=>t.at>distance-3);
+    const metres=Math.max(0,Math.ceil((turn?.at??track.length)-distance));
+    call.firstElementChild.textContent=!turn?'⚑':turn.left?'↰':'↱';
+    call.lastElementChild.textContent=(turn?.street??'Finish')+'  ·  '+(metres>4?metres+' m':'Now');
+    call.classList.toggle('near',metres<45);
+  }
   const signal=$('race-signal');
   const message=time<0?String(Math.ceil(-time)):time<.84?'GO!':
     race.offCourse?'Off course  ·  R to recover':race.wrongWay?'Wrong way  ·  R to recover':'';
@@ -170,23 +237,35 @@ function display(race){
   }
 }
 
-export function raceView(scene,cars,heightAt){
+export function raceView(scene,cars,heightAt,shadow){
   const root=new T.Group();
   scene.add(root);
-  let rival,course;
-  function update(race,player){
+  let rival,course,runner;
+  function update(race,player,dt){
     if(root.visible!==!!race){
       $('race-hud').hidden=!race;
       root.visible=!!race;
     }
     if(!race)return;
-    if(!rival){
-      rival=opponent(cars());
+    const sprint=race.kind==='sprint';
+    if(!course){
       course=checkpoints();
-      root.add(rival.model,course.gate,course.markers);
+      root.add(course.gate,course.markers);
     }
+    if(sprint&&!runner){
+      runner=sprinter(shadow);
+      root.add(runner.root);
+    }
+    if(!sprint&&!rival){
+      rival=opponent(cars());
+      root.add(rival.model);
+    }
+    if(runner)runner.root.visible=sprint;
+    if(sprint){
+      if(rival)rival.model.visible=false;
+      runner.run(race,heightAt,dt);
+    }else rival.drive(race.cpu,player,heightAt);
     course.draw(race,heightAt);
-    rival.drive(race.cpu,player,heightAt);
     display(race);
   }
   return {update};
