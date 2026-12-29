@@ -33,6 +33,7 @@ export async function checkTransport(page){
     'rally hatch','speedster','classic GT','track car','estate','camper van','off-roader','pickup',
     'police car','paramedic SUV','campus cart','double-decker',...bikes];
   const fleet=[...cars,'van','panel van','bus','lorry','taxi','excavator','dumper','loader','roller'];
+  const cabins=['bus','double-decker','excavator','dumper','loader','roller'];
   for(const name of ['car','bike',...fleet]){
     const special=fleet.includes(name),kind=special?'car':name;
     await page.keyboard.press('m');
@@ -49,7 +50,17 @@ export async function checkTransport(page){
         dispatchEvent(new KeyboardEvent('keyup',{code}));
       }
       const start=p.pos.clone(),activity=p.state.activity;
-      const signals=[];
+      const signals=[],views=[];
+      const cameras=p.drivenCar?.cabin?.views;
+      if(cameras){
+        for(let i=0;i<=cameras.length;i++){
+          press('KeyC');
+          views.push(p.state.cabView);
+        }
+        press('KeyC');
+        press('KeyQ',7);
+      }
+      const look=p.state.camYaw-p.state.yaw;
       if(p.drivenCar?.response)for(let i=0;i<5;i++){
         press('KeyL');
         signals.push(p.drivenCar.signals);
@@ -57,6 +68,7 @@ export async function checkTransport(page){
       press('KeyW',special?72:92);
       const moved=p.pos.distanceTo(start),rider=p.rig.visible;
       const yaw=p.state.yaw;
+      const lookAfter=p.state.camYaw-yaw;
       if(!special)press('KeyD',10);
       const turn=p.state.yaw-yaw;
       press('Space',90);
@@ -66,12 +78,12 @@ export async function checkTransport(page){
       press('Space',45);
       const stop=p.pos.clone();
       press('KeyE');
-      const off=p.state.activity,exit=p.pos.distanceTo(stop),verb=p.prompt;
+      const off=p.state.activity,exit=p.pos.distanceTo(stop),verb=p.prompt,outside=p.state.cabView;
       press('KeyE');
       const back=p.state.activity,parked=p.drivenCar?.signals;
       p.go(0,0);
       p.update(1/60);
-      return {activity,moved,rider,turn,braked,reverse,off,exit,verb,back,signals,parked,reset:p.state.activity};
+      return {activity,moved,rider,turn,braked,reverse,off,exit,verb,back,signals,parked,views,look,lookAfter,outside,reset:p.state.activity};
     },special);
     const info=name+' '+JSON.stringify(result);
     assert.equal(result.activity,kind,info);
@@ -81,7 +93,12 @@ export async function checkTransport(page){
     }
     if(special)assert.ok(result.moved>.9,info);
     else assert.ok(result.moved>3.8&&result.turn<-.01,info);
-    assert.equal(result.rider,!special||name==='taxi'||cars.includes(name),info);
+    assert.equal(result.rider,!special||name==='taxi'||cars.includes(name)||cabins.includes(name),info);
+    if(cabins.includes(name)){
+      assert.deepEqual(result.views,name==='double-decker'?[1,2,3,0]:name==='bus'?[1,2,0]:[1,0],info);
+      assert.ok(result.look>.15&&Math.abs(result.lookAfter-result.look)<.001,info);
+      assert.equal(result.outside,0,info);
+    }
     assert.equal(result.braked,0,info);
     assert.ok(result.reverse<0,info);
     assert.ok(!result.off&&result.exit>.5,info);

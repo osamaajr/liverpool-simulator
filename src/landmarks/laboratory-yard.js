@@ -1,5 +1,6 @@
 import {rng} from '../geom.js';
 import {line} from './exterior.js';
+import {cabWindows,operatorSeat,workControls} from '../work-cab.js';
 import {serviceGrass,serviceStore,storeDepth,storeOutline,workBay} from './dover-plan.js';
 
 const iron=0x373c3e,black=0x232628,light=0xcaccc9,zinc=0x9ca5a8;
@@ -156,9 +157,14 @@ export function laboratoryYard(T,m,mat,paving,turf,heightAt){
 
 // The centre of the folded machine is 80 cm ahead of its slew ring.
 export function excavator(T,m){
+  const speed=2.8;
   m.local(.8,0,0,()=>m.parkVehicle({name:'excavator',length:2.21,width:1.015,height:2.95,
-    speed:2.8,axle:1,tracked:true,contactLength:1.47,contactX:-.8},parts=>{
+    speed,axle:1,tracked:true,contactLength:1.47,contactX:-.8},parts=>{
     parts.local(-.8,0,0,()=>trackedPlant(T,parts));
+    const seat={x:-1.094,driver:-.389,hip:1.654,top:2.624,floor:1.217,reach:.675,
+      wheelX:.308,wheelY:1.921,levers:.305};
+    operatorSeat(parts,seat);
+    return workControls(T,parts,seat,speed);
   }));
 }
 
@@ -182,12 +188,16 @@ function trackedPlant(T,m){
   box(-1.14,1.262,0,.436,.694,1.749,white);
   box(-1.37,1.198,0,.061,.266,1.76,red);
   for(let i=0;i<7;i++)box(-.94+.081*i,1.296,.857,.047,.215,.066,iron);
-  box(-.699,1.34,.348,1.18,.359,.949,white);
-  box(-.061,1.878,-.389,1.532,1.53,1.028,0x293c42);
+  box(-.699,1.34,.509,1.18,.359,.65,white);
+  box(-.061,1.204,-.389,1.49,.026,1.012,iron);
+  cabWindows(T,m,-.061,-.389,.759,.517,1.19,2.637,white);
+  box(.46,1.486,-.389,.152,.565,.072,iron);
+  box(.429,1.745,-.389,.264,.19,.563,black);
   for(const s of [-1,1]){
     for(const h of [-.911,.122])box(-.061+s*.759,1.895,h,.091,1.664,.08,white);
     box(-.18,1.953,-.391+s*.533,.048,1.493,.053,iron);
     box(-.063,1.767,-.391+.54*s,1.499,.047,.046,iron);
+    box(.238,1.716,-.391+.56*s,.148,.031,.047,zinc);
   }
   box(-.05,2.698,-.389,1.756,.135,1.21,white);
   box(.124,2.772,-.428,.661,.032,.627,iron);

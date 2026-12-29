@@ -1,3 +1,5 @@
+import {cabWindows,operatorSeat,workControls} from '../work-cab.js';
+
 // Plant is drawn in travel position, in metres, with +X pointing forward.
 // Length and width are half extents including the bucket or front drum.
 const machines={
@@ -6,7 +8,7 @@ const machines={
   roller:{length:1.63,width:.79,axle:.98,radius:.467,height:2.56,speed:3.6,turnRadius:2.85}
 };
 const yellow=0xe7a222,orange=0xdd6420,iron=0x33393a,black=0x1d2225,steel=0x8e9798,
-  glass=0x334e5a,white=0xeeeade,red=0xb52c24;
+  white=0xeeeade,red=0xb52c24;
 
 export function siteVehicle(T,m,name){
   const spec=machines[name],loader=name==='loader',roller=name==='roller';
@@ -45,7 +47,18 @@ export function siteVehicle(T,m,name){
     const half=loader?.694:.557,depth=loader?.626:.512;
     box(0,.735,0,2*axle+.39,.394,width*.97,iron);
     box(cab,base-.118,0,half*2+.166,.249,depth*2+.26,paint);
-    box(cab,(base+top)/2,0,half*2,top-base,depth*2,glass);
+    cabWindows(T,parts,cab,0,half,depth,base,top-.055,paint);
+    const floor=base+.031;
+    box(cab,floor-.013,0,half*2-.062,.026,depth*2-.062,iron);
+    const seat={x:cab-.246,driver:0,hip:floor+.434,floor,reach:loader?.64:.507,
+      top:top-.065,wheelX:.432,wheelY:floor+(roller?.732:.772)};
+    operatorSeat(parts,seat);
+    box(cab+.42,base+.309,0,.143,.58,.076,iron);
+    box(cab+.423,base+.537,0,.177,.157,.329,black);
+    box(cab-.069,base+.29,.364,.48,.503,.152,iron);
+    rod(cab+.046,base+.527,.364,cab+.087,base+.71,.364,.018,black);
+    post(cab+.087,base+.732,.364,.032,.075,orange);
+    for(let i=0;i<4;i++)box(cab-.2+.05*i,base+.55,.364,.034,.023,.052,i===2?orange:black);
     box(cab,top,0,2*half+.19,.124,2*depth+.19,black);
     box(cab,top+.064,0,2*half+.1,.056,2*depth+.11,paint);
     post(cab-.23,top+.153,0,.084,.114,0xff8c14);
@@ -97,7 +110,9 @@ export function siteVehicle(T,m,name){
         for(const x of [.41,1.238])piece(x,1.403,s*.922,.597,.093,.043,0xf9b337,1.34);
       }
     }
+    const controls=workControls(T,parts,seat,spec.speed);
     return state=>{
+      controls(state);
       for(const a of axles)a.rotation.z=-state.roll;
       axles[1].rotation.y=state.steer*(roller?.21:.36);
     };

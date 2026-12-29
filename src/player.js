@@ -20,7 +20,7 @@ const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, sound, settings={sensitivity:100,fov:62} }) {
   const shift=buildings.shift??(()=>0);
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
-  const st = { flying:false, firstPerson:false, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
+  const st = { flying:false, firstPerson:false, cabView:0, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const drive=driving(buildings,edge,heightAt,pos,st,sound);
   const shoot=basketball(avatar,pos,st,heightAt,()=>Math.random(),shift,sound);
   const drivingNow=()=>st.activity==='car'||st.activity==='bike';
@@ -328,6 +328,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(!e.repeat)current.signals=(current.signals+1)%3;
       return;
     }
+    if(e.code==='KeyC'&&current?.cabin?.views){
+      if(!e.repeat)drive.cycleView();
+      return;
+    }
     if(e.code==='KeyC' && !st.flying && canUseFirstPerson() && !e.repeat){
       st.firstPerson=!st.firstPerson;
       if(st.firstPerson)st.camPitch=0;
@@ -480,7 +484,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       }else if(current.cabin){
         rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
         rig.position.set(current.cabin.x??0,0,current.cabin.driver).applyMatrix4(current.frame);
-        pose(dt,st.speed,current.motorcycle?forkAngle(st):st.steer,false,0,'car',current.cabin);
+        pose(dt,st.speed,current.motorcycle?forkAngle(st):st.steer,false,0,'car',current.cabin,st.cabView===1);
       }
       follow(dt,Math.abs(st.speed)*dt);
       return;
@@ -606,12 +610,23 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   }
 
   function lens(dt,moved){
-    const fov = settings.fov + (camera.aspect < 1 ? 13 : 0) + (st.sprint && moved > 0 ? 4 : 0);
+    const fov = settings.fov + (camera.aspect < 1 ? 13 : 0) + (st.cabView ? 14 : st.sprint && moved > 0 ? 4 : 0);
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   }
 
   function follow(dt,moved){
     lens(dt,moved);
+    if(st.cabView){
+      // Keep the lens in the vehicle's frame, including roll and road grade.
+      // The normal chase-camera wall test would push it through the windscreen.
+      const view=current.cabin.views[st.cabView-1];
+      camera.position.set(view.x,view.y,view.z).applyMatrix4(current.frame);
+      camera.quaternion.copy(rig.quaternion);
+      camera.rotateY(st.camYaw-st.yaw);
+      camera.rotateX(st.camPitch);
+      rig.visible=true;
+      return;
+    }
     if(st.firstPerson && canUseFirstPerson()){
       camera.position.set(pos.x,pos.y+(avatar.eyeHeight??1.65),pos.z);
       camera.rotation.set(st.camPitch,st.camYaw,0,'YXZ');
@@ -655,7 +670,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     get prompt(){
       if(race)return '';
       if(blockedExit)return 'Move to a clear space first';
-      if(current?.kind==='basketball'||racketGame())return '';
+      if(st.cabView||current?.kind==='basketball'||racketGame())return '';
       if(current?.kind==='workout')return current.label;
       if(drivingNow())return st.activity==='car'&&!current.motorcycle?'Exit '+(current.name??'car'):'Dismount';
       if(current)return current.kind==='scooter'?'Dismount':'Stand up';

@@ -1,6 +1,6 @@
 import {exterior} from './landmarks/exterior.js';
 import {clearGlass} from './landmarks/glazing.js';
-import {steeringAngle,tilt,grip} from './driver.js';
+import {workControls} from './work-cab.js';
 
 export const doubleDecker={name:'double-decker',length:5.42,width:1.28,height:4.33,
   axle:3.04,radius:.478,speed:12.8,acceleration:2.55,turnRadius:7.88,lights:[1.035,.663,5.404]};
@@ -49,7 +49,7 @@ function destination(T){
 // An uninterrupted view through both decks. Narrow sloping corner panes
 // connect the flat side glass to the bowed front and rear windscreens.
 function glazing(T,m){
-  const glass=clearGlass(T,.46,1.5),plane=new T.PlaneGeometry();
+  const glass=clearGlass(T,.245,1.5),plane=new T.PlaneGeometry();
   function pane(a,b,c,d){
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c,...d],3));
@@ -251,21 +251,19 @@ function interior(T,m,cab){
   for(const [x,y] of [[1.54,.51],[3.676,2.265]])box(x,y+.348,.334,.046,.974,.046,gold);
   // UK driver's seat and dashboard. Driver coordinates stay relative to
   // the front seat so the avatar can use the standard steering grip.
-  const {x,hip,driver:z,wheelY,wheelX}=cab;
+  const {x,hip,driver:z}=cab;
   box(x+.08,.468,z,.364,.304,.367,ink);
   box(x+.088,hip-.138,z,.561,.18,.578,deep);
   m.piece(x-.183,hip+.251,z,.141,.802,.546,ink,.178);
   box(x-.26,hip+.685,z,.154,.232,.311,deep);
   profile([[5.217,.308],[5.269,.308],[5.327,.927],[4.923,1.097],[4.791,.954],[5.189,.723]],.189,.945,ink);
-  box(4.82,1.091,z,.157,.157,.473,deep);
-  box(4.736,1.1,z,.018,.108,.401,0x51a3b6);
-  rod(x+wheelX,wheelY,z,4.872,.901,z,.052,ink);
+  box(4.95,1.091,z,.257,.219,.573,deep);
   box(3.872,.883,.749,.069,1.143,.912,deep);
   box(4.561,.794,.242,1.439,.961,.052,teal);
   for(const u of [3.862,4.758])box(u,1.361,.244,.05,1.431,.047,gold);
 }
 
-function runningGear(T,paint,model,cab){
+function runningGear(T,paint,model,controls){
   const rim=exterior(T,null,{paint}),{radius:r,axle}=doubleDecker;
   const tube=new T.CylinderGeometry(1,1,1,24).rotateX(Math.PI/2);
   const disc=(z,r,w,c)=>rim.solid(tube,0,0,z,r,r,w,c);
@@ -288,21 +286,13 @@ function runningGear(T,paint,model,cab){
     wheels.push(wheel);
     model.add(wheel);
   }
-  const hand=exterior(T,null,{paint});
-  hand.solid(new T.TorusGeometry(grip,.021,6,24).rotateY(Math.PI/2),0,0,0,1,1,1,ink);
-  hand.box(0,0,0,.047,.045,.333,ink);
-  hand.box(0,-.087,0,.047,.173,.037,ink);
-  hand.box(0,0,0,.063,.084,.083,chrome);
-  hand.finish('Bus steering wheel');
-  const helm=hand.root.children[0];
-  helm.position.set(cab.x+cab.wheelX,cab.wheelY,cab.driver);
-  model.add(helm);
-  model.userData.animate=({roll=0,steer=0})=>{
+  model.userData.animate=state=>{
+    const {roll=0,steer=0}=state;
     for(const wheel of wheels){
       wheel.rotation.z=-roll;
       if(wheel.position.x>0)wheel.rotation.y=steer*.093;
     }
-    helm.rotation.set(-steeringAngle(steer),0,-tilt,'ZXY');
+    controls(state);
   };
   model.userData.animate({});
 }
@@ -310,13 +300,16 @@ function runningGear(T,paint,model,cab){
 export function buildDoubleDecker(T,paint){
   const m=exterior(T,null,{paint}),model=m.root;
   const night=new T.MeshBasicMaterial({color:0xfff1cd,toneMapped:false});
-  const cab={x:4.204,driver:.681,hip:.842,ankle:.48,top:2.061,wheelX:.484,wheelY:1.266};
+  const cab={x:4.204,driver:.681,hip:.842,floor:.318,top:2.061,wheelX:.484,wheelY:1.266};
   chassis(T,m,night);
   interior(T,m,cab);
   glazing(T,m);
   m.finish('79 · Liverpool ONE');
-  runningGear(T,paint,model,cab);
-  model.userData.cabin=cab;
+  const controls=workControls(T,m,cab,doubleDecker.speed,[
+    {name:'Lower deck',x:-2.948,y:1.675,z:0,pitch:-.134},
+    {name:'Upper deck',x:-2.897,y:3.589,z:0,pitch:-.141}
+  ]);
+  runningGear(T,paint,model,controls);
   model.userData.setLights=on=>{night.visible=on};
   model.userData.setLights(false);
   return model;

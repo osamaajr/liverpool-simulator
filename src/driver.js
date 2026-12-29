@@ -4,6 +4,10 @@ import * as T from 'three';
 // forward and +X right. Use the same tilted rim for the mesh and hands.
 export const tilt=.318,grip=.163;
 export const steeringAngle=steer=>steer*.73;
+// The two travel levers move in opposite directions to pivot the tracks.
+export const leverShift=(side,steer)=>side*.06*steer;
+export const pedal={offset:.112,rise:.076,pitch:.25};
+const soleRise=.092/Math.cos(pedal.pitch)-pedal.offset*Math.tan(pedal.pitch);
 
 export function createDriver({hips,trousers,torso,head,tail,limbs,pack,height}){
   const down=new T.Vector3(0,-1,0),right=new T.Vector3(1,0,0);
@@ -50,7 +54,9 @@ export function createDriver({hips,trousers,torso,head,tail,limbs,pack,height}){
     head.rotation.set(-tiltBody,steer*(bike?.52:.16),0);
     if(tail)tail.rotation.set(-.23,0,0);
     for(const {side,arm,forearm,thigh,calf,shoe} of limbs){
-      let ankle=(cab.ankle??.45)/height,reach=.758,out=0;
+      let ankle=(cab.ankle??.45)/height,reach=cab.reach??.758,out=0;
+      // Rest the sole on the sloping pedal, with the heel above the cab floor.
+      if(cab.floor!=null)ankle=(cab.floor+pedal.rise)/height+soleRise;
       if(bike){
         thigh.position.set(side*stance,side*tiltHip,0);
         ankle=cab.peg[1]/height+.092;
@@ -71,7 +77,7 @@ export function createDriver({hips,trousers,torso,head,tail,limbs,pack,height}){
       const leg=Math.atan2(reach,bike?Math.hypot(drop,out):drop);
       thigh.rotation.set(leg+bend,0,roll,'ZXY');
       calf.rotation.set(-2*bend,0,0);
-      shoe.rotation.set(bend-leg-(bike?0:.27),0,-roll);
+      shoe.rotation.set(bend-leg+(bike?0:cab.floor!=null?pedal.pitch:-.27),0,-roll);
       if(side<0&&tip)shoe.rotateX(-tip);
 
       // Convert the turning grip to shoulder space, then solve the
@@ -81,6 +87,8 @@ export function createDriver({hips,trousers,torso,head,tail,limbs,pack,height}){
         const [x,y,z]=cab.grip,u=x-cab.forkX;
         target.set(side*z*Math.cos(angle)-u*Math.sin(angle)-hips.position.x,y/height-hips.position.y,
           cab.seat[0]-cab.forkX-u*Math.cos(angle)-side*z*Math.sin(angle));
+      }else if(cab.levers){
+        target.set(side*cab.levers,(wheelY-seat)/height,-wheelX-leverShift(side,steer));
       }else{
         const lift=side*grip*Math.sin(angle);
         target.set(side*grip*Math.cos(angle),(wheelY+lift*Math.cos(tilt)-seat)/height,

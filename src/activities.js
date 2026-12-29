@@ -196,6 +196,9 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
         keys=[['W S','Throttle, brake and back up'],['A D','Lean into turns'],['Space','Brake to a stop'],['H','Sound the horn'],['E','Dismount']];
       }else if(ride?.response){
         keys=[...keys.slice(0,3),['L','Cycle blue lights, lights with siren and off'],keys[3]];
+      }else if(ride?.cabin?.views){
+        const views=ride.cabin.views.map(v=>v.name).concat('Outside').join(' → ');
+        keys=[...keys.slice(0,2),['C',views],...keys.slice(2)];
       }
     }
     $('race-settings').hidden=id!=='racing'&&id!=='sprint';

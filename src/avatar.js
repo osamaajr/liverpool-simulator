@@ -236,8 +236,9 @@ export function createAvatar(character='male'){
   const drive=createDriver({hips,trousers,torso,head,tail,limbs,pack,height});
   const gait=createGait({hips,trousers,torso,head,tail,pack,limbs,stanceWidth,height});
   let clock=0;
-  function pose(dt, phase, effort, sprint, jump=0, activity=null, foot=null) {
+  function pose(dt, phase, effort, sprint, jump=0, activity=null, foot=null, hideHead=false) {
     clock += dt;
+    head.visible=!hideHead;
     hips.position.x=hips.position.z=0;
     trousers.rotation.set(0,0,0);
     pack.position.y=0;

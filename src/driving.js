@@ -49,6 +49,18 @@ const chasePitch=ride=>ride.height>1.85?-.3:-.24;
 export function driving(buildings,edge,heightAt,pos,st,sound){
   const grid=buildings.grid,near=new Set();
   let vehicle=null,orbit=0,axle=0,track=0;
+  let chaseYaw=0,chaseTilt=0;
+  function setView(index){
+    const view=vehicle.cabin.views[index-1];
+    if(!st.cabView){
+      chaseYaw=st.camYaw-st.yaw;
+      chaseTilt=st.camPitch;
+    }
+    st.cabView=view?index:0;
+    st.camYaw=st.yaw+(view?0:chaseYaw);
+    st.camPitch=view?.pitch??chaseTilt;
+    orbit=0;
+  }
   function clear(target,x,y,z,yaw){
     // On a map switch the outgoing vehicle rejoins the grid after this
     // search. Leave space for it at the point where it will be parked.
@@ -191,12 +203,13 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     orbit=0;
     target.pickup();
     pos.set(spawn.x,spawn.y,spawn.z);
-    Object.assign(st,{activity:target.kind,yaw:spawn.yaw,camYaw:spawn.yaw,camPitch:chasePitch(target),
+    Object.assign(st,{activity:target.kind,cabView:0,yaw:spawn.yaw,camYaw:spawn.yaw,camPitch:chasePitch(target),
       camDist:chaseDistance(target),ground:true,speed:0,steer:0,braking:false,phase:0,roll:0,vy:0});
     st.backstep=target.kind==='bike'?{amount:0,travel:0,lift:0,reach:0,ground:0}:null;
     settle();
   }
   function park(){
+    if(st.cabView)setView(0);
     st.speed=st.steer=0;
     st.braking=false;
     settle();
@@ -247,6 +260,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
       const before=st.speed;
       st.speed=crossBump(st.speed,pos.x,pos.z,st.yaw,x,z,yaw,axle,track);
       if(before!==st.speed)sound?.bump(Math.abs(before));
+      if(st.cabView)st.camYaw+=delta;
       st.yaw=yaw;
       pos.set(x,y,z);
       st.roll=(st.roll+distance/(vehicle.radius??(car?.334:.343)))%(2*Math.PI);
@@ -259,6 +273,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     if(!car)backstep(st.backstep,st.speed*dt,st.speed<0?delta:0,dt);
     st.sprint=!car&&fast&&st.speed>6.9;
     settle();
+    if(st.cabView)return;
     if(held('KeyQ','KeyX'))orbit=1;
     orbit=Math.max(0,orbit-dt);
     if(!orbit&&(Math.abs(st.speed)>.1||turn)){
@@ -269,5 +284,5 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
   function canPlace(target,{x,z,yaw}){
     return clear(target,x,heightAt(x,z),z,yaw);
   }
-  return {start,quickStart,nearest,enter,park,update,canPlace,orbit(){orbit=1.55}};
+  return {start,quickStart,nearest,enter,park,update,canPlace,cycleView(){setView(st.cabView+1)},orbit(){orbit=1.55}};
 }

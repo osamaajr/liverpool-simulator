@@ -364,6 +364,10 @@ async function start(){
         else if(player.state.activity==='sprint')help='Space  Tap to sprint　 E  Quit　 Esc  Pause';
         else if(player.race)help='WASD\u00a0Drive　 Space\u00a0Brake　 R\u00a0Recover　 E\u00a0Quit　 Esc\u00a0Pause';
         else if(player.drivenCar?.motorcycle)help='W  Throttle　 S  Brake / back up　 A D  Lean　 Space  Brake　 H  Horn　 E  Dismount';
+        else if(player.drivenCar?.cabin?.views){
+          const next=player.drivenCar.cabin.views[player.state.cabView];
+          help='WASD  Drive　 Space  Brake　 Mouse  Look　 C  '+(next?.name??'Outside')+'　 H  Horn　 E  Exit';
+        }
         else if(player.drivenCar?.response)help='WASD  Drive　 Space  Brake　 H  Horn　 L  '+['Blue lights','Add siren','Lights off'][player.drivenCar.signals]+'　 E  Exit';
         else if(player.state.activity==='car')help='W  Accelerate　 S  Brake / reverse　 A D  Steer　 Space  Brake　 H  Horn　 E  Exit';
         else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S  Push back　 Space  Brake　 Shift  Sprint　 H  Bell　 E  Dismount';
