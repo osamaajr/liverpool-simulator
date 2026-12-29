@@ -13,6 +13,8 @@ try {
   const page=await browser.newPage({
     viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1
   });
+  const manualFrames=Boolean(process.env.CI);
+  if(manualFrames)page.setDefaultTimeout(120000);
   const errors=[],requests=[];
   page.on('pageerror',e=>errors.push(e.message));
   const root=resolve('dist');
@@ -24,11 +26,16 @@ try {
     return route.fulfill({path:file});
   });
   await page.goto('http://localhost/',{waitUntil:'commit'});
-  await page.waitForFunction(()=>{
+  await page.waitForFunction(manual=>{
     const status=document.getElementById('status')?.textContent;
     if(status?.startsWith('Unable to load'))throw Error(status);
-    return window.toolkit && !document.getElementById('play').disabled;
-  },null,{timeout:240000});
+    if(!window.toolkit||document.getElementById('play').disabled)return false;
+    // Software WebGL can queue many seconds of rendering ahead of the
+    // next tap. Keep real touch events and the full phone viewport, but
+    // step gameplay explicitly in CI as in the desktop browser suite.
+    if(manual)toolkit.renderer.setAnimationLoop(null);
+    return true;
+  },manualFrames,{timeout:240000});
   assert.equal(requests.filter(url=>url.startsWith('/campus-')).length,1);
   assert.ok(!requests.some(url=>url.startsWith('/src/')));
   // The fitted campus uses ~996 MB of unique buffers and ~1,099 MB
@@ -40,6 +47,10 @@ try {
   await page.waitForSelector('#touch-stick');
   const client=await page.context().newCDPSession(page);
   const send=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
+  async function waitForSprint(expected){
+    if(manualFrames)await page.evaluate(()=>toolkit.step());
+    await page.waitForFunction(value=>toolkit.player.state.sprint===value,expected);
+  }
   const state=()=>page.evaluate(()=>{
     const {pos,state}=toolkit.player;
     return {x:pos.x,z:pos.z,yaw:state.camYaw,sprint:state.sprint};
@@ -54,12 +65,17 @@ try {
     await send('touchStart',stick);
     await send('touchStart',stick,aim);
     await send('touchMove',stick,{...aim,x:aim.x-45});
-    await page.waitForFunction(()=>toolkit.player.state.sprint);
+    await waitForSprint(true);
     const during=await state();
     assert.notEqual(during.yaw,before.yaw);
     assert.ok(Math.hypot(during.x-before.x,during.z-before.z)>0);
     await send('touchCancel');
-    await page.waitForFunction(()=>!toolkit.player.state.sprint);
+    await waitForSprint(false);
+    assert.ok(await page.evaluate(()=>{
+      const {renderer}=toolkit;
+      const gl=renderer.getContext();
+      return renderer.info.render.calls>0&&!gl.isContextLost()&&gl.getError()===gl.NO_ERROR;
+    }),'The phone viewport must render a valid frame');
     if(process.env.CAPTURE_TOUCH)await page.screenshot({path:'.snaps/touch-'+width+'.png'});
     await page.tap('#touch-pause');
     await page.waitForSelector('#pause[open]');
