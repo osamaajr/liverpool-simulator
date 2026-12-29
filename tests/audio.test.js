@@ -131,14 +131,20 @@ test('Jubilee tolls once on game quarters including midnight, never on a time ju
 });
 
 test('the mixer caches samples, retunes loops, limits voices and silences pause or mute',()=>{
-  const settings={...volumes,muted:true},sources=[];
+  const settings={...volumes,muted:true},sources=[],shapers=[],gains=[],filters=[];
   const param=()=>({setTargetAtTime(v){this.value=v}});
-  const node={connect(){},disconnect(){}};
+  const node={connect(next){return next},disconnect(){}};
   let opens=0;
   const mixer=audioMixer(settings,()=>{
     opens++;
     return {currentTime:0,state:'running',async suspend(){},
-      createGain:()=>({...node,gain:param()}),
+      createGain(){const gain=param();gains.push(gain);return {...node,gain}},
+      createBiquadFilter(){
+        const filter={...node,frequency:param(),Q:{},gain:param()};
+        filters.push(filter);
+        return filter;
+      },
+      createWaveShaper(){const shaper={...node};shapers.push(shaper);return shaper},
       createDynamicsCompressor:()=>({...node,threshold:{},knee:{},ratio:{},attack:{},release:{}}),
       createStereoPanner:()=>({...node,pan:param()}),
       createBuffer:(_,n,rate)=>({duration:n/rate,getChannelData:()=>new Float32Array(n)}),
@@ -151,7 +157,22 @@ test('the mixer caches samples, retunes loops, limits voices and silences pause 
   settings.muted=false;
   mixer.sync(true);
   mixer.loop('motor','vehicles','engine',.2,.9);
-  mixer.loop('motor','vehicles','engine',.3,1.6);
+  assert.equal(shapers.length,0);
+  mixer.loop('motor','vehicles','engine',.3,1.4,{exhaust:.7});
+  const wet=gains.at(-1);
+  assert.equal(wet.value,.7);
+  const shelf=filters.find(f=>f.type==='highshelf').gain;
+  const intake=filters.find(f=>f.type==='highpass').frequency;
+  const base=shelf.value,cutoff=intake.value;
+  mixer.loop('motor','vehicles','engine',.3,1.4,{exhaust:.7,bite:5});
+  assert.ok(shelf.value>base&&intake.value>cutoff);
+  mixer.loop('motor','vehicles','engine',.3,1.4,{exhaust:0});
+  assert.equal(wet.value,0);
+  assert.equal(shelf.value,base);
+  assert.equal(intake.value,cutoff);
+  mixer.loop('motor','vehicles','engine',.3,1.6,{exhaust:.5});
+  assert.equal(wet.value,.5);
+  assert.equal(shapers.length,1);
   assert.equal(sources.length,1);
   assert.equal(sources[0].playbackRate.value,1.6);
   for(let i=0;i<40;i++)mixer.hit('actions','stone',.3);
@@ -287,12 +308,14 @@ test('engines stay audible at full speed and coast down smoothly without tyre hi
   const loops=new Map(),pos={x:0,y:0,z:0};
   const sound=campusSound(volumes,{},{
     running:true,enabled:bus=>bus==='vehicles',hit(){},stop:slot=>loops.delete(slot),
-    loop:(slot,bus,name,gain,pitch)=>loops.set(slot,{name,gain,pitch})
+    loop:(slot,bus,name,gain,pitch,options)=>loops.set(slot,{name,gain,pitch,...options})
   });
   assert.ok(!cueNames.includes('tyres'));
   for(const [name,speed,cue] of [
     ['car',15.6,'engine'],['van',13,'engine'],['sports coupé',22,'sport'],
-    ['roadster',19,'sport'],['luxury saloon',18.5,'engine'],['luxury SUV',16.5,'engine'],
+    ['roadster',19,'sport'],['rally hatch',20.8,'sport'],['track car',24.5,'sport'],
+    ['classic GT',19.6,'sport'],['speedster',21.2,'sport'],['police car',21.8,'sport'],
+    ['luxury saloon',18.5,'engine'],['luxury SUV',16.5,'engine'],
     ['lorry',10,'diesel'],['bus',11,'diesel'],['loader',6.3,'diesel'],['dumper',5.4,'diesel']
   ]){
     const ride={kind:'car',name,speed};
@@ -308,15 +331,29 @@ test('engines stay audible at full speed and coast down smoothly without tyre hi
     const run=Array.from({length:101},(_,i)=>drive(i/100));
     assert.equal(run.filter((r,i)=>i&&r.pitch<run[i-1].pitch-.1).length,speed<7?0:3,name);
     const cruise=run[100];
+    if(cue==='sport'){
+      assert.ok(run[35].exhaust>run[15].exhaust&&run[35].exhaust>run[36].exhaust*3,name);
+      assert.ok(run[80].exhaust>cruise.exhaust&&cruise.exhaust>0,name);
+    }else if(cue==='diesel')assert.ok(run.every(r=>!r.exhaust),name);
     // Settle within 3 dB of the pull into top gear, even on the quieter cars.
     assert.ok(cruise.gain>=run[80].gain*10**(-3/20)&&cruise.gain<run[80].gain,name);
     assert.ok(cruise.pitch>=run[82].pitch,name);
-    // Holding the accelerator through small speed fluctuations must not
-    // bring back acceleration audio, even after several seconds at the cap.
-    for(let i=0;i<300;i++)assert.deepEqual(drive(1-(i%4)*.01),cruise,name);
+    // Hold full throttle, then cross small bumps. Keep a narrow pitch
+    // range in the same gear while the exhaust continues to change.
+    const hold=Array.from({length:480},(_,i)=>drive(i<240?1:1-(i%4)*.01));
+    const pitches=hold.map(m=>m.pitch);
+    const range=Math.max(...pitches)/Math.min(...pitches);
+    assert.ok(range<1.07&&hold.every((m,i)=>!i||Math.abs(m.pitch-hold[i-1].pitch)<.008),name);
+    if(speed>=7)assert.ok(range>1.01,name);
+    if(cue!=='diesel'){
+      const wet=hold.slice(0,240).map(m=>m.exhaust);
+      assert.ok(Math.max(...wet)>Math.min(...wet)*1.24&&Math.max(...wet)<run[80].exhaust,name);
+    }
     let previous=drive(1,false);
+    assert.equal(previous.exhaust,0);
     assert.ok(previous.gain>=cruise.gain*.5&&previous.gain<cruise.gain,name);
-    assert.equal(previous.pitch,cruise.pitch,name);
+    assert.equal(previous.bite,0,name);
+    assert.ok(previous.pitch<=cruise.pitch&&previous.pitch>=cruise.pitch*.90,name);
     for(let i=99;i>=0;i--){
       const next=drive(i/100,false);
       assert.ok(next.pitch<=previous.pitch,name);
@@ -327,6 +364,78 @@ test('engines stay audible at full speed and coast down smoothly without tyre hi
       assert.ok(drive(.35).pitch<=after.pitch&&after.pitch<before.pitch,name);
     }
   }
+});
+
+test('top gear responds to load and evolves independently of frame rate and the rival',()=>{
+  function run(fps,terrain={}){
+    const voices={},keys=new Set(['KeyW']),pos={x:0,y:0,z:0};
+    const sound=campusSound(volumes,{},{
+      running:true,enabled:bus=>bus==='vehicles',hit(){},stop(){},
+      loop:(slot,bus,name,gain,pitch,options)=>voices[slot]={gain,pitch,...options}
+    });
+    const ride={kind:'car',name:'track car',speed:24.5};
+    const state={activity:'car',speed:ride.speed,camYaw:0,...terrain};
+    const race={cpu:{pose:{x:2,z:0},speed:21,finish:null},pace:{speed:21}};
+    const hold=[];
+    for(let i=1;i<=fps*10;i++){
+      sound.update(1/fps,pos,state,ride,0,keys,race);
+      if(i%(fps/10)===0)hold.push({...voices});
+    }
+    return hold;
+  }
+  const fast=run(60),slow=run(30),turn=run(60,{steer:-1}),hill=run(60,{pitch:.05});
+  for(const [i,{motor}] of fast.entries()){
+    assert.ok(Math.abs(motor.bite-slow[i].motor.bite)<1e-8);
+    assert.ok(Math.abs(motor.pitch-slow[i].motor.pitch)<1e-8);
+    assert.ok(turn[i].motor.exhaust>motor.exhaust&&hill[i].motor.exhaust>motor.exhaust);
+    assert.equal(turn[i].rival.bite,fast[i].rival.bite);
+  }
+  for(const slot of ['motor','rival']){
+    const tone=fast.map(frame=>frame[slot].bite);
+    assert.ok(Math.max(...tone)-Math.min(...tone)>6);
+  }
+  assert.ok(fast.some(({motor,rival})=>Math.abs(motor.bite-rival.bite)>3));
+});
+
+test('hard acceleration opens the exhaust most on sports cars and lifting cuts it',()=>{
+  const motors=new Map();
+  const sound=campusSound(volumes,{},{
+    running:true,enabled:bus=>bus==='vehicles',hit(){},stop:slot=>motors.delete(slot),
+    loop:(slot,bus,name,gain,pitch,options)=>motors.set(slot,{gain,pitch,...options})
+  });
+  const coupe={kind:'car',name:'sports coupé',speed:22};
+  function drive(ride,speed,keys=['ArrowUp'],braking=false,race){
+    sound.update(1/60,{x:0,y:0,z:0},{activity:'car',camYaw:0,speed,braking},ride,0,new Set(keys),race);
+    return motors.get('motor');
+  }
+  const regular=drive({kind:'car',speed:16},5.6);
+  const luxury=drive({kind:'car',name:'luxury saloon',speed:18.5},6.475);
+  const track=drive({kind:'car',name:'track car',speed:24.5},8.575);
+  assert.equal(drive({kind:'car',motorcycle:true},4).exhaust,0);
+  assert.equal(drive(coupe,0).exhaust,0);
+  const pull=drive(coupe,7.7);
+  assert.ok(track.exhaust>pull.exhaust&&pull.exhaust>regular.exhaust*2);
+  assert.ok(regular.exhaust>luxury.exhaust&&luxury.exhaust>0);
+  assert.equal(drive(coupe,7.7,[]).exhaust,0);
+  assert.equal(drive(coupe,7.7,['KeyW'],true).exhaust,0);
+  assert.equal(drive(coupe,-3,['ArrowDown']).exhaust,0);
+
+  const cpu={pose:{x:3,z:0},speed:7,braking:false,finish:null};
+  const race={cpu,pace:{speed:21.75}};
+  const tick=()=>drive(coupe,7.7,['KeyW'],false,race);
+  tick();
+  const right=motors.get('rival');
+  assert.ok(right.pan>0&&right.gain<pull.gain&&right.exhaust>0);
+  cpu.pose.x=-21;
+  cpu.braking=true;
+  tick();
+  const far=motors.get('rival');
+  assert.ok(far.pan<0&&far.gain<right.gain/5&&!far.exhaust);
+  cpu.finish=55;
+  tick();
+  assert.ok(!motors.has('rival'));
+  sound.reset();
+  assert.equal(motors.size,0);
 });
 
 test('the engine recording itself stays level through a complete loop',()=>{

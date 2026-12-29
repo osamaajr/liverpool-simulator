@@ -5,22 +5,54 @@ import {SUNRISE,SUNSET} from './time-of-day.js';
 
 const clock={x:28.27,z:40.72}; // Jubilee clock, Victoria Building
 const heavy=new Set(['bus','double-decker','lorry','loader','dumper','roller','excavator','pickup','camper van','off-roader']);
-const sportsCars=new Set(['sports coupé','roadster','rally hatch','classic GT','track car','speedster','police car']);
-const luxuryCars=new Set(['luxury saloon','luxury SUV']);
+// Keep the deeper GT and sharper track car distinct even in the same gear.
+const sport=(pitch,roar)=>({sample:'sport',pitch,gain:.97,roar});
+const standard={sample:'engine',pitch:1,gain:1,roar:.36};
+const luxury={sample:'engine',pitch:.94,gain:.72,roar:.18};
+const diesel={sample:'diesel',pitch:.88,gain:1,roar:0};
+const rival={sample:'sport',pitch:1.01,gain:.34,roar:.84};
+const profiles=new Map([
+  ['sports coupé',sport(1.12,1)],['roadster',sport(1.13,.76)],['rally hatch',sport(1.09,.87)],
+  ['classic GT',sport(.96,1.04)],['track car',sport(1.16,1.14)],['speedster',sport(1.14,.93)],
+  ['police car',sport(1.04,.63)],['luxury saloon',luxury],['luxury SUV',luxury]
+]);
+function profile(ride){
+  if(ride.motorcycle)return {sample:'sport',pitch:ride.name==='motorbike'?1.84:1.35,gain:.83,roar:0};
+  return heavy.has(ride.name)?diesel:profiles.get(ride.name)??standard;
+}
 const transport=new Set(['car','bike','scooter']);
+const rideLoops=['motor','rival','rolling','drive','siren'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const footLevel={stone:.018,step:.017,asphalt:.017,rubber:.014,grass:.014,sand:.013,gravel:.016,mulch:.015};
 // Normalised road speeds. Separate downshift points prevent gear hunting
 // when creeping over a bump or hovering just below a shift.
 const up=[.36,.59,.82],down=[.27,.49,.71],ratios=[3.4,2.12,1.53,1.08];
 const lastShift=up[up.length-1],cruiseSpeed=.96;
+const smooth=t=>t*t*(3-2*t);
+
+// Interpolate between seeded targets on the game clock. Sampling by time
+// keeps the same engine movement across frame rates, even after a hitch.
+function variation(seed,hz){
+  const target=i=>2*rng(seed+i)()-1;
+  let tick,from,to;
+  return time=>{
+    const phase=time*hz,i=Math.floor(phase);
+    if(i!==tick){
+      from=target(i);
+      to=target(i+1);
+      tick=i;
+    }
+    return from+(to-from)*smooth(phase-i);
+  };
+}
 
 export function campusSound(settings,map,mix=audioMixer(settings)){
   const random=rng(2107);
   const afterDark=()=>settings.time<SUNRISE||settings.time>=SUNSET;
   let listener,yaw=0,time=0,nextCall=2,night=afterDark(),quarter;
   let lastFoot=0,nextContact=0,rollingSurface;
-  let lastRide,previousSpeed=0,gear=0,nextHorn=0,nextImpact=0,nextBump=0;
+  let lastRide,previousSpeed=0,nextHorn=0,nextImpact=0,nextBump=0;
+  let motor,opponent;
   function hit(bus,name,gain,pitch=1,pan=0){
     mix.hit(bus,name,gain,pitch,pan);
   }
@@ -126,10 +158,55 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
       mix.loop('drive','vehicles','freehub',.01*gain,.62+.46*pace);
     }
   }
-  function rideAudio(ride,state,scooterSpeed,keys,dt){
+  // Each car needs its own shift history, even while the rival is out of earshot.
+  function engine(slot,tune){
+    let gear=0,shiftUntil=0;
+    const seed=slot==='motor'?4177:8251;
+    const torque=variation(seed,1.1),pulse=variation(seed+1201,3.7),texture=variation(seed+2311,11);
+    return ({speed,steer=0,pitch=0},limit,powered,pan=0,distanceGain=1)=>{
+      const rev=clamp(Math.abs(speed)/limit);
+      const single=limit<7||speed<0;
+      if(single)gear=0;
+      else{
+        const previous=gear;
+        while(gear<up.length&&speed>=limit*up[gear])gear++;
+        while(gear>0&&speed<limit*down[gear-1])gear--;
+        if(gear>previous&&powered)shiftUntil=time+.095;
+      }
+      // Rise from idle immediately on launch. A shift briefly unloads
+      // the exhaust before the next gear picks up.
+      const launch=gear===0&&tune.roar>0;
+      const pull=single ? .6+.42*rev : launch ? .6+rev*1.72 : Math.max(.6,rev*ratios[gear]);
+      const rpm=clamp((pull-.6)/.62),engaged=1-clamp((shiftUntil-time)/.045);
+      // Fade from acceleration to sustained throttle in the last gear.
+      // Ignore small speed fluctuations over bumps near the limiter.
+      const top=smooth(clamp((rev-lastShift)/(cruiseSpeed-lastShift)));
+      const acceleration=powered ? 1-top : 0;
+      const pace=Math.min(rev,cruiseSpeed),coast=.6+.45*pace;
+      let rate=coast+(pull+.075-coast)*acceleration;
+      let gain=powered ? .11+(.014+.025*rev)*acceleration : .067+.008*pace;
+      let exhaust=powered&&!single ? tune.roar*clamp(rev*13)*(.25+engaged*acceleration*(.30+.59*rpm)) : 0;
+      let bite=0;
+      if(powered&&top&&!single&&(tune.roar||tune===diesel)){
+        // Keep crank speed close to the top gear ratio. Cornering and
+        // climbing load the motor. The fastest pulses stay out of the pitch.
+        const strain=clamp(.65*Math.abs(steer)+6*pitch);
+        const slow=torque(time),beat=pulse(time),grain=texture(time);
+        const pressure=.38*slow+.36*beat+.26*grain;
+        rate+=top*(.062+.022*slow+.010*beat-.009*strain);
+        gain+=top*(.004+.006*pressure);
+        if(tune.roar){
+          exhaust+=engaged*top*tune.roar*(.36+.31*pressure+.12*strain);
+          bite=top*(3+9*pressure+2.5*grain+3*strain);
+        }
+      }
+      mix.loop(slot,'vehicles',tune.sample,gain*tune.gain*distanceGain,rate*tune.pitch,{pan,exhaust,bite});
+    };
+  }
+  function rideAudio(ride,state,scooterSpeed,keys,dt,race){
     const car=ride?.kind==='car',bike=ride?.kind==='bike';
     if(ride!==lastRide){
-      for(const slot of ['motor','rolling','drive','siren'])mix.stop(slot);
+      for(const slot of rideLoops)mix.stop(slot);
       if(ride){
         if(ride.electric)hit('vehicles','unlock',.22);
         else if(car){
@@ -143,7 +220,9 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
         else hit('vehicles','stand',.054,.92);
       }
       lastRide=ride;
-      previousSpeed=0; gear=0; nextContact=0;
+      motor=car?engine('motor',profile(ride)):null;
+      opponent=null;
+      previousSpeed=0;nextContact=0;
     }
     if(!ride||!mix.enabled('vehicles'))return;
     const throttle=keys.has('KeyW')||keys.has('ArrowUp');
@@ -156,7 +235,6 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
       return scooter(state.ground===false?0:scooterSpeed,dt,powered);
     }
     if(car){
-      const diesel=heavy.has(ride.name),sport=sportsCars.has(ride.name),quiet=luxuryCars.has(ride.name);
       const limit=ride.speed??15.6;
       const powered=!state.braking&&(throttle||reverse);
       const rev=clamp(Math.abs(state.speed)/limit);
@@ -174,25 +252,16 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
         mix.loop('motor','vehicles','engine',powered?.087:.057,1.07+.85*pace+(powered?.13:0));
         return;
       }
-      // Machinery and reverse stay in one low gear.
-      const single=limit<7||state.speed<0;
-      if(single)gear=0;
-      else{
-        while(gear<up.length&&rev>=up[gear])gear++;
-        while(gear>0&&rev<down[gear-1])gear--;
+      motor(state,limit,powered);
+      if(race&&race.cpu.speed>0&&race.cpu.finish===null){
+        const {cpu,pace}=race;
+        const {pan,gain}=spatial(listener,yaw,cpu.pose,7);
+        opponent??=engine('rival',rival);
+        opponent(cpu,pace.speed,!cpu.braking,pan,gain);
+      }else if(opponent){
+        mix.stop('rival');
+        opponent=null;
       }
-      // Settle onto a steady engine note near the limiter. Only the extra
-      // pull fades away, so holding the accelerator keeps the motor audible.
-      const t=clamp((rev-lastShift)/(cruiseSpeed-lastShift));
-      const load=powered ? 1-t*t*(3-2*t) : 0;
-      const pull=single ? .6+.42*rev : Math.max(.6,rev*ratios[gear]);
-      const pace=Math.min(rev,cruiseSpeed);
-      const coast=.6+.45*pace;
-      const rate=coast+(pull+.075-coast)*load;
-      const gain=powered ? .11+(.014+.025*rev)*load : .067+.008*pace;
-      const pitch=rate*(ride.motorcycle?(ride.name==='motorbike'?1.84:1.35):sport?1.12:diesel?.88:quiet?.94:1);
-      const volume=gain*(ride.motorcycle?.83:quiet?.72:sport?.97:1);
-      mix.loop('motor','vehicles',diesel?'diesel':sport||ride.motorcycle?'sport':'engine',volume,pitch);
       if(ride.tracked||ride.name==='roller'){
         const track=clamp(rev+(ride.tracked?Math.abs(state.steer)*.6:0));
         mix.loop('drive','vehicles','tracks',track*.27,.53+track*1.15);
@@ -204,14 +273,14 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     nextBump=nextHorn=nextImpact=0;
     quarter=undefined;
     nextCall=time+1.6+random()*2;
-    for(const slot of ['motor','rolling','drive','siren'])mix.stop(slot);
+    for(const slot of rideLoops)mix.stop(slot);
   }
-  function update(dt,p,state,current,speed,keys){
+  function update(dt,p,state,current,speed,keys,race){
     if(!mix.running)return;
     time+=dt;
     listener=p;yaw=state.camYaw;
     surroundings(state.flying);
-    rideAudio(transport.has(state.activity)?current:undefined,state,speed,keys,dt);
+    rideAudio(transport.has(state.activity)?current:undefined,state,speed,keys,dt,race);
   }
   function sync(active,tail){
     quarter=undefined;

@@ -8,6 +8,7 @@ const buses=['actions','vehicles','sports','ambience'];
 export function audioMixer(settings,create=()=>new AudioContext()){
   let ctx,output,active=false,running=false,sleep,unavailable=false;
   const channels={},samples=new Map(),voices=new Set(),loops=new Map();
+  let exhaustCurve;
   function open(){
     ctx=create();
     output=ctx.createGain();
@@ -105,9 +106,34 @@ export function audioMixer(settings,create=()=>new AudioContext()){
     glide(v.level.gain,0,.014);
     v.source.stop(ctx.currentTime+.09);
   }
+  // A parallel path from the same recording keeps the exhaust locked
+  // to the crank through every pitch change, even on a fast lift-off.
+  const cutoffHz=300,shelfDb=13;
+  function exhaustPath(source,level){
+    const intake=ctx.createBiquadFilter(),pipe=ctx.createBiquadFilter();
+    intake.type='highpass';
+    intake.frequency.value=cutoffHz;
+    intake.Q.value=-3;
+    const bite=ctx.createBiquadFilter();
+    bite.type='highshelf';
+    bite.frequency.value=770;
+    bite.gain.value=shelfDb;
+    // Saturate the two halves unequally to bring out even harmonics.
+    // Invert the return so the filtered low mids reinforce the dry motor.
+    const drive=ctx.createWaveShaper();
+    exhaustCurve??=Float32Array.from({length:1025},(_,i)=>-Math.tanh((i<512?6:13)*(i/512-1)));
+    drive.curve=exhaustCurve;
+    pipe.type='bandpass';
+    pipe.frequency.value=410;
+    pipe.Q.value=.24;
+    const wet=ctx.createGain();
+    wet.gain.value=0;
+    source.connect(intake).connect(bite).connect(drive).connect(pipe).connect(wet).connect(level);
+    return {wet:wet.gain,shelf:bite.gain,cutoff:intake.frequency};
+  }
   // Only smooth changes to the live sources. Do not create new oscillators
   // or enqueue constant parameter values on each physics substep.
-  function loop(slot,bus,name,gain,pitch=1,pan=0,variant=0){
+  function loop(slot,bus,name,gain,pitch=1,{pan=0,variant=0,exhaust=0,bite=0}={}){
     if(!enabled(bus)||gain<.001){stop(slot);return}
     let v=loops.get(slot);
     if(v?.name!==name){
@@ -116,9 +142,24 @@ export function audioMixer(settings,create=()=>new AudioContext()){
       v=start(bus,name,gain,pitch,pan,true,variant);
       loops.set(slot,v);
     }
-    const engine=slot==='motor'&&name!=='electric';
+    const engine=slot==='rival'||(slot==='motor'&&name!=='electric');
+    if(exhaust&&!v.pipe)v.pipe=exhaustPath(v.source,v.level);
+    if(v.pipe){
+      if(v.exhaust!==exhaust)glide(v.pipe.wet,exhaust,exhaust<v.exhaust ? .039 : .03);
+      if((v.bite??0)!==bite){
+        // Open the upper harmonics while easing bass out of the drive.
+        // The direct signal keeps the low engine note steady underneath.
+        glide(v.pipe.shelf,shelfDb+bite,.04);
+        glide(v.pipe.cutoff,cutoffHz+7*bite,.065);
+      }
+      v.bite=bite;
+    }
+    v.exhaust=exhaust;
     if(v.gain!==gain)glide(v.level.gain,gain,engine&&gain<v.gain ? .17 : .05);
-    if(v.pitch!==pitch)glide(v.source.playbackRate,pitch,engine ? .115 : .044);
+    if(v.pitch!==pitch){
+      const response=exhaust ? (pitch<v.pitch ? .045 : .072) : (engine ? .115 : .044);
+      glide(v.source.playbackRate,pitch,response);
+    }
     if(v.stereo&&v.pan!==pan)glide(v.stereo.pan,pan,.055);
     v.gain=gain;v.pitch=pitch;v.pan=pan;
   }

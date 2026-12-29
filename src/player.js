@@ -469,7 +469,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   function update(dt) {
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
     integrate(dt);
-    sound?.update(dt,st.flying?eye:pos,st,current,scooterMotion,keys);
+    sound?.update(dt,st.flying?eye:pos,st,current,scooterMotion,keys,race);
   }
   function integrate(dt){
     const riding=st.activity==='scooter';
