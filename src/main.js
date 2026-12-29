@@ -1,3 +1,4 @@
+import {dropUnusedUVs} from './static-geometry.js';
 import {campusRelief,liftSurface} from './relief.js';
 import {fitCampus} from './relief-mesh.js';
 import {campusRoofs} from './landmarks/roofscape.js';
@@ -234,6 +235,7 @@ async function start(){
     o.castShadow=!o.userData.mobile&&!o.material.isMeshBasicMaterial&&!o.material.transparent;
     o.receiveShadow=true;
   });
+  dropUnusedUVs(features);
   finishRoofs(features,buildings,data);
   scene.add(features);
   tintCity([features,trees.group,footways],data.edge,field,ground.city,buildings.material);

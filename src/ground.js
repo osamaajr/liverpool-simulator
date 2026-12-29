@@ -99,9 +99,11 @@ export function paintGround(data, field, renderer) {
   paint(mc, data, field, 1, true);
   paintDentalYard(mc,field,1,true);
   const px = mc.getImageData(0, 0, m.width, m.height).data;
+  const width=m.width, height=m.height;
+  const surface=new Uint8Array(mask.length);
   const blocked = (x, z) => {
     const i = Math.floor(x - field.x0), j = Math.floor(z - field.z0);
-    return i < 0 || j < 0 || i >= m.width || j >= m.height || px[(j * m.width + i) * 4] > 127;
+    return i < 0 || j < 0 || i >= width || j >= height || !!(surface[j * width + i] & 4);
   };
   // Reuse the tree canvas after reading its pixels. Both maps have the
   // same world origin. Data textures use north as the first row.
@@ -113,20 +115,21 @@ export function paintGround(data, field, renderer) {
   // Red carries the map finish. Green records the footprints of the
   // modelled paths once the buildings are assembled (paved-level.js).
   const courses=new Uint8Array(2*mask.length);
-  // Reuse the tree mask's spare byte. Its red channel includes clearance
-  // around trees and kerbs, so it cannot tell what is under the shoe.
+  // Retain one byte per cell instead of both canvas readbacks. The low
+  // two bits carry the footstep surface, bit 2 the wider tree exclusion.
   const finishes=['grass','stone','asphalt','step'];
   for(let i=0;i<mask.length;i++){
     const j=4*i;
     courses[2*i]=coverage[j]*(coverage[j+3]/255)*(1-mask[i]/255);
-    px[j+1]=coverage[j+2]>127?3:coverage[j+1]>127?2:coverage[j]>127?1:0;
+    const finish=coverage[j+2]>127?3:coverage[j+1]>127?2:coverage[j]>127?1:0;
+    surface[i]=finish | (px[j]>127 ? 4 : 0);
   }
   function finishAt(x,z){
     const i=Math.floor(x-field.x0),j=Math.floor(z-field.z0);
-    if(i<0||j<0||i>=m.width||j>=m.height)return 'stone';
-    return finishes[px[4*(j*m.width+i)+1]];
+    if(i<0||j<0||i>=width||j>=height)return 'stone';
+    return finishes[surface[j*width+i] & 3];
   }
-  const paving=new THREE.DataTexture(courses,m.width,m.height,THREE.RGFormat);
+  const paving=new THREE.DataTexture(courses,width,height,THREE.RGFormat);
   // Average fine edges in distant paving. The grass vertex shader
   // still reads the full-resolution mask at each blade's root.
   paving.generateMipmaps=true;
