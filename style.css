@@ -1017,7 +1017,7 @@ body:has(aside.touch:not([hidden])) > #view,
 
 /* Shared campus controls only appear where a multiplayer endpoint is configured. */
 main:has(#play-online){overflow-y:auto}
-#play-online svg,#chat-toggle svg{
+#play-online svg,#chat-toggle svg,#scores-toggle svg{
   width:1.45em;height:1.45em;flex:none;fill:none;stroke:var(--yellow);
   stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round
 }
@@ -1039,7 +1039,8 @@ main:has(#play-online){overflow-y:auto}
   position:fixed;left:2vw;top:3vh;z-index:3;
   font:14px/1.4 Barlow,sans-serif;font-variant-numeric:tabular-nums
 }
-aside:has(#campus-chat:not([hidden])):not(:has(#race-hud:not([hidden]))) #help{max-width:calc(94vw - 170px)}
+#campus-chat:not([hidden]){display:flex;gap:6px;align-items:center}
+aside:has(#campus-chat:not([hidden])):not(:has(#race-hud:not([hidden]))) #help{max-width:calc(94vw - 215px)}
 #campus-chat button{
   margin:0;padding:0 12px;gap:8px;font:inherit;text-transform:none;letter-spacing:0;
   color:white;border-radius:6px;box-shadow:none;transform:none;background:#233e5e;
@@ -1048,6 +1049,8 @@ aside:has(#campus-chat:not([hidden])):not(:has(#race-hud:not([hidden]))) #help{m
 #campus-chat button:is(:hover,:focus-visible){color:var(--yellow);background:#304e70}
 #campus-chat :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 #campus-chat #chat-toggle{background:#0d2039e6;border:1px solid #ffffff47;min-height:38px}
+#campus-chat #scores-toggle{background:#0d2039e6;border:1px solid #ffffff47;padding:0;width:40px}
+.touch #campus-chat #scores-toggle{width:44px;min-height:44px;border-radius:50%}
 #chat-toggle kbd{color:#d1dff0;border-color:#ffffff57;padding:.05em .45em}
 #chat-preview{
   position:absolute;top:calc(100% + 7px);left:0;width:max-content;max-width:min(314px,68vw);
@@ -1079,6 +1082,20 @@ aside:has(:is(#tt-guide,#padel-guide,#vb-guide):not([hidden])) #campus-chat{disp
 #chat-panel::backdrop{background:#06122647}
 #chat-panel :is(.chat-heading,form,.chat-options){display:flex;align-items:center;gap:8px}
 #chat-panel .chat-heading{margin-bottom:6px}
+#chat-panel.show-scores :is(form,#chat-log,.chat-options){display:none}
+#chat-panel.show-scores{max-height:calc(100dvh - 24px);overflow:auto}
+#standings{font-size:15px}
+.score-tools{display:flex;gap:8px}
+#score-event{flex:1;min-width:0;color:white;background:#193150;border:1px solid #ffffff47;border-radius:6px;padding:6px;font:inherit}
+#score-event option{color:white;background:#193150}
+#score-status{color:var(--yellow);margin:10px 0}
+#score-list{padding:0;list-style:none;margin:0;max-height:46dvh;overflow:auto}
+#score-list li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;padding:7px 9px;border-bottom:1px solid #ffffff16}
+#score-list b{color:#adc9e8}
+#score-list li:first-child b{color:var(--yellow)}
+#score-list .mine{background:#215279;border-radius:5px}
+#score-info{font-size:13px;color:#bcd3eb;margin:10px 0}
+#campus-chat #back-chat{width:100%}
 #chat-title{font-size:18px}
 #chat-guest{color:#c0d5ec}
 #chat-panel #chat-close{margin-left:auto;min-width:40px;font:24px/1 system-ui}

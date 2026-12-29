@@ -3,6 +3,7 @@ import {pauseMenu} from './pause.js';
 import {activityGuide} from './activities.js';
 import {bestTime} from './race-match.js';
 import {victoryBanner} from './victory.js';
+import {onlineGames} from './online-games.js';
 
 const $=id=>document.getElementById(id);
 
@@ -74,14 +75,20 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
   }
   function retry({track,pace,kind}){
     victory.clear();
+    if(pace.online&&!onlineGames.id){chooseTrack({kind});return}
     if(kind==='sprint')player.startSprint(track,pace);
     else player.startRace(track,pace);
   }
   function chooseTrack({kind}){
     const tab=kind==='sprint'?'activity-sprint':'activity-racing';
     player.quitRace();
-    show('title','open-activities');
-    $('open-activities').click();
+    if(onlineGames.id){
+      show('pause','pause-activities');
+      $('pause-activities').click();
+    }else{
+      show('title','open-activities');
+      $('open-activities').click();
+    }
     $(tab).click();
   }
   $('win-retry').onclick=()=>retry(victory.race);

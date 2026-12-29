@@ -3,6 +3,7 @@ import {activityArt,raceArt} from './activity-art.js';
 import {tracks} from './race-tracks.js';
 import {paces,bestTime,clock} from './race-match.js';
 import {straights,sprintPaces} from './sprint-match.js';
+import {onlineGames} from './online-games.js';
 import {exerciseNames} from './workout.js';
 import {gymAxis} from './landmarks/calisthenics.js';
 import {sportsFront,baskets,freeThrowLine} from './landmarks/sports-plan.js';
@@ -164,12 +165,18 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
     if(entry.id!=='racing'&&entry.id!=='vehicles')$('activity-art').innerHTML=activityArt(entry.id);
     if(entry.id==='sprint'||entry.id==='racing'){
       const levels=entry.id==='sprint'?sprintPaces:paces;
-      pace.replaceChildren(...levels.map(p=>new Option(p.name)));
-      pace.selectedIndex=difficulty.get(entry.id)??1;
+      const online=!!onlineGames.id;
+      document.querySelector('label[for="race-pace"]').textContent=online?'Opponent':'CPU difficulty';
+      pace.replaceChildren(...levels.map(p=>new Option((online?'CPU · ':'')+p.name,p.name)));
+      if(online)pace.add(new Option('Online rival','online'));
+      const saved=difficulty.get(entry.id);
+      pace.value=saved??(online?'online':levels[1].name);
+      if(pace.selectedIndex<0)pace.selectedIndex=1;
     }
     $('activity-name').textContent=entry.name;
     $('activity-place').textContent=entry.place;
-    $('activity-summary').textContent=entry.summary;
+    $('activity-summary').textContent=entry.id==='tableTennis'&&onlineGames.id?
+      'Choose the same table as your friend. Press E to join, then choose Find player or press P. First to 11 wins by two.':entry.summary;
     destination.hidden=!entry.choose;
     if(entry.choose){
       destination.setAttribute('aria-label',entry.choose);
@@ -214,6 +221,11 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
     $('race-settings').hidden=id!=='racing'&&id!=='sprint';
     if(id==='racing'||id==='sprint'){
       const track=activities[index].choices[destination.selectedIndex][1],best=bestTime(track);
+      const online=pace.value==='online';
+      if(online)action='Find rival';
+      $('activity-summary').textContent=online?
+        'Choose the same '+(id==='racing'?'course':'direction')+' as a friend. You’ll start together once a rival joins. Your time counts towards the global leaderboard.':
+        activities[index].summary;
       if(id==='racing'){
         $('activity-art').innerHTML=raceArt(track);
         $('activity-name').textContent=track.name;
@@ -242,7 +254,10 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
     notice.hidden=!choose||!player.state.activity;
     notice.textContent=notice.hidden?'':'Travelling ends your current activity.';
   }
-  pace.onchange=()=>difficulty.set(activities[index].id,pace.selectedIndex);
+  pace.onchange=()=>{
+    difficulty.set(activities[index].id,pace.value);
+    instructions();
+  };
   destination.onchange=()=>{
     choices.set(index,destination.selectedIndex);
     instructions();
@@ -251,8 +266,10 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
     const entry=activities[index];
     if(entry.id==='racing'||entry.id==='sprint'){
       const track=entry.choices[destination.selectedIndex][1];
-      if(entry.id==='sprint')player.startSprint(track,sprintPaces[pace.selectedIndex]);
-      else player.startRace(track,paces[pace.selectedIndex]);
+      const online=pace.value==='online';
+      if(online&&!onlineGames.id){select(index);return}
+      if(entry.id==='sprint')player.startSprint(track,online?{online}:sprintPaces[pace.selectedIndex]);
+      else player.startRace(track,online?{online}:paces[pace.selectedIndex]);
       dialog.close();
       play();
       return;

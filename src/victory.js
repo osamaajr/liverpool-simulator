@@ -61,7 +61,8 @@ export function victoryBanner(){
     overlay.querySelector('.win-label').textContent=won?'You won!':'You lost.';
     $('win-event').textContent=track.name+'  ·  '+(sprint?track.direction+'  ·  ':'')+match.pace.name;
     $('win-time').textContent=dnf?Math.floor(match.distance)+' m · DNF':clock(time);
-    $('win-gap').textContent=won?(gap<1?'Photo finish':Math.round(gap)+' m ahead'):'CPU '+clock(result.cpu);
+    const rival=match.pace.online?match.pace.name:'CPU';
+    $('win-gap').textContent=won?(gap<1?'Photo finish':Math.round(gap)+' m ahead'):rival+' '+clock(result.cpu);
     $('win-best').textContent=dnf?'':best===null?'Personal best':
       time<best?'New best  −'+clock(best-time):'Best '+clock(best);
     $('win-tracks').querySelector('span').textContent=sprint?'Sprint options':'Change track';

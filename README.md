@@ -32,7 +32,20 @@ Each player gets a temporary guest name. Everyone online can see your character,
 
 If the campus is full, try again later or choose **Play offline**. If your connection drops during play, you can keep exploring solo. To reconnect, return to the main menu and choose **Play online** again.
 
-Movement, character styles and chat are shared. Vehicles, matches, races and scores still run on your own device. The downloaded game runs offline. Choose **Play** there to start.
+While online, press **Esc** or tap **Ⅱ** and open **Activities**. You can play against a friend or practise against the CPU.
+
+| Activity | How to play together |
+|---|---|
+| Drive or ride | Choose a vehicle on the map or in Activities. Other guests see your vehicle, rider and movement. Guests can pass through each other. Parking, horns and collisions with the world stay local. |
+| Table tennis | Pick the same table, press **E** or tap **Use**, then choose **Find player** or press **P**. Press **Space** or tap **Hit** to serve and return. First to 11 wins by two. |
+| Car race | Both players choose **Racing**, the same course and **Online rival**, then **Find rival**. Wait for GO and drive through the gates in order. **R** or **Reset** returns you to your last checkpoint. |
+| 100 m sprint | Choose the same direction and **Online rival**. After GO, tap **Space** or the **Tap** button repeatedly. |
+
+Matchmaking pairs the first two waiting players at the same table, course or sprint direction. **E** or **Leave** cancels. Pausing does not stop an online opponent's clock. A long interruption can end the match.
+
+Tap the trophy or press **Enter** and choose **Leaderboards** for the global top ten and your own result. Each driving course and sprint direction ranks your fastest online finish. Table tennis counts online wins. The game remembers your results using a random key in this browser. Clearing site data loses that link. Existing public records keep the guest name used when they were earned.
+
+CPU matches, other sports and the downloaded game stay local. Choose **Play** in the download to start.
 
 ## Pause and settings
 

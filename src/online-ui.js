@@ -1,3 +1,6 @@
+import {standings} from './online-standings.js';
+import {onlineGames} from './online-games.js';
+
 const $=id=>document.getElementById(id);
 const guestName=id=>'Guest '+id.slice(0,4).toUpperCase();
 
@@ -13,7 +16,7 @@ export function createOnlineUI({player,menus,join,send,leave}){
     </button>`);
   const online=$('play-online');
   (play.closest('.actions')||online).insertAdjacentHTML('afterend',`
-    <p id="online-note">Everyone online can see your character, in-game location and chat.
+    <p id="online-note">Everyone can see your character, location in the game and chat. Online results are public under your guest name.
       <span id="online-status" role="status"></span>
     </p>`);
   const hud=document.createElement('div');
@@ -24,11 +27,14 @@ export function createOnlineUI({player,menus,join,send,leave}){
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v9q0 2-2 2h-8l-6 4v-4q-2 0-2-2V6q0-2 2-2Z M8 10h8"/></svg>
       <span id="chat-count"></span><kbd>Enter</kbd>
     </button>
+    <button id="scores-toggle" aria-label="Global leaderboards" title="Global leaderboards" aria-haspopup="dialog" aria-controls="chat-panel" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2c0 3 2 5 6 5m10-7h4v2c0 3-2 5-6 5m-4 2v6m-5 1h10"/></svg>
+    </button>
     <div id="chat-preview" role="status" hidden></div>
     <dialog id="chat-panel" aria-labelledby="chat-title">
       <div class="chat-heading">
         <strong id="chat-title">Campus chat</strong><span id="chat-guest"></span>
-        <button id="chat-close" aria-label="Close chat">×</button>
+        <button id="chat-close" aria-label="Close panel">×</button>
       </div>
       <div id="chat-log" role="log" aria-label="Campus messages" tabindex="0"></div>
       <form>
@@ -37,6 +43,7 @@ export function createOnlineUI({player,menus,join,send,leave}){
       </form>
       <div class="chat-options">
         <button id="chat-mute">Mute chat</button>
+        <button id="chat-scores" hidden>Leaderboards</button>
         <button id="chat-leave">Go offline</button>
       </div>
     </dialog>`;
@@ -44,6 +51,7 @@ export function createOnlineUI({player,menus,join,send,leave}){
 
   const panel=$('chat-panel'),input=$('chat-input'),log=$('chat-log'),preview=$('chat-preview');
   const toggle=$('chat-toggle'),mute=$('chat-mute'),status=$('online-status');
+  const scores=standings(panel);
   let joining=false,guest=null,lock=null,expiry,pendingNotice;
 
   function clearPreview(){
@@ -83,7 +91,16 @@ export function createOnlineUI({player,menus,join,send,leave}){
       clearPreview();
     }
   }
-  function openChat(){
+  function showScores(enabled){
+    panel.classList.toggle('show-scores',enabled);
+    $('chat-title').textContent=enabled?'Leaderboards':'Campus chat';
+    if(enabled)scores.show();
+    else{
+      scores.hide();
+      if(panel.open)(input.disabled?mute:input).focus();
+    }
+  }
+  function openChat(leaderboard=false){
     if(!guest||menus.screen!=='game'||panel.open)return;
     clearPreview();
     lock=document.pointerLockElement;
@@ -91,21 +108,26 @@ export function createOnlineUI({player,menus,join,send,leave}){
     menus.touch?.reset();
     player.setActive(false);
     panel.showModal();
-    (input.disabled?mute:input).focus();
+    showScores(leaderboard);
     log.scrollTop=log.scrollHeight;
   }
   function closeChat(restoreLock){
     if(!panel.open)return;
     panel.close();
+    showScores(false);
     input.value='';
     toggle.blur();
+    $('scores-toggle').blur();
     if(menus.screen==='game'){
       player.setActive(true);
       if(restoreLock)lock?.requestPointerLock?.()?.catch(()=>{});
     }
     lock=null;
   }
-  toggle.onclick=openChat;
+  toggle.onclick=()=>openChat();
+  $('scores-toggle').onclick=()=>openChat(true);
+  $('chat-scores').onclick=()=>showScores(true);
+  $('back-chat').onclick=()=>showScores(false);
   $('chat-close').onclick=()=>closeChat(true);
   $('chat-leave').onclick=()=>{closeChat(true);leave()};
   mute.onclick=()=>{
@@ -156,6 +178,7 @@ export function createOnlineUI({player,menus,join,send,leave}){
     closeChat(false);
     guest=pendingNotice=null;
     toggle.hidden=true;
+    $('scores-toggle').hidden=$('chat-scores').hidden=true;
     setMuted(false);
     clearPreview();
     log.replaceChildren();
@@ -168,6 +191,7 @@ export function createOnlineUI({player,menus,join,send,leave}){
       guest=id;
       online.blur();
       toggle.hidden=false;
+      $('scores-toggle').hidden=$('chat-scores').hidden=!onlineGames.id;
       $('chat-guest').textContent=guestName(id);
       sync();
     },
