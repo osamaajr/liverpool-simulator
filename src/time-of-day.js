@@ -33,13 +33,13 @@ function smooth(x,min,max){
   return t*t*(3-2*t);
 }
 
-// Stagger rooms over the evening. A few occupied rooms and security lights
-// remain overnight. The sky controls how visible those windows actually are.
+// Keep the evening busy through eleven, with a smaller overnight presence.
+// The sky independently controls how visible the windows are in daylight.
 export function campusOccupancy(t){
   const hour=t/60;
-  if(hour>=5&&hour<20)return .04+.96*smooth(hour,5,8);
+  if(hour>=5&&hour<20)return .18+.82*smooth(hour,5,8);
   const evening=hour<5?hour+24:hour;
-  return 1-.35*smooth(evening,20,22.5)-.5*smooth(evening,22.5,25)-.11*smooth(evening,25,27);
+  return 1-.23*smooth(evening,20,22.5)-.49*smooth(evening,22.5,25)-.1*smooth(evening,25,27);
 }
 
 // Local hour angle and solar declination, with +X east, +Y up and -Z north.

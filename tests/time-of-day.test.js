@@ -28,10 +28,12 @@ test('the May sun rises in the northeast, transits due south and sets in the nor
   assert.ok(rise.twilight>.99&&set.twilight>.99);
   assert.equal(noon.twilight,0);
   assert.equal(noon.lamps,0);
+  assert.equal(noon.rooms,0);
   assert.ok(set.rooms>set.lamps&&set.lamps>0);
   assert.equal(solarState(SUNSET+45).lamps,1);
   assert.ok(campusOccupancy(21*60)>campusOccupancy(23*60));
-  assert.ok(campusOccupancy(23*60)>campusOccupancy(3*60));
+  assert.ok(campusOccupancy(23*60)>.7);
+  assert.ok(campusOccupancy(3*60)>.1&&campusOccupancy(3*60)<.3);
 });
 
 test('lighting, room occupancy and sky motion stay continuous over a whole day',()=>{

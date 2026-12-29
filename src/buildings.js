@@ -282,9 +282,14 @@ function buildingMaterial() {
             float bars=min(abs(cx),abs(pane-.68)*wh);
             vec3 trim=mix(uTrim*.62,vec3(.09,.11,.12),stone);
             g=mix(g,trim,1.-smoothstep(.018,.045+fw,bars));
-            if(uRooms>0. && variation>.67){
-              float blinds=.54+.39*smoothstep(.05,.95,pane);
-              occupied=roomLight(variation)*glass*blinds*smoothstep(.018,.045+fw,bars)*uRooms;
+            if(uRooms>0. && glass>0.){
+              // Each wall starts its bay count at zero. Offset the light
+              // pattern by its direction and the building's window width.
+              float seed=fract(variation+ww*2.7+dot(n.xz,vec2(.31,.73)));
+              if(seed>roomThreshold+.05){
+                float blinds=.54+.39*smoothstep(.05,.95,pane);
+                occupied=roomLight(seed)*glass*blinds*smoothstep(.018,.045+fw,bars)*uRooms;
+              }
             }
             if(abs(cx)<ww*.5+.18 && on>.0){
               if(pane<-.06&&pane>-.15)col*=.63;

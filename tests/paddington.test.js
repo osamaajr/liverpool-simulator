@@ -6,6 +6,7 @@ import {Grid,inside,toPts} from '../src/geom.js';
 import {exterior,line} from '../src/landmarks/exterior.js';
 import {fitSpine,spineTower} from '../src/landmarks/spine.js';
 import {markRooms} from '../src/night.js';
+import {roomThreshold} from '../src/landmarks/glazing.js';
 import {hotelGate} from '../src/landmarks/paddington-yards.js';
 import {roofPads} from '../src/relief-mesh.js';
 import {paddingtonPlan,villageIds,collegeId,hotelId,spineId,heights,garage,smith,plazaSteps,landingDepth,square,squareBeds,
@@ -52,8 +53,7 @@ test('The Spine lights separate rooms on all four faces without breaking the pri
   assert.ok(coverage.every(count=>count===1));
   assert.equal(faces.size,4);
   for(const [face,seeds] of faces){
-    // The glazing shader lights eligible rooms above the .59 threshold.
-    assert.ok(Math.min(...seeds)<.59&&Math.max(...seeds)>.59,face);
+    assert.ok(Math.min(...seeds)<roomThreshold&&Math.max(...seeds)>roomThreshold,face);
   }
 });
 

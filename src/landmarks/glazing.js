@@ -1,5 +1,8 @@
 import {U} from '../look.js';
 
+// Only a subset of bays can be lit, even at peak occupancy.
+export const roomThreshold=.48;
+
 // The player moves, the scenery doesn't. Share these startup captures between
 // the detailed landmark materials and the procedural windows on ordinary blocks.
 export const glazingUniforms={
@@ -34,6 +37,7 @@ export const glazingShader=/* glsl */`
   uniform samplerCube quadView, doverView, streetView, courtView, libraryView;
   uniform bool glazingReady;
   uniform float uRooms, uOccupancy, glassTwilight;
+  const float roomThreshold=${roomThreshold};
   uniform vec3 glassSun, glassHorizon;
   // Keep neighbouring panes on the same timetable. Desk lamps switch on
   // at different light levels, then rooms empty gradually after teaching.
@@ -132,7 +136,7 @@ export function reflectPanes(material,rects=[],strength=.34,blur=2.05,alphaMask=
         outgoingLight = mix(outgoingLight,sky,mask * mix(coat,0.82,grazing));
         diffuseColor.a += (1.0 - diffuseColor.a) * mask * 0.55 * grazing;
         ${material.userData.night==='lab'||blur>4?'':`
-        if(uRooms>0. && room.x>.59){
+        if(uRooms>0. && room.x>roomThreshold){
           // Preserve mullions, blinds and dark window frames in the atlas.
           float light=smoothstep(.023,.22,diffuseColor.g)*(1.-smoothstep(.48,.9,diffuseColor.r));
           #ifdef FRITTED_GLASS
