@@ -1,5 +1,6 @@
 import {prepareCampusTransforms} from './campus-transforms.js';
 import {districtGeometry} from './district-geometry.js';
+import {compactDistricts} from './compact-geometry.js';
 import {districtTextures} from './district-textures.js';
 import {withinDistrict} from './district-range.js';
 import {tileGround} from './ground-tiles.js';
@@ -282,6 +283,7 @@ async function start(){
   // Install the surface shaders before the first render. Capture the daytime
   // probes only once, even if the last session ended after dark.
   const lighting=nightCycle({scene,features,sun,hemisphere,terrain,museum});
+  compactDistricts(scene,features);
   await boot.stage('frame');
   road.visible=false;
   const streetView=captureStreet(T,renderer,scene,sky);

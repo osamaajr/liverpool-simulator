@@ -1,4 +1,5 @@
 import {BufferAttribute,StaticDrawUsage} from 'three';
+import {exclusiveBuffers} from './compact-geometry.js';
 import {coldMs,fixedTransform,releaseMargin,withinDistrict} from './district-range.js';
 
 // Keep nearby districts warm for a return trip. Small buffers are cheap
@@ -7,23 +8,7 @@ const minBytes=64*1024;
 const scanPerFrame=64, releasesPerFrame=2;
 
 function candidates(scene,distant){
-  // Count all consumers, including objects outside the distance list.
-  // Different geometries can share an attribute, index or typed-array view.
-  const owners=new Map();
-  scene.traverse(object=>{
-    const g=object.geometry;
-    if(!g?.isBufferGeometry)return;
-    function record(attribute){
-      const buffer=attribute?.array?.buffer;
-      if(buffer)owners.set(buffer,owners.has(buffer)?null:object);
-    }
-    record(g.index);
-    for(const key in g.attributes)record(g.attributes[key]);
-    for(const key in g.morphAttributes)g.morphAttributes[key].forEach(record);
-    record(object.instanceMatrix);
-    record(object.instanceColor);
-  });
-
+  const owners=exclusiveBuffers(scene);
   const list=[];
   for(const {m,b} of distant){
     const g=m.geometry;
