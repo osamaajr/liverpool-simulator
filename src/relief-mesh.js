@@ -1,5 +1,6 @@
 import {mountFloor} from './landmarks/paddington-mount.js';
 import {sampler,seatFrame} from './relief.js';
+import {startupSlices} from './startup-slices.js';
 
 // Build a lookup once per scene, so even a landmark batched with its
 // neighbours can have a single level roof. Scanline fill respects courtyards.
@@ -175,10 +176,8 @@ function fitMesh(T,geometry,matrix,{shift,original,step,roof},floor,{X,Z,level})
   if(geometry.boundingSphere)geometry.computeBoundingSphere();
 }
 
-// Stay responsive during fitting, but never yield with a half-written mesh.
-const sliceMs=32;
 export async function fitCampus(T,terrain,buildings,floor,...roots){
-  let deadline=performance.now()+sliceMs;
+  const yieldToBrowser=startupSlices();
   const {shift}=terrain,frame=new T.Matrix4(),shared=new Map();
   const {x0,z0,nx,nz,step}=terrain;
   const roof=roofPads({x0,z0,shift,x1:x0+(nx-1)*step,z1:z0+(nz-1)*step},buildings.records);
@@ -202,11 +201,7 @@ export async function fitCampus(T,terrain,buildings,floor,...roots){
   // prefix. Keep one workspace per invocation, bounded by the largest input.
   const work=scratch(largest);
   for(const mesh of objects){
-    if(performance.now()>=deadline){
-      if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
-      else await new Promise(resolve=>setTimeout(resolve,0));
-      deadline=performance.now()+sliceMs;
-    }
+    await yieldToBrowser();
     if(mesh.isInstancedMesh){
       const inv=mesh.matrixWorld.clone().invert();
       for(let i=0;i<mesh.count;i++){

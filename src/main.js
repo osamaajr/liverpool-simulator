@@ -1,4 +1,6 @@
 import {prepareCampusTransforms} from './campus-transforms.js';
+import {campusRenderer} from './campus-renderer.js';
+import {startupSlices} from './startup-slices.js';
 import {districtGeometry} from './district-geometry.js';
 import {trimDistrictDraws} from './district-draws.js';
 import {compactDistricts} from './compact-geometry.js';
@@ -182,10 +184,11 @@ async function loadMap(){
 }
 async function start(){
   const boot=window.campusBoot;
+  const yieldToBrowser=startupSlices(boot.assertContext);
   await boot.stage('graphics');
   // Preserve the millimetres between kerbs, road paint and paving from
   // walking height to high flight without jumping the near clipping plane.
-  const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
+  const canvas=$('view'),renderer=campusRenderer(canvas);
   boot.attach(renderer);
   await boot.stage('data');
   const data=await loadMap();
@@ -220,6 +223,7 @@ async function start(){
   const custom=new Set(ids);
   await boot.stage('buildings');
   const buildings=buildBuildings(data,heightAt,custom,shift);
+  await yieldToBrowser();
   buildings.bikes=[];
   const walks=buildings.walks=pavements(heightAt);
   campusFootways(data,walks);
@@ -231,6 +235,7 @@ async function start(){
   const decor=details(data,buildings,custom,[...roadZones,libraryCourt,fromCohen(cohenYard),precinct,southExtent,yardExtent,myrtleExtent,campusExtent,bedfordExtent,cambridgeExtent,...cuts.map(c=>c.ring),alsopCut.ring,streetExtent,gardenStreetExtent,...walkCuts.map(c=>c.ring),...railCuts]);
   const trees=buildTrees({...data,fixedTrees:[...royalTrees,...clinicalTrees,...lowHillTrees,...sportsPlanting,...plazaTrees,...precinctTrees,...peachTrees,...southTrees,...yardTrees,...cambridgeTrees,...bedfordTrees,...rathboneTrees,...groveTrees,...myrtleTrees,...closeTrees,...crownTrees,...villageTrees,...courtTrees,...southGroveTrees,...trackTrees,...towerTrees,...driveTrees,...lawnTrees,...cathedralHouseTrees,...libraryTrees,...lennonTrees,...beachTrees,...pembrokeTrees,...gardenTrees,...courtPlanting,...brownlowTrees,...gnsTrees,...cohenTrees,...electronicsTrees,...mathsTrees,...squareTrees],matureTrees:[...sphinxTrees,...hartTrees,...sportsTrees,...grove],trees:[...sphinxTrees,...hartTrees,...sportsTrees,...toPts([...data.trees,...decor.planted,...grove,...roadsideTrees,26.32,109.8,30.84,103.41]).filter(([x,z])=>!inDerbyWorks(x,z)&&!inNewton(x,z)&&!inNewtonJunction(x,z)&&!(data.northMask&&inside([data.northMask],x,z))&&!inHospitalStreet(x,z)&&!inLondonStreet(x,z)&&!inPembrokeYards(x,z)&&!(x>57&&x<102&&z< -205&&z> -225)&&!inBeach(x,z)&&!nearLennon(x,z)&&!inGrove(x,z)&&!inVillage(x,z)&&!inCourt(x,z)&&!inSouthGrove(x,z)&&!inMathsClose(x,z)&&!onNmrLawn(x,z)&&!inGarden(x,z)&&!inSchoolCourt(x,z)&&!inside([libraryCourt],x,z)&&!inSport(x,z)&&!inWalk(x,z)&&!inside([precinct],x,z)&&!inside([southExtent],x,z)&&!inside([yardExtent],x,z)&&!inside([campusExtent],x,z)&&!inside([cambridgeExtent],x,z)&&!inside([bedfordExtent],x,z)&&!inside([myrtleExtent],x,z)&&!inside(outline,x,z)&&!inCrown(x,z)&&!inside([approachPaving],x,z)&&Math.hypot(x+64,z-59)>2).flat()]},(x,z)=>mountFloor(x,z,heightAt)??cathedralHouseFloor(x,z)??(groveBank(x,z)||smithBank(x,z)||eastLawnHeight(x,z)||bankHeight(x,z)||libraryFloor(x,z)||heightAt(x,z)),buildings,{blocked:(x,z)=>inDerbyWorks(x,z)||inside([cambridgeExtent],x,z)||inside([bedfordExtent],x,z)||inside([campusExtent],x,z)||inside([yardExtent],x,z)||inHospitalStreet(x,z)||inLondonStreet(x,z)||inPembrokeYards(x,z)||inBeach(x,z)||nearLennon(x,z)||inGrove(x,z)||inside([myrtleExtent],x,z)||inSport(x,z)||inVillage(x,z)||inCourt(x,z)||inside([precinct],x,z)||inside(outline,x,z)||inside([approachPaving],x,z)||inMathsClose(x,z)||ground.blocked(x,z)});
   const sky=buildSky();
+  await yieldToBrowser();
   const horizon=horizonApron(floor,{...field,heightAt:terrain.heightAt});
   scene.add(sky.mesh,floor,horizon,grass,buildings.group,trees.group);
   scene.fog=new T.FogExp2(0xd5e6ff,.0026);
@@ -242,25 +247,24 @@ async function start(){
   Object.assign(sun.shadow.camera,{left:-90,right:90,top:86,bottom:-86,near:1,far:260});sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.045;sun.shadow.bias=-.00018;scene.add(sun,sun.target);
   const features=new T.Group(),retail=shops(T,buildings),lawn=garden(plaza,buildings);
+  await yieldToBrowser();
   const surrounding=quad(T,buildings),museum=victoria(T),road=streets(buildings,data),streetTrees=avenue(buildings,[...avenueTrees,...shopTrees,...placeTrees,...hillTrees]),crypt=cathedral(plot,buildings);
   features.add(doverAnnex(T,buildings));
+  await yieldToBrowser();
   features.add(sciencePark(T,data,buildings),beachVolleyball(T,buildings));
   const east=ashton(data,buildings);
   const builders=[ashtonNorth,pembrokeStreet,royalFront,clinicalFront,lowHill,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,greatNewton,village,north,south,central,myrtleStreet,myrtleWest,myrtleParade,myrtleEast,rathbone,rathboneWalk,bedfordSouth,bedfordClose,cambridge];
   const districts=[];
-  let lastYield=performance.now();
   for(const build of builders){
     districts.push(build(T,data,buildings,heightAt));
-    if(performance.now()-lastYield>65){
-      await new Promise(resolve=>setTimeout(resolve,0));
-      boot.assertContext();
-      lastYield=performance.now();
-    }
+    await yieldToBrowser();
   }
   await boot.stage('details');
   features.add(southWalk(T,buildings),pleasantSouth(T,buildings,data),scienceWalk(T,buildings),peachCrossing(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
+  await yieldToBrowser();
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   const vehicles=parking(T,data,buildings);
+  await yieldToBrowser();
   const roofs=campusRoofs(T,buildings);
   features.add(vehicles,roofs);
   const footways=walks.finish();
@@ -273,6 +277,7 @@ async function start(){
     o.receiveShadow=true;
   });
   dropUnusedUVs(features);
+  await yieldToBrowser();
   finishRoofs(features,buildings,data);
   scene.add(features);
   tintCity([features,trees.group,footways],data.edge,field,ground.city,buildings.material);
@@ -284,6 +289,7 @@ async function start(){
   // Install the surface shaders before the first render. Capture the daytime
   // probes only once, even if the last session ended after dark.
   const lighting=nightCycle({scene,features,sun,hemisphere,terrain,museum});
+  await yieldToBrowser();
   compactDistricts(scene,features);
   await boot.stage('frame');
   road.visible=false;

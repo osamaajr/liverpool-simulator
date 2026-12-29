@@ -694,7 +694,7 @@ export default function victoria(T) {
   }
   for(const [map,parts] of batches) {
     const merged=mergeGeometries(parts);
-    const material=map===dial?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map,vertexColors:true});
+    const material=map===dial?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map:map??null,vertexColors:true});
     material.userData.night=map===dial?'clock':'victoria';
     if(windowMaps.has(map))reflectPanes(material,[],.21,1.85,true);
     if(map===sashGlass)reflectPanes(material,[],.21,1.85);
