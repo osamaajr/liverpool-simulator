@@ -55,7 +55,7 @@ import {passage,serviceLane,labYard,artsYard} from './landmarks/lodge-plan.js';
 import {towerCourt,towerBays,storeRoof,towerEntry,courtTrees} from './landmarks/chadwick-tower-plan.js';
 import {at,axis,mifFront,support} from './landmarks/chatham-plan.js';
 import {court,foundation,reception,terrace} from './landmarks/mount-pleasant.js';
-import {closest, inside} from './geom.js';
+import {closest, Grid, inside} from './geom.js';
 import {hubWest,hubEast,hubDoors} from './landmarks/hub-502.js';
 import {hillFront,sections,busStops,shelterWidth} from './landmarks/brownlow-plan.js';
 import {newtonMap} from './landmarks/engineering-west.js';
@@ -512,18 +512,22 @@ export function campusMap(data,player,buildings,markers,travel){
   }
   // Keep fine-grained labels for walking and route inspection. A door on
   // the 3D model is not itself a destination on the player map.
-  const locations=[],routes=new Map();
+  const locationRadius=19,labelCell=32,locations=new Grid(labelCell),routes=new Map();
+  function addLocation(name,x,z){
+    const r=locationRadius;
+    locations.add({name,x,z},x-r,z-r,x+r,z+r);
+  }
   for(const stop of [...stops,...more]){
     const dest=arrival(stop);
     if(!dest)continue;
     const [name,x,z]=dest;
-    locations.push({name,x,z});
+    addLocation(name,x,z);
     routes.set(name,{name,stop:name,dest,detail:(name+' '+(stop[5]||'')).toLowerCase()});
   }
   for(const m of markers){
     if(routes.has(m.name))continue;
     const dest=arrival([m.name,m.x+Math.sin(m.a)*6,m.z+Math.cos(m.a)*6,m.a,.14]);
-    if(dest)locations.push({name:m.name,x:dest[1],z:dest[2]});
+    if(dest)addLocation(m.name,dest[1],dest[2]);
   }
   // Campus walks link to #waypoints to find a precise starting point.
   // These route descriptions never participate in normal building search.
@@ -598,9 +602,27 @@ export function campusMap(data,player,buildings,markers,travel){
     here.style.setProperty('--heading',-player.state.camYaw+'rad');
     search.focus({preventScroll:true});
   }
-  const roads=data.paths.filter(p=>p.name&&p.w>=2);
+  // Index each segment with its original label radius. Grid lists retain
+  // insertion order, so equal-distance intersections keep the first label.
+  const roads=new Grid(labelCell);
+  for(const {p,w,name} of data.paths){
+    if(!(name&&w>=2))continue;
+    const r=w/2+4;
+    for(let j=2;j<p.length;j+=2){
+      const ax=p[j-2],az=p[j-1],bx=p[j],bz=p[j+1];
+      roads.add({ax,az,bx,bz,name,limit:r*r},
+        Math.min(ax,bx)-r,Math.min(az,bz)-r,Math.max(ax,bx)+r,Math.max(az,bz)+r);
+    }
+  }
   const cafeApproach=[[.8,0],[17.7,0],[17.7,4],[14,7],[8.6,7],[.8,4]].map(p=>vineFront.xy(...p));
+  let labelX,labelZ,lastLabel;
   function location(x,z){
+    if(x===labelX&&z===labelZ)return lastLabel;
+    lastLabel=lookup(x,z);
+    labelX=x;labelZ=z;
+    return lastLabel;
+  }
+  function lookup(x,z){
     if(inside([cafeApproach],x,z))return cafeName;
     if(x>185&&x<274&&z>370&&z<513){
       const room=libraryName(x,z);
@@ -608,26 +630,29 @@ export function campusMap(data,player,buildings,markers,travel){
     }
     if(x>82&&x<193&&z>364&&z<444)return 'Abercromby Square';
     let best=1e8,label='';
-    for(const q of roads){
-      const p=q.p;
-      for(let j=2;j<p.length;j+=2){
-        if(Math.abs(x-p[j])+Math.abs(z-p[j+1])>220)continue;
-        const d=closest(x,z,p[j-2],p[j-1],p[j],p[j+1])[2];
-        if(d<(q.w/2+4)**2&&d<best){label=q.name;best=d}
-      }
+    for(const q of roads.at(x,z)){
+      if(Math.abs(x-q.bx)+Math.abs(z-q.bz)>220)continue;
+      const d=closest(x,z,q.ax,q.az,q.bx,q.bz)[2];
+      if(d<q.limit&&d<best){label=q.name;best=d}
     }
     if(label)return label;
-    best=19;
-    for(const q of locations){
+    best=locationRadius;
+    for(const q of locations.at(x,z)){
       const d=Math.hypot(q.x-x,q.z-z);
       if(d<best){label=q.name.split(' (')[0];best=d}
     }
     return label||(x>374&&z<140?'Paddington Village':z<43?'North Campus':z<350?'Central Campus':'South Campus');
   }
+  let mapX,mapZ,mapYaw;
+  ctx.canvas.addEventListener('contextrestored',()=>{mapYaw=undefined});
   function draw(){
-    const {x,z}=player.pos;
+    const {x,z}=player.pos,{camYaw}=player.state;
+    // A race has moving markers even at rest. Redraw once after it ends
+    // to remove the route, including when pause takes a radar snapshot.
+    if(!player.race&&x===mapX&&z===mapZ&&camYaw===mapYaw)return;
+    mapX=x;mapZ=z;mapYaw=player.race?undefined:camYaw;
     ctx.fillStyle='#a9b2bc';ctx.fillRect(0,0,340,340);
-    ctx.save();ctx.translate(170,170);ctx.rotate(player.state.camYaw);
+    ctx.save();ctx.translate(170,170);ctx.rotate(camYaw);
     ctx.drawImage(chart,(left-x)*3,(top-z)*3,W*3,H*3);
     if(player.race){
       const {track,passed,cpu,distance}=player.race;
@@ -647,7 +672,7 @@ export function campusMap(data,player,buildings,markers,travel){
       dot(cpu.pose,'#23c8ff');
       ctx.restore();
     }
-    ctx.translate(0,-142);ctx.rotate(-player.state.camYaw);
+    ctx.translate(0,-142);ctx.rotate(-camYaw);
     ctx.fillStyle='#152033';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();
     ctx.fillStyle='white';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('N',0,8);ctx.restore();
     ctx.beginPath();ctx.moveTo(170,146);ctx.lineTo(187,186);ctx.lineTo(170,178);ctx.lineTo(153,186);ctx.closePath();
