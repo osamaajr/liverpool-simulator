@@ -1,5 +1,6 @@
 import {BufferAttribute,Material,StaticDrawUsage} from 'three';
 import {fixedTransform} from './district-range.js';
+import {startupSlices} from './startup-slices.js';
 
 // An index or attribute can be shared even when the geometry objects differ.
 // An overlapping typed-array view is also an owner.
@@ -35,7 +36,7 @@ function indexSafe(material){
 
 // Read float components as unsigned words. Equality and copying must also
 // preserve signed zero, packed room codes and normalised colour bytes.
-const cacheBits=12, sampleSize=256, minSaving=.05;
+const cacheBits=14, minVertices=512, minSaving=.05;
 const words={1:Uint8Array,2:Uint16Array,4:Uint32Array};
 function bits(array){
   return new words[array.BYTES_PER_ELEMENT](array.buffer,array.byteOffset,array.length);
@@ -49,7 +50,8 @@ function sameVertex(channels,i,j){
 }
 
 // The local cache is only a hint. A collision can miss a merge, never
-// merge dissimilar vertices. Broadly unique batches exit after a sample.
+// merge dissimilar vertices. A facade can begin with a unique roof and
+// finish with many repeated panes, so check the whole batch.
 function compact(g,attributes,cache,remap){
   const channels=attributes.map(attr=>({attr,src:bits(attr.array),width:attr.itemSize}));
   const p=bits(g.attributes.position.array),count=g.attributes.position.count;
@@ -61,7 +63,6 @@ function compact(g,attributes,cache,remap){
     const slot=hash>>>(32-cacheBits),previous=cache[slot]-1;
     cache[slot]=i+1;
     remap[i]=previous>=0&&sameVertex(channels,i,previous)?remap[previous]:unique++;
-    if(i+1===sampleSize&&unique>sampleSize*(1-minSaving))return;
   }
   // WebGL reserves the highest value of an index type for primitive restart.
   const Index=unique<=65535?Uint16Array:Uint32Array;
@@ -94,7 +95,7 @@ export function forEachStaticBatch(scene,features,visit){
   const owners=exclusiveBuffers(scene),materials=new Map();
   features.traverse(m=>{
     const g=m.geometry,p=g?.attributes.position;
-    if(!m.isMesh||!p||p.count<2*sampleSize||p.itemSize!==3||!(p.array instanceof Float32Array)||
+    if(!m.isMesh||!p||p.count<minVertices||p.itemSize!==3||!(p.array instanceof Float32Array)||
        !fixedTransform(m,scene)||m.isInstancedMesh||m.isSkinnedMesh||m.isBatchedMesh||
        g.isInstancedBufferGeometry||Object.keys(g.morphAttributes).length||
        m.customDepthMaterial||m.customDistanceMaterial)return;
@@ -114,12 +115,14 @@ export function forEachStaticBatch(scene,features,visit){
 // Run once after all surface attributes have been generated, before the
 // first reflection capture uploads buffers to WebGL. Keep triangle order,
 // material groups, draw ranges and the original geometry object intact.
-export function compactDistricts(scene,features){
-  const cache=new Uint32Array(1<<cacheBits);
+export async function compactDistricts(scene,features){
+  const cache=new Uint32Array(1<<cacheBits),batches=[],yieldToBrowser=startupSlices();
+  forEachStaticBatch(scene,features,({geometry},attrs)=>batches.push({geometry,attrs}));
   let remap=new Uint32Array(0);
-  forEachStaticBatch(scene,features,({geometry:g},attrs)=>{
+  for(const {geometry:g,attrs} of batches){
     const count=g.attributes.position.count;
     if(count>remap.length)remap=new Uint32Array(count);
     compact(g,attrs,cache,remap);
-  });
+    await yieldToBrowser();
+  }
 }

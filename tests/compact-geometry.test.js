@@ -47,13 +47,13 @@ function expanded(g){
   return result;
 }
 
-test('indexed and flat batches preserve every triangle corner bit, seam and draw range',()=>{
+test('indexed and flat batches preserve every triangle corner bit, seam and draw range',async()=>{
   for(const indexed of [false,true]){
     const scene=new T.Scene(),g=facade(),n=g.attributes.position.count;
     if(indexed)g.setIndex(new T.Uint32BufferAttribute(Uint32Array.from({length:n},(_,i)=>n-i-1),1));
     const mesh=add(scene,g),before=expanded(g),bounds=g.boundingSphere.clone();
     if(indexed)mesh.material.customProgramCacheKey=()=> 'campus-glass-1-false-true-campus-tint-evening-';
-    compactDistricts(scene,scene);
+    await compactDistricts(scene,scene);
     assert.equal(mesh.geometry,g);
     assert.ok(g.index.array instanceof Uint16Array);
     assert.ok(g.attributes.position.count<n);
@@ -64,13 +64,25 @@ test('indexed and flat batches preserve every triangle corner bit, seam and draw
   }
 });
 
-test('large batches retain 32-bit indices and survive district GPU release',()=>{
+test('a unique leading section does not mask later identical vertices',async()=>{
+  const scene=new T.Scene(),g=new T.BufferGeometry();
+  const p=new T.Float32BufferAttribute(new Float32Array(3000*3),3);
+  for(let i=0;i<p.count;i++)p.setXYZ(i,i<600?i:i%3,0,0);
+  g.setAttribute('position',p);
+  const before=expanded(g);
+  add(scene,g);
+  await compactDistricts(scene,scene);
+  assert.equal(g.attributes.position.count,600);
+  assert.deepEqual(expanded(g),before);
+});
+
+test('large batches retain 32-bit indices and survive district GPU release',async()=>{
   const scene=new T.Scene(),g=new T.BufferGeometry(),n=132000;
   const p=new T.Float32BufferAttribute(new Float32Array(n*3),3);
   for(let i=0;i<n;i++)p.setXYZ(i,Math.floor(i/6),i%3,0);
   g.setAttribute('position',p);
   const m=add(scene,g);
-  compactDistricts(scene,scene);
+  await compactDistricts(scene,scene);
   assert.ok(g.index.array instanceof Uint32Array);
   assert.equal(g.index.array.at(-1),65999);
   const position=g.attributes.position.array,index=g.index.array;
@@ -87,7 +99,7 @@ test('large batches retain 32-bit indices and survive district GPU release',()=>
   assert.equal(g.index.array,index);
 });
 
-test('shared, animated, mutable and vertex-ID-dependent geometry stays untouched',()=>{
+test('shared, animated, mutable and vertex-ID-dependent geometry stays untouched',async()=>{
   const scene=new T.Scene(),features=new T.Group();
   features.matrixAutoUpdate=false;
   scene.add(features);
@@ -101,6 +113,6 @@ test('shared, animated, mutable and vertex-ID-dependent geometry stays untouched
   add(features).geometry.attributes.position.onUpload(()=>{});
   add(features).material.onBeforeCompile=s=>{s.vertexShader='int i=gl_VertexID;'+s.vertexShader};
   add(features,facade(),new T.ShaderMaterial({vertexShader:'void main(){int id=gl_VertexID;}'}));
-  compactDistricts(scene,features);
+  await compactDistricts(scene,features);
   for(const mesh of features.children)assert.equal(mesh.geometry.index,null);
 });

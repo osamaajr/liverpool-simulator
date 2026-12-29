@@ -292,7 +292,7 @@ async function start(){
   // probes only once, even if the last session ended after dark.
   const lighting=nightCycle({scene,features,sun,hemisphere,terrain,museum});
   await yieldToBrowser();
-  compactDistricts(scene,features);
+  await compactDistricts(scene,features);
   await boot.stage('frame');
   const pack=await reflections;
   boot.assertContext();
