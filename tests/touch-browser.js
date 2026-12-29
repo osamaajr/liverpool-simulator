@@ -60,8 +60,12 @@ try {
   const client=await page.context().newCDPSession(page);
   const send=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
   async function waitForSprint(expected){
-    if(manualFrames)await page.evaluate(()=>toolkit.step());
-    await page.waitForFunction(value=>toolkit.player.state.sprint===value,expected);
+    // Chrome can dispatch pointer cancellation after the CDP command
+    // resolves. Advance the paused simulation until it consumes that input.
+    await page.waitForFunction(({expected,manualFrames})=>{
+      if(manualFrames)toolkit.step();
+      return toolkit.player.state.sprint===expected;
+    },{expected,manualFrames});
   }
   async function checkPerformanceControls(){
     const shift=page.locator('#touch-actions [data-key=ShiftRight]');
