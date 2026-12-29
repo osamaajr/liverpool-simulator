@@ -1,7 +1,7 @@
 import {bodyLift} from './relief.js';
 import {streetPoint} from './landmarks/pleasant-road.js';
 import {hill} from './landmarks/brownlow-east.js';
-import {inside} from './geom.js';
+import {inside,overlapsBox} from './geom.js';
 import {MathUtils} from 'three';
 import {crossBump} from './landmarks/speed-bumps.js';
 
@@ -29,8 +29,9 @@ function hits(rings,x,z,c,s,w,l){
   for(const ring of rings){
     const last=ring.at(-1);
     let u=(last[0]-x)*c-(last[1]-z)*s,v=(last[0]-x)*s+(last[1]-z)*c;
-    for(const [X,Z] of ring){
-      const a=(X-x)*c-(Z-z)*s,b=(X-x)*s+(Z-z)*c;
+    for(const point of ring){
+      const dx=point[0]-x,dz=point[1]-z;
+      const a=dx*c-dz*s,b=dx*s+dz*c;
       if(Math.min(a,u)<w&&Math.max(a,u)>-w&&Math.min(b,v)<l&&Math.max(b,v)>-l&&
          Math.abs(a*v-b*u)<=w*Math.abs(v-b)+l*Math.abs(u-a))return true;
       u=a;v=b;
@@ -77,10 +78,12 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
     near.clear();
     for(let i=Math.floor((x-dx)/grid.cell);i<=Math.floor((x+dx)/grid.cell);i++)
       for(let j=Math.floor((z-dz)/grid.cell);j<=Math.floor((z+dz)/grid.cell);j++)
-        for(const b of grid.at((i+.5)*grid.cell,(j+.5)*grid.cell))near.add(b);
+        for(const b of grid.at((i+.5)*grid.cell,(j+.5)*grid.cell)){
+          if(b!==target.body&&overlapsBox(b.rings,x-dx,z-dz,x+dx,z+dz))near.add(b);
+        }
     for(const b of near){
       const localY=y-bodyLift(buildings,b,x,z);
-      if(b===target.body||b.base>localY+(target.motorcycle?1.91:target.height??(car?1.62:1.89))||b.top<=localY+.12)continue;
+      if(b.base>localY+(target.motorcycle?1.91:target.height??(car?1.62:1.89))||b.top<=localY+.12)continue;
       if(hits(b.rings,x,z,c,s,w,l))return false;
     }
     return true;

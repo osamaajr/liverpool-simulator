@@ -165,3 +165,22 @@ test('machines use their own map category and cannot pivot through parked vehicl
   step(80,'KeyA');
   assert.ok(st.yaw>0&&st.yaw<.35);
 });
+
+test('the rotating vehicle envelope rejects distant posts before sampling terrain',()=>{
+  const grid=new Grid(16),ride={kind:'car',length:2.21,width:.91};
+  let samples=0;
+  const drive=driving({grid,shift(){samples++;return 0}},null,()=>0,new Vector3(),{});
+  // The obstacle shares one cell with the car and just crosses into the next.
+  const rings=[[[15.95,7.9],[16.05,7.9],[16.05,8.1],[15.95,8.1]]];
+  const post={rings,base:0,top:2};
+  grid.add(post,15.95,7.9,16.05,8.1);
+  assert.ok(drive.canPlace(ride,{x:14.5,z:8,yaw:0}));
+  assert.equal(samples,0);
+  assert.equal(drive.canPlace(ride,{x:14.5,z:8,yaw:Math.PI/2}),false);
+  assert.equal(samples,1);
+  post.base=2.5;
+  post.top=3;
+  samples=0;
+  assert.ok(drive.canPlace(ride,{x:14.5,z:8,yaw:Math.PI/2}));
+  assert.equal(samples,1,'a shared obstacle is tested once across both cells');
+});
