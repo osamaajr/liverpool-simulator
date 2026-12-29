@@ -3,7 +3,7 @@ import {line} from './exterior.js';
 import {rng} from '../geom.js';
 
 export function plaza(T,model,{art,shrub,decals}){
-  const {sit,orient,local,rod,post,box,solid,obstacle,contact,face,arc}=model;
+  const {orient,local,rod,post,box,solid,obstacle,contact,face,arc}=model;
   const pi=Math.PI,steel=0xbcc3c0,ink=0x263035,yellow=0xffce32,navy=0x293359,r=rng(471);
   const head=new T.SphereGeometry(1,12,6);
   function lamp(x,z,a,banner=false){
@@ -97,18 +97,6 @@ export function plaza(T,model,{art,shrub,decals}){
   bed(61.889,11.966,6.99,2.261,1.114,1.509);
   bed(67.881,6.29,6.75,2.365,.942,1.54);
   studyGarden(T,model,{shrub});
-  for(const [x,z,a] of [[63.51,11.15,-1.63],[66.184,5.988,1.531]]){
-    local(x,z,a,()=>{
-      for(const s of [-1,1]){
-        box(s*.813,.334,-.219,.071,.668,.071,0x26876b);
-        box(s*.813,.238,.172,.071,.476,.071,0x378966);
-      }
-      for(let i=0;i<5;i++)box(0,.477,.09*i-.18,2.319,.076,.08,0x94735a);
-      for(let i=0;i<3;i++)box(0,.609+i*.099,-.207,2.319,.082,.062,0x785640);
-      obstacle(0,0,2.346,.511,.87);
-      sit(0,.515,.025,2.3);
-    });
-  }
   // Dotted crossing studs, charcoal blister paving and signalled poles.
   orient(road);
   const floor=new T.PlaneGeometry().rotateX(-pi/2);
