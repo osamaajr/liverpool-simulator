@@ -359,6 +359,7 @@ async function start(){
         if(settings.minimap)atlas.draw();
         const verb=player.prompt,effort=player.effort;
         showEffort(effort);
+        menus.touch?.update(verb);
         $('action').hidden=!!effort||!verb||Math.abs(player.state.speed)>.5;
         $('action').classList.toggle('training',player.state.activity==='workout');
         if($('verb').textContent!==verb)$('verb').textContent=verb;

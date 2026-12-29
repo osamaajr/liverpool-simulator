@@ -1,3 +1,4 @@
+import {touchControls} from './touch.js';
 import {pauseMenu} from './pause.js';
 import {activityGuide} from './activities.js';
 import {bestTime,clock} from './race-match.js';
@@ -12,12 +13,15 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
   const pause=pauseMenu({settings,apply,localDev,play,openMap,customize,title:()=>show('title','play')});
   const guide=activityGuide({player,atlas,play,openMap,customize,preview});
 
+  const touch=touchControls(canvas,player,openMap,suspend);
+
   function show(next,focus){
     if(screen==='pause')pause.close();
     if(screen==='results')$('race-results').close();
     screen=next;
     lockedDuringPlay=false;
     const playing=next==='game';
+    touch?.reset();
     player.setActive(playing);
     main.hidden=next!=='title';
     hud.hidden=!playing;
@@ -28,7 +32,7 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
       resumed();
       document.activeElement?.blur();
       if(document.pointerLockElement===canvas)lockedDuringPlay=true;
-      else canvas.requestPointerLock?.()?.catch(()=>{}); // Drag to look if the browser declines.
+      else if(!touch)canvas.requestPointerLock?.()?.catch(()=>{}); // Drag to look if the browser declines.
     }else{
       if(document.pointerLockElement===canvas)document.exitPointerLock();
       if(next==='pause'){
@@ -135,5 +139,5 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     if(lockedDuringPlay&&!locked)suspend();
     lockedDuringPlay=locked;
   });
-  return {play,finishRace,get screen(){return screen}};
+  return {play,finishRace,touch,get screen(){return screen}};
 }

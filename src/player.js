@@ -313,49 +313,54 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     const steps=THREE.MathUtils.clamp(-e.deltaY*unit/100,-2,2);
     cruiseSpeed=THREE.MathUtils.clamp(cruiseSpeed*1.3**steps,.25,80);
   },{passive:false});
-  addEventListener('keydown', e => {
-    if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
-    if(!e.repeat)sound?.resume();
-    if(race&&drivingNow()&&e.code==='KeyR'){
-      if(!e.repeat&&race.time>=0&&!race.result)drive.enter(current,gridPosition());
+  function press(code,repeat=false) {
+    if(!active)return;
+    if(!repeat)sound?.resume();
+    if(race&&drivingNow()&&code==='KeyR'){
+      if(!repeat&&race.time>=0&&!race.result)drive.enter(current,gridPosition());
       return;
     }
-    if(e.code==='KeyH'&&(drivingNow()||current?.kind==='scooter')){
-      if(!e.repeat)sound?.horn(current);
+    if(code==='KeyH'&&(drivingNow()||current?.kind==='scooter')){
+      if(!repeat)sound?.horn(current);
       return;
     }
-    if(e.code==='KeyL'&&current?.response){
-      if(!e.repeat)current.signals=(current.signals+1)%3;
+    if(code==='KeyL'&&current?.response){
+      if(!repeat)current.signals=(current.signals+1)%3;
       return;
     }
-    if(e.code==='KeyC'&&current?.cabin?.views){
-      if(!e.repeat)drive.cycleView();
+    if(code==='KeyC'&&current?.cabin?.views){
+      if(!repeat)drive.cycleView();
       return;
     }
-    if(e.code==='KeyC' && !st.flying && canUseFirstPerson() && !e.repeat){
+    if(code==='KeyC' && !st.flying && canUseFirstPerson() && !repeat){
       st.firstPerson=!st.firstPerson;
       if(st.firstPerson)st.camPitch=0;
       return;
     }
-    if(e.code==='KeyE' && !st.flying && (e.repeat || interact()))return;
+    if(code==='KeyE' && !st.flying && (repeat || interact()))return;
     if(racketGame()){
-      if(e.target.matches?.('#padel button, #table-tennis button')&&['Space','Enter','NumpadEnter'].includes(e.code))return;
-      if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
-      if(!e.repeat)current.press(e.code);
-      keys.add(e.code);
+      if(!repeat)current.press(code);
+      keys.add(code);
       return;
     }
-    if (e.code === 'Space') {
-      e.preventDefault();
-      if((current?.kind==='workout'||current?.kind==='sprint')&&!e.repeat&&!keys.has('Space'))current.tap();
-      if (!current && !st.flying && !e.repeat && st.ground) jumpQueued = true;
+    if (code === 'Space') {
+      if((current?.kind==='workout'||current?.kind==='sprint')&&!repeat&&!keys.has('Space'))current.tap();
+      if (!current && !st.flying && !repeat && st.ground) jumpQueued = true;
     }
-    keys.add(e.code);
+    keys.add(code);
+  }
+  function release(code) {
+    keys.delete(code);
+    if(racketGame())current.release?.(code);
+  }
+  addEventListener('keydown', e => {
+    if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
+    if(racketGame()&&e.target.matches?.('#padel button, #table-tennis button')&&
+       ['Space','Enter','NumpadEnter'].includes(e.code))return;
+    if(e.code==='Space'||(racketGame()&&e.code.startsWith('Arrow')))e.preventDefault();
+    press(e.code,e.repeat);
   });
-  addEventListener('keyup', e => {
-    keys.delete(e.code);
-    if(racketGame())current.release?.(e.code);
-  });
+  addEventListener('keyup', e => release(e.code));
   addEventListener('blur', () => { keys.clear(); dragging = false; jumpQueued = false; });
   dom.addEventListener('mousedown', e => {
     if (active && e.button === 0) {
@@ -368,23 +373,27 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     dragging = false;
     if(e.button===0&&racketGame())current.release?.('Mouse0');
   });
-  dom.addEventListener('click', async () => {
-    if (!active || travel > 5 || document.pointerLockElement === dom) return;
+  dom.addEventListener('click', async e => {
+    if (e.pointerType==='touch' || !active || travel > 5 || document.pointerLockElement === dom) return;
     try { await dom.requestPointerLock?.(); } catch { /* Drag to orbit if locked input is unavailable. */ }
   });
   addEventListener('mousemove', e => {
     if (!active || (!dragging && document.pointerLockElement !== dom)) return;
     travel += Math.abs(e.movementX) + Math.abs(e.movementY);
+    turn(e.movementX,e.movementY);
+  });
+  function turn(dx,dy) {
+    if(!active)return;
     if(current?.kind==='sprint')return;
     if(drivingNow())drive.orbit();
     const rate=.003*settings.sensitivity/100;
     if(racketGame()){
-      current.aim(e.movementX*rate*7,e.movementY*rate*8);
+      current.aim(dx*rate*7,dy*rate*8);
       return;
     }
-    st.camYaw -= e.movementX*rate;
-    st.camPitch = THREE.MathUtils.clamp(st.camPitch-e.movementY*rate*(settings.invert?-1:1),st.flying?-1.56:-1.14,st.flying?1.56:.99);
-  });
+    st.camYaw -= dx*rate;
+    st.camPitch = THREE.MathUtils.clamp(st.camPitch-dy*rate*(settings.invert?-1:1),st.flying?-1.56:-1.14,st.flying?1.56:.99);
+  }
 
   // ---- collision: push the circle out of nearby footprint edges (only below the roof)
   // Leave room for projecting sills beyond the OSM wall footprint.
@@ -716,7 +725,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     get flightSpeed(){return flightSpeed()},
     get effort(){return current?.effort??null},
     get race(){return race},
-    startRace,startSprint,
+    startRace,startSprint,press,release,turn,
     quitRace(){if(race)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
     // Use the same clear bay and paint finish as Start, without mounting.
