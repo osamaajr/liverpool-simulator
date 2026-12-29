@@ -376,8 +376,9 @@ export function parking(T,data,buildings){
   root.add(contacts);
   const frame=new T.Matrix4(),scale=new T.Vector3();
   const fleets=[],windows=clearGlass(T,1,1.4);
-  // Guests borrow these buffers without taking vehicles out of their bays.
+  // A remote driver borrows existing buffers and reserves one physical bay.
   buildings.rideLibrary={rides:buildings.rides,paint,windows,bike:pool.bike,
+    scooters:buildings.interactions?.filter(item=>item.kind==='scooter')??[],
     scooter:buildings.scooterPreview,raceCars:buildings.raceCars};
   for(const {geometry,matrices,detail} of variants){
     if(!matrices.length)continue;
@@ -401,7 +402,7 @@ export function parking(T,data,buildings){
     let count=0;
     for(const {cars,near,matrices} of fleets){
       let n=0,detailed=0;
-      for(const car of matrices)if(!car.active){
+      for(const car of matrices)if(!car.active&&!car.sharedDriver){
         const p=car.point;
         const d=range?(p.x-camera.x)**2+(p.z-camera.z)**2:p.distanceToSquared(camera);
         if(d<reach){
@@ -418,7 +419,7 @@ export function parking(T,data,buildings){
     }
     for(const {model,ride} of pool.models){
       const p=ride.point;
-      model.visible=ride.active||(p.x-camera.x)**2+(p.z-camera.z)**2<reach;
+      model.visible=!ride.sharedDriver&&(ride.active||(p.x-camera.x)**2+(p.z-camera.z)**2<reach);
     }
     contacts.count=count;contacts.instanceMatrix.needsUpdate=true;
   };

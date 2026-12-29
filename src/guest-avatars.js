@@ -2,7 +2,9 @@ import * as T from 'three';
 import {createAvatar} from './avatar.js';
 import {appearance} from './appearance.js';
 import {walkStride,runStride} from './gait.js';
-import {guestRide} from './guest-rides.js';
+import {guestRide,resolveRide} from './guest-rides.js';
+import {guestActivity} from './online-activity.js';
+import {passengerSeat} from './vehicle-seats.js';
 import {validRide} from './online-ride.js';
 
 const labelHeight=24;
@@ -15,22 +17,10 @@ function lookFor(style){
 }
 const starter=lookFor('male');
 
-function guestLabel(id){
+function guestLabel(){
   const canvas=document.createElement('canvas');
   canvas.width=256;
   canvas.height=64;
-  const c=canvas.getContext('2d');
-  c.beginPath();
-  c.roundRect(3,3,250,58,18);
-  c.fillStyle='#0f213cee';
-  c.fill();
-  c.lineWidth=4;
-  c.strokeStyle='#54d5ff';
-  c.stroke();
-  c.font='bold 34px sans-serif';
-  c.fillStyle='#fffaf0';
-  c.textAlign='center';
-  c.fillText('Guest '+id.slice(0,4).toUpperCase(),128,44);
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   map.generateMipmaps=false;
@@ -43,9 +33,28 @@ function guestLabel(id){
   return label;
 }
 
-function overlaps(pos,point,height){
-  return point&&point.y>pos.y-.15&&point.y<pos.y+height&&
-    (point.x-pos.x)**2+(point.z-pos.z)**2<.55**2;
+function updateLabel(peer){
+  if(!peer.label)return;
+  const map=peer.label.material.map;
+  const c=map.image.getContext('2d'),activity=guestActivity(peer);
+  c.clearRect?.(0,0,256,64);
+  c.beginPath();
+  c.roundRect(3,3,250,58,18);
+  c.fillStyle='#0f213cee';
+  c.fill();
+  c.lineWidth=4;
+  c.strokeStyle='#54d5ff';
+  c.stroke();
+  c.font=activity?'bold 27px sans-serif':'bold 34px sans-serif';
+  c.textAlign='center';
+  c.fillStyle='#fffaf0';
+  c.fillText('Guest '+peer.id.slice(0,4).toUpperCase(),128,activity?29:44);
+  if(activity){
+    c.font='bold 22px sans-serif';
+    c.fillStyle='#9de8ff';
+    c.fillText(activity,128,53,232);
+  }
+  map.needsUpdate=true;
 }
 
 function advance(peer,dt,blend){
@@ -67,6 +76,7 @@ function advance(peer,dt,blend){
     peer.remaining=Math.max(0,peer.remaining-dt);
     const heading=root.rotation.y+arc*blend*.5;
     const travel=(pos.x-target.x)*Math.sin(heading)+(pos.z-target.z)*Math.cos(heading);
+    peer.speed=dt>0?Math.hypot(pos.x-target.x,pos.z-target.z)*blend/dt:0;
     peer.vehicle?.move(dt,travel*blend,(target.y-pos.y)*blend,arc*blend);
     pos.lerp(target,blend);
     root.rotation.y+=arc*blend;
@@ -119,16 +129,21 @@ export function guestAvatars(scene,camera,localPosition,player){
     if(peer.root)peer.root.visible=false;
   }
 
-  function setRide(id,ride){
+  function setRide(id,ride,source){
     const peer=guests.get(id);
     if(!peer||!player?.rideLibrary||!validRide(ride))return;
-    if(peer.ride&&ride&&peer.ride[0]===ride[0]&&peer.ride[1]===ride[1]){
+    if(peer.ride&&ride&&peer.ride[0]===ride[0]&&peer.ride[1]===ride[1]&&peer.ride[3]===ride[3]){
       peer.ride=ride;
       return;
     }
     peer.vehicle?.dispose();
     peer.vehicle=null;
     peer.ride=ride;
+    // Entering a bus changes the tracked point from a pedestrian's feet
+    // to the centre of the chassis. Sweeping between them shoves bystanders.
+    peer.snapNext=!!ride?.[3];
+    peer.source=ride?(source?.preview?source:resolveRide(player.rideLibrary,ride)):null;
+    updateLabel(peer);
     if(peer.root){
       peer.root.visible=false;
       peer.remaining=peer.speed=0;
@@ -138,6 +153,42 @@ export function guestAvatars(scene,camera,localPosition,player){
         peer.label.position.y=peer.labelHeight;
       }
     }
+  }
+
+  function setAction(id,action){
+    const peer=guests.get(id);
+    if(!peer||peer.action===action)return;
+    peer.action=action;
+    updateLabel(peer);
+  }
+
+  function driver(id){
+    const peer=guests.get(id);
+    if(!peer?.root||!peer.ride)return null;
+    return peer.anchor??={
+      point:peer.root.position,
+      get yaw(){return peer.root.rotation.y},
+      get pitch(){return peer.vehicle?.pitch??0},
+      get bank(){return peer.vehicle?.bank??0},
+      get speed(){return peer.speed}
+    };
+  }
+  function lastPose(id){
+    const peer=guests.get(id);
+    if(peer?.target)return [...peer.target.toArray(),peer.yaw];
+  }
+  function setSeat(id,seat){
+    const peer=guests.get(id);
+    if(!peer)return;
+    const place=seat&&passengerSeat(seat.source,seat.index);
+    peer.seat=place?{...seat,place}:null;
+    if(peer.avatar){
+      peer.avatar.rig.position.set(0,0,0);
+      peer.avatar.rig.rotation.set(0,0,0);
+      peer.label.position.y=peer.labelHeight;
+    }
+    if(peer.seat)player.contacts?.remove(id);
+    updateLabel(peer);
   }
 
   // A match can supply its own articulated opponent for an existing guest.
@@ -151,27 +202,34 @@ export function guestAvatars(scene,camera,localPosition,player){
   function update(id,pose,offset=0){
     let peer=guests.get(id);
     if(!peer){
-      peer={look:starter};
+      peer={id,look:starter};
       guests.set(id,peer);
     }
     if(!pose)return;
     if(!peer.root){
-      const root=new T.Group(),label=guestLabel(id);
+      const root=new T.Group(),label=guestLabel();
       root.add(label);
       root.position.fromArray(pose,offset);
       root.rotation.y=pose[offset+3];
       Object.assign(peer,{root,label,target:new T.Vector3(),screen:new T.Vector3(),
         phase:0,speed:0,running:false,elapsed:0});
+      updateLabel(peer);
       if(peer.look.key===starter.key||templates.has(peer.look.key))dress(peer);
       root.visible=false;
       scene.add(root);
     }
     peer.target.fromArray(pose,offset);
     peer.yaw=pose[offset+3];
+    if(peer.snapNext){
+      peer.root.position.copy(peer.target);
+      peer.root.rotation.y=peer.yaw;
+      peer.snapNext=false;
+    }
     if(peer.ride)peer.remaining=.115;
   }
 
   function remove(id){
+    player?.contacts?.remove(id);
     const peer=guests.get(id);
     if(peer?.root){
       scene.remove(peer.root);
@@ -213,15 +271,33 @@ export function guestAvatars(scene,camera,localPosition,player){
       view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     }
     const blend=1-Math.exp(-14*dt);
+    // Advance all drivers before attaching passengers. Join order must
+    // never introduce a one-frame delay between a seat and its occupant.
+    for(const peer of guests.values()){
+      if(!peer.root||peer.seat)continue;
+      advance(peer,dt,blend);
+      if(!player?.contacts)continue;
+      if(peer.hidden||peer.ride?.[0]==='race'||peer.action==='sprint'||
+          peer.action==='fly'||player.passenger?.driver===peer.id)player.contacts.remove(peer.id);
+      else player.contacts.set(peer.id,peer.root.position,peer.root.rotation,peer.source);
+    }
     let built=false;
     for(const peer of guests.values()){
       if(!peer.root)continue;
-      advance(peer,dt,blend);
       const {root,label}=peer,pos=root.position;
+      const seat=peer.seat;
+      if(seat){
+        const anchor=seat.local?player.state:driver(seat.driver);
+        if(!anchor){root.visible=false;continue}
+        pos.copy(seat.local?player.pos:anchor.point);
+        root.rotation.y=anchor.yaw;
+        seat.pitch=anchor.pitch??0;
+        seat.bank=anchor.bank??0;
+      }
       peer.elapsed=Math.min(.25,peer.elapsed+dt);
       bounds.center.copy(pos);
       bounds.center.y+=peer.vehicle?peer.vehicle.height*.5:1;
-      bounds.radius=peer.vehicle?.bounds??(peer.ride?7:1.7);
+      bounds.radius=peer.vehicle?.bounds??(peer.ride||seat?7:1.7);
       root.visible=!peer.hidden&&(!camera||view.intersectsSphere(bounds));
       if(!root.visible)continue;
       // A full welcome may contain 19 unique outfits. Build at most one
@@ -237,24 +313,30 @@ export function guestAvatars(scene,camera,localPosition,player){
       if(peer.ride&&!peer.vehicle){
         if(built){root.visible=false;continue}
         built=true;
-        peer.vehicle=guestRide(player.rideLibrary,peer.ride);
+        peer.vehicle=guestRide(player.rideLibrary,peer.ride,peer.source);
         if(peer.vehicle)root.add(peer.vehicle.group);
         else peer.ride=null;
       }
       const vehicle=peer.vehicle;
       if(vehicle)label.position.y=vehicle.height+.32;
+      if(seat)label.position.y=(seat.source.height??1.65)+.32;
       label.visible=showLabel(peer,height);
       if(vehicle){
-        vehicle.group.visible=!vehicle.overlaps(pos,root.rotation.y,localPosition)&&
-          !vehicle.overlaps(pos,root.rotation.y,camera?.position);
-        if(vehicle.group.visible)vehicle.pose(avatar,peer.elapsed,peer.ride[2],camera?.position.distanceToSquared(pos)??0);
-        else avatar.rig.visible=false;
+        vehicle.pose(avatar,peer.elapsed,peer.ride[2],camera?.position.distanceToSquared(pos)??0);
         peer.elapsed=0;
         continue;
       }
-      avatar.rig.visible=!overlaps(pos,localPosition,label.position.y)&&!overlaps(pos,camera?.position,label.position.y);
-      if(!avatar.rig.visible)continue;
-      avatar.pose(peer.elapsed,peer.phase,peer.speed<.02?0:Math.min(1,peer.speed/3.45),peer.running);
+      avatar.rig.visible=true;
+      if(seat){
+        const {x,y,z,cabin}=seat.place;
+        avatar.rig.rotation.set(seat.pitch,0,seat.bank,'YXZ');
+        avatar.rig.position.set(x,0,z).applyQuaternion(avatar.rig.quaternion);
+        avatar.rig.position.y+=y;
+        avatar.pose(peer.elapsed,0,0,false,0,'car',cabin);
+      }else{
+        avatar.pose(peer.elapsed,peer.phase,peer.speed<.02?0:Math.min(1,peer.speed/3.45),peer.running,
+          peer.action==='jump'?1:0,peer.action==='seat'?'bench':null);
+      }
       peer.elapsed=0;
     }
   }
@@ -268,5 +350,6 @@ export function guestAvatars(scene,camera,localPosition,player){
     labels.length=0;
     for(const id of guests.keys())remove(id);
   }
-  return {update,setLook,setRide,hideGuest,remove,tick,hide,clear,get size(){return guests.size}};
+  return {update,setLook,setRide,setAction,setSeat,driver,lastPose,hideGuest,remove,tick,hide,clear,
+    get size(){return guests.size}};
 }

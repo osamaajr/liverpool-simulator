@@ -23,7 +23,9 @@ The first test uses desktop and touch clients plus 18 real sockets. It checks ve
 
 ## Shared play
 
-The Worker announces protocol version 2 at welcome. Older clients retain movement, outfits and chat. A mounted guest sends the vehicle model and slot on change, then uses the normal movement stream. Steering and wheel animation are derived locally. Remote guests reuse the fleet geometry and have no local collision bodies.
+The Worker announces protocol version 2 and the `fleet:1` capability at welcome. A driver claims a vehicle by its original bay, then sends ordinary position updates. The Worker assigns one driver per vehicle, checks seat capacity and boarding distance, and releases passengers when the driver leaves. Older clients still receive the three original ride fields. Refresh both browsers after upgrading to use shared seats.
+
+Each client removes the parked model, shadow and obstacle for a claimed vehicle. Walking and driving use the same interpolated guest positions as rendering. Passengers follow the driver's transform without another movement stream. New arrivals get a roster and the changed parking positions. SQLite retains those positions across Worker hibernation until the last guest leaves. Only parking changes write to this table. Race loans stay separate from the shared fleet.
 
 The campus pairs competitors by course, direction or table. Match messages go only to the two participants. The Worker runs the table simulation from bounded inputs and checks ordered race gates, sprint lanes, speed and time against received positions. Network latency can affect close finishes. Races still rely on client positions, so the boards are for casual competition. Queues and active matches are transient. Disconnects and timeouts release places without awarding a win.
 

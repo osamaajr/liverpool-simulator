@@ -173,7 +173,7 @@ test('signal changes keep the same model and dismount releases only the per-gues
   assert.equal(disposed,3);
 });
 
-test('distant cars use single shells, overlapping vehicles clear the view and hidden opponents stay hidden',t=>{
+test('distant cars use single shells, close riders stay visible and match opponents stay hidden',t=>{
   const camera=new T.PerspectiveCamera(60,1,.1,200);
   const {scene,peers,local}=setup(t,camera);
   const id='aabbccdd';
@@ -187,7 +187,7 @@ test('distant cars use single shells, overlapping vehicles clear the view and hi
   peers.update(id,[0,0,-5,0]);
   local.z=-5;
   peers.tick(.016);
-  assert.equal(group.visible,false);
+  assert.equal(group.visible,true);
   local.z=0;
   peers.tick(.016);
   assert.ok(group.visible&&group.children[0].visible&&root.getObjectByName('male').visible);

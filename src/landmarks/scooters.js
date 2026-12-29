@@ -1,4 +1,5 @@
 import {CycleFleet} from '../parked-instances.js';
+import {bayKey} from '../online-ride.js';
 import {seatFrame} from '../relief.js';
 import {entryScooters} from './chatham-lane-plan.js';
 import {crossing,flagsY,scooters as oxfordScooters} from './oxford-plan.js';
@@ -128,19 +129,25 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   const shadows=new T.InstancedMesh(plane,shadow,count);
   const offset=new T.Matrix4().compose(new T.Vector3(0,.032,0),tilt,new T.Vector3(1.789,.638,1));
   const frame=new T.Matrix4(),shadeFrame=new T.Matrix4(),slope=new T.Matrix4();
+  const hidden=new T.Matrix4().makeScale(0,0,0);
   shadows.userData.mobile=true;
   function scooter(index,matrix){
     const point=new T.Vector3();
     const body={absolute:true};
+    let home,parked=false;
+    const target={kind:'scooter',point,pickup,ride,park,reserve,parkShared,resetBay};
     // Move the original instance and its shadow together, even far from the rack.
     function place(transform){
       point.setFromMatrixPosition(transform);
+      target.yaw=Math.atan2(-transform.elements[2],transform.elements[0])-Math.PI/2;
       bikes.setMatrixAt(index,transform);
       shadows.setMatrixAt(index,shadeFrame.multiplyMatrices(transform,offset));
       shadows.instanceMatrix.needsUpdate=true;
       shadows.boundingSphere=null;
     }
     function park(){
+      target.active=false;
+      parked=true;
       bikes.getMatrixAt(index,frame);
       const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
         const p=new T.Vector3(.538*u,0,.116*v).applyMatrix4(frame);
@@ -151,8 +158,39 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
       buildings.grid.add(body,x-.56,z-.56,x+.56,z+.56);
     }
     function pickup(){
+      target.active=true;
+      detach();
+    }
+    function detach(){
+      if(!parked)return;
+      if(!home){home=new T.Matrix4();bikes.getMatrixAt(index,home)}
       const {x,z}=point;
       buildings.grid.remove(body,x-.56,z-.56,x+.56,z+.56);
+      parked=false;
+    }
+    function reserve(driver){
+      if(target.active)return;
+      detach();
+      target.sharedDriver=driver;
+      bikes.setMatrixAt(index,hidden);
+      shadows.setMatrixAt(index,hidden);
+      shadows.instanceMatrix.needsUpdate=true;
+    }
+    function parkShared(pose){
+      if(target.active)return;
+      detach();
+      if(pose)place(frame.makeRotationY(pose[3]+Math.PI/2).setPosition(pose[0],pose[1],pose[2]));
+      else place(frame.makeRotationY(target.yaw+Math.PI/2).setPosition(point));
+      target.sharedDriver=null;
+      park();
+    }
+    function resetBay(){
+      if(target.active||!home)return;
+      detach();
+      place(home);
+      target.sharedDriver=null;
+      park();
+      home=null;
     }
     function ride(pos,yaw,grounded=true){
       frame.makeRotationY(yaw+Math.PI/2);
@@ -180,7 +218,8 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
     seatFrame(matrix,buildings.shift,.45,.15);
     place(matrix);
     park();
-    (buildings.interactions??=[]).push({kind:'scooter',point,pickup,ride,park});
+    target.bay=bayKey('scooter',point);
+    (buildings.interactions??=[]).push(target);
   }
   let slot=0;
   function row(positions){

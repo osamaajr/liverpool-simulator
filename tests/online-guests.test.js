@@ -87,7 +87,7 @@ test('offscreen guests keep moving, turn by the short arc and snap across map ju
   assert.equal(rig.getObjectByProperty('isSprite',true).visible,false);
 });
 
-test('the common spawn stays clear and labels separate as guests walk away',t=>{
+test('players stay visible at a common spawn and labels separate as guests walk away',t=>{
   const local=new Vector3(0,0,-5);
   const {scene,guests}=setup(t,local);
   guests.update('00000000',[0,0,-5,0]);
@@ -95,7 +95,7 @@ test('the common spawn stays clear and labels separate as guests walk away',t=>{
   guests.tick(.05);
   const [first,second]=scene.children;
   const label=rig=>rig.getObjectByProperty('isSprite',true);
-  assert.equal(first.getObjectByName('male').visible,false);
+  assert.equal(first.getObjectByName('male').visible,true);
   assert.equal(label(first).visible,true);
   assert.equal(label(second).visible,false);
   guests.update('00010000',[2,0,-5,0]);

@@ -7,7 +7,7 @@ import {beacons} from './response-cars.js';
 
 const {clamp,damp}=T.MathUtils;
 
-function resolve(library,[name,slot]){
+export function resolveRide(library,[name,slot]){
   if(name==='scooter')return {kind:name,length:.57,width:.3,preview:library.scooter};
   if(name==='race'){
     // A blue livery distinguishes the other driver from the local gold car.
@@ -73,8 +73,7 @@ function fittings(detail,source,library){
   };
 }
 
-export function guestRide(library,packet){
-  const source=resolve(library,packet);
+export function guestRide(library,packet,source=resolveRide(library,packet)){
   if(!source?.preview)return null;
   const {kind,length,width,cabin,motorcycle,preview}=source;
   const bike=kind==='bike',scooter=kind==='scooter';
@@ -109,13 +108,6 @@ export function guestRide(library,packet){
     if(Math.abs(travel)>.01)pitch=damp(pitch,clamp(Math.atan(rise/travel),-.3,.3),10,dt);
   }
 
-  // Keep the view unobstructed where two non-contact vehicles overlap.
-  function overlaps(pos,yaw,point){
-    if(!point||point.y<pos.y-.15||point.y>pos.y+height)return false;
-    const x=point.x-pos.x,z=point.z-pos.z,c=Math.cos(yaw),s=Math.sin(yaw);
-    return Math.abs(x*c-z*s)<width+.2&&Math.abs(x*s+z*c)<length+.2;
-  }
-
   function pose(avatar,dt,signals,distanceSquared){
     const far=!!distant&&distanceSquared>=cabinRangeSquared;
     const bank=motorcycle?state.steer*clamp(state.speed*.038,0,.44):
@@ -145,5 +137,6 @@ export function guestRide(library,packet){
       for(const lamp of lights.children)lamp.material.dispose();
     }
   }
-  return {group,height,bounds:Math.hypot(length,width,height*.5),overlaps,move,pose,dispose};
+  return {group,height,bounds:Math.hypot(length,width,height*.5),move,pose,dispose,
+    get pitch(){return pitch},get bank(){return group.rotation.z}};
 }

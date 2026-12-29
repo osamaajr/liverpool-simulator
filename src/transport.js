@@ -1,4 +1,5 @@
 import {CycleFleet} from './parked-instances.js';
+import {bayKey} from './online-ride.js';
 import {rollingCabin} from './car-cabin.js';
 import {seatView} from './vehicle-views.js';
 import {seatFrame} from './relief.js';
@@ -176,6 +177,7 @@ export function motorPool(T,root,buildings,paint){
     seatFrame(frame,buildings.shift,length*.65,width);
     const point=new T.Vector3().setFromMatrixPosition(frame);
     const ride={...spec,kind,point,length,width,frame,body,temporary,active:false,
+      bay:temporary?null:bayKey(kind,point),reserve,parkShared,resetBay,
       cabin:isCar?(custom?asset.userData.cabin:asset.layout):null,
       yaw:Math.atan2(-frame.elements[2],frame.elements[0])-Math.PI/2,pickup,place,park};
     // Layouts are shared between cars of the same trim. Keep bespoke bus
@@ -193,11 +195,28 @@ export function motorPool(T,root,buildings,paint){
       // The activity banner borrows existing meshes, never a second fleet.
       ride.preview=isCar?asset:staticBike.root;
     }
-    function pickup(){
+    // The pool's steering wheel, lamps and moving body belong to the local
+    // driver. A guest removes only their own parked instance and footprint.
+    let home;
+    function takeOut(){
+      if(!home&&!temporary)home={frame:frame.clone(),body:ride.body,yaw:ride.yaw};
       if(ride.body){
         const xs=ride.body.rings[0].map(p=>p[0]),zs=ride.body.rings[0].map(p=>p[1]);
         grid.remove(ride.body,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
+        ride.body=null;
       }
+      if(isCar)pool.dirty=true;
+      else bikes.setMatrixAt(asset,hidden);
+    }
+    function reserve(driver){
+      if(ride.active||temporary)return;
+      takeOut();
+      ride.sharedDriver=driver;
+      if(custom)moving.visible=false;
+      if(ride.fittings)ride.fittings.visible=false;
+    }
+    function pickup(){
+      takeOut();
       ride.active=true;
       ride.effects?.reset();
       if(isCar){
@@ -212,8 +231,7 @@ export function motorPool(T,root,buildings,paint){
           headlights.position.set(length+(asset.spokes?.032:.024),y,0);
           headlights.scale.y=asset.spokes?.32:1;
         }
-        pool.dirty=true;
-      }else bikes.setMatrixAt(asset,hidden);
+      }
       moving.visible=true;
     }
     function place(pos,yaw,state){
@@ -243,14 +261,43 @@ export function motorPool(T,root,buildings,paint){
       if(custom)asset.userData.setLights?.(false);
       if(ride.response){ride.signals=0;lightbar(0)}
       if(ride.brakes)ride.brakes.visible=false;
+      putBack();
+    }
+    function parkShared(pose){
+      if(ride.active||temporary)return;
+      if(!ride.sharedDriver)takeOut();
+      if(pose){
+        point.fromArray(pose);
+        ride.yaw=pose[3];
+        frame.makeRotationY(ride.yaw+Math.PI/2);
+        frame.setPosition(point.x,point.y+(isCar?.046:.013),point.z);
+      }
+      putBack();
+    }
+    function resetBay(){
+      if(!home||ride.active)return;
+      takeOut();
+      frame.copy(home.frame);
+      point.setFromMatrixPosition(frame);
+      ride.yaw=home.yaw;
+      putBack(home.body);
+      home=null;
+    }
+    function putBack(original){
+      ride.sharedDriver=null;
+      if(custom){
+        moving.matrix.copy(frame);
+        moving.matrixWorldNeedsUpdate=moving.visible=true;
+      }
+      if(ride.fittings)ride.fittings.matrixWorldNeedsUpdate=ride.fittings.visible=true;
       if(isCar)pool.dirty=true;
       else bikes.setMatrixAt(asset,frame);
-      const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
+      const ring=original?.rings[0]??[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
         const p=new T.Vector3(u*length,0,v*width).applyMatrix4(frame);
         return [p.x,p.z];
       });
       const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
-      ride.body={absolute:true,rings:[ring],base:point.y-.08,top:point.y+(ride.height??1.07)};
+      ride.body=original??{absolute:true,rings:[ring],base:point.y-.08,top:point.y+(ride.height??1.07)};
       grid.add(ride.body,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));
     }
     return ride;

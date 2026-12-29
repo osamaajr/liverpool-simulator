@@ -36,12 +36,15 @@ While online, press **Esc** or tap **Ⅱ** and open **Activities**. You can play
 
 | Activity | How to play together |
 |---|---|
-| Drive or ride | Choose a vehicle on the map or in Activities. Other guests see your vehicle, rider and movement. Guests can pass through each other. Parking, horns and collisions with the world stay local. |
+| Drive or ride | Pick a vehicle on the map, in Activities or beside its door. Everyone sees it leave the bay and park in its new spot. Pedestrians and vehicles block each other in free roam. |
+| Travel together | Stop beside a friend. They can walk to the car or bus, then press **E** or tap **Use** when **Board** appears. Press **C** or tap **View** to look from your seat. Use **E** or **Leave** to get out. |
 | Table tennis | Pick the same table, press **E** or tap **Use**, then choose **Find player** or press **P**. Press **Space** or tap **Hit** to serve and return. First to 11 wins by two. |
 | Car race | Both players choose **Racing**, the same course and **Online rival**, then **Find rival**. Wait for GO and drive through the gates in order. **R** or **Reset** returns you to your last checkpoint. |
 | 100 m sprint | Choose the same direction and **Online rival**. After GO, tap **Space** or the **Tap** button repeatedly. |
 
-Matchmaking pairs the first two waiting players at the same table, course or sprint direction. **E** or **Leave** cancels. Pausing does not stop an online opponent's clock. A long interruption can end the match.
+Only vehicles with spare passenger seats offer boarding. Two-wheelers, machinery and race cars are single-player. If the driver leaves, passengers step out too. Parking lasts until everyone leaves campus. Horns and engine audio are local. Refresh an older tab to use the shared fleet.
+
+Matchmaking pairs the first two waiting players at the same table, course or sprint direction. Race loans and sprint lanes stay non-contact. **E** or **Leave** cancels. Pausing does not stop an online opponent's clock. A long interruption can end the match.
 
 Tap the trophy or press **Enter** and choose **Leaderboards** for the global top ten and your own result. Each driving course and sprint direction ranks your fastest online finish. Table tennis counts online wins. The game remembers your results using a random key in this browser. Clearing site data loses that link. Existing public records keep the guest name used when they were earned.
 
