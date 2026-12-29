@@ -1,3 +1,4 @@
+import {prepareCampusTransforms} from './campus-transforms.js';
 import {districtGeometry} from './district-geometry.js';
 import {districtTextures} from './district-textures.js';
 import {withinDistrict} from './district-range.js';
@@ -340,6 +341,7 @@ async function start(){
     },
     resumed(){last=performance.now();next=0;scale.reset()}
   });
+  prepareCampusTransforms(scene,buildings.group,trees.group,floor,footways);
   const distant=[];
   // Cull the central streets by their own bounds as well. Hiding whole
   // blocks by the camera's quadrant made them flash on shadow updates
