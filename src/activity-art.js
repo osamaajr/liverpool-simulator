@@ -114,3 +114,37 @@ export function activityArt(id){
     ${art}
   </svg>`;
 }
+
+// The route preview is drawn from the same centreline as the live radar.
+export function raceArt(track){
+  const route=track.samples.filter((_,i)=>i%4===0);
+  const xs=route.map(p=>p[0]),zs=route.map(p=>p[1]);
+  const x=Math.min(...xs),z=Math.min(...zs),w=Math.max(...xs)-x,h=Math.max(...zs)-z;
+  const scale=173/Math.max(w,h);
+  const pt=([u,v])=>[+(110+(u-x-w/2)*scale).toFixed(1),+(110+(v-z-h/2)*scale).toFixed(1)];
+  const line=route.map(pt).join(' ');
+  const [a,b]=pt(route[0]),[u,v]=pt(track.samples.at(-1));
+  return `<svg viewBox="0 0 660 248" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="track-sky" x2="1" y2=".25"><stop stop-color="#14234e"/><stop offset="1" stop-color="#0c78a5"/></linearGradient>
+      <pattern id="track-check" width="36" height="36" patternUnits="userSpaceOnUse">
+        <path fill="#fff" d="M0 0h18v18H0zm18 18h18v18H18z"/>
+      </pattern>
+    </defs>
+    <rect fill="url(#track-sky)" width="660" height="248"/>
+    <g transform="skewX(-31)">
+      <rect width="497" height="248" fill="url(#track-check)" opacity=".09"/>
+      <path d="M390 0h83v248h-83zm95 0h11v248h-11z" fill="#55faff" opacity=".13"/>
+      <path d="M505 0h4v248h-4z" fill="#7af4ff" opacity=".43"/>
+    </g>
+  </svg>
+  <svg class="track-outline" viewBox="0 0 220 220" fill="none" stroke-linejoin="round" aria-hidden="true">
+    <polyline points="${line}" stroke="#0b254b" stroke-width="13"/>
+    <polyline points="${line}" stroke="#ffcf48" stroke-width="7"/>
+    <circle cx="${a}" cy="${b}" r="9" fill="#ffcf48" stroke="#0b254b" stroke-width="4"/>
+    <g transform="translate(${u-10} ${v-10})">
+      <rect width="20" height="20" rx="2" fill="white" stroke="#0b254b" stroke-width="4"/>
+      <path fill="#10253f" d="M1 1h9v9H1zm9 9h9v9h-9z"/>
+    </g>
+  </svg>`;
+}

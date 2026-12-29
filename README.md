@@ -12,6 +12,8 @@ Use a desktop browser with WebGL 2, a keyboard and a mouse. No installation is n
 
 Choose **Activities** on the main menu or press **Esc** during play and choose **Activities**. Browse the games, gym stations and ways to explore. Choose a court, table or exercise and travel there, then press **E** to start. Use **Back** to keep your current position or match. Travelling to another activity ends the one you’re doing.
 
+For **Activities → Racing**, choose a track and opponent pace, then select **Start race**. Drive with WASD, brake with Space and pass through each yellow gate in order. Press R to recover at the last gate or E to leave. Best times are saved in this browser when storage is available.
+
 1. Pick **Frankie**, **Alex** or **Customize character**, then choose **Play** or press **Enter** to start in the Quadrangle.
 2. Walk along the right side of the lawn, past Harrison Hughes. Go through Victoria Arch to reach Brownlow Hill.
 3. Press **M**, type **Cathedral** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.

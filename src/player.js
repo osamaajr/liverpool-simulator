@@ -11,6 +11,7 @@ import {tableTennis} from './table-tennis.js';
 import {tableTennisAt} from './table-tennis-plan.js';
 import {exerciseNames,workout} from './workout.js';
 import { inside, closest } from './geom.js';
+import {raceMatch} from './race-match.js';
 
 const R = 0.35, WALK = 3.45, SPRINT = 8.1, DIST = 4.15, EYE = 1.75;
 
@@ -24,7 +25,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
-  let current=null, parked=null, looseBall=null;
+  let current=null, parked=null, looseBall=null, race=null;
   const racketGame=()=>current?.kind==='padel'||current?.kind==='tableTennis';
   const canUseFirstPerson=()=>!current||current.kind==='basketball';
   function nearest(){
@@ -109,13 +110,14 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       current.stop();
     }else if(drivingNow()){
       const centre=pos.clone();
-      if(!travelling&&!stepOff()){blockedExit=true;return}
+      if(!travelling&&!race&&!stepOff()){blockedExit=true;return}
       const exit=pos.clone();
       pos.copy(centre);
       drive.park();
       pos.copy(exit);
       st.sprint=blockedExit=false;
-      parked=travelling?null:current;
+      parked=travelling||race?null:current;
+      race=null;
       rig.rotation.set(0,st.yaw,0);
       keys.clear();
     }else if(current.kind==='scooter'){
@@ -182,8 +184,25 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     current=target;
     drive.enter(target,spawn);
   }
+  function gridPosition(car=current){
+    let spawn=race.reset();
+    // A free-roam vehicle may have been left across a starting slot.
+    // Back up along the same street instead of spawning inside its body.
+    for(let i=1;i<=6&&!drive.canPlace(car,spawn);i++)
+      spawn=race.track.pose(race.distance-i*3,race.passed?0:-1.38);
+    spawn.y=heightAt(spawn.x,spawn.z);
+    return spawn;
+  }
+  function startRace(track,pace){
+    leave(true);
+    sound?.reset();
+    st.flying=false;
+    const car=buildings.raceCars().player;
+    race=raceMatch(track,pace,pose=>drive.canPlace(car,pose));
+    mount(car,gridPosition(car));
+  }
   function startRide(kind){
-    if((current?.name??current?.kind)===kind)return true;
+    if(!race&&(current?.name??current?.kind)===kind)return true;
     const choice=drive.quickStart(kind);
     if(!choice)return false;
     leave(true);
@@ -248,6 +267,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   addEventListener('keydown', e => {
     if (!active || e.metaKey || e.ctrlKey || e.altKey) return;
     if(!e.repeat)sound?.resume();
+    if(race&&e.code==='KeyR'){
+      if(!e.repeat&&race.time>=0&&!race.result)drive.enter(current,gridPosition());
+      return;
+    }
     if(e.code==='KeyH'&&(drivingNow()||current?.kind==='scooter')){
       if(!e.repeat)sound?.horn(current);
       return;
@@ -389,7 +412,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       dt=looseBall.sinceRelease;
     }
     if(drivingNow()){
-      drive.update(dt,keys);
+      if(race)race.advance(dt,pos,st,step=>drive.update(step,keys));
+      else drive.update(dt,keys);
       if(st.speed)blockedExit=false;
       if(st.activity==='bike'){
         rig.rotation.set(st.pitch,st.yaw,st.bank,'YXZ');
@@ -571,6 +595,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
 
   return {
     get prompt(){
+      if(race)return '';
       if(blockedExit)return 'Move to a clear space first';
       if(current?.kind==='basketball'||racketGame())return '';
       if(current?.kind==='workout')return current.label;
@@ -589,6 +614,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     },
     get flightSpeed(){return flightSpeed()},
     get effort(){return current?.effort??null},
+    get race(){return race},
+    startRace,
+    quitRace(){if(race)leave()},
     get drivenCar(){return st.activity==='car'?current:null},
     rig, get pos(){return st.flying?eye:pos}, state: st, update, fly, startRide,
     get eyeHeight(){return avatar.eyeHeight},

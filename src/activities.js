@@ -1,5 +1,7 @@
 import {icon} from './studio-icons.js';
-import {activityArt} from './activity-art.js';
+import {activityArt,raceArt} from './activity-art.js';
+import {tracks} from './race-tracks.js';
+import {paces,bestTime,clock} from './race-match.js';
 import {exerciseNames} from './workout.js';
 import {gymAxis} from './landmarks/calisthenics.js';
 import {sportsFront,baskets,freeThrowLine} from './landmarks/sports-plan.js';
@@ -37,6 +39,12 @@ const activities=[
     summary:'Shoot around on either half court. You’ll get eight moves in random order, from a layup to a windmill or 360 dunk.',
     keys:[['E','Take a shot from inside the court'],['Mouse','Follow the ball with the camera'],['WASD','Move as soon as the ball leaves your hands']],
     choose:'Choose a hoop',choices:hoops,action:'Go to hoop'
+  },
+  {
+    id:'racing',name:'Racing',place:'Campus racing',
+    summary:'Beat the blue CPU car through every yellow gate. Follow the arrows and brake before sharp turns.',
+    keys:[['W / S','Accelerate or reverse'],['A / D','Steer'],['Space','Brake'],['R / E','Return to the last gate or leave the race']],
+    choose:'Choose a track',choices:tracks.map(t=>[t.name,t]),action:'Start race'
   },
   {
     group:'Training',id:'gym',name:'Outdoor gym',place:'502 Teaching Hub',
@@ -83,6 +91,9 @@ const activities=[
 export function activityGuide({player,atlas,play,openMap,customize}){
   const dialog=$('activities'),list=$('activity-list'),panel=$('activity-info');
   const destination=$('activity-destination'),start=$('activity-start');
+  const pace=$('race-pace');
+  pace.replaceChildren(...paces.map(p=>new Option(p.name)));
+  pace.selectedIndex=1;
   const choices=new Map();
   const tabs=activities.map((entry,i)=>{
     if(entry.group){
@@ -109,7 +120,7 @@ export function activityGuide({player,atlas,play,openMap,customize}){
       tab.tabIndex=tab===tabs[i]?0:-1;
     }
     panel.setAttribute('aria-labelledby',tabs[i].id);
-    $('activity-art').innerHTML=activityArt(entry.id);
+    if(entry.id!=='racing')$('activity-art').innerHTML=activityArt(entry.id);
     $('activity-name').textContent=entry.name;
     $('activity-place').textContent=entry.place;
     $('activity-summary').textContent=entry.summary;
@@ -128,6 +139,14 @@ export function activityGuide({player,atlas,play,openMap,customize}){
   function instructions(){
     let {id,keys,action,choose}=activities[index];
     const option=destination.value;
+    $('race-settings').hidden=id!=='racing';
+    if(id==='racing'){
+      const track=tracks[destination.selectedIndex],best=bestTime(track);
+      $('activity-art').innerHTML=raceArt(track);
+      $('activity-name').textContent=track.name;
+      $('activity-place').textContent=(track.finish?'Sprint':'1 lap')+'  ·  '+(track.length/1000).toFixed(2)+' km  ·  '+track.turns.length+' turns';
+      $('race-best').textContent=best?'Best  '+clock(best):'No time set';
+    }
     if(id==='vehicles'&&(option==='bike'||option==='scooter')){
       const bike=option==='bike';
       action=bike?'Ride bike':'Find scooters';
@@ -155,6 +174,12 @@ export function activityGuide({player,atlas,play,openMap,customize}){
   };
   start.onclick=()=>{
     const entry=activities[index];
+    if(entry.id==='racing'){
+      player.startRace(tracks[destination.selectedIndex],paces[pace.selectedIndex]);
+      dialog.close();
+      play();
+      return;
+    }
     if(entry.id==='vehicles'&&destination.value!=='scooter'){
       if(!player.startRide(destination.value)){
         $('activity-notice').textContent='No clear space for this vehicle. Try another ride.';

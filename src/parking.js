@@ -1,5 +1,5 @@
 import {buildCar,nearbyCars} from './car-cabin.js';
-import {bayFinish,buildPerformanceCar} from './performance-cars.js';
+import {bayFinish,buildPerformanceCar,models} from './performance-cars.js';
 import {clearGlass} from './landmarks/glazing.js';
 import {grade,station as carStation} from './landmarks/chatham-grade.js';
 import {chathamCars} from './landmarks/chatham-lane-plan.js';
@@ -120,14 +120,28 @@ export function parking(T,data,buildings){
     colour:c,type:i%3,geometry:vehicle(T,paint,c,i%3),detail:buildCar(paint,c,i%3,i),matrices:[]
   }));
   const pool=motorPool(T,root,buildings,paint),premium=new Map();
+  function sports(model,colour){
+    if(!premium.has(colour))premium.set(colour,buildPerformanceCar(paint,model,colour));
+    return premium.get(colour);
+  }
+  // Use the normal driving rig and a separate mesh for the computer.
+  // Reuse the same pair across restarts without moving any campus cars.
+  let racers;
+  buildings.raceCars=()=>{
+    const coupe=models.find(model=>model.name==='sports coupé');
+    return racers??={
+      player:pool.car(new T.Matrix4(),null,sports(coupe,0xffb309).detail,1,true),
+      rival:sports(coupe,0x057ad4),
+      paint
+    };
+  };
   function store(i,body){
     const frame=draw.matrix.clone(),e=frame.elements;
     const finish=bayFinish(e[12],e[14],i%3===0);
     let variant=variants[i];
     if(finish&&inside([data.edge],e[12],e[14])){
       const {model,colour}=finish;
-      if(!premium.has(colour))premium.set(colour,buildPerformanceCar(paint,model,colour));
-      variant=premium.get(colour);
+      variant=sports(model,colour);
       body.top=e[13]+model.height;
     }
     variant.matrices.push(pool.car(frame,body,variant.detail,i%3));

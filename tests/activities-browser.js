@@ -84,4 +84,34 @@ export async function checkActivities(page){
   await click('close-activities');
   assert.ok(await page.isVisible('#pause'));
   await click('pause-main');
+
+  // The race borrows a coupé. Verify that leaving removes it so the
+  // next race can use the exact same grid, even after a recovery.
+  await click('open-activities');
+  await click('activity-racing');
+  const tracks=await page.locator('#activity-destination option').allTextContents();
+  assert.equal(tracks.length,4);
+  for(const name of tracks){
+    await choose(name);
+    await click('activity-start');
+    const run=await page.evaluate(()=>{
+      const p=toolkit.player,r=p.race;
+      const start=p.pos.clone();
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));
+      for(let i=0;i<140;i++)p.update(.02);
+      const still=p.pos.distanceTo(start);
+      for(let i=0;i<105;i++)p.update(.02);
+      dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'}));
+      return [r.track.name,p.drivenCar.name,still,r.distance>10,r.cpu.distance>10];
+    });
+    assert.deepEqual(run,[name,'sports coupé',0,true,true]);
+    await press('r');
+    assert.equal(await page.evaluate(()=>toolkit.player.race.distance),0);
+    await press('e');
+    assert.ok(await page.evaluate(()=>!toolkit.player.race&&!toolkit.player.state.activity));
+    await pause();
+    await click('pause-activities');
+  }
+  await click('close-activities');
+  await click('pause-main');
 }

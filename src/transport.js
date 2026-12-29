@@ -6,7 +6,7 @@ import {bicycle} from './landmarks/bicycle.js';
 import {vehicleShadow} from './vehicle-shadow.js';
 
 // One set of moving details is shared between the different body styles.
-function carDetails(T,car,paint){
+export function carDetails(T,car,paint){
   const wheels=[],stock=exterior(T,null,{paint});
   for(let i=0;i<3;i++)stock.piece(0,0,0,.394,.04,.012,0xc8d1d6,i*Math.PI/3);
   stock.finish('Standard wheel');
@@ -67,10 +67,10 @@ export function motorPool(T,root,buildings,paint){
   const grid=buildings.grid,rides=buildings.rides=[];
   const axis=new T.Matrix4().makeRotationY(Math.PI/2),angles=new T.Euler();
   const pool={dirty:false,models:[],special,
-    car(frame,body,mesh,trim){
+    car(frame,body,mesh,trim,temporary=false){
       const {name,speed,turnRadius,acceleration,radius,height,length}=mesh.layout;
       return register('car',frame,body,mesh,length??(trim===0?1.94:2.21),.91,
-        {name,speed,turnRadius,acceleration,radius,height:height??[1.48,1.41,1.66][trim]});
+        {name,speed,turnRadius,acceleration,radius,height:height??[1.48,1.41,1.66][trim]},false,temporary);
     }};
   const car=new T.Group(),lights=new T.Group(),lamps=new T.MeshBasicMaterial({color:0xff2920});
   const cabin=rollingCabin(car,paint);
@@ -158,7 +158,7 @@ export function motorPool(T,root,buildings,paint){
     pool.models.push({model,ride});
   }
 
-  function register(kind,frame,body,asset,length,width,spec={},custom=false){
+  function register(kind,frame,body,asset,length,width,spec={},custom=false,temporary=false){
     const isCar=kind==='car',moving=custom?asset:isCar?car:bike;
     seatFrame(frame,buildings.shift,length*.65,width);
     const point=new T.Vector3().setFromMatrixPosition(frame);
@@ -170,7 +170,7 @@ export function motorPool(T,root,buildings,paint){
       if(!custom)headlights.visible=on;
       if(brakes)brakes.visible=on||state.braking||state.speed<-.02;
     };
-    rides.push(ride);
+    if(!temporary)rides.push(ride);
     function pickup(){
       if(ride.body){
         const xs=ride.body.rings[0].map(p=>p[0]),zs=ride.body.rings[0].map(p=>p[1]);
@@ -214,6 +214,7 @@ export function motorPool(T,root,buildings,paint){
     function park(){
       ride.active=false;
       moving.visible=custom;
+      if(temporary)return; // A race loan never occupies a parking bay or the collision grid.
       if(ride.brakes)ride.brakes.visible=false;
       if(isCar)pool.dirty=true;
       else show(asset,frame);

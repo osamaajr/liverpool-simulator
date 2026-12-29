@@ -629,6 +629,24 @@ export function campusMap(data,player,buildings,markers,travel){
     ctx.fillStyle='#a9b2bc';ctx.fillRect(0,0,340,340);
     ctx.save();ctx.translate(170,170);ctx.rotate(player.state.camYaw);
     ctx.drawImage(chart,(left-x)*3,(top-z)*3,W*3,H*3);
+    if(player.race){
+      const {track,passed,cpu,distance}=player.race;
+      ctx.save();
+      ctx.scale(3,3);ctx.translate(-x,-z);
+      ctx.beginPath();
+      for(let i=Math.max(0,Math.floor(distance)-8);i<=Math.min(track.length,distance+90);i+=2)
+        ctx.lineTo(...track.samples[i]);
+      ctx.lineJoin=ctx.lineCap='round';
+      ctx.lineWidth=4.6;ctx.strokeStyle='#13223a';ctx.stroke();
+      ctx.lineWidth=2.6;ctx.strokeStyle='#ffcc43';ctx.stroke();
+      const dot=(p,colour)=>{
+        ctx.beginPath();ctx.arc(p.x,p.z,3.7,0,Math.PI*2);
+        ctx.fillStyle=colour;ctx.fill();ctx.lineWidth=1.1;ctx.strokeStyle='#13223a';ctx.stroke();
+      };
+      if(track.gates[passed])dot(track.gates[passed],'#ffcc43');
+      dot(cpu.pose,'#23c8ff');
+      ctx.restore();
+    }
     ctx.translate(0,-142);ctx.rotate(-player.state.camYaw);
     ctx.fillStyle='#152033';ctx.beginPath();ctx.arc(0,0,19,0,7);ctx.fill();
     ctx.fillStyle='white';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('N',0,8);ctx.restore();

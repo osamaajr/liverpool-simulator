@@ -132,6 +132,7 @@ import {inside,toPts} from './geom.js';
 import victoria from './landmarks/victoria.js';
 import quad from './landmarks/quad.js';
 import {gameMenus} from './menus.js';
+import {raceView} from './race-view.js';
 import {loadSettings} from './pause.js';
 import {campusSound} from './sound.js';
 import {soundMap} from './sound-map.js';
@@ -259,6 +260,7 @@ async function start(){
   const walkingSurface=buildings.surface=liftSurface(shift,modelSurface);
   const sound=campusSound(settings,soundMap(data,trees.positions,ground,buildings,pavingTop));
   const player=createPlayer({avatar,camera,settings,sound,dom:canvas,heightAt:walkingSurface,buildings,edge:[data.edge]});
+  const racing=raceView(scene,buildings.raceCars,walkingSurface);
   const boundary=campusBoundary(data.edge,walkingSurface);
   scene.add(boundary.mesh);
   scene.add(player.rig);
@@ -314,7 +316,7 @@ async function start(){
   }
   const frame=(dt,seconds=dt)=>{
     if(menus.screen==='map'||menus.screen==='studio')return;
-    if(menus.screen==='pause'){
+    if(menus.screen==='pause'||menus.screen==='results'){
       // A resize (including the studio returning the canvas) clears WebGL.
       // Repaint the same camera once, without integrating a frame of physics.
       if(redraw){renderCampus(camera);redraw=false}
@@ -323,6 +325,7 @@ async function start(){
     redraw=false;
     const now=performance.now();
     if(menus.screen==='title'){
+      racing.update(null);
       player.rig.visible=false;camera.fov=62;camera.updateProjectionMatrix();
       const t=Math.sin(now*.00016);
       camera.position.set(3+t*1.6,7,-26);
@@ -330,6 +333,7 @@ async function start(){
     }else{
       if(settings.cycle)settings.time=advanceTime(settings.time,seconds,settings.dayLength);
       player.update(dt);
+      racing.update(player.race,player.pos);
       const p=player.pos;
       const flying=player.state.flying;
       if(!flying){
@@ -355,6 +359,7 @@ async function start(){
         if($('verb').textContent!==verb)$('verb').textContent=verb;
         let help=walkHelp;
         if(flying)help=inside([data.edge],p.x,p.z)?flyHelp:'Fly back inside campus to drop with F';
+        else if(player.race)help='WASD\u00a0Drive　 Space\u00a0Brake　 R\u00a0Recover　 E\u00a0Quit　 Esc\u00a0Pause';
         else if(player.state.activity==='car')help='W  Accelerate　 S  Brake / reverse　 A D  Steer　 Space  Brake　 H  Horn　 E  Exit';
         else if(player.state.activity==='bike')help='W  Pedal　 A D  Steer　 S  Push back　 Space  Brake　 Shift  Sprint　 H  Bell　 E  Dismount';
         else if(player.state.activity==='scooter')help='WASD  Ride　 Shift  Boost　 H  Bell　 E  Dismount';
@@ -379,6 +384,7 @@ async function start(){
     if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
     if(menus.screen==='game')lighting.update(seconds,settings.time,player);
     renderCampus(camera,dt);
+    if(menus.screen==='game'&&player.race?.result)menus.finishRace();
   };
   // The studio borrows the campus canvas and scene. Only the camera orbits.
   // The gameplay rig keeps its location, seat, vehicle and camera state.
@@ -458,7 +464,7 @@ async function start(){
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
   renderer.setAnimationLoop(t=>{
     const screen=menus.screen;
-    if(document.hidden||screen==='map'||screen==='studio'||(screen==='pause'&&!redraw)||
+    if(document.hidden||screen==='map'||screen==='studio'||((screen==='pause'||screen==='results')&&!redraw)||
        (screen==='title'&&t-last<1000/30-1))return;
     const delta=Math.max(0,t-last);
     if(screen==='game'&&quality==='auto'&&delta>0&&delta<95){

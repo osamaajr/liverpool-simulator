@@ -1,5 +1,6 @@
 import {pauseMenu} from './pause.js';
 import {activityGuide} from './activities.js';
+import {bestTime,clock} from './race-match.js';
 
 const $=id=>document.getElementById(id);
 
@@ -13,6 +14,7 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
 
   function show(next,focus){
     if(screen==='pause')pause.close();
+    if(screen==='results')$('race-results').close();
     screen=next;
     lockedDuringPlay=false;
     const playing=next==='game';
@@ -52,6 +54,31 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     // Keep an open map or unsaved outfit intact when switching windows.
     else if((screen==='map'||screen==='studio')&&origin==='game')origin='pause';
   }
+  function finishRace(){
+    const {track,pace,result}=player.race;
+    show('results');
+    const best=bestTime(track,result.time);
+    $('race-event').textContent=track.name+' · '+pace.name;
+    $('race-verdict').textContent=result.won?'You won!':'Second place';
+    $('race-time').textContent=clock(result.time);
+    const gap=track.length-player.race.cpu.distance;
+    $('rival-time').textContent=result.cpu===null?(gap<1?'< 1':Math.round(gap))+' m behind':clock(result.cpu);
+    $('race-record').textContent=best===null?'First finish':result.time<best?'New personal best  ·  −'+clock(best-result.time):'Personal best  '+clock(best);
+    $('race-results').showModal();
+  }
+  $('race-retry').onclick=()=>{
+    const {track,pace}=player.race;
+    player.startRace(track,pace);
+    play();
+  };
+  $('race-tracks').onclick=()=>{
+    player.quitRace();
+    show('title','open-activities');
+    $('open-activities').click();
+    $('activity-racing').click();
+  };
+  $('race-exit').onclick=()=>{player.quitRace();play()};
+  $('race-results').oncancel=e=>{e.preventDefault();$('race-exit').click()};
   $('customize').onclick=customize;
   $('play').onclick=play;
   $('open-map').onclick=openMap;
@@ -65,7 +92,7 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     button.onclick=()=>{if(player.startRide(button.dataset.kind))play()};
   }
   addEventListener('keydown',e=>{
-    if(guide.open||screen==='studio'||screen==='pause'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(guide.open||screen==='results'||screen==='studio'||screen==='pause'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
     if(screen==='map'){
       if(e.code==='Escape'||(e.code==='KeyM'&&e.target!==$('search'))){
         e.preventDefault();closeMap();
@@ -99,5 +126,5 @@ export function gameMenus({player,canvas,atlas,avatar,location,localDev,settings
     if(lockedDuringPlay&&!locked)suspend();
     lockedDuringPlay=locked;
   });
-  return {play,get screen(){return screen}};
+  return {play,finishRace,get screen(){return screen}};
 }

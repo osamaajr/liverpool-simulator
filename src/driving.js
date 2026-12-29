@@ -262,5 +262,8 @@ export function driving(buildings,edge,heightAt,pos,st,sound){
       st.camPitch=damp(st.camPitch,chasePitch(vehicle),2.6,dt);
     }
   }
-  return {start,quickStart,nearest,enter,park,update,orbit(){orbit=1.55}};
+  function canPlace(target,{x,z,yaw}){
+    return clear(target,x,heightAt(x,z),z,yaw);
+  }
+  return {start,quickStart,nearest,enter,park,update,canPlace,orbit(){orbit=1.55}};
 }

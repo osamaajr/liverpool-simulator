@@ -687,3 +687,56 @@ aside.playing-table-tennis :is(#place,#action,#speed,#help,#map){display:none}
   #tt-keys{align-items:start;flex-direction:column;gap:.5em}
   #tt-guide{font-size:14px}
 }
+
+/* Campus racing */
+#activity-art .track-outline{z-index:1;left:auto;right:2%;width:38%;filter:drop-shadow(0 5px 0 #0b23484d)}
+#activity-info[aria-labelledby=activity-racing] .activity-caption{max-width:64%}
+#activity-info[aria-labelledby=activity-racing] #activity-name{font-size:clamp(38px,5.2vw,71px);text-wrap:balance}
+#race-settings:not([hidden]){display:flex;align-items:center;gap:.72em;font-size:.94em;margin-bottom:.88em}
+#race-pace{background:#203c5d;color:white;color-scheme:dark;font:inherit;border:1px solid #b5cfeb4d;border-radius:5px;padding:.4em .65em;cursor:pointer}
+#race-best{margin-left:auto;color:#ffdb86;font-variant-numeric:tabular-nums}
+#race-hud{pointer-events:none;font-variant-numeric:tabular-nums;font-size:clamp(14px,1.35vw,19px)}
+#race-panel,#race-call,#race-signal{position:fixed;top:3vh;box-shadow:0 5px 20px #03112b40;background:#0b1c34eb;border-radius:6px}
+#race-panel{left:2vw;width:15.8em;padding:.85em 1.05em .72em;border-top:4px solid var(--yellow)}
+#race-title{text-transform:uppercase;letter-spacing:.1em;color:var(--yellow);font-size:.87em}
+.race-stats{display:flex;justify-content:space-between;align-items:center;margin-top:.66em}
+.race-stats span{display:block;font-size:.65em;color:#b7cbe0;letter-spacing:.08em;text-transform:uppercase}
+.race-stats b{font-size:1.44em;font-style:italic}
+.race-stats small{font-size:1em;color:#cedeec}
+.race-progress{position:relative;background:#43556b;height:5px;margin:.65em 0 .55em;border-radius:2px}
+#race-progress{height:100%;background:var(--yellow);display:block;border-radius:2px}
+#cpu-progress{position:absolute;left:0;top:50%;width:.72em;height:.72em;transform:translate(-50%,-50%);background:#26caff;border-radius:50%;box-shadow:0 0 0 2px #10223a}
+#race-gap{font-size:.79em;color:#8ce2ff}
+#race-call{left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.7em;padding:.48em .95em .48em .56em;white-space:nowrap}
+#race-call b{display:grid;place-items:center;color:#10213d;background:var(--yellow);width:1.35em;height:1.35em;border-radius:4px;font:700 1.65em/1 system-ui,sans-serif}
+#race-call.near{background:var(--yellow);color:#10213d}
+#race-call.near b{background:#10213d;color:var(--yellow)}
+#race-signal{top:21vh;left:0;right:0;margin:auto;width:max-content;background:none;box-shadow:none;color:var(--yellow);font:italic clamp(92px,18vh,190px)/1 Display,sans-serif;text-shadow:0 6px 0 #13233f,0 10px 26px #0610218c}
+#race-signal.warning{top:27vh;font:1em Barlow,sans-serif;padding:.7em 1em;background:#87293eef;color:white;text-shadow:none}
+#race-signal:empty{display:none}
+aside:has(#race-hud:not([hidden])) #help{max-width:27vw;text-align:center;line-height:1.6;text-wrap:balance}
+#race-results{background:#0d203b;color:#fffaf0;width:min(92vw,495px);padding:0;border:none;border-radius:10px;box-shadow:0 20px 80px #0513268c;font-size:clamp(15px,1.35vw,18px)}
+#race-results::backdrop{background:#04132787;backdrop-filter:blur(4px)}
+.race-ribbon{height:24px;background:repeating-conic-gradient(#0b1e39 0 25%,var(--yellow) 25% 50%) 0/24px 24px}
+.race-score{padding:1.65em 1.8em 1.85em}
+#race-event,#race-record{color:var(--yellow)}
+#race-verdict{font:normal 3.4em/.95 Display,sans-serif;text-transform:uppercase;margin:.2em 0 .42em}
+.race-row{display:flex;justify-content:space-between;align-items:center;padding:.65em 0;border-top:1px solid #d8edff30;font-size:1.15em}
+.race-row strong{font-variant-numeric:tabular-nums}
+#race-record{margin:.4em 0 1.6em}
+.race-score>div:last-child{display:flex;gap:.56em;flex-wrap:wrap}
+#race-results button{margin:0;letter-spacing:0;text-transform:none;font-size:.88em;flex:auto;padding:.94em .6em}
+#race-results button:not(:first-child){background:#243e5d;color:white}
+#race-results button:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:1000px){
+  aside:has(#race-hud:not([hidden])) #help{top:auto;bottom:3vh;max-width:47vw;padding:5px 10px;font-size:12px}
+  aside:has(#race-hud:not([hidden])) #speed{bottom:13vh}
+}
+@media(max-width:780px){
+  #race-call{left:auto;right:2vw;transform:none;font-size:12px}
+  #race-call span{max-width:25vw;white-space:normal}
+  #race-hud{font-size:12px}
+  #race-signal{top:30vh}
+  #race-settings{font-size:13px;flex-wrap:wrap}
+  #activity-info[aria-labelledby=activity-racing] #activity-name{font-size:clamp(28px,8.8vw,50px)}
+}
