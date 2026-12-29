@@ -1102,3 +1102,20 @@ aside:has(:is(#tt-guide,#padel-guide,#vb-guide):not([hidden])) #campus-chat{disp
   #chat-panel[open]{display:flex;flex-direction:column}
   #chat-panel form{order:-1;margin-block:0 6px}
 }
+
+/* Online singles keeps Leave accessible while both players join a table. */
+#tt-options{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(23em,92vw);padding:1.25em;text-align:center;border-radius:.7em;
+  background:var(--shell);border:1px solid #ffffff38;box-shadow:0 10px 36px #04122566
+}
+#tt-options strong{color:var(--yellow);font:normal 2.2em/1 Display,sans-serif;text-transform:uppercase}
+#tt-options p{margin:.65em 0 1em;line-height:1.35;color:#deebff}
+#tt-options>div{display:flex;gap:.55em}
+#tt-options button{padding:.55em .2em;flex:1;min-height:44px}
+#tt-options #tt-find kbd{color:inherit;background:none;border-color:currentColor}
+#tt-options #tt-solo{background:#294764;color:white}
+#tt-options #tt-solo:is(:hover,:focus-visible){background:#365e85}
+#tt-options button[hidden],.touch #tt-options kbd,
+#table-tennis:has(#tt-options:not([hidden])) :is(#tt-score,#tt-call,#tt-keys button),
+.touch:has(#tt-options:not([hidden])) :is(#touch-stick,#touch-actions button:not([data-key=KeyE])){display:none}

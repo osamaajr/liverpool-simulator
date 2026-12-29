@@ -14,10 +14,19 @@ export function nextServer([a,b]){
   return total<20?Math.floor(total/2)%2:total%2;
 }
 
-export function tableTennisMatch(random=Math.random,play=()=>{}){
+export function aimWithKeys(aim,keys,dt){
+  if(!keys)return;
+  const held=(a,b)=>Number(keys.has(a)||keys.has(b));
+  aim((held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'))*1.65*dt,
+    (held('KeyS','ArrowDown')-held('KeyW','ArrowUp'))*1.06*dt);
+}
+
+export function tableTennisMatch(random=Math.random,play=()=>{},{versus=false}={}){
   const players=[1,-1].map(side=>({side,x:-.30*side,z:1.93*side,vx:0,swing:null}));
   const ball={x:0,y:0,z:0,vx:0,vy:0,vz:0};
   const state={phase:'ready',time:0,elapsed:0,score:[0,0],server:0,aimX:0,depth:.95};
+  const targets=[state,{aimX:0,depth:.95}];
+  const human=i=>i===0||versus;
   let stroke=strokes.drive,computer,letServe=false;
   function enter(phase){
     state.phase=phase;
@@ -42,9 +51,12 @@ export function tableTennisMatch(random=Math.random,play=()=>{}){
     if(winner!==null)state.score[winner]++;
     enter('point');
   }
+  function setAim(i,x,depth){
+    targets[i].aimX=clamp(x,-.69,.69);
+    targets[i].depth=clamp(depth,.55,1.24);
+  }
   function aim(dx,dz){
-    state.aimX=clamp(state.aimX+dx,-.69,.69);
-    state.depth=clamp(state.depth-dz,.55,1.24);
+    setAim(0,state.aimX+dx,state.depth-dz);
   }
   function toss(){
     const p=players[state.server],duration=.43;
@@ -53,15 +65,16 @@ export function tableTennisMatch(random=Math.random,play=()=>{}){
     p.swing={kind:'serve',time:-duration,x:p.x+.31*p.side,y:.36,z:1.51*p.side};
     launch(p.swing,duration);
   }
-  function hit(kind='drive'){
-    if(state.phase==='over'){
+  function hit(kind='drive',i=0){
+    if(!human(i))return;
+    if(state.phase==='over'&&!versus){
       state.score=[0,0];
       state.server=0;
       ready();
-    }else if(state.phase==='ready'&&state.server===0)toss();
-    else if(state.canHit&&!state.queued){
+    }else if(state.phase==='ready'&&state.server===i)toss();
+    else if(state.receiver===i&&state.canHit&&!state.queued){
       state.queued=kind;
-      if(state.bounced)prepare(players[0],kind);
+      if(state.bounced)prepare(players[i],kind);
     }
   }
   // Solve a ballistic arc from the current position to the selected spot.
@@ -89,9 +102,10 @@ export function tableTennisMatch(random=Math.random,play=()=>{}){
     const reach=(Math.abs(ball.x-p.x)-.43)*2.6,late=(Math.abs(ball.z)-1.54)/.26;
     const rush=clamp(Math.max(reach,late),0,1);
     const pressure=Math.min(.25,state.shots*.027)+.12*Math.abs(ball.x);
-    const spread=i===0?.015+.10*rush:.64+.32*rush+pressure;
-    const target={x:(i===0?state.aimX:0)+(random()*2-1)*spread,
-      y:ballRadius,z:-p.side*(i===0?state.depth:.68+random()*.48)};
+    const spread=human(i)?.015+.10*rush:.64+.32*rush+pressure;
+    // Each player aims right relative to their own end of the table.
+    const target={x:(human(i)?targets[i].aimX*p.side:0)+(random()*2-1)*spread,
+      y:ballRadius,z:-p.side*(human(i)?targets[i].depth:.68+random()*.48)};
     if(serve){
       // Solve for the first bounce so that the decelerating second leg
       // reaches the aim point, with no sideways change at the first tap.
@@ -116,7 +130,7 @@ export function tableTennisMatch(random=Math.random,play=()=>{}){
     state.ownBounce=serve;
     state.bounced=false;
     state.canHit=false;
-    computer={reaction:.14+random()*.13,kind:random()<.24?'slice':random()<.28?'topspin':'drive'};
+    if(!versus)computer={reaction:.14+random()*.13,kind:random()<.24?'slice':random()<.28?'topspin':'drive'};
     enter('live');
     landing();
   }
@@ -150,7 +164,7 @@ export function tableTennisMatch(random=Math.random,play=()=>{}){
     if(ownBounce)landing();
     else{
       state.bounce=null;
-      if(receiver===0&&state.queued)prepare(players[0],state.queued);
+      if(state.queued)prepare(players[receiver],state.queued);
     }
   }
   function live(dt){
@@ -181,12 +195,15 @@ export function tableTennisMatch(random=Math.random,play=()=>{}){
     }
     // Keep a comparable reaction window even on a fast topspin return.
     // Buffered swings wait for the legal bounce before making contact.
-    state.canHit=i===0&&!state.ownBounce&&contactTime(1)<=.39;
+    // Online players see the ball after a round trip. Allow an earlier
+    // buffered stroke, still resolved only after a legal table bounce.
+    state.canHit=human(i)&&!state.ownBounce&&contactTime(side)<=(versus?.56:.39);
     if(!state.bounced)return;
     const t=contactTime(side),z=ball.z*side;
-    if(i===1&&t<.19&&!p.swing)prepare(p,computer.kind);
-    if(t===0&&(i===1||state.queued)&&z<1.81&&Math.abs(ball.x-p.x)<(i?.73:.87)){
-      strike(i,i===1?computer.kind:state.queued);
+    if(!human(i)&&t<.19&&!p.swing)prepare(p,computer.kind);
+    const kind=human(i)?state.queued:computer.kind;
+    if(t===0&&kind&&z<1.81&&Math.abs(ball.x-p.x)<(human(i)?.87:.73)){
+      strike(i,kind);
     }else if(z>1.81||Math.abs(ball.x)>1.86)point(1-i,'No return');
   }
   function step(dt){
@@ -198,18 +215,18 @@ export function tableTennisMatch(random=Math.random,play=()=>{}){
       // Predict the lateral intercept. The opponent must react and shuffle
       // across the table, and can be caught out by reversing the placement.
       const receiving=phase==='live'&&receiver===i;
-      const waiting=i===1&&receiving&&elapsed<computer.reaction;
+      const waiting=!human(i)&&receiving&&elapsed<computer.reaction;
       let goal=-.30*p.side;
       if(receiving){
         const x=ball.x+ball.vx*contactTime(p.side);
         goal=clamp(x-(p.side*x<-.26?-.32:.37)*p.side,-.91,.91);
       }
       if(waiting||phase==='toss'&&server===i)goal=p.x;
-      const pace=i?1.68:3.3;
+      const pace=human(i)?3.3:1.68;
       p.vx=clamp((goal-p.x)*15,-pace,pace);
       p.x+=p.vx*dt;
     }
-    if(phase==='ready'&&server===1&&elapsed>1.03)toss();
+    if(phase==='ready'&&!human(server)&&elapsed>1.03)toss();
     else if(phase==='toss'){
       const t=players[server].swing.time;
       advance(dt-Math.max(t,0));
@@ -228,13 +245,9 @@ export function tableTennisMatch(random=Math.random,play=()=>{}){
     }
   }
   function update(dt,keys){
-    if(keys){
-      const held=(a,b)=>Number(keys.has(a)||keys.has(b));
-      aim((held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'))*1.65*dt,
-        (held('KeyS','ArrowDown')-held('KeyW','ArrowUp'))*1.06*dt);
-    }
+    aimWithKeys(aim,keys,dt);
     const n=Math.ceil(dt*180);
     for(let j=0;j<n;j++)step(dt/n);
   }
-  return {state,players,ball,aim,hit,update};
+  return {state,players,ball,aim,setAim,hit,update};
 }

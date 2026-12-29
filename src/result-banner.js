@@ -78,7 +78,7 @@ export function courtFinish(sport,hud){
       const goal=state.goal??11;
       showResult(sport,{
         won:state.winner===0,name:singles?'Table':'Beach',mode:singles?'Tennis':'Volleyball',
-        home:singles?'You':'Your team',away:singles?'CPU':'CPU duo',
+        home:singles?'You':'Your team',away:singles?(state.opponent??'CPU'):'CPU duo',
         tally:state.score.join(' – '),
         detail:(singles?'Singles':'Doubles')+'  ·  '+(Math.max(...state.score)>goal?'Win by two':'First to '+goal),
         action:hud.parentElement.classList.contains('touch')?'Hit to play again  ·  Leave to exit':'Space to play again  ·  E to leave'
