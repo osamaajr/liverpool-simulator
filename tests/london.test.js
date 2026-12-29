@@ -9,9 +9,28 @@ import {exterior,line} from '../src/landmarks/exterior.js';
 import {road,pembrokeStops,station} from '../src/landmarks/pembroke-plan.js';
 import {londonIds,londonStops,londonMap,gill,moor} from '../src/landmarks/london-plan.js';
 import {buildLondon} from '../src/landmarks/london-frontages.js';
+import {londonBus} from '../src/landmarks/london-bus.js';
 
 const raw=JSON.parse(readFileSync('data/liverpool.json','utf8')),plan=openPassages(raw);
 const {heightAt}=ashtonGrade();
+
+test('10A side glazing clears the bodywork with one pane per opening on both sides',()=>{
+  const paint=new T.MeshLambertMaterial(),panes=new T.MeshLambertMaterial();
+  const m=exterior(T,null,{paint,panes,decals:new T.MeshBasicMaterial()});
+  londonBus(T,m,{text:()=>[0,0,1,1]});
+  for(const side of [-1,1]){
+    const ray=new T.Raycaster();
+    ray.ray.direction.set(0,0,-side);
+    for(const x of [-4.88,-3.33,-1.78,-.23,1.32,2.85,3.32,4.27,5.10]){
+      ray.ray.origin.set(x,2.124,side*2);
+      const hits=ray.intersectObject(m.root,true);
+      const windows=hits.filter(h=>h.object.material===panes);
+      const panel=hits.find(h=>h.object.material===paint);
+      assert.equal(windows.length,1,`glazing at ${x}, side ${side}`);
+      assert.ok(panel.distance-windows[0].distance>.004,`clearance at ${x}, side ${side}`);
+    }
+  }
+});
 
 test('the mapped bend and downhill profile continue past Anson and Moor Place',()=>{
   for(const [x,z] of [[-256.2,-265.4],[-317.6,-273.1],[-443.3,-296.1]]){

@@ -111,12 +111,13 @@ function windows(m,l,far){
 
 function body(m,l,paint,far){
   const {profile,box,solid}=m;
-  const {length:L,axle,radius:r,belt,cowl,tail,suv,sport,open}=l;
+  const {length:L,axle,radius:r,belt,cowl,suv,sport,open}=l;
   const lip=sport?.146:suv?.254:.193;
   const nose=sport?.61:belt-.115,boot=belt-.052;
+  const frontWall=.92,rearWall=sport?-.488:-1.13,inner=.79,outer=.89;
   // Shape the upper edge over each wheel arch and slope down to the lights.
   const bonnet=[[cowl,belt],[axle+.1,belt-.031],[L-.145,nose+.089],[L,nose]];
-  const deck=[[-L,boot],[-L+.133,belt],[tail,belt]];
+  const deck=[[-L,boot],[-L+.133,belt],[rearWall,belt],[rearWall,boot]];
   const side=[[-L,lip+.123],[-L+.114,lip]];
   for(const x of [-axle,axle]){
     const a=r+.035;
@@ -125,15 +126,17 @@ function body(m,l,paint,far){
     for(let j=0;j<=segments;j++)side.push([x-a*Math.cos(j*pi/segments),r+a*Math.sin(j*pi/segments)]);
     side.push([x+a,lip]);
   }
-  side.push([L-.106,lip],[L,lip+.081],...bonnet.slice().reverse(),...deck.slice().reverse());
+  side.push([L-.106,lip],[L,lip+.081],...bonnet.slice().reverse(),[rearWall,belt],[rearWall,boot],[-L,boot]);
   box(0,lip+.058,0,2*L-.32,.11,1.54,black);
   // Leave an open cockpit between the bulkheads, including on the convertible.
-  profile([[L,.29],...bonnet.slice().reverse(),[.92,belt-.11],[.92,lip+.06]],-.791,1.582,paint);
-  profile([[-L,.29],...deck,[sport?-.488:-1.13,belt],[sport?-.488:-1.13,lip+.06]],-.791,1.582,paint);
+  profile([[L,.29],...bonnet.slice().reverse(),[frontWall,belt-.11],[frontWall,lip+.06]],-inner,2*inner,paint);
+  profile([[-L,.29],[-L,boot],[rearWall,boot],[rearWall,lip+.06]],-inner,2*inner,paint);
+  // Span both wings with one boot lid so there are no seams across the paint.
+  profile(deck,-outer,2*outer,paint);
   const tyre=new T.CylinderGeometry(1,1,1,far?12:24).rotateX(pi/2);
   const disc=(x,z,rad,depth,colour)=>solid(tyre,x,r,z,rad,rad,depth,colour);
   for(const s of [-1,1]){
-    profile(side,s*.84-.05,.1,paint);
+    profile(side,s>0?inner:-outer,outer-inner,paint);
     if(!far){
       // Raised contours follow the bonnet break lines down to the lamps.
       const [[u,h],[v,k],[w,y]]=bonnet;
@@ -147,7 +150,8 @@ function body(m,l,paint,far){
       if(s<0)arch.rotateY(pi);
       for(const x of [-axle,axle])solid(arch,x,r,s*.892,1,1,1,suv?grille:edge);
     }
-    box(0,belt-.192,s*.767,2*axle-.45,.384,.058,black);
+    // Keep the door lining inside the cockpit and below the painted lip.
+    box((rearWall+frontWall)/2,belt-.198,s*.764,frontWall-rearWall,.372,.052,black);
     box(0,lip+.041,s*.884,2*axle-2*r-.105,.084,.042,black);
     box(.16,belt-.102,s*.896,.212,.024,.015,sport?black:chrome);
     if(!sport){

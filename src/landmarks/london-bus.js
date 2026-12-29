@@ -45,9 +45,10 @@ export function londonBus(T,m,art,barrier){
             glass(x(u),v,.122,.624,.936);
           }
         }
-        box(x(3.088),2.043,.039,1.246,1.374,.08,tint);
       }else{
-        for(const u of [3.421,4.93])glass(u,2.032,.045,1.448,1.211,0x829db2);
+        // The sixth passenger pane ends at x=3.594. Leave a pillar before the cab.
+        box(4.62,2.03,.004,1.872,1.267,.039,tint);
+        glass(4.62,2.033,.079,1.86,1.279,0x829db2);
       }
     });
   }

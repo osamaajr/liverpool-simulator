@@ -47,6 +47,22 @@ test('Each premium car fits its bay at both distances, with four tyre contact po
   }
 });
 
+test('The roadster rear deck has one painted surface behind both door trims',()=>{
+  const {detail,geometry}=premium.find(car=>car.detail.layout.open);
+  const {belt,colour}=detail.layout;
+  const ray=new T.Raycaster();
+  ray.ray.direction.set(0,-1,0);
+  for(const shell of [detail.shell,detail.parked,geometry]){
+    const body=new T.Mesh(shell,paint);
+    for(const side of [-1,1])for(const x of [-1.07,-.87,-.555])for(const z of [.747,.769,.785,.7905]){
+      ray.ray.origin.set(x,1.6,side*z);
+      const hits=ray.intersectObject(body,false).filter(h=>Math.abs(h.point.y-belt)<.0001);
+      assert.equal(hits.length,1,`deck at ${x}, ${side*z}`);
+      assert.equal(new T.Color().fromBufferAttribute(shell.attributes.color,hits[0].face.a).getHex(),colour);
+    }
+  }
+});
+
 test('Clear windscreens and different rear tints share the parked body transform',()=>{
   const privacy=new Set();
   for(const detail of cars){
