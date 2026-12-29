@@ -148,6 +148,42 @@ export async function checkSports(page,openAtlas,checkLocation,checkWalk){
     return [prompt,court,quick];
   }),padelCourts.map(({mid})=>padel.xy(mid+.64,12.15)));
   assert.deepEqual(matches,[['Play padel','Padel  /  01',false],['Play padel','Padel  /  02',true]]);
+  // Let the CPU play out a tie-break. Finishing and quitting should have
+  // different destinations, including when we entered in first person.
+  await page.evaluate(([x,z])=>{
+    const p=toolkit.player,$=id=>document.getElementById(id);
+    const tap=code=>{
+      for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code}));
+    };
+    p.go(x,z);
+    if(!p.state.firstPerson)tap('KeyC');
+    tap('KeyE');
+    tap('KeyT');
+    for(let j=0;j<5000&&p.state.activity==='padel';j++){
+      if($('padel-call').children[1].textContent.includes('Space to serve'))tap('Space');
+      p.update(.08);
+    }
+    const last=p.pos.clone(),root=()=>p.rig.parent.getObjectByName('Padel match');
+    const [home,away]=$('padel-tally').textContent.split(' – ').map(Number);
+    if(!Number.isFinite(away)||Math.max(home,away)<7||Math.abs(home-away)<2||
+       $('padel-outcome').textContent!==(home>away?'WON!':'LOST')||
+       $('padel-result').hidden||!$('padel').hidden||p.state.activity||p.state.firstPerson||
+       !p.rig.visible||p.rig.getObjectByName('Padel racket'))throw Error('Incorrect padel finish');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      for(let i=0;i<5;i++)p.update(.08);
+      const actor=root().children[0].getObjectByProperty('isMesh',true);
+      if(!(actor.material.opacity>0&&actor.material.opacity<1&&p.padelNear<6.25&&p.padelNear>.09)||
+         p.rig.getObjectByProperty('isMesh',true).material.opacity!==1)throw Error('Incorrect padel fade');
+    }
+    for(let i=0;i<20;i++)p.update(.08);
+    if(p.pos.distanceTo(last)>.001||root()||p.padelNear!==.09||p.prompt!=='Rematch')
+      throw Error('Padel must release the players and keep the last position');
+    tap('KeyE');
+    p.update(.02);
+    if(!$('padel-result').hidden||p.state.activity!=='padel'||!$('padel-score').classList.contains('quick'))
+      throw Error('Padel rematch lost its format');
+    tap('KeyE');
+  },padel.xy(padelCourts[0].mid+.64,12.15));
   const stations=await page.evaluate(points=>points.map(([x,z])=>{
     const p=window.toolkit.player;
     function tap(code){

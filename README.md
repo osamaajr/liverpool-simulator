@@ -77,6 +77,7 @@ Choose **Customize character** or press **U** while exploring. Start from your c
 | Race by car | Choose **Activities → Racing** and pick a track. Use WASD to drive through the gates in order and Space to brake. R returns you to the last gate and E leaves the race. Best times are saved in this browser when storage is available. |
 | After a win | Keep driving or moving on foot. While the victory banner is visible, press R to race again or T to choose a track or sprint direction. |
 | Work out | Press E at a station. Tap Space repeatedly to fill the meter for each rep. Later reps need more taps. Boxing and monkey bars run automatically. Press E to finish. |
+| Finish a padel match | You stay where the last point ended. While the score is on screen, press E on the same court for a rematch in the same format. |
 | Toggle padel sounds | B on court. H opens the padel guide. |
 | Play table tennis | Press M, search **Table tennis**, then press Enter. Press E at either Sports Centre table or in Roxby courtyard to play singles against the computer. Aim with the mouse, WASD or arrows. Press Space or click to serve and drive. When the ball comes back, press Q for topspin or X for slice. Footwork is automatic. First to 11 wins by two. H opens the guide, B toggles table sounds and E leaves. |
 | Turn the camera | Q or X (E also turns when no interaction is available) |

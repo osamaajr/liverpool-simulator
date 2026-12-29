@@ -1,6 +1,7 @@
 import {padelMatch} from './padel-match.js';
 import {padelView} from './padel-view.js';
 import {padelSound} from './padel-sound.js';
+import {padelResult} from './padel-result.js';
 
 const $=id=>document.getElementById(id);
 let showIntro=true;
@@ -8,9 +9,7 @@ function write(el,value){
   if(el.textContent!==String(value))el.textContent=value;
 }
 function call(state,ball){
-  const {phase,server,receiver,score,reason,lastWinner,second,shots,choice}=state;
-  if(phase==='over')return [score.winner===1?'You won':'Opponents won',
-    (score.quick?score.points.join('–'):score.history.join('  '))+' · Space to replay'];
+  const {phase,server,receiver,reason,lastWinner,second,shots,choice}=state;
   if(phase==='point')return [lastWinner===1?'Your point':lastWinner?'Their point':reason,
     lastWinner?reason+' · '+shots+(shots===1?' shot':' shots'):second?'Second serve':'Replay serve'];
   if(phase==='ready'||phase==='drop'){
@@ -47,6 +46,12 @@ export function padel(court,avatar,camera,pos,st,buildings,keys,audio){
   }
   help.onclick=()=>showGuide(true);
   resume.onclick=()=>showGuide(false);
+  function hideHud(){
+    guide.hidden=true;
+    help.onclick=resume.onclick=null;
+    hud.hidden=true;
+    hud.parentElement.classList.remove('playing-padel');
+  }
   function update(dt){
     if(!guide.hidden)return;
     match.update(dt,keys);
@@ -54,10 +59,14 @@ export function padel(court,avatar,camera,pos,st,buildings,keys,audio){
     view.update(dt,state);
     sound.footwork(dt,match.players,state.phase);
     const {score,phase,server,started,charge}=state;
+    if(phase==='over'){
+      hideHud();
+      return padelResult(court,score,view.finish());
+    }
     const points=score.labels();
     board.classList.toggle('quick',score.quick);
     rows.forEach(({children},i)=>{
-      children[0].classList.toggle('serving',!score.winner&&Math.floor(server/2)===i);
+      children[0].classList.toggle('serving',Math.floor(server/2)===i);
       write(children[1],score.sets[i]);
       write(children[2],score.games[i]);
       write(children[3],points[i]);
@@ -65,7 +74,7 @@ export function padel(court,avatar,camera,pos,st,buildings,keys,audio){
     const mode=score.tiebreak?'Tie-break to 7':'Best of 3 sets';
     write(format,state.time<muteUntil?(muted?'Court sound off':'Court sound on'):
       !started?mode+' · T for '+(score.quick?'full match':'tie-break'):
-      score.history.length&&phase!=='over'?score.history.join('   ')+'  /  '+mode:mode);
+      score.history.length?score.history.join('   ')+'  /  '+mode:mode);
     const [title,detail]=call(state,match.ball);
     write(message.children[0],title);
     write(message.children[1],detail);
@@ -91,10 +100,7 @@ export function padel(court,avatar,camera,pos,st,buildings,keys,audio){
       else match.press(code);
     },
     stop(){
-      guide.hidden=true;
-      help.onclick=resume.onclick=null;
-      hud.hidden=true;
-      hud.parentElement.classList.remove('playing-padel');
+      hideHud();
       view.dispose();
     }
   };

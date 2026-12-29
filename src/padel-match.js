@@ -183,7 +183,9 @@ export function padelMatch(random=Math.random,sound=()=>{}){
     }
     const f=Math.min(1,27*dt/Math.max(.01,Math.hypot(x-p.vx,z-p.vz)));
     p.vx+=(x-p.vx)*f;p.vz+=(z-p.vz)*f;
-    p.x=clamp(p.x+p.vx*dt,-4.62,4.62);
+    // Leave room for the walking collision radius at the side glass so
+    // turning control back over at match point never pushes the player.
+    p.x=clamp(p.x+p.vx*dt,-4.6,4.6);
     p.z=clamp(p.z+p.vz*dt,.55,9.59);
   }
   function returnBall(){

@@ -183,6 +183,77 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
       </div>
     </div>
   </div>
+  <div id="padel-result" hidden>
+    <div id="padel-burst" aria-hidden="true"></div>
+    <div class="padel-banner" role="status" aria-atomic="true">
+      <svg viewBox="0 0 760 210" aria-hidden="true">
+        <defs>
+          <linearGradient id="padel-type" x2="0" y2="1">
+            <stop stop-color="white"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="#a6e9ff"/>
+          </linearGradient>
+          <linearGradient id="padel-accent" x2="0" y2="1">
+            <stop stop-color="var(--pale)"/><stop offset=".62" stop-color="var(--highlight)"/><stop offset="1" stop-color="var(--edge)"/>
+          </linearGradient>
+          <linearGradient id="padel-face" x2=".8" y2="1">
+            <stop stop-color="#78ffed"/><stop offset=".48" stop-color="#0dc0c9"/><stop offset="1" stop-color="#146b9d"/>
+          </linearGradient>
+          <radialGradient id="padel-felt" cx=".34" cy=".22" r=".8">
+            <stop stop-color="#fdffab"/><stop offset=".55" stop-color="#e1ff31"/><stop offset="1" stop-color="#82c214"/>
+          </radialGradient>
+          <pattern id="padel-holes" width="12" height="12" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="7" r="3.7" fill="#94fcef"/><circle cx="6" cy="6" r="3.7" fill="#061c38"/>
+          </pattern>
+          <path id="padel-spark" d="M0-17Q2-2 13 0Q2 2 0 17Q-2 2-13 0Q-2-2 0-17"/>
+          <g id="padel-side">
+            <path fill="var(--edge)" d="m202 117-183-9 68 30-43 8 122 28z"/>
+            <path fill="#0b1b39" d="M177 116 1 95l80 43-26 4 122 49z"/>
+            <path fill="#51f0dd" d="M155 123 45 110l90 30zM112 155l-69-19 88 39z"/>
+            <path fill="var(--highlight)" d="M125 173 67 167l78 26z"/>
+            <g transform="translate(125 80) rotate(-40)" stroke="#081934" stroke-linejoin="round">
+              <path fill="white" stroke-width="6" d="M-11 67h22v72h-22z"/>
+              <path d="M-9 95l18 6m-18 4 18 6m-18 4 18 6m-18 4 18 6" stroke="#6890a4" stroke-width="3"/>
+              <path fill="#0e495e" stroke-width="8" d="M-56-3C-56-82 56-82 56-3 56 37 17 57 12 89h-24C-17 57-56 37-56-3Z"/>
+              <path fill="url(#padel-face)" stroke="#b5ffff" stroke-width="3" d="M-50-3C-50-74 50-74 50-3 50 24 21 54 0 54S-50 24-50-3Z"/>
+              <path fill="url(#padel-holes)" stroke="none" d="M-41-4C-41-64 41-64 41-4 41 18 16 46 0 46S-41 18-41-4Z"/>
+              <path fill="#081934" d="M-16 59Q0 65 16 59L0 83Z"/>
+              <path d="M-12 85h24" stroke="#f5ff5e" stroke-width="5"/>
+            </g>
+          </g>
+        </defs>
+        <g class="padel-bats">
+          <use href="#padel-side"/><use href="#padel-side" transform="translate(760 0) scale(-1 1)"/>
+        </g>
+        <g class="padel-title" text-anchor="middle">
+          <path fill="var(--edge)" d="M125 195h494l-23 13-440-3z"/>
+          <path fill="#081935" d="m147 81 499-6-25 124-501 1z"/>
+          <path fill="#173456" d="M153 87l486-6-5 19-486 16z"/>
+          <path fill="#081935" d="M196 82 218 43h324l22 39z"/>
+          <path fill="var(--highlight)" d="M220 48h320l15 29H205z"/>
+          <text class="padel-tag" x="284" y="70">PADEL</text>
+          <text class="padel-tag" id="padel-court" x="479" y="70"></text>
+          <g transform="translate(381 136) skewX(-11)" stroke="#081935" stroke-width="10" stroke-linejoin="round" paint-order="stroke">
+            <text class="padel-verdict" y="44" fill="url(#padel-type)" textLength="452" lengthAdjust="spacingAndGlyphs">YOU <tspan id="padel-outcome" fill="url(#padel-accent)"></tspan></text>
+          </g>
+        </g>
+        <g class="padel-ball">
+          <g transform="translate(380 46) rotate(32)">
+            <circle r="39" fill="url(#padel-felt)" stroke="#081935" stroke-width="7"/>
+            <path d="M-24-26C-8-12-8 12-24 26M24-26C8-12 8 12 24 26" fill="none" stroke="#fff" stroke-width="4"/>
+          </g>
+          <g fill="#fffbc0" class="padel-glints">
+            <use href="#padel-spark" x="315" y="24"/><use href="#padel-spark" x="443" y="26"/>
+            <use href="#padel-spark" transform="translate(191 52) scale(.65)"/>
+            <use href="#padel-spark" transform="translate(569 52) scale(.65)"/>
+          </g>
+        </g>
+      </svg>
+      <span class="padel-announcement"></span>
+      <div class="padel-final" aria-hidden="true">
+        <div><span>Your team</span><strong id="padel-tally"></strong><span>Opponents</span></div>
+        <div id="padel-sets"></div>
+      </div>
+    </div>
+  </div>
   <div id="padel" hidden>
     <div id="padel-guide" role="dialog" aria-labelledby="padel-title" tabindex="-1" hidden>
       <div class="padel-panel">

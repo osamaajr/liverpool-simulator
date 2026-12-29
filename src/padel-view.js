@@ -3,7 +3,7 @@ import {createAvatar} from './avatar.js';
 import {looks} from './appearance.js';
 import {padelPlayer} from './padel-avatar.js';
 import {ballRadius} from './padel-physics.js';
-import {courtRise} from './landmarks/padel-plan.js';
+import {courtSurface} from './landmarks/padel-plan.js';
 
 const colours=[0xffc742,0x60e4e4,0xff794f,0xff794f];
 const uniforms=[
@@ -46,7 +46,7 @@ export function padelView(court,avatar,camera,pos,st,buildings,match){
     {color:0xe6ff6d,transparent:true,opacity:.36-.062*i,depthWrite:false}));
   const hand=new T.Vector3();
   let yaw,c,s,wall,pan=0;
-  const level=(x,z)=>courtRise+.024+(buildings.shift?.(x,z)??0);
+  const level=(x,z)=>courtSurface+(buildings.shift?.(x,z)??0);
   function world(out,x,y,z){
     const X=court.x+c*x+s*z,Z=court.z-s*x+c*z;
     return out.set(X,level(X,Z)+y,Z);
@@ -123,7 +123,7 @@ export function padelView(court,avatar,camera,pos,st,buildings,match){
       bead.scale.setScalar(scale*(.93-.16*i));
     }
   }
-  function dispose(){
+  function removeCourt(){
     if(wall)wall.visible=true;
     root.removeFromParent();
     for(const bat of bats)bat.dispose();
@@ -132,11 +132,60 @@ export function padelView(court,avatar,camera,pos,st,buildings,match){
       obj.geometry.dispose();
       obj.material.dispose();
     }
+  }
+
+  // On match point keep the last rendered end, even if the score would
+  // switch ends for the next serve. Only the other three players fade.
+  function finish(){
+    const origin=camera.position.clone(),target=new T.Vector3();
+    const focus=camera.getWorldDirection(new T.Vector3())
+      .multiplyScalar(origin.distanceTo(pos)).add(origin);
+    bats.shift().dispose();
+    // A straight chase view can land inside the glass at the baseline.
+    // Swing toward the centre of the court just enough to clear it.
+    const {x,z}=players[0];
+    const angle=Math.acos(T.MathUtils.clamp((9.55-z)/st.camDist,0,1));
+    st.camYaw=yaw+(x>0?-angle:angle);
+    st.camPitch=-.25;
+    st.firstPerson=false;
+
+    // Avatar geometry shares its material with the local player and
+    // students elsewhere. Fade a private copy and leave the original alone.
+    const copies=new Map(),opacity=new Map();
+    root.traverse(node=>{
+      if(!node.isMesh)return;
+      const base=node.material;
+      if(node.parent!==marks){
+        if(!copies.has(base))copies.set(base,base.clone());
+        node.material=copies.get(base);
+      }
+      node.material.transparent=true;
+      opacity.set(node.material,base.opacity);
+    });
+    return t=>{
+      if(t>=1){
+        removeCourt();
+        for(const material of copies.values())material.dispose();
+        return;
+      }
+      const fade=1-T.MathUtils.smoothstep(t,0,.82);
+      for(const [material,alpha] of opacity)material.opacity=alpha*fade;
+
+      // The ordinary follow camera has already done its wall test this
+      // frame. Blend toward its live pivot so movement works throughout.
+      const mix=T.MathUtils.smootherstep(t,0,1);
+      camera.getWorldDirection(target).multiplyScalar(st.camDist).add(camera.position);
+      camera.position.lerp(origin,1-mix);
+      camera.lookAt(target.lerp(focus,1-mix));
+    };
+  }
+  function dispose(){
+    removeCourt();
     Object.assign(st,previous);
     avatar.rig.rotation.set(0,st.yaw,0);
     avatar.rig.visible=visible;
     camera.fov=fov;
     camera.updateProjectionMatrix();
   }
-  return {update,dispose};
+  return {update,finish,dispose};
 }

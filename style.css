@@ -590,6 +590,52 @@ body:has(#activities[open]) :is(main,#pause){opacity:0}
 @media(prefers-reduced-motion:reduce){#pause *,#pause *:before,#activities *{transition:none}}
 
 /* Match overlay shares the campus HUD's pause and map visibility. */
+/* Match point leaves the centre of the court available for walking. */
+aside:has(#padel-result:not([hidden])) #help{visibility:hidden}
+#padel-result{
+  --highlight:#ddff39;--pale:#fbffa2;--edge:#89d728;
+  position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2;
+}
+#padel-result.lost{--highlight:#ff9468;--pale:#ffdb96;--edge:#f4504c}
+.padel-banner{
+  position:absolute;top:2.6vh;left:50%;transform:translateX(-50%);text-align:center;
+  width:min(96vw,82vh,760px);font-size:clamp(13px,min(2.8vw,2.5vh),22px);
+  filter:drop-shadow(0 5px 5px #06183563);
+}
+.padel-banner>svg{display:block;width:100%;overflow:visible}
+.padel-tag{font:italic 21px Barlow,sans-serif;letter-spacing:.06em;fill:#081935}
+.padel-verdict{font:normal 115px Display,sans-serif;letter-spacing:-.017em;filter:drop-shadow(0 5px 0 #335c86)}
+.padel-announcement{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.padel-final{width:max-content;margin:-.28em auto 0;position:relative;color:white}
+.padel-final>div:first-child{
+  display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:.8em;
+  background:#0a203d;clip-path:polygon(0 0,100% 0,calc(100% - .62em) 100%,.62em 100%);
+  padding:.2em 1.3em .32em;
+}
+.padel-final span{font-size:.88em}
+#padel-tally{font-size:1.38em;font-weight:normal;font-style:italic;color:var(--highlight);white-space:pre}
+#padel-sets{
+  background:#163b60;width:max-content;max-width:94vw;margin:auto;
+  color:#fff;border-radius:0 0 .4em .4em;padding:.32em .98em .42em;
+  font-size:max(.71em,12px);letter-spacing:.06em;text-transform:uppercase;white-space:pre;
+}
+.lost .padel-glints{display:none}
+#padel-burst i{position:absolute;top:17vh;left:50%;height:13px;width:7px;border-radius:1px}
+.padel-bats,.padel-title,.padel-ball,.padel-glints{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+  .padel-title{animation:padel-stamp .44s cubic-bezier(.17,.83,.17,1.28) both}
+  .padel-bats{animation:padel-fan .42s .08s cubic-bezier(.15,.84,.26,1.18) both}
+  .padel-ball{animation:padel-drop .53s .04s cubic-bezier(.21,.85,.24,1.32) both}
+  .padel-glints{animation:padel-gleam 1s ease-in-out .54s alternate 4}
+  .padel-final{animation:padel-score-in .35s .22s ease-out both}
+  #padel-result.departing .padel-banner{animation:padel-away .36s ease-in both}
+}
+@keyframes padel-stamp{from{opacity:0;transform:scale(.45) rotate(-4deg)}}
+@keyframes padel-fan{from{opacity:0;transform:scaleX(.42) scaleY(.75)}}
+@keyframes padel-drop{from{opacity:0;transform:translateY(-80px) scale(.68)}}
+@keyframes padel-gleam{to{opacity:.38;transform:scale(.9)}}
+@keyframes padel-score-in{from{opacity:0;transform:translateY(.8em)}}
+@keyframes padel-away{to{opacity:0;transform:translate(-50%,-34%) scale(.83)}}
 aside.playing-padel :is(#place,#action,#speed,#help,#map){display:none}
 #padel{--shell:#0b1d34f5;--aqua:#63e7de;pointer-events:none;font-size:clamp(13px,1.7vh,18px)}
 #padel-score,#padel-call,#padel-keys{

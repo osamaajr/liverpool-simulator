@@ -4,6 +4,8 @@ import {line} from './exterior.js';
 // baseline, +x is the player's right and the far court is at negative z.
 export const padelAxis=line([104.3,202.1],[145.1,205.4]);
 export const courtRise=.7;
+// Top of the blue playing surface above the raised deck.
+export const courtSurface=courtRise+.024;
 export const padelCourts=[10.23,30.77].map((mid,index)=>{
   const [x,z]=padelAxis.xy(mid,6.72);
   return {kind:'padel',number:index+1,mid,x,z,yaw:padelAxis.angle+Math.PI/2};

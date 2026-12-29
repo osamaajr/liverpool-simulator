@@ -2,7 +2,7 @@ import {exterior,line} from './exterior.js';
 import {crossingArt} from './crossing-art.js';
 import {rng} from '../geom.js';
 
-import {padelAxis as pitch,courtRise} from './padel-plan.js';
+import {padelAxis as pitch,padelCourts,courtRise,courtSurface} from './padel-plan.js';
 const pi=Math.PI,garden=line([132.32,232.74],[142.32,233.55]);
 export const gardenWalk=line([91.78,219.24],[146.06,223.51]);
 const stones=[[125.4,226],[128.6,226.3],[130.1,229.4]];
@@ -20,7 +20,10 @@ const c=Math.cos(pitch.angle),s=Math.sin(pitch.angle);
 export function gardenFloor(x,z){
   if(x<98||x>149||z<198||z>240)return 0;
   const u=(x-104.3)*c-(z-202.1)*s,v=(x-104.3)*s+(z-202.1)*c;
-  if(u>=-.1&&u<=41.1&&v>=.04&&v<=13.22)return courtRise;
+  if(u>=-.1&&u<=41.1&&v>=.04&&v<=13.22){
+    if(Math.abs(v-6.72)<=5&&padelCourts.some(({mid})=>Math.abs(u-mid)<=10))return courtSurface;
+    return courtRise;
+  }
   if(v>13.22&&v<15.6){
     if(Math.abs(u-28)<1.26)return .14*Math.max(0,5-Math.floor((v-13.22)/.4));
     if(u>=-.1&&u<=12)return Math.min(.7,Math.max(0,u*.07));

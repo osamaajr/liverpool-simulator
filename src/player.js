@@ -28,6 +28,11 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
   let current=null, parked=null, looseBall=null, race=null, runOut=0;
+  let padelResult=null;
+  function clearPadelResult(){
+    padelResult?.clear();
+    padelResult=null;
+  }
   const racketGame=()=>current?.kind==='padel'||current?.kind==='tableTennis';
   const canUseFirstPerson=()=>!current||current.kind==='basketball';
   function nearest(){
@@ -101,6 +106,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   }
   function leave(travelling=false){
     runOut=0;
+    clearPadelResult();
     if(travelling&&looseBall){
       looseBall.stop();
       looseBall=null;
@@ -156,6 +162,8 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(current){leave();return true}
     const target=nearest();
     if(!target)return !!looseBall;
+    const quickRematch=padelResult?.court===target&&padelResult.quick;
+    clearPadelResult();
     if(target.kind==='sprint'){
       startSprint(target.track);
       return true;
@@ -176,6 +184,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       keys.clear();
       const start=target.kind==='padel'?padel:tableTennis;
       current=start(target,avatar,camera,pos,st,buildings,keys,sound);
+      if(target.kind==='padel'){
+        st.camDist=DIST;
+        if(quickRematch)current.press('KeyT');
+      }
     }else if(target.kind==='workout'){
       current=workout(target,avatar,pos,st,sound);
     }else if(target.kind==='basketball'){
@@ -327,7 +339,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     cruiseSpeed=THREE.MathUtils.clamp(cruiseSpeed*1.3**steps,.25,80);
   },{passive:false});
   function press(code,repeat=false) {
-    if(!active)return;
+    if(!active||padelResult&&repeat&&!keys.has(code))return;
     if(!repeat)sound?.resume();
     if(race&&drivingNow()&&code==='KeyR'){
       if(!repeat&&race.time>=0&&!race.result)drive.enter(current,gridPosition());
@@ -481,6 +493,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   function update(dt) {
     dt = THREE.MathUtils.clamp(dt, 0, 0.08);
     integrate(dt);
+    if(padelResult&&padelResult.update(dt,st.firstPerson))clearPadelResult();
     sound?.update(dt,st.flying?eye:pos,st,current,scooterMotion,keys,race);
   }
   function integrate(dt){
@@ -501,7 +514,17 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return;
     }
     if(racketGame()){
-      current.update(dt);
+      const result=current.update(dt);
+      if(current.kind==='padel'&&result){
+        // A completed match hands off in place. Only a manual exit
+        // restores the saved approach at the entrance.
+        padelResult=result;
+        current=null;
+        keys.clear();
+        jumpQueued=dragging=false;
+        Object.assign(st,{activity:null,ground:true,vy:0,phase:0,sprint:false});
+        follow(0,0);
+      }
       return;
     }
     if(current?.kind==='workout'){
@@ -735,7 +758,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(target?.kind==='sprint')return 'Race 100 m against CPU';
       if(target?.kind==='basketball')return 'Shoot ball';
       if(target?.kind==='tableTennis')return 'Play table tennis';
-      if(target?.kind==='padel')return 'Play padel';
+      if(target?.kind==='padel')return target===padelResult?.court?'Rematch':'Play padel';
       if(target?.kind==='car'||target?.kind==='bike'){
         if(!drive.start(target))return '';
         if(target.motorcycle)return 'Ride '+target.name;
@@ -745,6 +768,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     },
     get flightSpeed(){return flightSpeed()},
     get effort(){return current?.effort??null},
+    get padelNear(){return st.activity==='padel'?6.25:padelResult?.near??.09},
     get race(){return race},
     startRace,startSprint,finishWin,press,release,turn,
     quitRace(){if(race||current?.temporary)leave()},

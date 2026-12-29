@@ -508,8 +508,7 @@ async function start(){
     boundary.update(aerial||menus.screen==='title'||avatar.editing?camera.position:player.pos,aerial?clearance:0);
     // The elevated match camera sits in the trees behind the east court.
     // Clip the foreground canopy while retaining the entire playing deck.
-    const match=player.state.activity==='padel'&&!aerial&&!avatar.editing&&menus.screen!=='title';
-    const near=match?6.25:.09;
+    const near=!aerial&&!avatar.editing&&menus.screen!=='title'?player.padelNear:.09;
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     lighting.updateShadows(renderer.shadowMap,x,z);
     gulls.update(dt,camera.position,U.uSunDir.value.y);
