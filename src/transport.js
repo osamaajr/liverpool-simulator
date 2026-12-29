@@ -9,6 +9,9 @@ import {vehicleShadow} from './vehicle-shadow.js';
 import {beacons} from './response-cars.js';
 import {performanceEffects} from './performance-effects.js';
 
+// Keep cabins detailed over the same distance for parked and visiting cars.
+export const cabinRangeSquared=48*48;
+
 // One set of moving details is shared between the different body styles.
 export function carDetails(T,car,paint){
   const wheels=[],stock=exterior(T,null,{paint});
@@ -54,17 +57,21 @@ export function movingBicycle(T,paint){
     parts[name]=mesh;
   })();
   model.finish('Bicycle frame');
-  const {frontWheel,rearWheel,crank,leftPedal,rightPedal}=parts;
+  const {crank,leftPedal,rightPedal}=parts;
   crank.attach(leftPedal);
   crank.attach(rightPedal);
-  function animate({roll,phase,steer}){
+  return {bike:model.root,animate:cycleAnimator(parts)};
+}
+
+// Bind each rider to their own joints, sharing the existing cycle buffers.
+export function cycleAnimator({frontWheel,rearWheel,crank,leftPedal,rightPedal}){
+  return function animate({roll,phase,steer}){
     rearWheel.rotation.z=frontWheel.rotation.z=-roll;
     frontWheel.rotation.y=steer*.32;
     crank.rotation.z=-phase*2*Math.PI;
     // The pedals orbit with the crank but remain flat under the shoes.
     leftPedal.rotation.z=rightPedal.rotation.z=-crank.rotation.z;
   }
-  return {bike:model.root,animate};
 }
 
 export function motorPool(T,root,buildings,paint){
@@ -101,6 +108,7 @@ export function motorPool(T,root,buildings,paint){
     headlights.add(front);
   }
   const {bike,animate}=movingBicycle(T,paint);
+  pool.bike=bike;
   for(const object of [bike,car]){
     object.traverse(o=>{o.userData.mobile=true});
     object.matrixAutoUpdate=false;

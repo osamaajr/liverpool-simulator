@@ -35,7 +35,7 @@ import {bedfordCars} from './landmarks/rendall-plan.js';
 import {groveCars,streetCars} from './landmarks/grove-plan.js';
 import {courtLot,courtCars as dentalCars} from './landmarks/dental-plan.js';
 import {lotCars,laneCars} from './landmarks/mulberry-plan.js';
-import {motorPool} from './transport.js';
+import {motorPool,cabinRangeSquared} from './transport.js';
 import {vehicleShadow} from './vehicle-shadow.js';
 import {mathsLot,mathsCars,mathsParkingRing} from './landmarks/maths-parking-plan.js';
 import {lots} from './parking-sites.js';
@@ -376,8 +376,12 @@ export function parking(T,data,buildings){
   root.add(contacts);
   const frame=new T.Matrix4(),scale=new T.Vector3();
   const fleets=[],windows=clearGlass(T,1,1.4);
+  // Guests borrow these buffers without taking vehicles out of their bays.
+  buildings.rideLibrary={rides:buildings.rides,paint,windows,bike:pool.bike,
+    scooter:buildings.scooterPreview,raceCars:buildings.raceCars};
   for(const {geometry,matrices,detail} of variants){
     if(!matrices.length)continue;
+    detail.distant=geometry;
     const near=nearbyCars(root,paint,windows,detail,matrices.length);
     const cars=new T.InstancedMesh(geometry,paint,matrices.length);
     fleets.push({cars,near,matrices});
@@ -401,7 +405,7 @@ export function parking(T,data,buildings){
         const p=car.point;
         const d=range?(p.x-camera.x)**2+(p.z-camera.z)**2:p.distanceToSquared(camera);
         if(d<reach){
-          if(d<48*48)near.add(detailed++,car.frame);
+          if(d<cabinRangeSquared)near.add(detailed++,car.frame);
           else cars.setMatrixAt(n++,car.frame);
           frame.copy(car.frame).scale(scale.set(car.length,1,car.width));
           frame.elements[13]+=.042;
