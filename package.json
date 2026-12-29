@@ -5,11 +5,12 @@
   "scripts": {
     "build:offline": "python3 tools/offline.py",
     "build:site": "node tools/build-site.mjs",
-    "test": "node --import ./tests/import-map.js --test tests/*.test.js",
+    "test": "node --import ./tests/import-map.js --test --test-concurrency=1 tests/*.test.js",
     "test:characters": "node tests/character-browser.js",
     "test:browser": "node --import ./tests/import-map.js tests/browser.js",
-    "check": "npm test && npm run build:offline && git diff --exit-code --stat HEAD -- 'Liverpool Simulator.html' && npm run test:browser && npm run test:characters",
-    "benchmark": "node tools/performance.mjs"
+    "check": "npm test && npm run build:offline && git diff --exit-code --stat HEAD -- 'Liverpool Simulator.html' && npm run test:browser && npm run test:characters && npm run test:touch",
+    "benchmark": "node tools/performance.mjs",
+    "test:touch": "npm run build:site && node tests/touch-browser.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

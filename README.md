@@ -8,7 +8,9 @@ Explore the University of Liverpool’s city-centre campus on foot in this unoff
 
 ## Your first walk
 
-Use a desktop browser with WebGL 2, a keyboard and a mouse. No installation is needed.
+Use a WebGL 2 browser. A desktop with a keyboard and mouse is recommended for the full campus. No installation is needed.
+
+On touchscreens, drag the left stick to move or steer. Push to the outer ring to sprint and swipe on the scene to look around or aim. **Use** appears near an activity or vehicle. Tap **Ⅱ** for settings and activities. The campus is memory intensive and may exceed a phone’s browser limits.
 
 Choose **Activities** on the main menu or press **Esc** during play and choose **Activities**. Browse the games, gym stations and ways to explore. Choose a court, table or exercise and travel there, then press **E** to start. Use **Back** to keep your current position or match. Travelling to another activity ends the one you’re doing.
 
