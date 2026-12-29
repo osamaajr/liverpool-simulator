@@ -60,22 +60,26 @@ export async function checkPause(page){
   await click('cycle');
   assert.ok(await page.isDisabled('#dayLength'));
   const light=()=>page.evaluate(()=>{
+    // Render the paused time preview once with the animation loop disabled.
+    toolkit.step(1);
     const scene=toolkit.player.rig.parent;
     const sky=scene.children.find(o=>o.material?.uniforms?.uSkyRotation).material.uniforms;
     return {sun:sky.uSunDir.value.toArray(),twilight:sky.uTwilight.value,
-      night:sky.uNight.value,lamps:scene.getObjectByName('Campus lamp glow').visible};
+      night:sky.uNight.value,lamps:scene.getObjectByName('Campus lamp glow').visible,
+      birds:scene.getObjectByName('Campus gulls').visible};
   });
   for(const [phase,minute] of [['sunrise',SUNRISE],['sunset',SUNSET],['night',1380],['day',720]]){
     const button='#time-presets [data-phase='+phase+']';
     await page.click(button);
     assert.equal(await page.getAttribute(button,'aria-current'),'time');
     assert.equal(await page.textContent('#time-value'),formatTime(minute));
-    const {sun,twilight,night,lamps}=await light();
+    const {sun,twilight,night,lamps,birds}=await light();
     if(phase==='sunrise'||phase==='sunset'){
       assert.ok(twilight>.99&&lamps);
       assert.ok(phase==='sunrise'?sun[0]>0:sun[0]<0);
     }else{
       assert.equal(lamps,phase==='night');
+      assert.equal(birds,phase==='day');
       assert.equal(night,phase==='night'?1:0);
     }
   }

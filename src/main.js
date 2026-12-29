@@ -108,6 +108,7 @@ import {doverAnnex} from './landmarks/dover-annex.js';
 import {buildBuildings} from './buildings.js';
 import {buildTrees} from './trees.js';
 import {buildSky} from './sky.js';
+import {buildGulls} from './gulls.js';
 import {nightCycle} from './night.js';
 import {advanceTime} from './time-of-day.js';
 import {createCharacterPicker} from './characters.js';
@@ -225,6 +226,8 @@ async function start(){
   road.visible=true;
   const libraryView=captureLibrary(T,renderer,scene,sky);
   captureGlazing(T,renderer,scene,sky,streetView,libraryView);
+  const gulls=buildGulls(buildings.records,terrain.heightAt);
+  scene.add(gulls.mesh);
   lighting.snap(settings.time);
   const arch=(x,z)=>Math.abs(x-(-8.36+.115*(z-49)))<4.2&&z>=31&&z<49;
   const underlyingSurface=(x,z,feet)=>rearLevel(x,z)??buildings.magneticFloor?.(x,z,feet)??mountFloor(x,z,heightAt)??villageFloor(x,z,heightAt)??precinctLevel(x,z,feet)??lifeLevel(x,z)??buildings.crownFloor(x,z)??terraceLevel(x,z)??buildings.brownlowFloor?.(x,z)??vetLevel(x,z,heightAt)??(z<-60?
@@ -353,7 +356,7 @@ async function start(){
     const fc=window.toolkit.freeCam;
     if(fc){camera.position.set(...fc.pos);camera.lookAt(...fc.at)}
     if(menus.screen==='game')lighting.update(seconds,settings.time,player);
-    renderCampus(camera);
+    renderCampus(camera,dt);
   };
   // The studio borrows the campus canvas and scene. Only the camera orbits.
   // The gameplay rig keeps its location, seat, vehicle and camera state.
@@ -399,7 +402,7 @@ async function start(){
       }
     };
   }
-  function renderCampus(camera){
+  function renderCampus(camera,dt=0){
     const {x,z}=camera.position;
     const clearance=camera.position.y-terrain.heightAt(x,z);
     const aerial=window.toolkit.freeCam||player.state.flying;
@@ -417,6 +420,7 @@ async function start(){
     const near=match?6.25:.09;
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     lighting.updateShadows(renderer.shadowMap,x,z);
+    gulls.update(dt,camera.position,U.uSunDir.value.y);
     for(const {m,b} of distant)m.visible=inRange(camera.position,b,m.userData.limit??365,range);
     grass.material.uniforms.clearance.value=clearance;
     grass.visible=clearance<7&&!(x>-155&&x<112&&z>-64&&z<90)&&!(x>0&&x<83&&z>75&&z<163);
