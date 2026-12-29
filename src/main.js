@@ -165,11 +165,28 @@ function showEffort(set){
   }
   if(panel.hidden)panel.hidden=false;
 }
+async function loadMap(){
+  let data=window.campusData;
+  if(!data){
+    const response=await fetch('./data/liverpool.json');
+    if(!response.ok)throw new Error('Campus map HTTP '+response.status);
+    data=await response.json();
+  }
+  if(!data?.terrain?.h||!['buildings','areas','paths','edge','trees'].every(key=>Array.isArray(data[key]))){
+    throw new Error('Missing campus map layers');
+  }
+  return openPassages(data);
+}
 async function start(){
+  const boot=window.campusBoot;
+  await boot.stage('graphics');
   // Preserve the millimetres between kerbs, road paint and paving from
   // walking height to high flight without jumping the near clipping plane.
   const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
-  const data=openPassages(window.campusData ?? await (await fetch('./data/liverpool.json')).json());
+  boot.attach(renderer);
+  await boot.stage('data');
+  const data=await loadMap();
+  await boot.stage('terrain');
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,1,.09,9000);
   // Decrease only the 3D render scale on slow displays. DOM labels and radar stay sharp.
   const settings=loadSettings();
@@ -198,6 +215,7 @@ async function start(){
   const plot=data.buildings.find(b=>b.id==='w44722328');
   plot.h=podium;
   const custom=new Set(ids);
+  await boot.stage('buildings');
   const buildings=buildBuildings(data,heightAt,custom,shift);
   buildings.bikes=[];
   const walks=buildings.walks=pavements(heightAt);
@@ -225,8 +243,18 @@ async function start(){
   features.add(doverAnnex(T,buildings));
   features.add(sciencePark(T,data,buildings),beachVolleyball(T,buildings));
   const east=ashton(data,buildings);
-  const districts=[ashtonNorth,pembrokeStreet,royalFront,clinicalFront,lowHill,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,greatNewton,village,north,south,central,myrtleStreet,myrtleWest,myrtleParade,myrtleEast,rathbone,rathboneWalk,bedfordSouth,bedfordClose,cambridge]
-    .map(build=>build(T,data,buildings,heightAt));
+  const builders=[ashtonNorth,pembrokeStreet,royalFront,clinicalFront,lowHill,power,medicine,dentistry,theatres,labs,pembroke,chatham,physics,square,terraces,west,greatNewton,village,north,south,central,myrtleStreet,myrtleWest,myrtleParade,myrtleEast,rathbone,rathboneWalk,bedfordSouth,bedfordClose,cambridge];
+  const districts=[];
+  let lastYield=performance.now();
+  for(const build of builders){
+    districts.push(build(T,data,buildings,heightAt));
+    if(performance.now()-lastYield>65){
+      await new Promise(resolve=>setTimeout(resolve,0));
+      boot.assertContext();
+      lastYield=performance.now();
+    }
+  }
+  await boot.stage('details');
   features.add(southWalk(T,buildings),pleasantSouth(T,buildings,data),scienceWalk(T,buildings),peachCrossing(T,buildings),foundationBuilding(T,buildings),hartBuilding(T,buildings));
   features.add(wayfinding(T,data,buildings,stops),...districts,decor.group,museum,surrounding,lawn,retail,road,streetTrees,crypt,east);
   const vehicles=parking(T,data,buildings);
@@ -248,11 +276,12 @@ async function start(){
   // Keep the local transforms of spinning wheels, pedals and lights live.
   features.traverse(o=>{if(!o.userData.mobile)o.matrixAutoUpdate=false});
   const pavingTop=pavingLevel(features,heightAt,ground.paving,field,footways);
-  fitCampus(T,terrain,buildings,floor,footways,features,trees.group);
+  await fitCampus(T,terrain,buildings,floor,footways,features,trees.group);
   tileGround(floor,footways);
   // Install the surface shaders before the first render. Capture the daytime
   // probes only once, even if the last session ended after dark.
   const lighting=nightCycle({scene,features,sun,hemisphere,terrain,museum});
+  await boot.stage('frame');
   road.visible=false;
   const streetView=captureStreet(T,renderer,scene,sky);
   road.visible=true;
@@ -493,6 +522,7 @@ async function start(){
   }
   installDebug({renderer,frame,player,heightAt:walkingSurface,shift,info:{fixtures:lighting.count,parking:vehicles.userData.occupancy,landmarks:ids,buildings:buildings.stats,trees:trees.stats}});
   frame(0);
+  boot.finish();
   $('status').textContent='Play';$('play').disabled=$('open-map').disabled=$('customize').disabled=false;
   renderer.setAnimationLoop(t=>{
     const screen=menus.screen;
@@ -505,4 +535,4 @@ async function start(){
     frame(Math.min(.08,delta/1000),delta/1000);last=t;
   });
 }
-start().catch(e=>{console.error(e);$('status').textContent='Unable to load • '+e.message});
+start().catch(window.campusBoot.fail);

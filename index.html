@@ -52,7 +52,7 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
   <button id="customize" disabled aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>Customize character</button>
 </fieldset>
 <p id="storage-note" role="status" hidden>Browser storage unavailable. This look lasts for this session.</p>
-<div class="actions"><button id="play" disabled><svg width="16" height="18" viewBox="0 0 16 18"><path fill="currentColor" d="M1 1L15 9L1 17Z"/></svg><span id="status">Loading campus…</span></button>
+<div class="actions"><button id="play" disabled><svg width="16" height="18" viewBox="0 0 16 18"><path fill="currentColor" d="M1 1L15 9L1 17Z"/></svg><span id="status" aria-live="polite">Loading campus…</span></button>
 <button id="open-activities" disabled aria-haspopup="dialog" aria-controls="activities">Activities</button>
 <button id="open-map" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21Z M9 3V19 M15 5V21"/></svg>Campus map</button></div>
 </section>
@@ -432,4 +432,93 @@ https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ -->
  </div>
 </div>
 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<dialog id="startup-error" role="alertdialog" aria-labelledby="startup-title" aria-describedby="startup-help">
+  <small>Liverpool Simulator</small>
+  <h2 id="startup-title"></h2>
+  <p id="startup-help"></p>
+  <button type="button" id="startup-retry" autofocus>Retry</button>
+</dialog>
+<!-- Keep recovery independent of the game module. Both builds retain this script. -->
+<script id="campus-boot">
+window.campusBoot = (() => {
+  const byId = id => document.getElementById(id);
+  const status = byId('status'), dialog = byId('startup-error');
+  const labels = {
+    graphics:'Starting graphics…', data:'Loading map…', terrain:'Shaping terrain…',
+    buildings:'Building campus…', details:'Adding details…', frame:'Drawing campus…'
+  };
+  const problems = {
+    module:['Game files unavailable', 'Check your connection and retry. If you downloaded the game, open Liverpool Simulator.html instead of index.html.'],
+    graphics:['WebGL 2 unavailable', 'On Windows, enable graphics acceleration in Chrome or Edge and restart the browser. If this continues, update your graphics driver.'],
+    data:['Map data unavailable', 'The campus map could not be read. Check your connection and retry. For offline play, download a fresh copy of the simulator.'],
+    lost:['Graphics interrupted', 'Close other games or heavy tabs, then retry. This restarts the game and keeps your saved character and settings.'],
+    campus:['Campus could not start', 'Close other heavy tabs and retry. If this keeps happening, try an up-to-date browser.']
+  };
+  let phase = 'module', renderer, failed = false;
+  function fail(error) {
+    if (failed) return;
+    failed = true;
+    if (error) console.error(error);
+    const [title,help] = problems[phase] || problems.campus;
+    status.textContent = 'Unable to load';
+    byId('play').disabled = true;
+    byId('startup-title').textContent = title;
+    byId('startup-help').textContent = help;
+    byId('startup-retry').onclick = () => location.reload();
+    dialog.oncancel = event => event.preventDefault();
+    dialog.onkeydown = event => event.stopPropagation();
+    if (dialog.showModal) dialog.showModal();
+    else {
+      dialog.setAttribute('open','');
+      byId('startup-retry').focus();
+    }
+    if (renderer) renderer.setAnimationLoop(null);
+    if (document.pointerLockElement) {
+      // Avoid putting the pause menu in front of recovery on unlock.
+      document.addEventListener('pointerlockchange', e => e.stopImmediatePropagation(), {once:true,capture:true});
+      document.exitPointerLock();
+    }
+  }
+  function lost() {
+    phase = 'lost';
+    fail();
+  }
+  byId('view').addEventListener('webglcontextlost', lost);
+  function assertContext() {
+    if (renderer && renderer.getContext().isContextLost()) lost();
+    if (failed) throw new Error('Campus startup stopped');
+  }
+  // Deferred modules have started by this event, regardless of download time.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (phase === 'module') fail();
+  }, {once:true});
+  return {
+    async stage(name) {
+      assertContext();
+      phase = name;
+      status.textContent = labels[name];
+      // Give the browser a paint opportunity. Hidden tabs may suspend rAF.
+      await new Promise(resolve => {
+        const fallback = setTimeout(resolve,100);
+        requestAnimationFrame(() => {
+          clearTimeout(fallback);
+          setTimeout(resolve,0);
+        });
+      });
+      assertContext();
+    },
+    attach(value) {
+      renderer = value;
+      if (!renderer.getContext()) throw new Error('WebGL 2 unavailable');
+      assertContext();
+    },
+    assertContext,
+    finish() {
+      assertContext();
+      phase = 'ready';
+    },
+    fail
+  };
+})();
+</script>
 <script type="module" src="./src/main.js"></script></body></html>

@@ -825,3 +825,16 @@ body:has(aside.touch:not([hidden])) > #view,
   .touch :is(#tt-call,#padel-call,#sprint-meter) {bottom:14px}
   .touch #strength {top:auto;bottom:18px}
 }
+
+#startup-error{
+  width:min(92vw,29rem);max-height:90vh;overflow:auto;padding:clamp(20px,5vw,36px);
+  background:#11233b;color:#fffaf0;border:1px solid #ffffff38;border-radius:12px;
+  box-shadow:0 20px 80px #0008
+}
+#startup-error:not([open]){display:none}
+#startup-error::backdrop{background:#061226c9}
+#startup-error small{color:var(--yellow);letter-spacing:.15em;text-transform:uppercase}
+#startup-error h2{margin-top:.35em;font-size:clamp(30px,7vw,46px)}
+#startup-error p{line-height:1.45;color:#dce8f8;margin:1em 0 1.4em}
+#startup-retry{margin:0;min-height:44px;font-size:14px}
+#startup-retry:focus-visible{outline:2px solid white;outline-offset:4px}
