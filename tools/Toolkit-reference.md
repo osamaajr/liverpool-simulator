@@ -71,6 +71,40 @@ toolkit.info                                           // buildings, chunks, tre
 A hidden or background tab throttles animation frames: `snap` and `step` render frames themselves. Compare every
 snapshot with real photos of the same spot, fix the biggest three differences, and snapshot again.
 
+## Repeatable browser benchmark
+
+Build the offline file in each checkout first. Run one browser at a time on
+the same machine and keep other workloads stable. With Chrome installed:
+
+```sh
+npm run build:offline
+BROWSER_CHANNEL=chrome npm run --silent benchmark > /tmp/campus-before.json
+# After making changes and rebuilding the offline file
+BROWSER_CHANNEL=chrome npm run --silent benchmark -- --compare=/tmp/campus-before.json > /tmp/campus-after.json
+```
+
+Omit `BROWSER_CHANNEL` for Playwright Chromium. Use identical flags in both runs.
+
+- The default runs 120 frames per stop at 960 × 600. `--frames=300` increases precision.
+  `--quick` uses quarter pixel ratio and defaults to 12 frames for smoke checks.
+- `--mobile` emulates a 390 × 844 touch viewport. Confirm performance and controls on real phones separately.
+- `--passes=3` repeats the route in the same page. Compare the same view after warm-up for sustained memory growth.
+- `--compare` exits unsuccessfully for more than 5% offline bundle growth or more than 10% growth in
+  any view's draw calls, triangles, renderer geometries or textures. Review intentional additions.
+  Timings are for manual review across repeated runs.
+
+Ready time measures local navigation until Play is available. Offline bytes exclude network compression.
+The benchmark stops automatic rendering and runs one fixed toolkit step per animation frame after
+four warm-ups. FPS measures browser frame pacing. The 1% low uses mean duration of the slowest 1%
+and requires 100 samples. Submit time includes CPU work and any driver stalls. GPU time uses
+available non-disjoint WebGL timer queries. Missing metrics appear as null.
+Draw calls and triangles describe the last frame. Renderer resource counts accumulate as views load.
+
+After each view the benchmark requests garbage collection and records Chrome's heap estimate,
+CDP JS heap and backing storage. These fields overlap. Scene storage estimates count shared
+attribute buffers once and assume four bytes per canvas pixel. They exclude GPU overhead,
+mipmaps and resources outside the scene. Use OS profiling tools for process memory.
+
 ## Restyle it
 
 Everything visual comes from `src/look.js`:
