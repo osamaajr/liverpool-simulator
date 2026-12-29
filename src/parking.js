@@ -1,4 +1,5 @@
-import {buildCar,nearbyCars,refreshParkedBounds} from './car-cabin.js';
+import {refreshParkedBounds} from './parked-instances.js';
+import {buildCar,nearbyCars} from './car-cabin.js';
 import {bayFinish,buildPerformanceCar,models} from './performance-cars.js';
 import {fleetFinish,smallVehicle,hillBus} from './fleet.js';
 import {clearGlass} from './landmarks/glazing.js';

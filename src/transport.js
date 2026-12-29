@@ -1,3 +1,4 @@
+import {CycleFleet} from './parked-instances.js';
 import {rollingCabin} from './car-cabin.js';
 import {seatFrame} from './relief.js';
 // Parking uses +X for the nose. The player and camera use -Z for forward.
@@ -102,16 +103,9 @@ export function motorPool(T,root,buildings,paint){
   bicycle(T,staticBike)();
   staticBike.finish('Cycle');
   const racks=buildings.bikes??[];
-  const bikes=new T.InstancedMesh(staticBike.root.children[0].geometry,paint,racks.length);
-  bikes.name='Campus · bicycles';
-  bikes.userData.mobile=true;
+  const bikes=new CycleFleet('Campus · bicycles',racks.length);
   root.add(bikes);
   const hidden=new T.Matrix4().makeScale(0,0,0);
-  function show(index,frame){
-    bikes.setMatrixAt(index,frame);
-    bikes.instanceMatrix.needsUpdate=true;
-    bikes.boundingSphere=null;
-  }
   for(const [i,{frame,body,accessories}] of racks.entries()){
     const e=frame.elements,base=buildings.heightAt(e[12],e[14]);
     // Some racks are built in a local frame, then lifted with the courtyard.
@@ -130,8 +124,9 @@ export function motorPool(T,root,buildings,paint){
       root.add(fittings);
       ride.fittings=fittings;
     }
-    show(i,frame);
+    bikes.setMatrixAt(i,frame);
   }
+  bikes.finish(staticBike.root.children[0].geometry,paint);
 
   // Unlike regular cars, a bus or machine keeps the same local meshes
   // while parked and in motion. The entire rig follows a single frame.
@@ -198,7 +193,7 @@ export function motorPool(T,root,buildings,paint){
           headlights.scale.y=asset.spokes?.32:1;
         }
         pool.dirty=true;
-      }else show(asset,hidden);
+      }else bikes.setMatrixAt(asset,hidden);
       moving.visible=true;
     }
     function place(pos,yaw,state){
@@ -228,7 +223,7 @@ export function motorPool(T,root,buildings,paint){
       if(ride.response){ride.signals=0;lightbar(0)}
       if(ride.brakes)ride.brakes.visible=false;
       if(isCar)pool.dirty=true;
-      else show(asset,frame);
+      else bikes.setMatrixAt(asset,frame);
       const ring=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
         const p=new T.Vector3(u*length,0,v*width).applyMatrix4(frame);
         return [p.x,p.z];

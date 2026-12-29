@@ -1,3 +1,4 @@
+import {refreshParkedBounds} from './parked-instances.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {exterior} from './landmarks/exterior.js';
@@ -217,18 +218,6 @@ export function rollingCabin(parent,paint){
     steer(0);
   }
   return {load,steer};
-}
-
-// The occupied slots change on pickup, parking and LOD transitions.
-// Bound the refreshed prefix, including the shear of sloping bays, before
-// Three.js tests this batch against each camera's frustum.
-export function refreshParkedBounds(mesh,count){
-  mesh.count=count;
-  mesh.visible=count>0;
-  if(!count)return;
-  mesh.computeBoundingBox();
-  mesh.boundingSphere??=new T.Sphere();
-  mesh.boundingBox.getBoundingSphere(mesh.boundingSphere);
 }
 
 // Batch nearby cars in two passes per finish, irrespective of the number

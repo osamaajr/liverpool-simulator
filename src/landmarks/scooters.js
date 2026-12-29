@@ -1,3 +1,4 @@
+import {CycleFleet} from '../parked-instances.js';
 import {seatFrame} from '../relief.js';
 import {entryScooters} from './chatham-lane-plan.js';
 import {crossing,flagsY,scooters as oxfordScooters} from './oxford-plan.js';
@@ -122,13 +123,12 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
   const streetParking=[...scooterRow,...cycleScooters,...hillParking,...crownCorner(),...entryScooters];
   const count=fan.length+squareScooters.length+west.length+victoria.length+
     engineeringScooters.length+sphinx.length+oxfordScooters.length+streetParking.length;
-  const bikes=new T.InstancedMesh(scooterFrame(T,paint),paint,count);
-  buildings.scooterPreview={parked:bikes.geometry};
-  bikes.name='Campus · green scooters';
-  const shadows=new T.InstancedMesh(plane,shadow,bikes.count);
+  const bikes=new CycleFleet('Campus · green scooters',count);
+  buildings.scooterPreview={parked:scooterFrame(T,paint)};
+  const shadows=new T.InstancedMesh(plane,shadow,count);
   const offset=new T.Matrix4().compose(new T.Vector3(0,.032,0),tilt,new T.Vector3(1.789,.638,1));
   const frame=new T.Matrix4(),shadeFrame=new T.Matrix4(),slope=new T.Matrix4();
-  bikes.userData.mobile=shadows.userData.mobile=true;
+  shadows.userData.mobile=true;
   function scooter(index,matrix){
     const point=new T.Vector3();
     const body={absolute:true};
@@ -137,8 +137,8 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
       point.setFromMatrixPosition(transform);
       bikes.setMatrixAt(index,transform);
       shadows.setMatrixAt(index,shadeFrame.multiplyMatrices(transform,offset));
-      bikes.instanceMatrix.needsUpdate=shadows.instanceMatrix.needsUpdate=true;
-      bikes.boundingSphere=shadows.boundingSphere=null;
+      shadows.instanceMatrix.needsUpdate=true;
+      shadows.boundingSphere=null;
     }
     function park(){
       bikes.getMatrixAt(index,frame);
@@ -202,6 +202,7 @@ export function scooters(T,model,{art,decals,canvas,texture,paint},buildings){
     model.matrix.makeRotationY(yaw).setPosition(x,buildings.heightAt(x,z)+.035,z);
     scooter(slot++,model.matrix);
   }
+  bikes.finish(buildings.scooterPreview.parked,paint);
   model.root.add(bikes,shadows);model.matrix.copy(parking);
   // Parking marker, solar panel and two service cabinets.
   local(-10.206,3.197,-.312,()=>{
