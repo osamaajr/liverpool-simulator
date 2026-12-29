@@ -1,11 +1,9 @@
+import {staticArt} from './static-art.js';
 import {rng} from '../geom.js';
 import {line} from './exterior.js';
 
-// One set of materials for both streets, including their shared bend.
-const palettes=new WeakMap();
-function palette(T,materials){
-  if(palettes.has(materials))return palettes.get(materials);
-  const {canvas,texture,paint}=materials,rand=rng(1984);
+const finishes=staticArt(({canvas,texture})=>{
+  const rand=rng(1984);
   function finish(w,h,scale,col,noise,joint=0){
     const ctx=canvas(512,512);
     ctx.fillStyle=joint?'#605952':'#fff';ctx.fillRect(0,0,512,512);
@@ -24,11 +22,7 @@ function palette(T,materials){
       for(let i=0;i<3;i++)pixels.data[k+i]=(joint?pixels.data[k+i]:col[i])+delta;
     }
     ctx.putImageData(pixels,0,0);
-    const material=new T.MeshLambertMaterial({map:texture(ctx),vertexColors:true});
-    material.userData.uv=true;
-    material.userData.metres=scale;
-    material.map.userData.paving=true;
-    return material;
+    return {map:texture(ctx),scale};
   }
   const tar=finish(0,0,4.3,[108,107,107],38);
   tar.map.userData.footing='asphalt';
@@ -36,7 +30,21 @@ function palette(T,materials){
   const pavers=finish(64,32,1.85,[115,39,35,16],35,1.7);
   const setts=finish(64,32,1.58,[112,60,4,2],65,3.45);
   const stone=finish(64,32,3.71,[137,27,16,10],28,1.9);
-  const result={tar,flags,pavers,setts,stone,paint};
+  return {tar,flags,pavers,setts,stone};
+});
+
+// Keep the existing material batches local to their street.
+const palettes=new WeakMap();
+function palette(T,materials){
+  if(palettes.has(materials))return palettes.get(materials);
+  const result={paint:materials.paint};
+  for(const [name,{map,scale}] of Object.entries(finishes(materials))){
+    const material=new T.MeshLambertMaterial({map:map.clone(),vertexColors:true});
+    material.userData.uv=true;
+    material.userData.metres=scale;
+    material.map.userData.paving=true;
+    result[name]=material;
+  }
   palettes.set(materials,result);
   return result;
 }

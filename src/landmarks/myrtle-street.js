@@ -1,3 +1,4 @@
+import {staticArt} from './static-art.js';
 import {vineVerge} from './vine-street.js';
 import {exterior,line} from './exterior.js';
 import {crossingArt} from './crossing-art.js';
@@ -8,7 +9,7 @@ import {streetFurniture} from './myrtle-furniture.js';
 
 const white=0xece8da,kerb=0xb3afa6,yellow=0xeabe46,tar=0xe1e0df,pi=Math.PI;
 const rect=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]];
-export function setts(T,mat,grey=false){
+function paintSetts(mat,grey){
   // 2:1 herringbone, period four. Draw through both edges of the repeat.
   const g=mat.canvas(512,512),r=rng(615);
   g.fillStyle=grey?'#605e57':'#6c605e';g.fillRect(0,0,512,512);
@@ -22,8 +23,14 @@ export function setts(T,mat,grey=false){
     if(y+h>512)g.fillRect(x,y-512,w,h);
   }
   const map=mat.texture(g);map.repeat.setScalar(.61);map.rotation=grey?-.059:pi/4;
-  const material=new T.MeshLambertMaterial({map,vertexColors:true});
   map.userData.paving=true;
+  return map;
+}
+const greySetts=staticArt(mat=>paintSetts(mat,true));
+const redSetts=staticArt(mat=>paintSetts(mat,false));
+export function setts(T,mat,grey=false){
+  const map=(grey?greySetts:redSetts)(mat).clone();
+  const material=new T.MeshLambertMaterial({map,vertexColors:true});
   material.userData.uv=true;
   return material;
 }

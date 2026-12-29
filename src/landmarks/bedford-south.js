@@ -1,3 +1,4 @@
+import {staticArt} from './static-art.js';
 import {exterior,line} from './exterior.js';
 import {crossingArt} from './crossing-art.js';
 import {rng} from '../geom.js';
@@ -26,7 +27,7 @@ export function bedfordLevel(x,z){
 }
 
 // One small sheet for sash lights, contrasting blinds and door plates.
-export function houseArt(T,mat){
+const houseSheets=staticArt(mat=>{
   const a=mat.canvas(1024,512),art={};
   for(let i=0;i<6;i++){
     const x=i*120;
@@ -57,7 +58,7 @@ export function houseArt(T,mat){
     a.fillRect(x,y+52,246,84);a.fillStyle='#ffffff';a.font='bold 22px Arial';a.fillText(txt,x+10,y+97,225);
     art['p'+i]=[(x+1)/1024,(377-y)/512,244/1024,134/512];
   }
-  const decals=new T.MeshLambertMaterial({map:mat.texture(a),vertexColors:true});
+  const windows=mat.texture(a);
   const slate=mat.canvas(256,256),seed=rng(8082);
   slate.fillStyle='#37383b';slate.fillRect(0,0,256,256);
   for(let j=0;j<16;j++)for(let i=-1;i<8;i++){
@@ -65,7 +66,13 @@ export function houseArt(T,mat){
     slate.fillStyle='rgb('+[c,c+2,c+8]+')';slate.fillRect(x+1,y,31,15);
     slate.fillStyle='#ffffff1f';slate.fillRect(x+1,y,31,1);
   }
-  const tiles=new T.MeshLambertMaterial({map:mat.texture(slate),vertexColors:true});
+  return {art,windows,roof:mat.texture(slate)};
+});
+export function houseArt(T,mat){
+  const {art:layout,windows,roof}=houseSheets(mat);
+  const art=Object.fromEntries(Object.entries(layout).map(([key,uv])=>[key,uv.slice()]));
+  const decals=new T.MeshLambertMaterial({map:windows.clone(),vertexColors:true});
+  const tiles=new T.MeshLambertMaterial({map:roof.clone(),vertexColors:true});
   tiles.userData.uv=true;
   return {...mat,art,decals,tiles};
 }
