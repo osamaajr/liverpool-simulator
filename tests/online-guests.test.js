@@ -8,6 +8,7 @@ function setup(t,localPosition,camera=new PerspectiveCamera(60,1,.1,100)){
   const previous=globalThis.document;
   const names=[];
   globalThis.document={createElement:()=>({getContext:()=>({
+    measureText(text){return {width:text.length*21.6}},
     beginPath(){},roundRect(){},fill(){},stroke(){},fillText(text){names.push(text)}
   })})};
   const scene=new Scene();
@@ -19,6 +20,28 @@ function setup(t,localPosition,camera=new PerspectiveCamera(60,1,.1,100)){
   });
   return {scene,camera,guests,names};
 }
+
+test('nameplates fit chosen names and survive an outfit change',t=>{
+  const {scene,guests,names}=setup(t);
+  guests.add('abcdef01','A');
+  guests.add('ffff0002','Alex O’Connor');
+  guests.update('abcdef01',[0,0,-7,0]);
+  guests.update('ffff0002',[3,0,-7,0]);
+  guests.setLook('ffff0002',appearance({height:108}));
+  guests.tick(.05);
+  assert.deepEqual(names,['A','Alex O’Connor']);
+  const [short,long]=scene.children.map(root=>root.children.find(n=>n.isSprite));
+  assert.ok(long.scale.x>short.scale.x);
+  assert.equal(long.scale.y,short.scale.y);
+  guests.setAction('ffff0002','jump');
+  assert.deepEqual(names.slice(-2),['Alex O’Connor','Jumping']);
+  const version=long.material.map.version;
+  guests.setAction('ffff0002','jump');
+  guests.tick(.05);
+  assert.equal(long.material.map.version,version);
+  guests.setAction('ffff0002',null);
+  assert.equal(names.at(-1),'Alex O’Connor');
+});
 
 test('19 guests share avatar buffers, animate independently and release every label',t=>{
   const {scene,guests,names}=setup(t);

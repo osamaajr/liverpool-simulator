@@ -114,6 +114,20 @@ test('a stopped two-seater takes a single nearby passenger, cannot be steered fr
   assert.deepEqual(a.seat,[d.id,1]);
 });
 
+test('a late arrival sees names, ownership and seats together after a wake',t=>{
+  const {join,send,restart,peer}=campus(t);
+  const driver=join(),passenger=join();
+  driver.name='Ellie';
+  passenger.name='Ali 7';
+  send(driver,ride(bus));
+  send(passenger,seat(driver));
+  send(driver,[15,0,20,.31],500);
+  restart();
+  assert.deepEqual(peer(driver),{id:driver.id,name:'Ellie',pose:driver.pose,ride:bus.slice(0,3),key:bus[3]});
+  assert.deepEqual(peer(passenger),{id:passenger.id,name:'Ali 7',pose:driver.pose,seat:[driver.id,1]});
+  assert.equal(newGuest([peer(driver),peer(passenger)],11000,'ali 7').error,4005);
+});
+
 test('only nearby guests can board, including at a rotated rear bus door, and movement closes boarding temporarily',t=>{
   const {join,send,events}=campus(t);
   const d=join([0,0,0,1.57]);

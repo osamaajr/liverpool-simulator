@@ -1,3 +1,4 @@
+import {onlineGames} from './online-games.js';
 import {inputInterval,keepAlive} from './online-tennis-rules.js';
 import {aimWithKeys,tableTennisMatch} from './table-tennis-match.js';
 
@@ -16,7 +17,7 @@ export function onlineTennis({side,opponent},send,play){
   const local=i=>i===null?null:i^side;
   const point=([x,y,z])=>({x:sign*x,y,z:sign*z});
   state.server=side;
-  state.opponent='Guest '+opponent.slice(0,4).toUpperCase();
+  state.opponent=onlineGames.label(opponent);
   let previous=-Infinity,stroke,destination,blend=0;
 
   function receive(packet){

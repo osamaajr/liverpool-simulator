@@ -6,9 +6,12 @@ import assert from 'node:assert/strict';
 export async function checkSharedRide(browser,origin){
   const shell=readFileSync(new URL('./fixture.html',import.meta.url),'utf8').split('<script type="module">')[0];
   const errors=[];
-  async function enter(side){
+  async function enter(side,name){
     const page=await browser.newPage();
     page.setDefaultTimeout(10000);
+    page.on('websocket',ws=>ws.on('framereceived',({payload})=>{
+      if(payload.includes('"welcome"'))page.roster=JSON.parse(payload).peers;
+    }));
     page.on('pageerror',error=>{errors.push(error.message);console.error(error.message)});
     await page.goto(origin+'/health');
     await page.setContent(shell);
@@ -44,12 +47,13 @@ export async function checkSharedRide(browser,origin){
         player.syncPassenger();
       },20);
     },side);
+    await page.fill('#online-name',name);
     await page.click('#play-online');
     return page;
   }
-  const a=await enter(1);
+  const a=await enter(1,'Driver');
   await a.waitForFunction(()=>document.querySelector('#chat-count').textContent==='1 online');
-  const b=await enter(-1);
+  const b=await enter(-1,'Passenger');
   await a.waitForFunction(()=>document.querySelector('#chat-count').textContent==='2 online');
   await b.waitForFunction(()=>player.prompt.startsWith('Drive'));
   await a.keyboard.press('e');
@@ -58,6 +62,15 @@ export async function checkSharedRide(browser,origin){
     scene.getObjectByName('Guest ride · '+car.name)?.parent.visible);
   await b.keyboard.press('e');
   await b.waitForFunction(()=>player.passenger?.seat===1);
+  // The snapshot for a late arrival must refer to the same occupied
+  // vehicle and preserve the first passenger's name and seat.
+  const c=await enter(5,'Observer');
+  await c.waitForFunction(()=>car.sharedDriver&&!car.body&&scene.children.length===2&&
+    scene.getObjectByName('Guest ride · '+car.name)?.parent.visible);
+  const driver=c.roster.find(p=>p.name==='Driver');
+  assert.equal(driver.key,await c.evaluate(()=>car.bay));
+  assert.deepEqual(c.roster.find(p=>p.name==='Passenger').seat,[driver.id,1]);
+  assert.equal(await c.textContent('#chat-log'),'');
   await a.keyboard.down('w');
   await a.waitForFunction(()=>player.pos.z< -4);
   await a.keyboard.up('w');
@@ -66,6 +79,8 @@ export async function checkSharedRide(browser,origin){
   await a.keyboard.up('Space');
   const stop=await a.evaluate(()=>player.pos.z);
   await b.waitForFunction(z=>Math.abs(player.pos.z-z)<.05&&!!player.passenger,stop);
+  await c.waitForFunction(z=>scene.children.every(root=>Math.abs(root.position.z-z)<.05),stop);
+  await c.close();
   await b.keyboard.press('e');
   await b.waitForFunction(()=>!player.passenger);
   await a.keyboard.press('e');
@@ -73,9 +88,12 @@ export async function checkSharedRide(browser,origin){
     !scene.getObjectByName('Guest ride · '+car.name)&&player.prompt.startsWith('Drive'),stop);
   await b.keyboard.press('e');
   await a.waitForFunction(()=>car.sharedDriver&&!car.body&&player.prompt.startsWith('Board'));
+  await a.keyboard.press('e');
+  await a.waitForFunction(()=>player.passenger?.seat===1);
   await b.close();
-  await a.waitForFunction(()=>!car.sharedDriver&&!!car.body&&document.querySelector('#chat-count').textContent==='1 online');
+  await a.waitForFunction(()=>!player.passenger&&!car.sharedDriver&&!!car.body&&
+    document.querySelector('#chat-count').textContent==='1 online');
   await a.close();
   assert.deepEqual(errors,[]);
-  console.log('Shared pickup, driving, passenger seat, parking, driver swap and disconnect passed');
+  console.log('Shared pickup, named passengers, late arrival, parking, driver swap and disconnect passed');
 }

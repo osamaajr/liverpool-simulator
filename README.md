@@ -14,7 +14,7 @@ On touchscreens, drag the left stick to move or steer. Push to the outer ring to
 
 Choose **Activities** on the main menu or press **Esc** during play and choose **Activities**. Browse the games, gym stations and ways to explore. Choose a court, table or exercise and travel there, then press **E** to start. Use **Back** to keep your current position or match. Travelling to another activity ends the one you’re doing.
 
-1. Pick **Frankie**, **Alex** or **Customize character**, then choose **Play online** to meet other players or **Play offline** to explore solo. Pressing **Enter** on the title screen starts solo play when no button is focused.
+1. Pick **Frankie**, **Alex** or **Customize character**, then choose **Play online** to meet other players or **Play offline** to explore solo. Press **Enter** in the username field to join online. With no control focused, **Enter** starts solo play.
 2. Walk along the right side of the lawn, past Harrison Hughes. Go through Victoria Arch to reach Brownlow Hill.
 3. Press **M**, type **Cathedral** and press **Enter**. Climb to the landing, then turn left between the coloured glass panels to reach the rooftop piazza.
 
@@ -28,7 +28,9 @@ The dashed turquoise line on both maps marks the playable boundary. The city bey
 
 Open the [live game](https://liverpool-simulator.vercel.app/) and choose **Play online**. Everyone joins the same campus, with space for 20 players. Share the game link with a friend and meet in the Quadrangle. Walk a few steps from the starting point to see each other.
 
-Each player gets a temporary guest name. Everyone online can see your character, in-game location and messages. Press **Enter** or tap the chat bubble to talk. **Mute chat** clears your chat and hides new messages on this device. **Go offline** keeps you in the game. Returning to the main menu disconnects you.
+Enter a **Username** before joining or leave it blank for a guest name. You can use up to 16 characters, including letters, numbers, spaces, apostrophes, hyphens and underscores. Your browser remembers your last successful choice. Use the × in the field to clear it. A name is reserved only while you’re connected.
+
+Everyone online can see your name above your character, your in-game location and your messages. Press **Enter** or tap the chat bubble to talk. Chat shows who joins and leaves, with brief previews during play. **Mute chat** clears the history and hides messages and notices on this device. **Go offline** keeps you in the game. Returning to the main menu disconnects you.
 
 If the campus is full, try again later or choose **Play offline**. If your connection drops during play, you can keep exploring solo. To reconnect, return to the main menu and choose **Play online** again.
 
@@ -46,7 +48,7 @@ Only vehicles with spare passenger seats offer boarding. Two-wheelers, machinery
 
 Matchmaking pairs the first two waiting players at the same table, course or sprint direction. Race loans and sprint lanes stay non-contact. **E** or **Leave** cancels. Pausing does not stop an online opponent's clock. A long interruption can end the match.
 
-Tap the trophy or press **Enter** and choose **Leaderboards** for the global top ten and your own result. Each driving course and sprint direction ranks your fastest online finish. Table tennis counts online wins. The game remembers your results using a random key in this browser. Clearing site data loses that link. Existing public records keep the guest name used when they were earned.
+Tap the trophy on the HUD or in chat for the global top ten and your own result. Each driving course and sprint direction ranks your fastest online finish. Table tennis counts online wins. The game remembers your results using a random key in this browser. Clearing site data loses that link. Opponents see your chosen name during play. The leaderboard shows that name for results from your current session while you’re connected. Saved results use the temporary guest tag.
 
 CPU matches, other sports and the downloaded game stay local. Choose **Play** in the download to start.
 

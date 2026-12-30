@@ -1,6 +1,7 @@
 import {decodeLook} from '../src/online-look.js';
 import {samePose, validPose} from '../src/online-motion.js';
 import {sameRide,validRide} from '../src/online-ride.js';
+import {username} from '../src/online-name.js';
 
 const loopback = 'http://127.0.0.1:8791';
 const second = 1000;
@@ -9,20 +10,24 @@ const actions = new Set(['seat','fly','jump','workout','basketball','sprint','ta
 
 export function canJoin(request, gameOrigin) {
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.pathname !== '/campus' || url.search ||
+  if (request.method !== 'GET' || url.pathname !== '/campus' ||
+      (url.search && (url.searchParams.size !== 1 || !url.searchParams.has('name'))) ||
       request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return false;
   const origin = request.headers.get('Origin');
   if (url.origin === loopback) return origin === loopback;
   return url.protocol === 'https:' && origin === gameOrigin && origin?.startsWith('https://');
 }
 
-export function newGuest(peers, now) {
-  // The first four digits are the short name shown above the avatar.
+export function newGuest(peers, now, requested = '') {
+  const name = username(requested);
+  if (name === null) return {error:4004};
+  if (name && peers.some(peer => peer.name?.toUpperCase() === name.toUpperCase())) return {error:4005};
+  // Reserve the short ID for guests and old clients, even for named users.
   let id;
   do {
     id = crypto.randomUUID().slice(0, 8);
   } while (peers.some(peer => peer.id.startsWith(id.slice(0, 4))));
-  return {id, joined:now, lastMove:0, lastChat:0, windowStart:now, frames:0};
+  return {id, name:name || undefined, joined:now, lastMove:0, lastChat:0, windowStart:now, frames:0};
 }
 
 export function expired(state, lastPing, now) {

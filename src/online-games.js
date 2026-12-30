@@ -1,25 +1,30 @@
+import {displayName} from './online-name.js';
+
 // Share the campus socket. Matches register only while playing and can never
 // take a participant ID or a final score from the controls.
 export function createOnlineGames(){
   const listeners=new Map(),styles=new Map();
-  let id=null,transmit,visibility,epoch=0,bestDelay=Infinity;
+  let id=null,transmit,visibility,lookup,epoch=0,bestDelay=Infinity;
   function dispatch(channel,data){
     for(const fn of listeners.get(channel)??[])fn(data);
   }
   function disconnect(){
     if(!id)return;
     id=null;
-    transmit=visibility=undefined;
+    transmit=visibility=lookup=undefined;
     styles.clear();
     for(const channel of [...listeners.keys()])dispatch(channel,null);
   }
   return {
     get id(){return id},
-    connect(guest,send,hide,serverTime){
+    // Only active sessions have display names. Stored results keep their guest tags.
+    label:peer=>lookup?.(peer)??displayName(peer),
+    connect(guest,send,hide,serverTime,labelFor){
       disconnect();
       id=guest;
       transmit=send;
       visibility=hide;
+      lookup=labelFor;
       epoch=serverTime-performance.now();
       bestDelay=Infinity;
     },

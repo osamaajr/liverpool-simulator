@@ -1,5 +1,5 @@
 import {validRide} from './online-ride.js';
-import {validPose,samplePose} from './online-motion.js';
+import {validPose,samplePose,samePose} from './online-motion.js';
 import {passengerSeats} from './vehicle-seats.js';
 
 // A parking message refers to the vehicle centre, even after the player
@@ -63,6 +63,9 @@ export function sharedFleet(player,peers,send,notice){
     if(!ride||!validRide(ride)||!validPose(pose))return;
     const source=match(ride);
     if(!source||source.active||id===self||source.sharedDriver&&source.sharedDriver!==id)return;
+    // Dismount already restored the last pose. Only rebuild the collision
+    // footprint a second time if the final stop was between movement samples.
+    if(id&&!source.sharedDriver&&samePose(pose,parkedPose(source)))return;
     source.parkShared(pose);
     if(drivers.get(id)===source)drivers.delete(id);
   }

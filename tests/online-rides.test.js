@@ -69,6 +69,7 @@ const library={rides,paint,windows,bike:movingBicycle(T,paint).bike,
 function setup(t,camera=null){
   const previous=globalThis.document;
   globalThis.document={createElement:()=>({getContext:()=>({
+    measureText(){return {width:216}},
     beginPath(){},roundRect(){},fill(){},stroke(){},fillText(){}
   })})};
   const scene=new T.Scene(),local=new T.Vector3();

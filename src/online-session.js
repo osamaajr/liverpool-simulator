@@ -5,6 +5,7 @@ import {sharedFleet,parkedPose} from './shared-fleet.js';
 import {sampleActivity} from './online-activity.js';
 import {playerKey} from './online-games.js';
 import {options} from './appearance.js';
+import {username,displayName,invalidName,takenName} from './online-name.js';
 
 const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}$/.test(id);
 const full='Campus is full (20 players). Try again shortly.';
@@ -36,7 +37,14 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
   let lastStyle,nextLook,hairCount;
   let lastRide=null,nextRide=0;
   let lastSource=null,lastAction=null,canRide=false,fleet;
-  const others=new Set();
+  const others=new Map();
+  function addPeer(id,name){
+    const label=displayName(id,name);
+    others.set(id,label);
+    peers.add(id,label);
+    return label;
+  }
+
   const atTitle=()=>menus.screen==='title'&&!menus.guideOpen;
   function disconnect(reason){
     clearTimeout(deadline);
@@ -117,12 +125,13 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     }
     // Old cached builds and the original Worker can still share a campus.
     if(games&&msg.version===2&&Number.isFinite(msg.time)){
-      games.connect(guest,transmit,peers.hideGuest,msg.time);
+      const label=displayName(guest,msg.name);
+      games.connect(guest,transmit,peers.hideGuest,msg.time,id=>id===guest?label:others.get(id));
       transmit({type:'sync',stamp:performance.now(),key:playerKey()});
     }
-    for(const {id,pose,look,ride,key,action} of msg.peers){
-      others.add(id);
-      peers.update(id);
+    // Only announce arrivals that happen after this snapshot.
+    for(const {id,name,pose,look,ride,key,action} of msg.peers){
+      addPeer(id,name);
       if(look)applyLook(id,look);
       if(ride&&validRide(ride)){
         if(fleet)fleet.ride(id,ride,key);
@@ -141,7 +150,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     nextMove=nextLook=nextRide=0;
     sendLook(performance.now());
     menus.play();
-    ui.connected(guest);
+    ui.connected(guest,username(msg.name)||'');
     ui.count(others.size+1);
   }
   function receive({data}){
@@ -160,11 +169,12 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     switch(msg.type){
       case 'join':
         if(!validId(id)||id===guest||others.has(id)||others.size>=19)return;
-        others.add(id);
-        peers.update(id);
+        ui.presence(addPeer(id,msg.name),true);
         break;
       case 'leave':
-        if(!others.delete(id))return;
+        if(!others.has(id))return;
+        ui.presence(others.get(id),false);
+        others.delete(id);
         fleet?.remove(id);
         games?.setStyle(id,null);
         peers.remove(id);
@@ -204,20 +214,28 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
         if(typeof text==='string')ui.notice(text);
         return;
       case 'chat':
-        if((id===guest||others.has(id))&&typeof text==='string'&&text.length<=160)ui.message(id,text);
+        if((id===guest||others.has(id))&&typeof text==='string'&&text.length<=160)ui.message(id,text,others.get(id));
         return;
       default:return;
     }
     ui.count(others.size+1);
   }
-  function join(){
+  function join(requested=''){
     if(socket||!atTitle())return;
+    const name=username(requested);
+    if(name===null)return ui.nameError(invalidName);
     ui.connecting();
-    try{socket=connect(endpoint)}catch{return disconnect(unavailable)}
+    const url=name?endpoint+'?'+new URLSearchParams({name}):endpoint;
+    try{socket=connect(url)}catch{return disconnect(unavailable)}
     deadline=setTimeout(()=>disconnect(unavailable),12000);
     socket.onmessage=receive;
     socket.onerror=()=>disconnect(guest?lost:unavailable);
-    socket.onclose=({code})=>disconnect(code===4001?full:guest?lost:unavailable);
+    socket.onclose=({code})=>{
+      if(!guest&&(code===4004||code===4005)){
+        disconnect();
+        ui.nameError(code===4005?takenName:invalidName);
+      }else disconnect(code===4001?full:guest?lost:unavailable);
+    };
   }
   function send(text){
     if(guest&&socket.readyState===1)socket.send(JSON.stringify({type:'chat',text}));

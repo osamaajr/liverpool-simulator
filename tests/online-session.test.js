@@ -15,6 +15,7 @@ function fixture(t){
   const avatar={style:looks[0].style};
   const ui=new Proxy({},{get:(_,name)=>(...args)=>calls.push([name,...args])});
   const peers={
+    add(key,label){roster.set(key,label)},
     update(key,value,offset=0){roster.set(key,value?.slice(offset))},
     setLook(key,style){styles.set(key,style)},
     remove(key){roster.delete(key);styles.delete(key)},
@@ -22,9 +23,9 @@ function fixture(t){
     tick(){}
   };
   const session=campusSession({endpoint,menus,player,peers,ui,avatar,connect(url){
-    assert.equal(url,endpoint);
+    assert.equal(url.split('?')[0],endpoint);
     const socket={
-      readyState:1,bufferedAmount:0,sent:[],
+      url,readyState:1,bufferedAmount:0,sent:[],
       close(){this.readyState=3},
       send(raw){this.sent.push(JSON.parse(raw))},
       receive(data){this.onmessage({data:JSON.stringify(data)})}
@@ -114,7 +115,7 @@ test('apply roster, changes and chat only to known guests and keep playing on a 
   ws.receive([peer,2,2,2,1]);
   assert.deepEqual(roster.get(peer),[2,2,2,1]);
   ws.receive({type:'chat',id:peer,text:'hi'});
-  assert.deepEqual(calls.at(-1),['message',peer,'hi']);
+  assert.deepEqual(calls.at(-1),['message',peer,'hi','Guest AB12']);
   ws.receive({type:'leave',id:peer});
   ws.receive([peer,...pose]);
   ws.receive({type:'chat',id:peer,text:'late'});
@@ -128,4 +129,30 @@ test('apply roster, changes and chat only to known guests and keep playing on a 
   assert.match(calls.at(-1)[1],/offline/);
   session.send('disconnected');
   assert.equal(ws.sent.length,2);
+});
+
+test('named login retries, roster, chat and exactly one notice per actual arrival or departure',t=>{
+  const {session,sockets,calls,roster,menus}=fixture(t);
+  session.join('bad<>name');
+  assert.equal(calls.at(-1)[0],'nameError');
+  assert.equal(sockets.length,0);
+  session.join('Alex');
+  sockets[0].onclose({code:4005});
+  assert.match(calls.at(-1)[1],/in use/);
+  assert.equal(menus.screen,'title');
+  session.join(' Zoë   7 ');
+  const ws=sockets[1];
+  assert.equal(ws.url,endpoint+'?name=Zo%C3%AB+7');
+  ws.receive({type:'welcome',id,name:'Zoë 7',peers:[{id:peer,name:'Mina'}]});
+  assert.deepEqual(calls.at(-2),['connected',id,'Zoë 7']);
+  assert.equal(roster.get(peer),'Mina');
+  ws.receive({type:'chat',id:peer,name:'Impostor',text:'hi'});
+  assert.deepEqual(calls.at(-1),['message',peer,'hi','Mina']);
+  for(let i=0;i<2;i++)ws.receive({type:'leave',id:peer});
+  for(let i=0;i<2;i++)ws.receive({type:'join',id:peer,name:'Osama'});
+  ws.receive({type:'join',id});
+  ws.receive({type:'leave',id:peer});
+  assert.deepEqual(calls.filter(([type])=>type==='presence'),[
+    ['presence','Mina',false],['presence','Osama',true],['presence','Osama',false]
+  ]);
 });

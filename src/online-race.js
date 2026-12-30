@@ -42,7 +42,7 @@ export function connectRace(race,games,{place,checkpoint}={}){
         race.waiting=false;
         start=data.start;
         race.side=data.side;
-        race.pace.name='Guest '+data.rival.slice(0,4).toUpperCase();
+        race.pace.name=games.label(data.rival);
         race.signal='';
         if(race.side===1)place?.();
         break;

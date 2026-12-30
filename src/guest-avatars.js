@@ -6,6 +6,7 @@ import {guestRide,resolveRide} from './guest-rides.js';
 import {guestActivity} from './online-activity.js';
 import {passengerSeat} from './vehicle-seats.js';
 import {validRide} from './online-ride.js';
+import {displayName} from './online-name.js';
 
 const labelHeight=24;
 
@@ -17,9 +18,13 @@ function lookFor(style){
 }
 const starter=lookFor('male');
 
-function guestLabel(){
+function guestLabel(name){
   const canvas=document.createElement('canvas');
-  canvas.width=256;
+  const c=canvas.getContext('2d');
+  const font='bold 34px sans-serif';
+  c.font=font;
+  const width=Math.min(496,Math.max(216,Math.ceil(c.measureText(name).width)+40));
+  canvas.width=width;
   canvas.height=64;
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
@@ -36,10 +41,13 @@ function guestLabel(){
 function updateLabel(peer){
   if(!peer.label)return;
   const map=peer.label.material.map;
-  const c=map.image.getContext('2d'),activity=guestActivity(peer);
-  c.clearRect?.(0,0,256,64);
+  const activity=guestActivity(peer);
+  if(peer.labelActivity===activity)return;
+  peer.labelActivity=activity;
+  const {width}=map.image,c=map.image.getContext('2d');
+  c.clearRect?.(0,0,width,64);
   c.beginPath();
-  c.roundRect(3,3,250,58,18);
+  c.roundRect(3,3,width-6,58,18);
   c.fillStyle='#0f213cee';
   c.fill();
   c.lineWidth=4;
@@ -48,17 +56,20 @@ function updateLabel(peer){
   c.font=activity?'bold 27px sans-serif':'bold 34px sans-serif';
   c.textAlign='center';
   c.fillStyle='#fffaf0';
-  c.fillText('Guest '+peer.id.slice(0,4).toUpperCase(),128,activity?29:44);
+  c.fillText(peer.name,width/2,activity?29:44,width-32);
   if(activity){
     c.font='bold 22px sans-serif';
     c.fillStyle='#9de8ff';
-    c.fillText(activity,128,53,232);
+    c.fillText(activity,width/2,53,width-24);
   }
   map.needsUpdate=true;
 }
 
 function advance(peer,dt,blend){
   const {root,target,yaw}=peer,pos=root.position;
+  // Settled walkers still animate and block contact. Skip interpolation
+  // once the last sample has converged, including for guests off camera.
+  if(!peer.ride&&peer.speed===0&&pos.equals(target)&&root.rotation.y===yaw)return;
   if(pos.distanceToSquared(target)>100){
     // A map jump should never take a player through the intervening buildings.
     pos.copy(target);
@@ -87,6 +98,11 @@ function advance(peer,dt,blend){
   root.rotation.y+=arc*blend;
   // Estimate the gait from ground travel, smoothing the gap between packets.
   if(dt>0)peer.speed=T.MathUtils.damp(peer.speed,distance/dt,10,dt);
+  if(peer.speed<.001&&pos.distanceToSquared(target)<1e-10&&Math.abs(arc)<1e-5){
+    pos.copy(target);
+    root.rotation.y=yaw;
+    peer.speed=0;
+  }
   peer.running=peer.speed>(peer.running?4.5:6);
   peer.phase=(peer.phase+distance/(peer.running?runStride:walkStride))%1;
 }
@@ -199,15 +215,16 @@ export function guestAvatars(scene,camera,localPosition,player){
     if(hidden&&peer.root)peer.root.visible=false;
   }
 
+  function add(id,name=displayName(id)){
+    if(!guests.has(id))guests.set(id,{id,look:starter,name});
+    return guests.get(id);
+  }
+
   function update(id,pose,offset=0){
-    let peer=guests.get(id);
-    if(!peer){
-      peer={id,look:starter};
-      guests.set(id,peer);
-    }
+    const peer=guests.get(id)??add(id);
     if(!pose)return;
     if(!peer.root){
-      const root=new T.Group(),label=guestLabel();
+      const root=new T.Group(),label=guestLabel(peer.name);
       root.add(label);
       root.position.fromArray(pose,offset);
       root.rotation.y=pose[offset+3];
@@ -251,13 +268,14 @@ export function guestAvatars(scene,camera,localPosition,player){
     if(screen.z< -1||screen.z>1)return false;
     // Avoid stacking names at the common spawn. Width and height are in
     // projected coordinates to stay consistent as the field of view changes.
-    const width=height*4/camera.aspect;
+    const aspect=label.material.map.image.width/64;
+    screen.halfWidth=height*aspect/(2*camera.aspect);
     for(const other of labels){
-      if(Math.abs(other.x-screen.x)<width&&Math.abs(other.y-screen.y)<height)return false;
+      if(Math.abs(other.x-screen.x)<screen.halfWidth+other.halfWidth&&Math.abs(other.y-screen.y)<height)return false;
     }
     labels.push(screen);
     const size=height/camera.projectionMatrix.elements[5];
-    label.scale.set(size*4,size,1);
+    label.scale.set(size*aspect,size,1);
     label.material.opacity=1-T.MathUtils.smoothstep(distance,30,40);
     return true;
   }
@@ -350,6 +368,6 @@ export function guestAvatars(scene,camera,localPosition,player){
     labels.length=0;
     for(const id of guests.keys())remove(id);
   }
-  return {update,setLook,setRide,setAction,setSeat,driver,lastPose,hideGuest,remove,tick,hide,clear,
+  return {add,update,setLook,setRide,setAction,setSeat,driver,lastPose,hideGuest,remove,tick,hide,clear,
     get size(){return guests.size}};
 }

@@ -73,6 +73,24 @@ test('the right bay follows its driver across index changes and updates on a lat
   assert.equal(player.api,null);
 });
 
+test('a stop reuses the released footprint unless the final pose changed',()=>{
+  const {fleet,changes,source}=fixture();
+  const claim=['car',91,0];
+  source.parkShared=pose=>{
+    source.sharedDriver=null;
+    [source.point.x,source.point.y,source.point.z,source.yaw]=pose;
+    changes.push(pose);
+  };
+  fleet.ride(driver,claim,key);
+  fleet.ride(driver,null);
+  const packet={id:driver,ride:[...claim,key],pose:[4,5,6,1]};
+  const count=changes.length;
+  fleet.park(packet);
+  assert.equal(changes.length,count);
+  fleet.park({...packet,pose:[4.01,5,6,1]});
+  assert.deepEqual(changes.at(-1),[4.01,5,6,1]);
+});
+
 test('approach, moving, full, accepted and released seats use the live driver frame',()=>{
   const {source,player,fleet,anchor,sent}=fixture();
   source.name='roadster';

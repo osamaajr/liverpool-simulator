@@ -46,9 +46,9 @@ export function sharedFleet({players,sql,save,broadcast}){
   }else sql.exec('DELETE FROM campus_parking');
 
   function publicPeer(state){
-    const {id,look,action,ride,seat}=state;
+    const {id,name,look,action,ride,seat}=state;
     const driver=seat&&players.get(seat[0])?.state;
-    return {id,look,pose:driver?.pose??state.pose,action:action??undefined,seat:seat??undefined,
+    return {id,name,look,pose:driver?.pose??state.pose,action:action??undefined,seat:seat??undefined,
       ...(ride?riding(ride):{})};
   }
 
