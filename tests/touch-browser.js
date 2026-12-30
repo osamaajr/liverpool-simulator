@@ -59,13 +59,17 @@ try {
   await page.waitForSelector('#touch-stick');
   const client=await page.context().newCDPSession(page);
   const send=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
-  async function waitForSprint(expected){
-    // Chrome can dispatch pointer cancellation after the CDP command
-    // resolves. Advance the paused simulation until it consumes that input.
-    await page.waitForFunction(({expected,manualFrames})=>{
-      if(manualFrames)toolkit.step();
-      return toolkit.player.state.sprint===expected;
-    },{expected,manualFrames});
+  async function waitForSprint(expected,yaw){
+    // A completed CDP request can precede pointermove or pointercancel.
+    // Wait for the real stick and camera handlers before stepping a paused
+    // game. Polling input should never queue another full WebGL render.
+    await page.waitForFunction(({expected,yaw})=>{
+      const handle=document.querySelector('#touch-stick').firstElementChild;
+      return Boolean(handle.style.transform)===expected&&
+        (!expected||toolkit.player.state.camYaw!==yaw);
+    },{expected,yaw});
+    if(manualFrames)await page.evaluate(()=>toolkit.step());
+    await page.waitForFunction(value=>toolkit.player.state.sprint===value,expected);
   }
   async function checkPerformanceControls(){
     const shift=page.locator('#touch-actions [data-key=ShiftRight]');
@@ -102,7 +106,7 @@ try {
     await send('touchStart',stick);
     await send('touchStart',stick,aim);
     await send('touchMove',stick,{...aim,x:aim.x-45});
-    await waitForSprint(true);
+    await waitForSprint(true,before.yaw);
     const during=await state();
     assert.notEqual(during.yaw,before.yaw);
     assert.ok(Math.hypot(during.x-before.x,during.z-before.z)>0);

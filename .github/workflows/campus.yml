@@ -19,7 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx --no-install playwright install chromium --only-shell
-      - run: npm run test:desktop
+      - name: Check Windows startup, controls, memory and graphics
+        run: npm run test:desktop
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -35,9 +36,34 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - run: npm run build:site
       - run: python3 -m compileall -q tools
-      - run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Check game, Worker and test syntax
+        run: git ls-files -z -- 'src/*.js' 'multiplayer/*.js' 'multiplayer/*.mjs' 'tests/*.js' 'tools/*.mjs' | xargs -0 -n1 node --check
+      - name: Run unit, map, collision and documentation tests
+        run: npm test
+      - name: Verify the committed offline game
+        run: npm run check:offline
+      - run: npx --no-install playwright install --with-deps chromium --only-shell
+      - name: Test offline rendering, routes, sports and vehicles
+        run: npm run test:browser
+  # Give multiplayer and touch failures early feedback while the map
+  # walks run. The studio uses the offline file verified by the test job.
+  multiplayer-and-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            multiplayer/package-lock.json
+      - run: npm ci
+      - run: npm run build:site
       - run: npx --no-install playwright install --with-deps chromium --only-shell
       - name: Test the local campus Worker and browser clients
         timeout-minutes: 5
@@ -51,4 +77,7 @@ jobs:
           trap 'kill -TERM -- "-$server" 2>/dev/null || true' EXIT
           curl --fail --silent --retry 20 --retry-delay 1 --retry-connrefused --max-time 5 http://127.0.0.1:8791/health || { cat "$RUNNER_TEMP/campus-worker.log"; exit 1; }
           npm run test:online
-      - run: npm run check
+      - name: Test touch controls and graphics recovery on the same build
+        run: node tests/touch-browser.js
+      - name: Test character editing, saved preferences and menu navigation
+        run: npm run test:characters
