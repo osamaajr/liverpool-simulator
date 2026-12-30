@@ -1,4 +1,5 @@
 import {line} from './exterior.js';
+import {islands} from './lowhill-plan.js';
 
 const ink=0x25292c,metal=0x65696c,edge=0x989b9d,white=0xeeeade,pi=Math.PI;
 export function streetFurniture(T,m,mat,markings){
@@ -52,10 +53,12 @@ export function streetFurniture(T,m,mat,markings){
       obstacle(f.len/2,0,f.len,.092,1.11);
     });
   }
+  // Follow the south kerb of the West Derby refuge, 35 cm inside the island.
+  const kerb=line(islands[0][7],islands[0][6]);
   for(const p of [
     [[355.57,-137.15],[357.62,-138.6],[358.71,-133.13],[355.85,-133.7]],
     [[357.89,-118.94],[359.43,-118.38],[359.11,-115.94],[354.28,-116.74]],
-    [[342.69,-118.84],[347.94,-116.65]],
+    [kerb.xy(5,-.35),kerb.xy(10.69,-.35)],
     [[351.94,-110.17],[355.52,-106.48],[357.37,-103.67]],
     [[371.72,-134.58],[372.75,-130.83],[373.75,-135.4]],
     [[370.41,-97.55],[370.42,-90.53],[371.97,-90.51],[372.03,-93.85]],

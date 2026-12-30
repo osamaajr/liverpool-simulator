@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {inside,toPts} from '../src/geom.js';
+import * as T from 'three';
+import {line,exterior} from '../src/landmarks/exterior.js';
+import {streetFurniture} from '../src/landmarks/lowhill-details.js';
+import {Grid,inside,toPts} from '../src/geom.js';
 import {openPassages} from '../src/streets.js';
 import {derby,signal,split,derbyStops,busBays,derbyName} from '../src/landmarks/west-derby-plan.js';
 import {road,end} from '../src/landmarks/pembroke-plan.js';
 import {stops as clinical} from '../src/landmarks/clinical-plan.js';
 import {stops as royal} from '../src/landmarks/royal-plan.js';
-import {stops as lowHill,north,west} from '../src/landmarks/lowhill-plan.js';
+import {stops as lowHill,north,west,islands} from '../src/landmarks/lowhill-plan.js';
 
 const data=openPassages(JSON.parse(readFileSync('data/liverpool.json','utf8')));
 const playable=p=>inside([data.edge],...p);
@@ -22,6 +25,25 @@ test('Pembroke Place pavements meet West Derby Street and both kerbs meet Low Hi
   for(const {side,u,a,b} of busBays){
     assert.ok(u-3>a&&u+3<b);
     assert.ok(playable(derby(u,side*7.84)));
+  }
+});
+
+test('the Low Hill railing and its collision footprint stay on the West Derby refuge',()=>{
+  const grid=new Grid(),paint=new T.MeshLambertMaterial();
+  const model=exterior(T,{grid},{paint});
+  streetFurniture(T,model,{shrub:paint},{paint,tiles:{}});
+  const island=islands[0];
+  const kerb=line(island[7],island[6]);
+  const midpoint=kerb.xy(8,-.35);
+  const rail=grid.at(...midpoint).find(body=>inside(body.rings,...midpoint));
+  assert.ok(rail,'refuge railing is present');
+  for(const point of rail.rings[0])assert.ok(inside([island],...point));
+  // Check for a second, invisible obstacle at the old location as well.
+  for(let u=4;u<=12;u+=.25){
+    for(const offset of [.35,.7,1,1.25]){
+      const [x,z]=kerb.xy(u,offset);
+      assert.ok(grid.at(x,z).every(body=>!inside(body.rings,x,z)));
+    }
   }
 });
 
