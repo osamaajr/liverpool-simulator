@@ -11,7 +11,7 @@ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefi
 try {
   const page=await browser.newPage({viewport:{width:960,height:600}});
   const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
   await page.goto('http://'+dev.ip+':'+dev.port+'/',{waitUntil:'commit'});
   await page.locator('#play-online').waitFor({timeout:180000});
   if(process.env.CAPTURE)await page.screenshot({path:'.snaps/online-title.jpg'});
@@ -42,7 +42,13 @@ async function measure(page,fleet){
     const {looks}=await import('/src/appearance.js');
     const {player,heightAt}=window.toolkit;
     const original=player.rig.parent.children.length;
-    const sockets=[];
+    const sockets=[],claimed=new Set();
+    const origin=player.pos.clone();
+    function pose(i){
+      const x=origin.x+(i%7-3)*(fleet?2.6:1.5)+Math.sin(performance.now()/500+i)*.4;
+      const z=origin.z+5+Math.floor(i/7)*(fleet?6:2);
+      return [x,heightAt(x,z),z,0].map(n=>Math.round(n*100)/100);
+    }
     for(let i=0;i<19;i++){
       const socket=new WebSocket('ws://'+location.host+'/campus'+(i%2?'?name=Player_'+i:''));
       await new Promise((resolve,reject)=>{
@@ -52,23 +58,30 @@ async function measure(page,fleet){
       sockets.push(socket);
       socket.send(JSON.stringify({type:'look',look:encodeLook(looks[i%looks.length].style)}));
       if(fleet){
+        // Exercise real parking ownership and disconnect cleanup. Only
+        // race loans should bypass the shared fleet.
         const model=['race','motorbike','rally hatch','bike','police car'][i%5];
-        socket.send(JSON.stringify({type:'ride',ride:[model,0,model==='police car'?1:0]}));
+        if(model==='race'){
+          socket.send(JSON.stringify({type:'ride',ride:[model,0,0]}));
+          continue;
+        }
+        const {rides}=player.rideLibrary;
+        const free=kind=>rides.find(v=>(v.name??v.kind)===kind&&v.bay&&!claimed.has(v.bay));
+        const source=free(model)??free('car');
+        claimed.add(source.bay);
+        const ride=[source.name??source.kind,rides.indexOf(source),source.name==='police car'?1:0,source.bay];
+        socket.send(JSON.stringify({type:'ride',ride,start:pose(i)}));
       }
     }
-    const origin=player.pos.clone();
     const move=setInterval(()=>{
-      sockets.forEach((socket,i)=>{
-        const x=origin.x+(i%7-3)*(fleet?2.6:1.5)+Math.sin(performance.now()/500+i)*.4;
-        const z=origin.z+5+Math.floor(i/7)*(fleet?6:2);
-        socket.send(JSON.stringify([x,heightAt(x,z),z,0].map(n=>Math.round(n*100)/100)));
-      });
+      sockets.forEach((socket,i)=>socket.send(JSON.stringify(pose(i))));
     },110);
     window.stopGuests=()=>{clearInterval(move); sockets.forEach(s=>s.close())};
-    return original;
+    return {original,claims:claimed.size};
   },fleet);
-  await page.getByText(/^20 online/).waitFor();
-  await page.waitForFunction(count=>toolkit.player.rig.parent.children.length===count+19,n);
+  await page.getByRole('button',{name:'Campus chat, 20 online'}).waitFor();
+  await page.waitForFunction(({original,claims})=>toolkit.player.rig.parent.children.length===original+19&&
+    toolkit.player.rideLibrary.rides.filter(v=>v.sharedDriver).length===claims,n);
   // Distinct outfit templates are intentionally created across several frames.
   await page.evaluate(async()=>{
     for(let i=0;i<20;i++)await new Promise(resolve=>requestAnimationFrame(resolve));
@@ -95,7 +108,9 @@ async function measure(page,fleet){
     return {calls,triangles,width,height,intervals};
   });
   assert.ok(data.triangles>0);
-  await page.getByRole('button',{name:'Campus chat, 1 online'}).waitFor();
-  await page.waitForFunction(count=>toolkit.player.rig.parent.children.length===count,n);
-  console.log(JSON.stringify({fleet,...summarize({...data,submit:[],gpu:[]})}));
+  console.log(JSON.stringify({fleet,claims:n.claims,...summarize({...data,submit:[],gpu:[]})}));
+  await page.waitForFunction(count=>document.querySelector('#chat-count').textContent==='1 online'&&
+    toolkit.player.rig.parent.children.length===count&&
+    !toolkit.player.rideLibrary.rides.some(v=>v.sharedDriver),n.original);
+  console.log('All 19 guests left and all shared vehicles were released');
 }
