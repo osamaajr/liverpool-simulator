@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {Group,PerspectiveCamera} from 'three';
 import {Grid,overlapsBox} from '../src/geom.js';
 import {createPlayer} from '../src/player.js';
+import {campusSound} from '../src/sound.js';
+import {volumes} from '../src/audio-mixer.js';
 
-function fixture() {
+function fixture(sound) {
   const grid=new Grid(),camera=new PerspectiveCamera(62,1,.09,9000);
   let samples=0;
   const buildings={grid,shift(){samples++;return 0},cathedralFloor:()=>0};
@@ -13,7 +15,7 @@ function fixture() {
   let player;
   try {
     globalThis.addEventListener=()=>{};
-    player=createPlayer({camera,dom,avatar,heightAt:()=>0,buildings});
+    player=createPlayer({camera,dom,avatar,heightAt:()=>0,buildings,sound});
   } finally {
     if(listener)Object.defineProperty(globalThis,'addEventListener',listener);
     else delete globalThis.addEventListener;
@@ -32,6 +34,25 @@ function fixture() {
   }
   return {wall,probe,player,samples:()=>samples};
 }
+
+test('jump only plays trainer contacts at takeoff and landing',()=>{
+  const hits=[];
+  const sound=campusSound(volumes,{surface:x=>x<1?'stone':'grass'},{
+    running:true,enabled:bus=>bus==='actions',sync(){},resume(){},stop(){},
+    hit:(bus,cue)=>hits.push([bus,cue])
+  });
+  const {player}=fixture(sound);
+  player.setActive(true);
+  player.press('Space');
+  player.update(1/60);
+  assert.equal(player.state.ground,false);
+  assert.deepEqual(hits,[['actions','stone']]);
+  player.pos.x=2;
+  player.release('Space');
+  for(let i=0;i<60&&!player.state.ground;i++)player.update(1/60);
+  assert.equal(player.state.ground,true);
+  assert.deepEqual(hits,[['actions','stone'],['actions','grass']]);
+});
 
 test('broad phase includes box boundaries, crossing edges and disjoint rings',()=>{
   const left=[[-4,1],[-2,1],[-2,3],[-4,3]];

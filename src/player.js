@@ -754,7 +754,6 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     }
     if (jumpQueued && st.ground) {
       sound?.step(pos,st.sprint,0,0,.8);
-      sound?.hit('actions','cloth',.14,1.3);
       st.vy = 5.85; st.ground = false;
     }
     jumpQueued = false;
