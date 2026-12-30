@@ -116,7 +116,7 @@ const drivingTips={
   'camper van':'A two-tone camper with a raised roof. Take turns wide and leave room for the back wheels.',
   'campus cart':'A quiet electric runabout with a tight turning circle. Try parking it in the smallest space you can find.',
   'police car':'Take the patrol car out for a drive. Press L once for blue lights and again to add the siren.',
-  'paramedic SUV':'This response vehicle has a roof light bar and siren. A third press of L switches both off.',
+  'paramedic SUV':'Press L for blue lights, again for the ambulance siren, and a third time to switch both off.',
   'double-decker':'Drive the 79 towards Liverpool ONE. Pull out gently from the stop and take junctions wide to clear the kerb.',
   bus:'Drive the 10A. Watch the back wheels as you turn and leave extra space to pull in at stops.',
   excavator:'Use A and D to turn the tracks in opposite directions and pivot on the spot.'

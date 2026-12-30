@@ -221,6 +221,41 @@ test('barrier arms and brakes have no sound effects',()=>{
   for(const cue of ['servo','latch','brake','bikeBrake'])assert.ok(!cueNames.includes(cue),cue);
 });
 
+test('paramedic wail and yelp use a dedicated seamless loop only in siren mode',()=>{
+  const pcm=renderCue('ambulance');
+  assert.notDeepEqual(pcm,renderCue('siren'));
+  assert.ok(Math.abs(pcm[0]-pcm.at(-1))<.01);
+  // A missing section or accidental fade is audible every time the clip wraps.
+  for(let i=0;i+rate/10<=pcm.length;i+=rate/10){
+    const part=pcm.subarray(i,i+rate/10);
+    assert.ok(part.some(sample=>Math.abs(sample)>.15));
+  }
+  const loops=new Map();
+  const sound=campusSound(volumes,{},{
+    running:true,enabled:bus=>bus==='vehicles',hit(){},
+    stop:slot=>loops.delete(slot),
+    loop:(slot,bus,name,gain,pitch)=>loops.set(slot,{bus,name,gain,pitch})
+  });
+  const medic={kind:'car',response:true,name:'paramedic SUV'};
+  const police={kind:'car',response:true,name:'police car'};
+  function update(ride,signals,cabView=0){
+    if(ride)ride.signals=signals;
+    sound.update(1/60,{x:0,y:0,z:0},{activity:ride?.kind,speed:0,cabView},ride,0,new Set());
+    return loops.get('siren');
+  }
+  assert.equal(update(medic,1),undefined);
+  const outside=update(medic,2);
+  assert.equal(outside.name,'ambulance');
+  assert.equal(outside.bus,'vehicles');
+  assert.equal(outside.pitch,1);
+  const inside=update(medic,2,1);
+  assert.ok(inside.gain>0&&inside.gain<outside.gain);
+  assert.equal(update(medic,0),undefined);
+  assert.equal(update(police,2).name,'siren');
+  assert.equal(update(medic,2).name,'ambulance');
+  assert.equal(update(null),undefined);
+});
+
 test('the horn sustains through the wrap without a repeated attack or a gap',()=>{
   const horn=renderCue('horn'),block=rate*.02,levels=[];
   for(let i=0;i<horn.length;i+=block){

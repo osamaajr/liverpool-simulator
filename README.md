@@ -99,7 +99,7 @@ Choose **Customize character** on the title screen. While exploring, press **Esc
 | Exhaust pops | Tap Shift in the sports coupé, roadster, classic GT, track car or speedster for three pops and twin exhaust flames. This also works in the race coupé. Use the outside camera to see the flames. |
 | Rally drift | In the rally hatch, build up speed and hold Shift while steering with A or D. Sliding on pavement makes the tyres screech and leaves skid marks that fade over ten seconds. Release Shift or straighten out to regain grip. |
 | Change vehicle view | Press C on any vehicle to switch between first person and the outside camera. Buses also have passenger views. Look around with the mouse or Q and X. In first person on a scooter, W and S move forwards and backwards and A and D steer. |
-| Emergency lights and siren | In a response vehicle, press L once for lights, again for lights and siren, and a third time to switch both off. |
+| Emergency lights and siren | In a response vehicle, press L once for lights, again for lights and siren, and a third time to switch both off. The paramedic SUV alternates a long wail with a rapid yelp. It sounds quieter inside the cab. |
 | Ride a bicycle | Press E beside a bicycle or select **Ride a bike** on the map. W pedals, A and D steer, Shift sprints, and Space brakes. Hold S or ↓ to slow to a stop and push backwards with one foot. Press E to dismount. |
 | Ride or park a scooter | E near a scooter, then WASD or arrows to steer and Shift to boost. Press E again to park and step off. |
 | Sound the horn or ring the bell | Tap or hold H for the horn. Tap H on a bike or scooter to ring the bell. |

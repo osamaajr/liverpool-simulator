@@ -1,7 +1,7 @@
 // Short mono buffers built once on demand. Web Audio resamples and
 // pans them during play. A private seed keeps audio out of the game's RNG.
 import {rng,hash} from './geom.js';
-import {trainers,cabin,door,starter,chain,freehub,stand} from './foley.js';
+import {trainers,cabin,door,starter,chain,freehub,stand,ambulance} from './foley.js';
 
 export const rate=24000;
 const tau=2*Math.PI;
@@ -17,7 +17,7 @@ const lengths={
   call:.93,warble:1.28,cricket:1.42,clock:4.8
 };
 const loops={electric:.86,wheels:1.73,tracks:1,siren:2.4,horn:1,screech:1.91};
-const clips={door,chain,freehub,stand};
+const clips={door,chain,freehub,stand,ambulance};
 const engines=['engine','sport','diesel'];
 export const cueNames=[...Object.keys(lengths),...Object.keys(loops),...engines,...Object.keys(clips),'starter'];
 

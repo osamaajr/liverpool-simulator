@@ -248,8 +248,11 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
       const powered=!state.braking&&(throttle||reverse);
       const rev=clamp(Math.abs(state.speed)/limit);
       if(ride.response){
-        if(ride.signals===2)mix.loop('siren','vehicles','siren',.073,ride.name==='paramedic SUV'?1.14:1);
-        else mix.stop('siren');
+        if(ride.signals!==2)mix.stop('siren');
+        else if(ride.name==='paramedic SUV'){
+          // The siren is outside the cab. Keep its pitch independent of the motor.
+          mix.loop('siren','vehicles','ambulance',state.cabView ? .046 : .073,1);
+        }else mix.loop('siren','vehicles','siren',.073,1);
       }
       if(ride.electric){
         mix.loop('motor','vehicles','electric',clamp(rev*7)*(powered?.092:.05),.65+.92*rev);
