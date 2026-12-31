@@ -1,6 +1,7 @@
 import {samplePose,samePose,validPose} from './online-motion.js';
 import {encodeLook,decodeLook} from './online-look.js';
 import {validRide,sampleRide,sameRide} from './online-ride.js';
+import {steadyMotor} from './motor-events.js';
 import {sharedFleet,parkedPose} from './shared-fleet.js';
 import {validFrame} from './spectator-frame.js';
 import {sampleActivity} from './online-activity.js';
@@ -36,7 +37,7 @@ function validRoster({id,peers}){
 export function campusSession({endpoint,menus,player,peers,ui,avatar,games,connect=url=>new WebSocket(url)}){
   let socket,guest,deadline,heartbeat,previous,lastPong,nextMove;
   let lastStyle,nextLook,hairCount;
-  let lastRide=null,nextRide=0;
+  let lastRide=null,nextRide=0,canMotor=false,lastMotor;
   let lastSource=null,lastAction=null,canRide=false,fleet;
   let shareScenes=false,lastFrame=null;
   const others=new Map();
@@ -57,9 +58,10 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     }
     socket=guest=previous=lastStyle=null;
     lastRide=lastSource=lastAction=null;
-    canRide=shareScenes=false;
+    canRide=canMotor=shareScenes=false;
     lastFrame=null;
     if(games)games.padelEnabled=false;
+    lastMotor=undefined;
     fleet?.disconnect();
     fleet=null;
     player.contacts?.clear();
@@ -95,16 +97,31 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     if(start&&!validPose(start))return;
     if(!transmit({type:'ride',ride:packet,park,start}))return;
     if(start)previous=start;
+    if(lastSource!==player.currentRide)lastMotor=undefined;
     lastRide=ride;
     lastSource=player.currentRide??null;
     nextRide=now+185;
   }
   function sendFrame(){
     if(!shareScenes)return;
-    const frame=player.spectatorFrame?.()??null;
-    if(frame===null?!lastFrame:samePose(frame,lastFrame))return;
+    const frame=others.size?player.spectatorFrame?.()??null:null;
+    if(frame===null?lastFrame===null:samePose(frame,lastFrame))return;
     if(!validFrame(frame))return;
     if(transmit({type:'frame',frame}))lastFrame=frame;
+  }
+  function sendMotor(){
+    if(!canMotor||!lastRide||!lastSource||lastSource!==player.drivenCar||!player.motor)return;
+    const bits=player.motor.sample(player.state);
+    if(bits===lastMotor||!transmit({type:'motor',bits}))return;
+    lastMotor=steadyMotor(bits);
+    player.motor.reset();
+  }
+  // Menus and background tabs suspend pose updates. Release held controls
+  // before the animation loop stops, especially a continuous horn.
+  function silenceMotor(){
+    if(!canMotor||!lastRide||!lastSource||lastSource!==player.drivenCar)return;
+    player.motor?.reset();
+    if(lastMotor!==0&&transmit({type:'motor',bits:0}))lastMotor=0;
   }
   function sendAction(){
     const action=sampleActivity(player.state);
@@ -129,6 +146,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     guest=msg.id;
     hairCount=msg.hairCount??24;
     canRide=msg.version===2;
+    canMotor=canRide&&msg.motors===1;
     player.contacts?.self(guest);
     if(msg.fleet===1){
       fleet=sharedFleet(player,peers,transmit,text=>ui.notice(text));
@@ -143,12 +161,13 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
       transmit({type:'sync',stamp:performance.now(),key:playerKey(),spectate:shareScenes?1:undefined});
     }
     // Only announce arrivals that happen after this snapshot.
-    for(const {id,name,pose,look,ride,key,action} of msg.peers){
+    for(const {id,name,pose,look,ride,key,action,motor} of msg.peers){
       addPeer(id,name);
       if(look)applyLook(id,look);
       if(ride&&validRide(ride)){
         if(fleet)fleet.ride(id,ride,key);
         else peers.setRide(id,ride);
+        if(canMotor&&motor!==undefined)peers.setMotor?.(id,motor);
       }
       if(action)peers.setAction?.(id,action);
       if(pose)peers.update(id,pose);
@@ -200,7 +219,12 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
       case 'frame':
         if(shareScenes&&others.has(id)&&validFrame(msg.frame))peers.setFrame?.(id,msg.frame);
         return;
-      case 'retry-ride':lastRide=undefined;return;
+      case 'motor':
+        if(canMotor&&others.has(id))peers.setMotor?.(id,
+          menus.screen==='game'?msg.bits:steadyMotor(msg.bits));
+        return;
+      case 'retry-motor':lastMotor=undefined;return;
+      case 'retry-ride':lastRide=lastMotor=undefined;return;
       case 'retry-action':lastAction=undefined;return;
       case 'action':
         if(others.has(id))peers.setAction?.(id,msg.action);
@@ -259,6 +283,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
   }
   function sync(){
     if(socket&&(guest?menus.screen==='title':!atTitle()))return leave();
+    if(canMotor&&menus.screen!=='game'&&lastRide)silenceMotor();
     ui.sync();
   }
   function update(dt){
@@ -274,6 +299,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
       return;
     }
     sendRide(now);
+    sendMotor();
     if(fleet)sendAction();
     const pose=samplePose(player);
     if(validPose(pose)&&!samePose(pose,previous)){
@@ -282,5 +308,5 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     }
     sendFrame();
   }
-  return {join,leave,send,sync,update};
+  return {join,leave,send,sync,update,silenceMotor};
 }

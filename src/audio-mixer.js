@@ -151,7 +151,7 @@ export function audioMixer(settings,create=()=>new AudioContext()){
       if(slot==='horn')v.started=ctx.currentTime;
       loops.set(slot,v);
     }
-    const engine=slot==='rival'||(slot==='motor'&&name!=='electric');
+    const engine=slot==='rival'||((slot==='motor'||slot.endsWith(':motor'))&&name!=='electric');
     if(exhaust&&!v.pipe)v.pipe=exhaustPath(v.source,v.level);
     if(v.pipe){
       if(v.exhaust!==exhaust)glide(v.pipe.wet,exhaust,exhaust<v.exhaust ? .039 : .03);

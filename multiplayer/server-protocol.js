@@ -2,6 +2,7 @@ import {decodeLook} from '../src/online-look.js';
 import {samePose, validPose} from '../src/online-motion.js';
 import {sameRide,validRide} from '../src/online-ride.js';
 import {validFrame} from '../src/spectator-frame.js';
+import {steadyMotor,validMotor} from '../src/motor-events.js';
 import {username} from '../src/online-name.js';
 
 const loopback = 'http://127.0.0.1:8791';
@@ -68,8 +69,7 @@ export function receive(state, data, now) {
   if (typeof data !== 'string' || data.length > 512) return {close:'Invalid frame'};
   // A typical moving client sends ten updates per second. Count even ignored frames.
   if (now - state.windowStart >= second) {
-    state.frames = 0;
-    state.sceneFrames = 0;
+    state.frames = state.sceneFrames = state.motorFrames = 0;
     state.windowStart = now;
   }
   let message;
@@ -106,6 +106,17 @@ export function receive(state, data, now) {
     state.lastAction=now;
     return {broadcast:{type:'action',id:state.id,action}};
   }
+  if (message?.type === 'motor') {
+    const {bits}=message;
+    if(!state.ride||state.seat||['bike','scooter'].includes(state.ride[0])||
+       !validMotor(bits)||bits===state.motor)return {};
+    // Allow for jitter around 10 Hz. Never let a horn or backfire message
+    // steer, move or claim a vehicle, or address another driver's socket.
+    if((state.motorFrames??0)>=12)return {reply:{type:'retry-motor'}};
+    state.motorFrames=(state.motorFrames??0)+1;
+    state.motor=steadyMotor(bits);
+    return {broadcast:{type:'motor',id:state.id,bits}};
+  }
   if (message?.type === 'ride') {
     const {ride,park,start}=message;
     if(!validRide(ride)||(park!==undefined&&!validPose(park))||
@@ -121,6 +132,7 @@ export function receive(state, data, now) {
     state.lastRide=now;
     // Shared vehicles need a room-wide check before mutating the attachment.
     if(ride?.[3]||state.ride?.[3]||state.seat)return {drive:{ride,park,start}};
+    if(!ride||state.ride?.[0]!==ride[0]||state.ride?.[1]!==ride[1])state.motor=undefined;
     state.ride=ride;
     return {broadcast:{type:'ride',id:state.id,ride}};
   }

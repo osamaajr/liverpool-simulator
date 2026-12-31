@@ -105,26 +105,34 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
     hornRide=undefined;
     mix.stop('horn');
   }
+  function hornPitch(ride){
+    return ride.motorcycle?1.42:ride.electric?1.23:heavy.has(ride.name)?.69:1;
+  }
   function horn(ride){
     if(ride.kind==='car'){
       if(hornRide===ride||!mix.enabled('vehicles'))return;
       releaseHorn();
       hornRide=ride;
-      const pitch=ride.motorcycle?1.42:ride.electric?1.23:heavy.has(ride.name)?.69:1;
-      mix.loop('horn','vehicles','horn',.235,pitch);
+      mix.loop('horn','vehicles','horn',.235,hornPitch(ride));
     }else if(time>=nextBell){
       hit('vehicles','bell',.18,ride.kind==='bike'?1:1.26);
       nextBell=time+.55;
     }
   }
+  function playImpact(speed,gain,pan){
+    hit('vehicles','impact',(.25+.48*clamp(speed/13))*gain,.88+.22*random(),pan);
+  }
+  function playBump(speed,gain,pan){
+    hit('vehicles','bump',(.085+.25*clamp((speed-2.5)/10))*gain,.94+random()*.16,pan);
+  }
   function impact(speed){
     if(speed<2||time<nextImpact)return;
-    hit('vehicles','impact',.25+.48*clamp(speed/13),.88+.22*random());
+    playImpact(speed,1,0);
     nextImpact=time+.5;
   }
   function bump(speed){
     if(time<nextBump)return;
-    hit('vehicles','bump',.085+.25*clamp((speed-2.5)/10),.94+random()*.16);
+    playBump(speed,1,0);
     nextBump=time+.19;
   }
   function scooter(speed,dt,powered){
@@ -210,6 +218,115 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
       mix.loop(slot,'vehicles',tune.sample,gain*tune.gain*distanceGain,rate*tune.pitch,{pan,exhaust,bite});
     };
   }
+  // Drivers, passengers and bystanders hear the same vehicle profile. A
+  // distinct slot per driver keeps a nearby car from replacing our own motor.
+  function carAudio(ride,prefix=''){
+    const motorSlot=prefix+'motor',sirenSlot=prefix+'siren',skidSlot=prefix+'skid';
+    const trackSlot=prefix+'drive',hornSlot=prefix+'horn';
+    const play=engine(motorSlot,profile(ride)),limit=ride.speed??15.6;
+    let hornUntil=0,bumpAfter=0,impactAfter=0;
+    function update(state,powered,signals,cabView,pan=0,gain=1){
+      const rev=clamp(Math.abs(state.speed)/limit);
+      if(ride.response){
+        if(signals!==2)mix.stop(sirenSlot);
+        else if(ride.name==='paramedic SUV'){
+          // The siren is outside the cab. Keep its pitch independent of the motor.
+          mix.loop(sirenSlot,'vehicles','ambulance',(cabView?.046:.073)*gain,1,{pan});
+        }else mix.loop(sirenSlot,'vehicles','siren',.073*gain,1,{pan});
+      }
+      if(ride.electric){
+        mix.loop(motorSlot,'vehicles','electric',clamp(rev*7)*(powered?.092:.05)*gain,.65+.92*rev,{pan});
+      }else if(ride.name==='moped'){
+        const pace=Math.sqrt(rev);
+        mix.loop(motorSlot,'vehicles','engine',(powered?.087:.057)*gain,1.07+.85*pace+(powered?.13:0),{pan});
+      }else play(state,limit,powered,pan,gain);
+      if(ride.shiftAction==='drift'){
+        const load=state.skid;
+        if(load>0)mix.loop(skidSlot,'vehicles','screech',.092*load*gain,.75+.22*load+.14*rev,{pan});
+        else mix.stop(skidSlot);
+      }
+      if(ride.tracked||ride.name==='roller'){
+        const track=clamp(rev+(ride.tracked?Math.abs(state.steer)*.6:0));
+        mix.loop(trackSlot,'vehicles','tracks',track*.27*gain,.53+track*1.15,{pan});
+      }
+    }
+    function remote(car,riding,cabView){
+      const {state,point,signals}=car;
+      const spatialMix=riding?null:spatial(listener,yaw,point,10);
+      const pan=spatialMix?.pan??0,gain=riding?1:.62*spatialMix.gain;
+      // Old clients only publish motion. Still play their coasting engine.
+      update(state,state.powered??false,signals,riding&&cabView,pan,gain);
+      if(state.tap)hornUntil=time+.09;
+      if(state.horn||time<hornUntil)mix.loop(hornSlot,'vehicles','horn',.235*gain,hornPitch(ride),{pan});
+      else mix.stop(hornSlot);
+      if(state.backfire){
+        const shot=state.backfire;
+        hit('vehicles','backfire',shot.gain*gain,shot.pitch,riding?shot.pan:pan);
+      }
+      if(state.bump&&time>=bumpAfter){
+        playBump(state.bump,gain,pan);
+        bumpAfter=time+.19;
+      }
+      if(state.impact&&time>=impactAfter){
+        playImpact(state.impact,gain,pan);
+        impactAfter=time+.5;
+      }
+    }
+    function stop(){
+      for(const slot of [motorSlot,sirenSlot,skidSlot,trackSlot,hornSlot])mix.stop(slot);
+    }
+    return {update,remote,stop};
+  }
+
+  const nearby=new Map(),audible=[];
+  let aboard;
+  function silenceTraffic(){
+    for(const voice of nearby.values())voice.stop();
+    nearby.clear();
+    audible.length=0;
+  }
+  function trafficAudio(traffic,driver,cabView){
+    if(aboard!==driver){
+      hit('vehicles','door',.16,driver?1:.92);
+      aboard=driver;
+    }
+    if(!traffic?.size){
+      if(nearby.size)silenceTraffic();
+      return;
+    }
+    // A crowded campus has at most three audible remote powertrains.
+    // Always reserve the first one for the passenger's own driver. Give
+    // active voices a small margin so passing cars don't swap every frame.
+    audible.length=0;
+    if(mix.enabled('vehicles'))for(const car of traffic.values()){
+      const {point,id}=car;
+      const d2=(point.x-listener.x)**2+(point.z-listener.z)**2+(point.y-listener.y)**2;
+      if(driver!==id&&d2>48**2)continue;
+      car.priority=driver===id?-1:d2*(nearby.has(car)?.85:1);
+      let i=audible.length;
+      while(i&&car.priority<audible[i-1].priority)i--;
+      if(i>=3)continue;
+      for(let j=Math.min(2,audible.length);j>i;j--)audible[j]=audible[j-1];
+      audible[i]=car;
+    }
+    for(const [car,voice] of nearby)if(!audible.includes(car)){
+      voice.stop();
+      nearby.delete(car);
+    }
+    for(const car of audible){
+      let voice=nearby.get(car);
+      if(!voice)nearby.set(car,voice=carAudio(car.source,car.id+':'));
+      voice.remote(car,driver===car.id,cabView);
+    }
+    clearShots(traffic);
+  }
+  function clearShots(traffic){
+    for(const {state} of traffic.values()){
+      state.tap=false;
+      state.backfire=null;
+      state.bump=state.impact=0;
+    }
+  }
   function rideAudio(ride,state,scooterSpeed,keys,dt,race){
     const car=ride?.kind==='car',bike=ride?.kind==='bike';
     // H can go down immediately after mounting, before the first drive frame.
@@ -229,7 +346,7 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
         else hit('vehicles','stand',.054,.92);
       }
       lastRide=ride;
-      motor=car?engine('motor',profile(ride)):null;
+      motor=car?carAudio(ride):null;
       opponent=null;
       previousSpeed=0;nextContact=0;
     }
@@ -244,34 +361,8 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
       return scooter(state.ground===false?0:scooterSpeed,dt,powered);
     }
     if(car){
-      const limit=ride.speed??15.6;
-      const powered=!state.braking&&(throttle||reverse);
-      const rev=clamp(Math.abs(state.speed)/limit);
-      if(ride.response){
-        if(ride.signals!==2)mix.stop('siren');
-        else if(ride.name==='paramedic SUV'){
-          // The siren is outside the cab. Keep its pitch independent of the motor.
-          mix.loop('siren','vehicles','ambulance',state.cabView ? .046 : .073,1);
-        }else mix.loop('siren','vehicles','siren',.073,1);
-      }
-      if(ride.electric){
-        mix.loop('motor','vehicles','electric',clamp(rev*7)*(powered?.092:.05),.65+.92*rev);
-        return;
-      }
-      if(ride.name==='moped'){
-        // A small twist-and-go engine holds its revs as the belt changes ratio.
-        const pace=Math.sqrt(rev);
-        mix.loop('motor','vehicles','engine',powered?.087:.057,1.07+.85*pace+(powered?.13:0));
-        return;
-      }
-      motor(state,limit,powered);
-      if(ride.shiftAction==='drift'){
-        if(state.skid>0){
-          const load=state.skid;
-          mix.loop('skid','vehicles','screech',.092*load,.75+.22*load+.14*rev);
-        }else mix.stop('skid');
-      }
-      if(race&&race.cpu.speed>0&&race.cpu.finish===null){
+      motor.update(state,!state.braking&&(throttle||reverse),ride.signals,state.cabView);
+      if(race&&!race.pace?.online&&race.cpu.speed>0&&race.cpu.finish===null){
         const {cpu,pace}=race;
         const {pan,gain}=spatial(listener,yaw,cpu.pose,7);
         opponent??=engine('rival',rival);
@@ -280,30 +371,33 @@ export function campusSound(settings,map,mix=audioMixer(settings)){
         mix.stop('rival');
         opponent=null;
       }
-      if(ride.tracked||ride.name==='roller'){
-        const track=clamp(rev+(ride.tracked?Math.abs(state.steer)*.6:0));
-        mix.loop('drive','vehicles','tracks',track*.27,.53+track*1.15);
-      }
     }
   }
   function reset(){
     releaseHorn();
+    silenceTraffic();
+    aboard=undefined;
     lastRide=undefined;
     nextBump=nextBell=nextImpact=0;
     quarter=undefined;
     nextCall=time+1.6+random()*2;
     for(const slot of rideLoops)mix.stop(slot);
   }
-  function update(dt,p,state,current,speed,keys,race){
-    if(!mix.running)return;
+  function update(dt,p,state,current,speed,keys,race,traffic){
+    if(!mix.running){
+      if(traffic?.size)clearShots(traffic);
+      return;
+    }
     time+=dt;
     listener=p;yaw=state.camYaw;
     surroundings(state.flying);
     rideAudio(transport.has(state.activity)?current:undefined,state,speed,keys,dt,race);
+    if(traffic?.size||nearby.size||aboard)trafficAudio(traffic,current?.journey?.driver,state.cabView);
   }
   function sync(active,tail){
     quarter=undefined;
     mix.sync(active,tail);
+    if(nearby.size&&!mix.enabled('vehicles'))silenceTraffic();
     if(hornRide&&!mix.enabled('vehicles'))releaseHorn();
   }
   return {update,reset,hit,at,step,horn,releaseHorn,impact,bump,sync,resume:mix.resume};

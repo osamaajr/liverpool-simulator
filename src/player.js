@@ -3,6 +3,7 @@ import {bodyLift,bodyTop} from './relief.js';
 // Third-person, camera-relative walking and running.
 import * as THREE from 'three';
 import {driving,chaseDistance} from './driving.js';
+import {motorInput} from './motor-events.js';
 import {playerContacts} from './player-contacts.js';
 import {boarding,sitInVehicle,passengerView} from './passenger.js';
 import {rideViews,placeLens} from './vehicle-views.js';
@@ -29,10 +30,10 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
   const pos = new THREE.Vector3(0, heightAt(0, 0), 0);
   const st = { flying:false, firstPerson:false, cabView:0, yaw: 0, camYaw: 0, camPitch: -0.18, vy: 0, ground: true, phase: 0, camDist: DIST, sprint: false };
   const contacts=playerContacts(R);
-  const drive=driving(buildings,edge,heightAt,pos,st,sound,contacts);
+  const keys=new Set(),motor=motorInput(keys),traffic=new Map();
+  const drive=driving(buildings,edge,heightAt,pos,st,sound,contacts,motor);
   const shoot=basketball(avatar,pos,st,heightAt,()=>Math.random(),shift,sound);
   const drivingNow=()=>st.activity==='car'||st.activity==='bike';
-  const keys = new Set();
   const eye=new THREE.Vector3();
   const approach=new THREE.Vector3();
   let current=null, parked=null, looseBall=null, race=null, runOut=0;
@@ -445,11 +446,17 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       return;
     }
     if((code==='ShiftLeft'||code==='ShiftRight')&&current?.shiftAction==='pops'){
-      if(!repeat)current.effects.burst();
+      if(!repeat&&current.effects.burst())motor.burst();
       return;
     }
     if(code==='KeyH'&&(drivingNow()||current?.kind==='scooter')){
-      if(!repeat)sound?.horn(current);
+      if(!repeat){
+        sound?.horn(current);
+        if(st.activity==='car'){
+          keys.add(code);
+          motor.tap();
+        }
+      }
       return;
     }
     if(code==='KeyL'&&current?.response){
@@ -608,9 +615,9 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     if(race?.dismiss)leave();
     // Advance the burst once per rendered frame, including grid countdowns.
     current?.effects?.update(dt,current,st,sound);
-    st.skid=skids?.(dt,current,st)??0;
+    st.skid=skids?.(dt,current,st,traffic)??0;
     if(padelResult&&padelResult.update(dt,st.firstPerson))clearPadelResult();
-    sound?.update(dt,st.flying?eye:pos,st,current,scooterMotion,keys,race);
+    sound?.update(dt,st.flying?eye:pos,st,current,scooterMotion,keys,race,traffic);
   }
   function integrate(dt){
     const riding=st.activity==='scooter';
@@ -620,7 +627,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       for(let i=0;i<n;i++)integrate(dt/n);
       return;
     }
-    if(buildings.parkingArms)for(const lift of buildings.parkingArms)lift(dt,pos,st,current);
+    if(buildings.parkingArms)for(const lift of buildings.parkingArms)lift(dt,pos,st,current,traffic);
     if(looseBall?.update(dt)){
       looseBall.stop();
       looseBall=null;
@@ -915,7 +922,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
       if(!service)exitPassenger(true);
       passengers=service;
     },
-    contacts,boardPassenger,cancelRide,
+    contacts,boardPassenger,cancelRide,traffic,motor,
     exitPassenger(){exitPassenger(true)},
     // Interpolation can move the driver's rig after local physics has
     // run. Match the vehicle before drawing the passenger or their view.

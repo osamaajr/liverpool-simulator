@@ -48,7 +48,8 @@ export function skidMarks(T,scene,contact,surface){
   scene.add(marks);
 
   const birth=new Float32Array(capacity),strength=new Float32Array(capacity);
-  const wheels=[-1,1].map(side=>({side,last:new T.Vector3(),joined:false}));
+  const wheelPair=()=>[-1,1].map(side=>({side,last:new T.Vector3(),joined:false}));
+  const local=wheelPair(),tracks=new WeakMap();
   const tyre=new T.Vector3();
   let cursor=0,used=0,time=0,changed=false;
   function stamp(wheel,ride,slip){
@@ -87,8 +88,7 @@ export function skidMarks(T,scene,contact,surface){
     wheel.dx=dx;wheel.dz=dz;
     return slip;
   }
-  return function update(dt,ride,state){
-    time+=dt;
+  function trace(wheels,ride,state){
     // Lateral speed and tyre angle determine both the rubber deposited and
     // the sound. Shift by itself, straight braking and reversing stay silent.
     let skid=0;
@@ -100,6 +100,25 @@ export function skidMarks(T,scene,contact,surface){
     if(skid>0){
       for(const wheel of wheels)load+=.5*stamp(wheel,ride,skid);
     }else for(const wheel of wheels)wheel.joined=false;
+    return load;
+  }
+
+  return function update(dt,ride,state,traffic){
+    time+=dt;
+    const load=trace(local,ride,state);
+    // One fixed geometry and fade pass serve every car. Keep only the two
+    // joining edges per active hatch so neighbouring trails never connect.
+    if(traffic?.size)for(const car of traffic.values()){
+      if(car.shiftAction!=='drift')continue;
+      let wheels=tracks.get(car);
+      if(!car.near||!car.frame){
+        if(wheels)tracks.delete(car);
+        car.state.skid=0;
+        continue;
+      }
+      if(!wheels)tracks.set(car,wheels=wheelPair());
+      car.state.skid=trace(wheels,car,car.state);
+    }
     if(!used)return load;
 
     let live=false,fading=false;

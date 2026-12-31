@@ -2,7 +2,8 @@ import * as T from 'three';
 import {createAvatar} from './avatar.js';
 import {appearance} from './appearance.js';
 import {walkStride,runStride} from './gait.js';
-import {guestRide,resolveRide} from './guest-rides.js';
+import {guestRide,resolveRide,rideMotion} from './guest-rides.js';
+import {applyMotor} from './motor-events.js';
 import {guestActivity} from './online-activity.js';
 import {passengerSeat} from './vehicle-seats.js';
 import {validRide} from './online-ride.js';
@@ -76,6 +77,7 @@ function advance(peer,dt,blend){
     root.rotation.y=yaw;
     peer.speed=0;
     peer.running=false;
+    peer.motion?.reset();
     return;
   }
   const turn=yaw-root.rotation.y;
@@ -88,7 +90,7 @@ function advance(peer,dt,blend){
     const heading=root.rotation.y+arc*blend*.5;
     const travel=(pos.x-target.x)*Math.sin(heading)+(pos.z-target.z)*Math.cos(heading);
     peer.speed=dt>0?Math.hypot(pos.x-target.x,pos.z-target.z)*blend/dt:0;
-    peer.vehicle?.move(dt,travel*blend,(target.y-pos.y)*blend,arc*blend);
+    peer.motion?.move(dt,travel*blend,(target.y-pos.y)*blend,arc*blend);
     pos.lerp(target,blend);
     root.rotation.y+=arc*blend;
     return;
@@ -145,6 +147,17 @@ export function guestAvatars(scene,camera,localPosition,player){
     if(peer.root)peer.root.visible=false;
   }
 
+  function unmount(peer){
+    peer.vehicle?.dispose();
+    peer.motion?.dispose();
+    player?.traffic?.delete(peer.id);
+    peer.vehicle=peer.motion=null;
+  }
+
+  function setMotor(id,bits){
+    applyMotor(guests.get(id)?.motion,bits);
+  }
+
   function setRide(id,ride,source){
     const peer=guests.get(id);
     if(!peer||!player?.rideLibrary||!validRide(ride))return;
@@ -152,13 +165,13 @@ export function guestAvatars(scene,camera,localPosition,player){
       peer.ride=ride;
       return;
     }
-    peer.vehicle?.dispose();
-    peer.vehicle=null;
+    unmount(peer);
     peer.ride=ride;
     // Entering a bus changes the tracked point from a pedestrian's feet
     // to the centre of the chassis. Sweeping between them shoves bystanders.
     peer.snapNext=!!ride?.[3];
     peer.source=ride?(source?.preview?source:resolveRide(player.rideLibrary,ride)):null;
+    if(peer.source)peer.motion=rideMotion(peer.source);
     updateLabel(peer);
     if(peer.root){
       peer.root.visible=false;
@@ -184,8 +197,8 @@ export function guestAvatars(scene,camera,localPosition,player){
     return peer.anchor??={
       point:peer.root.position,
       get yaw(){return peer.root.rotation.y},
-      get pitch(){return peer.vehicle?.pitch??0},
-      get bank(){return peer.vehicle?.bank??0},
+      get pitch(){return peer.motion?.pitch??0},
+      get bank(){return peer.motion?.bank??0},
       get speed(){return peer.speed}
     };
   }
@@ -248,10 +261,10 @@ export function guestAvatars(scene,camera,localPosition,player){
   function remove(id){
     player?.contacts?.remove(id);
     const peer=guests.get(id);
+    if(peer)unmount(peer);
     if(peer?.root){
       scene.remove(peer.root);
       release(peer);
-      peer.vehicle?.dispose();
       peer.label.material.map.dispose();
       peer.label.material.dispose();
     }
@@ -294,6 +307,14 @@ export function guestAvatars(scene,camera,localPosition,player){
     for(const peer of guests.values()){
       if(!peer.root||peer.seat)continue;
       advance(peer,dt,blend);
+      if(peer.motion&&peer.source.kind==='car'){
+        const first=!peer.motion.point;
+        peer.motion.update(dt,peer.root,scene,peer.ride[2],player.pos??localPosition);
+        if(first){
+          peer.motion.id=peer.id;
+          player.traffic?.set(peer.id,peer.motion);
+        }
+      }
       if(!player?.contacts)continue;
       if(peer.hidden||peer.ride?.[0]==='race'||peer.action==='sprint'||
           peer.action==='fly'||player.passenger?.driver===peer.id)player.contacts.remove(peer.id);
@@ -331,9 +352,9 @@ export function guestAvatars(scene,camera,localPosition,player){
       if(peer.ride&&!peer.vehicle){
         if(built){root.visible=false;continue}
         built=true;
-        peer.vehicle=guestRide(player.rideLibrary,peer.ride,peer.source);
+        peer.vehicle=guestRide(player.rideLibrary,peer.ride,peer.source,peer.motion);
         if(peer.vehicle)root.add(peer.vehicle.group);
-        else peer.ride=null;
+        else {unmount(peer);peer.ride=null}
       }
       const vehicle=peer.vehicle;
       if(vehicle)label.position.y=vehicle.height+.32;
@@ -361,13 +382,16 @@ export function guestAvatars(scene,camera,localPosition,player){
 
   // The character studio temporarily borrows the campus scene.
   function hide(){
-    for(const peer of guests.values())if(peer.root)peer.root.visible=false;
+    for(const peer of guests.values())if(peer.root){
+      peer.root.visible=false;
+      peer.motion?.reset();
+    }
   }
 
   function clear(){
     labels.length=0;
     for(const id of guests.keys())remove(id);
   }
-  return {add,update,setLook,setRide,setAction,setSeat,driver,lastPose,hideGuest,remove,tick,hide,clear,
+  return {add,update,setLook,setRide,setMotor,setAction,setSeat,driver,lastPose,hideGuest,remove,tick,hide,clear,
     get size(){return guests.size}};
 }

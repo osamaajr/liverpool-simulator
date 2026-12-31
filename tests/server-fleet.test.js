@@ -243,3 +243,46 @@ test('the server only relays allowed activity changes, with retries for an immed
   assert.equal(peer(a).action,undefined);
   assert.deepEqual(events.at(-1),{type:'action',id:a.id,action:null});
 });
+
+test('motor events belong to the driver, only persistent controls survive a wake and parking clears them',t=>{
+  const {join,send,events,peer,restart,writes}=campus(t);
+  const driver=join(),rider=join([1.5,0,0,0]);
+  const motor=bits=>({type:'motor',bits,id:rider.id});
+  send(rider,motor(5));
+  send(driver,ride(coupe));
+  send(rider,seat(driver));
+  assert.equal(rider.seat[0],driver.id);
+  const count=events.length;
+  for(const bad of [undefined,null,true,'5',-1,1.5,2**18])send(driver,motor(bad));
+  send(rider,motor(5));
+  assert.equal(events.length,count);
+  const pulse=5|512;
+  send(driver,motor(pulse));
+  assert.deepEqual(events.at(-1),{type:'motor',id:driver.id,bits:pulse});
+  send(driver,motor(5));
+  assert.equal(events.length,count+1);
+  send(driver,motor(pulse));
+  assert.equal(events.length,count+2);
+  restart();
+  assert.equal(peer(driver).motor,5);
+  assert.equal(peer(rider).motor,undefined);
+  assert.equal(writes(),0);
+  send(driver,ride(null,origin),500);
+  send(driver,ride(car),850);
+  assert.equal(peer(driver).motor,undefined);
+});
+
+test('signal changes keep the same engine state and bursts share a bounded one-second budget',t=>{
+  const {join,send,peer,events}=campus(t),driver=join();
+  const ambulance=['paramedic SUV',3,0,'car-51-7-8'];
+  send(driver,ride(ambulance));
+  const tap={type:'motor',bits:257};
+  for(let i=0;i<12;i++)send(driver,tap,i*20);
+  send(driver,ride(ambulance.with(2,2)),320);
+  assert.equal(peer(driver).motor,1);
+  assert.deepEqual(send(driver,tap,500),{type:'retry-motor'});
+  assert.equal(events.filter(event=>event.type==='motor').length,12);
+  send(driver,{type:'motor',bits:0},1100);
+  assert.equal(peer(driver).motor,0);
+  assert.equal(events.at(-1).bits,0);
+});

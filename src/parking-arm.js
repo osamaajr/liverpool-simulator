@@ -25,23 +25,40 @@ export function liftingArm(arm,body,length){
       Math.abs(u*s+v*c)<=l+length/2*Math.abs(s);
   }
 
-  return function update(dt,pos,state,ride){
-    const driving=state.activity==='car';
-    if(!driving && !progress)return;
-
+  function approaching(pos,speed,heading,size){
     // Open early for a fast approach from either side. Only speed towards
     // the arm counts so traffic across the mouth of the drive won't trip it.
-    const gap=driving ? laneDistance(pos) : Infinity;
+    const gap=laneDistance(pos);
     // The front overhang of a bus reaches the gate well before its centre.
-    const extra=Math.max(0,(ride?.length??0)-2.21);
-    let approach=Math.abs(gap)<=7+extra;
-    if(!approach && Math.abs(gap)<20+extra){
-      const closing=Math.sign(gap)*state.speed*Math.cos(state.yaw-yaw);
-      approach=Math.abs(gap)<=5+extra+.95*closing;
+    const extra=Math.max(0,(size??0)-2.21);
+    if(Math.abs(gap)<=7+extra)return true;
+    if(Math.abs(gap)>=20+extra)return false;
+    const closing=Math.sign(gap)*speed*Math.cos(heading-yaw);
+    return Math.abs(gap)<=5+extra+.95*closing;
+  }
+
+  return function update(dt,pos,state,ride,traffic){
+    const driving=state.activity==='car';
+    if(!driving&&!progress&&!traffic?.size)return;
+    let approach=driving&&approaching(pos,state.speed,state.yaw,ride?.length);
+    // Follow a dismounted driver's parked footprint, not the player's
+    // position as they walk away. Discard the old footprint on a new claim.
+    if(occupant?.source&&traffic?.get(occupant.id)!==occupant){
+      occupant=occupant.source.point?occupant.source:null;
     }
-    // Track just the car under the arm, even if the driver gets out.
-    if(occupant&&!underArm(occupant))occupant=null;
-    if(!occupant && (progress||approach) && driving && ride && underArm(ride))occupant=ride;
+    if(occupant&&(occupant.sharedDriver||!underArm(occupant)))occupant=null;
+    if(!occupant&&(progress||approach)&&driving&&ride&&underArm(ride))occupant=ride;
+    if(traffic?.size&&!occupant)for(const guest of traffic.values()){
+      // Most cars are several streets away. Avoid trigonometry and footprint
+      // tests unless the chassis is within an approach lane's reach.
+      const reach=20+length+guest.length;
+      if(Math.abs(guest.point.x-x)>reach||Math.abs(guest.point.z-z)>reach)continue;
+      if(approaching(guest.point,guest.state.speed,guest.yaw,guest.length))approach=true;
+      if((progress||approach)&&underArm(guest)){
+        occupant=guest;
+        break;
+      }
+    }
     const crossing=progress && !state.flying && Math.abs(laneDistance(pos,.4))<=1.2;
     hold=approach||occupant||crossing ? .55 : Math.max(0,hold-dt);
     const next=hold ? Math.min(1,progress+dt/.85) : Math.max(0,progress-dt/1.15);
