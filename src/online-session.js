@@ -2,6 +2,7 @@ import {samplePose,samePose,validPose} from './online-motion.js';
 import {encodeLook,decodeLook} from './online-look.js';
 import {validRide,sampleRide,sameRide} from './online-ride.js';
 import {sharedFleet,parkedPose} from './shared-fleet.js';
+import {validFrame} from './spectator-frame.js';
 import {sampleActivity} from './online-activity.js';
 import {playerKey} from './online-games.js';
 import {options} from './appearance.js';
@@ -37,6 +38,7 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
   let lastStyle,nextLook,hairCount;
   let lastRide=null,nextRide=0;
   let lastSource=null,lastAction=null,canRide=false,fleet;
+  let shareScenes=false,lastFrame=null;
   const others=new Map();
   function addPeer(id,name){
     const label=displayName(id,name);
@@ -55,7 +57,9 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     }
     socket=guest=previous=lastStyle=null;
     lastRide=lastSource=lastAction=null;
-    canRide=false;
+    canRide=shareScenes=false;
+    lastFrame=null;
+    if(games)games.padelEnabled=false;
     fleet?.disconnect();
     fleet=null;
     player.contacts?.clear();
@@ -95,6 +99,13 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     lastSource=player.currentRide??null;
     nextRide=now+185;
   }
+  function sendFrame(){
+    if(!shareScenes)return;
+    const frame=player.spectatorFrame?.()??null;
+    if(frame===null?!lastFrame:samePose(frame,lastFrame))return;
+    if(!validFrame(frame))return;
+    if(transmit({type:'frame',frame}))lastFrame=frame;
+  }
   function sendAction(){
     const action=sampleActivity(player.state);
     if(action!==lastAction&&transmit({type:'action',action}))lastAction=action;
@@ -127,7 +138,9 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     if(games&&msg.version===2&&Number.isFinite(msg.time)){
       const label=displayName(guest,msg.name);
       games.connect(guest,transmit,peers.hideGuest,msg.time,id=>id===guest?label:others.get(id));
-      transmit({type:'sync',stamp:performance.now(),key:playerKey()});
+      games.padelEnabled=msg.padel===1;
+      shareScenes=msg.spectate===1;
+      transmit({type:'sync',stamp:performance.now(),key:playerKey(),spectate:shareScenes?1:undefined});
     }
     // Only announce arrivals that happen after this snapshot.
     for(const {id,name,pose,look,ride,key,action} of msg.peers){
@@ -182,6 +195,10 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
       case 'sync':games?.clock(msg.stamp,msg.time);return;
       case 'play':
         if(games?.id&&msg.data&&typeof msg.data==='object')games.dispatch(msg.game,msg.data);
+        return;
+      case 'retry-frame':lastFrame=undefined;return;
+      case 'frame':
+        if(shareScenes&&others.has(id)&&validFrame(msg.frame))peers.setFrame?.(id,msg.frame);
         return;
       case 'retry-ride':lastRide=undefined;return;
       case 'retry-action':lastAction=undefined;return;
@@ -259,9 +276,11 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
     sendRide(now);
     if(fleet)sendAction();
     const pose=samplePose(player);
-    if(!validPose(pose)||samePose(pose,previous))return;
-    socket.send(JSON.stringify(pose));
-    previous=pose;
+    if(validPose(pose)&&!samePose(pose,previous)){
+      socket.send(JSON.stringify(pose));
+      previous=pose;
+    }
+    sendFrame();
   }
   return {join,leave,send,sync,update};
 }

@@ -1,6 +1,7 @@
 import {decodeLook} from '../src/online-look.js';
 import {samePose, validPose} from '../src/online-motion.js';
 import {sameRide,validRide} from '../src/online-ride.js';
+import {validFrame} from '../src/spectator-frame.js';
 import {username} from '../src/online-name.js';
 
 const loopback = 'http://127.0.0.1:8791';
@@ -32,7 +33,7 @@ export function newGuest(peers, now, requested = '') {
 
 export function expired(state, lastPing, now) {
   return now - Math.max(state.joined,state.lastMove,state.lastChat,state.lastLook??0,state.lastPlay??0,
-    state.lastRide??0,state.lastSeat??0,state.lastAction??0,Number(lastPing??0)) > staleAfter;
+    state.lastRide??0,state.lastSeat??0,state.lastAction??0,state.lastFrame??0,Number(lastPing??0)) > staleAfter;
 }
 
 function notice(text) {
@@ -68,15 +69,31 @@ export function receive(state, data, now) {
   // A typical moving client sends ten updates per second. Count even ignored frames.
   if (now - state.windowStart >= second) {
     state.frames = 0;
+    state.sceneFrames = 0;
     state.windowStart = now;
   }
-  if (++state.frames > 32) return {close:'Too many messages'};
   let message;
   try {
     message = JSON.parse(data);
   } catch {
     return {close:'Invalid frame'};
   }
+  // A padel player can simultaneously send 10 poses, 10 inputs and
+  // 10 spectator samples per second. Keep gameplay and chat independent
+  // of the additional channel while still counting duplicate floods.
+  if(message?.type==='frame'&&state.spectate){
+    state.sceneFrames=(state.sceneFrames??0)+1;
+    if(state.sceneFrames>15)return {close:'Too many samples'};
+    const frame=message.frame;
+    if(!validFrame(frame))return {close:'Invalid sample'};
+    if(frame===null?!state.frame:samePose(frame,state.frame))return {};
+    if(frame&&(state.seat||state.ride?.[3]))return {};
+    if(frame&&now-state.lastFrame<60)return {reply:{type:'retry-frame'}};
+    state.lastFrame=now;
+    state.frame=frame;
+    return {scene:true};
+  }
+  if (++state.frames > 32) return {close:'Too many messages'};
   if (message?.type === 'chat' && typeof message.text === 'string') {
     return chat(state, message.text, now);
   }
@@ -118,9 +135,10 @@ export function receive(state, data, now) {
   if (message?.type === 'sync' && !state.syncing && !state.profile &&
       Number.isFinite(message.stamp) && typeof message.key==='string' && /^[a-f0-9]{32}$/.test(message.key)) {
     state.syncing=true;
+    state.spectate=message.spectate===1;
     return {sync:{stamp:message.stamp,key:message.key}};
   }
-  if (message?.type === 'play' && ['race','tennis','boards'].includes(message.game) &&
+  if (message?.type === 'play' && ['race','tennis','padel','boards'].includes(message.game) &&
       message.data && typeof message.data==='object' && !Array.isArray(message.data)) {
     if(message.game==='boards'){
       if(now-state.lastBoard<200)return {reply:{type:'play',game:'boards',data:{retry:true}}};

@@ -8,7 +8,7 @@ const id='01234567', peer='ab123456', pose=[1,2,3,0];
 const origin='https://liverpool-simulator.vercel.app';
 const endpoint='wss://liverpool-campus-live.example.workers.dev/campus';
 
-function fixture(t){
+function fixture(t,games){
   const calls=[],sockets=[],roster=new Map(),styles=new Map();
   const menus={screen:'title',play(){this.screen='game'}};
   const player={pos:{x:1,y:2,z:3},state:{yaw:0}};
@@ -22,7 +22,7 @@ function fixture(t){
     clear(){roster.clear();styles.clear()},
     tick(){}
   };
-  const session=campusSession({endpoint,menus,player,peers,ui,avatar,connect(url){
+  const session=campusSession({endpoint,menus,player,peers,ui,avatar,games,connect(url){
     assert.equal(url.split('?')[0],endpoint);
     const socket={
       url,readyState:1,bufferedAmount:0,sent:[],
@@ -34,7 +34,7 @@ function fixture(t){
     return socket;
   }});
   t.after(session.leave);
-  return {session,menus,roster,styles,calls,sockets,avatar};
+  return {session,menus,roster,styles,calls,sockets,avatar,player,peers};
 }
 
 test('Long curls keep their local style when joining rooms with older look validation',t=>{
@@ -155,4 +155,38 @@ test('named login retries, roster, chat and exactly one notice per actual arriva
   assert.deepEqual(calls.filter(([type])=>type==='presence'),[
     ['presence','Mina',false],['presence','Osama',true],['presence','Osama',false]
   ]);
+});
+
+test('activity snapshots send on change, clear on exit and require a compatible room',t=>{
+  let now=300,frame=[1,0];
+  t.mock.method(performance,'now',()=>now);
+  const games={connect(){},disconnect(){}};
+  const {session,player,peers,sockets}=fixture(t,games);
+  const received=[];
+  peers.setFrame=(id,data)=>received.push([id,data]);
+  player.spectatorFrame=()=>frame;
+  session.join();
+  const ws=sockets[0];
+  ws.receive({type:'welcome',version:2,id,peers:[{id:peer}],time:900,spectate:1,padel:1});
+  assert.equal(games.padelEnabled,true);
+  assert.equal(ws.sent.find(m=>m.type==='sync').spectate,1);
+  const tick=()=>{now+=100;session.update(.1)};
+  tick();tick();
+  frame=[1,3];tick();
+  ws.receive({type:'retry-frame'});tick();
+  frame=null;tick();tick();
+  assert.deepEqual(ws.sent.filter(m=>m.type==='frame').map(m=>m.frame),[[1,0],[1,3],[1,3],null]);
+  for(const [id,frame] of [['f00d1234',[1,0]],[peer,[1,-7]],[peer,[1,0]],[peer,null]]){
+    ws.receive({type:'frame',id,frame});
+  }
+  assert.deepEqual(received,[[peer,[1,0]],[peer,null]]);
+  session.leave();
+  assert.equal(games.padelEnabled,false);
+  const old=fixture(t,games);
+  old.session.join();
+  old.player.spectatorFrame=()=>[1,0];
+  old.sockets[0].receive({type:'welcome',id,version:2,peers:[],time:0});
+  old.session.update(.1);
+  assert.equal(old.sockets[0].sent.some(m=>m.type==='frame'),false);
+  assert.equal(games.padelEnabled,false);
 });

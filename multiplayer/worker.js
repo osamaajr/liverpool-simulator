@@ -3,6 +3,7 @@ import {options} from '../src/appearance.js';
 import {canJoin, expired, newGuest, receive} from './server-protocol.js';
 import {competitions} from './competitions.js';
 import {profileId} from './leaderboards.js';
+import {spectatorRelay} from './spectator-relay.js';
 import {sharedFleet} from './fleet.js';
 
 const capacity = 20;
@@ -23,6 +24,7 @@ export class Campus extends DurableObject {
   #states = new Map();
   #fleet;
   #games;
+  #spectators;
 
   constructor(ctx, env) {
     super(ctx, env);
@@ -38,6 +40,10 @@ export class Campus extends DurableObject {
       sql:ctx.storage.sql,
       save:state=>this.#players.get(state.id)?.socket.serializeAttachment(state),
       broadcast:packet=>this.#broadcast(null,packet)
+    });
+    this.#spectators=spectatorRelay(this.#players,(id,data)=>{
+      const socket=this.#players.get(id)?.socket;
+      if(socket?.readyState===WebSocket.OPEN)socket.send(data);
     });
     this.#games=competitions({
       profile:id=>this.#players.get(id)?.state.profile,
@@ -80,7 +86,7 @@ export class Campus extends DurableObject {
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment(guest);
       this.#track(server,guest);
-      server.send(JSON.stringify({type:'welcome',id:guest.id,name:guest.name,peers,version:2,fleet:1,time:now,hairCount:options.hair.length}));
+      server.send(JSON.stringify({type:'welcome',id:guest.id,name:guest.name,peers,version:2,fleet:1,padel:1,spectate:1,time:now,hairCount:options.hair.length}));
       this.#fleet.snapshot(packet=>server.send(JSON.stringify(packet)));
       this.#broadcast(server, {type:'join', id:guest.id,name:guest.name});
     }
@@ -117,11 +123,17 @@ export class Campus extends DurableObject {
       if(denial)action.reply=denial;
     }
     if(action.board)action.reply=this.#fleet.board(state,action.board.driver,now);
+    if(state.frame&&(state.seat||state.ride?.[3])){
+      state.frame=null;
+      action.scene=true;
+    }
     socket.serializeAttachment(state);
     if (action.reply) socket.send(JSON.stringify(action.reply));
     if(action.game)this.#games.message(state.id,action.game,action.data,now);
     if(Array.isArray(action.broadcast))this.#games.move(state.id,state.pose,now);
     if (action.broadcast) this.#broadcast(action.echo ? null : socket, action.broadcast);
+    if(action.scene)this.#spectators.publish(state);
+    if(action.board||action.drive||Array.isArray(action.broadcast))this.#spectators.move(state);
   }
 
   #leave(socket, code = 1000, reason = '') {
@@ -132,6 +144,7 @@ export class Campus extends DurableObject {
     this.#fleet.leave(state);
     this.#players.delete(state.id);
     socket.serializeAttachment(null);
+    this.#spectators.remove(state.id);
     this.#games.leave(state.id,Date.now());
     socket.close(code, reason);
     this.#broadcast(socket, {type:'leave', id:state.id});
