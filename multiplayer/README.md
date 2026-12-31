@@ -19,7 +19,7 @@ BROWSER_CHANNEL=chrome npm run test:online
 GUEST_VEHICLES=both BROWSER_CHANNEL=chrome node multiplayer/crowd.mjs
 ```
 
-The first test uses desktop and touch clients plus 18 real sockets. It checks vehicle changes, a table tennis point, a paired sprint and its saved rankings, the capacity limit, late arrival, malformed input, muting and cleanup. Run it only against the loopback Worker. The second command loads the city once, then measures local rendering with 19 guests on foot and again with 19 vehicles. Set `CAPTURE=1` to keep the title and group views in `.snaps/`.
+The first test uses desktop and touch clients plus 18 real sockets. It checks vehicle changes, a table tennis point, a padel rally, spectator range and re-entry, gym equipment, a paired sprint and its saved rankings, the capacity limit, late arrival, malformed input, muting and cleanup. Three more clients check passenger audio, barrier movement, exhaust and skids. Run it only against the loopback Worker. The second command loads the city once, then measures local rendering with 19 guests on foot and again with 19 vehicles. Set `CAPTURE=1` to keep the title and group views in `.snaps/`.
 
 ## Shared play
 
@@ -27,7 +27,11 @@ The Worker announces protocol version 2 and the `fleet:1` capability at welcome.
 
 Each client removes the parked model, shadow and obstacle for a claimed vehicle. Walking and driving use the same interpolated guest positions as rendering. Passengers follow the driver's transform without another movement stream. New arrivals get a roster and the changed parking positions. SQLite retains those positions across Worker hibernation until the last guest leaves. Only parking changes write to this table. Race loans stay separate from the shared fleet.
 
-The campus pairs competitors by course, direction or table. Match messages go only to the two participants. The Worker runs the table simulation from bounded inputs and checks ordered race gates, sprint lanes, speed and time against received positions. Network latency can affect close finishes. Races still rely on client positions, so the boards are for casual competition. Queues and active matches are transient. Disconnects and timeouts release places without awarding a win.
+With `motors:1`, drivers send changes in engine controls and brief effects such as exhaust pops. Only sustained controls survive a late join. Each client gives the current driver priority in a mix of up to three remote vehicles. Distant exhaust and tyre effects stop beyond 85 metres.
+
+With `spectate:1`, clients share changed visual samples at up to 10 Hz when other players are present. The Worker checks their shape and size and forwards detailed action within 110 metres. Seats use a single transition visible across campus. A passenger follows the driver's position for range checks. A shared court has one source for the ball and computer players. Each human supplies their own pose. These samples never award points or move a vehicle.
+
+The campus pairs competitors by course, direction, table or padel court. Match messages go only to the two participants. The Worker runs table tennis and padel (when it announces `padel:1`) from bounded inputs and checks ordered race gates, sprint lanes, speed and time against received positions. Network latency can affect close finishes. Races still rely on client positions, so the boards are for casual competition. Queues and active matches are transient. Disconnects and timeouts release places without awarding a win.
 
 Only the match controllers can record results. The Durable Object creates its SQLite scores table on demand, keeps one row per player and event, and queries the indexed top ten when opened. Wins accumulate and times improve only on faster finishes. A random browser key travels in a private socket message. The server stores its digest alongside the score and temporary guest ID. Neither the key nor digest is sent to other players. A browser profile is not an authenticated account.
 

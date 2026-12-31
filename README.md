@@ -41,16 +41,19 @@ While online, press **Esc** or tap **Ⅱ** and open **Activities**. You can play
 | Drive or ride | Pick a vehicle on the map, in Activities or beside its door. Everyone sees it leave the bay and park in its new spot. Pedestrians and vehicles block each other in free roam. |
 | Travel together | Stop beside a friend. They can walk to the car or bus, then press **E** or tap **Use** when **Board** appears. Press **C** or tap **View** to look from your seat. Use **E** or **Leave** to get out. |
 | Table tennis | Pick the same table, press **E** or tap **Use**, then choose **Find player** or press **P**. Press **Space** or tap **Hit** to serve and return. First to 11 wins by two. |
+| Padel | Pick the same court in **Activities → Padel**, then press **E** or tap **Use** and choose **Find player** (**P**). Each player has a computer partner. The first team to seven points with a two-point lead wins. Choose **Play CPU** to practise. |
 | Car race | Both players choose **Racing**, the same course and **Online rival**, then **Find rival**. Wait for GO and drive through the gates in order. **R** or **Reset** returns you to your last checkpoint. |
 | 100 m sprint | Choose the same direction and **Online rival**. After GO, tap **Space** or the **Tap** button repeatedly. |
 
-Only vehicles with spare passenger seats offer boarding. Two-wheelers, machinery and race cars are single-player. If the driver leaves, passengers step out too. Parking lasts until everyone leaves campus. Horns and engine audio are local. Refresh an older tab to use the shared fleet.
+Only vehicles with spare passenger seats offer boarding. Two-wheelers, machinery and race cars are single-player. If the driver leaves, passengers step out too. Parking lasts until everyone leaves campus. Passengers hear their driver's vehicle, including the engine, horn and siren. Nearby players can see exhaust flames, tyre smoke, skid marks and parking barriers moving. Refresh older tabs on both devices after an update.
 
-Matchmaking pairs the first two waiting players at the same table, course or sprint direction. Race loans and sprint lanes stay non-contact. **E** or **Leave** cancels. Pausing does not stop an online opponent's clock. A long interruption can end the match.
+Walk up to a court to watch a live rally, including computer opponents in solo matches. You can also see friends sit down, train on the gym equipment, take basketball shots and race. Detailed action streams within 110 metres. You can watch without joining the match.
 
-Tap the trophy on the HUD or in chat for the global top ten and your own result. Each driving course and sprint direction ranks your fastest online finish. Table tennis counts online wins. The game remembers your results using a random key in this browser. Clearing site data loses that link. Opponents see your chosen name during play. The leaderboard shows that name for results from your current session while you’re connected. Saved results use the temporary guest tag.
+Matchmaking pairs the first two waiting players at the same table, padel court, course or sprint direction. Race loans and sprint lanes stay non-contact. **E** or **Leave** cancels. Pausing does not stop an online opponent's clock. A long interruption can end the match.
 
-CPU matches, other sports and the downloaded game stay local. Choose **Play** in the download to start.
+Tap the trophy on the HUD or in chat for the global top ten and your own result. Each driving course and sprint direction ranks your fastest online finish. Table tennis and padel each count online wins. The game remembers your results using a random key in this browser. Clearing site data loses that link. Opponents see your chosen name during play. The leaderboard shows that name for results from your current session while you’re connected. Saved results use the temporary guest tag.
+
+Only online competitions count towards the leaderboards. Choose **Play offline** for a private session or **Play** in the download.
 
 ## Pause and settings
 
@@ -63,6 +66,8 @@ Under **Esc → Settings → Time of day**, drag the slider to preview any minut
 One full day takes **30 minutes** of play by default. Choose 10, 30, 60 or 120 minutes per day, or turn off **Day/night cycle** to hold the time you picked. The clock pauses in menus and resumes from your last saved time when browser storage is available. The light follows an early May day in Liverpool, with sunrise at 05:37 and sunset at 20:41.
 
 **Settings** saves mouse sensitivity, vertical inversion, field of view, render resolution, minimap and control hints in this browser when storage is available. **Auto** adjusts resolution as you play. **Performance** reduces the 3D resolution and **High** keeps it at full game resolution. **Controls** shows the keys for each activity.
+
+**Scenery distance** starts at **100%**. Lower it towards **40%** to draw fewer distant buildings, street details and parked cycles. This keeps close-up details, collision checks and the aerial view intact. The game still prepares the campus at startup.
 
 **Save graphics memory** is off by default. Turn it on in **Pause → Settings** to release graphics memory for distant buildings after 20 seconds away. The game keeps the original artwork and geometry locally, so revisiting a district works offline at the same detail. Jumping across the map can take longer. The full campus still loads at startup.
 
