@@ -1183,19 +1183,23 @@ aside:has(:is(#tt-guide,#padel-guide,#vb-guide):not([hidden])) #campus-chat{disp
   #chat-panel form{order:-1;margin-top:6px}
 }
 
-/* Online singles keeps Leave accessible while both players join a table. */
-#tt-options{
+/* Keep Leave accessible while waiting at a table or padel court. */
+.court-options{
   position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
   width:min(23em,92vw);padding:1.25em;text-align:center;border-radius:.7em;
   background:var(--shell);border:1px solid #ffffff38;box-shadow:0 10px 36px #04122566
 }
-#tt-options strong{color:var(--yellow);font:normal 2.2em/1 Display,sans-serif;text-transform:uppercase}
-#tt-options p{margin:.65em 0 1em;line-height:1.35;color:#deebff}
-#tt-options>div{display:flex;gap:.55em}
-#tt-options button{padding:.55em .2em;flex:1;min-height:44px}
-#tt-options #tt-find kbd{color:inherit;background:none;border-color:currentColor}
-#tt-options #tt-solo{background:#294764;color:white}
-#tt-options #tt-solo:is(:hover,:focus-visible){background:#365e85}
-#tt-options button[hidden],.touch #tt-options kbd,
+.court-options strong{color:var(--yellow);font:normal 2.2em/1 Display,sans-serif;text-transform:uppercase}
+.court-options p{margin:.65em 0 1em;line-height:1.35;color:#deebff}
+.court-options>div{display:flex;gap:.55em}
+.court-options button{padding:.55em .2em;flex:1;min-height:44px}
+#padel-options button{pointer-events:auto;margin:0;gap:.5em;font:inherit;letter-spacing:normal;text-transform:none}
+#padel-options kbd{padding:.05em .4em;border-radius:.22em;border:1px solid #7796b1}
+:is(#tt-options,#padel-options) button:first-child kbd{color:inherit;background:none;border-color:currentColor}
+.court-options button:last-child{background:#294764;color:white}
+.court-options button:last-child:is(:hover,:focus-visible){background:#365e85}
+.court-options button[hidden],.touch :is(#tt-options,#padel-options) kbd,
+#padel:has(#padel-options:not([hidden])) :is(#padel-score,#padel-call,#padel-keys button),
 #table-tennis:has(#tt-options:not([hidden])) :is(#tt-score,#tt-call,#tt-keys button),
-.touch:has(#tt-options:not([hidden])) :is(#touch-stick,#touch-actions button:not([data-key=KeyE])){display:none}
+.touch:has(.court-options:not([hidden])) :is(#touch-stick,#touch-actions button:not([data-key=KeyE])){display:none}
+#padel-away b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

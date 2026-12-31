@@ -1,4 +1,4 @@
-import {boards,formatScore} from './online-boards.js';
+import {boards,countsWins,formatScore} from './online-boards.js';
 import {onlineGames} from './online-games.js';
 
 const $=id=>document.getElementById(id);
@@ -45,8 +45,8 @@ export function standings(panel){
     const format=value=>formatScore(result.board,value);
     const rows=result.leaders.slice(0,10);
     status.textContent=result.personal?'You · '+format(result.personal):
-      rows.length?(result.board==='tennis'?'Top 10 · Win a match to rank.':'Top 10 · Finish an online race to rank.'):
-      (result.board==='tennis'?'Win the first match to claim the top spot.':'Set the first time on this course.');
+      rows.length?(countsWins(result.board)?'Top 10 · Win a match to rank.':'Top 10 · Finish an online race to rank.'):
+      (countsWins(result.board)?'Win the first match to claim the top spot.':'Set the first time on this course.');
     let previous,rank;
     rows.forEach(({guest,score,mine},i)=>{
       if(!/^[a-f0-9]{8}$/.test(guest)||!Number.isFinite(score))return;

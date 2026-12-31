@@ -1,4 +1,4 @@
-import {boards} from '../src/online-boards.js';
+import {boards,countsWins} from '../src/online-boards.js';
 
 // This is the only durable game data. Scores are written at the end of a
 // validated match, never on individual moves, and read on demand.
@@ -16,14 +16,14 @@ export function createLeaderboards(sql){
   sql.exec('CREATE INDEX IF NOT EXISTS leaders ON scores(board,points DESC,guest)');
   function record(board,player,guest,score){
     if(!boards.has(board)||!player||!Number.isFinite(score)||score<1||score>3600000)return;
-    const tennis=board==='tennis';
-    if(tennis&&score!==1)return;
+    const wins=countsWins(board);
+    if(wins&&score!==1)return;
     sql.exec(`INSERT INTO scores(board,player,guest,points) VALUES(?,?,?,?)
       ON CONFLICT(board,player) DO UPDATE SET
         guest=excluded.guest,
         points=CASE WHEN excluded.points>0 THEN scores.points+1 ELSE excluded.points END
       WHERE excluded.points>0 OR excluded.points>scores.points`,
-      board,player,guest,tennis?1:-Math.round(score));
+      board,player,guest,wins?1:-Math.round(score));
   }
   function read(board,player){
     if(!boards.has(board)||!player)return;

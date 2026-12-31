@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 
 // Run only on the isolated Worker in smoke.mjs. The fixture uses the same
 // client socket as the game without loading two copies of the city in CI.
@@ -49,6 +50,8 @@ export async function checkChallenges(a,b){
   await b.evaluate(()=>{clearInterval(feed);challenge.onlineGames.send('tennis',{op:'leave'})});
   await a.waitForFunction(()=>challenge.steps.end?.reason==='Opponent left');
 
+  await checkPadel(a,b);
+
   // Exercise the real sprint controller at two tapping cadences. A throttled
   // frame must slow the runner rather than teleport them to the wall clock.
   await a.evaluate(()=>challenge.run(.115));
@@ -70,7 +73,53 @@ export async function checkChallenges(a,b){
   assert.ok(results.length>=2);
   await b.tap('#back-chat');
   await b.tap('#chat-close');
-  console.log('Vehicle changes, table tennis scoring, paired sprint and global standings passed');
+  console.log('Vehicle changes, table tennis scoring, padel rally, paired sprint and global standings passed');
+}
+
+async function checkPadel(a,b){
+  // Use the production HUD and court controller without loading city geometry.
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  for(const page of [a,b]){
+    await page.evaluate(async html=>{
+      const [T,{padel},{padelCourts},{createAvatar}]=await Promise.all([
+        import('three'),import('/src/padel.js'),import('/src/landmarks/padel-plan.js'),import('/src/avatar.js')
+      ]);
+      if(!challenge.onlineGames.padelEnabled)throw Error('The server did not enable padel');
+      const template=document.createElement('template');
+      template.innerHTML=html;
+      const hud=template.content.querySelector('#padel');
+      document.querySelector('aside').append(hud);
+      const athlete=createAvatar(avatar.style),camera=new T.PerspectiveCamera();
+      new T.Group().add(athlete.rig);
+      const buildings={padelEnds:[{},{},{}]};
+      const game=padel(padelCourts[0],athlete,camera,new T.Vector3(),{},buildings,new Set());
+      const play=window.padelChallenge={game,best:0};
+      const timer=setInterval(()=>{
+        game.update(.05);
+        const shots=game.match?.state.shots??0;
+        if(play.best===0&&shots===1&&game.side===1)game.press('KeyX');
+        play.best=Math.max(play.best,shots);
+      },50);
+      play.leave=()=>{
+        clearInterval(timer);
+        game.stop();
+        athlete.dispose();
+        hud.remove();
+      };
+    },html);
+  }
+  await a.evaluate(()=>padelChallenge.game.press('KeyP'));
+  await a.locator('#padel-options').getByText(/Waiting/).waitFor();
+  await b.tap('#padel-find');
+  await a.waitForFunction(()=>padelChallenge.game.match?.state.phase==='ready');
+  await a.evaluate(()=>{
+    padelChallenge.game.press('Space');
+    padelChallenge.game.release('Space');
+  });
+  for(const page of [a,b])await page.waitForFunction(()=>padelChallenge.best>=2);
+  await a.evaluate(()=>padelChallenge.leave());
+  await b.locator('#padel-options').getByText('Opponent left').waitFor();
+  await b.evaluate(()=>padelChallenge.leave());
 }
 
 async function waitFor(test){

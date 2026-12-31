@@ -904,7 +904,7 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     },
     get flightSpeed(){return flightSpeed()},
     get effort(){return current?.effort??null},
-    get padelNear(){return st.activity==='padel'?6.25:padelResult?.near??.09},
+    get padelNear(){return st.activity==='padel'&&current?.match?6.25:padelResult?.near??.09},
     get race(){return race},
     startRace,startSprint,finishRace,press,release,turn,
     quitRace(){if(race||current?.temporary)leave()},

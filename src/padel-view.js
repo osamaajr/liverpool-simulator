@@ -5,18 +5,19 @@ import {padelPlayer} from './padel-avatar.js';
 import {ballRadius} from './padel-physics.js';
 import {courtSurface} from './landmarks/padel-plan.js';
 
-const colours=[0xffc742,0x60e4e4,0xff794f,0xff794f];
-const uniforms=[
+export const colours=[0xffc742,0x60e4e4,0xff794f,0xff794f];
+export const uniforms=[
   {...looks[4].style,top:'#35cbbb',bottom:'#193451'},
   {...looks[10].style,hair:'Ponytail',top:'#f86744',bottom:'#222a40'},
   {...looks[6].style,top:'#eb5333',bottom:'#222a40'}
-];
+].map(style=>({...style,shoes:'Runners',pants:'Shorts',jacket:'Polo',bag:'None',wrist:'Sport band'}));
 
-export function padelView(court,avatar,camera,pos,st,buildings,match){
+export function padelView(court,avatar,camera,pos,st,buildings,match,rivalStyle,side=0){
   const {players,ball}=match,scene=avatar.rig.parent;
-  const athletes=[avatar,...uniforms.map(style=>createAvatar({...style,
-    shoes:'Runners',pants:'Shorts',jacket:'Polo',bag:'None',wrist:'Sport band'}))];
-  const bats=athletes.map((a,i)=>padelPlayer(a,colours[i]));
+  // Both cameras see the same four outfits and rackets from opposite ends.
+  const athletes=[avatar,createAvatar(uniforms[side*2]),createAvatar(rivalStyle??uniforms[1]),
+    createAvatar(uniforms[2-side*2])];
+  const bats=athletes.map((a,i)=>padelPlayer(a,colours[i^(side*2)]));
   const root=new T.Group();
   root.name='Padel match';
   scene.add(root);
@@ -141,6 +142,8 @@ export function padelView(court,avatar,camera,pos,st,buildings,match){
     const focus=camera.getWorldDirection(new T.Vector3())
       .multiplyScalar(origin.distanceTo(pos)).add(origin);
     bats.shift().dispose();
+    // The normal peer renderer resumes as soon as a shared match ends.
+    if(match.receive)athletes[2].rig.visible=feet[1].visible=false;
     // A straight chase view can land inside the glass at the baseline.
     // Swing toward the centre of the court just enough to clear it.
     const {x,z}=players[0];

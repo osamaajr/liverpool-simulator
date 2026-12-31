@@ -37,7 +37,11 @@ test('records survive a restart, keep only personal bests, accumulate wins and n
   assert.ok(!JSON.stringify(next.read('tennis',key)).includes(key));
   assert.equal(formatScore('tennis',2),'2 wins');
   assert.equal(formatScore(board,65432),'1:05.43');
-  assert.equal(boards.size,7);
+  assert.equal(boards.size,8);
+  assert.equal(boards.get('padel'),'Padel doubles');
+  first.record('padel',key,'22223333',1);
+  first.record('padel',key,'22223333',999);
+  assert.equal(formatScore('padel',next.read('padel',key).personal),'1 win');
   for(let i=0;i<14;i++)next.record(board,'player'+i,('0000000'+i).slice(-8),64000-i);
   const result=next.read(board,key);
   assert.equal(result.leaders.length,10);

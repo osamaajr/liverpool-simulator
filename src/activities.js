@@ -175,8 +175,12 @@ export function activityGuide({player,atlas,play,openMap,customize,preview}){
     }
     $('activity-name').textContent=entry.name;
     $('activity-place').textContent=entry.place;
-    $('activity-summary').textContent=entry.id==='tableTennis'&&onlineGames.id?
-      'Choose the same table as your friend. Press E to join, then choose Find player or press P. First to 11 wins by two.':entry.summary;
+    let summary=entry.summary;
+    if(onlineGames.id&&entry.id==='tableTennis')
+      summary='Choose the same table as your friend. Press E to join, then choose Find player or press P. First to 11 wins by two.';
+    if(onlineGames.padelEnabled&&entry.id==='padel')
+      summary='Choose the same court as your friend. Press E, then Find player or P. You each get a computer partner. First to seven wins by two.';
+    $('activity-summary').textContent=summary;
     destination.hidden=!entry.choose;
     if(entry.choose){
       destination.setAttribute('aria-label',entry.choose);

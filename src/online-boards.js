@@ -4,11 +4,14 @@ import {clock} from './race-match.js';
 
 export const boards=new Map([
   ['tennis','Table tennis'],
+  ['padel','Padel doubles'],
   ...tracks.map(t=>['race:'+t.id,t.name]),
   ...straights.map(t=>['race:'+t.id,'100 m · '+t.direction])
 ]);
 
+export const countsWins=board=>board==='tennis'||board==='padel';
+
 export function formatScore(board,value){
-  if(board==='tennis')return value===1?'1 win':value+' wins';
+  if(countsWins(board))return value===1?'1 win':value+' wins';
   return clock(value/1000);
 }
