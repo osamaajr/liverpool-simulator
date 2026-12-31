@@ -1,4 +1,5 @@
 import {createRacing} from './racing.js';
+import {createPadel} from './padel.js';
 import {createTennis} from './tennis.js';
 import {createLeaderboards} from './leaderboards.js';
 
@@ -18,6 +19,8 @@ export function competitions({send,profile,sql}){
   }
   const race=createRacing({send:(id,data)=>send(id,'race',data),record});
   const tennis=createTennis({send:(id,data)=>send(id,'tennis',data),record});
+  const padel=createPadel({send:(id,data)=>send(id,'padel',data),record});
+  const matches=new Map([['race',race],['tennis',tennis],['padel',padel]]);
 
   function message(id,game,data,now){
     if(game==='boards'){
@@ -29,21 +32,21 @@ export function competitions({send,profile,sql}){
       }
       return;
     }
-    const match=game==='tennis'?tennis:race;
+    const match=matches.get(game);
+    if(!match)return;
     if(data.op==='join'){
-      const other=match===race?tennis:race;
-      if(!profile(id)||other.busy(id)){
+      const busy=[...matches.values()].some(other=>other!==match&&other.busy(id));
+      if(!profile(id)||busy){
         const reason=profile(id)?'Finish your other game first.':'Reconnect to play online.';
-        if(match===race)send(id,game,{op:'cancel',ticket:data.ticket,reason});
-        else send(id,game,{op:'end',reason});
+        const ticket=Number.isSafeInteger(data.ticket)?data.ticket:undefined;
+        send(id,game,{op:match===race?'cancel':'end',ticket,reason});
         return;
       }
     }
     match.message(id,data,now);
   }
   function leave(id,now){
-    race.leave(id,now);
-    tennis.leave(id,now);
+    for(const match of matches.values())match.leave(id,now);
   }
   return {message,leave,move:(id,pose,now)=>race.move(id,pose,now)};
 }

@@ -20,9 +20,10 @@ function stance(p,b){
 // Forecast once per stroke. Compare each possible contact with the time
 // needed to turn, accelerate and plant. A late player still chases the ball,
 // but only the actual racket reach at contact can earn a return.
-function intercept(players,ball,receiver,delay){
-  if(receiver===0)return null;
+function intercept(players,ball,receiver,delay,versus){
   const b={...ball},side=-b.side;
+  const human=side===1?0:versus?2:null;
+  if(receiver!=null&&receiver===human)return null;
   let best=null,cost=Infinity,rebound=0;
   for(let tick=1;tick<=300;tick++){
     const event=stepBall(b,1/90);
@@ -32,20 +33,20 @@ function intercept(players,ball,receiver,delay){
     const t=tick/90;
     // A crosscourt ball can pass the partner's racket on its way to
     // the user's half. Keep that shot playable for the human.
-    if(side===1&&receiver==null&&event?.type==='floor'&&
-       b.x*players[0].lane>-.18&&distance(players[0],b)<1.3+speed*t)return null;
+    if(human!=null&&receiver==null&&event?.type==='floor'&&
+       b.x*players[human].lane>-.18&&distance(players[human],b)<1.3+speed*t)return null;
     if(t<delay||b.z*side<.11||b.y<.24||b.y>2.42)continue;
     if((receiver!=null||b.kind==='serve')&&!b.bounces)continue;
     for(let i=1;i<players.length;i++){
       const p=players[i];
-      if(p.side!==side||(receiver!=null&&i!==receiver))continue;
+      if(i===human||p.side!==side||(receiver!=null&&i!==receiver))continue;
       const spot=stance(p,b);
       const d=Math.hypot(spot.x-p.x-p.vx*.13,spot.z-p.z-p.vz*.13);
       // The human has first refusal through the middle. Cover the far
       // lane only if they have actually vacated it and cannot recover.
-      if(i===1&&receiver==null){
-        const human=distance(players[0],b);
-        if(human<1.4||human<d+.35||(b.x*p.lane<.38&&human<1.3+speed*t))continue;
+      if(human!=null&&receiver==null){
+        const reach=distance(players[human],b);
+        if(reach<1.4||reach<d+.35||(b.x*p.lane<.38&&reach<1.3+speed*t))continue;
       }
       const late=Math.max(0,d-speed*Math.max(0,t-delay-.14));
       const awkward=b.y<.7?.9*(.7-b.y):b.y>1.68?.09:.15*Math.abs(1.08-b.y);
@@ -60,7 +61,7 @@ function intercept(players,ball,receiver,delay){
   return best;
 }
 
-function shot(plan,players,random){
+function shot(plan,players,random,versus){
   const {index,x,y,z,bounces,pressure}=plan;
   const side=players[index].side,depth=side*z;
   const [a,b]=side===1?[players[2],players[3]]:players;
@@ -73,7 +74,7 @@ function shot(plan,players,random){
 
   // Attack the space behind a net player or go crosscourt. Favour the
   // user's lane so that a partner never ends up playing the whole match.
-  const lane=side<0&&random()<.72?a.lane:
+  const lane=(side<0||versus)&&random()<.72?a.lane:
     kind==='lob'&&atNet?(Math.abs(a.z)<Math.abs(b.z)?a:b).lane:
     random()<.68?-Math.sign(x||1):Math.sign(x||1);
   // Stretching for a low ball or digging one off the cage costs control.
@@ -98,7 +99,7 @@ function move(p,x,z,dt){
   p.z=p.side*clamp(p.side*(p.z+p.vz*dt),.62,9.57);
 }
 
-export function padelTeam(random=Math.random){
+export function padelTeam(random=Math.random,versus=false){
   let last,plan,command,elapsed,delay;
   function reset(){
     last=0;
@@ -111,14 +112,15 @@ export function padelTeam(random=Math.random){
       last=ball.side;
       elapsed=0;
       delay=.16+random()*.16;
-      plan=intercept(players,ball,receiver,delay);
-      command=plan&&shot(plan,players,random);
+      plan=intercept(players,ball,receiver,delay,versus);
+      command=plan&&shot(plan,players,random,versus);
       // A rushed swing can be a few frames early or late, particularly
       // after the ball clips the wire or takes a second wall.
       if(plan)plan.t+=(random()-.5)*(.018+.11*plan.pressure**2+.085*plan.rebound);
     }else elapsed+=dt;
 
     for(let i=1;i<players.length;i++){
+      if(versus&&i===2)continue;
       const p=players[i];
       if(p.side!==last&&elapsed<delay){
         move(p,p.x,p.z,dt);
@@ -140,7 +142,7 @@ export function padelTeam(random=Math.random){
     if(ball.side===p.side||ball.z*p.side<=0||ball.y<.18||ball.y>2.5||
        distance(p,ball)>reach||(ball.z-p.z)*p.side>.25||
        (receiver!=null&&!ball.bounces))return null;
-    if(command.index===1&&distance(players[0],ball)<1.28)return null;
+    if((command.index===1||versus)&&distance(players[command.index-1],ball)<1.28)return null;
     return command;
   }
   return {

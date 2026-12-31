@@ -9,14 +9,14 @@ const step=1/120;
 // Sample each incoming shot only once. Footwork, swing preparation and the
 // landing mark all see the same glass and wire rebounds as the live ball.
 function trajectory(ball){
-  const probe={...ball},path=[];
+  const probe={...ball},path=[],side=-ball.side;
   let bounce;
   for(let tick=1;tick<=420;tick++){
     const event=stepBall(probe,step);
     if(event?.winner||event?.let)break;
     const {x,y,z,bounces}=probe;
     if(!bounce&&bounces)bounce={x,z};
-    if(tick%2||z<.1||y<.18||y>2.42||(!bounces&&ball.kind==='serve'))continue;
+    if(tick%2||side*z<.1||y<.18||y>2.42||(!bounces&&ball.kind==='serve'))continue;
     path.push({x,y,z,bounces,time:tick*step});
   }
   return {path,bounce};
@@ -28,11 +28,11 @@ function contact(p,flight,age){
     const t=b.time-age;
     if(t<-.01)continue;
     const high=b.y>1.72;
-    const hand=high||Math.abs(b.x-p.x)<.14?1:Math.sign(b.x-p.x);
+    const hand=high||Math.abs(b.x-p.x)<.14?p.side:Math.sign(b.x-p.x);
     const offset=high?.27:.55;
     let x=b.x-hand*offset;
     if(Math.abs(x)>4.62)x=b.x+hand*offset;
-    const z=Math.min(9.59,b.z+(high?.18:.43));
+    const z=p.side*Math.min(9.59,p.side*b.z+(high?.18:.43));
     const d=Math.hypot(x-p.x-p.vx*.09,z-p.z-p.vz*.09);
     const late=Math.max(0,d-4.8*Math.max(t-.09,0));
     const score=late*2+d*.23+t*.33+Math.max(0,.76-b.y)*1.1+Math.max(0,b.y-2.15);
@@ -45,11 +45,13 @@ const kindAt=(choice,b)=>choice==='lob'?'lob':
   b.y>1.72?(choice==='slice'?'bandeja':'smash'):
   choice==='slice'?'slice':b.bounces?'drive':'volley';
 
-export function padelMatch(random=Math.random,sound=()=>{}){
-  const ai=padelTeam(random),players=Array.from({length:4},(_,index)=>({side:index<2?1:-1}));
-  const p=players[0],ball=makeBall();
-  let score=padelScore(),phase,time=0,elapsed,remaining=0,server,receiver,second=false;
-  let end,aimX,aimZ,pressed,windup,flight,plan,serve,reason='',lastWinner=0,shots=0,started=false;
+export function padelMatch(random=Math.random,sound=()=>{},{versus=false}={}){
+  const ai=padelTeam(random,versus),players=Array.from({length:4},(_,index)=>({side:index<2?1:-1}));
+  // A human controls each team's first player in online doubles. All aiming
+  // and movement input is relative to that player's camera behind the baseline.
+  const people=versus?[0,2]:[0],ball=makeBall();
+  let score=padelScore(versus),phase,time=0,elapsed,remaining=0,server,receiver,second=false;
+  let end,pressed,windup,flight,plan,serve,reason='',lastWinner=0,shots=0,started=false;
   function enter(next){phase=next;elapsed=0}
   function prepare(){
     enter('ready');
@@ -68,14 +70,16 @@ export function padelMatch(random=Math.random,sound=()=>{}){
     });
     const a=players[server];
     Object.assign(ball,makeBall(),{x:a.x+.08*a.side,y:1.17,z:a.z-.45*a.side,side:a.side});
-    aimX=server===0?-a.lane*2.55:0;
-    aimZ=server===0?-5.85:-6.8;
+    for(const i of people)setAim(i,server===i?-a.side*a.lane*2.55:0,server===i?-5.85:-6.8);
   }
   prepare();
-  function aim(x,z){
+  function setAim(index,x,z){
     if(phase==='point'||phase==='over')return;
-    aimX=clamp(aimX+x,-4.92,4.92);
-    aimZ=clamp(aimZ+z,-9.82,-1.25);
+    players[index].aimX=clamp(x,-4.92,4.92);
+    players[index].aimZ=clamp(z,-9.82,-1.25);
+  }
+  function aim(x,z){
+    setAim(0,players[0].aimX+x,players[0].aimZ+z);
   }
   function serveDrop(){
     started=true;
@@ -88,26 +92,28 @@ export function padelMatch(random=Math.random,sound=()=>{}){
     serve={x:ball.x,y:ball.y,z:ball.z,drop,vy,duration:drop+rise,
       hit:{x:a.x+.61*a.side,y:ballRadius+vy*rise-4.905*rise*rise,z:a.z-.47*a.side}};
   }
-  function press(code){
-    if(code==='KeyT'&&phase==='ready'&&!started){
+  function press(code,index=0){
+    if(!people.includes(index))return;
+    if(code==='KeyT'&&!versus&&phase==='ready'&&!started){
       score=padelScore(!score.quick);
       prepare();
       return;
     }
-    if(!strokes[code])return;
+    if(!Object.hasOwn(strokes,code))return;
     if(phase==='over'){
+      if(versus)return;
       score=padelScore(score.quick);
       started=second=false;
       prepare();
       return;
     }
-    if(phase==='point'||phase==='drop'||(phase==='ready'&&server!==0))return;
+    if(phase==='point'||phase==='drop'||(phase==='ready'&&server!==index))return;
     if(phase==='ready')serveDrop();
-    else if(ball.side===1||receiver===1)return;
-    pressed={code,at:time,kind:strokes[code],released:null};
+    else if(ball.side===players[index].side||receiver===index+1)return;
+    pressed={index,code,at:time,kind:strokes[code],released:null};
   }
-  function release(code){
-    if(pressed?.code===code)pressed.released=time;
+  function release(code,index=0){
+    if(pressed?.index===index&&pressed.code===code&&pressed.released==null)pressed.released=time;
   }
   function power(){
     if(!pressed)return .4;
@@ -120,11 +126,8 @@ export function padelMatch(random=Math.random,sound=()=>{}){
     strike(ball,a.side,kind,x,z,force);
     if(kind!=='serve')receiver=null;
     pressed=windup=plan=null;
-    flight=a.side===-1?trajectory(ball):null;
-    if(index===0){
-      aimX=clamp(-p.x*.79,-3.4,3.4);
-      aimZ=-6.8;
-    }
+    flight=a.side===-1||versus?trajectory(ball):null;
+    if(people.includes(index))setAim(index,clamp(-a.side*a.x*.79,-3.4,3.4),-6.8);
     shots++;
     enter('live');
   }
@@ -137,10 +140,10 @@ export function padelMatch(random=Math.random,sound=()=>{}){
     if(u>=0&&u<dt)sound('floor',ball);
     if(t>=duration-.25)windup={index:server,kind:'serve',time:t-duration,...target};
     if(t<duration)return;
-    if(server===0){
-      hit(0,'serve',aimX,aimZ,power());
+    const a=players[server];
+    if(people.includes(server)){
+      hit(server,'serve',a.side*a.aimX,a.side*a.aimZ,power());
     }else{
-      const a=players[server];
       const width=second?2.5:1.3+random()*2.72;
       hit(server,'serve',-a.lane*width,-a.side*(second?5.35:4.6+random()*2.5),second?.34:.48+random()*.27);
     }
@@ -165,14 +168,15 @@ export function padelMatch(random=Math.random,sound=()=>{}){
     enter(score.winner?'over':'point');
   }
 
-  function move(dt,keys){
-    let x=+keys.has('KeyD')-keys.has('KeyA'),z=+keys.has('KeyS')-keys.has('KeyW');
+  function move(dt,keys,index){
+    const p=players[index];
+    let x=p.side*(+keys.has('KeyD')-keys.has('KeyA')),z=p.side*(+keys.has('KeyS')-keys.has('KeyW'));
     const length=Math.hypot(x,z);
     const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?6.5:4.7;
     if(length){
       x*=speed/length;
       z*=speed/length;
-    }else if(pressed&&plan){
+    }else if(pressed?.index===index&&plan){
       // A small adjustment to plant the outside foot. WASD always overrides
       // this and reaching a wide ball still takes an actual run.
       const dx=plan.x-p.x,dz=plan.z-p.z,d=Math.hypot(dx,dz);
@@ -186,29 +190,30 @@ export function padelMatch(random=Math.random,sound=()=>{}){
     // Leave room for the walking collision radius at the side glass so
     // turning control back over at match point never pushes the player.
     p.x=clamp(p.x+p.vx*dt,-4.6,4.6);
-    p.z=clamp(p.z+p.vz*dt,.55,9.59);
+    p.z=p.side*clamp(p.side*(p.z+p.vz*dt),.55,9.59);
   }
   function returnBall(){
-    if(!pressed||!flight||receiver===1)return false;
+    if(!pressed||!flight)return false;
+    const {index}=pressed,p=players[index];
     if(pressed.released!=null&&time-pressed.released>.52){
       pressed=null;
       return false;
     }
     if(plan&&plan.t<.25){
-      windup={...plan.ball,index:0,time:-plan.t,kind:kindAt(pressed.kind,plan.ball)};
+      windup={...plan.ball,index,time:-plan.t,kind:kindAt(pressed.kind,plan.ball)};
     }
-    if(ball.z<.07||ball.y<.16||ball.y>2.45||(!ball.bounces&&receiver!=null))return false;
+    if(ball.z*p.side<.07||ball.y<.16||ball.y>2.45||(!ball.bounces&&receiver!=null))return false;
     const dx=ball.x-p.x,dz=ball.z-p.z;
     const distance=Math.hypot(dx,dz);
-    if(dz>.24||distance>(ball.y>1.72?.86:1.13))return false;
-    if(plan&&plan.t>step*.6 && (dz<-.46||distance>.83||ball.y<.49))return false;
+    if(dz*p.side>.24||distance>(ball.y>1.72?.86:1.13))return false;
+    if(plan&&plan.t>step*.6 && (dz*p.side<-.46||distance>.83||ball.y<.49))return false;
     const kind=kindAt(pressed.kind,ball),force=power();
     // Late stretched hits and hard swings sacrifice control near the glass.
     const error=Math.max(0,distance-.74)*1.7+Math.max(0,force-.75)*2.5;
-    hit(0,kind,aimX+(random()-.5)*error,aimZ+(random()-.5)*error*1.55,force);
+    hit(index,kind,p.side*p.aimX+(random()-.5)*error,p.side*p.aimZ+(random()-.5)*error*1.55,force);
     return true;
   }
-  function tick(dt,keys){
+  function tick(dt,keys,awayKeys){
     time+=dt;elapsed+=dt;
     for(const a of players)if(a.swing&&(a.swing.time+=dt)>.5)a.swing=null;
     if(phase==='point'||phase==='over'){
@@ -216,12 +221,12 @@ export function padelMatch(random=Math.random,sound=()=>{}){
       if(phase==='point'&&elapsed>(lastWinner?1.86:1.44))prepare();
       return;
     }
-    if((phase!=='ready'&&phase!=='drop')||server===0){
+    if(!versus&&((phase!=='ready'&&phase!=='drop')||server===0)){
       aim((+keys.has('ArrowRight')-keys.has('ArrowLeft'))*dt*6.5,
           (+keys.has('ArrowDown')-keys.has('ArrowUp'))*dt*6.5);
     }
     if(phase==='ready'){
-      if(server!==0&&elapsed>1.25)serveDrop();
+      if(!people.includes(server)&&elapsed>1.25)serveDrop();
       return;
     }
     if(phase==='drop'){serveStep(dt);return}
@@ -231,20 +236,24 @@ export function padelMatch(random=Math.random,sound=()=>{}){
       if(event.winner||event.let){finish(event);return}
     }
     windup=null;
-    plan=flight&&receiver!==1?contact(p,flight,elapsed):null;
-    move(dt,keys);
+    const receiving=ball.side===1?2:0;
+    plan=flight&&receiver!==receiving+1?contact(players[receiving],flight,elapsed):null;
+    move(dt,keys,0);
+    if(versus)move(dt,awayKeys,2);
     if(returnBall())return;
     const shot=ai.step(players,ball,dt,receiver);
     if(shot)hit(shot.index,shot.kind,shot.targetX,shot.targetZ,shot.power);
     else windup??=ai.windup;
   }
-  function update(dt,keys){
+  const idle=new Set();
+  function update(dt,keys=idle,awayKeys=idle){
     remaining+=dt;
-    while(remaining+1e-9>=step){tick(step,keys);remaining-=step}
+    while(remaining+1e-9>=step){tick(step,keys,awayKeys);remaining-=step}
   }
-  return {players,ball,press,release,update,aim,
-    cancel(){pressed=null},
+  return {players,ball,press,release,update,aim,setAim,
+    cancel(index=0){if(pressed?.index===index)pressed=null},
     get state(){
+      const {aimX,aimZ}=players[0];
       return {score,phase,time,elapsed,server,receiver,second,end,aimX,aimZ,shots,reason,
         started,lastWinner,windup,charge:pressed?power():0,choice:pressed?.kind,
         bounce:flight&&!ball.bounces?flight.bounce:null};
