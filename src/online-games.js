@@ -17,6 +17,7 @@ export function createOnlineGames(){
   }
   return {
     get id(){return id},
+    padelEnabled:false,
     // Only active sessions have display names. Stored results keep their guest tags.
     label:peer=>lookup?.(peer)??displayName(peer),
     connect(guest,send,hide,serverTime,labelFor){

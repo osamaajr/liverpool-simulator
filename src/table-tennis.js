@@ -1,3 +1,4 @@
+import {courtOptions} from './court-options.js';
 import {onlineGames} from './online-games.js';
 import {tableNames,stale,keepAlive} from './online-tennis-rules.js';
 import {onlineTennis,playerTable} from './online-tennis.js';
@@ -57,7 +58,7 @@ export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
   }
   function start(data){
     reset();
-    if(options)options.hidden=true;
+    options?.hide();
     if(data){
       opponent=data.opponent;
       onlineGames.hide(opponent,true);
@@ -69,23 +70,19 @@ export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
   }
   function choose(note='Meet a player at this table or practise solo.'){
     reset();
-    options.hidden=false;
-    write(options.querySelector('p'),note);
-    $('tt-find').hidden=!onlineGames.id;
-    write($('tt-find').lastElementChild,'Find player');
+    options.show(note,onlineGames.id);
   }
   function find(){
     if(waiting){
       send({op:'leave'});
       choose();
     }else if(onlineGames.id){
-      choose('Waiting for a player at this table…');
+      reset();
+      options.show('Waiting for a player at this table…',true,true);
       waiting=true;
       lastSeen=lastWait=performance.now();
-      write($('tt-find').lastElementChild,'Cancel');
       send({op:'join',table:index});
     }
-    $('tt-find').blur();
   }
   function solo(){
     if(waiting)send({op:'leave'});
@@ -100,18 +97,7 @@ export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
     else if(data.op==='end'&&(waiting||opponent&&match.state.phase!=='over'))choose(data.reason);
   }
   if(onlineGames.id){
-    options=document.createElement('div');
-    options.id='tt-options';
-    options.innerHTML=`
-      <strong>Table tennis</strong><p role="status"></p>
-      <div>
-        <button type="button" id="tt-find"><kbd>P</kbd><span>Find player</span></button>
-        <button type="button" id="tt-solo"><kbd>Space</kbd>Play CPU</button>
-      </div>`;
-    write(options.querySelector('strong'),tableNames[index]);
-    hud.append(options);
-    $('tt-find').onclick=find;
-    $('tt-solo').onclick=solo;
+    options=courtOptions(hud,'tt',tableNames[index],find,solo);
     unsubscribe=onlineGames.on('tennis',receive);
     choose();
   }else start();
