@@ -80,7 +80,7 @@ export class Campus extends DurableObject {
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment(guest);
       this.#track(server,guest);
-      server.send(JSON.stringify({type:'welcome',id:guest.id,name:guest.name,peers,version:2,fleet:1,time:now,hairCount:options.hair.length}));
+      server.send(JSON.stringify({type:'welcome',id:guest.id,name:guest.name,peers,version:2,fleet:1,motors:1,time:now,hairCount:options.hair.length}));
       this.#fleet.snapshot(packet=>server.send(JSON.stringify(packet)));
       this.#broadcast(server, {type:'join', id:guest.id,name:guest.name});
     }

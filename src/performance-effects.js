@@ -43,13 +43,11 @@ function falloff(T){
   return map;
 }
 
-export function performanceEffects(T,car,root){
-  const jets=new T.Group(),haze=new T.Group();
+function exhaustEffects(T,car,map){
+  const jets=new T.Group();
   jets.name='Exhaust flames';
-  haze.name='Rally tyre smoke';
   car.add(jets);
-  root.add(haze);
-  const map=falloff(T),shape=plume(T);
+  const shape=plume(T);
   const fire=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false});
   const glow={map,depthWrite:false,transparent:true,blending:T.AdditiveBlending,toneMapped:false};
   const light=new T.MeshBasicMaterial({...glow,color:0xff6816});
@@ -65,18 +63,10 @@ export function performanceEffects(T,car,root){
     jets.add(tip);
     return {tip,jet,halo,side};
   });
-  const smoke=Array.from({length:20},()=>{
-    const puff=new T.Sprite(new T.SpriteMaterial({map,color:0xd7dce0,depthWrite:false}));
-    haze.add(puff);
-    return puff;
-  });
-  haze.traverse(node=>{node.userData.mobile=true});
-  let elapsed,next,ignited,index,since;
+  let elapsed,next,ignited;
   function reset(){
     elapsed=Infinity;
-    jets.visible=haze.visible=false;
-    index=since=0;
-    for(const puff of smoke)puff.visible=false;
+    jets.visible=false;
   }
   reset();
 
@@ -84,13 +74,14 @@ export function performanceEffects(T,car,root){
     // A held Shift never retriggers. Very fast taps share the first crack.
     if(elapsed<.09)return;
     elapsed=next=0;
+    return true;
   }
-  function exhaust(dt,ride,state,sound){
+  function update(dt,ride,state,sound){
     if(elapsed===Infinity)return;
     if(next<pulses.length&&elapsed>=pulses[next].at){
       const {size,pitch,pan}=pulses[next++];
       ignited=elapsed;
-      sound?.hit('vehicles','backfire',(.32+.06*Math.abs(state.speed)/ride.speed)*size,pitch,pan);
+      sound?.hit('vehicles','backfire',(.32+.06*Math.abs(state.speed)/(ride.speed??15.6))*size,pitch,pan);
     }
     const age=elapsed-ignited;
     const pulse=pulses[next-1];
@@ -113,7 +104,32 @@ export function performanceEffects(T,car,root){
     }else if(next===pulses.length)elapsed=Infinity;
     elapsed+=dt;
   }
-  function tyres(dt,ride,state){
+  function dispose(){
+    jets.removeFromParent();
+    for(const {halo} of outlets)halo.material.dispose();
+    shape.dispose();fire.dispose();patch.dispose();light.dispose();
+  }
+  return {update,burst,reset,dispose,get popping(){return elapsed!==Infinity}};
+}
+
+function tyreEffects(T,root,map){
+  const haze=new T.Group();
+  haze.name='Rally tyre smoke';
+  root.add(haze);
+  const smoke=Array.from({length:20},()=>{
+    const puff=new T.Sprite(new T.SpriteMaterial({map,color:0xd7dce0,depthWrite:false}));
+    haze.add(puff);
+    return puff;
+  });
+  haze.traverse(node=>{node.userData.mobile=true});
+  let index,since;
+  function reset(){
+    haze.visible=false;
+    index=since=0;
+    for(const puff of smoke)puff.visible=false;
+  }
+  reset();
+  function update(dt,ride,state){
     const slide=Math.min(1,Math.abs(state.slip)/.55);
     if(slide>.15&&state.speed>4){
       since-=dt;
@@ -138,9 +154,27 @@ export function performanceEffects(T,car,root){
       if(puff.visible)haze.visible=true;
     }
   }
-  function update(dt,ride,state,sound){
-    if(ride.shiftAction==='drift')tyres(dt,ride,state);
-    else exhaust(dt,ride,state,sound);
+  function dispose(){
+    haze.removeFromParent();
+    for(const puff of smoke)puff.material.dispose();
   }
-  return {burst,reset,update,get popping(){return elapsed!==Infinity}};
+  return {update,reset,dispose};
+}
+
+// The local fleet switches between both effects. A remote ride only loads
+// its own effect, once the first visible burst or slide actually happens.
+export function performanceEffects(T,car,root,mode){
+  const map=falloff(T);
+  const fire=mode!=='drift'?exhaustEffects(T,car,map):null;
+  const smoke=mode!=='pops'?tyreEffects(T,root,map):null;
+  return {
+    burst:()=>fire?.burst(),
+    reset(){fire?.reset();smoke?.reset()},
+    get popping(){return fire?.popping??false},
+    update(dt,ride,state,sound){
+      if(ride.shiftAction==='drift')smoke?.update(dt,ride,state);
+      else fire?.update(dt,ride,state,sound);
+    },
+    dispose(){fire?.dispose();smoke?.dispose();map.dispose()}
+  };
 }

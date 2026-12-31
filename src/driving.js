@@ -48,7 +48,7 @@ export function chaseDistance(ride){
 }
 const chasePitch=ride=>ride.height>1.85?-.3:-.24;
 
-export function driving(buildings,edge,heightAt,pos,st,sound,contacts){
+export function driving(buildings,edge,heightAt,pos,st,sound,contacts,motor){
   const grid=buildings.grid,near=new Set();
   let vehicle=null,orbit=0,axle=0,track=0;
   let chaseYaw=0,chaseTilt=0;
@@ -212,6 +212,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound,contacts){
   function enter(target,spawn){
     const keepView=vehicle===target&&st.cabView;
     vehicle=target;
+    motor?.reset();
     axle=target.axle??(target.kind==='car'?target.length-.62:.533);
     track=target.kind==='car'&&!target.motorcycle?target.width*.88:0;
     orbit=0;
@@ -296,7 +297,10 @@ export function driving(buildings,edge,heightAt,pos,st,sound,contacts){
     if(Math.abs(y-pos.y)<.31&&clear(vehicle,x,y,z,yaw)){
       const before=st.speed;
       st.speed=crossBump(st.speed,pos.x,pos.z,st.yaw,x,z,yaw,axle,track);
-      if(before!==st.speed)sound?.bump(Math.abs(before));
+      if(before!==st.speed){
+        sound?.bump(Math.abs(before));
+        motor?.bump(Math.abs(before));
+      }
       if(st.cabView)st.camYaw+=delta;
       st.yaw=yaw;
       pos.set(x,y,z);
@@ -304,6 +308,7 @@ export function driving(buildings,edge,heightAt,pos,st,sound,contacts){
       if(!car&&demand>0)st.phase=(st.phase+distance/5.6)%1;
     }else{
       sound?.impact(Math.abs(st.speed));
+      motor?.impact(Math.abs(st.speed));
       st.speed=st.slip=0;
       const push=contacts?.separate(vehicle,pos,st.yaw,dt);
       if(push){

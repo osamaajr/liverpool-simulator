@@ -16,5 +16,6 @@ export function campusOnline(scene,camera,player,menus,avatar){
   });
   const session=campusSession({endpoint,menus,player,peers,ui,avatar,games:onlineGames});
   addEventListener('pagehide',session.leave);
+  addEventListener('blur',session.silenceMotor);
   return {sync:session.sync,update:session.update,hideGuests:peers.hide};
 }

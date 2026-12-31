@@ -49,7 +49,7 @@ export function sharedFleet({players,sql,save,broadcast}){
     const {id,name,look,action,ride,seat}=state;
     const driver=seat&&players.get(seat[0])?.state;
     return {id,name,look,pose:driver?.pose??state.pose,action:action??undefined,seat:seat??undefined,
-      ...(ride?riding(ride):{})};
+      ...(ride?riding(ride):{}),...(ride&&state.motor!==undefined?{motor:state.motor}:{})};
   }
 
   function snapshot(send){
@@ -112,6 +112,7 @@ export function sharedFleet({players,sql,save,broadcast}){
     const key=ride?.[3];
     if(state.seat)return denied('ride','Leave the passenger seat first.',key);
     const previous=state.ride;
+    if(!ride||previous?.[3]!==key)state.motor=undefined;
     if(previous?.[3]&&previous[3]!==key)park(state,position??state.pose);
     else if(previous&&!previous[3]&&key){
       // A loan can end at the exact moment a contested claim is denied.
