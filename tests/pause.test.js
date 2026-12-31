@@ -16,6 +16,13 @@ test('Camera, clock and display preferences survive a reload and reject invalid 
   assert.equal(defaults.dayLength,30);
   assert.equal(defaults.cycle,true);
   assert.equal(defaults.streaming,false);
+  assert.equal(defaults.scenery,100);
+  data=JSON.stringify({scenery:65});
+  assert.equal(loadSettings().scenery,65);
+  for(const scenery of [0,'40',46,105]){
+    data=JSON.stringify({scenery});
+    assert.equal(loadSettings().scenery,100);
+  }
   data=JSON.stringify({streaming:true});
   assert.deepEqual(loadSettings(),{...defaults,streaming:true});
   data=JSON.stringify({streaming:'true'});

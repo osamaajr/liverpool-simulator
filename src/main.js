@@ -5,7 +5,7 @@ import {districtGeometry} from './district-geometry.js';
 import {trimDistrictDraws} from './district-draws.js';
 import {compactDistricts} from './compact-geometry.js';
 import {districtTextures} from './district-textures.js';
-import {withinDistrict} from './district-range.js';
+import {districtVisibility} from './district-range.js';
 import {tileGround} from './ground-tiles.js';
 import {renderScale} from './render-scale.js';
 import {dropUnusedUVs} from './static-geometry.js';
@@ -390,19 +390,9 @@ async function start(){
   });
   prepareCampusTransforms(scene,buildings.group,trees.group,floor,footways);
   trimDistrictDraws(scene,features);
-  const distant=[];
-  // Cull the central streets by their own bounds as well. Hiding whole
-  // blocks by the camera's quadrant made them flash on shadow updates
-  // and cut off the ends of streets when looking through an arch.
-  for(const group of [...districts,east,buildings.group,crypt,roofs,
-      retail,road,streetTrees,lawn,surrounding,museum]){
-    group.traverse(m=>{
-      if(!m.isMesh || m.userData.mobile)return;
-      const bounds=m.isInstancedMesh?m:m.geometry;
-      if(!bounds.boundingSphere)bounds.computeBoundingSphere();
-      distant.push({m,b:bounds.boundingSphere.clone().applyMatrix4(m.matrixWorld)});
-    });
-  }
+  const visibility=districtVisibility(scene,[buildings.group,
+    ...features.children.filter(group=>group!==vehicles&&group!==decor.group)]);
+  const distant=visibility.entries;
   let trimGeometry,streamTextures,online;
   const frame=(dt,seconds=dt)=>{
     if(menus.screen==='map'||menus.screen==='studio')return;
@@ -550,7 +540,7 @@ async function start(){
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     lighting.updateShadows(renderer.shadowMap,x,z);
     gulls.update(dt,camera.position,U.uSunDir.value.y);
-    for(const entry of distant)entry.m.visible=withinDistrict(camera.position,entry,range);
+    visibility.update(camera.position,range,aerial?100:settings.scenery);
     grass.material.uniforms.clearance.value=clearance;
     grass.visible=clearance<7&&!(x>-155&&x<112&&z>-64&&z<90)&&!(x>0&&x<83&&z>75&&z<163);
     lawn.userData.grass.visible=Math.hypot(x-7,z,clearance)<35;

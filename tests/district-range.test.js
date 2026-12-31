@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {CycleFleet} from '../src/parked-instances.js';
+import {districtVisibility,withinDistrict} from '../src/district-range.js';
+
+test('the actual district roots use world bounds, respect authored limits and leave mobile actors alone',()=>{
+  const scene=new T.Scene(),street=new T.Group(),position=new T.Vector3();
+  const detail=new T.Mesh(new T.BoxGeometry()),landmark=new T.Mesh(new T.BoxGeometry());
+  const actor=new T.Mesh(new T.BoxGeometry());
+  detail.userData.limit=110;
+  actor.userData.mobile=true;
+  street.position.z=-250;
+  street.add(detail,landmark,actor);
+  scene.add(street);
+  scene.updateMatrixWorld(true);
+  const {entries,update}=districtVisibility(scene,scene.children);
+  assert.equal(entries.length,2);
+  update(position,0,100);
+  assert.ok(!detail.visible&&landmark.visible&&actor.visible);
+  update(position,0,40);
+  assert.equal(landmark.visible,false);
+  assert.equal(withinDistrict(position,entries[1],0,40),false);
+  position.z=-175;
+  update(position,0,40);
+  assert.ok(detail.visible&&landmark.visible);
+  position.set(0,600,0);
+  update(position,700,40);
+  assert.ok(detail.visible&&landmark.visible);
+  position.set(0,0,0);
+  update(position,0,100);
+  assert.ok(!detail.visible&&landmark.visible);
+});
+
+test('a cycle moved across campus comes into range without moving the camera',()=>{
+  const scene=new T.Scene(),rack=new CycleFleet('cycles',1),position=new T.Vector3();
+  const parked=x=>rack.setMatrixAt(0,new T.Matrix4().makeTranslation(x,0,0));
+  parked(490);
+  rack.finish(new T.BoxGeometry(),new T.MeshBasicMaterial());
+  scene.add(rack);
+  scene.updateMatrixWorld(true);
+  const {entries,update}=districtVisibility(scene,[rack]);
+  assert.deepEqual(entries,[]);
+  update(position,0,100);
+  const mesh=rack.children[0];
+  assert.equal(mesh.visible,false);
+  parked(80);
+  update(position,0,100);
+  assert.equal(mesh.visible,true);
+  parked(490);
+  update(position,0,100);
+  assert.equal(mesh.visible,false);
+});

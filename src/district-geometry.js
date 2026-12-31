@@ -10,7 +10,8 @@ const scanPerFrame=64, releasesPerFrame=2;
 function candidates(scene,distant){
   const owners=exclusiveBuffers(scene);
   const list=[];
-  for(const {m,b} of distant){
+  for(const area of distant){
+    const {m}=area;
     const g=m.geometry;
     if(!m.isMesh||!fixedTransform(m,scene)||m.isInstancedMesh||
        m.isSkinnedMesh||m.isBatchedMesh||!g?.isBufferGeometry||g.isInstancedBufferGeometry||
@@ -20,7 +21,7 @@ function candidates(scene,distant){
     if(attributes.some(a=>owners.get(a.array?.buffer)!==m||a.usage!==StaticDrawUsage||
        a.isInterleavedBufferAttribute||a.onUploadCallback!==BufferAttribute.prototype.onUploadCallback))continue;
     if(attributes.reduce((bytes,a)=>bytes+a.array.byteLength,0)<minBytes)continue;
-    list.push({m,b,g,hiddenSince:null,released:false});
+    list.push({area,m,g,hiddenSince:null,released:false});
   }
   return list;
 }
@@ -44,7 +45,7 @@ export function districtGeometry(scene,distant){
         continue;
       }
       if(entry.released||m.geometry!==g)continue;
-      if(withinDistrict(camera,entry,range,releaseMargin)){
+      if(withinDistrict(camera,entry.area,range,releaseMargin)){
         entry.hiddenSince=null;
         continue;
       }

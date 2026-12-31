@@ -61,6 +61,11 @@ export async function checkPause(page){
   await key('Escape');
   await click('pause-settings');
   assert.equal(await page.textContent('#time-value'),'23:00');
+  assert.equal(await page.textContent('output[for="scenery"]'),'100%');
+  await page.locator('#scenery').press('Home');
+  assert.equal(await page.textContent('output[for="scenery"]'),'40%');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('liverpool-simulator.settings.v1')).scenery),40);
+  await page.locator('#scenery').press('End');
   assert.equal(await page.isChecked('#streaming'),false);
   await click('streaming');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('liverpool-simulator.settings.v1')).streaming),true);

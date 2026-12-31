@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const key='liverpool-simulator.settings.v1';
 const presets={sunrise:SUNRISE,day:12*60,sunset:SUNSET,night:23*60};
 const defaults={
-  sensitivity:100,fov:62,quality:'auto',streaming:false,invert:false,minimap:true,hints:true,
+  sensitivity:100,fov:62,quality:'auto',scenery:100,streaming:false,invert:false,minimap:true,hints:true,
   time:DEFAULT_TIME,cycle:true,dayLength:DEFAULT_LENGTH
 };
 const audioDefaults={...volumes,muted:false};
@@ -27,6 +27,8 @@ export function loadSettings(){
         if(Number.isInteger(level)&&level>=0&&level<=100)result[name]=level;
       }
       if(['auto','fast','high'].includes(saved.quality))result.quality=saved.quality;
+      if(Number.isInteger(saved.scenery)&&saved.scenery%5===0&&saved.scenery>=40&&saved.scenery<=100)
+        result.scenery=saved.scenery;
       if(Number.isInteger(saved.sensitivity)&&saved.sensitivity%5===0&&saved.sensitivity>=25&&saved.sensitivity<=200)
         result.sensitivity=saved.sensitivity;
       if(Number.isInteger(saved.fov)&&saved.fov>=50&&saved.fov<=90)result.fov=saved.fov;
