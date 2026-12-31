@@ -17,6 +17,7 @@ import {volleyball} from './volleyball.js';
 import {volleyballAt} from './volleyball-match.js';
 import {tableTennisAt} from './table-tennis-plan.js';
 import {exerciseNames,workout} from './workout.js';
+import {spectatorFrame} from './spectator-source.js';
 import { inside, closest, overlapsBox } from './geom.js';
 import {gridPose,raceMatch} from './race-match.js';
 import {onlineGames} from './online-games.js';
@@ -913,6 +914,13 @@ export function createPlayer({ camera, dom, heightAt, buildings, edge, avatar, s
     get effort(){return current?.effort??null},
     get padelNear(){return st.activity==='padel'&&current?.match?6.25:padelResult?.near??.09},
     get race(){return race},
+    spectatorFrame(){return spectatorFrame(current,looseBall,race,pos,heightAt)},
+    // Match equipment by the surveyed point, not a brittle array index.
+    workoutAt(id,point){
+      return buildings.interactions?.find(station=>station.kind==='workout'&&station.id===id&&
+        station.point.distanceToSquared(point)<.04);
+    },
+    get terrainShift(){return shift},
     startRace,startSprint,finishRace,press,release,turn,
     quitRace(){if(race||current?.temporary)leave()},
     get drivenCar(){return st.activity==='car'?current:null},

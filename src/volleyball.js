@@ -81,7 +81,7 @@ export function volleyball(pitch,avatar,camera,pos,st,buildings,keys,audio){
   }
   update(0);
   return {
-    kind:'volleyball',update,
+    kind:'volleyball',match,update,
     aim(dx,dz){if(guide.hidden)match.aim(dx,dz)},
     press(code){
       const hit=code==='Space'||code==='Mouse0';

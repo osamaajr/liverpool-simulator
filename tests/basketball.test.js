@@ -4,6 +4,7 @@ import {Group,Vector3} from 'three';
 import {createAvatar} from '../src/avatar.js';
 import {basketball,courtAt} from '../src/basketball.js';
 import {radius} from '../src/basketball-effects.js';
+import {spectatorFrame} from '../src/spectator-source.js';
 import {baskets,freeThrowLine,rim,sportsFront} from '../src/landmarks/sports-plan.js';
 
 // Use a slope away from y=0 to catch confusion between local and world heights.
@@ -67,6 +68,10 @@ test('each shot clears the rim or bounces out independently of the player after 
           pitch=state.camPitch=-.35;
         }
         done=attempt.update(score?.01:.077);
+        if(!done){
+          const frame=spectatorFrame(attempt,null,null,pos);
+          assert.equal(frame?.length,attempt.followThrough?23:8,name+' spectator shot');
+        }
         assert.equal(state.camYaw,yaw);
         assert.equal(state.camPitch,pitch);
         assert.ok(Number.isFinite(state.yaw+state.camPitch+attempt.pivot));

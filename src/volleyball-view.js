@@ -7,12 +7,13 @@ import {radius} from './volleyball-match.js';
 
 const {clamp,lerp:mix,smoothstep:ease,damp}=T.MathUtils;
 const tau=2*Math.PI;
-const kit=[[4,'#00a898'],[10,'#fb6047'],[6,'#ed4c35']];
+export const beachKit=[[4,'#00a898'],[10,'#fb6047'],[6,'#ed4c35']].map(([n,top])=>({...looks[n].style,top,
+  jacket:'Polo',bottom:'#142743',pants:'Shorts',shoes:'Runners',bag:'None',wrist:'Sport band'}));
 const hand=new T.Vector3(),target=new T.Vector3(),knee=new T.Euler(0,0,0,'ZXY');
 
 // Hands meet low on a dig, spread above the forehead for a set, then
 // separate on the approach to a one-handed overhead strike.
-function pose(avatar,p,i,dt,{state:s,ball}){
+export function pose(avatar,p,i,dt,{state:s,ball}){
   const {side,stroke}=p;
   const ready=s.phase==='ready'&&s.server===i;
   const next=s.receiver===i&&(s.phase==='live'||s.phase==='toss');
@@ -77,7 +78,7 @@ function pose(avatar,p,i,dt,{state:s,ball}){
 }
 
 // Curved alternating panels make the ball's spin readable against pale sand.
-function panels(){
+export function panels(){
   const geometry=new T.SphereGeometry(radius,54,22).toNonIndexed();
   const {position}=geometry.attributes,colours=[];
   const palette=[0xffcf24,0xfffbe4,0x126edb].map(c=>new T.Color(c));
@@ -97,8 +98,7 @@ export function volleyballView(pitch,avatar,camera,pos,st,buildings,match){
   avatar.rig.parent.add(root);
   const old={yaw:st.yaw,camYaw:st.camYaw,camPitch:st.camPitch,camDist:st.camDist};
   const fov=camera.fov,visible=avatar.rig.visible;
-  const athletes=[avatar,...kit.map(([n,top])=>createAvatar({...looks[n].style,top,
-    jacket:'Polo',bottom:'#142743',pants:'Shorts',shoes:'Runners',bag:'None',wrist:'Sport band'}))];
+  const athletes=[avatar,...beachKit.map(style=>createAvatar(style))];
   for(const a of athletes.slice(1))root.add(a.rig);
   const marks=new T.Group();
   root.add(marks);

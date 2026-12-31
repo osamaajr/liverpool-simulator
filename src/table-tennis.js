@@ -27,7 +27,7 @@ function message({opponent,phase,winner,score,reason,server,receiver,shots,canHi
 
 export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
   const index=pingPongTables.indexOf(table);
-  let muted=false,view,match,opponent,options,unsubscribe,waiting=false,lastSeen,lastWait;
+  let muted=false,view,match,opponent,side,options,unsubscribe,waiting=false,lastSeen,lastWait;
   function play(cue,ball,pitch){
     if(!muted)audio?.hit('sports',cue,(cue==='bat'?.33:.22)*(ball.z<0?.8:1),pitch,ball.x*.42);
   }
@@ -59,6 +59,7 @@ export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
   function start(data){
     reset();
     options?.hide();
+    side=data?.side;
     if(data){
       opponent=data.opponent;
       onlineGames.hide(opponent,true);
@@ -134,6 +135,7 @@ export function tableTennis(table,avatar,camera,pos,st,buildings,keys,audio){
   update(0);
   return {
     kind:'tableTennis',update,
+    get match(){return match},get opponent(){return opponent},get side(){return side},
     aim(dx,dz){if(guide.hidden)match?.aim(dx*.28,dz*.17)},
     press(code){
       const basic=code==='Space'||code==='Mouse0';

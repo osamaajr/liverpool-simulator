@@ -82,9 +82,11 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
     const origin=target.clone();
     if(scored)origin.y-=.55;
     else origin.addScaledVector(bounce,pop-hit).y-=.5*gravity*(pop-hit)**2;
-    let time=0,localYaw=yaw;
+    let time=0,localYaw=yaw,body;
 
-    function gesture({hips,torso,head,limbs}){
+    function gesture(joints){
+      body=joints;
+      const {hips,torso,head,limbs}=joints;
       // Fade the follow-through onto the real walk cycle, even if the player
       // starts running while the ball is still on its way to the hoop.
       const plant=ease(time,run-.13,run+.13)*(1-ease(time,land,land+.2));
@@ -219,6 +221,11 @@ export function basketball(avatar,pos,st,heightAt,roll=()=>Math.random(),shift=(
     return {
       kind:'basketball',update,
       get sinceRelease(){return time-release},
+      get shot(){
+        const point=(burst.visible?burst:ball).getWorldPosition(new T.Vector3());
+        return {point,spin:ball.rotation.x,yaw:root.rotation.y+ball.rotation.y,
+          burst:time-pop,scored,body:this.followThrough&&body};
+      },
       gravity,
       get airborne(){return time<land},
       get followThrough(){return time<Math.max(land+.2,release+.46)?gesture:null},

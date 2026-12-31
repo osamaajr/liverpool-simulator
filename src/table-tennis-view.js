@@ -4,6 +4,9 @@ import {looks} from './appearance.js';
 import {padelPlayer} from './padel-avatar.js';
 import {ballRadius} from './table-tennis-match.js';
 
+export const rivalStyle={...looks[4].style,top:'#df4834',bottom:'#193451',
+  shoes:'Runners',pants:'Shorts',jacket:'Polo',bag:'None',wrist:'Sport band'};
+
 export function tableTennisView(table,avatar,camera,pos,st,buildings,{state,players,ball},opponentStyle){
   const {yaw,x,z}=table;
   const height=table.top+(buildings.shift?.(x,z)??0);
@@ -12,8 +15,7 @@ export function tableTennisView(table,avatar,camera,pos,st,buildings,{state,play
   function grade(u,v){
     return table.top+(buildings.shift?.(...table.xy(u,v))??0)-height;
   }
-  const rival=createAvatar(opponentStyle??{...looks[4].style,top:'#df4834',bottom:'#193451',
-    shoes:'Runners',pants:'Shorts',jacket:'Polo',bag:'None',wrist:'Sport band'});
+  const rival=createAvatar(opponentStyle??rivalStyle);
   const athletes=[avatar,rival],bats=athletes.map(a=>padelPlayer(a,0x193451,true));
   const root=new T.Group();
   root.name='Table tennis match';

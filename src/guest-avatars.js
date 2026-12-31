@@ -8,6 +8,9 @@ import {guestActivity} from './online-activity.js';
 import {passengerSeat} from './vehicle-seats.js';
 import {validRide} from './online-ride.js';
 import {displayName} from './online-name.js';
+import {sceneType,seats,exercises,validFrame} from './spectator-frame.js';
+import {exerciseNames} from './workout.js';
+import {sameScene,spectatorView} from './spectator-view.js';
 
 const labelHeight=24;
 
@@ -42,7 +45,7 @@ function guestLabel(name){
 function updateLabel(peer){
   if(!peer.label)return;
   const map=peer.label.material.map;
-  const activity=guestActivity(peer);
+  const activity=peer.frame?.[0]===sceneType.workout?exerciseNames[exercises[peer.frame[1]]]:guestActivity(peer);
   if(peer.labelActivity===activity)return;
   peer.labelActivity=activity;
   const {width}=map.image,c=map.image.getContext('2d');
@@ -68,6 +71,15 @@ function updateLabel(peer){
 
 function advance(peer,dt,blend){
   const {root,target,yaw}=peer,pos=root.position;
+  if(!peer.ride&&(peer.frame?.[0]===sceneType.seat||peer.frame?.[0]===sceneType.workout)){
+    // Lock to the seat or station immediately. Sliding through the bench
+    // also pulls the remote hands away from the handles during a lift.
+    pos.copy(target);
+    root.rotation.y=yaw;
+    peer.speed=0;
+    peer.running=false;
+    return;
+  }
   // Settled walkers still animate and block contact. Skip interpolation
   // once the last sample has converged, including for guests off camera.
   if(!peer.ride&&peer.speed===0&&pos.equals(target)&&root.rotation.y===yaw)return;
@@ -113,27 +125,50 @@ export function guestAvatars(scene,camera,localPosition,player){
   const guests=new Map(),templates=new Map(),labels=[];
   const view=new T.Frustum(),clip=new T.Matrix4(),bounds=new T.Sphere();
 
-  function release(peer){
-    if(!peer.avatar)return;
-    peer.root.remove(peer.avatar.rig);
-    peer.avatar=null;
-    const entry=templates.get(peer.look.key);
-    if(--entry.users===0){
-      entry.model.dispose();
-      templates.delete(peer.look.key);
-    }
+  let built=false;
+  function endScene(peer){
+    peer.view?.dispose();
+    peer.view=null;
+    peer.missed=false;
   }
 
-  function dress(peer){
-    const {key,style}=peer.look;
+  function release(peer){
+    if(!peer.avatar)return;
+    endScene(peer);
+    peer.root.remove(peer.avatar.rig);
+    peer.avatar=null;
+    peer.costume.release();
+    peer.costume=null;
+  }
+
+  function acquire({key,style}){
     let entry=templates.get(key);
     if(!entry){
       entry={model:createAvatar(key===starter.key?'male':style),users:0};
       templates.set(key,entry);
     }
     entry.users++;
-    peer.avatar=entry.model.instance();
-    peer.label.position.y=peer.labelHeight=entry.model.eyeHeight+.36;
+    return {avatar:entry.model.instance(),height:entry.model.eyeHeight,release(){
+      if(--entry.users===0){
+        entry.model.dispose();
+        templates.delete(key);
+      }
+    }};
+  }
+
+  function recruit(style){
+    const look=lookFor(style);
+    if(!templates.has(look.key)){
+      if(built)return;
+      built=true;
+    }
+    return acquire(look);
+  }
+
+  function dress(peer){
+    peer.costume=acquire(peer.look);
+    peer.avatar=peer.costume.avatar;
+    peer.label.position.y=peer.labelHeight=peer.costume.height+.36;
     peer.root.add(peer.avatar.rig);
   }
 
@@ -167,6 +202,7 @@ export function guestAvatars(scene,camera,localPosition,player){
     }
     unmount(peer);
     peer.ride=ride;
+    if(ride&&peer.frame&&peer.frame[0]!==sceneType.race)setFrame(id,null);
     // Entering a bus changes the tracked point from a pedestrian's feet
     // to the centre of the chassis. Sweeping between them shoves bystanders.
     peer.snapNext=!!ride?.[3];
@@ -182,6 +218,15 @@ export function guestAvatars(scene,camera,localPosition,player){
         peer.label.position.y=peer.labelHeight;
       }
     }
+  }
+
+  function setFrame(id,frame){
+    const peer=guests.get(id);
+    if(!peer||!validFrame(frame))return;
+    const change=!sameScene(peer.frame,frame);
+    if(change)endScene(peer);
+    peer.frame=frame;
+    if(change)updateLabel(peer);
   }
 
   function setAction(id,action){
@@ -211,6 +256,7 @@ export function guestAvatars(scene,camera,localPosition,player){
     if(!peer)return;
     const place=seat&&passengerSeat(seat.source,seat.index);
     peer.seat=place?{...seat,place}:null;
+    if(peer.seat&&peer.frame)setFrame(id,null);
     if(peer.avatar){
       peer.avatar.rig.position.set(0,0,0);
       peer.avatar.rig.rotation.set(0,0,0);
@@ -225,7 +271,10 @@ export function guestAvatars(scene,camera,localPosition,player){
     const peer=guests.get(id);
     if(!peer)return;
     peer.hidden=hidden;
-    if(hidden&&peer.root)peer.root.visible=false;
+    if(hidden&&peer.root){
+      peer.root.visible=false;
+      endScene(peer);
+    }
   }
 
   function add(id,name=displayName(id)){
@@ -247,6 +296,12 @@ export function guestAvatars(scene,camera,localPosition,player){
       if(peer.look.key===starter.key||templates.has(peer.look.key))dress(peer);
       root.visible=false;
       scene.add(root);
+    }
+    // A workout frame can lead the first pose packet. Retry the lookup only
+    // when the point moves, including a jump to another copy of the same kit.
+    if(peer.frame?.[0]===sceneType.workout&&(peer.view||peer.missed)){
+      const {x,y,z}=peer.target;
+      if(x!==pose[offset]||y!==pose[offset+1]||z!==pose[offset+2])endScene(peer);
     }
     peer.target.fromArray(pose,offset);
     peer.yaw=pose[offset+3];
@@ -320,7 +375,7 @@ export function guestAvatars(scene,camera,localPosition,player){
           peer.action==='fly'||player.passenger?.driver===peer.id)player.contacts.remove(peer.id);
       else player.contacts.set(peer.id,peer.root.position,peer.root.rotation,peer.source);
     }
-    let built=false;
+    built=false;
     for(const peer of guests.values()){
       if(!peer.root)continue;
       const {root,label}=peer,pos=root.position;
@@ -337,6 +392,10 @@ export function guestAvatars(scene,camera,localPosition,player){
       bounds.center.copy(pos);
       bounds.center.y+=peer.vehicle?peer.vehicle.height*.5:1;
       bounds.radius=peer.vehicle?.bounds??(peer.ride||seat?7:1.7);
+      const kind=peer.frame?.[0];
+      const detail=kind&&kind!==sceneType.seat&&!seat&&(!peer.ride||kind===sceneType.race);
+      if(detail)bounds.radius=Math.max(bounds.radius,kind===sceneType.sprint||kind===sceneType.race?88:
+        kind===sceneType.workout?3:kind===sceneType.tableTennis?6:26);
       root.visible=!peer.hidden&&(!camera||view.intersectsSphere(bounds));
       if(!root.visible)continue;
       // A full welcome may contain 19 unique outfits. Build at most one
@@ -357,15 +416,22 @@ export function guestAvatars(scene,camera,localPosition,player){
         else {unmount(peer);peer.ride=null}
       }
       const vehicle=peer.vehicle;
+      const sitting=kind===sceneType.seat?seats[peer.frame[1]]:peer.action==='seat'?'bench':null;
+      label.position.y=peer.labelHeight-(sitting ? .84 : 0);
       if(vehicle)label.position.y=vehicle.height+.32;
       if(seat)label.position.y=(seat.source.height??1.65)+.32;
       label.visible=showLabel(peer,height);
-      if(vehicle){
-        vehicle.pose(avatar,peer.elapsed,peer.ride[2],camera?.position.distanceToSquared(pos)??0);
+      if(vehicle)vehicle.pose(avatar,peer.elapsed,peer.ride[2],camera?.position.distanceToSquared(pos)??0);
+      else avatar.rig.visible=true;
+      if(detail&&!peer.missed){
+        peer.view??=spectatorView(peer,player);
+        peer.missed=!peer.view;
+        peer.view?.update(peer.elapsed,recruit,camera?.position.distanceTo(pos)??0);
+      }
+      if(vehicle||detail&&peer.view){
         peer.elapsed=0;
         continue;
       }
-      avatar.rig.visible=true;
       if(seat){
         const {x,y,z,cabin}=seat.place;
         avatar.rig.rotation.set(seat.pitch,0,seat.bank,'YXZ');
@@ -374,7 +440,7 @@ export function guestAvatars(scene,camera,localPosition,player){
         avatar.pose(peer.elapsed,0,0,false,0,'car',cabin);
       }else{
         avatar.pose(peer.elapsed,peer.phase,peer.speed<.02?0:Math.min(1,peer.speed/3.45),peer.running,
-          peer.action==='jump'?1:0,peer.action==='seat'?'bench':null);
+          peer.action==='jump'?1:0,sitting);
       }
       peer.elapsed=0;
     }
@@ -392,6 +458,6 @@ export function guestAvatars(scene,camera,localPosition,player){
     labels.length=0;
     for(const id of guests.keys())remove(id);
   }
-  return {add,update,setLook,setRide,setMotor,setAction,setSeat,driver,lastPose,hideGuest,remove,tick,hide,clear,
+  return {add,update,setLook,setRide,setMotor,setAction,setSeat,setFrame,driver,lastPose,hideGuest,remove,tick,hide,clear,
     get size(){return guests.size}};
 }
