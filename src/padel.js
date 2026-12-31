@@ -88,7 +88,7 @@ export function padel(court,avatar,camera,pos,st,buildings,keys,audio){
   update(0);
   if(showIntro)showGuide(true);
   return {
-    kind:'padel',update,release:match.release,cancel:match.cancel,
+    kind:'padel',court,match,update,release:match.release,cancel:match.cancel,
     aim(x,z){if(guide.hidden)match.aim(x,z)},
     press(code){
       if(code==='KeyH')showGuide(guide.hidden);

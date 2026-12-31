@@ -5,17 +5,16 @@ import {padelPlayer} from './padel-avatar.js';
 import {ballRadius} from './padel-physics.js';
 import {courtSurface} from './landmarks/padel-plan.js';
 
-const colours=[0xffc742,0x60e4e4,0xff794f,0xff794f];
-const uniforms=[
+export const colours=[0xffc742,0x60e4e4,0xff794f,0xff794f];
+export const uniforms=[
   {...looks[4].style,top:'#35cbbb',bottom:'#193451'},
   {...looks[10].style,hair:'Ponytail',top:'#f86744',bottom:'#222a40'},
   {...looks[6].style,top:'#eb5333',bottom:'#222a40'}
-];
+].map(style=>({...style,shoes:'Runners',pants:'Shorts',jacket:'Polo',bag:'None',wrist:'Sport band'}));
 
 export function padelView(court,avatar,camera,pos,st,buildings,match){
   const {players,ball}=match,scene=avatar.rig.parent;
-  const athletes=[avatar,...uniforms.map(style=>createAvatar({...style,
-    shoes:'Runners',pants:'Shorts',jacket:'Polo',bag:'None',wrist:'Sport band'}))];
+  const athletes=[avatar,...uniforms.map(style=>createAvatar(style))];
   const bats=athletes.map((a,i)=>padelPlayer(a,colours[i]));
   const root=new T.Group();
   root.name='Padel match';

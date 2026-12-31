@@ -1,3 +1,5 @@
+import {seats} from './spectator-frame.js';
+
 // Only transitions cross the socket. A seated player can stay still for
 // minutes without sending another packet.
 const activities={
@@ -8,7 +10,7 @@ const activities={
 export function sampleActivity({activity,ground,flying}){
   if(flying)return 'fly';
   if(!activity)return ground===false?'jump':null;
-  if(activity==='bench'||activity==='table'||activity==='stool')return 'seat';
+  if(seats.includes(activity))return 'seat';
   return Object.hasOwn(activities,activity)?activity:null;
 }
 

@@ -75,12 +75,14 @@ function opponent({paint,rival}){
   return {model,drive};
 }
 
+export const runnerStyle={skin:'#935638',hair:'Fade',bag:'None',jacket:'Track top',top:'#008cd6',
+  sleeves:'#e3f6ff',pants:'Shorts',bottom:'#152943',shoes:'Runners',shoeTrim:'#00b7f4',wrist:'Sport band'};
+
 function sprinter(shadow){
   const root=new T.Group();
   let runner,badge;
   function createRival(){
-    runner=createAvatar({skin:'#935638',hair:'Fade',bag:'None',jacket:'Track top',top:'#008cd6',
-      sleeves:'#e3f6ff',pants:'Shorts',bottom:'#152943',shoes:'Runners',shoeTrim:'#00b7f4',wrist:'Sport band'});
+    runner=createAvatar(runnerStyle);
     badge=cpuBadge(.46);
     const contact=shadow.clone();
     contact.visible=true;

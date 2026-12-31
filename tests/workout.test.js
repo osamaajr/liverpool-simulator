@@ -2,7 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createAvatar} from '../src/avatar.js';
-import {workout} from '../src/workout.js';
+import {workout,workoutMotion} from '../src/workout.js';
+import {spectatorFrame} from '../src/spectator-source.js';
+import {exercises} from '../src/spectator-frame.js';
 import {exterior,line} from '../src/landmarks/exterior.js';
 import {container} from '../src/landmarks/sports-court.js';
 import {sportsFront} from '../src/landmarks/sports-plan.js';
@@ -95,6 +97,43 @@ test('502 workouts use the actual lanes, rails, rings, footrests and ladder rung
     }
     avatar.dispose();
   }
+});
+
+test('a guest uses the same grips, time and motion without taking over the local lift',()=>{
+  const local=athlete('male'),remote=athlete('male');
+  for(const station of stations()){
+    const {point,id,equipment}=station;
+    const rest=equipment.position.clone(),upright=equipment.quaternion.clone();
+    const state={camYaw:1,camPitch:-.2};
+    const set=workout(station,local,new T.Vector3(),state);
+    const motion=workoutMotion(station,remote,true);
+    remote.rig.position.copy(point);
+    remote.rig.rotation.y=state.yaw;
+    let last;
+    for(let n=0;n<95;n++){
+      if(n%2===0)set.tap();
+      set.update(.1);
+      const frame=spectatorFrame(set);
+      assert.equal(exercises[frame[1]],id);
+      motion.draw(.1,frame[2]/1000,frame[3]/1000);
+      for(let i=0;i<2;i++){
+        const palm=a=>a.body.limbs[i].forearm.localToWorld(new T.Vector3(0,-.333,0));
+        assert.ok(palm(remote).distanceTo(palm(local))<.01,id+' guest hand');
+      }
+      if(n===20)last=frame;
+    }
+    const pos=equipment.position.clone(),rotation=equipment.quaternion.clone();
+    motion.draw(.1,1.4,.4);
+    assert.ok(equipment.position.equals(pos)&&equipment.quaternion.equals(rotation));
+    set.stop();
+    motion.draw(.1,last[2]/1000,last[3]/1000);
+    if(id==='bench')assert.ok(equipment.position.distanceTo(rest)>.2);
+    motion.stop();
+    assert.ok(equipment.position.equals(rest)&&equipment.quaternion.equals(upright));
+    assert.equal(remote.rig.getObjectByName('Boxing glove'),undefined);
+  }
+  remote.dispose();
+  local.dispose();
 });
 
 test('both hands follow each moving grip and soles stay planted throughout a rep',()=>{

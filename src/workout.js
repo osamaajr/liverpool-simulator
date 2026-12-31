@@ -66,23 +66,24 @@ const combo=[[.48,-1,.035,0],[.84,1,.012,0],[1.32,-1,-.09,1],
   [1.77,1,.03,0],[2.47,-1,.015,0],[2.86,1,-.14,1]];
 const round=3.55;
 
-export function workout(station,avatar,pos,st,sound){
-  const {id,point,yaw,equipment,grip}=station;
+// A spectator never creates a rep set, changes the local camera, or writes
+// a personal record. Both paths use the same arm solver and equipment motion.
+// When two people occupy one station the local player owns its visible parts.
+const operators=new WeakMap();
+export function workoutMotion(station,avatar,spectating=false){
+  const {id,point,yaw,equipment:machine,grip}=station;
   const bench=id==='bench',chest=id==='chest',boxing=id==='boxing';
   const seated=bench||chest;
   const routine=bodyweight[id];
-  const setup=bench?1.25:routine?0:.44,period=routine?.period??(bench?2.04:1.72);
-  const rest=equipment?.position.clone(),startYaw=st.camYaw,startPitch=st.camPitch;
+  const setup=bench?1.25:routine?0:.44;
+  const rest=operators.get(station)?.rest??machine?.position.clone();
   const out=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
-  pos.copy(point);
-  st.yaw=yaw+(seated?pi:0);
-  st.camYaw=yaw+(routine?routine.view*(station.viewSide??1):bench?-1.02:chest?-.91:1.3);
-  st.camPitch=routine?(routine.pitch??-.23):bench?-.34:-.17;
-  const focus=point.clone().addScaledVector(out,routine?.z??(bench?-.12:chest?.18:boxing?-.39:-.26));
-  focus.y+=routine?.y??(bench?.35:chest?.4:1.03);
-  let time=0,count=0,phase=0;
-  const bars=id==='monkeyBars';
-  const effort=boxing||bars?null:repSet(id,exerciseNames[id],period);
+  let time=0,count=0,phase=0,gloves;
+  const equipment=spectating&&machine?new T.Object3D():machine;
+  if(equipment!==machine){
+    equipment.position.copy(rest);
+    equipment.rotation.set(0,yaw,0,'YXZ');
+  }
 
   function press({hips,torso,head,limbs,height}){
     const stroke=ease(phase,0,.46)-ease(phase,.51,.96);
@@ -154,6 +155,7 @@ export function workout(station,avatar,pos,st,sound){
     head.rotation.set(.04,-twist*.84,-.03*bob);
     for(const limb of limbs){
       glove(limb);
+      if(spectating)gloves=limbs;
       const s=limb.side;
       limb.thigh.position.x=s*.147;
       plant(limb,hips.position.y-.092,-s*.223+hips.position.z);
@@ -182,8 +184,61 @@ export function workout(station,avatar,pos,st,sound){
     else if(boxing)box(body);
     else press(body);
   }
+  const motion={
+    setup,rest,out,
+    draw(dt,clock,stroke){
+      time=clock;phase=stroke;
+      avatar.pose(dt,0,0,false,0,pose);
+      if(machine&&spectating&&(!operators.has(station)||operators.get(station)===motion)){
+        operators.set(station,motion);
+        machine.position.copy(equipment.position);
+        machine.rotation.copy(equipment.rotation);
+      }
+      return count;
+    },
+    stop(){
+      if(machine&&operators.get(station)===motion){
+        operators.delete(station);
+        machine.position.copy(rest);
+        machine.rotation.set(0,yaw,0,'YXZ');
+      }
+      if(gloves)for(const limb of gloves){
+        limb.glove?.traverse(node=>node.geometry?.dispose());
+        limb.glove?.removeFromParent();
+        limb.glove=null;
+      }
+    }
+  };
+  if(!spectating&&machine){
+    operators.get(station)?.stop();
+    operators.set(station,motion);
+  }
+  return motion;
+}
+
+export function workout(station,avatar,pos,st,sound){
+  const {id,point,yaw}=station;
+  const bench=id==='bench',chest=id==='chest',boxing=id==='boxing';
+  const routine=bodyweight[id],period=routine?.period??(bench?2.04:1.72);
+  const motion=workoutMotion(station,avatar),{setup,out}=motion;
+  const startYaw=st.camYaw,startPitch=st.camPitch;
+  pos.copy(point);
+  st.yaw=yaw+(bench||chest?pi:0);
+  st.camYaw=yaw+(routine?routine.view*(station.viewSide??1):bench?-1.02:chest?-.91:1.3);
+  st.camPitch=routine?(routine.pitch??-.23):bench?-.34:-.17;
+  const focus=point.clone().addScaledVector(out,routine?.z??(bench?-.12:chest?.18:boxing?-.39:-.26));
+  focus.y+=routine?.y??(bench?.35:chest?.4:1.03);
+  let time=0,count=0,phase=0;
+  const bars=id==='monkeyBars';
+  const effort=boxing||bars?null:repSet(id,exerciseNames[id],period);
   return {
-    kind:'workout',focus,effort,tap(){effort?.tap()},
+    kind:'workout',station,focus,effort,tap(){effort?.tap()},
+    get phase(){return phase},
+    get elapsed(){
+      // Only the initial setup and the repeating punch combination
+      // depend on the clock. An idle weight station needs no updates.
+      return boxing&&time>round?round+time%round:Math.min(time,boxing?round:setup);
+    },
     get label(){
       const unit=boxing?'hit':bars?'crossing':'rep';
       const total=effort?.reps??count;
@@ -198,7 +253,8 @@ export function workout(station,avatar,pos,st,sound){
       }else if(effort&&time>setup)phase=effort.update(Math.min(dt,time-setup));
       avatar.rig.position.copy(point);
       avatar.rig.rotation.set(0,st.yaw,0);
-      avatar.pose(dt,0,0,false,0,pose);
+      const hits=motion.draw(dt,time,phase);
+      if(boxing)count=hits;
       if(boxing&&count>last){
         const [,side,,hook]=combo[(count-1)%combo.length];
         sound?.hit('sports','punch',hook?.54:.41,hook?.84:1+.04*side,side*.13);
@@ -217,10 +273,7 @@ export function workout(station,avatar,pos,st,sound){
       }
     },
     stop(){
-      if(equipment){
-        equipment.position.copy(rest);
-        equipment.rotation.set(0,yaw,0,'YXZ');
-      }
+      motion.stop();
       st.camYaw=startYaw;
       st.camPitch=startPitch;
       avatar.pose(0,0,0,false);
