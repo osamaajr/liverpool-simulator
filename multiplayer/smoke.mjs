@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {checkChallenges} from './challenges.mjs';
+import {checkSpectators} from './spectator-clients.mjs';
 import {checkSharedRide} from './ride-clients.mjs';
 
 const {dev}=JSON.parse(readFileSync(new URL('../wrangler.json',import.meta.url),'utf8'));
@@ -88,7 +89,8 @@ try{
   await a.keyboard.press('Escape');
   assert.equal(await a.evaluate(()=>player.active),true);
   console.log('Offline isolation, duplicate name retry, desktop and touch join, movement and named chat passed');
-  await checkChallenges(a,b);
+  await checkChallenges(a,b,client);
+  await checkSpectators(a,b);
   const rival=await b.evaluate(()=>challenge.onlineGames.id);
   assert.equal(await a.evaluate(id=>challenge.onlineGames.label(id),rival),'Mina_7');
   await a.click('#chat-toggle');

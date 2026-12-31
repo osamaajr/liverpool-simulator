@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 
 // Run only on the isolated Worker in smoke.mjs. The fixture uses the same
 // client socket as the game without loading two copies of the city in CI.
-export async function checkChallenges(a,b){
+export async function checkChallenges(a,b,client){
   for(const page of [a,b]){
     await page.evaluate(async()=>{
       const {onlineGames}=await import('/src/online-games.js');
@@ -50,7 +50,7 @@ export async function checkChallenges(a,b){
   await b.evaluate(()=>{clearInterval(feed);challenge.onlineGames.send('tennis',{op:'leave'})});
   await a.waitForFunction(()=>challenge.steps.end?.reason==='Opponent left');
 
-  await checkPadel(a,b);
+  await checkPadel(a,b,client);
 
   // Exercise the real sprint controller at two tapping cadences. A throttled
   // frame must slow the runner rather than teleport them to the wall clock.
@@ -76,7 +76,7 @@ export async function checkChallenges(a,b){
   console.log('Vehicle changes, table tennis scoring, padel rally, paired sprint and global standings passed');
 }
 
-async function checkPadel(a,b){
+async function checkPadel(a,b,client){
   // Use the production HUD and court controller without loading city geometry.
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   for(const page of [a,b]){
@@ -92,7 +92,10 @@ async function checkPadel(a,b){
       const athlete=createAvatar(avatar.style),camera=new T.PerspectiveCamera();
       new T.Group().add(athlete.rig);
       const buildings={padelEnds:[{},{},{}]};
-      const game=padel(padelCourts[0],athlete,camera,new T.Vector3(),{},buildings,new Set());
+      const {spectatorFrame}=await import('/src/spectator-source.js');
+      const game=padel(padelCourts[0],athlete,camera,player.pos,player.state,buildings,new Set());
+      player.state.activity='padel';
+      player.spectatorFrame=()=>spectatorFrame(game,null,null,player.pos,()=>0);
       const play=window.padelChallenge={game,best:0};
       const timer=setInterval(()=>{
         game.update(.05);
@@ -103,6 +106,8 @@ async function checkPadel(a,b){
       play.leave=()=>{
         clearInterval(timer);
         game.stop();
+        player.state.activity=null;
+        delete player.spectatorFrame;
         athlete.dispose();
         hud.remove();
       };
@@ -112,14 +117,34 @@ async function checkPadel(a,b){
   await a.locator('#padel-options').getByText(/Waiting/).waitFor();
   await b.tap('#padel-find');
   await a.waitForFunction(()=>padelChallenge.game.match?.state.phase==='ready');
+  // Join after the actors have taken their places. The observer should
+  // see four players in total and only one shared ball.
+  const viewer=await client();
+  await viewer.evaluate(async()=>{
+    const {padelCourts:[court]}=await import('/src/landmarks/padel-plan.js');
+    player.pos.set(court.x,0,court.z);
+  });
+  await viewer.click('#play-online');
+  await viewer.waitForFunction(()=>{
+    const courts=scene.children.map(root=>root.getObjectByName('Guest court')).filter(Boolean);
+    const props=courts.flatMap(c=>c.children);
+    return courts.length===2&&props.filter(c=>c.name==='Guest ball').length===1&&
+      props.filter(c=>c.isGroup).length===2;
+  });
+  const start=await viewer.evaluate(()=>scene.getObjectByName('Guest ball').position.z);
   await a.evaluate(()=>{
     padelChallenge.game.press('Space');
     padelChallenge.game.release('Space');
   });
   for(const page of [a,b])await page.waitForFunction(()=>padelChallenge.best>=2);
+  await viewer.waitForFunction(z=>Math.abs(scene.getObjectByName('Guest ball').position.z-z)>1,start);
   await a.evaluate(()=>padelChallenge.leave());
   await b.locator('#padel-options').getByText('Opponent left').waitFor();
   await b.evaluate(()=>padelChallenge.leave());
+  await viewer.waitForFunction(()=>!scene.getObjectByName('Guest court'));
+  await viewer.close();
+  await a.waitForFunction(()=>scene.children.length===1);
+  console.log('Late padel spectator saw two people, two CPU partners, one moving ball and match cleanup');
 }
 
 async function waitFor(test){

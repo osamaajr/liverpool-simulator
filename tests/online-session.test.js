@@ -174,12 +174,23 @@ test('activity snapshots send on change, clear on exit and require a compatible 
   tick();tick();
   frame=[1,3];tick();
   ws.receive({type:'retry-frame'});tick();
+  ws.receive({type:'retry-frame'});
   frame=null;tick();tick();
   assert.deepEqual(ws.sent.filter(m=>m.type==='frame').map(m=>m.frame),[[1,0],[1,3],[1,3],null]);
   for(const [id,frame] of [['f00d1234',[1,0]],[peer,[1,-7]],[peer,[1,0]],[peer,null]]){
     ws.receive({type:'frame',id,frame});
   }
   assert.deepEqual(received,[[peer,[1,0]],[peer,null]]);
+  games.setStyle=()=>{};
+  ws.receive({type:'leave',id:peer});
+  let samples=0;
+  player.spectatorFrame=()=>{samples++;return [1,2]};
+  tick();tick();
+  assert.equal(samples,0);
+  ws.receive({type:'join',id:peer});
+  tick();
+  assert.equal(samples,1);
+  assert.deepEqual(ws.sent.at(-1),{type:'frame',frame:[1,2]});
   session.leave();
   assert.equal(games.padelEnabled,false);
   const old=fixture(t,games);
