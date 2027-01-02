@@ -72,6 +72,9 @@ jobs:
         run: |
           npm ci --prefix multiplayer
           npm --prefix multiplayer run deploy -- --dry-run
+          # A fresh loopback credential for this job. No production secrets.
+          export CAMPUS_TEST_KEY="$(node -p "require('node:crypto').randomBytes(32).toString('base64url')")"
+          node -e "require('node:fs').writeFileSync('.dev.vars','ADMIN_KEY_SHA256='+require('node:crypto').createHash('sha256').update(process.env.CAMPUS_TEST_KEY).digest('hex'),{flag:'wx',mode:0o600})"
           setsid npm --prefix multiplayer run dev > "$RUNNER_TEMP/campus-worker.log" 2>&1 &
           server=$!
           trap 'kill -TERM -- "-$server" 2>/dev/null || true' EXIT
