@@ -30,7 +30,8 @@ export function createOnlineUI({player,menus,join,send,leave}){
       <button id="clear-name" aria-label="Clear username">${cross}</button>
     </div>`);
   (play.closest('.actions')||online).insertAdjacentHTML('afterend',`
-    <p id="online-note">Everyone online can see your name, character, in-game location and chat. Match results are public.
+    <p id="online-note">Players see your name, character, location and chat. Scores are public.
+      <span>When you play online, the owner keeps your latest name or guest tag, visit dates, session count and time online per browser.</span>
       <span id="online-status" role="status"></span>
     </p>`);
   const hud=document.createElement('div');

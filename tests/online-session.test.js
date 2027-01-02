@@ -157,6 +157,20 @@ test('named login retries, roster, chat and exactly one notice per actual arriva
   ]);
 });
 
+test('only a successful online welcome sends the history flag in the private sync',t=>{
+  const {session,sockets}=fixture(t,{connect(){},disconnect(){}});
+  session.join('Sky');
+  const ws=sockets[0];
+  assert.equal(ws.sent.length,0);
+  assert.equal(new URL(ws.url).search,'?name=Sky');
+  ws.receive({type:'welcome',version:2,id,peers:[],time:5000});
+  const saved=ws.sent.filter(m=>m.history);
+  assert.equal(saved.length,1);
+  assert.equal(saved[0].type,'sync');
+  assert.equal(saved[0].history,1);
+  assert.match(saved[0].key,/^[a-f0-9]{32}$/);
+});
+
 test('activity snapshots send on change, clear on exit and require a compatible room',t=>{
   let now=300,frame=[1,0];
   t.mock.method(performance,'now',()=>now);

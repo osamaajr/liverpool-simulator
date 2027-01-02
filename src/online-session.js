@@ -158,7 +158,8 @@ export function campusSession({endpoint,menus,player,peers,ui,avatar,games,conne
       games.connect(guest,transmit,peers.hideGuest,msg.time,id=>id===guest?label:others.get(id));
       games.padelEnabled=msg.padel===1;
       shareScenes=msg.spectate===1;
-      transmit({type:'sync',stamp:performance.now(),key:playerKey(),spectate:shareScenes?1:undefined});
+      transmit({type:'sync',stamp:performance.now(),key:playerKey(),history:1,
+        spectate:shareScenes?1:undefined});
     }
     // Only announce arrivals that happen after this snapshot.
     for(const {id,name,pose,look,ride,key,action,motor} of msg.peers){

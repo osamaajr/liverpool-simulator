@@ -32,6 +32,8 @@ Enter a **Username** before joining or leave it blank for a guest name. You can 
 
 Everyone online can see your name above your character, your in-game location and your messages. Press **Enter** or tap the chat bubble to talk. Chat shows who joins and leaves, with brief previews during play. **Mute chat** clears the history and hides messages and notices on this device. **Go offline** keeps you in the game. Returning to the main menu disconnects you.
 
+**Online history.** The owner can see who is online and keeps your latest username or guest tag, first and last visit, number of sessions and total time connected. This uses the same random browser key as your scores. Joining with a blank name replaces your previous label with a guest tag. Use a nickname and avoid personal details. The owner dashboard stores no chat, IP addresses or movement history. Playing offline never adds a session.
+
 If the campus is full, try again later or choose **Play offline**. If your connection drops during play, you can keep exploring solo. To reconnect, return to the main menu and choose **Play online** again.
 
 While online, press **Esc** or tap **Ⅱ** and open **Activities**. You can play against a friend or practise against the CPU.
