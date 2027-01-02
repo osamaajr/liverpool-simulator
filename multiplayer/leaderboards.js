@@ -1,7 +1,6 @@
 import {boards,countsWins} from '../src/online-boards.js';
 
-// This is the only durable game data. Scores are written at the end of a
-// validated match, never on individual moves, and read on demand.
+// Scores are written at the end of a validated match and read on demand.
 export async function profileId(key){
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
   return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');

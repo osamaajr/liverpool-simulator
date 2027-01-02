@@ -35,6 +35,22 @@ The campus pairs competitors by course, direction, table or padel court. Match m
 
 Only the match controllers can record results. The Durable Object creates its SQLite scores table on demand, keeps one row per player and event, and queries the indexed top ten when opened. Wins accumulate and times improve only on faster finishes. A random browser key travels in a private socket message. The server stores its digest alongside the score and temporary guest ID. Neither the key nor digest is sent to other players. A browser profile is not an authenticated account.
 
+## Private player dashboard
+
+Open `/admin` on the multiplayer Worker's HTTPS origin. The dashboard runs independently of the game. Opening it takes no player slot. It shows current and peak attendance, first and last visits, connected time, session counts and the last 14 days of starts in UTC. Each browser profile counts once until all its tabs disconnect. A new visit updates the label, so joining with a blank name replaces the previous one with a guest tag. Two profiles can use the same name at different times. Clearing browser storage or switching devices creates a new profile.
+
+The private sync frame must contain `history:1`. The current title screen discloses the data before online play. Earlier clients, offline sessions, failed logins and site visits never enter the report. The Worker keeps one summary per browser, anonymous daily counts and overall totals in the existing SQLite Durable Object. It keeps the latest display label and a digest of the existing score key. The dashboard receives no keys, digests, chat messages, network addresses, positions or raw movement records. Player summaries persist until removed. Playtime includes pauses while connected. A normal disconnect settles elapsed time. An alarm checkpoints active profiles every five minutes to limit loss on abrupt restarts. No movement callback writes analytics.
+
+### Owner access
+
+The Worker requires the secret `ADMIN_KEY_SHA256` to start tracking and to authorize access. Generate a 32-byte random key encoded in unpadded base64url (43 characters). Store the key privately outside this repository. Set the Worker secret to the lowercase hexadecimal SHA-256 of that exact text without a trailing newline. For rotation, install a fresh digest using Wrangler and keep the new key private. Rotating a key leaves the data intact. Never put either value in the Vercel build or use a query string for authentication.
+
+Only the login page is public. The Worker verifies the bearer credential before calling the Durable Object. The page uses it in memory, clears it on lock or navigation, and locks after 15 minutes of inactivity. Refresh runs every 30 seconds while visible. No browser storage is used for the key.
+
+### Local testing
+
+Use a separate disposable key. Set its digest as `ADMIN_KEY_SHA256` in an ignored root `.dev.vars` before starting the local server. Pass the original key as `CAMPUS_TEST_KEY` to `npm run test:online` to exercise both denied and successful logins against loopback. CI generates this pair from scratch for each run. Use an isolated local database, never production credentials.
+
 ## Releases
 
 Pushing to the linked GitHub repository’s main branch updates the Vercel game. The Worker deploys separately. For changes to the shared protocol, keep older clients compatible, deploy the Worker first and verify it before releasing the client. Changes confined to the static game do not need a Worker deployment.

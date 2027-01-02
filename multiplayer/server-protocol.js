@@ -33,8 +33,12 @@ export function newGuest(peers, now, requested = '') {
 }
 
 export function expired(state, lastPing, now) {
-  return now - Math.max(state.joined,state.lastMove,state.lastChat,state.lastLook??0,state.lastPlay??0,
-    state.lastRide??0,state.lastSeat??0,state.lastAction??0,state.lastFrame??0,Number(lastPing??0)) > staleAfter;
+  return now>expiresAt(state,lastPing);
+}
+
+export function expiresAt(state,lastPing){
+  return Math.max(state.joined,state.lastMove,state.lastChat,state.lastLook??0,state.lastPlay??0,
+    state.lastRide??0,state.lastSeat??0,state.lastAction??0,state.lastFrame??0,Number(lastPing??0))+staleAfter;
 }
 
 function notice(text) {
@@ -148,7 +152,7 @@ export function receive(state, data, now) {
       Number.isFinite(message.stamp) && typeof message.key==='string' && /^[a-f0-9]{32}$/.test(message.key)) {
     state.syncing=true;
     state.spectate=message.spectate===1;
-    return {sync:{stamp:message.stamp,key:message.key}};
+    return {sync:{stamp:message.stamp,key:message.key,history:message.history===1}};
   }
   if (message?.type === 'play' && ['race','tennis','padel','boards'].includes(message.game) &&
       message.data && typeof message.data==='object' && !Array.isArray(message.data)) {

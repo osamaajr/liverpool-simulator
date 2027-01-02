@@ -1,6 +1,9 @@
 import {DurableObject} from 'cloudflare:workers';
 import {options} from '../src/appearance.js';
-import {canJoin, expired, newGuest, receive} from './server-protocol.js';
+import {canJoin, expired, expiresAt, newGuest, receive} from './server-protocol.js';
+import {admin,historyEnabled} from './admin.js';
+import dashboard from './admin.html';
+import {createHistory,checkpointMs} from './history.js';
 import {competitions} from './competitions.js';
 import {profileId} from './leaderboards.js';
 import {spectatorRelay} from './spectator-relay.js';
@@ -10,7 +13,9 @@ const capacity = 20;
 
 export default {
   fetch(request, env) {
-    if (request.method === 'GET' && new URL(request.url).pathname === '/health') {
+    const path=new URL(request.url).pathname;
+    if(path==='/admin'||path.startsWith('/admin/'))return admin(request,env,dashboard);
+    if (request.method === 'GET' && path === '/health') {
       return new Response('ok', {headers:{'Cache-Control':'no-store'}});
     }
     if (!canJoin(request, env.GAME_ORIGIN)) return new Response('Forbidden', {status:403});
@@ -25,6 +30,7 @@ export class Campus extends DurableObject {
   #fleet;
   #games;
   #spectators;
+  #history;
 
   constructor(ctx, env) {
     super(ctx, env);
@@ -58,6 +64,24 @@ export class Campus extends DurableObject {
   #track(socket,state){
     this.#states.set(socket,state);
     this.#players.set(state.id,{socket,state});
+  }
+
+  #records(){
+    return this.#history??=createHistory(this.ctx.storage,this.#states);
+  }
+
+  // This RPC is only called by the authenticated Worker route. Reading the
+  // dashboard never occupies a player slot or sends a join notification.
+  historyReport(options){
+    const now=Date.now();
+    this.#sweep(now);
+    return this.#records().report(now,options);
+  }
+
+  alarm(){
+    const now=Date.now();
+    this.#sweep(now);
+    if(this.#records().checkpoint(now))return this.ctx.storage.setAlarm(now+checkpointMs);
   }
 
   // Clear abandoned slots on admission and during play, without a timer waking an idle campus.
@@ -114,6 +138,14 @@ export class Campus extends DurableObject {
       return this.ctx.blockConcurrencyWhile(async()=>{
         state.profile=await profileId(action.sync.key);
         if(socket.readyState!==WebSocket.OPEN)return;
+        if(action.sync.history&&historyEnabled(this.env)){
+          try{
+            // Only clients that show the player notice request history.
+            if(this.#records().join(state,now))await this.ctx.storage.setAlarm(now+checkpointMs);
+          }catch{
+            console.warn('Online history unavailable during join');
+          }
+        }
         socket.serializeAttachment(state);
         socket.send(JSON.stringify({type:'sync',stamp:action.sync.stamp,time:Date.now()}));
       });
@@ -141,6 +173,14 @@ export class Campus extends DurableObject {
     if (!state) return;
     // A server-initiated close can be followed by a close event for the same socket.
     this.#states.delete(socket);
+    if(state.counted){
+      try{
+        const deadline=expiresAt(state,this.ctx.getWebSocketAutoResponseTimestamp(socket));
+        this.#records().leave(state,Math.min(Date.now(),deadline));
+      }catch{
+        console.warn('Online history unavailable during departure');
+      }
+    }
     this.#fleet.leave(state);
     this.#players.delete(state.id);
     socket.serializeAttachment(null);
