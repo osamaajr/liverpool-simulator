@@ -59,11 +59,12 @@ Pushing to the linked GitHub repository’s main branch updates the Vercel game.
 
 Release the Worker first for username support. The optional `name` query parameter on the WebSocket request is a public display name and may appear in request logs. The Worker validates it, checks for duplicates in the room and sends it with the welcome, initial roster and subsequent joins. Older clients can still use the bare `/campus` endpoint. Chat and departure events use the server-assigned ID. The client looks up names locally and only announces changes after the initial roster.
 
-Vercel serves the game. A separate Cloudflare Worker handles only the WebSocket endpoint and health check. Wrangler assets are enabled only in local development. The Worker uses a SQLite-backed Durable Object with WebSocket hibernation. It needs no external database.
+Vercel serves the game. The Cloudflare Worker handles multiplayer connections, the health check and the private player dashboard. Wrangler assets are enabled only in local development. The Worker uses a SQLite-backed Durable Object with WebSocket hibernation. It needs no external database.
 
 1. Confirm the allowed HTTPS game origin in `wrangler.json`. Run `npm --prefix multiplayer run deploy -- --dry-run` to check the Worker bundle locally.
 2. Authorize Wrangler for the intended Cloudflare account and run `npm --prefix multiplayer run deploy`. If prompted for a Workers subdomain, choose a public name. Keep credentials out of source control and the Vercel site.
 3. Verify `/health` at the deployed Worker URL. Set the Vercel build variable `CAMPUS_WORKERS_SUBDOMAIN` to the account subdomain only. For example, a Worker at `liverpool-campus-live.example.workers.dev` uses `example`. Rebuild the site. Only the configured game origin will offer the public connection.
-4. Verify two browsers can join, exchange messages and leave. To disable the public button, remove the variable and redeploy the site. Disabling the Worker itself ends active connections.
+4. For a deployment with player history enabled, check that `/admin` opens the sign-in page and rejects an invalid key. Sign in with the owner key and verify the report, then lock the dashboard. A report can be empty until someone joins the updated game.
+5. Verify two browsers can join, exchange messages and leave. To disable the public button, remove the variable and redeploy the site. Disabling the Worker itself ends active connections.
 
 The server assigns temporary identities. It accepts movement up to 20 times per second, while ordinary clients send changed poses at most 10 times per second. Chat is limited to 160 characters and one message per second per connection. Common link patterns are filtered. Messages display as plain text. The last 40 lines exist only on each receiving client until muted or disconnected. Reconnecting gives a new guest name.
